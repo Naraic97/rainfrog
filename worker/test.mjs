@@ -5409,6 +5409,16 @@ test('a ribbon tied to one stick out of three, which is then bent and snaps, is 
   assert.equal(S.more('strike the hoof with the flint', 'The hoof has a dent. The flint went to bits in his hand.', { act: 'hit', end: 'broke', work: { name: 'a hard grey hoof' }, tool: { name: 'a sharp flint flake' } }).broke, 'tool', 'what broke is what is seen to break');
 });
 
+test('a knot that slides off, a stick that splits and hangs together, and a cord pulled round a stick are each seen as they were told', async () => {
+  const S = await import('./src/scenes.js'), D = await import('../docs/scene.js'), ash = { id: 'p1', name: 'a grey stick with black buds', wood: 'ash', wet: 13 }, ribbon = { id: 'p2', name: 'a long ribbon', traits: ['flat'] }, hoof = { id: 'p3', name: 'a hard grey hoof off a dead tree' }, short = { id: 'p4', name: 'two short pieces of stick' };
+  const a = S.sceneOf({}, { intent: 'tying the long ribbon to the grey stick as a bow, and watching how it bends' }, [ash, ribbon], { what: 'The stick gave in an easy curve. The knot slid along it and came off, and the stick jumped straight.' }); assert.deepEqual([a.then, a.give, a.end], ['bend', 1, 'slipped']);
+  const g = (sc, s) => D.stand(sc, D.clock(sc, s), s).give; assert.equal(g(a, 8).wound, 1); assert.ok(Math.abs(g(a, 10.8).turn) > 0.5); const end = g(a, D.lengthOf(a) - 0.1); assert.deepEqual([end.wound, end.turn, end.pieces], [0, 0, null]);
+  const b = S.sceneOf({}, { intent: 'to bend the grey stick until it snaps' }, [ash], { what: 'It goes a long way round, then cracks and splits along its length and hangs together by long strands.' }); assert.deepEqual([b.end, b.hangs, b.give], ['broke', 1, 1]); const P = g(b, D.lengthOf(b) - 0.1).pieces, tip = (p) => [p.x - p.g * Math.cos(p.rz), p.y - p.g * Math.sin(p.rz)]; assert.ok(Math.hypot(tip(P[0])[0] - tip(P[1])[0], tip(P[0])[1] - tip(P[1])[1]) < 0.02, 'the two halves still meet');
+  const intent = "the grey stick bent with the long ribbon for its string, and the short stick spun in the hoof's notch", what = 'He wound it once round the stick and pulled one end and then the other. The stick fell over.', c = S.sceneOf({ pack: [hoof] }, { intent }, [ribbon, ash, short], { what }); assert.deepEqual([c.act, c.work.id, c.tool.id, c.cord.id], ['drill', 'p3', 'p4', 'p2']);
+  const old = S.scenesPublic({ tries: [{ t: 1, intent, what, sc: { act: 'drill', end: 'slipped', work: ribbon, tool: ash } }], pack: [hoof, short, ribbon] })[0]; assert.deepEqual([old.work.id, old.tool.id, old.cord.id], ['p3', 'p4', 'p2']);
+  for (const sc of [a, b, c]) for (let s = 0; s < D.lengthOf(sc); s += 0.07) { const Q = D.stand(sc, D.clock(sc, s), s); for (const v of [...Q.L, ...Q.R, Q.W.y, Q.T.y]) assert.ok(Number.isFinite(v)); }
+});
+
 test('what he throws or shoots leaves his hand where the hand is, comes down on its point and stays there', async () => {
   const D = await import('../docs/scene.js'), at = (sc, s) => { const C = D.clock(sc, s); return { C, P: D.stand(sc, C, s) }; };
   for (const sc of [{ act: 'throw', n: 1, hard: 1, work: null, tool: { name: 'a spear with a flint tip' } }, { act: 'shoot', n: 1, hard: 1, work: { name: 'a hazel bow' }, tool: { name: 'an arrow' } }]) {
@@ -6205,4 +6215,37 @@ test('what lies under the tree the sky burnt is not said to be from a fire of hi
   assert.match(run(true).events.at(-1).label, /at the foot of a burnt tree$/); const own = run(false); assert.match(own.events.at(-1).label, /where your fire was$/); assert.equal(H.burntTree(own), own);
   const put = H.burntTree({ ...own, fires: [{ id: 'f1', x: 1, z: 2, state: 'out', tree: 't64' }] }); assert.match(put.out[0].at2, /burnt tree/); assert.match(put.events.at(-1).label, /burnt tree$/); assert.equal(H.burntTree(put), put);
   assert.equal(I.noticed({ seen: 'just as you found it', note: '' }, []), '');
+});
+
+test('a tree the lightning struck shows it: black and split on one side, and alive on the other', async () => {
+  const F = await import('../docs/trees.js'), t = F.treeById('t64'), hour = 3600_000, S = { struck: T0 }, b = F.burntBy(S, T0 + 24 * hour), ground = () => 0;
+  assert.equal(F.burntBy(undefined, T0), null); assert.equal(F.burntBy({ cut: 0.5 }, T0), null); assert.equal(F.burntBy(S, T0).k, 0); assert.equal(b.k, 1);
+  const early = F.burnMarks(t, F.burntBy(S, T0 + 1000), ground), after = F.burnMarks(t, b, ground), late = F.burnMarks(t, F.burntBy(S, T0 + 30 * 24 * hour), ground); assert.ok(early.length > 0 && after.length > early.length, 'split at once, black later'); assert.ok(late.length < after.length && late.length > early.length, 'the rain takes the ash, and the black stays');
+  for (const x of [...early, ...after]) for (const k of ['x', 'y', 'z', 'sx', 'sy', 'sz', 'c']) assert.ok(Number.isFinite(x[k]), k);
+  const a = F.burntSide(t), twig = (s) => ({ geo: 'limb', x: Math.sin(a) * s, y: 1, z: Math.cos(a) * s, sx: 1, sy: 0.1, sz: 1, c: 0x8f5a38 }), leaf = (s) => ({ ...twig(s), geo: 'leaf' });
+  assert.notEqual(F.scorched(t, twig(1), b).c, 0x8f5a38); assert.equal(F.scorched(t, twig(-1), b).c, 0x8f5a38); assert.equal(F.scorched(t, leaf(1), b), null); assert.ok(F.scorched(t, leaf(-1), b));
+});
+
+test('a dry stick of springy wood bends, a snapped one is that one stick, and he is told which wood is on him', async () => {
+  const B = await import('./src/bending.js'), S = await import('./src/sticks.js'), { conditionOf } = await import('./src/weathering.js'), Wd = await import('./src/woods.js');
+  const three = (more = {}) => ({ id: 'p59', name: 'three loose sticks', note: 'Off different trees.', n: 3, loose: true, woods: ['oak', 'willow', 'ash'], wet: 13, at: 1, uses: 0, ...more }), ribbon = { id: 'p73', name: 'a long ribbon', note: 'Red.', at: 1, uses: 0 }, tie = 'tying the long ribbon to the grey stick as a bow, and watching how it bends';
+  assert.match(conditionOf({ name: 'a grey stick', wood: 'ash', wet: 13 }).text, /good way before it cracks/); assert.match(conditionOf({ name: 'a stick', wood: 'pine', wet: 13 }).text, /snaps at the knots/); assert.match(conditionOf(three()).text, /no two of them bend alike/); assert.match(conditionOf({ name: 'a dry stick', wet: 13 }).text, /snaps clean/);
+  const at = { ...life.initialState(T0, 7), pos: { x: 1, z: 2 }, act: null }, go = (intent, verdict, item = three()) => { net({ model: () => ({ status: 200, body: okBody(JSON.stringify({ used_up: [], worn: [], new_items: [], effect: {}, catch: '', ...verdict })) }) }); return brain.resolveTry(at, { ...brain.emptyMind(T0), pack: [item, ribbon], packNext: 80, lessons: [] }, { ids: ['p59', 'p73'], on: [], intent }, T0, env(), {}); }, snap = { what_happens: 'He ties the ribbon on. The dry stick barely gives, then cracks with a sharp snap and falls in two pieces.', changes: [{ id: 'p59', now: 'snapped across the middle into two loose pieces' }] };
+  const r = await go(tie, snap); assert.ok(!r.problem, r.problem); assert.match(r.m.tries.at(-1).what, /easy curve/); assert.doesNotMatch(r.m.events.at(-1).text, /snap|two pieces/); assert.equal(r.m.pack[0].n, 3); assert.ok(!(r.m.pack[0].done || []).length);
+  // a poor wood does snap, and it is only the one
+  const w = await go('tying the long ribbon to the pale stick as a bow, to see how it bends', snap), rest = w.m.pack.find((i) => i.id === 'p59'), half = w.m.pack.find((i) => /^two short pieces/.test(i.name)); assert.deepEqual(rest.woods, ['oak', 'ash']); assert.doesNotMatch(rest.note, /snapped/i); assert.equal(half.wood, 'willow'); assert.equal(w.m.pack.length, 3);
+  // a bow that held is left as it was told, and breaking it on purpose breaks it
+  const held = { what: 'He bent the stick and the knot held.', items: [{ name: 'a crude bow', note: '', traits: [] }], changes: [], usedUp: ['p59'] }, ash = { id: 'p59', name: 'a grey stick with black buds', wood: 'ash', wet: 13 }; assert.equal(B.keepWhole(held, { intent: tie }, [ash, ribbon]), held);
+  const broke = { what: 'The stick snapped.', items: [], changes: [], usedUp: [] }; assert.equal(B.keepWhole(broke, { intent: 'to bend the grey stick until it snaps' }, [ash]), broke); assert.notEqual(B.keepWhole(broke, { intent: tie }, [ash, ribbon]), broke); const cord = { ...broke, what: 'The ribbon snapped at the knot.' }; assert.equal(B.keepWhole(cord, { intent: tie }, [ash, ribbon]), cord);
+  assert.equal(B.facts({ intent: tie }, [ash, ribbon]).length, 1); assert.equal(B.facts({ intent: 'to rub the stick on the hoof' }, [ash]).length, 0);
+  // every wood has its own way, and oak does not break in his hands even when he means it to
+  const said1 = Object.keys(S.BEARS).map((wood) => B.facts({ intent: 'to bend the stick' }, [{ id: 'p1', name: 'a stick', wood, wet: 13 }]).join('')); assert.equal(said1.filter(Boolean).length, 9); assert.deepEqual(Object.keys(S.BEARS).sort(), Object.keys(Wd.CARDS).sort());
+  const oak = { id: 'p1', name: 'a hard, heavy, knobbly stick', wood: 'oak', wet: 13 }; assert.match(B.keepWhole(broke, { intent: 'to snap the heavy stick in two' }, [oak]).what, /hardly gave/); assert.equal(B.keepWhole(broke, { intent: 'to bend the stick' }, [{ ...oak, name: 'a stick', wood: 'pine' }]), broke);
+  assert.equal(B.facts({ intent: tie }, [{ ...ash, name: 'two short pieces of grey stick' }]).length, 0);
+  // which wood is on him, and which is not
+  const know = { ...brain.emptyMind(T0), woodKnow: { ash: { bend: { at: 1 } }, hazel: { bend: { at: 1 } } }, pack: [ash], workshop: { items: [{ id: 'o1', name: 'five sticks', woods: ['hazel'] }] } }, said = Wd.knownLines(at, know, T0); assert.equal(said.length, 2); assert.match(said[0], /on you: the grey wood/); assert.match(said[1], /not on you: the straight smooth brown/);
+  // the one that was wrongly snapped is whole again, once, and if it has gone since he gets one like it
+  const AT = 1798284590738, bad = three({ base: 'Off different trees.', note: 'Snapped across the middle into two loose pieces. Off different trees.', worn: 2, done: [{ at: AT, now: 'snapped across the middle into two loose pieces' }] }), old = { ...brain.emptyMind(T0), pack: [bad], packNext: 80, tries: [{ t: AT, intent: tie, names: [], what: snap.what_happens, sc: { end: 'broke' } }], events: [{ t: AT, kind: 'make', label: `tried ${tie}`, text: snap.what_happens }], lessons: [{ at: AT, by: 'hands', text: `${tie}: ${snap.what_happens}` }] };
+  const m = B.unsnapped(old); assert.equal(m.pack.length, 1); assert.equal(m.pack[0].note, 'Off different trees.'); assert.deepEqual(m.pack[0].done, []); for (const t of [m.tries[0].what, m.events[0].text, m.lessons[0].text]) { assert.match(t, /easy curve/); assert.doesNotMatch(t, /snap/); } assert.equal(m.tries[0].sc.end, 'slipped'); assert.equal(B.unsnapped(m), m);
+  const lost = B.unsnapped({ ...old, pack: [ribbon] }); assert.equal(lost.pack.length, 2); assert.equal(lost.pack[1].wood, 'ash'); assert.equal(lost.packNext, 81); assert.equal(B.unsnapped({ ...brain.emptyMind(T0), pack: [] }).pack.length, 0);
 });
