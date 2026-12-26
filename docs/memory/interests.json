@@ -4,11 +4,11 @@
    "key": "friction fire",
    "name": "friction fire",
    "strength": 4,
-   "why": "The flint strike made real sparks. The next try with dry shavings is the one that matters.",
+   "why": "Three flint sparks, none caught. The next try with dry shavings is the one that matters.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 140,
-   "mentions": 7,
+   "last": 141,
+   "mentions": 8,
    "history": [
     [
      134,
@@ -37,6 +37,10 @@
     [
      140,
      4
+    ],
+    [
+     141,
+     4
     ]
    ]
   },
@@ -47,8 +51,8 @@
    "why": "The fur, grass loop and oak mat seem to take the edge off the chill.",
    "first": 131,
    "firstAt": "2026-12-25 18:31 UTC",
-   "last": 140,
-   "mentions": 10,
+   "last": 141,
+   "mentions": 11,
    "history": [
     [
      131,
@@ -86,6 +90,26 @@
      139,
      3
     ],
+    [
+     140,
+     3
+    ],
+    [
+     141,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "leave empty",
+   "name": "(leave empty)",
+   "strength": 3,
+   "why": "",
+   "first": 140,
+   "firstAt": "2026-12-26 10:33 UTC",
+   "last": 140,
+   "mentions": 1,
+   "history": [
     [
      140,
      3
@@ -187,8 +211,8 @@
    "why": "Waiting for Quill to say which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 140,
-   "mentions": 24,
+   "last": 141,
+   "mentions": 25,
    "history": [
     [
      117,
@@ -285,6 +309,10 @@
     [
      140,
      2
+    ],
+    [
+     141,
+     2
     ]
    ]
   },
@@ -295,8 +323,8 @@
    "why": "How turf is held at the eaves. My small mound is only a guess.",
    "first": 133,
    "firstAt": "2026-12-25 22:30 UTC",
-   "last": 140,
-   "mentions": 8,
+   "last": 141,
+   "mentions": 9,
    "history": [
     [
      133,
@@ -329,6 +357,10 @@
     [
      140,
      2
+    ],
+    [
+     141,
+     2
     ]
    ]
   },
@@ -339,8 +371,8 @@
    "why": "Most rain stays out, but I still have to feel along the edges myself.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 140,
-   "mentions": 7,
+   "last": 141,
+   "mentions": 8,
    "history": [
     [
      134,
@@ -369,6 +401,10 @@
     [
      140,
      2
+    ],
+    [
+     141,
+     2
     ]
    ]
   },
@@ -379,8 +415,8 @@
    "why": "The practical bits about posts, floors and ties.",
    "first": 132,
    "firstAt": "2026-12-25 20:29 UTC",
-   "last": 140,
-   "mentions": 6,
+   "last": 141,
+   "mentions": 7,
    "history": [
     [
      132,
@@ -405,6 +441,10 @@
     [
      140,
      2
+    ],
+    [
+     141,
+     2
     ]
    ]
   },
@@ -415,8 +455,8 @@
    "why": "It comes to the water and watches me. I stay out of its way.",
    "first": 119,
    "firstAt": "2026-12-25 00:24 UTC",
-   "last": 140,
-   "mentions": 18,
+   "last": 141,
+   "mentions": 19,
    "history": [
     [
      119,
@@ -489,6 +529,10 @@
     [
      140,
      2
+    ],
+    [
+     141,
+     2
     ]
    ]
   },
@@ -499,13 +543,9 @@
    "why": "Quill lives near. I want to ask him about the tall ones' coverings.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 139,
-   "mentions": 77,
+   "last": 141,
+   "mentions": 78,
    "history": [
-    [
-     93,
-     2
-    ],
     [
      94,
      2
@@ -660,6 +700,10 @@
     ],
     [
      139,
+     2
+    ],
+    [
+     141,
      2
     ]
    ]
@@ -4279,14 +4323,14 @@
  ],
  "wants": [
   {
-   "text": "to strike the hoof's hard edge against the flint flake once more, over a pinch of the shavings dried on the ledge",
-   "first": 134,
-   "last": 140
-  },
-  {
    "text": "to feel along the burrow's roof edges for where the rain gets in",
    "first": 133,
-   "last": 140
+   "last": 141
+  },
+  {
+   "text": "to strike the hoof's hard edge against the flint once more, over a pinch of dry shavings",
+   "first": 134,
+   "last": 141
   }
  ],
  "pastWants": [

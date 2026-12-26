@@ -1,24 +1,36 @@
 {
- "t": 1798274060079,
+ "t": 1798281207167,
  "pos": {
-  "x": 4.377761916155185,
-  "z": -3.5818052041269692
+  "name": "the burrow",
+  "x": 5.5,
+  "z": -4.5,
+  "uses": {
+   "nap": {
+    "doing": "napping in the burrow",
+    "minutes": 30,
+    "cooldown": 90,
+    "restores": {
+     "rest": 35,
+     "comfort": 10
+    }
+   }
+  }
  },
- "yaw": -0.8850668158886101,
+ "yaw": 2.256525837701183,
  "needs": {
-  "belly": 40.07058700418845,
-  "rest": 80.42066572920801,
-  "social": 39.587177338385374,
-  "curiosity": 100,
-  "comfort": 99.77246851840547
+  "belly": 65.36454255974397,
+  "rest": 70.2849028039503,
+  "social": 63.51908216416836,
+  "curiosity": 88.59864323883052,
+  "comfort": 100
  },
  "cooldowns": {
-  "berrybush:pick": 1798256950463.152,
+  "berrybush:pick": 1798281012133.6584,
   "greet:v332983": 1798120027069.617,
   "greet:v332984": 1798128555292.6953,
-  "shallows:forage": 1798250915844.4397,
+  "shallows:forage": 1798283026712.1467,
   "wander": 1798256888755.5115,
-  "think": 1798273082857,
+  "think": 1798276056256.3333,
   "workshop:workbench": 1798264337421.401,
   "bugpatch:feed": 1798271060524.292,
   "cafe:browse": 1798249083143.4026,
@@ -38,71 +50,80 @@
   "puddle:soak": 1798163087511.4497,
   "greet:v332993": 1798174461607.6558,
   "touch:cmy1feug8": 1798177645489.9434,
-  "mailbox:mail": 1798169921015.222,
-  "wood:rootle": 1798174486450.518,
+  "mailbox:mail": 1798281415297.653,
+  "wood:rootle": 1798283416058.24,
   "greet:v332995": 1798185177589.6562,
   "nook:readbook": 1798260195077.3853,
   "stray:southwest": 1798710586454.0747,
   "shore:comb": 1798224939942.2556,
-  "burrow:in": 1798275396256.3333,
+  "burrow:in": 1798280434925.3333,
   "greet:v333011": 1798271519456.5881
  },
  "queue": [
   {
-   "a": "use",
-   "place": "burrow"
+   "a": "think",
+   "text": "feeling along the burrow roof edges with my face and feet, from the mouth to the back, slowly, for a dark wet line or a drip"
   },
   {
    "a": "think",
-   "text": "feeling the burrow roof edges from the mouth back toward the sleeping mat, looking for where the wet gets in"
+   "text": "striking the hoof's hard edge over one pinch of dry shavings, pressing harder, and watching whether a spark lands and holds"
   },
   {
-   "a": "wait",
-   "minutes": 2
-  },
-  {
-   "a": "think",
-   "text": "checking the thin shavings on the ledge for dryness, and not touching them if they are still limp"
+   "a": "wander"
   }
  ],
  "recent": [
-  "use:workshop",
+  "use:berrybush",
+  "go",
+  "use:shallows",
+  "use:mailbox",
+  "use:wood",
   "go",
   "go",
-  "think",
-  "think",
-  "go",
-  "go",
-  "think"
+  "go"
  ],
  "act": {
-  "kind": "think",
-  "place": null,
+  "kind": "stay",
+  "place": "burrow",
   "segs": [
    {
     "k": "do",
-    "start": 1798273896256.3333,
-    "end": 1798274256256.3333,
+    "start": 1798280815750.013,
+    "end": 1798281295750.013,
     "at": {
-     "x": 4.377761916155185,
-     "z": -3.5818052041269692
+     "name": "the burrow",
+     "x": 5.5,
+     "z": -4.5,
+     "uses": {
+      "nap": {
+       "doing": "napping in the burrow",
+       "minutes": 30,
+       "cooldown": 90,
+       "restores": {
+        "rest": 35,
+        "comfort": 10
+       }
+      }
+     }
     },
-    "planned": 360000,
-    "use": "think",
-    "doing": "sitting and thinking",
+    "planned": 480000,
+    "use": "stay",
+    "what": "sit",
+    "place": "burrow",
+    "doing": "sitting quietly in the burrow",
     "restores": {
-     "curiosity": 8
+     "comfort": 10
     },
-    "cooldownKey": "think",
-    "cooldownMs": 1800000,
-    "text": "\"if I find the drip, pressed mud might close it\""
+    "cooldownKey": "burrow:in",
+    "cooldownMs": 1500000
    }
   ],
-  "start": 1798273896256.3333,
-  "end": 1798274256256.3333,
+  "start": 1798280815750.013,
+  "end": 1798281295750.013,
   "intent": {
-   "a": "think",
-   "text": "\"if I find the drip, pressed mud might close it\""
+   "a": "stay",
+   "what": "sit",
+   "said": "striking the hoof's hard edge over the flint chips and shavings, pressing harder, to see whether the spark lands and keeps glowing"
   }
  },
  "seed": 1337,
@@ -116,16 +137,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798273481863,
-  "kind": "rain",
-  "code": 61,
-  "tempC": 5.4,
-  "rainMm": 1.3,
-  "windKmh": 39,
-  "windFrom": 216,
-  "cloud": 100,
+  "at": 1798280955325,
+  "kind": "drizzle",
+  "code": 51,
+  "tempC": 5.6,
+  "rainMm": 0.1,
+  "windKmh": 24,
+  "windFrom": 249,
+  "cloud": 85,
   "day": true,
-  "humidity": 84,
+  "humidity": 78,
   "own": true
  },
  "things": [
@@ -159,7 +180,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798274035160,
+   "watered": 1798281205416,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -554,14 +575,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798274035160,
+   "watered": 1798281205416,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 86.9081397755227,
+   "grown": 88.92427875233224,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798274035160,
+   "grownAt": 1798281205416,
    "sawLook": "a twig with a few soft green shoots coming from its buds"
   },
   {
@@ -2169,8 +2190,8 @@
    "designTries": 0,
    "greyFix": 1,
    "clay": {
-    "wet": 96.9,
-    "slump": 0.318
+    "wet": 91,
+    "slump": 0.636
    }
   },
   {
@@ -2407,8 +2428,8 @@
    "designRev": 6,
    "designTries": 0,
    "clay": {
-    "wet": 97,
-    "slump": 0.318
+    "wet": 91.1,
+    "slump": 0.636
    },
    "bare": true,
    "desc": "a hollow shell, open at the top"
@@ -2474,10 +2495,6 @@
    "name": "clay setting"
   },
   {
-   "key": "stone walls",
-   "name": "stone walls"
-  },
-  {
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins"
   },
@@ -2514,12 +2531,12 @@
    "name": "Following the split-bark smell"
   },
   {
-   "key": "soul",
-   "name": "soul"
-  },
-  {
    "key": "tall grey bird",
    "name": "tall grey bird"
+  },
+  {
+   "key": "soul",
+   "name": "soul"
   },
   {
    "key": "tortoise under water",
@@ -2566,12 +2583,16 @@
    "name": "hemp and cannabis seeds"
   },
   {
+   "key": "friction fire",
+   "name": "friction fire"
+  },
+  {
    "key": "violet mushrooms",
    "name": "violet mushrooms"
   },
   {
-   "key": "friction fire",
-   "name": "friction fire"
+   "key": "leave empty",
+   "name": "(leave empty)"
   },
   {
    "key": "sod houses",
@@ -2608,26 +2629,26 @@
  "qctx": {
   "home": null,
   "doing": {
-   "kind": "trip",
-   "where": "wood",
-   "x": -7.78,
-   "z": -21.45,
-   "start": 1798266802762,
-   "end": 1798277700281.2556,
-   "mode": "sniff",
-   "label": "off on a long way round, further than usual"
+   "kind": "camp",
+   "where": "camp",
+   "x": -4,
+   "z": -21.92,
+   "start": 1798280126805,
+   "end": 1798282095695.3252,
+   "mode": "forage",
+   "label": "busy at his other place, a long way from home"
   }
  },
  "ate": [
+  "log",
+  "bugpatch",
+  "shallows",
   "berrybush",
   "shallows",
-  "bugpatch",
-  "berrybush",
-  "log",
-  "bugpatch"
+  "wood"
  ],
  "fireAt": null,
- "chill": 86,
+ "chill": 81,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -2636,7 +2657,7 @@
   "marsh",
   "wood"
  ],
- "strain": 10,
+ "strain": 5,
  "walls": [
   {
    "x": -3.18,
@@ -2699,12 +2720,12 @@
   "toad": 17
  },
  "stray": null,
- "rainAt": 1798273913981,
+ "rainAt": 1798281015841,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798273415048,
+  "at": 1798280635741,
   "words": [
-   "curious"
+   "hopeful"
   ]
  },
  "bookRest": 0,
@@ -2712,21 +2733,23 @@
   "pack": [
    "p69",
    "p43",
-   "p72"
+   "p72",
+   "p70"
   ],
   "bed": "the flat mat of crisp oak leaves pressed",
   "damp": false,
   "read": "Shelters, Shacks and Shanties"
  },
- "stayed": "door",
+ "stayed": "sit",
  "names": {
-  "stream": "the running water"
+  "stream": "the running water",
+  "ridge": "leave empty"
  },
  "skills": [
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 702.62,
+   "xp": 705.62,
    "level": 5
   },
   {
@@ -2744,19 +2767,19 @@
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 475.02,
+   "xp": 478.02,
    "level": 5
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 460.62,
+   "xp": 463.62,
    "level": 5
   },
   {
    "key": "flint and rawhide",
    "name": "flint and rawhide",
-   "xp": 379.6,
+   "xp": 391.6,
    "level": 5
   },
   {
@@ -2769,12 +2792,6 @@
    "key": "clay setting",
    "name": "clay setting",
    "xp": 348.6,
-   "level": 5
-  },
-  {
-   "key": "stone walls",
-   "name": "stone walls",
-   "xp": 327,
    "level": 5
   },
   {
@@ -2822,13 +2839,19 @@
   {
    "key": "hide and skin softening",
    "name": "hide and skin softening",
-   "xp": 118.6,
+   "xp": 121.6,
    "level": 4
   },
   {
    "key": "following the split bark smell",
    "name": "Following the split-bark smell",
-   "xp": 93.4,
+   "xp": 96.4,
+   "level": 3
+  },
+  {
+   "key": "tall grey bird",
+   "name": "tall grey bird",
+   "xp": 91,
    "level": 3
   },
   {
@@ -2838,15 +2861,9 @@
    "level": 3
   },
   {
-   "key": "tall grey bird",
-   "name": "tall grey bird",
-   "xp": 71,
-   "level": 3
-  },
-  {
    "key": "tortoise under water",
    "name": "tortoise under water",
-   "xp": 40,
+   "xp": 48,
    "level": 2
   },
   {
@@ -2910,14 +2927,20 @@
    "level": 0
   },
   {
+   "key": "friction fire",
+   "name": "friction fire",
+   "xp": 4,
+   "level": 0
+  },
+  {
    "key": "violet mushrooms",
    "name": "violet mushrooms",
    "xp": 3,
    "level": 0
   },
   {
-   "key": "friction fire",
-   "name": "friction fire",
+   "key": "leave empty",
+   "name": "(leave empty)",
    "xp": 0,
    "level": 0
   },
@@ -2934,5 +2957,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798274074347
+ "plannedAt": 1798281219290
 }

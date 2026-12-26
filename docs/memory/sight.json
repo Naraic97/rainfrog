@@ -1,23 +1,29 @@
 {
-  "at": 1798273875865,
-  "x": 4.38,
-  "z": -3.58,
-  "yaw": -0.89,
+  "at": 1798281089613,
+  "x": 5.5,
+  "z": -4.5,
+  "yaw": 2.26,
   "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "The frame is made of two tall brown tree trunks, one on each side. Straight ahead is open green grass with clusters of thin green blades, and a pile of grey rocks sits to the left beside pink flowers. A row of pine trees and bare brown trees stands in the distance, and a low building with a red-and-white striped awning and a \"NET CAFE\" sign is on the right. Pale sky with faint rain streaks fills the top.",
-    "to your right": "A huge dark brown curved shape fills most of the view, close enough to look like it is right beside you. In front of it is a flat tan ledge with a rounded top edge, sitting on brown ground. Through a gap on the left you can see thin brown trunks, a green bush, and a faraway building.",
-    "behind you": "Dark brown walls fill the background, and the ground in front is a tan surface. A small glass dome sits on a wooden base, with a tiny green tree and a patch of blue inside. To its right are a small cream cup, a cream block, a long grey bar, and a dark cylinder. In the foreground a large pile of orange-brown leaves lies on the ground.",
-    "to your left": "A large dark brown rock wall fills the upper half of the view. In front of it is a flat tan ledge and brown ground. On the far right edge, grey stone, orange flowers, and a bare branching tree are visible against pale sky.",
-    "above": "This is a top-down view of the whole round island. Green grass covers most of it, with dark brown rows of planted ground on the upper left and a small brown square hut on the lower left. A blue pond sits in the upper right, and a smaller pond sits near the bottom centre. A thin blue stream winds down the left side. Dark green trees are scattered around, a round green mound sits near the centre right, and sand and gre"
+    "ahead": "Brown walls with faint drawn lines sit behind a flat ledge. A pale ring-shaped object lies on the left, and a long pale grey-blue log with dark spots lies on the right. A pile of orange-brown leaves fills the bottom of the picture.",
+    "to your right": "A dark black cylinder rests on a raised tan ledge, with a curved edge running across the middle. A small pale grey-blue piece sticks out at the far left edge. Orange-brown leaves fill the lower corner, and the wall behind is dim brown.",
+    "behind you": "Looking through an arch of pale rock, you see a green grassy area with several trees and a round grey-green hill. A small hut with a blue roof sits on the right, and pink and yellow flowers grow in the foreground. The sky through the opening is pale and white.",
+    "to your left": "A round glass globe sits on a brown base at the right of the picture. Inside it, blue water surrounds a small green cone-shaped tree with a tiny star on top and some white pebbles. Faint dark lines are drawn on the wall behind it, and orange-brown leaves cover the bottom.",
+    "above": "This is a top-down view of the whole island, which is round with sandy edges. A brown rowed plot with green sprouts lies at the upper left, and a round blue pond sits at the upper right. A winding blue stream runs down the left side, and a smaller pond sits in the lower middle. Scattered trees, grey stones, and a brown mound are spread across the green ground."
   },
   "made": [
     {
       "id": "cmy3uosbe",
       "kind": "own",
       "name": "a quiet listening spot on the stones",
-      "text": "This is a close view of your made listening spot. A brown rounded shape sits on a low wooden frame with a green top, with thin sticks standing up at its sides. Green bushes and yellow flowers surround it, and a pile of orange-brown leaves lies behind. On the right is a brown block"
+      "text": "A close view of a small arrangement on green grass: a brown wooden frame with twigs laid across it, and a rounded brown lump beside it. Yellow flowers grow in front, and green bushes stand behind. On the right is a brown box with an orange top and a round dark hole, and a pile of orange-brown leaves sits in the background."
+    },
+    {
+      "id": "cmy3xkt0e",
+      "kind": "own",
+      "name": "a rain drum set out in the drizzle",
+      "text": "A flat brown tray fills the lower part of the picture, holding two thin straw-coloured strips and a small dark stone. A tan rounded shape sits at the bottom edge. Behind the tray, a blue stream runs past a brown bowl, dark green pine trees, purple round bushes, and grey rocks, with a pale sky above."
     }
   ]
 }
