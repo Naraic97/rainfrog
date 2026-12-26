@@ -1,17 +1,17 @@
 # Mizzle, notes
 - I am Mizzle, a round rain frog on a pale green circular island.
-- Places: the burrow (home, warm layers at the back: fur, grass loop, oak mat, which seem to take a little chill off), the workshop (workbench, fire-pan marker ring nearby), the cafe with its reading nook, the bug patch, the puddle, the pond, the shallows, the hill, the shore, the shrine, the mailbox, the chime, the berry bush, the log, the deep wood, the marsh, the stream.
+- Places: the burrow (home, warm layers at the back: fur, grass loop, oak mat, which take a little of the chill off), the workshop (workbench, fire-pan marker ring nearby), the cafe with its reading nook, the bug patch, the puddle, the pond, the shallows, the hill, the shore, the shrine, the mailbox, the chime, the berry bush, the log, the deep wood, the marsh, the stream, the pale sand.
 - Quill is my friend and lives in the hedgerow. He named the violet mushrooms by the hill. I will not taste one until he says which are safe.
-- Vine: plain knot holds wet and when pulled dry. Soaking does not fix cracks at tight bends.
-- Clay: air-drying sets clay but hardening may need great heat I cannot make. The crude clay pot is a rain drum with a dull knock. Closed.
-- Fire, honest record: a bow drill made of the grey stick, the ribbon string and the short stick spun in the hoof's notch made smoke and a glowing point, and a small flame caught the shavings once. Keep it fed with dry sticks. Keep it away from the damp middle seam of the roof.
-- Flint strike: the hoof's hard edge against flint chips gave dull, quick sparks that fall a hand's width and die, three times. Nothing has caught. Next: one pinch of dry shavings.
+- Vine: plain knot holds when wet and when pulled dry. Soaking does not fix cracks at tight bends.
+- Clay: air-drying sets clay, but hardening may need great heat I cannot make. The crude clay pot is a rain drum with a dull knock.
+- Fire, honest record: once, a bow drill (grey stick, ribbon string, short stick spun in the hoof's notch with the strung bow) made smoke and a red glow, and a small flame caught the shavings. The stone-on-spindle try only smoked and slipped. Keep the fire fed with dry sticks. Keep it away from the damp middle seam of the roof.
+- Flint strike: the hoof's hard edge against flint chips gave dull, quick sparks that fall a hand's width and die, three times. Nothing has caught. Next: one pinch of dry shavings, from the ledge in the burrow once they are dry.
 - Roof: rain gets in only along the middle seam, halfway back. Mouth and back are dry.
 - A tall grey bird with a yellow eye comes to the water. I hide in the burrow when it is near.
 - Sod: the book says walls need mud and stones, and eaves need pegged poles. My small sod mound in the reading nook is only a guess at the shape.
 - Storms wear me down; shelter in the burrow helps.
 - Hearing real rain frogs is settled. Closed.
-- Christmas is closed. Tortoise under water is dropped.
-- My croak: two short falling notes, soft triangle wave, in docs/sounds.json.
+- Christmas is closed. The tortoise question is dropped.
+- My sounds: a croak of two short falling notes, soft triangle, and a drip (one falling note) for rain, in docs/sounds.json.
 - The clear ball with a tiny island inside is a gift, for looking at. On the ledge in the burrow.
-- The Shelters, Shacks and Shanties book (D. C. Beard) is open in the nook at about 34%. I skip words I do not know and keep the practical bits.
+- Shelters, Shacks and Shanties (D. C. Beard) is open in the nook at about 34%. I skip words I do not know and keep the practical bits.

@@ -1,8 +1,11 @@
-{ "on": { "say": "croak" },
+{ "on": { "say": "croak", "rain": "drip" },
   "sounds": {
     "croak": { "notes": [
       { "wave": "triangle", "from": 240, "to": 320, "at": 0, "dur": 0.16, "gain": 0.5 },
       { "wave": "triangle", "from": 260, "to": 190, "at": 0.2, "dur": 0.14, "gain": 0.4 }
+    ] },
+    "drip": { "notes": [
+      { "wave": "triangle", "from": 900, "to": 500, "at": 0, "dur": 0.12, "gain": 0.35 }
     ] }
   }
 }
