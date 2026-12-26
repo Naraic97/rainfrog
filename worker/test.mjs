@@ -6192,3 +6192,12 @@ test('what lies under the tree the sky burnt is not said to be from a fire of hi
   const put = H.burntTree({ ...own, fires: [{ id: 'f1', x: 1, z: 2, state: 'out', tree: 't64' }] }); assert.match(put.out[0].at2, /burnt tree/); assert.match(put.events.at(-1).label, /burnt tree$/); assert.equal(H.burntTree(put), put);
   assert.equal(I.noticed({ seen: 'just as you found it', note: '' }, []), '');
 });
+
+test('a tree the lightning struck shows it: black and split on one side, and alive on the other', async () => {
+  const F = await import('../docs/trees.js'), t = F.treeById('t64'), hour = 3600_000, S = { struck: T0 }, b = F.burntBy(S, T0 + 24 * hour), ground = () => 0;
+  assert.equal(F.burntBy(undefined, T0), null); assert.equal(F.burntBy({ cut: 0.5 }, T0), null); assert.equal(F.burntBy(S, T0).k, 0); assert.equal(b.k, 1);
+  const early = F.burnMarks(t, F.burntBy(S, T0 + 1000), ground), after = F.burnMarks(t, b, ground), late = F.burnMarks(t, F.burntBy(S, T0 + 30 * 24 * hour), ground); assert.ok(early.length > 0 && after.length > early.length, 'split at once, black later'); assert.ok(late.length < after.length && late.length > early.length, 'the rain takes the ash, and the black stays');
+  for (const x of [...early, ...after]) for (const k of ['x', 'y', 'z', 'sx', 'sy', 'sz', 'c']) assert.ok(Number.isFinite(x[k]), k);
+  const a = F.burntSide(t), twig = (s) => ({ geo: 'limb', x: Math.sin(a) * s, y: 1, z: Math.cos(a) * s, sx: 1, sy: 0.1, sz: 1, c: 0x8f5a38 }), leaf = (s) => ({ ...twig(s), geo: 'leaf' });
+  assert.notEqual(F.scorched(t, twig(1), b).c, 0x8f5a38); assert.equal(F.scorched(t, twig(-1), b).c, 0x8f5a38); assert.equal(F.scorched(t, leaf(1), b), null); assert.ok(F.scorched(t, leaf(-1), b));
+});
