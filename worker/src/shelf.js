@@ -22,7 +22,7 @@ export function quillPrompt(m) {
   return [bits.join(' ')];
 }
 export const MAX_BENCH = 6, MAX_SHELF = 36, MAX_NAME = 60, MAX_NOTE = 700, KEEP_HISTORY = 25;
-export const ACTIONS = ['investigate', 'take apart', 'repair', 'modify', 'combine', 'collect', 'give away', 'ignore', 'accept', 'decline', 'use'];
+export const ACTIONS = ['investigate', 'take apart', 'repair', 'modify', 'combine', 'collect', 'give away', 'ignore', 'accept', 'decline', 'use', 'set out'];
 
 const START = [
   { name: 'a brass music box with no key', note: 'Cold to the touch. There is a small hole where a crank should go.' },
@@ -91,7 +91,7 @@ export function parseDecision(text) {
   const t = String(text || '');
   const line = (k) => { const m = t.match(new RegExp(`^\\s*${k}\\s*:\\s*(.+)$`, 'im')); return m ? m[1].trim() : ''; };
   const act = line('ACTION').toLowerCase().replace(/[^a-z ]/g, '').trim();
-  const action = ACTIONS.find((a) => act === a || act.startsWith(a)) || (act.startsWith('take') ? 'take apart' : act.startsWith('give') ? 'give away' : null);
+  const action = ACTIONS.find((a) => act === a || act.startsWith(a)) || (/^(?:none|nothing|leave)/.test(act) ? 'nothing' : act.startsWith('take') ? 'take apart' : act.startsWith('give') ? 'give away' : null);
   const names = line('NEW').split(/\s*[;|]\s*|\s*,\s*(?=an? |the |some )/).map((s) => shortName(s)).filter((s) => s && !/^(none|nothing|n\/a)$/i.test(s));
   // he is shown ids in square brackets and gives them back the same way, sometimes with the name after
   const idIn = (x) => { const mm = String(x).toLowerCase().match(/\b(rfb|[a-z]\d+)\b/); return mm ? mm[1] : clean(x, 12); };
@@ -108,6 +108,10 @@ export function joinedOf(i) {
   const m = i.src && i.src.by === 'made' && /^by putting (.+) together with (.+)$/i.exec(i.src.how || ''); return m ? m.slice(1).map((name) => ({ name, note: '' })) : null;
 }
 
+// what leaves a mark can make a picture and still be there. Anything else is only itself: carried out and set down it is not a new thing, and there is not one more of it
+export const MARKS = /\b(paints?|pencils?|chalk|crayons?|ink|charcoal|dyes?|brush(?:es)?)\b/i;
+const lastWord = (n) => (String(n).toLowerCase().trim().split(/\s+/).at(-1) || '').replace(/[^a-z]/g, '');
+export const madeOfItself = (item, made) => { const w = lastWord(item.name); return w.length > 2 && !item.button && new RegExp(`\\b${w}\\b`, 'i').test(String(made).split(/\b(?:where|when|by|for|that|which|so|to|in|on|under|near|beside|with)\b/i)[0]) && !/\b(paints?|pencil|chalk|crayon|ink|charcoal|tools?|knife|flake|needle)\b/i.test(w); };
 // do what it chose. Returns the new workshop and a short sentence for the day log, or an error.
 export function applyDecision(w, d, now) {
   const item = findItem(w, d.item);
@@ -155,7 +159,12 @@ export function applyDecision(w, d, now) {
       sentence = `put ${item.name} together with ${other.name} and made ${name}`;
       break;
     }
-    case 'use': {
+    case 'use': case 'set out': {
+      if (d.action === 'use' && d.names[0] && !MARKS.test(item.name) && !madeOfItself(item, d.names[0])) return { error: `${item.name} leaves no marks, so nothing new comes of using it` };
+      if (d.action === 'set out') {
+        drop(item.id); sentence = `carried ${item.name} out and set it down on the grass by the workshop`;
+        return { w: { ...w, items, nextId, history: [...w.history, log(sentence)].slice(-KEEP_HISTORY) }, sentence, setOut: item };
+      }
       // using a thing to make something new: paints to paint, a pencil to draw. The thing is kept; the new thing goes out onto the island.
       const made = d.names[0];
       if (!made) return { error: 'using something needs a name for what it makes' };

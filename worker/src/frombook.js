@@ -17,8 +17,14 @@ export function take(m, title, line, now) {
   const text = clip(String(line || '').trim(), 200); if (m.fromBook || !text || isEmptyAnswer(text) || words(text).size < 2) return m;
   return { ...m, fromBook: { title, text, at: now, goes: [] } };
 }
-// a go at it is about the same things, or goes on from the last go
-const isGo = (b, text) => { const W = words(text), A = words(b.text), last = b.goes.at(-1); return share(A, W) >= Math.min(2, A.size) || (!!last && share(words(last.did), W) >= 3); };
+// words that turn up in any work with the hands say nothing of which thing he is at: spinning a stick over shavings laid under it is not the platform of forked sticks
+const ANY = words('stick twig stone wood lay laid push pull press hold through damp dry wet ground height hard inside outside beneath side end smooth flat short thin turn slip watch');
+const telling = (t) => { const W = words(t), T = new Set([...W].filter((w) => !ANY.has(w))); return T.size >= 2 ? T : W; };
+// a go at it is about the very things he named, or goes on from the last go and still has one of them in it
+export const isGo = (b, text) => { const W = words(text), A = telling(b.text), last = b.goes.at(-1), n = share(A, W); return n >= Math.min(2, A.size) || (n >= 1 && (share(words(b.text), W) >= 3 || (!!last && share(words(last.did), W) >= 3))); };
+// what is written down of it afterwards: what he did and what came of it, never only what he had wanted
+const stop = (t) => (/[.!?…]$/.test(t) ? t : `${t}.`);
+export const tale = (b) => `He wanted to: ${stop(b.text)} What he did: ${b.goes.slice(-GOES).map((g) => `${stop(g.did)}${g.came ? ` ${stop(g.came)}` : ''}`).join(' Then: ')}${b.goes.some((g) => g.made) ? '' : ' Nothing was made of it.'}`;
 const LEAVES = /\b(?:leav(?:e|ing) (?:it|that|this|the)\b|let(?:ting)? (?:it|that|this|the)\b.{0,40}\bgo\b|giv(?:e|ing) up on|do not want to|don't want to|no longer want|not going to|forget about)/i;
 export function bookTryStep(sim, m, now) {
   let b = m.fromBook; if (!b) return m; const seen = b.seen || b.at;
@@ -26,7 +32,7 @@ export function bookTryStep(sim, m, now) {
   const built = (m.creations || []).filter((c) => c.madeAt > seen && c.kind !== 'plant' && c.name).map((c) => ({ at: c.madeAt, did: `made ${c.name}`, came: '', made: true, all: `${c.name} ${c.desc || ''} ${c.for || ''}` }));
   for (const { all, ...g } of [...tries, ...built].sort((x, y) => x.at - y.at)) if (isGo(b, all)) b = { ...b, goes: [...b.goes, g] };
   const last = Math.max(seen, ...tries.map((t) => t.at), ...built.map((c) => c.at)); if (last > seen) b = { ...b, seen: last };
-  if (b.goes.length >= GOES || b.goes.some((g) => g.made)) return { ...m, fromBook: null, events: [...(m.events || []), { t: now, kind: 'learned', label: `had a proper go at something out of “${b.title}”`, text: b.text }].slice(-400) };
+  if (b.goes.length >= GOES || b.goes.some((g) => g.made)) return { ...m, fromBook: null, events: [...(m.events || []), { t: now, kind: 'learned', label: `had a proper go at something out of “${b.title}”`, text: tale(b) }].slice(-400) };
   const th = (m.thoughts || []).at(-1), A = words(b.text);
   if (now - b.at > FADES || (th && th.at > b.at && (String(th.text || '').match(/[^.!?]+/g) || []).some((s) => LEAVES.test(s) && share(A, words(s)) >= Math.min(2, A.size)))) return { ...m, fromBook: null };
   return b === m.fromBook ? m : { ...m, fromBook: b };

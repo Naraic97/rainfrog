@@ -2,8 +2,8 @@
 // so everything that sits on the ground agrees about how high the ground is.
 // All of it is worked out on the first drawing of the island, and at the end of the file it is laid out where it is now (widen.js).
 // `drawn` has the same things as they are on that drawing, for whatever is placed on it by dice. (The land over the water is the same on both.)
-import { narrow, moved } from './widen.js?v=20261221zzzzzzzzzzy';
-import { DRAWN as PLACES, PLACES as NOW, CAFE_DRAWN as CAFE, ISLE, tideAt } from './life.js?v=20261221zzzzzzzzzzy';
+import { narrow, moved } from './widen.js?v=20261221zzzzzzzzzzz';
+import { DRAWN as PLACES, PLACES as NOW, CAFE_DRAWN as CAFE, ISLE, tideAt } from './life.js?v=20261221zzzzzzzzzzz';
 
 const POND = { x: 9.2, z: -8.6, r: 3.3 }; // the middle and the radius of the water
 export const WATER_Y = -0.1;

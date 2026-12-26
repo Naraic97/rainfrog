@@ -1,15 +1,15 @@
 // The land further out: a stony shore, a deep wood, a marsh and a high ridge, the rough ground between them, and the sea all round.
 // Plain scenery from fixed seeds. Nearly everything is drawn in batches, so it costs a phone little, and what is out of view costs nothing.
-import { nearestLast, thins } from './thinned.js?v=20261221zzzzzzzzzzy';
-import { boulder, blades, foliage } from './handmade.js?v=20261221zzzzzzzzzzy';
-import { windy } from './breeze.js?v=20261221zzzzzzzzzzy';
-import { wildDice } from './trees.js?v=20261221zzzzzzzzzzy';
-import { PLACES as NOW, DRAWN } from './life.js?v=20261221zzzzzzzzzzy';
-import { waterDisc, waterMaterial, setTide } from './water.js?v=20261221zzzzzzzzzzy';
-import { wide, narrow, moved, K } from './widen.js?v=20261221zzzzzzzzzzy';
-import { drawn, heightAt as groundAt, SEA_Y, seaAt } from './terrain.js?v=20261221zzzzzzzzzzy';
-import { layStones } from './stance.js?v=20261221zzzzzzzzzzy';
-import { lieOn, reachOf, givesWay } from './resting.js?v=20261221zzzzzzzzzzy';
+import { nearestLast, thins } from './thinned.js?v=20261221zzzzzzzzzzz';
+import { boulder, blades, foliage } from './handmade.js?v=20261221zzzzzzzzzzz';
+import { windy } from './breeze.js?v=20261221zzzzzzzzzzz';
+import { wildDice } from './trees.js?v=20261221zzzzzzzzzzz';
+import { PLACES as NOW, DRAWN } from './life.js?v=20261221zzzzzzzzzzz';
+import { waterDisc, waterMaterial, setTide } from './water.js?v=20261221zzzzzzzzzzz';
+import { wide, narrow, moved, K } from './widen.js?v=20261221zzzzzzzzzzz';
+import { drawn, heightAt as groundAt, SEA_Y, seaAt } from './terrain.js?v=20261221zzzzzzzzzzz';
+import { layStones } from './stance.js?v=20261221zzzzzzzzzzz';
+import { lieOn, reachOf, givesWay } from './resting.js?v=20261221zzzzzzzzzzz';
 // nearly all of it is laid out on the first drawing of the island, where the dice were thrown, and moved to where it is now as it is drawn (batch, lies, mark)
 const { heightAt, sandy, MARSH_POOLS } = drawn, P = DRAWN, near = (x, z, p) => Math.hypot(x - p.x, z - p.z);
 // where a thing on that drawing is now. of: the spot of the clump, or the stone, that it belongs to and keeps by
