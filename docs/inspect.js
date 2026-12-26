@@ -1,17 +1,17 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import { bodyFirst } from './bodyfirst.js?v=20261221zzzzzzzzzzs';
-import * as life from './life.js?v=20261221zzzzzzzzzzs';
-import { growth } from './growth.js?v=20261221zzzzzzzzzzs';
-import { portrait } from './portrait.js?v=20261221zzzzzzzzzzs';
+import { bodyFirst } from './bodyfirst.js?v=20261221zzzzzzzzzzt';
+import * as life from './life.js?v=20261221zzzzzzzzzzt';
+import { growth } from './growth.js?v=20261221zzzzzzzzzzt';
+import { portrait } from './portrait.js?v=20261221zzzzzzzzzzt';
 import * as THREE from 'three';
-import { plantParts, plantMaterial, KINDS as GROWN } from './plants.js?v=20261221zzzzzzzzzzs';
-import { treeById, burntBy } from './trees.js?v=20261221zzzzzzzzzzs';
-import { REEDS } from './reeds.js?v=20261221zzzzzzzzzzs';
-import { NETTLES } from './nettles.js?v=20261221zzzzzzzzzzs';
-import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzzzzs';
-import { noteParts, howSaid, noticed, clayNow, happenedAt } from './itemwords.js?v=20261221zzzzzzzzzzs';
-import { paint } from './art.js?v=20261221zzzzzzzzzzs';
+import { plantParts, plantMaterial, KINDS as GROWN } from './plants.js?v=20261221zzzzzzzzzzt';
+import { treeById, burntBy } from './trees.js?v=20261221zzzzzzzzzzt';
+import { REEDS } from './reeds.js?v=20261221zzzzzzzzzzt';
+import { NETTLES } from './nettles.js?v=20261221zzzzzzzzzzt';
+import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzzzzt';
+import { noteParts, howSaid, noticed, clayNow, happenedAt } from './itemwords.js?v=20261221zzzzzzzzzzt';
+import { paint } from './art.js?v=20261221zzzzzzzzzzt';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
