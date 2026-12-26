@@ -1,16 +1,16 @@
 {
- "t": 1798266810397,
+ "t": 1798274060079,
  "pos": {
-  "x": 6.29,
-  "z": -5.15
+  "x": 4.377761916155185,
+  "z": -3.5818052041269692
  },
- "yaw": 2.259276862397982,
+ "yaw": -0.8850668158886101,
  "needs": {
-  "belly": 80.34659811529954,
-  "rest": 90.64652224485152,
-  "social": 66.43785141245944,
-  "curiosity": 95.52306650661889,
-  "comfort": 100
+  "belly": 40.07058700418845,
+  "rest": 80.42066572920801,
+  "social": 39.587177338385374,
+  "curiosity": 100,
+  "comfort": 99.77246851840547
  },
  "cooldowns": {
   "berrybush:pick": 1798256950463.152,
@@ -18,7 +18,7 @@
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798250915844.4397,
   "wander": 1798256888755.5115,
-  "think": 1798265357421.401,
+  "think": 1798273082857,
   "workshop:workbench": 1798264337421.401,
   "bugpatch:feed": 1798271060524.292,
   "cafe:browse": 1798249083143.4026,
@@ -44,76 +44,65 @@
   "nook:readbook": 1798260195077.3853,
   "stray:southwest": 1798710586454.0747,
   "shore:comb": 1798224939942.2556,
-  "burrow:in": 1798264664793.013,
+  "burrow:in": 1798275396256.3333,
   "greet:v333011": 1798271519456.5881
  },
  "queue": [
+  {
+   "a": "use",
+   "place": "burrow"
+  },
+  {
+   "a": "think",
+   "text": "feeling the burrow roof edges from the mouth back toward the sleeping mat, looking for where the wet gets in"
+  },
   {
    "a": "wait",
    "minutes": 2
   },
   {
    "a": "think",
-   "text": "feeling along the burrow's roof edges with my feet and face, to find where the rain gets in"
-  },
-  {
-   "a": "use",
-   "place": "burrow"
+   "text": "checking the thin shavings on the ledge for dryness, and not touching them if they are still limp"
   }
  ],
  "recent": [
-  "go",
-  "go",
-  "use:bugpatch",
   "use:workshop",
   "go",
-  "use:workshop",
   "go",
-  "go"
+  "think",
+  "think",
+  "go",
+  "go",
+  "think"
  ],
  "act": {
-  "kind": "stay",
-  "place": "burrow",
+  "kind": "think",
+  "place": null,
   "segs": [
    {
-    "k": "walk",
-    "start": 1798266759905,
-    "end": 1798266760905,
-    "from": {
-     "x": 6.29,
-     "z": -5.15
-    },
-    "to": {
-     "x": 5.5,
-     "z": -4.5
-    }
-   },
-   {
     "k": "do",
-    "start": 1798266760905,
-    "end": 1798267240905,
+    "start": 1798273896256.3333,
+    "end": 1798274256256.3333,
     "at": {
-     "x": 5.5,
-     "z": -4.5
+     "x": 4.377761916155185,
+     "z": -3.5818052041269692
     },
-    "planned": 480000,
-    "use": "stay",
-    "what": "sit",
-    "place": "burrow",
-    "doing": "sitting quietly in the burrow",
+    "planned": 360000,
+    "use": "think",
+    "doing": "sitting and thinking",
     "restores": {
-     "comfort": 10
+     "curiosity": 8
     },
-    "cooldownKey": "burrow:in",
-    "cooldownMs": 1500000
+    "cooldownKey": "think",
+    "cooldownMs": 1800000,
+    "text": "\"if I find the drip, pressed mud might close it\""
    }
   ],
-  "start": 1798266759905,
-  "end": 1798267240905,
+  "start": 1798273896256.3333,
+  "end": 1798274256256.3333,
   "intent": {
-   "a": "stay",
-   "what": "sit",
-   "said": "sitting quietly by the shavings on the ledge, letting them dry out"
+   "a": "think",
+   "text": "\"if I find the drip, pressed mud might close it\""
   }
  },
  "seed": 1337,
@@ -127,16 +116,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798266673852,
+  "at": 1798273481863,
   "kind": "rain",
   "code": 61,
-  "tempC": 2.9,
-  "rainMm": 2.34,
-  "windKmh": 23,
-  "windFrom": 206,
+  "tempC": 5.4,
+  "rainMm": 1.3,
+  "windKmh": 39,
+  "windFrom": 216,
   "cloud": 100,
-  "day": false,
-  "humidity": 99,
+  "day": true,
+  "humidity": 84,
   "own": true
  },
  "things": [
@@ -170,7 +159,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798266802762,
+   "watered": 1798274035160,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -565,14 +554,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798266802762,
+   "watered": 1798274035160,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 84.87417503544498,
+   "grown": 86.9081397755227,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798266802762,
+   "grownAt": 1798274035160,
    "sawLook": "a twig with a few soft green shoots coming from its buds"
   },
   {
@@ -2180,8 +2169,8 @@
    "designTries": 0,
    "greyFix": 1,
    "clay": {
-    "wet": 67.4,
-    "slump": 0
+    "wet": 96.9,
+    "slump": 0.318
    }
   },
   {
@@ -2418,8 +2407,8 @@
    "designRev": 6,
    "designTries": 0,
    "clay": {
-    "wet": 68,
-    "slump": 0
+    "wet": 97,
+    "slump": 0.318
    },
    "bare": true,
    "desc": "a hollow shell, open at the top"
@@ -2618,7 +2607,16 @@
  "flow": 1,
  "qctx": {
   "home": null,
-  "doing": null
+  "doing": {
+   "kind": "trip",
+   "where": "wood",
+   "x": -7.78,
+   "z": -21.45,
+   "start": 1798266802762,
+   "end": 1798277700281.2556,
+   "mode": "sniff",
+   "label": "off on a long way round, further than usual"
+  }
  },
  "ate": [
   "berrybush",
@@ -2629,7 +2627,7 @@
   "bugpatch"
  ],
  "fireAt": null,
- "chill": 57,
+ "chill": 86,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -2638,7 +2636,7 @@
   "marsh",
   "wood"
  ],
- "strain": 34,
+ "strain": 10,
  "walls": [
   {
    "x": -3.18,
@@ -2701,12 +2699,12 @@
   "toad": 17
  },
  "stray": null,
- "rainAt": 1798266673852,
+ "rainAt": 1798273913981,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798266734905,
+  "at": 1798273415048,
   "words": [
-   "uneasy"
+   "curious"
   ]
  },
  "bookRest": 0,
@@ -2720,7 +2718,7 @@
   "damp": false,
   "read": "Shelters, Shacks and Shanties"
  },
- "stayed": "sit",
+ "stayed": "door",
  "names": {
   "stream": "the running water"
  },
@@ -2936,5 +2934,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798266825021
+ "plannedAt": 1798274074347
 }

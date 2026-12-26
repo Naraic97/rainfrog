@@ -1,201 +1,6 @@
 {
  "events": [
   {
-   "t": 1798256408755.5115,
-   "kind": "work",
-   "place": null,
-   "label": "working with the hard, heavy, knobbly stick and the thin",
-   "text": null
-  },
-  {
-   "t": 1798256492066.8813,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798256519882.031,
-   "kind": "refused",
-   "text": "nobody is visiting right now, and Quill is not close by"
-  },
-  {
-   "t": 1798256519882.031,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798256530230,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798256552055.1108,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "The soft inside smoked. The hard outside did not."
-  },
-  {
-   "t": 1798256558055.1108,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798256587983.4924,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798256613971.3318,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798256642692.4639,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798256670575.481,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798256699369.8813,
-   "kind": "use",
-   "place": "nook",
-   "label": "reading a book in the cafe",
-   "text": null
-  },
-  {
-   "t": 1798256719437,
-   "kind": "browse",
-   "label": "read some more of Shelters, Shacks and Shanties (24% through) in the cafe reading nook (looked up “library: Shelters, Shacks and Shanties”)",
-   "text": "Picking up where it left off: If the walls are kept sprinkled by the help of the garden hose, the grass will keep as green as that on your lawn, and if you have a dirt roof you may allow purple asters and goldenrod to grow upon it (Fig. 62) or plant it with garden flowers. Thatch If you are going to make a thatched…"
-  },
-  {
-   "t": 1798256780639,
-   "kind": "skill",
-   "label": "got better at drum tuning (level 5)",
-   "text": null
-  },
-  {
-   "t": 1798257145370,
-   "kind": "learned",
-   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
-   "text": "Tie the thatch bundles to the poles with twine, letting the bottom ends hang a few inches past the floor / Push four forked sticks into the ground, lay two poles across the forks, then lay more poles across those to make a raised floor / A bog ken is a house on stilts for marshy ground, and a tin pan with a hole in it, slid over the legs, stops varmints from climbing up / Wants to know: What is raffia, and is there anything like it on the island that I could use for tying? / Wants to try: Push four forked sticks into the damp ground at the same height, then lay two poles through the forks to make a little raised platform."
-  },
-  {
-   "t": 1798257213437,
-   "kind": "browse",
-   "label": "read some more of Shelters, Shacks and Shanties (26% through) in the cafe reading nook (looked up “library: Shelters, Shacks and Shanties”)",
-   "text": "Picking up where it left off: This first row should be thus tied near both ends to prevent the wind from getting under it and lifting it up. Next put on another row of wisps of thatch over the first and the butt ends come even with the first, but tie this one to the third row of rafters not shown in diagram. The…"
-  },
-  {
-   "t": 1798257274699,
-   "kind": "refused",
-   "text": "TRY: You have done that: you put some thin wood shavings there half a day ago, and that is where it is. It is dry and crisp, and it stirs at a breath. It goes on by itself, and there is nothing more to do to it for now."
-  },
-  {
-   "t": 1798257648176,
-   "kind": "learned",
-   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
-   "text": "A mattress of sticks laid in layers, each layer crossed over the one below, spreads the weight so the house does not sink into the mud / Push the sharpened posts into soft mud by hand while standing on the mattress, but not too far, because some mud has no bottom / Over water with a hard bottom, knock both ends out of old barrels, slide them down over the posts, and fill them with rocks or gravel to hold them in place / Wants to know: What is a withe, and what is a snow-shoe? I know neither word, and the book says a mattress works \"on the principle of\" one, so I would like to know what it is."
-  },
-  {
-   "t": 1798257714151,
-   "kind": "browse",
-   "label": "read some more of Shelters, Shacks and Shanties (28% through) in the cafe reading nook (looked up “library: Shelters, Shacks and Shanties”)",
-   "text": "Picking up where it left off: Fig. 77 shows a foundation made in this manner; this method is also useful in building piers (Fig. 78). But if you are in the woods, out of reach of barrels or other civilized lumber, you can make yourself cribs by driving a square or a circle of sticks in the ground a short distance…"
-  },
-  {
-   "t": 1798257776205,
-   "kind": "skill",
-   "label": "got better at Shelters (level 2)",
-   "text": null
-  },
-  {
-   "t": 1798258019552,
-   "kind": "refused",
-   "text": "TRY: You have done that: you put some thin wood shavings there half a day ago, and that is where it is. It is dry and crisp, and it stirs at a breath. It goes on by itself, and there is nothing more to do to it for now."
-  },
-  {
-   "t": 1798258087832,
-   "kind": "learned",
-   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
-   "text": "To make a crib in the woods, drive a ring of sticks into the ground, weave roots or bendy branches inside and outside them basket fashion, then lift it out and fill it with stones / To lash a frame, double the rope, run the loop under the cross sticks, pull the loose ends through, bend each end the opposite way under the sticks, then tie them together on top in a square knot / Piles hold up better than stone piers under freezing ice, but if the water rises after the ice has frozen around them, the ice can lift and pull the piles out / Wants to know: What a square knot looks like when it is tied, and what a \"parallelogram\" is, because I do not know that word and the book uses it to describe the shape of the frame."
-  },
-  {
-   "t": 1798258153852,
-   "kind": "browse",
-   "label": "read some more of Shelters, Shacks and Shanties (30% through) in the cafe reading nook (looked up “library: Shelters, Shacks and Shanties”)",
-   "text": "Picking up where it left off: 82, while two gangs of men or boys pull on the ropes and raise the kite frames to the positions shown in Figs. 81 and 88. Be careful, when raising the frames, not to pull them too far so that they may fall on some unwary workman. When the frames are once erected it is an easy matter to…"
-  },
-  {
-   "t": 1798258578773,
-   "kind": "learned",
-   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
-   "text": "Bind the tower's parts with wire, because it holds them tighter than nails and the poles will not split / Drive nails several inches back from the ends of a stick so the wood does not crack / For a one-tree house, spike two split log pieces to the trunk, lay poles across them, then lay another pair at right angles on top / Wants to know: What is a \"kite\", and why would men pull ropes to lift frames that are shaped like one?"
-  },
-  {
-   "t": 1798258645117,
-   "kind": "browse",
-   "label": "read some more of Shelters, Shacks and Shanties (32% through) in the cafe reading nook (looked up “library: Shelters, Shacks and Shanties”)",
-   "text": "Picking up where it left off: 93), or use logs and poles (Fig. 94), after which hang these T's over the ends of your two cross sticks, as in Fig. 94, and spike the uprights of the T's securely to the tree trunks. On top of the T you can rest a two-by-four and support the end by diagonals nailed to the tree trunk…"
-  },
-  {
-   "t": 1798258767197,
-   "kind": "refused",
-   "text": "TRY: You have done that: you put some thin wood shavings there half a day ago, and that is where it is. It is dry and crisp, and it stirs at a breath. It goes on by itself, and there is nothing more to do to it for now."
-  },
-  {
-   "t": 1798259076689,
-   "kind": "learned",
-   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
-   "text": "Spike the T-shaped supports to the tree trunks, then lay a two-by-four on top and brace its end with diagonals nailed to the trunk, with cleats or blocks spiked to the tree below the diagonals to… / In a high wind, a tree-house is not a place to stay long, and a cyclone cellar would be safer. / In New Guinea, the parents take away the ladders at night so the girls cannot climb down until morning. / Wants to know: What is a tomahawk shack, and how can a shack ever turn into an axe house without anyone noticing where one stops?"
-  },
-  {
-   "t": 1798259142892,
-   "kind": "browse",
-   "label": "read some more of Shelters, Shacks and Shanties (34% through) in the cafe reading nook (looked up “library: Shelters, Shacks and Shanties”)",
-   "text": "Picking up where it left off: must be accepted as true only so far as _it is_ possible to build them without an axe; but in looking over the diagram it is evident at a glance that the logs are growing so thick that the necessity of the woodman's axe is more and more apparent; nevertheless, the accompanying caches…"
-  },
-  {
-   "t": 1798259568876,
-   "kind": "learned",
-   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
-   "text": "A prospector's cache is a stick lashed across two trees with the goods hung underneath, swinging like a hammock, high enough that a standing bear cannot reach them / The Susitna cache has table legs cut in a special way, and pieces of tin are tacked round the poles so that claws get no hold / Old backwoodsmen tested an axe by sighting along the handle, and kept the edge so sharp they could whittle with it / Wants to know: How do you tie a pole across two trees so that it holds the weight of goods without slipping?"
-  },
-  {
-   "t": 1798259595077.3853,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798259626338.9456,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"Cut the soft brown inside of the hoof with the flint, lay the shavings under it, and spin the dry sticks hard. Watch for smoke, and say plainly what I see.\""
-  },
-  {
    "t": 1798259635685,
    "kind": "make",
    "label": "put a smooth flat stone away on the workshop shelf, to have room in my pack",
@@ -784,6 +589,213 @@
    "place": "burrow",
    "label": "sitting quietly in the burrow",
    "text": null
+  },
+  {
+   "t": 1798267050827,
+   "kind": "wildfrog",
+   "label": "from the reeds comes a low, soft croak, three times in a row, a little rattly, like a wet stick drawn across a rough stone",
+   "text": null
+  },
+  {
+   "t": 1798267240905,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "feeling along the burrow's roof edges with my feet and face, to find where the rain gets in"
+  },
+  {
+   "t": 1798267600905,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, watching the rain",
+   "text": null
+  },
+  {
+   "t": 1798268082113.3333,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798268220274,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, watching the rain",
+   "text": null
+  },
+  {
+   "t": 1798268594334,
+   "kind": "wildfrog",
+   "label": "out of the wet reeds, a quick run of soft clicks, then one long low note that sags at the end",
+   "text": null
+  },
+  {
+   "t": 1798268701482.3333,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798268962939,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "turning over the flat mat of crisp oak leaves pressed where he sleeps",
+   "text": null
+  },
+  {
+   "t": 1798269148732,
+   "kind": "weather",
+   "label": "a storm set in",
+   "text": null
+  },
+  {
+   "t": 1798269148732,
+   "kind": "weather",
+   "label": "heard thunder roll across the island",
+   "text": null
+  },
+  {
+   "t": 1798269443939,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, watching the rain",
+   "text": null
+  },
+  {
+   "t": 1798269699645,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "turning over the flat mat of crisp oak leaves pressed where he sleeps",
+   "text": null
+  },
+  {
+   "t": 1798269765343,
+   "kind": "weather",
+   "label": "it started to rain",
+   "text": null
+  },
+  {
+   "t": 1798270180645,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798270441857,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "turning over the flat mat of crisp oak leaves pressed where he sleeps",
+   "text": null
+  },
+  {
+   "t": 1798270922857,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"If the wet comes in at one edge, I can stop it with mud, and then the shavings have a dry place to sit.\""
+  },
+  {
+   "t": 1798271282857,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "turning over the flat mat of crisp oak leaves pressed where he sleeps",
+   "text": null
+  },
+  {
+   "t": 1798271370472,
+   "kind": "wildfrog",
+   "label": "in the reeds something croaks, slow and deep, and stops, and a little later croaks again, as if answering itself",
+   "text": null
+  },
+  {
+   "t": 1798271762857,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798271796485.388,
+   "kind": "work",
+   "place": null,
+   "label": "laying his things out side by side",
+   "text": null
+  },
+  {
+   "t": 1798271926442,
+   "kind": "found",
+   "label": "laid out the sticks and the long bendy things, and went over them one at a time",
+   "text": "No two kinds are alike. The pale one weighs next to nothing, and his claw goes into it and leaves a dent. The straight brown one, with pale specks, gives a good way when he leans on it and comes back straight. The white one sheds thin curls that are dry and a bit greasy between the toes, and it creaks when it is leaned on. The reddish one is tacky, and the smell of it stays on his hands. Some of them are damp, and make a dull sound when they knock together. The vine is one thick piece and not many, and it is dry and stiff, and it cracks along the skin where he folds it, and at the broken end there are threads. The leather bends any way at all, and gives a little when it is pulled. The hide is hard as a chip of wood, and rattles. The grass snaps if it is bent sharply."
+  },
+  {
+   "t": 1798272096485.388,
+   "kind": "refused",
+   "text": "you have only just been sitting and thinking"
+  },
+  {
+   "t": 1798272096485.388,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798272108605,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798272130316.401,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, watching the rain",
+   "text": null
+  },
+  {
+   "t": 1798272611524.7341,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798272670122,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, watching the rain",
+   "text": null
+  },
+  {
+   "t": 1798272924298,
+   "kind": "wildfrog",
+   "label": "out of the wet reeds, a quick run of soft clicks, then one long low note that sags at the end",
+   "text": null
+  },
+  {
+   "t": 1798273150122,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798273415048,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, watching the rain",
+   "text": null
+  },
+  {
+   "t": 1798273896256.3333,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"if I find the drip, pressed mud might close it\""
   }
  ]
 }

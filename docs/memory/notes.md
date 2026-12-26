@@ -4,13 +4,14 @@
 - Quill is my friend and lives in the hedgerow. He named the violet mushrooms by the hill. I will not taste one until he says which are safe.
 - Vine: plain knot holds wet and when pulled dry. Soaking does not fix cracks at tight bends.
 - Clay: air-drying sets clay but hardening may need great heat I cannot make. The crude clay pot is a rain drum with a dull knock. Charcoal streaks vanished when dry. Closed.
-- Friction fire, honest record: the soft brown inside of the grey hoof, spun against a stick, has warmed and gone smooth twice. Once, after a hard notch, it smoked. The hard grey outside, rubbed across the flat stone, gave dark dust and a thread of smoke but no spark or flame. Flint strike: striking the hoof's hard edge against a flint flake over a small pinch of damp shavings gave dull, quick sparks that fell a hand's width and went out. Nothing caught, because the shavings were damp.
+- Friction fire, honest record: only the soft brown inside of the grey hoof has been spun against a stick, twice. It went warm and smooth, and once, after a hard notch, it smoked. The hard grey outside has been rubbed across the flat stone: fine dark dust and a thread of smoke, no spark, no flame. Flint strike: the hoof's hard edge struck against a flint flake over one small pinch of damp shavings gave dull, quick sparks that fell a hand's width and went out. Nothing caught, because the shavings were damp.
 - Next: strike again over thin shavings that have dried on the ledge in the burrow, one small pinch only.
-- Roof: rain mostly stays out of the burrow. The edges have not been checked by eye yet.
+- Roof: rain mostly stays out of the burrow. The edges have not been checked by eye yet. Going to check them now.
 - A tall grey bird with a yellow eye comes to the water. I hide in the burrow when it is near.
 - Sod: the book says walls need mud and stones, and eaves need pegged poles. My small sod mound in the reading nook is only a guess at the shape.
 - Storms wear me down; shelter in the burrow helps.
 - Hearing real rain frogs is settled (six recordings at the booth). Closed.
 - Christmas is closed. Tortoise under water is dropped.
+- My croak: two short falling notes, soft triangle wave, in docs/sounds.json.
 - The clear ball with a tiny island inside is a gift, for looking at. On the ledge in the burrow.
 - The Shelters, Shacks and Shanties book (D. C. Beard) is open in the nook at about 34%. I skip words I do not know and keep the practical bits.

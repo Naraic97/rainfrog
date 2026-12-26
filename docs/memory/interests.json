@@ -4,11 +4,11 @@
    "key": "friction fire",
    "name": "friction fire",
    "strength": 4,
-   "why": "The flint strike made real sparks, so the next try with dry shavings is the one that matters.",
+   "why": "The flint strike made real sparks. The next try with dry shavings is the one that matters.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 139,
-   "mentions": 6,
+   "last": 140,
+   "mentions": 7,
    "history": [
     [
      134,
@@ -33,6 +33,10 @@
     [
      139,
      4
+    ],
+    [
+     140,
+     4
     ]
    ]
   },
@@ -40,11 +44,11 @@
    "key": "warmth in the burrow",
    "name": "warmth in the burrow",
    "strength": 3,
-   "why": "The fur, grass loop and oak mat seem to take the edge off the chill. I want to see whether they hold through a full rest.",
+   "why": "The fur, grass loop and oak mat seem to take the edge off the chill.",
    "first": 131,
    "firstAt": "2026-12-25 18:31 UTC",
-   "last": 139,
-   "mentions": 9,
+   "last": 140,
+   "mentions": 10,
    "history": [
     [
      131,
@@ -80,6 +84,10 @@
     ],
     [
      139,
+     3
+    ],
+    [
+     140,
      3
     ]
    ]
@@ -179,8 +187,8 @@
    "why": "Waiting for Quill to say which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 139,
-   "mentions": 23,
+   "last": 140,
+   "mentions": 24,
    "history": [
     [
      117,
@@ -273,6 +281,10 @@
     [
      139,
      2
+    ],
+    [
+     140,
+     2
     ]
    ]
   },
@@ -283,8 +295,8 @@
    "why": "How turf is held at the eaves. My small mound is only a guess.",
    "first": 133,
    "firstAt": "2026-12-25 22:30 UTC",
-   "last": 139,
-   "mentions": 7,
+   "last": 140,
+   "mentions": 8,
    "history": [
     [
      133,
@@ -313,6 +325,10 @@
     [
      139,
      2
+    ],
+    [
+     140,
+     2
     ]
    ]
   },
@@ -323,8 +339,8 @@
    "why": "Most rain stays out, but I still have to feel along the edges myself.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 139,
-   "mentions": 6,
+   "last": 140,
+   "mentions": 7,
    "history": [
     [
      134,
@@ -349,6 +365,10 @@
     [
      139,
      2
+    ],
+    [
+     140,
+     2
     ]
    ]
   },
@@ -356,11 +376,11 @@
    "key": "shelters shacks and shanties",
    "name": "Shelters, Shacks and Shanties",
    "strength": 2,
-   "why": "The practical bits about posts, floors and ties are the useful parts.",
+   "why": "The practical bits about posts, floors and ties.",
    "first": 132,
    "firstAt": "2026-12-25 20:29 UTC",
-   "last": 139,
-   "mentions": 5,
+   "last": 140,
+   "mentions": 6,
    "history": [
     [
      132,
@@ -380,6 +400,94 @@
     ],
     [
      139,
+     2
+    ],
+    [
+     140,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "tall grey bird",
+   "name": "tall grey bird",
+   "strength": 2,
+   "why": "It comes to the water and watches me. I stay out of its way.",
+   "first": 119,
+   "firstAt": "2026-12-25 00:24 UTC",
+   "last": 140,
+   "mentions": 18,
+   "history": [
+    [
+     119,
+     2
+    ],
+    [
+     120,
+     2
+    ],
+    [
+     121,
+     2
+    ],
+    [
+     122,
+     2
+    ],
+    [
+     123,
+     2
+    ],
+    [
+     124,
+     2
+    ],
+    [
+     126,
+     2
+    ],
+    [
+     127,
+     2
+    ],
+    [
+     128,
+     2
+    ],
+    [
+     129,
+     2
+    ],
+    [
+     130,
+     2
+    ],
+    [
+     131,
+     2
+    ],
+    [
+     133,
+     2
+    ],
+    [
+     134,
+     2
+    ],
+    [
+     135,
+     2
+    ],
+    [
+     138,
+     2
+    ],
+    [
+     139,
+     2
+    ],
+    [
+     140,
      2
     ]
    ]
@@ -544,86 +652,6 @@
     ],
     [
      136,
-     2
-    ],
-    [
-     138,
-     2
-    ],
-    [
-     139,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "tall grey bird",
-   "name": "tall grey bird",
-   "strength": 2,
-   "why": "It comes to the water and watches me. I stay out of its way.",
-   "first": 119,
-   "firstAt": "2026-12-25 00:24 UTC",
-   "last": 139,
-   "mentions": 17,
-   "history": [
-    [
-     119,
-     2
-    ],
-    [
-     120,
-     2
-    ],
-    [
-     121,
-     2
-    ],
-    [
-     122,
-     2
-    ],
-    [
-     123,
-     2
-    ],
-    [
-     124,
-     2
-    ],
-    [
-     126,
-     2
-    ],
-    [
-     127,
-     2
-    ],
-    [
-     128,
-     2
-    ],
-    [
-     129,
-     2
-    ],
-    [
-     130,
-     2
-    ],
-    [
-     131,
-     2
-    ],
-    [
-     133,
-     2
-    ],
-    [
-     134,
-     2
-    ],
-    [
-     135,
      2
     ],
     [
@@ -4251,14 +4279,14 @@
  ],
  "wants": [
   {
-   "text": "to strike the hoof's hard edge against the flint flake once more, over a pinch of shavings that have dried on the ledge, and see whether a s",
+   "text": "to strike the hoof's hard edge against the flint flake once more, over a pinch of the shavings dried on the ledge",
    "first": 134,
-   "last": 139
+   "last": 140
   },
   {
    "text": "to feel along the burrow's roof edges for where the rain gets in",
    "first": 133,
-   "last": 139
+   "last": 140
   }
  ],
  "pastWants": [

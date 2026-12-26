@@ -1,29 +1,23 @@
 {
-  "at": 1798266623733,
-  "x": 5.5,
-  "z": -4.5,
-  "yaw": 2.26,
+  "at": 1798273875865,
+  "x": 4.38,
+  "z": -3.58,
+  "yaw": -0.89,
   "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "Ahead, the picture is mostly dark sky above a flat brown ledge. On the left sits a low brown object with a pale top and a ring at one end. On the right lies a long grey-blue log with dark spots, and brown leaves fill the bottom of the picture.",
-    "to your right": "To your right there is mostly dark background. A black, rounded shape rests on the brown ledge, and a pale grey piece sits at the far left edge. Brown leaves cover the bottom of the picture.",
-    "behind you": "Looking behind you, you see a narrow opening framed by twisted brown branches, with a green grassy area beyond it. Inside the opening are a hill, dark green cone-shaped trees, bare brown trees, and some small orange and brown shapes. Thin white streaks fall through a dark blue-grey sky, and the ground in front of you is plain brown.",
-    "to your left": "To your left, a clear glass dome sits on a brown base against the dark background. Inside it are a small green cone-shaped tree and some white specks on a blue-green floor. Leaves lie at the bottom of the picture.",
-    "above": "From high above, the island is mostly green ground with scattered dark green and brown dots that are trees and bushes. A patch of brown rows with a red-and-white striped post lies on the left, and a round dark pond with pale spots sits at the top right. A large round green mound is near the centre-right, a small blue pool sits lower centre, and a thin blue-grey stream winds along the left edge."
+    "ahead": "The frame is made of two tall brown tree trunks, one on each side. Straight ahead is open green grass with clusters of thin green blades, and a pile of grey rocks sits to the left beside pink flowers. A row of pine trees and bare brown trees stands in the distance, and a low building with a red-and-white striped awning and a \"NET CAFE\" sign is on the right. Pale sky with faint rain streaks fills the top.",
+    "to your right": "A huge dark brown curved shape fills most of the view, close enough to look like it is right beside you. In front of it is a flat tan ledge with a rounded top edge, sitting on brown ground. Through a gap on the left you can see thin brown trunks, a green bush, and a faraway building.",
+    "behind you": "Dark brown walls fill the background, and the ground in front is a tan surface. A small glass dome sits on a wooden base, with a tiny green tree and a patch of blue inside. To its right are a small cream cup, a cream block, a long grey bar, and a dark cylinder. In the foreground a large pile of orange-brown leaves lies on the ground.",
+    "to your left": "A large dark brown rock wall fills the upper half of the view. In front of it is a flat tan ledge and brown ground. On the far right edge, grey stone, orange flowers, and a bare branching tree are visible against pale sky.",
+    "above": "This is a top-down view of the whole round island. Green grass covers most of it, with dark brown rows of planted ground on the upper left and a small brown square hut on the lower left. A blue pond sits in the upper right, and a smaller pond sits near the bottom centre. A thin blue stream winds down the left side. Dark green trees are scattered around, a round green mound sits near the centre right, and sand and gre"
   },
   "made": [
     {
       "id": "cmy3uosbe",
       "kind": "own",
       "name": "a quiet listening spot on the stones",
-      "text": "This close-up shows a small wooden frame with sticks and a leafy green bush on top, with a reddish-brown rounded object beneath it. On the right is a brown box with a dark round opening. Yellow flowers grow at the lower left, a pile of brown leaves lies behind, and a pale birch-like trunk stands at the top left."
-    },
-    {
-      "id": "cmy3xkt0e",
-      "kind": "own",
-      "name": "a rain drum set out in the drizzle",
-      "text": "This close-up shows a brown wooden tray with two pale wooden strips lying on its dark surface, and a dark flat stone on the left"
+      "text": "This is a close view of your made listening spot. A brown rounded shape sits on a low wooden frame with a green top, with thin sticks standing up at its sides. Green bushes and yellow flowers surround it, and a pile of orange-brown leaves lies behind. On the right is a brown block"
     }
   ]
 }
