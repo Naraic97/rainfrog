@@ -1,6 +1,7 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
 import { bodyFirst } from './bodyfirst.js?v=20261221zzzzzzzzzzq';
+import { ofHim, deedLabel } from './matter.js?v=20261221zzzzzzzzzzq';
 import { snowing, weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodShown, mergeInterests, weatherInfo, feelingShown, feltNow, coldWords } from './life.js?v=20261221zzzzzzzzzzq';
 import { makeSound } from './sound.js?v=20261221zzzzzzzzzzq';
 import { showBook, shutBook } from './bookview.js?v=20261221zzzzzzzzzzq';
@@ -218,7 +219,7 @@ function dayLog() {
   for (const e of L.events && L.events.length ? L.events : data.events) {
     if (QUIET_KINDS.has(e.kind)) continue;
     if (e.kind === 'think' && e.text) { out.push({ t: e.t, kind: 'say', text: e.text }); continue; }
-    out.push({ t: e.t, kind: e.kind, text: e.label + (e.text ? ` — "${e.text}"` : '') });
+    out.push({ t: e.t, kind: e.kind, text: (e.kind === 'make' ? ofHim(e.label) : e.label) + (e.text ? ` — "${e.text}"` : '') });
   }
   for (const t of L.thoughts || []) out.push({ t: t.at, kind: 'thought', text: t.text, more: t.plan && t.plan.length ? 'then: ' + planLine(t.plan) : '' });
   for (const g of L.gifts || []) {
@@ -233,6 +234,7 @@ function dayLog() {
 }
 
 const KIND_LABEL = { learned: 'took away', thought: 'thought', say: 'said', note: 'note', make: 'made', weather: 'weather', name: 'name', gift: 'given', wish: 'wish', wildfrog: 'heard', farcall: 'heard', reflection: 'reflection', instinct: 'body', sleep: 'asleep', dream: 'dream', radio: 'radio', workshop: 'workshop', talk: 'friend', fire: 'fire', feeling: 'body' };
+const badgeOf = (e) => { const w = e.kind === 'make' ? deedLabel(`${e.text} ${e.more || ''}`) : KIND_LABEL[e.kind]; return w ? w.charAt(0).toUpperCase() + w.slice(1) : ''; };
 
 function renderLife() {
   view.replaceChildren();
@@ -254,7 +256,7 @@ function renderLife() {
       body.append(said); { const m = longText(el, said, `log|${e.t}|${e.kind}`); if (m) body.append(m); } if (e.more) body.append(el('small', 'quiet', e.more));
       nth += 1; const things = thingsIn(`${e.text} ${e.more || ''}`, /^(make|workshop|touch|work|weathered)$/.test(e.kind)).filter((t) => !(nth - shown.get(t.who) < 8)); for (const t of things) shown.set(t.who, nth); if (things.length) body.append(saidThings(live || {}, el, things, toThing));
       { const sc = ((live && live.scenes) || []).find((x) => Math.abs(x.at - e.t) < 1500); if (sc && /^tried\b/i.test(e.text)) { const b = el('button', 'more', 'Watch it'); b.type = 'button'; b.dataset.key = `watch|${e.t}`; b.addEventListener('click', async () => { b.disabled = true; try { const { watch } = await import('./watch.js?v=20261221zzzzzzzzzzq'); if (!watch(sc, at(e.t))) b.textContent = 'It cannot be shown here'; } finally { b.disabled = false; } }); body.append(b); } }
-      row.append(el('span', 'badge', KIND_LABEL[e.kind] ? KIND_LABEL[e.kind].charAt(0).toUpperCase() + KIND_LABEL[e.kind].slice(1) : ''), body); return row;
+      row.append(el('span', 'badge', badgeOf(e)), body); return row;
     }), n === 0, `${kept.length} thing${kept.length === 1 ? '' : 's'}`));
   });
 }
@@ -387,7 +389,7 @@ function showMind() {
   if (t) {
     mindEl.append(el('q', '', `“${t.text}”`));
     const next = planLine(q.slice(0, 3));
-    const did = (live.events || []).filter((e) => e.kind === 'make' && e.label && e.t >= t.at && e.t - t.at < 5000).map((e) => e.label);
+    const did = (live.events || []).filter((e) => e.kind === 'make' && e.label && e.t >= t.at && e.t - t.at < 5000).map((e) => ofHim(e.label));
     if (did.length) mindEl.append(el('small', '', `then he ${did.slice(0, 2).join(', and ')}`)); // what came of the thought, so it does not read as if it were still to do
     { const b = bodyFirst(live.sim, t); if (b) mindEl.append(el('small', '', b)); }
     mindEl.append(el('small', '', `thought ${ago(t.at)}${next ? ' · next: ' + next : ''}`));

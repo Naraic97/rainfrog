@@ -82,6 +82,7 @@ import { folkLines, owlLines, folkPublic } from './folk.js';
 import { missedLines } from './friends.js';
 import { companyLines } from './company.js';
 import { craftsPublic, madeByHim, isShelter } from './crafts.js';
+import { honest } from '../../docs/matter.js';
 import { atWork, busyWith, workingOn, WORK_MIN } from './working.js';
 import { readMoves, moveIds, whereAll } from './belongings.js';
 import { askDear, readDear, feelFor } from './tidy.js';
@@ -1591,6 +1592,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   const same = (problem) => ({ m, needs: sim.needs, problem });
   const can = trial.canTry(m, req, now);
   if (can.error) return same(can.error);
+  req = { ...req, intent: honest(req.intent, [...(m.pack || []), ...((m.workshop || {}).items || []), ...(m.out || []), ...(m.creations || [])].map((i) => i.name)) };
   const room = roomOf(m) - (m.pack || []).length, stuck = sticks.work(req, can.items, room), lot = stuck ? null : sticks.share(req, can.items); if (lot) can.items = lot.items; // a few out of the bundle, not the bundle
   const here = life.pose(sim, now), placeId = trial.placeNear(life.PLACES, here.x, here.z);
   const targets = trial.targetsOf(req, m.creations, life.knownPlaces(sim));
@@ -1615,10 +1617,10 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   ctx.wood = timber.facts(tree, m, can.items); const brewed = axe || mended || salted || burnt || can.items.some((i) => i.sea && !i.sea.fresh) ? null : brew.work(m, sim, req, can.items.map((i) => (fresh.isFresh(i) ? { ...i, name: i.sea.pot, sea: undefined, wetIn: true } : i)), here, now), cropped = axe || mended || salted || burnt || brewed ? null : crops.cut(req, targets), moved = axe || burnt || salted || mended || brewed || cropped ? null : mechanics.work(m, req, can.items, targets, sim.weather || {}); if (axe || burnt || mended || salted || moved || brewed || cropped) ctx.settled = (axe || burnt || mended || salted || brewed || cropped || moved).fact;
   const jp = trial.judgePrompt(m, can.items, req.intent, ctx);
   let v = null;
-  try { const jr = await ask(jp.system, jp.user, env, fetchFn, { temp: 0.8, job: 'trying' }); if (jr.text) { const x = trial.readJudge(jr.text, can.items.map((i) => i.id)); if (!x.error) v = joined.settle(points.join(x, can.items, { ...req, now }), can.items, lot, req); } } catch { /* the island is quiet this time */ }
+  if (!(burnt && burnt.sure)) try { const jr = await ask(jp.system, jp.user, env, fetchFn, { temp: 0.8, job: 'trying' }); if (jr.text) { const x = trial.readJudge(jr.text, can.items.map((i) => i.id)); if (!x.error) v = joined.settle(points.join(x, can.items, { ...req, now }), can.items, lot, req); } } catch { /* the island is quiet this time */ }
   // cutting is settled by the wood and the edge, whether or not anybody was there to put it into words
   if (axe) { v = { ...(v || { what: axe.fact, catchText: '' }), changes: [], usedUp: [], worn: [], effect: null, items: axe.items }; if (axe.fell && !/\b(fell|down|came away|crash\w*|topple\w*)\b/i.test(v.what)) v.what = axe.fact; }
-  if (burnt || mended) { const b = burnt || mended; v = { ...(v || { what: b.fact, catchText: '' }), changes: [], usedUp: b.used || [], worn: [], effect: null, items: b.made || [], high: v && v.high }; if (burnt && (burnt.lit || burnt.bake || (burnt.made || []).length)) v.what = burnt.fact; }
+  if (burnt || mended) { const b = burnt || mended; v = { ...(v || { what: b.fact, catchText: '' }), changes: [], usedUp: b.used || [], worn: [], effect: null, items: b.made || [], high: v && v.high }; if (burnt && (burnt.lit || burnt.bake || burnt.sure || (burnt.made || []).length)) v.what = burnt.fact; if (burnt && burnt.sure) v = { ...v, got: false, spare: !!burnt.spare }; }
   if (brewed || cropped || salted) { const b = brewed || cropped || salted; v = { ...(v || { catchText: '' }), what: b.fact, changes: [], usedUp: b.used || [], worn: [], effect: null, items: b.made || [] }; }
   if (moved) v = { ...(v || { what: moved.fact, catchText: '' }), changes: [], usedUp: [], worn: [], effect: null, items: [] };
   if (v && !v.items.length) v = { ...v, usedUp: (v.usedUp || []).filter((id) => salted || !can.items.some((i) => i.id === id && present.keepsake(i))) };
@@ -1675,7 +1677,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   if (['puddle', 'pond', 'shallows', 'stream', 'shore', 'sands'].includes(placeId) && !burnt && !brewed && !salted && weathering.DIPS.test(`${req.intent} ${v.what}`) && !/\bdr(?:y|ied|ies|ying)\b/i.test(req.intent.replace(/\b(?:if|when|while|as|whether|once|after|until)\b.*$/i, ''))) { const ids = new Set(can.items.map((i) => i.id)); o = { ...o, pack: o.pack.map((i) => (ids.has(i.id) ? weathering.dipped(i) : i)) }; }
   if (!salted) o = { ...o, pack: knots.note(o.pack, [...can.items.map((i) => i.id), ...t.made.map((x) => x.id)], req, v.what, weathering, now) };
   if (v.high && !o.high && can.items.some(high.isDriedFlowers) && fire.nearest(o, here, 5, true)) o = high.begin(o, now);
-  const head = mind.clip(`tried ${req.intent.replace(/^to\s+/i, '').replace(/^(?:i(?:'ll| will| want to| mean to| am going to| would like to)|let me)\s+/i, 'to ')}`, 220);
+  const head = mind.clip(`tried ${req.intent.replace(/^to\s+/i, '').replace(/^try(?:ing)?\s+(?=\S)/i, '').replace(/^(?=(?:strike|spin|rub|press|cut|scrape|tie|hit|knock|put|lay|make|use|turn|twist|push|pull|bend|hold|drop|set|split|dig|wind|wrap)\b)/i, 'to ').replace(/^(?:i(?:'ll| will| want to| mean to| am going to| would like to)|let me)\s+/i, 'to ')}`, 220);
   const tail = [v.what, t.made.length ? `Now holding: ${t.made.map((x) => x.name).join(', ')}.` : '', v.catchText && v.effect ? `Caught: ${v.catchText}.` : ''].filter(Boolean).join(' ');
   o = { ...o, events: [...o.events, { t: now, kind: 'make', label: head, text: tail, ids: can.items.map((i) => i.id) }].slice(-KEEP_EVENTS), lessons: addLesson(o.lessons, { at: now, by: 'hands', text: foundOut(req.intent, v.what) }) };
   { const d = digChannel(o, here, req.intent, targets, can.items, now); if (d) { o = { ...o, channels: d.channels }; o.events[o.events.length - 1] = { ...o.events.at(-1), text: `${o.events.at(-1).text} ${d.saw}` }; o.lessons = [...o.lessons.slice(0, -1), { ...o.lessons.at(-1), text: `${o.lessons.at(-1).text} ${d.saw}` }]; } }
@@ -1688,7 +1690,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
     if (left > 0 && !o.pack.some((i) => i.id === odd.id)) o.pack = [...o.pack, { ...odd, left }].slice(0, 9);
     o = trip.eat({ ...sim, needs }, o, now, all).m;
   } else if (odd && trip.SOWS.test(req.intent)) o = trip.sow(sim, o, now);
-  o = woods.fromTry(o, req, can.items, tree, { what: v.what, chopped: !!axe && !!axe.tool, burnt: !!burnt && can.items.some((i) => i.wood) && /\b(burn\w*|fire|flames?|lit|caught|embers?)\b/i.test(v.what), barkBurnt: !!burnt && can.items.some((i) => i.wood === 'birch' && /bark/i.test(i.name)), ill: (o.sick || {}).at === now }, now);
+  o = woods.fromTry(o, req, can.items, tree, { what: v.what, chopped: !!axe && !!axe.tool, burnt: !!burnt && !!(burnt.lit || (burnt.used || []).length || Object.keys(burnt.edit || {}).length) && can.items.some((i) => i.wood) && /\b(burn\w*|fire|flames?|lit|caught|embers?)\b/i.test(v.what), barkBurnt: !!burnt && can.items.some((i) => i.wood === 'birch' && /bark/i.test(i.name)), ill: (o.sick || {}).at === now }, now);
   o = injuries.slipOf(o, req, can.items, now, Math.random, !!handsShake(m)) || o;
   const names = [...can.items.map((i) => i.name), ...targets.map((x) => x.name)].join(' ');
   o = practiseOn(o, makeLearners(skillsOf(sim, o, memory), 'own', `${req.intent} ${names}`), USE_XP * (t.made.length || (v.changes || []).length ? 2 : 1));
@@ -1768,7 +1770,7 @@ function atItNow(sim, m, done, p, here, now) {
 export async function tryStep(sim, m, now, env, fetchFn = fetch) {
   const p = m.pendingTry; if (life.atSail(sim)) return { sim, m }; if (p && crossing.overThere(sim, m, trial.byName(m, p.req), now)) return { sim, m: { ...m, pendingTry: null } };
   // something he said he would stay in and try, a little while ago, and it was never started: it is taken up now
-  { const last = (m.thoughts || []).at(-1); if (!p && !(m.tryNext || []).length && last && m.meantFrom !== last.at && now - last.at < 45 * 60_000 && (m.tryAt || 0) < last.at) { const req = trial.meantTry(m, (last.plan || []).map((s) => ({ a: 'stay', said: (/^stay in: (.*)/.exec(s) || [])[1] })), now); if (req) m = { ...m, meantFrom: last.at, tryNext: [req], tryNextAt: now }; } }
+  { const last = (m.thoughts || []).at(-1); if (!p && !(m.tryNext || []).length && last && m.meantFrom !== last.at && now - last.at < 45 * 60_000 && (m.tryAt || 0) < last.at) { const req = trial.meantTry(m, (last.plan || []).map((s) => ({ a: 'stay', said: (/^stay in: (.*)/.exec(s) || [])[1] })), now, last.text); if (req) m = { ...m, meantFrom: last.at, tryNext: [req], tryNextAt: now }; } }
   // one that was sending him to water only because a hollow was called a dip is done where he is
   if (p && !p.fetch && !p.tree && WATERS.includes(p.place) && /\b(?:the|a) dip\b/i.test(p.req.intent || '') && !waterFor(sim, m, p.req, life.pose(sim, now))) { const h = life.pose(sim, now); return { sim, m: { ...m, pendingTry: { ...p, at: now, place: nearestPlaceId(h.x, h.z), x: h.x, z: h.z, spot: 'where you are' } } }; }
   // the next go he had in mind, once he has seen how the last one came out
@@ -2075,7 +2077,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   // trying things: the island decides what comes of it, from what the things are like and where he is. If what he wants to work on is
   // somewhere else, he walks there first and the try happens when he arrives (tryStep).
   let tryAt = m.tryAt || 0, tries = m.tries || [], pendingTry = m.pendingTry || null, placeMarks = m.placeMarks || {}, fled = null; const alarmedNow = heron.alarmed(m, now), alarmN = alarmedNow ? m.heron.alarm.n : 0;
-  if (!r.try && !life.atSail(next)) r.try = trial.meantTry({ ...m, pack, pendingTry, tryAt, ...(shelfed ? { workshop: shelfed } : {}) }, r.intents, now);
+  if (!r.try && !life.atSail(next)) r.try = trial.meantTry({ ...m, pack, pendingTry, tryAt, ...(shelfed ? { workshop: shelfed } : {}) }, r.intents, now, r.thought || '');
   if (r.try) {
     const m0 = { ...m, pack, creations, out, ...(shelfed ? { workshop: shelfed } : {}) }, off = crossing.overThere(next, m0, trial.byName(m0, r.try), now), can = off ? { error: off } : trial.canTry(m0, trial.byName(m0, r.try), now);
     const w0 = shelfed || btn.workshop || m.workshop, mt = { ...m, pack, creations, ...(w0 ? { workshop: w0 } : {}) };

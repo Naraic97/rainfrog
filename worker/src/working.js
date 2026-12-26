@@ -7,6 +7,7 @@ export const atWork = (p, doing = 'working something with his hands') => ({ a: '
 // in plain words, what he can be seen to be busy with: the things themselves, and not only "something"
 export function busyWith(names) {
   const n = [...new Set((names || []).filter(Boolean).map((x) => String(x).replace(/^(?:a|an|the|some|my)\s+/i, '').replace(/^a big heap/i, 'big heap').toLowerCase()))].slice(0, 2);
+  const short = (x) => x.replace(/\s+(?:off|from|with|made of|in) .*$/, ''), long = `working with the ${n.join(' and the ')}`; if (long.length > 60) { const two = `working with the ${n.map(short).join(' and the ')}`; return two.length <= 60 ? two : `working with the ${short(n[0])}`.slice(0, 60); }
   return n.length ? `working with the ${n.join(' and the ')}`.slice(0, 60).replace(/\s+\S*$/, (t) => (`working with the ${n.join(' and the ')}`.length > 60 ? '' : t)) : 'working something with his hands';
 }
 // which things he has in his hands for it: first the one that is worked, then the one he works it with

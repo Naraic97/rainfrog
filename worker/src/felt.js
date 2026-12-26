@@ -3,14 +3,14 @@
 import { wetOf } from './weathering.js';
 import { edgeIn } from './thread.js';
 const nm = (i) => String((i && i.name) || ''), bare = (n) => String(n || '').replace(/^(a|an|some|the|one|two|his)\s+/i, ''), HOLD = 34;
-export const isHoof = (i) => i.fungus === 'hoof' && !i.felt, isFeltPiece = (i) => !!i.felt;
+export const isHoof = (i) => !i.felt && (i.fungus === 'hoof' || /\bhoof\b/i.test(i.name || '') && !/\b(?:felt|shavings?|dust|bits)\b/i.test(i.name)), isFeltPiece = (i) => !!i.felt;
 const CUT = /\b(cut\w*|scrap\w*|slic\w*|shav\w*|peel\w*|dig\w*|carv\w*|open\w*|split\w*|scoop\w*|get at|take out|pull\w* out|tear\w*|inside)\b/i, BEAT = /\b(beat\w*|pound\w*|hammer\w*|thump\w*|hit\w*|flatten\w*|tap\w*|bash\w*|knead\w*|stretch\w*|press\w*|roll\w*)\b/i, RUB = /\b(rub\w*|work\w*|press\w*|mix\w*|soak\w*|dust\w*|sprinkl\w*|roll\w*|put|cover\w*|coat\w*|dip\w*|stir\w*)\b/i;
 const isAsh = (i) => /\b(ashes|(?:cold|grey|wood|white|plant|pinch of|handful of|some) ash)\b/i.test(nm(i)) && !/\b(sticks?|rods?|branch|leaf|bow|shaft|bark)\b/i.test(nm(i)), isNitre = (i) => i.mineral === 'nitre' || /\b(cave (?:crust|fur)|nitre|saltpet(?:re|er))\b/i.test(nm(i)), isHeavy = (i) => /\b(stones?|rock|pebble|cobble|hammer\w*|mallet|club|log|stick|wood)\b/i.test(nm(i));
 export const lookOf = (f) => ({ v: 1, parts: [], bit: { k: 'felt', form: f.form, ...(f.fed ? { fed: 1 } : {}), s: f.s || 1 } });
 const padNote = 'Brown and dense, and soft as fur. A finger leaves a dent in it.', sheetNote = 'Brown, thin and stretchy, as soft as the ear of something small. It bends any way it is pulled, and it can be pulled wider.';
 export function work(m, sim, req, items, rnd = Math.random) {
-  const said = `${(req.on || []).join(' ')} ${req.intent || ''}`, R = (o) => ({ used: [], edit: {}, made: [], ...o }), hoof = items.find(isHoof), piece = items.find(isFeltPiece), edge = edgeIn(items);
-  if (/\b(eat|taste|bite|chew|nibble|lick)\b/i.test(said) || /\b(fire|spark\w*|flint|light it|burn\w*|glow\w*|ember\w*|sew\w*|stitch\w*|wound|cut on|graze|bleed\w*)\b/i.test(said) && !CUT.test(String(req.intent || '').replace(/\bcut on\b/i, ''))) return null;
+  const said = `${(req.on || []).join(' ')} ${req.intent || ''}`.replace(/\b(?:wood )?shavings\b/gi, 'curls'), R = (o) => ({ used: [], edit: {}, made: [], ...o }), hoof = items.find(isHoof), piece = items.find(isFeltPiece), edge = edgeIn(items);
+  if (/\b(eat|taste|bite|chew|nibble|lick)\b/i.test(said) || /\b(fire|spark\w*|flint|light it|burn\w*|glow\w*|ember\w*|sew\w*|stitch\w*|wound|cut on|graze|bleed\w*)\b/i.test(said) && !CUT.test(String(req.intent || '').replace(/\bshavings\b/gi, '').replace(/\bcut on\b/i, ''))) return null;
   if (hoof && !piece && CUT.test(said)) {
     if (!edge) return R({ fact: 'He picked at the brown part with his fingers. A few soft crumbs came away. The grey rind round it was as hard as a nut, and he could not get under it.' });
     const s = Math.floor(rnd() * 900) + 1, felt = { form: 'pad', s }; return R({ used: [hoof.id], made: [{ name: 'a pad of soft brown felt', note: padNote, traits: ['soft', 'light', 'fibrous'], model: lookOf(felt), wet: Math.min(30, wetOf(hoof)), kept: { felt, fungus: 'hoof' } }], fact: `He worked the ${bare(nm(edge))} in under the grey rind and went round. The rind came off in hard flakes, and what was left in his hand was brown and gave when he squeezed it.` });

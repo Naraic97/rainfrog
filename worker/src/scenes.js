@@ -3,6 +3,7 @@
 import { look } from './ropes.js';
 import { twirls } from './fire.js';
 import { sized } from './flint.js';
+import { matterOf, struckPair } from '../../docs/matter.js';
 import { handParts } from './handmodels.js';
 import { woodOf } from './points.js';
 const KEEP = 12, BIG = 1800;
@@ -53,7 +54,7 @@ export const moodOf = (end, what) => (end === 'made' ? 'proud' : /\b(bitter|foul
 const mine = (t) => t.replace(/\bhimself\b/gi, 'myself').replace(/\bhis\b/gi, (x) => (x[0] === 'H' ? 'My' : 'my')).replace(/\bhim\b/gi, 'me');
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1), end = (t) => (/[.!?…]$/.test(t) ? t : `${t}.`);
 // all of it, never cut off. What he put as something he was doing ("scraping a hollow") is something he will try doing
-export const saysBefore = (intent) => { const s = mine(whole(String(intent || '').trim()).replace(/^\W*(?:to\s+)/i, '').replace(/^(?:i will|i want to|i mean to|try to|trying to)\s+/i, '')); const l = s.charAt(0).toLowerCase() + s.slice(1); return s ? end(/^(?:(?:sitting|staying|settling)\b[^,]*,\s*)?\w{2,}ing\b/i.test(s) && !/^(?:bring|sing|ring|swing|cling|fling|string|spring)\b/i.test(s) ? `I will try ${l}` : `I will ${l}`) : null; };
+export const saysBefore = (intent) => { const s = mine(whole(String(intent || '').trim()).replace(/^\W*(?:to\s+)/i, '').replace(/^(?:i will|i want to|i mean to|try to|trying to)\s+/i, '').replace(/^try(?:ing)?\s+(?=the |a |an |my |out |to |\w+ing\b)(?:to )?/i, (x, k, all) => (/^try(?:ing)?\s+(?:to |\w+ing\b)/i.test(all) ? '' : 'try '))); const l = s.charAt(0).toLowerCase() + s.slice(1); return s ? end(/^(?:(?:sitting|staying|settling)\b[^,]*,\s*)?\w{2,}ing\b/i.test(s) && !/^(?:bring|sing|ring|swing|cling|fling|string|spring)\b/i.test(s) || /^(?:the|a|an|my|some|its|that|this|two)\b/i.test(s) ? `I will try ${l}` : `I will ${l}`) : null; };
 // one kept when there was only room for so many letters lost its end: it stops at the last whole part of it
 const whole = (t) => (t.length === 200 && !/[.!?]$/.test(t) ? t.replace(/\s+\S*$/, '').replace(/\s+(?:to see\b.*|to|and|then|in|on|the|a|it)$/i, '') : t);
 // he says only what can be said in his own voice: a sentence that has him in it as "he" is left out, and not turned about
@@ -68,6 +69,7 @@ export function handsOf(intent, items, on, act = '', other = false) {
   if (bow && act === 'shoot') return { work: bow, tool: rest.find((x) => /\b(arrow|shaft|spear|stick|dart)\b/i.test(x.name || '')) || rest[0] || null };
   if (act === 'throw') return { work: null, tool: items.find((x) => /\b(spear|javelin|dart|arrow)\b/i.test(x.name || '')) || items[0] || null };
   if (act === 'drill') { const up = rest.find((x) => /\b(stick|spindle|drill|stem|shaft|rod|twig)\b/i.test(x.name || '')) || rest[0] || null; const others = rest.filter((x) => x !== up), wood = others.find((x) => !/\b(flint|flake|stone|rock|knife|axe|blade)\b/i.test(x.name || '')); return { work: wood || others[0] || null, tool: up && /\b(sticks|twigs|rods)\b/i.test(up.name || '') ? oneStick(up) : up, ...(bow ? { bow } : {}) }; } // one of them stands in the other wood, not the whole lot
+  if (['hit', 'tap', 'chop'].includes(act) && items.length > 2) { const p = struckPair(items, intent); if (p && p[0].i !== p[1].i) items = [p[0].i, p[1].i]; } // what only lies there under the blows is not what he strikes with
   const last = (x) => String(x.name || '').toLowerCase().replace(/[^a-z ]+/g, ' ').trim().split(/\s+/).at(-1), tool = (String(intent || '').toLowerCase().match(/\b(?:with|using|against|on|by) (.*)$/) || [])[1] || '';
   if (on || (other && items.length === 1 && ['hit', 'chop', 'tap', 'scrape', 'rub'].includes(act))) return { work: null, tool: items[0] || null }; // what he works at stands on the island: a tree, a rock, something he made
   if (items.length < 2) return { work: items[0] || null, tool: null };
@@ -79,12 +81,14 @@ const bare = (n) => String(n || '').toLowerCase().replace(/^(a|an|the)\s+/, '');
 export const standing = (m, req) => (req.on || []).map((w) => (m.creations || []).find((c) => Number.isFinite(c.x) && (c.id === String(w).toLowerCase() || (c.name && bare(c.name) === bare(w))))).find(Boolean);
 // he goes up to it, near enough to reach
 export function upTo(c, p) { const d = Math.hypot(p.x - c.x, p.z - c.z) || 1; return d > 7 ? {} : { x: Math.round((c.x + ((p.x - c.x) / d) * 1.25) * 100) / 100, z: Math.round((c.z + ((p.z - c.z) / d) * 1.25) * 100) / 100, face: { x: c.x, z: c.z } }; }
+const handsAlone = (items) => ({ work: (items || []).find((i) => (matterOf(i) || {}).kind !== 'loose') || (items || [])[0] || null, tool: null });
 export function sceneOf(m, req, items, verdict, made = []) {
-  const says = req.intent, on = standing(m, req), act = actOf(says), h = handsOf(says, items || [], on, act, !!(req.on || []).length), e = endOf(verdict.what, made);
+  const says = req.intent, on = standing(m, req), act0 = actOf(says), noStick = act0 === 'drill' && !SPUN.test(says) && !on && !(items || []).some((i) => STICKISH.test(i.name || '')), act = noStick ? 'rub' : act0, bareHands = noStick ? handsAlone(items) : null, // with no stick there is nothing to spin, and he is only rubbing
+    h = bareHands || handsOf(says, items || [], on, act, !!(req.on || []).length), e = endOf(verdict.what, made);
   const at = act === 'drill' && SPUN.test(says) ? spun({ work: h.work, tool: h.tool }) : h;
   return { act, n: timesOf(says), hard: forceOf(says), end: e, mood: moodOf(e, verdict.what), say: saysBefore(says), after: saysAfter(verdict.what), work: asWas(at.work), tool: asWas(at.tool), ...(h.bow ? { bow: asWas(h.bow) } : {}), ...(!on && !h.work && h.tool && (req.on || []).length ? { up: 1 } : {}), ...(on ? { on: { ...asWas(on), x: on.x, z: on.z } } : {}), ...(made.length ? { got: asWas(made[0]) } : {}) };
 }
 // only the last few are kept whole, so that it does not grow
 export const thin = (tries) => { let left = KEEP; const out = []; for (const t of [...tries].reverse()) { if (t && t.sc && left-- <= 0) { const { sc, ...rest } = t; out.push(rest); } else out.push(t); } return out.reverse(); };
 // (his words are put together afresh from what was kept of the try, so that one kept before they were put right is right too)
-export const scenesPublic = (m) => (m.tries || []).filter((t) => t && t.sc).map((t) => { const spins = t.intent && SPUN.test(t.intent), sc = spins ? spun({ ...t.sc, act: 'drill' }) : t.sc; return { at: t.t, ...sc, ...(t.intent ? { say: saysBefore(t.intent) } : {}), ...(t.what ? { after: saysAfter(t.what) } : {}), ...(sc.tool && sc.tool.name === 'a thin stick' ? { tool: oneStick(sc.tool) } : {}) }; });
+export const scenesPublic = (m) => (m.tries || []).filter((t) => t && t.sc).map((t) => { const spins = t.intent && SPUN.test(t.intent), none = !spins && t.sc.act === 'drill' && !t.sc.on && ![t.sc.tool, t.sc.work].some((i) => i && STICKISH.test(i.name || '')), sc = spins ? spun({ ...t.sc, act: 'drill' }) : none ? { ...t.sc, act: 'rub', ...handsAlone([t.sc.work, t.sc.tool].filter(Boolean)) } : t.sc; return { at: t.t, ...sc, ...(t.intent ? { say: saysBefore(t.intent) } : {}), ...(t.what ? { after: saysAfter(t.what) } : {}), ...(sc.tool && sc.tool.name === 'a thin stick' ? { tool: oneStick(sc.tool) } : {}) }; });
