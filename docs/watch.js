@@ -5,7 +5,7 @@ import { makeFrog } from './frog.js?v=20261221zzzzzzzzzzu';
 import { NONE } from './face.js?v=20261221zzzzzzzzzzu';
 import { bodyOf } from './creations.js?v=20261221zzzzzzzzzzu';
 import { makeWorkFx, KINDS } from './workfx.js?v=20261221zzzzzzzzzzu';
-import { ACT, clock, stand, landed, soundOf, makeProps, motionOf, lengthOf, faceFor } from './scene.js?v=20261221zzzzzzzzzzu';
+import { clock, stand, landed, noiseOf, makeProps, motionOf, lengthOf, faceFor } from './scene.js?v=20261221zzzzzzzzzzu';
 let R = null, S = null; const canvas = document.createElement('canvas');
 export const drawn = (o) => { const f = window.rfThing; if (!o.model && o.kind) { const b = bodyOf({ ...o, madeAt: 1 }); if (b) return b; } return f(o); };
 function begin() {
@@ -19,7 +19,7 @@ function begin() {
 const smoothly = (u) => { const k = Math.max(0, Math.min(1, u)); return k * k * (3 - 2 * k); };
 // one moment of it, s seconds in: also used for still pictures
 export function moment(sc, s, dt, t) {
-  const C = clock(sc, s), P = stand(sc, C, t), far = sc.act === 'throw' || sc.act === 'shoot'; if (landed(sc, S.was, C)) { const A = ACT[sc.act] || ACT.look; S.fx.once(A.fx, { x: P.W.x, y: P.W.y + 0.12, z: P.W.z }, 0, 0, soundOf(sc)); } S.was = C;
+  const C = clock(sc, s), P = stand(sc, C, t), far = sc.act === 'throw' || sc.act === 'shoot'; if (landed(sc, S.was, C)) { const A = noiseOf(sc, S.was, C); S.fx.once(A.fx, { x: P.W.x, y: P.W.y + 0.12, z: P.W.z }, 0, 0, A.snd); } S.was = C;
   S.frog.update(t, dt, null, { mode: 'idle', speed: 0, energy: 1, face: faceFor(P.feel, NONE), ...motionOf(P) }); S.props.update(sc.at || 'x', sc, P, C, { x: 0, y: 0, z: 0, yaw: 0, size: 1 }, true); S.fx.update(t, dt, sc.act === 'drill' && C.part === 'do' ? 'rub' : null, { x: 0, y: -0.2, z: 0.66, yaw: 0 });
   const out = !far ? 0 : C.part === 'do' ? smoothly((P.T.fly || P.W.fly || 0) * 1.6) : C.part === 'see' ? 1 : C.part === 'after' ? 1 - smoothly(C.u * 3 - 0.6) : 0, reach = sc.act === 'shoot' ? 0.95 : 0.75; // the picture draws back to show where it came down
   const d = far ? 8.6 + out * 6 * reach : 6.6, turn = S.turn + (far ? 0.75 : 0); S.cam.position.set(Math.sin(turn) * d, 2.3, Math.cos(turn) * d + (far ? 1.4 + out * 3.4 * reach : 0.4)); S.cam.lookAt(0, 0.92, far ? 1.5 + out * 3.4 * reach : 0.55);

@@ -40,7 +40,7 @@ import { makeIsle } from './isle.js?v=20261221zzzzzzzzzzu';
 import { freeSide, lowSide } from './screen.js?v=20261221zzzzzzzzzzu';
 import { makeFireFx } from './firefx.js?v=20261221zzzzzzzzzzu';
 import { makeWorkFx, KINDS as WORK } from './workfx.js?v=20261221zzzzzzzzzzu';
-import { ACT, sceneNow, stand, landed, soundOf, makeProps, motionOf, faceFor } from './scene.js?v=20261221zzzzzzzzzzu';
+import { sceneNow, stand, landed, noiseOf, makeProps, motionOf, faceFor } from './scene.js?v=20261221zzzzzzzzzzu';
 import { makeAtWork, atHand } from './atwork.js?v=20261221zzzzzzzzzzu';
 import { makeHandling } from './handling.js?v=20261221zzzzzzzzzzu';
 import { makePlaying } from './playing.js?v=20261221zzzzzzzzzzu';
@@ -388,7 +388,7 @@ renderer.setAnimationLoop(() => {
   }
   if (SN) {
     const at = { x: fx, y: gy + foot.lift + ahead * 0.6, z: fz, yaw: heading, size: FROG_SCALE }, W = sceneP.W, s = Math.sin(heading), c = Math.cos(heading); at.ground = (x, z) => (heightAt(fx + (x * c + z * s) * FROG_SCALE, fz + (z * c - x * s) * FROG_SCALE) - at.y) / FROG_SCALE; props.update(String(SN.sc.at), SN.sc, sceneP, SN.C, at, false);
-    if (landed(SN.sc, sceneWas, SN.C)) workFx.once((ACT[SN.sc.act] || {}).fx, { x: fx + (s * W.z + c * W.x) * FROG_SCALE, y: at.y + (W.y + 0.12) * FROG_SCALE, z: fz + (c * W.z - s * W.x) * FROG_SCALE }, heading, gy, soundOf(SN.sc)); sceneWas = SN.C;
+    const noise = landed(SN.sc, sceneWas, SN.C) && noiseOf(SN.sc, sceneWas, SN.C); if (noise) workFx.once(noise.fx, { x: fx + (s * W.z + c * W.x) * FROG_SCALE, y: at.y + (W.y + 0.12) * FROG_SCALE, z: fz + (c * W.z - s * W.x) * FROG_SCALE }, heading, gy, noise.snd); sceneWas = SN.C;
   }
   const using = !SN && (p.use === 'work' || p.stay === 'pack') && !p.hold && !hands && !p.sleeping ? atHand(hearth.work, hearth, nowMs()) : [], handIds = atWork.update(t, using, wk, { x: fx, y: gy + foot.lift + ahead, z: fz, yaw: heading }); // the very things he is working with
   const busyIds = SN ? [SN.sc.work, SN.sc.tool, SN.sc.got].filter(Boolean).map((o) => o.id) : handIds;
