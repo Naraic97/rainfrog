@@ -1,23 +1,23 @@
 {
-  "at": 1798321523596,
-  "x": -9.3,
-  "z": 2.6,
-  "yaw": -1.52,
-  "near": "the workshop",
+  "at": 1798324450393,
+  "x": 4.2,
+  "z": 5.8,
+  "yaw": 0.39,
+  "near": "the puddle",
   "inCafe": false,
   "views": {
-    "ahead": "Looking ahead into a brown wooden enclosure with shelves holding jars, stones, and small bowls. A pale pile of lumpy rock sits on the floor near the front, and beyond the open side you can see dark green pointed trees and a grey sky.",
-    "to your right": "To the right is a long wooden shelter with a dark brown sloping roof and a low beige wall along its front. Through the open sides you can see a thin bare tree, a pine tree, and a few flat-topped purple plants on the grassy ground.",
-    "behind you": "Behind you, a dark round patch on the grass holds a pile of black lumps and a brown log. Nearby are a small blue-roofed table, tan wooden stumps, a tan ring lying on the grass, and a grey boulder in the bottom right corner. Tall pine trees, bare pale trees, and patches of yellow, pink, and white flowers fill the background.",
-    "to your left": "To your left, the edge of a brown wooden wall stands close by, with a small shelf on its side. On the grass are a lumpy brown rock pile and a couple of grey boulders, and behind them sit a small brown box, bare trees, pine trees, and a grassy slope.",
-    "above": "This is a view from high above the whole island, with the blue pond at the upper right and a smaller pool near the center bottom. A plot of brown rows with green plants sits at the upper left, and a thin blue stream winds down the left edge. Sandy ground runs along the right side, with scattered rocks and dark green bushes across the rest."
+    "ahead": "A round grey boulder with a patch of green moss sits on a grassy slope. Thin bare trees stand behind it, and a dark green pine rises on the right. The pond fills the bottom of the picture, with a curve of grey stones along its edge under pale beige sky.",
+    "to your right": "Tall dark green pine trees stand in the middle distance, and a white birch with black bands leans in from the left. White daisies grow in a cluster in front of the pond, and a round brown ring lies on the grass. The sky is pale and mostly empty.",
+    "behind you": "A low building with a dark wooden roof and a red-and-white striped awning sits across the grass, with blue and yellow umbrellas beside it. A large weeping willow with long thin leaves hangs on the right, next to a grey stone wall and a mound. Bare trees and small pines line the far distance.",
+    "to your left": "Most of the picture is grass and pale sky. A low green mound rises in the middle, with a bare tree on its top. White daisies, purple flowers and a dark green bush grow nearby, and a flat grey stone lies on the right.",
+    "above": "This is the island seen from high above, with the pond as a round blue shape near the upper right. Rectangular brown patches with rows of small plants lie on the left, and a thin blue stream winds down the left edge. Sandy ground rings the outside, and a few grey rocks sit along the right side."
   },
   "made": [
     {
       "id": "cmy4jhby4",
       "kind": "own",
       "name": "a quiet place by a puddle where the",
-      "text": "A close view of a small wooden frame with a yellow cloth top, set on the grass near"
+      "text": "A close view of a small wooden structure with a yellow top and thin posts, standing on the grass. A flat grey stone sits behind it, and a small round pool with grass and a white ball is in the lower right. A brown box with an orange panel and a pile of pale planks sit in the"
     }
   ]
 }

@@ -1,104 +1,6 @@
 {
  "events": [
   {
-   "t": 1798311519380.0884,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798311539380.0884,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting in the mouth of the burrow, looking out at the dark",
-   "text": null
-  },
-  {
-   "t": 1798311943660,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798311976330.0544,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798312013174,
-   "kind": "make",
-   "label": "tried a deep bed of dry shavings packed in the peg's notch, set on the smooth flat stone, spun down with the short stick and the reed cord as the bow's loop, to see whether the loop holds and the dust catches",
-   "text": "He sets the peg on the flat stone, packs a deep bed of shavings into its notch, and loops the reed cord around the peg and the bow's end. There is no short stick to spin, so the peg turns on its own and the cord slides off its rough tip. The breeze lifts the shavings off the bench, and nothing darkens or smokes.",
-   "ids": [
-    "p80",
-    "p82",
-    "p83",
-    "p84",
-    "o85"
-   ]
-  },
-  {
-   "t": 1798312067282,
-   "kind": "radio",
-   "label": "half heard NTS 1 while he was busy",
-   "text": "Dance music plays quickly. It has a high-pitched, happy sound, like people singing with their voices changed."
-  },
-  {
-   "t": 1798312013174,
-   "kind": "work",
-   "place": null,
-   "label": "working with the rough wooden pegs",
-   "text": null
-  },
-  {
-   "t": 1798312085174,
-   "kind": "refused",
-   "text": "you ate at the bug patch not long ago, and there is little left there until more comes"
-  },
-  {
-   "t": 1798312085174,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798312105174,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow for the night",
-   "text": null
-  },
-  {
-   "t": 1798312204971,
-   "kind": "refused",
-   "text": "you are not hungry"
-  },
-  {
-   "t": 1798312204971,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798312238849.388,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"The bow's loop slips at its ends. Try the reed cord, keep the peg on the flat stone, pack the shavings deep, and watch where the spin goes.\""
-  },
-  {
-   "t": 1798312333776,
-   "kind": "folk",
-   "label": "the toad with the yellow stripe came up out of the wet leaves, not far off",
-   "text": null
-  },
-  {
    "t": 1798312400020,
    "kind": "radio",
    "label": "turned the radio off",
@@ -837,6 +739,111 @@
    "place": null,
    "label": "sitting and thinking",
    "text": "\"Keep the loop tight, keep my back to the wind, and blow gently when the red point shows.\""
+  },
+  {
+   "t": 1798321719674.9456,
+   "kind": "use",
+   "place": "wood",
+   "label": "rootling for beetles through the deep leaves under the trees",
+   "text": null
+  },
+  {
+   "t": 1798322228079.5095,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798322256685,
+   "kind": "make",
+   "label": "tried to spin the peg on the flat stone with a pinch of the reed cord shredded into the notch, keep the loop tight, and blow gently when the red point shows, to see whether the flame holds this time.",
+   "text": "He sets the peg in the notch of the flat stone and tries to spin it with his hands, but there is no bow in his hands, only the peg, the stone and the cord. The peg turns a few times and grinds a little grey dust into the notch, with no smoke and no glow. The reed fibres in the notch stay dry and loose, and when he blows on them they just scatter.",
+   "ids": [
+    "p80",
+    "p87",
+    "p86"
+   ]
+  },
+  {
+   "t": 1798322256685,
+   "kind": "work",
+   "place": null,
+   "label": "working with the rough wooden pegs and the smooth flat stone",
+   "text": null
+  },
+  {
+   "t": 1798322328685,
+   "kind": "work",
+   "place": null,
+   "label": "working at something indoors, out of the cold",
+   "text": null
+  },
+  {
+   "t": 1798322628685,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1798322700554,
+   "kind": "found",
+   "label": "came across tiny grey things that jump by the puddle",
+   "text": null
+  },
+  {
+   "t": 1798323009451,
+   "kind": "weather",
+   "label": "it started to drizzle",
+   "text": null
+  },
+  {
+   "t": 1798323539063.3022,
+   "kind": "snack",
+   "place": null,
+   "label": "dabbing up tiny grey things that jump by the puddle",
+   "text": null
+  },
+  {
+   "t": 1798323720895.1577,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798323751526,
+   "kind": "make",
+   "label": "tried to spin the rough peg on the smooth flat stone over a pad of shredded reed cord, with the bow loop held tight, and blow gently on the red point before it greys",
+   "text": "He sets the rough peg in the notch of the flat stone, packs the reed fibre in, and spins the lashed bow with the loop held tight. The peg grinds a little grey dust off its tip and the stone's surface, and the tip grows warm under his fingers, but no smoke rises and no red point shows. When he blows gently, the loose fibres just scatter.",
+   "ids": [
+    "p80",
+    "p85",
+    "p87",
+    "p86"
+   ]
+  },
+  {
+   "t": 1798323751526,
+   "kind": "work",
+   "place": null,
+   "label": "working with the rough wooden pegs and the lashed bow stick",
+   "text": null
+  },
+  {
+   "t": 1798323823526,
+   "kind": "work",
+   "place": null,
+   "label": "working at something indoors, out of the cold",
+   "text": null
+  },
+  {
+   "t": 1798324123526,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
   }
  ]
 }

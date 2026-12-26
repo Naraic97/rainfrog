@@ -1,16 +1,16 @@
 {
- "t": 1798321674983,
+ "t": 1798324633720,
  "pos": {
-  "x": -9.3,
-  "z": 2.6
+  "x": 5.560925717212693,
+  "z": -4.516807752462205
  },
- "yaw": -1.5220544754849652,
+ "yaw": 1.1539576776220828,
  "needs": {
-  "belly": 51.67367672900376,
-  "rest": 74.2426841462409,
-  "social": 51.17625793458084,
-  "curiosity": 100,
-  "comfort": 98.499575
+  "belly": 75.01270204638655,
+  "rest": 70.01687999944934,
+  "social": 48.70180365301652,
+  "curiosity": 89.81086080864799,
+  "comfort": 100
  },
  "cooldowns": {
   "berrybush:pick": 1798322969176.2346,
@@ -18,7 +18,7 @@
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798303617268.6023,
   "wander": 1798320416321.347,
-  "think": 1798321108517.4202,
+  "think": 1798323519674.9456,
   "workshop:workbench": 1798318387686,
   "bugpatch:feed": 1798315232955.292,
   "cafe:browse": 1798249083143.4026,
@@ -35,11 +35,11 @@
   "stray": 1798329173771.2756,
   "stray:east": 1798665573442.0608,
   "stray:north": 1798829563771.2756,
-  "puddle:soak": 1798163087511.4497,
+  "puddle:soak": 1798323839063.3022,
   "greet:v332993": 1798174461607.6558,
   "touch:cmy1feug8": 1798177645489.9434,
   "mailbox:mail": 1798281415297.653,
-  "wood:rootle": 1798283416058.24,
+  "wood:rootle": 1798325528079.5095,
   "greet:v332995": 1798185177589.6562,
   "nook:readbook": 1798260195077.3853,
   "stray:southwest": 1798710586454.0747,
@@ -57,47 +57,128 @@
   },
   {
    "a": "think",
-   "text": "Blow gently on the red point while it is still lit, before it greys."
+   "text": "keep my back to the wind, lean in and blow gently on the red point before it greys"
+  },
+  {
+   "a": "use",
+   "place": "burrow"
   }
  ],
  "recent": [
+  "go",
+  "go",
   "think",
+  "use:wood",
   "go",
-  "wander",
+  "use:puddle",
   "go",
-  "go",
-  "go",
-  "go",
-  "think"
+  "use:puddle"
  ],
  "act": {
-  "kind": "think",
-  "place": null,
+  "kind": "use",
+  "place": "puddle",
   "segs": [
    {
+    "k": "walk",
+    "start": 1798324123526,
+    "end": 1798324124824.3394,
+    "from": {
+     "x": 5.560925717212693,
+     "z": -4.516807752462205
+    },
+    "to": {
+     "x": 4.3390640511950185,
+     "z": -3.550143314614106
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798324124824.3394,
+    "end": 1798324126241.006,
+    "from": {
+     "x": 4.3390640511950185,
+     "z": -3.550143314614106
+    },
+    "to": {
+     "x": 3.0233366425493724,
+     "z": -2.4736390711767595
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798324126241.006,
+    "end": 1798324128201.8042,
+    "from": {
+     "x": 3.0233366425493724,
+     "z": -2.4736390711767595
+    },
+    "to": {
+     "x": 1.6,
+     "z": -0.6000000000000001
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798324128201.8042,
+    "end": 1798324133958.4429,
+    "from": {
+     "x": 1.6,
+     "z": -0.6000000000000001
+    },
+    "to": {
+     "name": "the puddle",
+     "x": 4.2,
+     "z": 5.8,
+     "uses": {
+      "soak": {
+       "doing": "sitting in the puddle",
+       "minutes": 15,
+       "cooldown": 5,
+       "restores": {
+        "comfort": 35,
+        "belly": 5
+       }
+      }
+     }
+    }
+   },
+   {
     "k": "do",
-    "start": 1798321359674.9456,
-    "end": 1798321719674.9456,
+    "start": 1798324133958.4429,
+    "end": 1798325033958.4429,
     "at": {
-     "x": -9.3,
-     "z": 2.6
+     "name": "the puddle",
+     "x": 4.2,
+     "z": 5.8,
+     "uses": {
+      "soak": {
+       "doing": "sitting in the puddle",
+       "minutes": 15,
+       "cooldown": 5,
+       "restores": {
+        "comfort": 35,
+        "belly": 5
+       }
+      }
+     }
     },
-    "planned": 360000,
-    "use": "think",
-    "doing": "sitting and thinking",
+    "planned": 900000,
+    "use": "soak",
+    "place": "puddle",
+    "doing": "sitting in the puddle",
     "restores": {
-     "curiosity": 8
+     "comfort": 35,
+     "belly": 5
     },
-    "cooldownKey": "think",
-    "cooldownMs": 1800000,
-    "text": "\"Keep the loop tight, keep my back to the wind, and blow gently when the red point shows.\""
+    "cooldownKey": "puddle:soak",
+    "cooldownMs": 300000
    }
   ],
-  "start": 1798321359674.9456,
-  "end": 1798321719674.9456,
+  "start": 1798324123526,
+  "end": 1798325033958.4429,
   "intent": {
-   "a": "think",
-   "text": "\"Keep the loop tight, keep my back to the wind, and blow gently when the red point shows.\""
+   "a": "use",
+   "place": "puddle"
   }
  },
  "seed": 1337,
@@ -111,16 +192,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798321134830,
-  "kind": "overcast",
-  "code": 3,
-  "tempC": 3.5,
-  "rainMm": 0,
-  "windKmh": 12,
-  "windFrom": 256,
-  "cloud": 84,
+  "at": 1798324248598,
+  "kind": "drizzle",
+  "code": 51,
+  "tempC": 3.7,
+  "rainMm": 0.09,
+  "windKmh": 9,
+  "windFrom": 252,
+  "cloud": 86,
   "day": true,
-  "humidity": 77,
+  "humidity": 78,
   "own": true
  },
  "things": [
@@ -154,7 +235,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798321636759,
+   "watered": 1798324618060,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -549,14 +630,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798321636759,
+   "watered": 1798324618060,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 99.27089521946293,
+   "grown": 100.08872721142482,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798321636759,
+   "grownAt": 1798324618060,
    "sawLook": "a small bush of thin upright shoots, too young to spare more than one or two"
   },
   {
@@ -2164,7 +2245,7 @@
    "designTries": 0,
    "greyFix": 1,
    "clay": {
-    "wet": 71.6,
+    "wet": 71.2,
     "slump": 2.145
    },
    "clayLook": "soft and shapeless, sagging into itself",
@@ -2406,7 +2487,7 @@
    "designRev": 6,
    "designTries": 0,
    "clay": {
-    "wet": 71.7,
+    "wet": 71.3,
     "slump": 2.174
    },
    "clayLook": "soft and shapeless, sagging into itself",
@@ -2627,7 +2708,7 @@
    "designRev": 6,
    "designTries": 0,
    "clay": {
-    "wet": 12,
+    "wet": 14,
     "slump": 0
    },
    "clayLook": "dry and hard",
@@ -3320,11 +3401,11 @@
   "stones and sprouts": 104.52,
   "sounds rain frog call": 30.5,
   "clay shaping": 15,
-  "rain drums": 106.52,
+  "rain drums": 108.02,
   "strawberry rain frog calls": 10,
   "sprout and stones": 2.5,
   "seeds": 3,
-  "rain drops": 71.52,
+  "rain drops": 73.02,
   "rawhide and drum skins": 25,
   "drum sounds": 32.5,
   "drip sounds": 15,
@@ -3335,7 +3416,8 @@
   "clay setting": 20,
   "radio bells": 2.5,
   "warmth in the burrow": 1,
-  "rain frog call": 2.5
+  "rain frog call": 4,
+  "tortoise under water": 1.5
  },
  "interests": [
   {
@@ -3391,12 +3473,12 @@
    "name": "plant fibres"
   },
   {
-   "key": "calls",
-   "name": "calls"
-  },
-  {
    "key": "tall grey bird",
    "name": "tall grey bird"
+  },
+  {
+   "key": "calls",
+   "name": "calls"
   },
   {
    "key": "hide and skin softening",
@@ -3459,16 +3541,16 @@
    "name": "What things are worth"
   },
   {
+   "key": "rain frog call",
+   "name": "rain frog call"
+  },
+  {
    "key": "glass bottles",
    "name": "Glass bottles"
   },
   {
    "key": "hemp and cannabis seeds",
    "name": "hemp and cannabis seeds"
-  },
-  {
-   "key": "rain frog call",
-   "name": "rain frog call"
   },
   {
    "key": "violet mushrooms",
@@ -3525,15 +3607,15 @@
   }
  },
  "ate": [
-  "log",
   "bugpatch",
   "shallows",
   "bugpatch",
   "bugpatch",
-  "berrybush"
+  "berrybush",
+  "wood"
  ],
  "fireAt": null,
- "chill": 46,
+ "chill": 40,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -3543,7 +3625,7 @@
   "wood",
   "sands"
  ],
- "strain": 13,
+ "strain": 15,
  "walls": [
   {
    "x": -3.18,
@@ -3621,11 +3703,12 @@
   "toad": 17
  },
  "stray": null,
- "rainAt": 1798288281610,
+ "rainAt": 1798324435466,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798321134830,
+  "at": 1798323560429,
   "words": [
+   "cold",
    "hopeful"
   ]
  },
@@ -3636,8 +3719,8 @@
    "p75",
    "p76",
    "p69",
-   "p86",
    "p85",
+   "p86",
    "p80",
    "p87"
   ],
@@ -3655,7 +3738,7 @@
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 792.52,
+   "xp": 808.52,
    "level": 5
   },
   {
@@ -3667,13 +3750,13 @@
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 482.52,
+   "xp": 484.02,
    "level": 5
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 468.12,
+   "xp": 469.62,
    "level": 5
   },
   {
@@ -3731,15 +3814,15 @@
    "level": 5
   },
   {
-   "key": "calls",
-   "name": "calls",
-   "xp": 157.6,
+   "key": "tall grey bird",
+   "name": "tall grey bird",
+   "xp": 163,
    "level": 4
   },
   {
-   "key": "tall grey bird",
-   "name": "tall grey bird",
-   "xp": 155,
+   "key": "calls",
+   "name": "calls",
+   "xp": 157.6,
    "level": 4
   },
   {
@@ -3757,7 +3840,7 @@
   {
    "key": "tortoise under water",
    "name": "tortoise under water",
-   "xp": 92,
+   "xp": 93.5,
    "level": 3
   },
   {
@@ -3833,6 +3916,12 @@
    "level": 1
   },
   {
+   "key": "rain frog call",
+   "name": "rain frog call",
+   "xp": 6,
+   "level": 0
+  },
+  {
    "key": "glass bottles",
    "name": "Glass bottles",
    "xp": 6,
@@ -3842,12 +3931,6 @@
    "key": "hemp and cannabis seeds",
    "name": "hemp and cannabis seeds",
    "xp": 6,
-   "level": 0
-  },
-  {
-   "key": "rain frog call",
-   "name": "rain frog call",
-   "xp": 4.5,
    "level": 0
   },
   {
@@ -3875,5 +3958,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798321689216
+ "plannedAt": 1798324643050
 }
