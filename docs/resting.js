@@ -4,8 +4,8 @@
 //   settle           one solid thing put down (a cup, a drum, a cairn): it tips with the ground under the whole of it, and beds in a little where the ground bends
 //   found            what is built (a wall, a bench, a post): it stays level, and its foot goes down to the ground all round
 // Only drawing. The frog cannot change this file.
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzq';
-import { standAt } from './stance.js?v=20261221zzzzzzzzzzq';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzr';
+import { standAt } from './stance.js?v=20261221zzzzzzzzzzr';
 // how high up something stands (a book on the bookcase). For a mushroom the same word is the time it came up, which is no height at all
 export const liftOf = (o) => { const u = Number(o && o.up) || 0; return u > 0 && u < 30 ? u : 0; };
 const RING = Array.from({ length: 8 }, (_, i) => [Math.cos(i * Math.PI / 4), Math.sin(i * Math.PI / 4)]);
