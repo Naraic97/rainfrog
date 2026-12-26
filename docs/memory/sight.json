@@ -1,23 +1,16 @@
 {
-  "at": 1798295546937,
-  "x": -9.3,
-  "z": 2.6,
-  "yaw": -0.07,
-  "near": "the workshop",
+  "at": 1798300437210,
+  "x": 4.34,
+  "z": -3.55,
+  "yaw": -0.89,
+  "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "A brown lumpy shape with small pebbles sits in the grass in front of you. Behind it are a clay pot on a brown block, grey stones, and a hillside with birch and pine trees. A heap of dry golden leaves lies at the foot of the slope, and a wooden shelf with blue-grey round objects stands on the right.",
-    "to your right": "To your right is an open wooden hut with brown walls and shelves holding jars, bowls, and a red object. A pale clay vase hangs on the side wall, and a pale brown lump sits on the floor. Outside, the green grass has purple-topped plants, a bent tree, and a pale sun in the sky.",
-    "behind you": "Behind you is a long open wooden shelter with a dark brown sloped roof and a low tan wall. A dark pine tree and a bare grey tree stand to the left, with grey stones at their base. A blue-roofed canopy sits far off on the right, and most of the foreground is plain green grass.",
-    "to your left": "To your left is a blue-roofed shelter with a table and two low stumps beneath it. A round brown dome sits behind it, and a few tall pines stand further back. In the near ground, a dark grey disc holds a brown log and a pile of red lumpy shapes, and a tan ring lies on the grass.",
-    "above": "This is an overhead view of the whole island, with the pond as a pale blue circle at upper right and a smaller blue pond in the middle-lower area. A thin blue river winds down the left edge. Brown rows of garden beds sit in the upper left, and scattered round trees and grey stones fill the rest of the green ground."
+    "ahead": "A pale grey sky fills the top of the picture, with dark brown tree trunks framing the left and right edges. Ahead, a dark brown mound sits in a flat, pale green circle of ground with a small dark stump beside it. A grey stack of rocks is on the left, and tall dark green cone-shaped trees stand farther back. On the right, a building with a red and white striped awning has a sign reading \"NET CAFE.\" Pink flowers grow i",
+    "to your right": "Most of the picture is a large, dark brown tree trunk filling the upper middle. A flat tan slab sticks out on the right, and brown ground fills the bottom. At the far left edge, you can see a small part of the building with a striped awning and a green potted bush.",
+    "behind you": "The walls and floor are brown, and the light is dim. A pile of orange and brown leaves lies on the ground in the middle. On the left, a clear glass ball sits on a small brown base, with a tiny green tree inside. A small tan roll lies on the ledge, and a dark grey block rests at the far right.",
+    "to your left": "A large dark brown wall fills the left side, with a flat tan ledge in front of it and brown ground at the bottom. On the right, two tree trunks rise up near a grey stack of rocks. A pink flower and a bare, thin tree are visible at the edges.",
+    "above": "This is a view from high above, showing mostly green ground. A large brown fenced patch with rows of green plants sits on the left, with a red and white striped post beside it. A round blue pond with pale spots is at the top right, and a small blue pool is near the bottom middle. A thin blue stream winds along the far left edge"
   },
-  "made": [
-    {
-      "id": "cmy3uosbe",
-      "kind": "own",
-      "name": "a quiet listening spot on the stones",
-      "text": "This close-up shows a green-and-brown woven mat of sticks leaning against a brown lumpy shape. A pile of dry leaves lies behind it, and a brown box with a round dark hole sits on the right. Yellow bu"
-    }
-  ]
+  "made": []
 }
