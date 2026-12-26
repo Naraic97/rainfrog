@@ -1,0 +1,85 @@
+// The land behind the high ridge: the open heath with the leaning stone, the lake with its two brooks and the old alder, and the rough ground all along the coast from there round to the wood
+// and the marsh. Plain scenery from fixed seeds, given as it lies now (terrain.js has the shape of the ground). The frog cannot change this file.
+import { nearestLast, thins } from './thinned.js?v=20261221zzzzzzzzzzza';
+import { windy } from './breeze.js?v=20261221zzzzzzzzzzza';
+import { PLACES } from './life.js?v=20261221zzzzzzzzzzza';
+import { waterMaterial, withDepth } from './water.js?v=20261221zzzzzzzzzzza';
+import { inland, narrow } from './widen.js?v=20261221zzzzzzzzzzza';
+import { strip, runs } from './stream.js?v=20261221zzzzzzzzzzza';
+import { foliage } from './handmade.js?v=20261221zzzzzzzzzzza';
+import { leafOn } from './leaves.js?v=20261221zzzzzzzzzzza';
+import { TREES } from './trees.js?v=20261221zzzzzzzzzzza';
+import { heightAt, streamAt, lakeOut, brookAt, BROOKS, LAKE, ISLET, HEATH, LEANER, ALDER } from './terrain.js?v=20261221zzzzzzzzzzza';
+const near = (x, z, p) => Math.hypot(x - p.x, z - p.z), ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+// the thin sandy ways over the heath: they come up from under the ridge, meet by the leaning stone and go on toward the sea and down to the brook
+const WAYS = [[[-26.8, -4.4], [-29, -5.4], [HEATH.x, HEATH.z], [-34.2, -8.6], [-35.4, -11.4]], [[HEATH.x, HEATH.z], [-32.8, -3], [-31, -0.6], [-30.6, 2]], [[-34.2, -8.6], [-31.4, -10.8], [-28.6, -12.4]]];
+export function heathWay(x, z) { let d = 9; for (const W of WAYS) for (let i = 0; i < W.length - 1; i++) { const [ax, az] = W[i], [bx, bz] = W[i + 1], dx = bx - ax, dz = bz - az, u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); d = Math.min(d, Math.hypot(x - ax - dx * u, z - az - dz * u)); } return d + 0.12 * Math.sin(x * 2.3 + z * 1.9); }
+const heathy = (x, z) => 1 - ease(4.6, 7.6, Math.hypot(x - HEATH.x, (z - HEATH.z) * 0.74) + 0.4 * Math.sin(x * 1.3 + z * 0.7));
+// the colour of the ground there (multiplies the grass green)
+export function westTint(c, x, z) {
+  if (x > -16) return; const mix = (r, g, b, k) => { c.r += (r - c.r) * k; c.g += (g - c.g) * k; c.b += (b - c.b) * k; }, spot = 0.25 * (Math.sin(x * 3.1 + z * 1.7) + Math.sin(x * 1.3 - z * 2.9));
+  const k = heathy(x, z); if (k > 0) { mix(0.98, 0.74, 0.86, 0.72 * k); mix(1.5, 1.16, 1.12, 0.85 * k * (1 - ease(0.22, 0.62, heathWay(x, z)))); }
+  const o = lakeOut(x, z); if (o < 2.4) { mix(1.12, 0.98, 0.92, 0.8 * (1 - ease(0.2, 1.5, o + spot * 0.5))); if (o < 0) mix(0.8, 0.86, 0.84, 0.7 * ease(0, -2, o)); if (near(x, z, ISLET) < ISLET.r) mix(0.94, 1.02, 0.84, 0.8); }
+  const b = brookAt(x, z).d; if (b < 1.4) mix(b < 0.55 ? 0.92 : 0.8, b < 0.55 ? 0.8 : 0.9, b < 0.55 ? 0.8 : 0.62, 0.8 * Math.min(1, (1.4 - b) / 0.8));
+}
+
+export function makeWest(THREE, { scene, sky, batch, std, lies, mark, standing, stoneG, grassG, blade, reedG }) {
+  let a0 = 60607; const rand = () => { a0 = (a0 * 16807) % 2147483647; return a0 / 2147483647; }, pick = (l) => l[Math.floor(rand() * l.length)], solids = [], leaves = [], V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const at = (x, z, o) => ({ x, y: heightAt(x, z), z, ...o }), dry = (x, z, m = 0.3) => lakeOut(x, z) > m && brookAt(x, z).d > 0.75 && streamAt(x, z).d > 0.9;
+  const some = (n, tries, f) => { const out = []; for (let i = 0; i < tries && out.length < n; i++) { const t = f(); if (t) out.push(t); } return out; };
+  // ---- the heath ----
+  const inHeath = () => { const a = rand() * 6.283, r = Math.sqrt(rand()) * 7.4; return [HEATH.x + Math.cos(a) * r, HEATH.z + (Math.sin(a) * r) / 0.74]; }, bare = (x, z, m) => heathWay(x, z) < m || near(x, z, HEATH) < 1.5 || near(x, z, LEANER) < 2.5 || inland(x, z) < 2.2 || brookAt(x, z).d < 0.9;
+  const cushion = foliage(THREE, 0.3, 3), sprig = new THREE.ConeGeometry(0.035, 0.2, 4); sprig.translate(0, 0.1, 0);
+  const heather = nearestLast('heath', some(560, 3000, () => { const [x, z] = inHeath(); if (rand() > heathy(x, z) * 1.15 || bare(x, z, 0.5)) return null; const k = 0.55 + rand() * 0.75; return at(x, z, { sx: k, sy: k * (0.5 + rand() * 0.3), sz: k * (0.8 + rand() * 0.4), ry: rand() * 6, c: pick([0x8f6d94, 0x7f5f86, 0x9a7a9c, 0x75586f, 0x86685e, 0x74804f, 0x6d7a4c]) }); }));
+  mark('heather', 0.16, 0.24, heather, true); thins(batch(cushion, windy(std(0xffffff), { flutter: 0.01 }), heather, true), 'heath', 'flowers', 1, standing('heather', heather));
+  batch(sprig, std(0xffffff), heather.filter((t) => t.c !== 0x74804f && t.c !== 0x6d7a4c).flatMap((t) => Array.from({ length: 4 }, () => { const a = rand() * 6.283, r = 0.2 * t.sx * rand(); return { x: t.x + Math.cos(a) * r, y: t.y + 0.15 * t.sy, z: t.z + Math.sin(a) * r, sx: 0.8, sy: 0.7 + rand() * 0.6, rx: (rand() - 0.5) * 0.7, rz: (rand() - 0.5) * 0.7, c: pick([0xa584aa, 0xb394b4, 0x967399]) }; })), true);
+  // low wiry bushes with small dark berries, nearest to where he stands to eat
+  const wiry = nearestLast('heath', some(40, 900, () => { const a = rand() * 6.283, r = 1.3 + rand() * 4.4, x = HEATH.x + Math.cos(a) * r, z = HEATH.z + Math.sin(a) * r; return bare(x, z, 0.42) && near(x, z, HEATH) > 1.5 ? null : near(x, z, LEANER) < 2.4 ? null : at(x, z, { sx: 0.75 + rand() * 0.35, sy: 0.5 + rand() * 0.2, ry: rand() * 6, c: pick([0x4f6d3c, 0x587843, 0x476336, 0x7a4f3c]) }); }));
+  mark('bilberry', 0.18, 0.26, wiry, true); batch(cushion, windy(std(0xffffff), { flutter: 0.012 }), wiry, true);
+  const berries = wiry.flatMap((t) => Array.from({ length: 6 }, () => { const a = rand() * 6.283, e = 0.25 + rand() * 0.9, R = 0.29; return { x: t.x + Math.cos(a) * Math.cos(e) * R * t.sx, y: t.y + Math.sin(e) * R * t.sy + 0.03, z: t.z + Math.sin(a) * Math.cos(e) * R * t.sx, sx: 0.8 + rand() * 0.5, c: pick([0x2b2a4d, 0x35345f, 0x232243]) }; }));
+  thins(batch(new THREE.SphereGeometry(0.026, 8, 6), std(0xffffff, { roughness: 0.55 }), berries, true), 'heath', 'berries', 6);
+  // the leaning stone: a great slab with its back edge on the ground, held up in front by another, and the dry hollow under it. One goes in from the front
+  {
+    const g = new THREE.Group(), rough = (w, h, d, s) => { const q = new THREE.BoxGeometry(w, h, d, 9, 5, 8), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = Math.sin(x * 3.1 + s) * Math.cos(z * 2.7 + s) * 0.5 + Math.sin(x * 7 + y * 5 + z * 6 + s) * 0.3, e = 1 - 0.13 * Math.abs((2 * x) / w) ** 3 * Math.abs((2 * z) / d) ** 3; p.setXYZ(i, x * e + 0.04 * n, y * (1 + 0.16 * n), z * e + 0.05 * n); } q.computeVertexNormals(); return q; };
+    const y0 = heightAt(LEANER.x, LEANER.z), slab = new THREE.Mesh(rough(3.3, 0.42, 2.5, 1), std(0x8c8a84)), post = new THREE.Mesh(rough(0.62, 1.5, 0.66, 4), std(0x7f7d79)), foot = new THREE.Mesh(rough(0.7, 0.55, 0.8, 7), std(0x86837b));
+    slab.position.set(0, 0.88, -0.32); slab.rotation.x = -0.52; slab.rotation.z = 0.05; post.position.set(-1.28, 0.62, 0.55); post.rotation.z = -0.06; foot.position.set(1.42, 0.2, 0.62); foot.rotation.y = 0.5;
+    const pad = new THREE.Mesh(foliage(THREE, 0.5, 3), std(0x74804f)); pad.position.set(0.8, 1.16, -0.2); pad.scale.set(1.2, 0.22, 0.8); pad.rotation.x = -0.52; for (const m of [slab, post, foot]) { m.castShadow = m.receiveShadow = true; }
+    g.add(slab, post, foot, pad); g.position.set(LEANER.x, y0, LEANER.z); g.rotation.y = 0.55; scene.add(g);
+    const c = Math.cos(0.55), s = Math.sin(0.55), W = (x, z) => ({ x: LEANER.x + x * c + z * s, z: LEANER.z - x * s + z * c }); for (const [x, z, r] of [[-1.2, -1.2, 0.36], [-0.4, -1.3, 0.36], [0.4, -1.3, 0.36], [1.2, -1.2, 0.36], [-1.28, 0.5, 0.3], [1.42, 0.62, 0.34]]) solids.push({ ...W(x, z), r });
+    lies('leaningstone', 'heath', 0.8, 0.9, [{ ...g.position, x: LEANER.x, z: LEANER.z, y: y0 + 0.6 }], 1, false, true);
+  }
+
+  // ---- the lake ----
+  const lakeM = waterMaterial(THREE, { sky, shallow: 0x86bdb0, deep: 0x1f5a6e, clear: 0.62, wave: 0.12, scale: 1.5, foam: 0.12 });
+  { const g = new THREE.RingGeometry(0.001, 1, 120, 30), p = g.attributes.position; g.rotateX(-Math.PI / 2); for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), k = Math.hypot(p.getX(i), p.getZ(i)); let rim = 0.8; while (rim < 1.3 && lakeOut(LAKE.x + Math.cos(a) * rim * LAKE.rx, LAKE.z + Math.sin(a) * rim * LAKE.rz) < 0.28) rim += 0.01; p.setXYZ(i, Math.cos(a) * k * rim * LAKE.rx, 0, Math.sin(a) * k * rim * LAKE.rz); } g.computeVertexNormals();
+    const m = new THREE.Mesh(withDepth(THREE, g, LAKE.x, LAKE.z, LAKE.y, heightAt), lakeM); m.position.set(LAKE.x, LAKE.y, LAKE.z); m.renderOrder = 1; scene.add(m); lies('lakewater', 'lake', 0.02, 2.4, [{ x: LAKE.x + 1.5, y: LAKE.y, z: LAKE.z + 0.4 }], 1, false, true); }
+  // round stones in the shallows and along the edge
+  const greys = [0x8d8c88, 0x9b9993, 0x77787a, 0xa8a39a, 0xb9ae9c, 0x6d6f73], peb = new THREE.IcosahedronGeometry(0.1, 1), round = (lo, hi) => { const a = rand() * 6.283, k = 0.7 + rand() * 0.6, x = LAKE.x + Math.cos(a) * LAKE.rx * k, z = LAKE.z + Math.sin(a) * LAKE.rz * k, o = lakeOut(x, z); return o > lo && o < hi ? [x, z] : null; };
+  const stones = nearestLast('lake', some(330, 4000, () => { const q = round(-0.9, 0.55); return q && at(...q, { sx: 0.5 + rand() * rand() * 1.7, sy: 0.4 + rand() * 0.3, sz: 0.5 + rand() * 0.8, ry: rand() * 6, c: pick(greys) }); })); for (const t of stones) t.y += 0.02; thins(batch(peb, std(0xffffff), stones, true), 'lake', 'stones'); lies('lakestones', 'lake', 0.05, 0.16, stones, 5, false, true);
+  // reeds along the west and the north of it, away from where the brooks run and from the open bank
+  const reeds = nearestLast('lake', some(150, 5000, () => { const q = round(-0.5, 0.35); if (!q || near(...q, PLACES.lake) < 3 || brookAt(...q).d < 0.8 || Math.sin(Math.atan2(q[1] - LAKE.z, q[0] - LAKE.x) * 3 + 0.8) < 0.1) return null; return at(...q, { sx: 1, sy: 0.9 + rand() * 0.9, rx: (rand() - 0.5) * 0.24, rz: (rand() - 0.5) * 0.24, c: pick([0x8a9a55, 0x9aa562, 0x748a4c, 0xb3a86a]) }); }));
+  mark('reeds', 1, 0.09, reeds, true); thins(batch(reedG, windy(std(0xffffff), { hang: 0.34 }), reeds, true), 'lake', 'reeds', 1, standing('reeds', reeds));
+  // the islet: grass, a flat stone
+  batch(blade, windy(std(0xffffff, { side: THREE.DoubleSide }), { hang: 0.75 }), some(46, 400, () => { const a = rand() * 6.283, r = Math.sqrt(rand()) * ISLET.r * 0.9; return at(ISLET.x + Math.cos(a) * r, ISLET.z + Math.sin(a) * r, { sx: 1, sy: 0.6 + rand() * 0.5, ry: rand() * 6, rx: (rand() - 0.5) * 0.7, rz: (rand() - 0.5) * 0.7, c: pick([0x86a35f, 0x9aab66, 0x779a5b]) }); }), true);
+  // the old alder: the bank has gone from under it, and it stands on its roots like a hand on its fingers, with a dry space inside
+  {
+    const y0 = heightAt(ALDER.x, ALDER.z), g = new THREE.Group(), bark = std(0x5a4c40), top = 1.28, open = Math.atan2(PLACES.lake.z - ALDER.z, PLACES.lake.x - ALDER.x); g.position.set(ALDER.x, y0, ALDER.z);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0, top - 0.12, 0), V(0.05, top + 0.7, 0.03), V(-0.12, top + 1.5, 0.12), V(-0.02, top + 2.3, 0.05)]), 14, 0.21, 9), bark)); const knob = new THREE.Mesh(new THREE.SphereGeometry(0.36, 14, 10), bark); knob.position.set(0, top - 0.06, 0); knob.scale.y = 0.62; g.add(knob);
+    for (let i = 0; i < 7; i++) { const a = open + 0.95 + (i / 6) * 4.38, R = 1.16 + 0.12 * Math.sin(i * 2.3), c = Math.cos(a), s = Math.sin(a), fx = ALDER.x + c * R, fz = ALDER.z + s * R, dy = heightAt(fx, fz) - y0; g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0, top - 0.04, 0), V(c * 0.5, top - 0.08, s * 0.5), V(c * (R - 0.12), top * 0.52 + dy * 0.5, s * (R - 0.12)), V(c * R, dy - 0.12, s * R)]), 14, 0.075 + 0.02 * (i % 3), 7), bark)); solids.push({ x: fx, z: fz, r: 0.12 }); }
+    for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.5 + 0.25 * (i % 3), h = top + 1.0 + 0.16 * i; g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(-0.05, h, 0.05), V(Math.cos(a) * r * 0.6, h + 0.42, Math.sin(a) * r * 0.6), V(Math.cos(a) * r * 1.25, h + 0.75, Math.sin(a) * r * 1.25)]), 8, 0.045, 5), bark)); }
+    const crown = foliage(THREE, 0.62, 4), leaf = windy(std(0x5f7f45), { lean: 0.1, flutter: 0.02 }); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = i < 8 ? 0.72 : 0, m = new THREE.Mesh(crown, leaf); m.position.set(Math.cos(a) * r, top + 1.75 + 0.16 * (i % 4) + (i === 8 ? 0.65 : 0), Math.sin(a) * r); m.scale.set(1, 0.74, 1); m.castShadow = true; leaves.push(m); g.add(m); }
+    scene.add(g); lies('oldalder', 'lake', 0.9, 0.7, [{ x: ALDER.x, y: y0 + 1.2, z: ALDER.z }], 1, false, true);
+  }
+
+  // ---- the brooks: stones in the bed, and water that never stops, for they come from the high ground and out of the lake ----
+  const beds = BROOKS.flatMap((B) => some(130, 400, () => { const k = rand() * (B.length - 1.01), i = Math.floor(k), a = B[i], b = B[i + 1], L = Math.hypot(b.x - a.x, b.z - a.z) || 1, o = (rand() - 0.5) * 1.3, x = a.x + (b.x - a.x) * (k - i) - ((b.z - a.z) / L) * o, z = a.z + (b.z - a.z) * (k - i) + ((b.x - a.x) / L) * o; return lakeOut(x, z) < -0.3 ? null : at(x, z, { sx: 0.5 + rand() * rand() * 1.7, sy: 0.4 + rand() * 0.3, sz: 0.5 + rand() * 0.8, ry: rand() * 6, c: pick(greys) }); })); batch(peb, std(0xffffff), beds, true); lies('cobbles', 'lake', 0.05, 0.16, beds, 5, false, true);
+  const tex = runs(THREE, rand), brookM = new THREE.MeshStandardMaterial({ map: tex, transparent: true, opacity: 0.86, roughness: 0.16, metalness: 0.08 });
+  for (const B of BROOKS) scene.add(strip(THREE, B.map((p) => ({ x: p.x, y: p.y - 0.03, z: p.z })), (i) => 0.42 * (0.85 + 0.2 * Math.sin(i * 1.7)) * Math.min(1, 0.4 + i / 5), brookM));
+
+  // ---- the rough ground along the new coast ----
+  const fresh = (x, z) => { const p = narrow(x, z); return Math.hypot(p.x, p.z) > 22.6; }, anywhere = (lo) => { const a = rand() * 6.283, r = Math.sqrt(rand()) * 32.4, x = -5 + Math.cos(a) * r, z = Math.sin(a) * r; return inland(x, z) > lo && !(x > 14 && Math.abs(z) < 19) && fresh(x, z) && dry(x, z) ? [x, z] : null; };
+  batch(grassG, windy(std(0xffffff, { side: THREE.DoubleSide }), { hang: 1.05 }), some(820, 9000, () => { const q = anywhere(1.7); if (!q || heathy(...q) > 0.35 || near(...q, PLACES.wood) < 6 || near(...q, PLACES.lake) < 1.4) return null; return at(...q, { sx: 1, sy: 0.6 + rand() * 0.9, rx: (rand() - 0.5) * 0.5, rz: (rand() - 0.5) * 0.5, c: pick([0x86a35f, 0x9aab66, 0x779a5b, 0xb0ad70]) }); }), true);
+  const rocks = some(26, 900, () => { const q = anywhere(1.2); if (!q || near(...q, HEATH) < 3.6 || near(...q, LEANER) < 3.6 || near(...q, PLACES.lake) < 3 || near(...q, ALDER) < 3 || TREES.some((t) => near(...q, t) < 1.9)) return null; const k = 0.35 + rand() * rand() * 1.4; return at(...q, { k, sx: k * (1 + rand() * 0.5), sy: k * (0.7 + rand() * 0.6), sz: k, rx: rand() * 0.4, ry: rand() * 6, rz: rand() * 0.4, c: pick(greys) }); });
+  for (const b of rocks) { b.y += 0.12 * b.k; if (b.k > 0.5) solids.push({ x: b.x, z: b.z, r: 0.45 * b.k }); } batch(stoneG, std(0xffffff, { vertexColors: true }), rocks, true); lies('boulder', 'heath', 0.12, 0.34, rocks, 1, false, true);
+  return { solids, update(t, now) { tex.offset.y = (t * 0.5) % 1; const on = leafOn('hazel', now); for (let i = 0; i < leaves.length; i++) { leaves[i].visible = on > (i + 0.5) / leaves.length; } } };
+}

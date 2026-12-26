@@ -1,9 +1,9 @@
 // Every tree on the island: where it stands, what kind it is, and how it looks, standing, cut into, fallen, or growing back.
 // The same list is used by the page and by the island's own rules (worker/src/timber.js). Plain scenery from fixed seeds. The frog cannot change this file.
 import { leafy, lit, white } from './handmade.js?v=20261221zzzzzzzzzzza';
-import { drawn } from './terrain.js?v=20261221zzzzzzzzzzza';
-import { DRAWN as PLACES, CAFE_DRAWN as CAFE } from './life.js?v=20261221zzzzzzzzzzza';
-import { narrow, moved } from './widen.js?v=20261221zzzzzzzzzzza';
+import { drawn, heightAt as groundAt, lakeOut, brookAt, streamAt, HEATH, ALDER } from './terrain.js?v=20261221zzzzzzzzzzza';
+import { DRAWN as PLACES, PLACES as NOW, CAFE_DRAWN as CAFE } from './life.js?v=20261221zzzzzzzzzzza';
+import { narrow, moved, inland } from './widen.js?v=20261221zzzzzzzzzzza';
 import { sheds, leafOn, turned, buds, catkins, leafShape, AUTUMN } from './leaves.js?v=20261221zzzzzzzzzzza';
 import { branches } from './branches.js?v=20261221zzzzzzzzzzza';
 const { heightAt, plainHeight, sandy, nearWater, underBuilding, STREAM } = drawn; // the dice were thrown on the first drawing of the island, so that every tree is still the same tree. They are moved to where they stand now at the end (TREES)
@@ -74,6 +74,19 @@ export const TREES = [...HOME_TREES.map((t, i) => ({ ...t, id: `t${i + 1}` })), 
   const kind = kindFor(t, Number(t.id.slice(1))), k = KINDS[kind], s = kind === 'hazel' ? Math.min(t.s, 1.25) : t.s, up = kind === 'hazel' ? 0 : kind === 'yew' || kind === 'willow' ? t.up * 0.6 : t.up;
   return { ...moved(t), kind, s, up, thick: 0.26 * s * k.wide, tall: (k.h + up) * s };
 });
+// and on the ground that was not on that drawing, given as they stand now, with dice of their own: the wood goes on to the north, willows and birches stand by the lake and along the
+// brooks, a few small pines and birches on the heath where the wind lets them, and here and there one between
+{
+  const rand = dice(90001), W = NOW.wood, pick = (l) => l[Math.floor(rand() * l.length)];
+  for (let i = 0, n = 0; i < 6000 && n < 48; i++) {
+    const a = rand() * 6.283, r = 24 + rand() * 9, x = -5 + Math.cos(a) * r, z = Math.sin(a) * r, old = narrow(x, z), y = groundAt(x, z), d = near(x, z, HEATH), lake = lakeOut(x, z), brook = brookAt(x, z).d, wet = lake < 3.6 || brook < 2.6, wood = near(x, z, W) < 9.5, open = d < HEATH.r + 1.5;
+    const roll = [rand(), rand(), rand(), rand()]; if (Math.hypot(old.x, old.z) < 22.4 || inland(x, z) < 2.6 || (x > 14 && Math.abs(z) < 19) || y < -0.05 || lake < 1.1 || brook < 1.1 || streamAt(x, z).d < 1.4) continue;
+    if (d < 3.4 || near(x, z, NOW.lake) < 4.6 || near(x, z, ALDER) < 3.2 || near(x, z, NOW.marsh) < 7 || (open && roll[0] > 0.12) || (!wood && !wet && Math.sin(a * 7 + 2) + roll[0] < 0.35)) continue;
+    if (TREES.some((t) => near(x, z, t) < (wood ? 1.7 : 2.4))) continue;
+    const kind = wood ? pick(['oak', 'beech', 'pine', 'ash', 'lime', 'pine']) : open ? pick(['pine', 'birch']) : wet ? pick(['willow', 'birch', 'hazel', 'willow']) : pick(['birch', 'pine', 'ash', 'oak', 'hazel', 'yew']), k = KINDS[kind], s = open ? 0.6 + roll[1] * 0.25 : kind === 'hazel' ? 0.8 + roll[1] * 0.45 : (wood ? 1.4 : 0.85) + roll[1] * 0.8, up = wood ? 1.35 + roll[2] * 0.3 : 0;
+    TREES.push({ x, z, y, s, pine: kind === 'pine' || kind === 'yew', rot: roll[3] * 6, up, ...(wood ? { big: true } : {}), id: `t${201 + n++}`, kind, thick: 0.26 * s * k.wide, tall: (k.h + up) * s });
+  }
+}
 export const treeById = (id) => TREES.find((t) => t.id === id) || null;
 
 // ---------- how they look ----------

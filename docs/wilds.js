@@ -6,8 +6,9 @@ import { windy } from './breeze.js?v=20261221zzzzzzzzzzza';
 import { wildDice } from './trees.js?v=20261221zzzzzzzzzzza';
 import { PLACES as NOW, DRAWN } from './life.js?v=20261221zzzzzzzzzzza';
 import { waterDisc, waterMaterial, setTide } from './water.js?v=20261221zzzzzzzzzzza';
-import { wide, narrow, moved, K } from './widen.js?v=20261221zzzzzzzzzzza';
-import { drawn, heightAt as groundAt, SEA_Y, seaAt } from './terrain.js?v=20261221zzzzzzzzzzza';
+import { wide, narrow, moved, K, LAND, inland } from './widen.js?v=20261221zzzzzzzzzzza';
+import { drawn, heightAt as groundAt, SEA_Y, seaAt, coastOut } from './terrain.js?v=20261221zzzzzzzzzzza';
+import { makeWest, westTint } from './west.js?v=20261221zzzzzzzzzzza';
 import { layStones } from './stance.js?v=20261221zzzzzzzzzzza';
 import { lieOn, reachOf, givesWay } from './resting.js?v=20261221zzzzzzzzzzza';
 // nearly all of it is laid out on the first drawing of the island, where the dice were thrown, and moved to where it is now as it is drawn (batch, lies, mark)
@@ -17,7 +18,7 @@ const put = (t) => { if (!t.of) return wide(t.x, t.z); const [x, z] = t.of, p = 
 const ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // the colour of the ground out there (multiplies the grass green)
 export function tint(c, x, z, r) {
-  if (r < 14) return; ({ x, z } = narrow(x, z)); r = Math.hypot(x, z);
+  if (r < 14) return; westTint(c, x, z); r = coastOut(x, z); ({ x, z } = narrow(x, z));
   const mix = (cr, cg, cb, k) => { c.r += (cr - c.r) * k; c.g += (cg - c.g) * k; c.b += (cb - c.b) * k; };
   const spot = (Math.sin(x * 3.1 + z * 1.7) + Math.sin(x * 1.3 - z * 2.9)) * 0.25;
   mix(0.98, 0.97, 0.84, 0.35 * ease(15, 18, r));
@@ -126,7 +127,7 @@ export function makeWilds(THREE, scene, sky) {
   };
   const ring = (n, p, r0, r1, f) => { const out = []; for (let i = 0; i < n; i++) { const a = rand() * 6.283, r = Math.sqrt(r0 * r0 + rand() * (r1 * r1 - r0 * r0)), x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r; if (Math.hypot(x, z) > 24.4) continue; const t = f(x, z, heightAt(x, z), r); if (t) out.push(...[].concat(t)); } return out; };
   const pick = (l) => l[Math.floor(rand() * l.length)];
-  const spots = [], mark = (id, h, r, list) => { const had = new Set(); for (const t of list) { const k = `${t.x},${t.z}`; if (!had.has(k)) { had.add(k); spots.push({ id: `plant:${id}`, k, y: t.y, ...put(t), h: h * (id === 'reeds' ? t.sy : 1), r }); } } return list; }, // for pointing at them
+  const spots = [], mark = (id, h, r, list, here = false) => { const had = new Set(); for (const t of list) { const k = `${t.x},${t.z}`; if (!had.has(k)) { had.add(k); spots.push({ id: `plant:${id}`, k, y: t.y, ...(here ? { x: t.x, z: t.z } : put(t)), h: h * (id === 'reeds' ? t.sy : 1), r }); } } return list; }, // for pointing at them
     standing = (id, list) => (n) => { const up = new Set(list.slice(0, n).map((t) => `${t.x},${t.z}`)); for (const p of spots) if (p.id === `plant:${id}`) p.gone = !up.has(p.k); }; // and not at those he has taken
 
   // the same for what lies about, one in so many of them. long: it lies stretched out along its own x, so it is found all along it. Gives back what to tell when some have been taken
@@ -207,16 +208,17 @@ export function makeWilds(THREE, scene, sky) {
   const grass = []; for (let i = 0; i < 2400 && grass.length < 900; i++) { const a = rand() * 6.283, r = Math.sqrt(230 + rand() * 280), x = Math.cos(a) * r, z = Math.sin(a) * r; if (near(x, z, P.wood) < 5.5 || near(x, z, P.shore) < 5.5 || near(x, z, P.ridge) < 4) continue; grass.push({ x, y: heightAt(x, z), z, sx: 1, sy: 0.6 + rand() * 0.9, rx: (rand() - 0.5) * 0.5, rz: (rand() - 0.5) * 0.5, c: pick([0x86a35f, 0x9aab66, 0x779a5b, 0xb0ad70]) }); }
   batch(grassG, windy(std(0xffffff, { side: THREE.DoubleSide }), { hang: 1.05 }), grass.filter((t) => sandy(t.x, t.z) < 0.15));
   makeSands(THREE, batch, std, leafG, grassG, lies);
+  const west = makeWest(THREE, { scene, sky, batch, std, lies, mark, standing, stoneG, grassG, blade, reedG }); solids.push(...west.solids);
 
   // ---- the sea ----
-  const seaM = waterMaterial(THREE, { sky, shallow: 0x9fcfc6, deep: 0x4f8ea0, clear: 0.5, wave: 0.3, scale: 2.4, foam: 0.7, tide: true }), bed = (x, z) => groundAt(x, z) - 0.9 * ease(25 * K, 33 * K, Math.hypot(x, z)); // it goes on getting deeper, so the far water looks deep at low tide too
-  const sea = new THREE.Mesh(waterDisc(THREE, 0, 0, SEA_Y, 19 * K, 95 * K, bed, 220, 90), seaM); sea.position.y = SEA_Y; scene.add(sea);
+  const seaM = waterMaterial(THREE, { sky, shallow: 0x9fcfc6, deep: 0x4f8ea0, clear: 0.5, wave: 0.3, scale: 2.4, foam: 0.7, tide: true }), bed = (x, z) => groundAt(x, z) - 0.9 * ease(1.2, 10.8, -inland(x, z)); // it goes on getting deeper, so the far water looks deep at low tide too
+  const sea = new THREE.Mesh(waterDisc(THREE, LAND.x, LAND.z, SEA_Y, LAND.r - 6, 100 * K, bed, 240, 90), seaM); sea.position.set(LAND.x, SEA_Y, LAND.z); scene.add(sea);
   // slow lines of foam that come in and fade at the edge
   const foam = [0, 1, 2].map((k) => {
     const n = 160, pos = [], idx = []; for (let i = 0; i <= n; i++) { const a = (i / n) * 6.2832, w = 0.12 * Math.sin(a * 9 + k * 2) + 0.09 * Math.sin(a * 23 + k); for (const o of [0, 0.1 + 0.06 * Math.sin(a * 31 + k * 3)]) pos.push(Math.cos(a) * (1 + (w + o) / 24.6), 0, Math.sin(a) * (1 + (w + o) / 24.6)); if (i < n) { const j = i * 2; idx.push(j, j + 1, j + 2, j + 1, j + 3, j + 2); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
-    const f = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); f.position.y = SEA_Y + 0.02; scene.add(f); return f;
+    const f = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); f.position.set(LAND.x, SEA_Y + 0.02, LAND.z); scene.add(f); return f;
   });
   // how far in under the trees somebody is, 0 to 1: the view comes down below the branches there
-  return { solids, get spots() { return spots.filter((p) => !p.gone); }, sea, foam, canopy: (x, z) => { const p = narrow(x, z); return 1 - ease(3.5, 7.5, near(p.x, p.z, P.wood)); }, update(t, now) { heap.update(t); const y = seaAt(now), up = y - SEA_Y; setTide(up); sea.position.y = y; foam.forEach((f, k) => { const u = (t * 0.07 + k / 3) % 1, r = 26 * K - 1.7 * u - up * 3; f.position.y = y + 0.02; f.scale.set(r, 1, r); f.material.opacity = 0.5 * Math.sin(u * Math.PI); }); } };
+  return { solids, get spots() { return spots.filter((p) => !p.gone); }, sea, foam, canopy: (x, z) => { const p = narrow(x, z); return 1 - ease(3.5, 7.5, near(p.x, p.z, P.wood)); }, update(t, now) { heap.update(t); west.update(t, now); const y = seaAt(now), up = y - SEA_Y; setTide(up); sea.position.y = y; foam.forEach((f, k) => { const u = (t * 0.07 + k / 3) % 1, r = LAND.r + 2.4 - 1.7 * u - up * 3; f.position.y = y + 0.02; f.scale.set(r, 1, r); f.material.opacity = 0.5 * Math.sin(u * Math.PI); }); } };
 }

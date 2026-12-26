@@ -83,11 +83,11 @@ sun.position.set(4, 8, 5);
 scene.add(sun);
 
 // the ground (groundmesh.js)
-const R = life.ISLAND_RADIUS + 1, ground = makeGround(THREE);
+const R = life.ISLAND_RADIUS + 1.2, ground = makeGround(THREE);
 scene.add(ground);
 // the rim and underside, so the island looks like a thick slab of turf
 const rim = new THREE.Mesh(new THREE.CylinderGeometry(R, R + 0.6, 0.9, 96, 1, true), new THREE.MeshStandardMaterial({ color: 0x7d6a52, roughness: 1, side: THREE.DoubleSide }));
-rim.position.y = -0.8;
+rim.position.set(life.LAND.x, -0.8, life.LAND.z);
 rim.visible = false; // the sea comes up over it now
 const wilds = makeWilds(THREE, scene, sky), stream = makeStream(THREE, scene), shoreline = makeTide(THREE, scene, sky), viewTracks = params.get('tracks') ? { at: nowMs() - 60000, until: nowMs() + 36e5, a: 0 } : null; // the rocks and their pools, and what has been up the sand (tide.js)
 const aside = { x: 0, z: 0 }; let sunk = 0; let brookAt = 0, tripNow = null, tripK = 0, tripCss = '';
@@ -462,7 +462,7 @@ renderer.setAnimationLoop(() => {
       const ay = shot.yaw, cx = shot.x + Math.sin(ay) * 3.4, cz = shot.z + Math.cos(ay) * 3.4;
       camera.position.set(cx, Math.max(heightAt(shot.x, shot.z) + 1.9, heightAt(cx, cz) + 1.0), cz);
       camera.lookAt(shot.x, heightAt(shot.x, shot.z) + 0.5, shot.z);
-    } else { camera.position.set(0, 46, 0.01); camera.lookAt(0, 0, 0); scene.fog.near = 500; scene.fog.far = 900; }
+    } else { camera.position.set(life.LAND.x, 104, 0.01); if (camera.far < 300) { camera.far = 300; camera.updateProjectionMatrix(); } camera.lookAt(life.LAND.x, 0, 0); scene.fog.near = 500; scene.fog.far = 900; }
   }
   { // while his head is far off the whole island looks a little as it looks to him
     tripK += ((tripNow && tripNow.phase === 'peak' ? 1 : tripNow && tripNow.toad && tripNow.phase === 'rising' ? 0.75 : tripNow && tripNow.phase !== 'before' ? 0.4 : 0) - tripK) * (1 - Math.exp(-dt * 0.35));

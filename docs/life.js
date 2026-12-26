@@ -4,18 +4,19 @@
 // This file is read-only for the frog (it is the rules of the world, not part of the world).
 
 import { STANDING } from './standing.js?v=20261221zzzzzzzzzzza';
-import { wide, K } from './widen.js?v=20261221zzzzzzzzzzza';
+import { wide, K, LAND, inland, seaward } from './widen.js?v=20261221zzzzzzzzzzza';
+export { LAND, inland };
 export const MIN = 60000;
 export const HOUR = 3600000;
 export const DAY = 86400000;
 export const SPEED = 1.2; // walking speed, units per second
 let SLOW = 1; // 1 normally; less when his head is strange (set from the state at the start of advance)
-export const ISLAND_RADIUS = 24 * K; // (every distance from the middle that is written `* K` was measured on the first, smaller drawing of the island: widen.js)
+export const ISLAND_RADIUS = LAND.r; // from the middle of the land, which is not (0, 0) (widen.js). (Every distance from the middle that is written `* K` was measured on the first, smaller drawing of the island: widen.js)
 // There is other land, a long way out over the water from the stony shore. It cannot be seen for what it is from here, nobody tells him it is there, and there is no walking to it.
 export const ISLE = { x: 84, z: 18, r: 14 };
 export const ashore = (p) => !!p && p.x > 45; // which side of the water somebody is on
 export const sameSide = (a, b) => ashore(a) === ashore(b);
-export const midOf = (p) => (ashore(p) ? ISLE : { x: 0, z: 0, r: ISLAND_RADIUS });
+export const midOf = (p) => (ashore(p) ? ISLE : LAND);
 
 export const NEEDS = ['belly', 'rest', 'social', 'curiosity', 'comfort'];
 export const START_NEED = 80;
@@ -124,10 +125,17 @@ export const PLACES = {
   antheap: { wild: true, thing: true, name: 'the ant heap', x: 12.8, z: 13, look: 'a low round heap of dry needles, twigs and crumbs of earth, not so high that you cannot see over it, with the whole outside of it moving: ants, thousands of them, and thin dark lines of more ants coming and going through the grass', uses: {
     feed: { doing: 'licking up ants at the ant heap', minutes: 8, cooldown: 90, restores: { belly: 32, curiosity: 6 } },
   } },
+  // and out west behind the high ridge, where the land goes on. west: it was not on the first drawing, so it is given as it lies now
+  heath: { wild: true, west: true, name: 'the open heath', x: -32, z: -6, look: 'a broad open back of ground, deep in springy purple cushions, with thin sandy ways between them, low wiry bushes with small dark berries, and one great stone leaning on another with a dry hollow underneath', uses: {
+    pick: { doing: 'eating small dark berries low down among the purple cushions', minutes: 6, cooldown: 60, restores: { belly: 26, comfort: 5, curiosity: 6 } },
+  } },
+  lake: { wild: true, west: true, name: 'the wide water', x: -24.2, z: 10.6, look: 'a wide sheet of still water lying in a hollow, so clear at the edge that you can see the stones on the bottom, with a small green hump of land out in it, a brook coming in on one side and another going out, and an old tree on the bank with its roots standing over a dry space', uses: {
+    paddle: { doing: 'turning over stones in the clear shallows and eating what was under them', minutes: 8, cooldown: 45, restores: { belly: 24, comfort: 14, curiosity: 8 } },
+  } },
 };
 // Those are the spots on the first drawing of the island. DRAWN keeps them, for whatever is still worked out on that drawing (the ground, and all that was placed by dice); PLACES has them where they are
-export const DRAWN = Object.fromEntries(Object.entries(PLACES).map(([id, p]) => [id, id === 'cafe' ? { ...p, ...CAFE_DRAWN.pc } : id === 'nook' ? { ...p, ...CAFE_DRAWN.nook } : { ...p }]));
-for (const [id, p] of Object.entries(PLACES)) if (id !== 'cafe' && id !== 'nook') { const q = id === 'stream' ? wide(-14.5, p.z) : wide(p.x, p.z); p.x = Math.round(q.x * 100) / 100; p.z = Math.round(q.z * 100) / 100; } // (at the stream he stands as near the water as he did)
+export const DRAWN = Object.fromEntries(Object.entries(PLACES).filter(([, p]) => !p.west).map(([id, p]) => [id, id === 'cafe' ? { ...p, ...CAFE_DRAWN.pc } : id === 'nook' ? { ...p, ...CAFE_DRAWN.nook } : { ...p }]));
+for (const [id, p] of Object.entries(PLACES)) if (id !== 'cafe' && id !== 'nook' && !p.west) { const q = id === 'stream' ? wide(-14.5, p.z) : wide(p.x, p.z); p.x = Math.round(q.x * 100) / 100; p.z = Math.round(q.z * 100) / 100; } // (at the stream he stands as near the water as he did)
 // what he has found by walking there, and what he calls it
 // thing: something he comes across, and not a place with a name of its own. It is on no list of places, and he is not asked what he calls it
 export const WILDS = Object.keys(PLACES).filter((id) => PLACES[id].wild);
@@ -142,11 +150,12 @@ const H = Math.SQRT1_2;
 export const COMPASS = { north: [0, -1], northeast: [H, -H], east: [1, 0], southeast: [H, H], south: [0, 1], southwest: [-H, H], west: [-1, 0], northwest: [-H, -H] };
 export const octant = (x, z) => Object.entries(COMPASS).sort((a, b) => (b[1][0] * x + b[1][1] * z) - (a[1][0] * x + a[1][1] * z))[0][0];
 // how far that way the ground goes: to the place that lies there if there is one, or else nearly to the water
-export function wayOut(dir, from) {
+export function wayOut(dir, from, found = []) {
   const [dx, dz] = COMPASS[dir];
   if (ashore(from)) { const at = WILDS.map((id) => PLACES[id]).filter((p) => p.isle).find((p) => ((p.x - ISLE.x) * dx + (p.z - ISLE.z) * dz) / Math.hypot(p.x - ISLE.x, p.z - ISLE.z) > 0.92); return at ? { x: at.x, z: at.z } : { x: ISLE.x + dx * 11.5, z: ISLE.z + dz * 11.5 }; }
-  const w = WILDS.filter((id) => id !== 'stream' && !PLACES[id].isle).map((id) => PLACES[id]).find((p) => (p.x * dx + p.z * dz) / Math.hypot(p.x, p.z) > 0.9);
-  return w ? { x: w.x, z: w.z } : { x: dx * 21 * K, z: dz * 21 * K };
+  // where one place lies behind another he comes to the nearer one first, and after that he goes on to the further one
+  const l = WILDS.filter((id) => id !== 'stream' && !PLACES[id].isle).map((id) => ({ id, ...PLACES[id] })).filter((p) => (p.x * dx + p.z * dz) / Math.hypot(p.x, p.z) > 0.9).sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z)), w = l.find((p) => !found.includes(p.id)) || l.at(-1), out = seaward(dx, dz) - 3 * K;
+  return w ? { x: w.x, z: w.z } : { x: dx * out, z: dz * out };
 }
 
 // The burrow is his home, and it is hollow. ox, oz point away from the middle of the island, so the door is on the other side.
@@ -823,7 +832,10 @@ export function reachFor(t, from) {
   const a = inHome(t) ? HOME : from, d = Math.hypot(a.x - t.x, a.z - t.z), k = d < 0.3 ? 0 : Math.min(0.85, d), r2 = (v) => Math.round(v * 100) / 100, q = clearSpot({ x: t.x + (d ? ((a.x - t.x) / d) * k : 0), z: t.z + (d ? ((a.z - t.z) / d) * k : 0) });
   return { x: r2(q.x), z: r2(q.z) };
 }
+// the lake (terrain.js): 1 is the edge of it, and less is in the water. He wades in at the edge, but the middle is over his head and he does not go in there
+const MEER = { x: -28, z: 14, rx: 5.2, rz: 3.6 }, lakeAt = (p) => Math.hypot((p.x - MEER.x) / MEER.rx, (p.z - MEER.z) / MEER.rz);
 function clearOnce(p) {
+  { const d = lakeAt(p); if (d < 0.86) { const k = d > 0.05 ? 0.98 / d : 0; return k ? { x: MEER.x + (p.x - MEER.x) * k, z: MEER.z + (p.z - MEER.z) * k } : { x: MEER.x + MEER.rx * 0.98, z: MEER.z }; } }
   if (inHome(p)) { const dx = p.x - HOME.x, dz = p.z - HOME.z, r = Math.hypot(dx, dz); return r > 1.75 && !atMouth(p) ? { x: HOME.x + (dx / r) * 1.75, z: HOME.z + (dz / r) * 1.75 } : p; } // indoors he stands clear of the earth wall
   if (p.x === PLACES.hill.x && p.z === PLACES.hill.z) return { ...TOP.hill }; // only when the hill is where he means to go: passing the foot of it is not going up it
   for (const id in BESIDE) if (dist(p, PLACES[id]) < 0.4) return { ...BESIDE[id] }; // the middle of the log is not a place to stand
@@ -860,13 +872,14 @@ function amongMade(a, b) {
 }
 // What grows and lies about the island is in his way too (standing.js): the page will not let him walk through it. He looks for the shortest way between it all
 // on a grid of the island. Leaves, the pond and the sea can be gone through at a pinch, and count as much further, so that there always is a way, also out of a thicket.
-const GROWN = STANDING.map(([x, z, r]) => ({ x, z, r })), SLIM = 0.37, GROWN_SLIM = STANDING.map(([x, z, , own]) => ({ x, z, r: own + SLIM })), CELL = 0.2, SPAN = 2 * Math.ceil(ISLAND_RADIUS / CELL) + 1, HALF = (SPAN - 1) / 2, SHUT = 255;
-const cellAt = (p) => { const f = (v) => Math.max(0, Math.min(SPAN - 1, Math.round(v / CELL) + HALF)); return f(p.z) * SPAN + f(p.x); }, spotOf = (i) => ({ x: ((i % SPAN) - HALF) * CELL, z: (Math.floor(i / SPAN) - HALF) * CELL });
+const GROWN = STANDING.map(([x, z, r]) => ({ x, z, r })), SLIM = 0.37, GROWN_SLIM = STANDING.map(([x, z, , own]) => ({ x, z, r: own + SLIM })), CELL = 0.2, SPAN = 2 * Math.ceil(LAND.r / CELL) + 1, // (the middle of it is the middle of the land)
+  HALF = (SPAN - 1) / 2, SHUT = 255;
+const cellAt = (p) => { const f = (v) => Math.max(0, Math.min(SPAN - 1, Math.round(v / CELL) + HALF)); return f(p.z - LAND.z) * SPAN + f(p.x - LAND.x); }, spotOf = (i) => ({ x: LAND.x + ((i % SPAN) - HALF) * CELL, z: LAND.z + (Math.floor(i / SPAN) - HALF) * CELL });
 let GROUND = null, GROUND_SLIM = null, REACH = null; // how hard each bit of it is to cross. It never changes, so it is worked out once, the first time he needs it
 const shutHere = (p) => inHome(p) || Math.hypot(p.x - HOME.x, p.z - HOME.z) < HOME_WALL || crossesCafe(p, p) || inShed(p) || LUMPS.some((c) => dist(c, p) < c.r);
 function ground() {
   if (GROUND) return GROUND; GROUND = new Uint8Array(SPAN * SPAN).fill(1);
-  for (let i = 0; i < GROUND.length; i++) { const p = spotOf(i); if (Math.hypot(p.x, p.z) > ISLAND_RADIUS || Math.hypot(p.x - WATER.x, p.z - WATER.z) < 3.6) GROUND[i] = 8; if (shutHere(p)) GROUND[i] = SHUT; }
+  for (let i = 0; i < GROUND.length; i++) { const p = spotOf(i); const lake = lakeAt(p); if (inland(p.x, p.z) < 0 || Math.hypot(p.x - WATER.x, p.z - WATER.z) < 3.6 || lake < 1) GROUND[i] = 8; if (lake < 0.8 || shutHere(p)) GROUND[i] = SHUT; }
   GROUND_SLIM = GROUND.slice(); for (const c of GROWN) mark(GROUND, c, 14); for (const c of GROWN_SLIM) mark(GROUND_SLIM, c, SHUT); return GROUND;
 }
 // Quill is not half as wide as the frog (docs/quill.js: BODY), and goes between trunks that the frog has to go round. Where he can get to on foot: all that hangs together with the open ground by the log
@@ -877,7 +890,7 @@ function reach() {
 // the nearest spot to p where he can stand, not in a trunk and not in a gap that nothing leads to
 export function slimSpot(p) {
   const good = (q) => reach()[cellAt(q)] === 1 && GROWN_SLIM.every((c) => (c.x - q.x) ** 2 + (c.z - q.z) ** 2 >= c.r * c.r);
-  if (ashore(p) || inHome(p) || inCafe(p, 0) || Math.hypot(p.x, p.z) > ISLAND_RADIUS || good(p) || GROWN_SLIM.every((c) => dist(c, p) >= c.r + 0.3)) return p;
+  if (ashore(p) || inHome(p) || inCafe(p, 0) || inland(p.x, p.z) < 0 || good(p) || GROWN_SLIM.every((c) => dist(c, p) >= c.r + 0.3)) return p;
   const out = Math.max(13.9 * K, Math.hypot(p.x, p.z) + 0.5); // and from the hedge he is not sent out to the far side of it
   for (let r = 0.1; r < 4; r += 0.1) for (let k = 0; k < 24; k++) { const q = { x: p.x + Math.cos(k * 0.2618) * r, z: p.z + Math.sin(k * 0.2618) * r }; if (Math.hypot(q.x, q.z) <= out && good(q)) return q; } return p;
 }
@@ -1040,7 +1053,7 @@ function buildAct(s, intent, cap = Infinity) {
     addDo({ ms: Math.min(6 * MIN, Math.max(20000, intent.ms || 90000)), extra: { use: 'play', play: P, doing: String(intent.doing || 'making music').slice(0, 90), restores: { comfort: 12, social: 10, curiosity: 12 }, ...(intent.face ? { face: intent.face } : {}) } });
   } else if (intent.a === 'explore') {
     // a long walk: out to where the ground he knows stops, a pause, then on
-    const to = wayOut(intent.dir, at), r = Math.hypot(to.x, to.z), look = (min, doing) => addDo({ ms: min * MIN, extra: { use: 'look', doing, restores: { curiosity: 8 * min / 4 } } });
+    const to = wayOut(intent.dir, at, s.found), r = Math.hypot(to.x, to.z), look = (min, doing) => addDo({ ms: min * MIN, extra: { use: 'look', doing, restores: { curiosity: 8 * min / 4 } } });
     if (dist(at, to) > 9 * K && !ashore(at)) { addWalk(openSpot({ x: to.x * 14.6 * K / r, z: to.z * 14.6 * K / r })); look(1, 'stopping to look at the ground ahead'); }
     addWalk(openSpot(clampIsland({ x: to.x + (rnd(s.seed, t, 61) - 0.5) * 2, z: to.z + (rnd(s.seed, t, 62) - 0.5) * 2 })));
     addDo({ ms: 4 * MIN, extra: { use: 'look', doing: 'having a slow look round, a long way from home', restores: { curiosity: 14 }, cooldownKey: 'explore', cooldownMs: 12 * MIN } });
