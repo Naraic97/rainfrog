@@ -82,8 +82,8 @@ const HEATWARD = /\b(?:rub\w*|drill\w*|spin\w*|twirl\w*|rotat\w*|spark\w*)\b[^.]
 export const failed = (t) => { if (!t || (t.made || []).length) return false; if (typeof t.got === 'boolean') return !t.got; return WRONG.test(t.what || '') || (HEATWARD.test(t.intent || '') && /\bwarm\w*|\bhot\b|\bnothing\b/i.test(t.what || '') && !CAUGHT.test(t.what || '')); };
 const alike = (a, b) => { const x = stems(a), y = stems(b); let n = 0; for (const s of x) if (y.has(s)) n += 1; return n >= Math.max(3, Math.ceil(Math.min(x.size, y.size) * 0.55)); };
 const tail = (s) => s.replace(/(?:[,;]?\s+(?:to|then|and|so|for|with|in|on|the|a|his))+(?=…?$)/i, '').replace(/[,;.\s]+(?=…?$)/, '');
-const wanted = (t) => tail(clip(String(t.intent || '').replace(/^(?:to|then|i will|i hope to)\s+/i, '').split(/,?\s*\b(?:to (?:see|hear|find)|and see|and listen|so i know|then pull)\b/i)[0].replace(/\bmy\b/g, 'his').replace(/[,;.\s…]+$/, ''), 110));
-const outcome = (t) => { const s = (String(t.what || '').match(/[^.!?]+[.!?]+/g) || [String(t.what || '')]).map((x) => x.trim()); return clip(s.find((x) => WRONG.test(x)) || s[0], 170); };
+const wanted = (t) => tail(clip(String(t.intent || '').replace(/^(?:to|then|i will|i hope to)\s+/i, '').split(/,?\s*\b(?:to (?:see|hear|find)|and see|and listen|so i know|then pull)\b/i)[0].replace(/\bmy\b/g, 'his').replace(/[,;.\s…]+$/, ''), 600));
+const outcome = (t) => { const s = (String(t.what || '').match(/[^.!?]+[.!?]+/g) || [String(t.what || '')]).map((x) => x.trim()); return clip(s.find((x) => WRONG.test(x)) || s[0], 600); };
 // ---- where he is stuck
 export function stuck(m, now, watch = []) {
   const out = [], T = (m.tries || []).filter((t) => now - triedAt(t) < 12 * H), used = new Set();
@@ -142,11 +142,11 @@ export const PAST_TO = D(24, '14:22'), KEEP_STORY = 160;
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export function storyStep(sim, m, now) {
   // one who began after these days has a story of his own from the start
-  const mine = (m.started || now) < D(19, '00:00'), from = m.storyAt || (mine ? PAST_TO : m.started || now), old = m.story || (mine ? PAST : []), fresh = [], add = (at, kind, text) => { if (at > from && at <= now) fresh.push({ at, kind, text: clip(text, 230) }); };
+  const mine = (m.started || now) < D(19, '00:00'), from = m.storyAt || (mine ? PAST_TO : m.started || now), old = m.story || (mine ? PAST : []), fresh = [], add = (at, kind, text) => { if (at > from && at <= now) fresh.push({ at, kind, text: clip(text, 900) }); };
   const cr = m.crafted || {}; for (const i of craftsPublic(m).flatMap((g) => g.items)) if (i.done && cr[i.id] > from && (m.storyAt || cr[i.id] < now)) add(cr[i.id], 'first', `Found out ${i.label}${i.by ? `: ${plain(i.by)}` : ''}.`);
   // what failed, the same failure told once. Once, the tries still kept from before are gone through again, for those that were passed over
   const since = m.storyAll ? from : mine ? PAST_TO : m.started || 0;
-  for (const t of m.tries || []) { const at = triedAt(t), text = clip(`Tried to ${wanted(t)}. ${outcome(t)}`, 230); if (at > since && at <= now && failed(t) && ![...old, ...fresh].some((s) => s.kind === 'failed' && Math.abs(at - s.at) < 12 * H && alike(s.text, `${wanted(t)} ${outcome(t)}`))) fresh.push({ at, kind: 'failed', text }); }
+  for (const t of m.tries || []) { const at = triedAt(t), text = clip(`Tried to ${wanted(t)}. ${outcome(t)}`, 900); if (at > since && at <= now && failed(t) && ![...old, ...fresh].some((s) => s.kind === 'failed' && Math.abs(at - s.at) < 12 * H && alike(s.text, `${wanted(t)} ${outcome(t)}`))) fresh.push({ at, kind: 'failed', text }); }
   for (const e of m.events || []) if (e.t > from) { if (e.kind === 'learned') add(e.t, 'found', `${cap(e.label)}${e.text ? `: ${e.text}` : ''}`); else if (e.kind === 'found' && /^came to a place/.test(e.label || '')) add(e.t, 'first', `Came to a place he had never been before: ${e.text || ''}`); else if (e.kind === 'fire' && /^made fire/.test(e.label || '')) add(e.t, 'first', cap(e.label)); }
   for (const c of m.creations || []) if ((c.madeAt || 0) > from && c.kind !== 'plant') add(c.madeAt, 'made', `Made ${/^(?:a|an|the|his)\b/i.test(c.name || '') ? '' : 'the '}${c.name || c.kind}.`);
   for (const a of m.art || []) if ((a.at || 0) > from) add(a.at, 'made', `Drew “${a.title}”.`);

@@ -64,7 +64,7 @@ export function meantTry(m, intents, now) {
   const said = (intents || []).filter((i) => i.a === 'stay' && i.said && HANDS_ON.test(i.said)).map((i) => i.said)[0]; if (!said) return null;
   const words = new Set((said.toLowerCase().match(/[a-z]+/g) || []).map((w) => w.replace(/s$/, ''))), have = [...(m.pack || []).slice().reverse(), ...((m.workshop && m.workshop.items) || []).filter((i) => onShelf(m, i.id))];
   const hit = [], taken = new Set(); for (const i of have) { const w = (String(i.name || '').toLowerCase().match(/[a-z]+/g) || []).map((x) => x.replace(/s$/, '')).filter((x) => x.length >= 4 && !NOT_THE_THING.test(x) && words.has(x) && !taken.has(x)); if (w.length && hit.length < MAX_TRY_ITEMS) { hit.push(i.id); for (const x of w) taken.add(x); } }
-  return hit.length ? { ids: hit, intent: said.slice(0, 200) } : null;
+  return hit.length ? { ids: hit, intent: said } : null;
 }
 export function parseTry(section) {
   const line = String(section || '').split('\n')[0];
@@ -72,7 +72,7 @@ export function parseTry(section) {
   const [left, ...rest] = line.split('|');
   const ids = [...new Set((left.match(/\b[ponsw]\d+\b/gi) || []).map((x) => x.toLowerCase()))].slice(0, MAX_TRY_ITEMS);
   const hasIntent = rest.join(' ').trim().length > 0;
-  const intent = (rest.length > 1 && whyIn(rest.slice(1).join(' ')) && rest[0].trim() ? rest[0] : rest.join(' ')).replace(/\s+/g, ' ').trim().replace(/^(?:(?:and|then|next|first)\b[, ]*)+/i, '').slice(0, 200) || left.replace(/\b[ponsw]\d+\b/gi, '').replace(/[,\s]+/g, ' ').trim().slice(0, 200);
+  const intent = (rest.length > 1 && whyIn(rest.slice(1).join(' ')) && rest[0].trim() ? rest[0] : rest.join(' ')).replace(/\s+/g, ' ').trim().replace(/^(?:(?:and|then|next|first)\b[, ]*)+/i, '').slice(0, 600) || left.replace(/\b[ponsw]\d+\b/gi, '').replace(/[,\s]+/g, ' ').trim().slice(0, 200);
   const on = hasIntent ? [...new Set(left.split(/,|;|\+|\band\b|\bwith\b/i).map((x) => x.replace(/\b[ponsw]\d+\b(\s*\([^)]*\))?/gi, '').replace(/[[\]"“”<>]/g, '').replace(/^\s*(?:the|a|an|my|some|on|in|at)\s+/i, '').trim()).filter((x) => x.length >= 3 || /^t\d$/i.test(x)))].slice(0, MAX_TRY_ITEMS - ids.length) : [];
   const why = whyIn(rest.length > 1 ? rest.slice(1).join(' ') : '') || whyIn(rest[0]);
   return { ids, intent, ...(why ? { why } : {}), ...(on.length ? { on } : {}) };

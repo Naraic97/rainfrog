@@ -48,15 +48,18 @@ export function endOf(what, made = []) {
 }
 export const moodOf = (end, what) => (end === 'made' ? 'proud' : /\b(bitter|foul|rancid|rank|sour|vile|nasty|reek\w*|stinks?|stank|tastes? (?:bad|awful|horrible))\b/i.test(plainly(what)) ? 'yuck' : /\b(hurt|stung|burn(?:t|ed) (?:him|his)|sore|jumped back)\b/i.test(plainly(what)) ? 'ouch' : end === 'broke' || end === 'slipped' || /\b(?:would not|did not) (?:hold|work|stay|catch|light|come|go|break|cut|take)\b/i.test(what || '') ? 'down' : 'curious');
 const mine = (t) => t.replace(/\bhimself\b/gi, 'myself').replace(/\bhis\b/gi, (x) => (x[0] === 'H' ? 'My' : 'my')).replace(/\bhim\b/gi, 'me');
-const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1), end = (t) => (/[.!?…]$/.test(t) ? t : `${t}.`), fits = (t, n) => (t.length <= n ? t : `${t.slice(0, n).replace(/[\s,;:]+\S*$/, '')}…`);
-export const saysBefore = (intent) => { const s = mine(String(intent || '').trim().replace(/^\W*(?:to\s+)/i, '').replace(/^(?:i will|i want to|i mean to|try to|trying to)\s+/i, '')); return s ? end(fits(`I will ${s.charAt(0).toLowerCase()}${s.slice(1)}`, 150)) : null; };
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1), end = (t) => (/[.!?…]$/.test(t) ? t : `${t}.`);
+// all of it, never cut off. What he put as something he was doing ("scraping a hollow") is something he will try doing
+export const saysBefore = (intent) => { const s = mine(whole(String(intent || '').trim()).replace(/^\W*(?:to\s+)/i, '').replace(/^(?:i will|i want to|i mean to|try to|trying to)\s+/i, '')); const l = s.charAt(0).toLowerCase() + s.slice(1); return s ? end(/^(?:(?:sitting|staying|settling)\b[^,]*,\s*)?\w{2,}ing\b/i.test(s) && !/^(?:bring|sing|ring|swing|cling|fling|string|spring)\b/i.test(s) ? `I will try ${l}` : `I will ${l}`) : null; };
+// one kept when there was only room for so many letters lost its end: it stops at the last whole part of it
+const whole = (t) => (t.length === 200 && !/[.!?]$/.test(t) ? t.replace(/\s+\S*$/, '').replace(/\s+(?:to see\b.*|to|and|then|in|on|the|a|it)$/i, '') : t);
 // he says only what can be said in his own voice: a sentence that has him in it as "he" is left out, and not turned about
-export const saysAfter = (what) => { const l = String(what || '').split(/(?<=[.!?])\s+/).filter((x) => x.length > 6 && !/\b(he|he'd|he's|mizzle)\b/i.test(x)); return l.length ? cap(fits(mine(l.length > 1 && l[0].length < 60 ? `${l[0]} ${l[1]}` : l[0]), 170)) : null; };
+export const saysAfter = (what) => { const l = String(what || '').split(/(?<=[.!?])\s+/).filter((x) => x.length > 6 && !/\b(he|he'd|he's|mizzle)\b/i.test(x)); return l.length ? cap(mine(l.length > 1 && l[0].length < 60 ? `${l[0]} ${l[1]}` : l[0])) : null; };
 // a thing as it was at that moment, with its own drawing if that is not too much to keep
 export function asWas(i0) { if (!i0) return null; const i = i0.done && !Array.isArray(i0.done) ? i0 : look(i0), o = { id: i.id, name: i.name }; for (const k of ['model', 'state', 'kind', 'wood', 'woods', 'art', 'tip', 'fletch', 'traits']) if (i[k] !== undefined && i[k] !== null) o[k] = i[k]; if (!o.model && !o.art) { const p = handParts(i.name, i.note || '', woodOf(i), i); if (p) o.model = sized(i, { v: 3, parts: p }); } if (JSON.stringify(o).length > BIG) delete o.model; return o; }
 // which of them is worked, and which he works it with
 // out of a lot of sticks he works one
-const oneStick = (i) => ({ id: i.id, name: 'a thin stick', model: { v: 3, parts: [{ shape: 'cylinder', size: [0.07, 0.9, 0.07], pos: [0, 0.035, 0], rot: [0, 0, 1.5708], color: '#a98a5f', metal: 0, glow: false, seg: 8 }, { shape: 'cylinder', size: [0.04, 0.09, 0.04], pos: [0.2, 0.08, 0], rot: [0, 0, 0.6], color: '#8f7049', metal: 0, glow: false, seg: 6 }] } });
+const oneStick = (i) => ({ id: i.id, name: 'a thin stick', model: { v: 3, parts: [{ shape: 'cylinder', size: [0.07, 0.66, 0.07], pos: [0, 0.035, 0], rot: [0, 0, 1.5708], color: '#a98a5f', metal: 0, glow: false, seg: 8 }, { shape: 'cylinder', size: [0.04, 0.09, 0.04], pos: [0.15, 0.08, 0], rot: [0, 0, 0.6], color: '#8f7049', metal: 0, glow: false, seg: 6 }] } });
 export function handsOf(intent, items, on, act = '', other = false) {
   const bow = items.find((x) => /\bbow\b/i.test(x.name || '')), rest = items.filter((x) => x !== bow);
   if (bow && act === 'shoot') return { work: bow, tool: rest.find((x) => /\b(arrow|shaft|spear|stick|dart)\b/i.test(x.name || '')) || rest[0] || null };
@@ -79,4 +82,5 @@ export function sceneOf(m, req, items, verdict, made = []) {
 }
 // only the last few are kept whole, so that it does not grow
 export const thin = (tries) => { let left = KEEP; const out = []; for (const t of [...tries].reverse()) { if (t && t.sc && left-- <= 0) { const { sc, ...rest } = t; out.push(rest); } else out.push(t); } return out.reverse(); };
-export const scenesPublic = (m) => (m.tries || []).filter((t) => t && t.sc).map((t) => ({ at: t.t, ...t.sc }));
+// (his words are put together afresh from what was kept of the try, so that one kept before they were put right is right too)
+export const scenesPublic = (m) => (m.tries || []).filter((t) => t && t.sc).map((t) => ({ at: t.t, ...t.sc, ...(t.intent ? { say: saysBefore(t.intent) } : {}), ...(t.what ? { after: saysAfter(t.what) } : {}), ...(t.sc.tool && t.sc.tool.name === 'a thin stick' ? { tool: oneStick(t.sc.tool) } : {}) }));

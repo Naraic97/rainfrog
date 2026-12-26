@@ -169,7 +169,9 @@ export function makeFrog() {
     pivot.add(hand);
     const stone = new THREE.Mesh(new THREE.IcosahedronGeometry(0.2, 2), std({ color: side < 0 ? 0x8d8c88 : 0x77787a, roughness: 0.95 })); stone.scale.set(1.25, 0.6, 1); stone.position.set(0, -0.06, 0.25); stone.castShadow = true; stone.visible = false; hand.add(stone); // the stone he has just tipped up
     body.add(pivot);
-    arms.push({ pivot, side, stone });
+    // when the hands reach for something in front of him the arm has an elbow, out to the side, so that it goes round him and not through him
+    const bent = [0, 1].map(() => { const g = new THREE.Group(), part = ball(skin, 1, [0, 0, 0], [0.13, 1, 0.15]); outlined(part); g.add(part); g.visible = false; body.add(g); return g; });
+    arms.push({ pivot, side, stone, arm, bent });
   }
 
   const hurts = makeHurts(THREE, body, arms);
@@ -278,6 +280,18 @@ export function makeFrog() {
   const env = (u) => Math.sin(Math.PI * clamp(u, 0, 1));
 
   // motion = { mode, speed, fidget: { kind, u } | null, energy } from the island's rules
+  // shoulder to elbow to hand. The elbow stays midway unless that is inside him, and then it goes out past his side
+  const elbow = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+  function lay(g, from, to) { reachTo.copy(to).sub(from); const long = reachTo.length() || 1; g.position.copy(from).add(to).multiplyScalar(0.5); g.quaternion.setFromUnitVectors(UP, reachTo.divideScalar(long)); g.scale.set(1, long / 2 + 0.07, 1); g.visible = true; }
+  function reachArm(a, at, k) {
+    const q = a.pivot, shoulder = q.position.clone(), hand = new THREE.Vector3(...at).applyMatrix4(mInv), rest = new THREE.Vector3(a.side * 0.06, -0.66, 0.1).applyQuaternion(q.quaternion).add(shoulder);
+    hand.lerpVectors(rest, hand, k);
+    elbow.copy(shoulder).add(hand).multiplyScalar(0.5); elbow.set(elbow.x / A, (elbow.y - CY) / B, elbow.z / C);
+    const out = 1.34; if (elbow.length() < out) { elbow.x += a.side * 0.45; elbow.setLength(out); } elbow.set(elbow.x * A, elbow.y * B + CY, elbow.z * C);
+    lay(a.bent[0], shoulder, elbow); lay(a.bent[1], elbow, hand); a.arm.visible = false;
+    restDir.copy(hand).sub(elbow).normalize(); qReach.setFromUnitVectors(reachTo.set(a.side * 0.06, -0.66, 0.1).normalize(), restDir); q.quaternion.copy(qReach); q.scale.y = 1;
+    q.position.copy(hand).sub(reachTo.set(a.side * 0.06, -0.66, 0.1).applyQuaternion(qReach)); // the hand, and what is on it, goes to the very spot
+  }
   function update(t, dt = 0.016, camera, motion = { mode: 'idle', speed: 0 }) {
     const speed = motion.speed || 0;
     const energy = motion.energy === undefined ? 1 : motion.energy;
@@ -561,7 +575,7 @@ export function makeFrog() {
       // is opened outwards, a little at a time, until they are clear
       let rz = arm[i].rz;
       const held = Math.max(i === 1 ? cur.mirror : 0, Math.min(1, holdCur * 1.2)); // the arm with the mirror comes round in front of him, and both do when he is holding something
-      arms[i].pivot.rotation.y = (-0.62 * held - 0.95 * Math.min(1, holdCur * 1.2)) * (side / arms[1].side); arms[i].pivot.scale.y = 1 + 0.42 * held;
+      arms[i].pivot.rotation.y = (-0.62 * held - 0.95 * Math.min(1, holdCur * 1.2)) * (side / arms[1].side); arms[i].pivot.scale.y = 1 + 0.42 * held; arms[i].pivot.position.set(side * 1.0, 0.98, 0.3); arms[i].arm.visible = true; for (const b of arms[i].bent) b.visible = false;
       if (held < 0.4) for (let k = 0; k < 40 && armInside(arms[i].pivot, side, arm[i].rx, rz); k++) rz -= 0.05;
       arms[i].pivot.rotation.x = arm[i].rx;
       arms[i].pivot.rotation.z = -side * rz;
@@ -602,7 +616,7 @@ export function makeFrog() {
     sac.scale.set(Math.max(0.001, puffAmt) * 1.2, Math.max(0.001, puffAmt), Math.max(0.001, puffAmt) * 0.55);
 
     // hands that are playing go to the very spot, wherever his body has swayed to: the arm turns from the shoulder and reaches as far as it has to
-    if (M && M.hands && M.k > 0.01) { body.updateMatrix(); mInv.copy(body.matrix).invert(); for (const i of [0, 1]) if (M.hands[i]) { const q = arms[i].pivot; reachTo.set(...M.hands[i]).applyMatrix4(mInv).sub(q.position); const far = reachTo.length(); restDir.set(arms[i].side * 0.06, -0.72, 0.1).normalize(); qReach.setFromUnitVectors(restDir, reachTo.divideScalar(far || 1)); q.quaternion.slerp(qReach, M.k); q.scale.y += (clamp(far / 0.74, 0.75, 1.95) - q.scale.y) * M.k; } }
+    if (M && M.hands && M.k > 0.01) { body.updateMatrix(); mInv.copy(body.matrix).invert(); for (const i of [0, 1]) if (M.hands[i]) reachArm(arms[i], M.hands[i], M.k); }
     // feet step while walking
     for (const ft of feet) {
       const kick = Math.sin(stroke + 0.4) * cur.swim;
