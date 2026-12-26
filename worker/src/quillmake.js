@@ -1,11 +1,12 @@
 // What Quill makes with his paws. He has an idea; he goes and fetches what it takes, a mouthful at a time, from where it really lies; and then it comes off or it does not.
-// He knows what a hedgehog knows: pressing, packing and piling, as he does for his bed. Tying, folding, gnawing a thing to a shape, chipping stone and every kind of tool
-// he has never learned (that is the frog's work, found out a try at a time), so he does not set out to do it.
+// He begins with what a hedgehog knows: pressing, packing and piling, as he does for his bed. Folding, gnawing and tying he has to come upon and get the way of, one after
+// another (quilllearn.js), and until then he does not set out to do them. Chipping stone and making tools he leaves alone.
 import * as life from '../../docs/life.js';
 import * as stock from './stock.js';
 import { quillTakes } from './leaves.js';
 import { STUFF, TYING, TIED, needsHands } from './quillhome.js';
 import { partsShown, shown } from './quilldoes.js';
+import { mayTry, chanceOf, practised, notices } from './quilllearn.js';
 const H = 3600_000;
 export const GIVES_UP = 30 * H, MOST_KINDS = 3, KEEPS = 12;
 const CHIPPING = /\b(?:knap\w*|chip(?:s|ped|ping)?|flak(?:e|es|ed|ing)|(?:flint|stone|slate|shell)[- ](?:tipped|headed|bladed|knife|blade|axe|point)|knife|knives|axe|spears?|arrows?|drill\w*|bor(?:e|ed|ing))\b/i;
@@ -52,11 +53,11 @@ export function partsOf(q, of) {
   for (const s of STUFF) { const hit = s.re.exec(rest); if (hit) out.push({ kind: s.id, word: hit[0].trim() }); }
   return out.slice(0, MOST_KINDS);
 }
-export const KNOWS = 'press', TOOLS = /\btools?\b|\b(?:digging|digger|scraping) (?:stick|root|bone|thing)\b|\b(?:scrapers?|spades?|shovels?|knife|knives|axes?|spears?|arrows?|hammers?)\b/i;
+export const TOOLS = /\btools?\b|\b(?:digging|digger|scraping) (?:stick|root|bone|thing)\b|\b(?:scrapers?|spades?|shovels?|knife|knives|axes?|spears?|arrows?|hammers?)\b/i;
 // begin something. Nothing is made yet: he has only thought of it
 export function plan(q, make, now, give = false) {
   if (!make || !make.name || q.making || isBig(make.name) || TOOLS.test(make.name)) return null; const said = partsOf(q, make.of), parts = said.length ? said : partsOf(q, `${make.name} ${make.note || ''}`); if (!parts.length) return null;
-  const way = wayOf(make.name, make.how, make.note); if (way !== KNOWS) return null; return { name: make.name, note: make.note || '', how: make.how || '', way, parts: parts.map((p) => ({ ...p, have: !!p.thing })), at: now, misses: 0, ...(give ? { give: true } : {}) };
+  const way = wayOf(make.name, make.how, make.note); if (!mayTry(q, way)) return null; return { name: make.name, note: make.note || '', how: make.how || '', way, parts: parts.map((p) => ({ ...p, have: !!p.thing })), at: now, misses: 0, ...(give ? { give: true } : {}) };
 }
 const missing = (M) => M && M.parts.find((p) => !p.have);
 export const canGather = (q) => !!missing(q.making);
@@ -76,15 +77,21 @@ export function gathered(m, q, now, c = {}) {
   const soggy = p.kind === 'leaves' ? !r.dry : !!c.wet && ['reeds', 'moss', 'feathers'].includes(p.kind), done = { ...M, parts: M.parts.map((x) => (x === p ? { ...x, have: true, ...(soggy ? { wet: true } : {}) } : x)) };
   return { m: r.m, q: { ...q, making: done }, sc: { ...sc, end: 'got', ...(soggy ? { wet: true } : {}) }, came: `Brought back ${p.word}, a mouthful of it${soggy ? ', wet through' : ''}.${missing(done) ? ' It wants more than that.' : ''}` };
 }
-const FAILS = ['It held its shape until he picked it up.', 'He pressed it flat, and it got up again.'], CHANCE = 0.85;
-export function attempt(q, now, rnd = Math.random) {
-  const M = q.making, wet = M.parts.some((p) => p.wet), lost = M.parts.find((p) => p.thing && !(q.things || []).some((t) => t.name === p.thing)), parts = partsShown(q, M), end = (came, sc, extra = {}) => ({ q: { ...q, making: null, ...extra }, came, sc: { act: 'press', parts, ...sc } });
+const FAILS = {
+  press: ['It held its shape until he picked it up.', 'He pressed it flat, and it got up again.'],
+  fold: ['He bent it over, and it opened again as soon as his paw was off it.', 'It cracked along the bend and was two pieces.'],
+  gnaw: ['It split up the middle and he was left with splinters.', 'He bit too far, and the end he wanted came off.'],
+  tie: ['He went round it twice with the long end, and it slid off when he let go.', 'It held while he had the end in his mouth. When he opened his mouth it all came undone.'],
+};
+export function attempt(q, now, rnd = Math.random, m = null) {
+  const M = q.making, wet = M.parts.some((p) => p.wet), lost = M.parts.find((p) => p.thing && !(q.things || []).some((t) => t.name === p.thing)), parts = partsShown(q, M), end = (came, sc, extra = {}) => ({ q: { ...q, making: null, ...extra }, came, sc: { act: 'press', ...(M.way !== 'press' ? { way: M.way } : {}), parts, ...sc } });
+  const fails = FAILS[M.way] || FAILS.press, what = M.parts.map((p) => p.word || p.thing), after = (r, ok) => { const p = practised(r.q, M.way, ok, now), n = notices(p, m, M.way, what, now, rnd); return { ...r, q: n ? n.q : p, came: n ? `${r.came} ${n.came}` : r.came }; };
   if (lost) return { ...end(`Went to get ${lost.thing} for it, and it was not there any more.`), sc: null };
-  if (rnd() >= CHANCE * (wet ? 0.4 : 1)) { const came = wet ? 'It was too wet to hold together. It slid apart and lay there.' : FAILS[Math.floor(rnd() * FAILS.length) % FAILS.length]; return end(`Tried to make ${M.name}. ${came}`, { end: 'fell' }, { flops: [...(q.flops || []), { at: now, name: M.name, came }].slice(-5) }); } // what he spoiled is spoiled; a thing of his own that he keeps he takes home again
+  if (rnd() >= chanceOf(q, M.way) * (wet ? 0.4 : 1)) { const came = wet ? 'It was too wet to hold together. It slid apart and lay there.' : fails[Math.floor(rnd() * fails.length) % fails.length]; return after(end(`Tried to make ${M.name}. ${came}`, { end: 'fell' }, { flops: [...(q.flops || []), { at: now, name: M.name, came }].slice(-5) }), false); } // what he spoiled is spoiled; a thing of his own that he keeps he takes home again
   const used = new Set(M.parts.map((p) => p.thing).filter(Boolean)), thing = { name: M.name, note: M.note, at: now, from: 'made', made: true, of: M.parts.map((p) => p.word || p.thing), ...(M.give ? { forFrog: true } : {}) };
-  return { ...end(`Made ${M.name}. It holds.`, { end: 'made', got: shown(thing) }, { things: [...(q.things || []).filter((t) => !used.has(t.name)), thing].slice(-KEEPS) }), made: thing };
+  return { ...after(end(`Made ${M.name}. It holds.`, { end: 'made', got: shown(thing) }, { things: [...(q.things || []).filter((t) => !used.has(t.name)), thing].slice(-KEEPS) }), true), made: thing };
 }
-export const makeStale = (q, now) => (q.making && (now - q.making.at > GIVES_UP || q.making.way !== KNOWS || TOOLS.test(q.making.name)) ? { ...q, making: null } : q);
+export const makeStale = (q, now) => (q.making && (now - q.making.at > GIVES_UP || !mayTry(q, q.making.way) || TOOLS.test(q.making.name)) ? { ...q, making: null } : q);
 
 // ---------- what he may give away ----------
 // Before he had to make things honestly he had some that no hedgehog could have made. They stay his, and he does not hand them to the frog, who has to find that out for himself

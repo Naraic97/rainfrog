@@ -25,7 +25,7 @@ function errand(m, q, o, now, c, rnd) {
   const text = o.text || '', want = Object.keys(COUNTED).find((k) => new RegExp(`\\b${k.replace(/s$/, '')}s?\\b`, 'i').test(text)), fetches = !isHunt(text) && FETCH.test(text) && HOMEWARD.test(text) && STUFF.some((s) => s.re.test(text));
   const counted = want && (/\b(count|check|how many|still|missing|gone|fallen)\b/i.test(text)) ? countUp(m, q, COUNTED[want].where, now, rnd, want) : null; let out = { ...q }, came = '', sc = null;
   if (nosedBark(text)) return { q: out, came: '', bark: true }; if (counted) { out = settleCount({ ...out, tally: counted.tally }, counted.k); came = counted.came; }
-  if (!came && meansToDig(text)) return dug(out, o.where, text, c);
+  if (!came && meansToDig(text)) return dug(out, o.where, text, { ...c, m, now, rnd });
   if (fetches) { const cut = text.search(FETCH), idea = readIdea(`${text.slice(Math.max(0, cut)).replace(/\|/g, ' ')} | ${/\b(bowl|bed|lining|line|pad)\b/i.test(text) ? 'inside' : (/\b(?:over (?:my|the) (?:nest|bed|den|home|roof)|on the roof|at the (?:front|back|door|side)|(?:in|by) the doorway|round the (?:door|back))\b[^.]*/i.exec(text) || ['inside'])[0]} | ${text}`), far = livesOut(out), r = (far ? build : work)({ ...out, idea }, now, c, rnd); sc = builtShown(far ? out.camp : out, far ? r.q.camp : r.q, idea, r.came); out = r.q; came = `${came} ${r.came}`.trim(); }
   if (!came && meansToTie(text)) came = pick(['Got there and set about it, and it would not stay tied. It came undone as fast as he did it, and he left it.', 'The stalks snapped, one after the other, and in the end there was nothing left to tie with.'], rnd); // he has no thumbs
   // hunting, following, watching and swimming come out as they do on any other night
@@ -146,7 +146,7 @@ export function deedStep(sim, m, now, give, rnd = Math.random) {
   if (/fox dung/.test(came)) out = dropAt(out, 'dung', { x: Math.round((o.x + 0.5) * 100) / 100, z: Math.round((o.z + 0.4) * 100) / 100, place: o.where }, now); // it is really there, and he leaves some
   if (d.plan || d.own) { const r = errand(m, q, o, now, c, rnd); came = r.came; q = r.q; sc = r.sc || null; if (r.bark) { const b = loosened(out, o, now, rnd); out = b.m; came = b.came; } if (d.plan && q.plan) q = { ...q, plan: { ...q.plan, done: now } }; }
   if (o.kind === 'gather' && q.making) { const r = gathered(out, q, now, c); out = r.m; sc = r.sc || null; q = r.q; came = r.came; }
-  if (o.kind === 'make' && q.making) { const r = attempt(q, now, rnd); q = r.q; sc = r.sc; came = r.came; if (r.made) out = { ...out, events: [...(out.events || []), { t: now, kind: 'talk', label: `${q.name} made ${r.made.name}`, text: null }].slice(-400) }; }
+  if (o.kind === 'make' && q.making) { const r = attempt(q, now, rnd, m); q = r.q; sc = r.sc; came = r.came; if (r.made) out = { ...out, events: [...(out.events || []), { t: now, kind: 'talk', label: `${q.name} made ${r.made.name}`, text: null }].slice(-400) }; }
   if (d.nose) came = nosed(m, o, rnd);
   if (life.FAR_DEEDS.includes(o.kind)) q = { ...q, farAt: now };
   if (o.kind === 'trip') q = wentFar(q, o.where);
