@@ -27,10 +27,12 @@ export function keepWhole(v, req, items) {
 }
 // a stick bent round with something tied from one end of it to the other: that is a bow, if the wood gives. He has it from then on
 const TIE = /\b(cord|string|rope|twine|thong|ribbon)\b/i, TIES_IT = /\b(bend\w*|bent|curv\w*|t(?:ie|ied|ies|ying)|string|strung|mak(?:e|ing)|knot\w*)\b/i;
+// only when a bow is what he is after. The same stick and ribbon can be for anything else, and a ribbon tied in a bow is not one
+const FOR_BOW = /\b(?:as|for|into|like|mak(?:e|ing)|build(?:ing)?|string(?:ing)?|becomes?)\s+(?:(?:a|an|the|my|his)\s+)?(?:[\w-]+\s+){0,2}?bow\b/i, NOT_BOW = /\b(?:tie|tied|tying|knot\w*)\b[^,;.:]*\b(?:in|into|with)\s+(?:a|the)\s+(?:\w+\s+)?bow\b|\b(?:tie|tying|make|making) (?:a|the|my) (?:\w+ )?bow (?:in|of|with|out of) (?:the |my )?(?:\w+ )?ribbon\b|\b(?:tie|tying) (?:a|the) (?:\w+ )?bow\b|\b(?:not|no|instead of|rather than|without)\s+(?:(?:a|the|making|having)\s+){0,2}bow\b/i;
 export const bowOf = (stick, tie) => { const of = plainly(tie.name).split(' ').at(-1); return { name: 'a small strung bow', note: `A springy stick held in a curve by a ${of} tied from one end to the other. It pushes back when it is pulled.`, traits: ['springy', 'long', 'light'], wet: wetOf(stick), ...(woodOf(stick) ? { wood: woodOf(stick) } : {}) }; };
 const plainly = (n) => String(n || '').replace(/^(?:a|an|some|the|two|three)\s+/i, '');
 export function work(req, items) {
-  const said = String(req.intent || ''); if (!/\bbow\b/i.test(said) || !TIES_IT.test(said) || items.some((i) => /\bbow\b/i.test(i.name || ''))) return null;
+  const said = String(req.intent || ''); if (!FOR_BOW.test(said) || NOT_BOW.test(said) || !TIES_IT.test(said) || items.some((i) => /\bbow\b/i.test(i.name || ''))) return null;
   const tie = items.find((i) => TIE.test(i.name || '') && !isStick(i)), can = items.filter((i) => isStick(i) && !(i.n > 1) && bears(i)), i = can.find((x) => bears(x)[0] === 'springs') || can[0]; if (!tie || !i) return null;
   const t = plainly(tie.name).split(' ').at(-1), R = (o) => ({ used: [], edit: {}, made: [], ...o }), [k, , breaks] = bears(i);
   if (k === 'springs') return R({ used: [i.id, tie.id], made: [bowOf(i, tie)], got: true, fact: strungSays(t, items.some((x) => x !== i && x !== tie)) });
