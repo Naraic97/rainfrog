@@ -27,6 +27,7 @@ export const SHUT = /\bNO PROGRAMME\b|\brights (?:restrictions?|reasons)\b|\b(?:
 const recentStations = (radio) => [...Object.entries((radio && radio.shut) || {}).filter(([, t]) => t > Date.now()).map(([n]) => n), ...((radio && radio.recent) || []).map((e) => e.station), radio && radio.house && radio.house.station && radio.house.station.name].filter(Boolean);
 import { unitWave, frequenciesIn, spotsWanted, marksIn } from './spots.js';
 import { satBy } from './earful.js';
+import { layOut } from './setdown.js';
 export { frequenciesIn };
 import { tidyDesign } from './designcheck.js';
 import { known, look, noteNow } from './ropes.js';
@@ -34,7 +35,7 @@ import { draw as drawIt, howMade, stuffIn } from './designer.js';
 import { drawnBefore } from './tokens.js';
 import { tellsMore, usual } from './telling.js';
 import { kindOf as drawnKind } from '../../docs/drawn.js';
-import { emptyWorkshop, addOffer, atWord, whole, parseDecision, applyDecision, benchPrompt, withButton } from './shelf.js';
+import { emptyWorkshop, addOffer, atWord, whole, parseDecision, applyDecision, benchPrompt, withButton, madeOfItself } from './shelf.js';
 
 const RAW_THINGS = /\b(seeds?|bulbs?|vines?|fib(?:re|er)s?|hemp|cannabis|nettles?|flax|leaf|leaves|herbs?|stones?|flint|clay|wood\w*|bark|reeds?|roots?|bones?|hides?|shells?|feathers?|berr(?:y|ies)|flowers?|cuttings?|moss|sand|salt|sticks?|twigs?|grass|bamboo|rope|cord|string|ore|metal|copper|iron|mud|fruit|nuts?|acorns?)\b/i;
 const hasModel = (env) => !!(env.GEMINI_API_KEY || env.ANTHROPIC_API_KEY);
@@ -234,6 +235,8 @@ export function skyNow(w) {
   return `Outside right now: ${life.weatherSentence(w)}. No rain is falling, so in what you say happens now, no drops land on anything and nothing sounds of rain. You may wonder how it will be when it does rain, but you have not heard it yet.`;
 }
 
+// what he was thinking when he came, so that what he does at the bench goes on from it and does not come out of nowhere
+export const onHisMind = (m, now) => { const th = (m.thoughts || []).at(-1); return th && th.text && now - (th.at || 0) < 2 * 3600_000 ? `What you were thinking as you came here: "${mind.clip(String(th.text), 500)}"` : ''; };
 export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
   if (m.workshop && !m.workshop.buttonMade) m = { ...m, workshop: withButton(m.workshop, now) }; // the rain frog sound button, left at the shrine once
   const at = doSeg(sim, 'workbench');
@@ -249,7 +252,8 @@ export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
   const system = [
     'You are a small rain frog at your workbench in a little workshop. You do not have to do anything with the things here. You decide.',
     mind.NAIVE,
-    'For ONE thing, choose one of: investigate, take apart, repair, modify, combine (needs a second thing), use (use it to make something new that is set out on the island, such as paints to paint something or a pencil to draw something; the thing is kept), collect (keep it on a shelf), give away, ignore. For a thing someone has offered you that is not yours yet: accept, decline, or ignore.',
+    'For ONE thing, choose one of: investigate, take apart, repair, modify, combine (needs a second thing), use (only for something that leaves marks, such as paints or a pencil: what you paint or draw with it; the thing is kept), set out (carry the thing itself outside and leave it by the workshop; it stays just what it is), nothing (leave the bench as it is), collect (keep it on a shelf), give away, ignore. For a thing someone has offered you that is not yours yet: accept, decline, or ignore.',
+    'What is on your mind comes first. If nothing here has to do with it, and nothing here draws you, choose nothing: that is quite all right, and better than doing something for the sake of it.',
     'Never invent facts about the real world. Make small, believable, slightly wondrous discoveries about the object itself. Plain words, first person.',
     'Reply in exactly this form, nothing else:',
     'ACTION: <one choice>',
@@ -262,6 +266,7 @@ export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
   const user = [
     m.name ? `Your name is ${m.name}.` : '',
     sk.length ? `What you are interested in: ${sk.join(', ')}.` : '',
+    onHisMind(m, now),
     b.offered.length ? `Left for you by a visitor (yours only if you accept):\n${b.offered.join('\n')}` : '',
     b.bench.length ? `On the bench:\n${b.bench.join('\n')}` : '',
     b.shelf.length ? `Already kept on your shelves: ${b.shelf.join(', ')}.` : '',
@@ -273,8 +278,12 @@ export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
   const retry = { ...m, workshop: w, workshopNow: { actStart: at.act.start, tries, tryAt: now + 5 * 60_000 } };
   if (!res.text) return retry;
   const d = parseDecision(res.text);
+  // he had a look and left it all alone. Nothing happened, so nothing is told
+  if (d.action === 'nothing') return { ...m, workshop: w, workshopNow: { actStart: at.act.start, done: true } };
   const r = applyDecision(w, d, now);
   if (r.error) return retry;
+  if (r.setOut) { const o = layOut({ ...m, workshop: r.w }, r.setOut, now); if (!o) return { ...m, workshop: w, workshopNow: { actStart: at.act.start, done: true } };
+    return addEvent({ ...o, workshopNow: { actStart: at.act.start, done: true } }, { t: now, kind: 'workshop', label: r.sentence.charAt(0).toUpperCase() + r.sentence.slice(1), text: d.thought || null }); }
   let creations = m.creations || [];
   if (r.made) {
     const spot = placeCreation(sim, m, { kind: 'own', where: 'workshop', name: r.made.length > 40 ? r.made.slice(0, 41).replace(/\s+\S*$/, '') : r.made }, now, null, { force: true, of: (w.items.find((i) => i.id === d.item) || {}).name });
@@ -283,7 +292,7 @@ export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
     if (!spot.creation) return addEvent({ ...m, workshopNow: { actStart: at.act.start, done: true } }, { t: now, kind: 'workshop', label: `Meant to use ${it.name} to make ${r.made}, but it came to nothing`, text: null });
     creations = [...creations, { ...spot.creation, from: d.item }];
     // a thing made out of the thing itself, a loop out of the wire: the wire is in the loop now, and no longer on the bench
-    const what = String(it.name).toLowerCase().trim().split(/\s+/).at(-1); if (what.length > 2 && !it.button && new RegExp(`\\b${what.replace(/[^a-z]/g, '')}\\b`, 'i').test(r.made) && !/\b(paints?|pencil|chalk|crayon|ink|charcoal|tools?|knife|flake|needle)\b/i.test(what)) r.w = { ...r.w, items: r.w.items.filter((i) => i.id !== it.id) };
+    if (madeOfItself(it, r.made)) r.w = { ...r.w, items: r.w.items.filter((i) => i.id !== it.id) };
   }
   let out = addEvent({ ...m, creations, workshop: r.w, workshopNow: { actStart: at.act.start, done: true } }, { t: now, kind: 'workshop', label: r.sentence.charAt(0).toUpperCase() + r.sentence.slice(1), text: d.thought || null });
   out = practiseOn(out, learnedFrom(sim, out, `${d.names.join(' ')} ${d.result} ${(w.items.find((i) => i.id === d.item) || {}).name || ''}`), 2);

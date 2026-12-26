@@ -3,6 +3,7 @@
 import * as life from '../../docs/life.js';
 import * as weathering from './weathering.js';
 import * as carry from './carry.js';
+import { openGround } from './clearground.js';
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), r2 = (x) => Math.round(x * 100) / 100, W = life.PLACES.workshop, WET = ['puddle', 'pond', 'shallows', 'stream'];
 const VERB = /\b(leave|leaving|lay|laying|set|setting|put|putting|place|placing|spread|spreading|hang|hanging)\b((?:\s+[^\s.;:]+){1,9})/gi;
 const STAY = /\b(to dry|dr(?:ies|ying)|dry out|harden\w*|(?:go|goes|is|gets?|turns?) hard(?:er)?|firms?(?: up)?|sets|will set|out of the (?:wet|rain|wind)|in the (?:sun|wind|rain|open|dry|shelter|shade)|overnight|for (?:a day|the night|a night)|come back|by itself|on its own|with time|without (?:any )?(?:heat|fire))\b/i;
@@ -28,4 +29,11 @@ export function setDown(m, ids, here, placeId, words, now) {
     o = { ...o, pack: o.pack.filter((i) => i !== it), ...(it.was && !(it.done || []).length ? { creations: [...(o.creations || []), carry.setAgain(it, { ...at, near: placeId ? life.PLACES[placeId].name : null })] } : { ...(/^p\d/.test(it.id) ? {} : { packNext: (o.packNext || 1) + 1 }), out: [...(o.out || []), { ...it, ...(/^p\d/.test(it.id) ? {} : { id: `p${o.packNext || 1}` }), y: 0, ...at, place, ...(shed && !top ? { by: 'workshop' } : {}), at2, leftAt: now, seen: { key: c.key, text: c.text, at: now } }] }) };
   }
   return o;
+}
+// a thing off the bench, carried out and left on the grass by the workshop: the same thing, in another place. null when there is no room for more out there
+export function layOut(m, item, now) {
+  if (weathering.leftOut(m.out).length >= weathering.MAX_OUT) return null;
+  const door = { x: W.x + 2.6, z: W.z, place: 'open' }, at = openGround(door, m) || openGround({ ...door, x: W.x, z: W.z + 2.8 }, m) || openGround({ ...door, x: W.x - 2.8 }, m);
+  if (!at) return null; const { where, looked, ignored, ...it } = item, c = weathering.conditionOf(it);
+  return { ...m, packNext: (m.packNext || 1) + 1, out: [...(m.out || []), { ...it, id: `p${m.packNext || 1}`, y: 0, ...at, place: 'open', by: 'workshop', at2: 'on the grass by the workshop', leftAt: now, seen: { key: c.key, text: c.text, at: now } }] };
 }
