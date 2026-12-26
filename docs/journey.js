@@ -1,7 +1,7 @@
 // The Journey tab: what he is at now, his paths and his story, all in one place. It draws what the always-on part has worked out and adds nothing of its own.
 // The frog cannot change this file.
-import { PLACES, applyNames } from './life.js?v=20261221zzzzzzzzzzo';
-import { planWords } from './planwords.js?v=20261221zzzzzzzzzzo';
+import { PLACES, applyNames } from './life.js?v=20261221zzzzzzzzzzp';
+import { planWords } from './planwords.js?v=20261221zzzzzzzzzzp';
 const CSS = `
 .jy { color: #26302a; font-size: 15.5px; line-height: 1.5; margin: 0 -18px -20px; container-type: inline-size; } .jy p, .jy h2, .jy h3 { margin: 0; } .jy h2 { font-weight: normal; font-size: clamp(22px, 3.6cqw, 30px); line-height: 1.15; } .jy h3 { font-size: 16px; font-weight: bold; }
 .jy section { padding: 26px 24px 28px; } .jy .now { background: #24392e; color: #f2f5ec; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 18px 32px; align-items: center; } .jy .now svg { display: block; width: 100%; max-height: 400px; }

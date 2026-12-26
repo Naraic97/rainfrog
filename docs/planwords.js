@@ -1,5 +1,5 @@
 // What he means to do next, in plain words: "read in the nook" and not "use nook". The frog cannot change this file.
-import { PLACES } from './life.js?v=20261221zzzzzzzzzzo';
+import { PLACES } from './life.js?v=20261221zzzzzzzzzzp';
 
 // what he goes to each place for. A place that is not here is only gone to
 const FOR = {
