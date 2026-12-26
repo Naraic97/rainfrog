@@ -1596,6 +1596,8 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   const can = trial.canTry(m, req, now);
   if (can.error) return same(can.error);
   req = { ...req, intent: honest(req.intent, [...(m.pack || []), ...((m.workshop || {}).items || []), ...(m.out || []), ...(m.creations || [])].map((i) => i.name)) };
+  { const i = can.items.find(sticks.isLot), t = i && roomOf(m) > (m.pack || []).length && !sticks.work(req, can.items, 1) ? sticks.takeOne(i, req.intent, `p${m.packNext || 1}`, now, can.items) : null; // the one he speaks of is the one he uses, and the others have no part in it
+    if (t) { m = { ...m, packNext: (m.packNext || 1) + 1, pack: m.pack.flatMap((x) => (x.id === i.id ? [t.rest, t.one] : [x])) }; can.items = can.items.map((x) => (x.id === i.id ? t.one : x)); req = { ...req, ids: (req.ids || []).map((x) => (x === i.id ? t.one.id : x)) }; } }
   const room = roomOf(m) - (m.pack || []).length, stuck = sticks.work(req, can.items, room), lot = stuck ? null : sticks.share(req, can.items); if (lot) can.items = lot.items; // a few out of the bundle, not the bundle
   const here = life.pose(sim, now), placeId = trial.placeNear(life.PLACES, here.x, here.z);
   const targets = trial.targetsOf(req, m.creations, life.knownPlaces(sim));
@@ -1675,7 +1677,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   for (const ch of v.changes || []) {
     if (targets.some((x) => x.type === 'made' && x.id === ch.id)) o = { ...o, creations: o.creations.map((c) => (c.id === ch.id ? { ...c, changed: [...(c.changed || []), { at: now, now: ch.now }].slice(-3), ...(c.kind === 'own' ? { desc: mind.clip(`${ch.now}. ${c.desc || ''}`, 260), designOk: false, designTries: 0 } : {}) } : c)) };
     else if (lot && !spent && lot.id === ch.id && lot.k < sticks.countOf(o.pack.find((i) => i.id === ch.id) || {}) && o.pack.length < roomOf(o)) { const got = bending.setApart(o.pack.find((i) => i.id === ch.id), lot, can.items, now, `p${o.packNext || 1}`, carry.worked, ch.now); if (got) o = { ...o, packNext: (o.packNext || 1) + 1, pack: o.pack.flatMap((i) => (i.id === ch.id ? got : [i])) }; }
-    else if (o.pack.some((i) => i.id === ch.id)) o = { ...o, pack: o.pack.map((i) => (i.id === ch.id ? carry.worked(i, ch.now, now) : i)) };
+    else if (o.pack.some((i) => i.id === ch.id)) o = { ...o, pack: o.pack.map((i) => (i.id === ch.id ? bending.inTwo(i, ch.now) || carry.worked(i, ch.now, now) : i)) };
     else if (ch.id === 'here') { const k = placeId || 'open'; o = { ...o, placeMarks: { ...(o.placeMarks || {}), [k]: [...((o.placeMarks || {})[k] || []), { at: now, now: ch.now }].slice(-3) } }; }
   }
   if (['puddle', 'pond', 'shallows', 'stream', 'shore', 'sands'].includes(placeId) && !burnt && !brewed && !salted && weathering.DIPS.test(`${req.intent} ${v.what}`) && !/\bdr(?:y|ied|ies|ying)\b/i.test(req.intent.replace(/\b(?:if|when|while|as|whether|once|after|until)\b.*$/i, ''))) { const ids = new Set(can.items.map((i) => i.id)); o = { ...o, pack: o.pack.map((i) => (ids.has(i.id) ? weathering.dipped(i) : i)) }; }

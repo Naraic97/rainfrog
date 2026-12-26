@@ -76,7 +76,7 @@ export function missing(id, done, held) {
   return { ready: !wait.length && !lack.length, wait, lack, ease, idea: n.idea };
 }
 // ---- how a try came out. The words are the island's own, so only what plainly says that it did not work counts
-const WRONG = /\b(?:would not|will not|did not (?:hold|work|catch|ring|stay|take)|does not (?:hold|ring|stand|catch|stay)|no ring|only (?:gives )?a dull|gives only a dull|(?:skin|stems?|wood|sticks?|vines?|it|they) splits?|snapp?(?:s|ed)|broke|breaks|crumbl\w+|slipp?(?:s|ed)|falls? apart|fell apart|came apart|comes away|collaps\w+|nothing (?:happens|caught)|went out)\b/i;
+const WRONG = /\b(?:would not|will not|did not (?:even )?(?:grow|hold|work|catch|ring|stay|take)|does not (?:hold|ring|stand|catch|stay)|no ring|only (?:gives )?a dull|gives only a dull|(?:skin|stems?|wood|sticks?|vines?|it|they) splits?|snapp?(?:s|ed)|broke|breaks|crumbl\w+|slipp?(?:s|ed)|falls? apart|fell apart|came apart|comes away|collaps\w+|nothing (?:happens|caught)|went out)\b/i;
 // every try that did not get him what he was after. Whoever settled it says so (got). For the ones kept from before that was said, it is read from the words: something went wrong, or he was after heat or fire and got none
 const HEATWARD = /\b(?:rub\w*|drill\w*|spin\w*|twirl\w*|rotat\w*|spark\w*)\b[^.]*\b(?:stick|twig|spindle|wood|hoof|hollow|notch|flint|cube)\w*|\b(?:fire|alight|ember|smoke)\b/i, CAUGHT = /\b(?:flame stood|caught|alight|took hold|smoked by itself|red point|burst)\b/i;
 export const failed = (t) => { if (!t || (t.made || []).length) return false; if (typeof t.got === 'boolean') return !t.got; return WRONG.test(t.what || '') || (HEATWARD.test(t.intent || '') && /\bwarm\w*|\bhot\b|\bnothing\b/i.test(t.what || '') && !CAUGHT.test(t.what || '')); };
@@ -88,7 +88,7 @@ const outcome = (t) => { const s = (String(t.what || '').match(/[^.!?]+[.!?]+/g)
 export function stuck(m, now, watch = []) {
   const out = [], T = (m.tries || []).filter((t) => now - triedAt(t) < 12 * H), used = new Set();
   for (let i = T.length - 1; i >= 0; i -= 1) { if (used.has(i) || !failed(T[i])) continue; const like = T.map((t, k) => k).filter((k) => !used.has(k) && failed(T[k]) && (k === i || alike(T[k].intent, T[i].intent))); if (like.length < 2) continue; for (const k of like) used.add(k);
-    out.push({ title: `Tried ${like.length} times, and it has not worked`, text: `He wants to ${wanted(T[i])}. ${outcome(T[i])}`, at: triedAt(T[i]) }); }
+    out.push({ title: `Tried ${like.length} times, and it has not worked`, text: `${/^(?:the|a|an|his|two|some|\w{2,}ing)\b/i.test(wanted(T[i])) && !/^(?:bring|string|swing|fling)\b/i.test(wanted(T[i])) ? 'He tried' : 'He wants to'} ${wanted(T[i])}. ${outcome(T[i])}`, at: triedAt(T[i]) }); }
   const words = [[/^stuck:/, 'Keeps saying it, has not done it'], [/^refused:/, 'Keeps being turned away'], [/^idle$/, 'Has not used his hands'], [/^place:/, 'Keeps going back to one place'], [/^pack$/, 'His pack is full'], [/^hungry$/, 'He is starving']];
   for (const x of watch) { const t = words.find(([re]) => re.test(x.key || '')); if (t) out.push({ title: t[1], text: x.text }); }
   return out.slice(0, 4);
@@ -155,5 +155,5 @@ export function storyStep(sim, m, now) {
 }
 export function journeyPublic(sim, m, now, watch = []) {
   const last = (m.tries || []).at(-1), P = paths(m, now, sim), n = P.flatMap((p) => p.steps);
-  return { paths: P, places: places(sim, m, now), key: keystone(m), stuck: stuck(m, now, watch), story: m.story || [], count: [n.filter((s) => s.is === 'done').length, n.length], last: last ? { at: triedAt(last), tried: wanted(last), came: outcome(last), failed: failed(last) } : null };
+  return { paths: P, places: places(sim, m, now), key: keystone(m), stuck: stuck(m, now, watch), story: m.story || [], count: [n.filter((s) => s.is === 'done').length, n.length], last: last ? { at: triedAt(last), tried: wanted(last), came: clip(String(last.what || ''), 600), failed: failed(last) } : null };
 }

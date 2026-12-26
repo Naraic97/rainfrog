@@ -47,6 +47,12 @@ export function setApart(i, lot, items, now, id, worked, text) {
   const off = { ...kept, id, at: now, lastUsedAt: now, n: k > 1 ? k : undefined, loose: k > 1 ? true : undefined, woods: k > 1 ? held.woods : undefined, ...wood, worn: 0, name: broke ? `two short pieces of ${name.replace(/^an? /, '')}` : name, note: broke ? 'Broken across, with white splintery ends.' : held.note, traits: broke ? ['stiff', 'burns', 'small'] : ['stiff', 'long', 'burns'], model: { v: 3, parts: sticks.sticksModel(broke ? 2 : k, false, held.wood ? Array(broke ? 2 : k).fill(held.wood) : held.woods) } };
   return [rest, broke ? off : worked(off, text, now)];
 }
+// a single stick that went in two is two short pieces from then on
+export function inTwo(i, text) {
+  if (!isStick(i) || i.n > 1 || sticks.isLot(i) || !sound(i) || !/\b(?:snapped|broken?|broke)\b[^.]*\b(?:across|two|half|halves|pieces|through|apart)\b|\bin(?:to)? (?:two|half)\b/i.test(text) || /\b(?:not|hangs? together|hung together)\b/i.test(text)) return null;
+  const { model: _m, hand: _h, handDrawn: _d, modelRev: _r, base: _b, done: _o, seen: _s, ...kept } = i, w = woodOf(i);
+  return { ...kept, worn: 0, name: `two short pieces of ${i.name.replace(/^an? /, '')}`, note: 'Broken across, with white splintery ends.', traits: ['stiff', 'burns', 'small'], model: { v: 3, parts: sticks.sticksModel(2, false, w && sticks.BEARS[w] ? [w, w] : undefined) } };
+}
 // one time: a dry ash stick was told as if it had snapped at the first bend, and the mark of it was put on the whole bundle, of which none was missing
 const AT = 1798284590738, SO = 'He tied one end of the long ribbon round the top of the grey stick and leaned on it. The stick gave in an easy curve and pushed back against his hands. Before he could bring the other end down to the bottom the knot slid along it and came off, and the stick jumped straight. It is not hurt, and there is no bow.';
 export function unsnapped(m) {
@@ -69,4 +75,10 @@ export function bowMade(m) {
     tries: (m.tries || []).map((t) => (!t ? t : { ...t, intent: clear(t.intent), ...(give && t.t === BOW_AT ? { what, made: [bow.name], got: true, ...(t.sc ? { sc: { ...t.sc, act: 'tie', end: 'made', mood: 'proud', work: { id: stick.id, name: stick.name, wood: 'ash' }, tool: { id: tie.id, name: tie.name }, got: { id: bow.id, name: bow.name } } } : {}) } : {}) })),
     events: (m.events || []).map((e) => (e.kind !== 'make' ? e : { ...e, label: clear(e.label), ...(give && e.t === BOW_AT ? { text: `${what} Now holding: ${bow.name}.`, ids: [bow.id] } : {}) })),
     lessons: (m.lessons || []).map((l) => (l.by !== 'hands' ? l : { ...l, text: give && l.at === BOW_AT ? `to make a bow drill out of the grey stick and the long ribbon: ${what}` : clear(l.text) })) };
+}
+// and one time more: he had another go before that was put right, and it was told as if there were no bow
+const NO_BOW = /\bnothing bent to hold the two ends apart\b/i, DREW = 'He wound the string of the bow once round the short stick and drew the bow to and fro. The stick turned half round each way and fell over, every time, for he had no hand left to keep it standing. It did not even grow warm.', DREW_AT = "to use the bow for a bow drill, the short stick spun in the hoof's notch over the shavings";
+export function bowKept(m) {
+  if (m.bowKept1 || !m.bowMade1) return m; const has = (m.tries || []).some((t) => t && t.t === BOW_AT && (t.made || []).length), late = new Set(has ? (m.tries || []).filter((t) => t && t.t > BOW_AT && NO_BOW.test(t.what || '')).map((t) => t.t) : []);
+  return { ...m, bowKept1: 1, tries: (m.tries || []).map((t) => (t && late.has(t.t) ? { ...t, intent: DREW_AT, what: DREW } : t)), events: (m.events || []).map((e) => (e.kind === 'make' && late.has(e.t) ? { ...e, label: `tried ${DREW_AT}`, text: DREW, ids: (e.ids || []).filter((x) => (m.pack || []).some((i) => i.id === x && !(i.woods || []).length)) } : e)), lessons: (m.lessons || []).map((l) => (l.by === 'hands' && late.has(l.at) ? { ...l, text: `${DREW_AT}: ${DREW}` } : l)) };
 }

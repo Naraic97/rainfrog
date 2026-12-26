@@ -94,13 +94,13 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
 
 // The Quill tab: everything about the hedgehog in one place. What he is doing, how he and the frog get on, what he is into,
 // what he has been thinking, what they have said to each other, and what you have said to him.
-import * as life from './life.js?v=20261221zzzzzzzzzzw';
-import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221zzzzzzzzzzw';
+import * as life from './life.js?v=20261221zzzzzzzzzzy';
+import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221zzzzzzzzzzy';
 // what he did with a thing in it can be seen again (quillwatch.js), which is only fetched when it is asked for
 const WATCHED = ['hunt', 'follow', 'count', 'swim', 'froth', 'watch', 'dig', 'nosey', 'sort'];
 export function watchButton(el, d, ago) {
   if (!d.sc && !WATCHED.includes(d.kind)) return null; const b = el('button', 'more', 'Watch it'); b.type = 'button'; b.dataset.key = `quill|${d.at}`; b.setAttribute('aria-label', `Watch it: ${d.what}`);
-  b.addEventListener('click', async () => { b.disabled = true; try { const { watchQuill } = await import('./quillwatch.js?v=20261221zzzzzzzzzzw'); if (!watchQuill(d, ago(d.at))) b.textContent = 'It cannot be shown here'; } finally { b.disabled = false; } }); return b;
+  b.addEventListener('click', async () => { b.disabled = true; try { const { watchQuill } = await import('./quillwatch.js?v=20261221zzzzzzzzzzy'); if (!watchQuill(d, ago(d.at))) b.textContent = 'It cannot be shown here'; } finally { b.disabled = false; } }); return b;
 }
 export function renderQuillTab(view, L, el, ago, ctx = {}) {
   view.replaceChildren();
@@ -112,6 +112,7 @@ export function renderQuillTab(view, L, el, ago, ctx = {}) {
   const rc = box('WHAT HE HAS BEEN UP TO');
   if (!(Q.did || []).length) rc.append(el('p', 'quiet', 'Nothing finished yet. What he does will be written here, with what came of it.'));
   for (const d of (Q.did || []).slice().reverse()) { rc.append(el('p', 'k', `${ago(d.at)}, ${d.what}`)); rc.append(el('p', '', d.came)); const b = watchButton(el, d, ago); if (b) rc.append(b); }
+  if ((Q.learning || []).length) { const lr = box('WHAT HE IS LEARNING'); for (const l of Q.learning) { lr.append(el('p', '', l.say.charAt(0).toUpperCase() + l.say.slice(1))); lr.append(el('p', 'quiet', !l.n ? 'He has only noticed it so far, and has not tried.' : `Tried ${l.n === 1 ? 'once' : `${l.n} times`}, ${l.ok ? `and it came off ${l.ok === 1 ? 'once' : `${l.ok} times`}` : 'and it has not come off yet'}.${l.level === 'knows' ? ' He has the way of it now.' : ''}`)); } }
   if (voiceSupported()) {
     const vb = el('button', '', voiceOn() ? 'voices: on' : 'voices: off');
     vb.addEventListener('click', () => { setVoice(!voiceOn()); vb.textContent = voiceOn() ? 'voices: on' : 'voices: off'; });
