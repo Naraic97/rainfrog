@@ -1,7 +1,7 @@
 // What the instruments he has made sound like. The sound is worked out from what the thing is (a drum, a whistle, a rattle...),
 // what it is made of (a clay drum is deep and warm, a stone one clacks) and how big it is, so no two sound quite alike.
 // It only returns plain notes; sound.js plays them safely and quietly, and only after a visitor switches sound on. The frog cannot change this file.
-import { isFired } from './music.js?v=20261221zzzzzzzzzzw';
+import { isFired } from './music.js?v=20261221zzzzzzzzzzx';
 const FAMILIES = [
   ['drum', /\b(drum|tabor|tom-?tom|bodhran|tambour\w*|darbuka|udu|ghatam|djembe|bongos?)\b/i],
   ['whistle', /\b(whistle|ocarina|flageolet)\b/i],

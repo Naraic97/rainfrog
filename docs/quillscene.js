@@ -23,7 +23,7 @@ function work(sc, S, s, u) {
     const by = sc.way, k = Math.sin(s * 5), in2 = smooth(u * 2.5); P.pitch = 0.36 + 0.05 * Math.abs(k); P.hx = 0.16; P.roll = k * 0.05; P.arms = [-0.85 - 0.45 * Math.max(0, k), -0.85 - 0.45 * Math.max(0, -k)];
     S.items.forEach((o, i) => { o.x *= mix(1, 0.3, in2); o.z = mix(o.z, AT - 0.1, in2); o.y = i * 0.05 * in2; o.squash = 1 - 0.28 * in2 - 0.1 * Math.abs(k); });
     if (by === 'fold') { P.arms = [-1.05, -1.05]; P.hx = 0.3 + 0.12 * k; P.roll = 0; } // held down with both paws, and pushed over with his nose
-    if (by === 'gnaw') { P.arms = [-1, -1]; P.hx = 0.34 + 0.05 * Math.sin(s * 22) * (s % 2.4 < 1.7 ? 1 : 0); P.hy = 0.22 * Math.sin(s * 0.9); P.roll = 0; S.items.forEach((o) => { o.squash = 1; }); }
+    if (by === 'gnaw') { P.arms = [-1, -1]; P.hx = 0.34 + 0.05 * Math.sin(s * 22) * (s % 2.4 < 1.7 ? 1 : 0); P.hy = 0.22 * Math.sin(s * 0.9); P.roll = 0; const up = in2 * (1 - smooth((u - 0.9) / 0.1)); S.items.forEach((o, i) => { o.squash = 1; if (!i) { o.y = 0.34 * up; o.z = mix(o.z, 0.62, up); o.ry += 0.25 * Math.sin(s * 0.9) * up; } }); } // up between his paws and into the side of his mouth
     if (by === 'tie') { P.arms = [-1, -0.7]; P.hx = 0.24 + 0.14 * Math.sin(s * 2.4); P.hy = 0.42 * Math.cos(s * 2.4); P.roll = 0.08 * Math.cos(s * 2.4); }
   } else if (sc.act === 'build') { // nose under it, and up against the rest
     const c = (s % 3.2) / 3.2, push = hump(c * 1.4), up = smooth(u * 1.5); P.pitch = 0.18 + 0.16 * push; P.hx = 0.18 - 0.34 * push; P.arms = [-0.7 - 0.6 * push, -0.7 - 0.6 * push]; P.roll = Math.sin(s * 7) * 0.03 * push;
@@ -32,9 +32,9 @@ function work(sc, S, s, u) {
     const lean = sc.held && n, first = n && !lean ? 3 : 0, stick = S.items[0]; if (stick && !lean) { stick.x = mix(0, 0.55, smooth(s / first)); stick.ry = mix(0.2, 1.1, smooth(s / first)); stick.z = AT - 0.05 + 0.1 * smooth(s / first); }
     if (s < first) { P.pitch = 0.34; P.hx = 0.2; P.hy = -mix(0, 0.45, smooth(s / first)); P.sniff = 1; } // a push with the nose, and it is out of his way
     else { P.pitch = 0.38; P.hx = 0.1; P.arms = [-1.2 + Math.sin(s * 9) * 0.75, -1.2 - Math.sin(s * 9) * 0.75]; P.roll = Math.sin(s * 9) * 0.05; P.hit = { k: 'dig', n: Math.floor(s * 2.8) }; }
-    if (lean && u < 0.6) { const c = (s % 1.8) / 1.8, push = hump(c * 1.3), slip = sc.held === 'slips' ? smooth((c - 0.6) / 0.2) * (1 - smooth((c - 0.85) / 0.15)) : 0; P.arms = [-0.5, -0.5]; P.pitch = 0.2 + 0.2 * push; P.hx = 0.1 + 0.32 * push - 0.2 * slip; P.hy = 0.5 * slip; P.roll = 0.1 * slip; P.hit = push > 0.9 && sc.held === 'digs' ? { k: 'dig', n: Math.floor(s / 1.8) } : null; stick.in = 'mouth'; } // the stick in his mouth and his weight on it
+    if (lean && u < 0.6) { const c = (s % 1.8) / 1.8, push = hump(c * 1.3), slip = sc.held === 'slips' ? smooth((c - 0.6) / 0.2) * (1 - smooth((c - 0.85) / 0.15)) : 0; P.arms = [-0.5, -0.5]; P.pitch = 0.2 + 0.2 * push; P.hx = 0.1 + 0.32 * push - 0.2 * slip; P.hy = 0.5 * slip; P.roll = 0.1 * slip; P.hit = push > 0.9 && sc.held === 'digs' ? { k: 'dig', n: Math.floor(s / 1.8) } : null; stick.in = 'mouth'; stick.poke = 1 - 0.6 * slip; } // the stick in his mouth and his weight on it
     else if (lean) { stick.x = 0.55; stick.ry = 1.1; stick.z = AT + 0.05; }
-    S.hole = smooth((u * DO.dig - first) / (DO.dig - first));
+    const from = lean && sc.held === 'slips' ? DO.dig * 0.6 : first; S.hole = smooth((u * DO.dig - from) / (DO.dig - from));
   } else if (sc.act === 'apart') {
     const old = S.items[0], [stick, flint] = S.got; const down = smooth((s - 0.6) / 0.9) * (1 - smooth((s - 1.7) / 0.8)), gone = s > 3.4, f = clamp((s - 3.4) / 0.42), again = s > 5; P.pitch = 0.36 * down; P.hx = 0.12 * down; P.sniff = s < 1.5 ? 1 : 0;
     if (old) { old.show = !gone; if (s > 1.6) { old.in = 'mouth'; } }
@@ -97,14 +97,14 @@ export function looks(THREE, o, build, big = 1) {
 }
 // to: what he stands on, so that all of it leans with the ground as he does. bite: the place in front of his mouth
 export function makeQuillProps(THREE, to, bite, build) {
-  let key = '', items = [], got = []; const all = new THREE.Group(), A = new THREE.Vector3(), Q = new THREE.Quaternion(), R = new THREE.Quaternion(); all.visible = false; to.add(all);
+  let key = '', items = [], got = []; const all = new THREE.Group(), A = new THREE.Vector3(), Q = new THREE.Quaternion(), R = new THREE.Quaternion(), E = new THREE.Euler(), E1 = new THREE.Quaternion(); all.visible = false; to.add(all);
   const hole = new THREE.Mesh(new THREE.CircleGeometry(0.3, 26), new THREE.MeshStandardMaterial({ color: 0x2c1e14, roughness: 1, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); hole.rotation.x = -Math.PI / 2; hole.position.set(0, 0.025, AT); all.add(hole);
   const heap = new THREE.Group(), clod = new THREE.DodecahedronGeometry(0.06, 0), soil = new THREE.MeshStandardMaterial({ color: 0x5d4531, roughness: 1 }); for (let i = 0; i < 22; i++) { const m = new THREE.Mesh(clod, soil), a = i * 0.2856 + rnd(i) * 0.1, r = 0.31 + rnd(i + 2) * 0.07; m.position.set(Math.cos(a) * r, 0.02 + rnd(i + 4) * 0.02, AT + Math.sin(a) * r); m.rotation.set(i, i * 2, 0); m.scale.setScalar(0.6 + rnd(i + 6) * 0.7); heap.add(m); } all.add(heap);
   const nest = new THREE.Group(), leaf = new THREE.SphereGeometry(0.12, 9, 5), tones = [0x9a6a35, 0x7f5528, 0x8c6b3a, 0x6f4a26].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.95 })); for (let i = 0; i < 70; i++) { const m = new THREE.Mesh(leaf, tones[i % 4]), a = i * 2.4, y = rnd(i) * 0.4, r = 0.54 - y * 0.45; m.position.set(Math.cos(a) * r, y, 1.52 + Math.sin(a) * r); m.scale.set(1, 0.14, 0.65); m.rotation.set((rnd(i + 1) - 0.5) * 1.2, a, 0.5); nest.add(m); } all.add(nest);
   const clear = () => { for (const g of [...items, ...got]) all.remove(g); items = []; got = []; };
   const stays = (g, S, x0, y, z0, ry) => { const c = Math.cos(S.yaw), s = Math.sin(S.yaw), x = x0 - S.x, z = z0 - S.z; g.position.set(x * c - z * s, y, x * s + z * c); g.rotation.y = ry - S.yaw; };
   const put = (g, o, S, stage) => { g.visible = !!(o && o.show); if (!g.visible) return;
-    if (o.in === 'mouth') { bite.getWorldPosition(A); all.worldToLocal(A); bite.getWorldQuaternion(Q); all.getWorldQuaternion(R).invert(); g.quaternion.copy(R.multiply(Q)); g.scale.setScalar(0.78); g.position.set(A.x, A.y - g.userData.h * 0.39, A.z); return; }
+    if (o.in === 'mouth') { bite.getWorldPosition(A); all.worldToLocal(A); bite.getWorldQuaternion(Q); all.getWorldQuaternion(R).invert(); g.quaternion.copy(R.multiply(Q)); g.scale.setScalar(0.78); g.position.set(A.x, A.y - g.userData.h * 0.39, A.z); if (o.poke) { g.quaternion.copy(E1.setFromEuler(E.set(0.95 * o.poke, -Math.PI / 2 * o.poke, 0, 'XYZ'))); g.position.y -= 0.2 * o.poke; g.position.z += 0.14 * o.poke; } return; } // poke: one end of it in the ground before him
     g.position.set(o.x, o.y, o.z); g.rotation.set(o.rx, o.ry, o.rz); if (o.stage && stage) stays(g, S, o.x, o.y, o.z, o.ry); g.scale.set(1, o.squash, 1); // what stays where it lies while he moves
     const G = g.userData.g; if (G.userData.loose) for (const m of G.children) { const h = m.userData.at; m.position.set(h.x * (1 + 1.3 * o.spread), mix(h.y, Math.min(h.y, 0.03), o.spread), h.z * (1 + 1.3 * o.spread)); } };
   return {
