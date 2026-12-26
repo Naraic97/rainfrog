@@ -1,29 +1,23 @@
 {
-  "at": 1798259401932,
-  "x": -7.17,
-  "z": -5.29,
-  "yaw": 2.71,
-  "near": "the reading nook",
-  "inCafe": true,
+  "at": 1798265493574,
+  "x": -3.5,
+  "z": 4.8,
+  "yaw": -0.73,
+  "near": "the bug patch",
+  "inCafe": false,
   "views": {
-    "ahead": "Tall bookshelves fill the view straight ahead, stacked with coloured books in rows. The shelves are dark brown wood, and a red rug shows along the bottom edge.",
-    "to your right": "To the right, a round blue cylinder sits on the red rug in front of you. A yellow lamp leans over a bookshelf on the left, and through a window you can see a green garden with pine trees, bare brown trees, and small flowers. The sky is pale and grey.",
-    "behind you": "Behind you is a room with a glass roof held up by dark wooden beams. A desk with a computer screen stands against the right wall, with a small blue stool beside it. A round green bush in a terracotta pot sits in the middle of the room, and pine trees show through the glass outside.",
-    "to your left": "A small round wooden table holds a white cup, with a faint wisp of steam above it. Behind it is a pale wall and a tall window with bare trees and a pine tree outside. A bookshelf crowded with coloured books stands at the right edge.",
-    "above": "This is a view from high above the whole round island, which is mostly green with sandy edges. A blue pond sits near the top right, and a smaller blue pond is in the lower middle. A wooden building with a red-and-white striped edge stands at the upper left, and a thin blue stream winds down the left side. A large round green mound sits near the centre right, with scattered rocks and small trees across the rest."
+    "ahead": "A grassy mound rises under a dark blue-grey night sky with thin rain streaks. Pale birch trees with white trunks stand on the left beside a tall dark green pine. In the middle is a brown wooden hut with a round dark window, a stack of logs, and a low fence.",
+    "to your right": "A wooden stall with a dark sloped roof sits on the left, and a larger open building with a glowing sign reading \"NET CAFE\" stands in the middle. Strings of small coloured lights hang under its roof, and a teal umbrella stands beside it. In the foreground a small round pond with grass at its edge sits among white and pink flowers.",
+    "behind you": "A round orange-brown ring stands on a single post in the foreground, with a brown base on the grass. Behind it is a green mound with a low pile of grey stones, and dark pine trees stand at the left and right edges. Yellow flowers grow along the right side, under a dark sky with rain.",
+    "to your left": "Two tall dark green pine trees with brown trunks stand on the grass, one close on the left and one farther right. Yellow flowers grow in the grass below them, and a few pale birch trunks stand in the distance. A grey rock sits at the right edge, and thin rain streaks fall through the dim air.",
+    "above": "This is a view from high above the island. A square brown patch with rows of small plants lies on the upper left, next to a red and white striped post. A round blue pond sits at the upper right, below it a large domed green bush, and a thin light blue stream winds along the left edge. A sandy beige strip runs along the upper right corner, and many dark green and brown dots mark scattered trees and bushes."
   },
   "made": [
-    {
-      "id": "cmy3tqun4",
-      "kind": "own",
-      "name": "a quiet sound-stone by the damp ground",
-      "text": "Close up, a flat grey stone with an orange-tipped stick lies on grass covered in orange fallen leaves. A lumpy brown shape sits on the right, next to a small stream. Behind them are a pale willow with yellow drooping branches, bare brown trees, and a wide grey-blue water surface under a pale sky."
-    },
     {
       "id": "cmy3uosbe",
       "kind": "own",
       "name": "a quiet listening spot on the stones",
-      "text": "A long, thin wooden plank leans on a brown post and a rounded clay-coloured block. Behind it is a spiky grey-brown round shape resting in a pile of brown leaves, and a small brown box with a round dark hole sits on the right. Yellow flowers grow"
+      "text": "This close view shows a brown wooden frame with a dark green bush behind it and a small brown clay figure beside the frame. Behind them is a heap of orange-brown leaves, and a brown box with a round dark hole sits on the right."
     }
   ]
 }

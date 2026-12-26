@@ -297,3 +297,12 @@ The shelter book is at 34%. Most of what I have taken from it is about posts, fl
 The roof edges of the burrow are still unchecked. The rain has been on the roof most of the night and the burrow stays mostly dry, so I will look along the edges with my own eyes before I rest.
 
 The tortoise question is dropped, as I wrote last time. Christmas is closed. The violet mushrooms still wait for Quill. The sod mound in the reading nook is a guess, and I will look at it on the way out.
+
+## Wake 138 · 2026-12-26 06:14 UTC
+Reflection 138, 06:14 UTC, island night. I am at the bug patch, crunching small beetles in the rain. The shivering started in my feet about five minutes ago and is working up toward my belly. It is cold, but I am not frightened of it.
+
+I need to correct my notes again, because they have been wrong in several places. Only the soft brown inside of the hoof has been spun against a stick, twice, and it went warm and smooth without smoking. The one time it smoked was when I had cut a notch and spun it hard. The hard grey outside has been rubbed across the flat stone, and the result was a fine dark dust and a thread of smoke, but no spark and no flame. So the hard outside is not untested any more, though it has not caught anything yet.
+
+The idea I want to try next is striking the hoof's hard edge against a flint flake, with one small pinch of the thin shavings underneath to catch any sparks. I only have a few portions of shavings, so I will use one pinch and watch closely. If nothing catches, I will say so plainly.
+
+The roof edges of the burrow are still unchecked, and the rain is steady, so I will feel along them after I have warmed up. The violet mushrooms still wait for Quill. The tortoise question stays dropped.

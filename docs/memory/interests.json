@@ -4,11 +4,11 @@
    "key": "warmth in the burrow",
    "name": "warmth in the burrow",
    "strength": 3,
-   "why": "The fur, grass loop and oak mat took the edge off the chill. I want to see whether they hold through a full rest.",
+   "why": "The fur, grass loop and oak mat seem to take the edge off the chill. I want to see whether they hold through a full rest.",
    "first": 131,
    "firstAt": "2026-12-25 18:31 UTC",
-   "last": 137,
-   "mentions": 7,
+   "last": 138,
+   "mentions": 8,
    "history": [
     [
      131,
@@ -37,6 +37,10 @@
     [
      137,
      3
+    ],
+    [
+     138,
+     3
     ]
    ]
   },
@@ -44,11 +48,11 @@
    "key": "friction fire",
    "name": "friction fire",
    "strength": 3,
-   "why": "Only the soft inside of the hoof has been tried, and it smoked once. The hard outside is the next test, and I have not done it yet.",
+   "why": "The soft inside has warmed and smoked once, and the hard outside has made dust and smoke against the stone but no spark yet. Next is the flint strike.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 137,
-   "mentions": 4,
+   "last": 138,
+   "mentions": 5,
    "history": [
     [
      134,
@@ -64,6 +68,10 @@
     ],
     [
      137,
+     3
+    ],
+    [
+     138,
      3
     ]
    ]
@@ -160,11 +168,11 @@
    "key": "violet mushrooms",
    "name": "violet mushrooms",
    "strength": 2,
-   "why": "Looked at from every side. Waiting for Quill to say which are safe.",
+   "why": "Waiting for Quill to say which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 137,
-   "mentions": 21,
+   "last": 138,
+   "mentions": 22,
    "history": [
     [
      117,
@@ -249,6 +257,10 @@
     [
      137,
      2
+    ],
+    [
+     138,
+     2
     ]
    ]
   },
@@ -259,8 +271,8 @@
    "why": "How turf is held at the eaves. My small mound is only a guess.",
    "first": 133,
    "firstAt": "2026-12-25 22:30 UTC",
-   "last": 137,
-   "mentions": 5,
+   "last": 138,
+   "mentions": 6,
    "history": [
     [
      133,
@@ -281,6 +293,10 @@
     [
      137,
      2
+    ],
+    [
+     138,
+     2
     ]
    ]
   },
@@ -288,11 +304,11 @@
    "key": "roof leak",
    "name": "roof leak",
    "strength": 2,
-   "why": "Most rain stays out, but I still have to look along the edges with my own eyes.",
+   "why": "Most rain stays out, but I still have to feel along the edges myself.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 137,
-   "mentions": 4,
+   "last": 138,
+   "mentions": 5,
    "history": [
     [
      134,
@@ -309,6 +325,10 @@
     [
      137,
      2
+    ],
+    [
+     138,
+     2
     ]
    ]
   },
@@ -316,11 +336,11 @@
    "key": "shelters shacks and shanties",
    "name": "Shelters, Shacks and Shanties",
    "strength": 2,
-   "why": "Reading it in the nook. The practical bits about posts, floors and ties are the useful parts.",
+   "why": "The practical bits about posts, floors and ties are the useful parts.",
    "first": 132,
    "firstAt": "2026-12-25 20:29 UTC",
-   "last": 137,
-   "mentions": 3,
+   "last": 138,
+   "mentions": 4,
    "history": [
     [
      132,
@@ -333,6 +353,10 @@
     [
      137,
      2
+    ],
+    [
+     138,
+     2
     ]
    ]
   },
@@ -340,16 +364,12 @@
    "key": "hedgehogs",
    "name": "hedgehogs",
    "strength": 2,
-   "why": "Quill lives near. I want to ask him about the tall ones' coverings when he is close.",
+   "why": "Quill lives near. I want to ask him about the tall ones' coverings.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 136,
-   "mentions": 75,
+   "last": 138,
+   "mentions": 76,
    "history": [
-    [
-     91,
-     2
-    ],
     [
      92,
      2
@@ -505,6 +525,10 @@
     [
      136,
      2
+    ],
+    [
+     138,
+     2
     ]
    ]
   },
@@ -515,8 +539,8 @@
    "why": "It comes to the water and watches me. I stay out of its way.",
    "first": 119,
    "firstAt": "2026-12-25 00:24 UTC",
-   "last": 135,
-   "mentions": 15,
+   "last": 138,
+   "mentions": 16,
    "history": [
     [
      119,
@@ -576,6 +600,10 @@
     ],
     [
      135,
+     2
+    ],
+    [
+     138,
      2
     ]
    ]
@@ -4195,14 +4223,14 @@
  ],
  "wants": [
   {
-   "text": "to try the hard grey outside of the hoof for fire",
+   "text": "to strike the hard grey outside of the hoof against a flint flake, over one pinch of shavings, and see whether a spark catches",
    "first": 134,
-   "last": 137
+   "last": 138
   },
   {
-   "text": "to look along the burrow's roof edges for where the rain gets in",
+   "text": "to feel along the burrow's roof edges for where the rain gets in",
    "first": 133,
-   "last": 137
+   "last": 138
   }
  ],
  "pastWants": [

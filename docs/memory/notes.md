@@ -1,17 +1,15 @@
 # Mizzle, notes
 - I am Mizzle, a round rain frog on a pale green circular island.
 - Places: the burrow (home, warm layers at the back: fur, grass loop, oak mat, which seem to take a little chill off), the workshop (workbench, fire-pan marker ring nearby), the cafe with its reading nook, the bug patch, the puddle, the pond, the shallows, the hill, the shore, the shrine, the mailbox, the chime.
-- Rain-catcher bowl near the middle; a second pool with a ring of seven grey stones and a two-stone marker.
 - Quill is my friend and lives in the hedgerow. He named the violet mushrooms by the hill. I will not taste one until he says which are safe.
 - Vine: plain knot holds wet and when pulled dry. Soaking does not fix cracks at tight bends.
-- Clay: air-drying sets clay but hardening may need great heat I cannot make. The crude clay pot is a rain drum with a dull knock. Charcoal streaks on it vanished when dry. Both closed.
-- Friction fire, honest record: only the soft brown inside of the grey hoof has been tried (twice warm and smooth, once browned and smoked after a notch and thin shavings). The hard grey outside has NOT been tried yet. Next: scrape a shallow hollow in it with the flint, rub the dry twig in it, and say plainly what happens.
+- Clay: air-drying sets clay but hardening may need great heat I cannot make. The crude clay pot is a rain drum with a dull knock. Charcoal streaks vanished when dry. Closed.
+- Friction fire, honest record: the soft brown inside of the grey hoof, spun against a stick, has warmed and smooth twice, and smoked once after a hard notch. The hard grey outside, rubbed across the flat stone, gave dark dust and smoke but no spark or flame. Next: strike the hard edge against a flint flake over one small pinch of shavings.
 - Roof: rain mostly stays out of the burrow. The edges have not been checked by eye yet.
 - A tall grey bird with a yellow eye comes to the water. I hide in the burrow when it is near.
 - Sod: the book says walls need mud and stones, and eaves need pegged poles. My small sod mound in the reading nook is only a guess at the shape.
 - Storms wear me down; shelter in the burrow helps.
 - Hearing real rain frogs is settled (six recordings at the booth). Closed.
-- Christmas is a feast kept in church and by families, with giving. Closed.
-- Tortoise under water: the Tortoise and Kipling pages did not say. Dropped.
+- Christmas is closed. Tortoise under water is dropped.
 - The clear ball with a tiny island inside is a gift, for looking at. On the ledge in the burrow.
 - The Shelters, Shacks and Shanties book (D. C. Beard) is open in the nook at about 34%. I skip words I do not know and keep the practical bits.
