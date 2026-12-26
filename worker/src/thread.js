@@ -27,6 +27,7 @@ export const edgeIn = (items) => items.find((i) => isCutter(i) || /\b(flakes?|bl
 export const SPIN = /\b(twist\w*|spin\w*|spun|roll\w*|ply\w*|plied|wind\w*|thread|twine|string|yarn)\b/i;
 const FINE = /\b(scrap\w*|clean\w*|draw\w*|comb\w*|shav\w*|thin\w*|finer?|split\w*|fib(?:re|er)s?|strands?|thread|untwist\w*|unpick\w*|tease\w*|pull\w* apart)\b/i, STRIP = /\b(strips?|laces?|thongs?|thin(?:ner)?|thread|string|slic\w*|cut\w*)\b/i;
 const PLANTY = ['nettle', 'flax', 'hemp', 'bark', 'vine', 'reed', 'grass'], NOT = /\b(basket|mat|drums?|cup|bowl|box|pouch|roof|book|cloth|mitten|sticks?|cross|spear|arrow|bow|seeds?|flowers?|nest|loop|hoop|sheet of birch)\b/i;
+const STANDS = /\b(?:spin\w*|twirl\w*|turn\w*|drill\w*)\b[^.;]{0,40}\b(?:pegs?|sticks?|spindle|twigs?|drill)\b|\bnotch\w*\b/i, CORDS = /\b(?:into|make|making)\b[^.;,]{0,24}\b(?:cord|thread|string|twine|yarn|rope)\b/i;
 // one go at making thread out of fine fibres, or cord out of rough ones
 export function spin(m, f, roll) {
   const of = srcOf(f), S = STUFF[of], fine = f.fibre === 'fine' || of === 'fur', left = Number.isFinite(f.left) ? f.left : 1, used = left > 1 ? [] : [f.id], edit = left > 1 ? { [f.id]: { left: left - 1 } } : {};
@@ -37,6 +38,7 @@ export function spin(m, f, roll) {
 export function work(m, req, items, room = 1, rnd = Math.random) {
   const said = String(req.intent || ''), R = (o) => ({ used: [], edit: {}, made: [], ...o }), edge = edgeIn(items), rest = items.filter((i) => i !== edge);
   if (/\b(sew\w*|stitch\w*|tie|bind\w*|lash\w*|weav\w*|drum)\b/i.test(said)) return null;
+  if (STANDS.test(said) && !CORDS.test(said)) return null; // it is a stick that he means to set spinning, or a notch he is filling, and not thread that he is after
   const f = rest.find((i) => i.fibre);
   if (f && !(f.fibre === 'rough' && /\b(scrap\w*|clean\w*|comb\w*|shav\w*|finer?|thin\w*)\b/i.test(said) && !/\btwist\w*|\bspin\w*/i.test(said)) && SPIN.test(said)) return R(spin(m, f, rnd()));
   if (f && f.fibre === 'rough' && FINE.test(said)) { const by = edge || items.find((i) => /\b(shells?|flint chips)\b/i.test(nm(i))), of = srcOf(f); return by ? R({ used: [f.id], made: [fibresOf(of, true, f.left || 2)], fact: `He drew the ${STUFF[of].word} along the edge of the ${bare(nm(by))}, over and over. Scrapings piled up at his feet, and what was left was very thin.` }) : R({ fact: 'He rubbed at them with his fingers. A few crumbs came off, and most of it stayed.' }); }

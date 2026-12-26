@@ -97,7 +97,7 @@ export function parsePlan(text, maxSteps) {
 // ---------- interests and wants ----------
 
 // "no", "(none)", "nothing new": an empty answer is not an interest or a want
-const EMPTY_ANSWER = /^\(?\s*(no|none|nothing|nil|n\/?a|nothing new|nothing yet|same|unchanged|no change|nope)\s*\)?\.?$/i;
+const EMPTY_ANSWER = /^\(?\s*(no|none|nothing|nil|n\/?a|nothing new|nothing yet|same|unchanged|no change|nope|(?:leave|left) (?:it |this )?(?:empty|blank)|empty|blank)\s*\)?\.?$/i;
 export const isEmptyAnswer = (s) => { const t = String(s || '').trim(); return t.length < 3 || EMPTY_ANSWER.test(t); };
 const STOPW = new Set('the a an to of and or in on at for with from i my me is it be that this as by up out how what into have has been something seen looked told know find learn see'.split(' '));
 const sig = (s) => [...new Set(String(s || '').toLowerCase().replace(/[^a-z ]/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !STOPW.has(w)))];

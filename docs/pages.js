@@ -41,7 +41,7 @@ export function more(el, key, closed, open, set) { const b = el('button', 'more'
 function dress(card, el, at) {
   for (const h of card.querySelectorAll('h2')) if (!h.children.length) h.textContent = calm(h.textContent);
   const head = card.querySelector('h2, h3, summary'), key = `${at}|${head ? head.textContent : ''}`;
-  for (const p of card.querySelectorAll('p, .what')) if (p.textContent.length > LONG && !p.querySelector('button, input, p')) p.after(more(el, `${key}|${p.textContent.slice(0, 50)}`, 'Read more', 'Read less', (on) => p.classList.toggle('short', !on)));
+  for (const p of card.querySelectorAll('p, .what')) if (p.textContent.length > LONG && !p.querySelector('button, input, p') && !(p.nextElementSibling && p.nextElementSibling.matches('button.more'))) p.after(more(el, `${key}|${p.textContent.slice(0, 50)}`, 'Read more', 'Read less', (on) => p.classList.toggle('short', !on)));
   if (card.tagName === 'DETAILS' || card.querySelector('input, textarea')) return;
   const rows = [...card.children].filter((c) => !/^H[1-6]$/.test(c.tagName) && !c.classList.contains('more')); if (rows.length <= MANY) return;
   let cut = KEEP; while (cut > 3 && rows[cut - 1].classList.contains('k')) cut -= 1; // a line that names what comes under it goes with it
