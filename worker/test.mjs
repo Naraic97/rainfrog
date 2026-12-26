@@ -6133,3 +6133,10 @@ test('a hollow called a dip does not send him to the pond', () => {
   assert.equal(brain.waterFor(sim, m, { intent: 'rub the twig hard and quick in the dip to see whether it smokes' }, { x: 4, z: -4 }), null);
   assert.ok(brain.waterFor(sim, m, { intent: 'dip the twig and see whether it floats' }, { x: -20, z: 10 }));
 });
+
+test('a notch cut and a twig spun in it replays as spinning, with a stick, though only the hoof and flint were listed', async () => {
+  const S = await import('./src/scenes.js'), said = 'cut a narrow notch in the hoof with the sharp flint, then spin the dry twig in the notch between my palms';
+  const hoof = { id: 'p1', name: 'a hard grey hoof off a dead tree' }, flint = { id: 'p2', name: 'a sharp flint flake' };
+  const sc = S.sceneOf({}, { intent: said, on: [] }, [hoof, flint], { what: 'The wood grew warm.' }); assert.equal(sc.act, 'drill'); assert.equal(sc.tool.name, 'a thin stick'); assert.equal(sc.work.id, 'p1');
+  const [old] = S.scenesPublic({ tries: [{ t: 1, intent: said, what: 'The wood grew warm.', sc: { act: 'scrape', work: hoof, tool: flint } }] }); assert.equal(old.act, 'drill'); assert.equal(old.tool.name, 'a thin stick'); assert.equal(old.work.id, 'p1');
+});

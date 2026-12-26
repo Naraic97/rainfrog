@@ -30,9 +30,12 @@ const ACTS = [
   ['look', /\b(look\w*|turn\w*|hold\w*|held|feel\w*|listen\w*|weigh\w*|lift\w*|tip\w*|see)\b/i],
 ];
 const SPINRUB = /\brub\w*\s+(?:(?:the|my|a|that|this|one|his)\s+)?(?:[\w-]+\s+){0,2}?(?:stick|twig|spindle)\b[^.]*\b(?:hollow|notch|hole|hoof|smok\w*|fire|ember\w*|hot|warm\w*|heat\w*)\b/i;
+const SPUN = /\b(?:spin|spins|spinning|twirl\w*|drill(?:s|ing)?)\s+(?:(?:the|my|a|that|this|one|his)\s+)?(?:[\w-]+\s+){0,2}?(?:stick|twig|spindle)\b/i, STICKISH = /\b(stick|sticks|twig|twigs|spindle|rod|stem|shaft|drill)\b/i;
+// spinning a stick he names shows a stick, whether or not one was listed with what he took up, and it stands in the wood
+const spun = (sc) => (sc.tool && STICKISH.test(sc.tool.name || '') ? sc : { ...sc, work: sc.work && !/\b(flint|flake)\b/i.test(sc.work.name || '') ? sc.work : sc.tool, tool: oneStick(sc.tool || { id: 'stick' }) });
 export function actOf(intent) {
   if (/\bover (?:his|my|a) knee\b/i.test(intent || '')) return 'bend';
-  if (twirls(intent || '') || SPINRUB.test(intent || '')) return 'drill'; // a stick worked for heat stands between his palms and turns
+  if (twirls(intent || '') || SPINRUB.test(intent || '') || SPUN.test(intent || '')) return 'drill'; // a stick worked for heat stands between his palms and turns
   const s = String(intent || '').replace(/^\W*(?:to|try to|i will|and see)\s+/i, '').split(/\b(?:to see|so that|because|and see|until|in case|hoping)\b/i)[0]; let best = null;
   for (const [k, re] of ACTS) { const m = s.match(re); if (m && (!best || m.index < best.i)) best = { k, i: m.index }; }
   return best ? best.k : 'look';
@@ -78,9 +81,10 @@ export const standing = (m, req) => (req.on || []).map((w) => (m.creations || []
 export function upTo(c, p) { const d = Math.hypot(p.x - c.x, p.z - c.z) || 1; return d > 7 ? {} : { x: Math.round((c.x + ((p.x - c.x) / d) * 1.25) * 100) / 100, z: Math.round((c.z + ((p.z - c.z) / d) * 1.25) * 100) / 100, face: { x: c.x, z: c.z } }; }
 export function sceneOf(m, req, items, verdict, made = []) {
   const says = req.intent, on = standing(m, req), act = actOf(says), h = handsOf(says, items || [], on, act, !!(req.on || []).length), e = endOf(verdict.what, made);
-  return { act, n: timesOf(says), hard: forceOf(says), end: e, mood: moodOf(e, verdict.what), say: saysBefore(says), after: saysAfter(verdict.what), work: asWas(h.work), tool: asWas(h.tool), ...(h.bow ? { bow: asWas(h.bow) } : {}), ...(!on && !h.work && h.tool && (req.on || []).length ? { up: 1 } : {}), ...(on ? { on: { ...asWas(on), x: on.x, z: on.z } } : {}), ...(made.length ? { got: asWas(made[0]) } : {}) };
+  const at = act === 'drill' && SPUN.test(says) ? spun({ work: h.work, tool: h.tool }) : h;
+  return { act, n: timesOf(says), hard: forceOf(says), end: e, mood: moodOf(e, verdict.what), say: saysBefore(says), after: saysAfter(verdict.what), work: asWas(at.work), tool: asWas(at.tool), ...(h.bow ? { bow: asWas(h.bow) } : {}), ...(!on && !h.work && h.tool && (req.on || []).length ? { up: 1 } : {}), ...(on ? { on: { ...asWas(on), x: on.x, z: on.z } } : {}), ...(made.length ? { got: asWas(made[0]) } : {}) };
 }
 // only the last few are kept whole, so that it does not grow
 export const thin = (tries) => { let left = KEEP; const out = []; for (const t of [...tries].reverse()) { if (t && t.sc && left-- <= 0) { const { sc, ...rest } = t; out.push(rest); } else out.push(t); } return out.reverse(); };
 // (his words are put together afresh from what was kept of the try, so that one kept before they were put right is right too)
-export const scenesPublic = (m) => (m.tries || []).filter((t) => t && t.sc).map((t) => ({ at: t.t, ...t.sc, ...(t.intent ? { say: saysBefore(t.intent) } : {}), ...(t.what ? { after: saysAfter(t.what) } : {}), ...(t.sc.tool && t.sc.tool.name === 'a thin stick' ? { tool: oneStick(t.sc.tool) } : {}) }));
+export const scenesPublic = (m) => (m.tries || []).filter((t) => t && t.sc).map((t) => { const spins = t.intent && SPUN.test(t.intent), sc = spins ? spun({ ...t.sc, act: 'drill' }) : t.sc; return { at: t.t, ...sc, ...(t.intent ? { say: saysBefore(t.intent) } : {}), ...(t.what ? { after: saysAfter(t.what) } : {}), ...(sc.tool && sc.tool.name === 'a thin stick' ? { tool: oneStick(sc.tool) } : {}) }; });
