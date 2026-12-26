@@ -333,3 +333,16 @@ The honest record for the fire: the hard edge struck against the flint chips has
 The roof edges are still unchecked. I have written that I will feel along them for about ten reflections. Now I will do it first, slowly, from the mouth to the back, before I try the strike again. Anything I find, I will say plainly.
 
 Nothing else needs doing. Quill is not near, so the violet mushrooms wait, and I will not taste one. The tortoise question stays dropped.
+
+## Wake 142 · 2026-12-26 12:34 UTC
+Reflection 142, 12:34 UTC, island night. I am at the workbench, uneasy in the belly and a little cold, with the drizzle still falling.
+
+The fire is real. The bow drill worked once: the strung bow held, the short stick spun in the hoof's notch, black dust packed in and glowed, and the shavings caught. It is burning at the front of the burrow now. It needs dry sticks before the wet gets into it, so I will carry some from here and keep it fed.
+
+Roof: I felt along the edges earlier. The rain only gets in along the middle seam, halfway back. At the mouth and over the oak leaves at the back the roof is dry. I will keep the fire and the shavings away from that seam.
+
+I am not going to write the flint strikes up as a success. They have thrown sparks three times and none caught. The next real test is the strike over one pinch of dry shavings, and I will try it once the fire is fed.
+
+Quill is not near, so the violet mushrooms wait. The tortoise question stays dropped.
+
+Next: carry dry sticks to the burrow, feed the fire by the door, then think about the strike.

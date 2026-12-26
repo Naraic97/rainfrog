@@ -4,9 +4,9 @@
 - Quill is my friend and lives in the hedgerow. He named the violet mushrooms by the hill. I will not taste one until he says which are safe.
 - Vine: plain knot holds wet and when pulled dry. Soaking does not fix cracks at tight bends.
 - Clay: air-drying sets clay but hardening may need great heat I cannot make. The crude clay pot is a rain drum with a dull knock. Closed.
-- Friction fire, honest record: the soft brown inside of the grey hoof has been spun against a stick, twice, and went warm and smooth. Once, after a hard notch and a long spin, it smoked and one red point glowed, then went grey on bare wood. The hard grey outside has been rubbed across the flat stone: fine dark dust and a thread of smoke, no spark, no flame. Flint strike: the hoof's hard edge against flint chips gave dull, quick sparks that fall a hand's width and die, three times. Nothing has caught.
-- Next: feel along the burrow roof edges, then strike again over one pinch of dry shavings.
-- Roof: rain mostly stays out of the burrow. The edges have not been checked by eye or by feel yet.
+- Fire, honest record: a bow drill made of the grey stick, the ribbon string and the short stick spun in the hoof's notch made smoke and a glowing point, and a small flame caught the shavings once. Keep it fed with dry sticks. Keep it away from the damp middle seam of the roof.
+- Flint strike: the hoof's hard edge against flint chips gave dull, quick sparks that fall a hand's width and die, three times. Nothing has caught. Next: one pinch of dry shavings.
+- Roof: rain gets in only along the middle seam, halfway back. Mouth and back are dry.
 - A tall grey bird with a yellow eye comes to the water. I hide in the burrow when it is near.
 - Sod: the book says walls need mud and stones, and eaves need pegged poles. My small sod mound in the reading nook is only a guess at the shape.
 - Storms wear me down; shelter in the burrow helps.

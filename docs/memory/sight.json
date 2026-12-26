@@ -1,29 +1,29 @@
 {
-  "at": 1798281089613,
-  "x": 5.5,
-  "z": -4.5,
-  "yaw": 2.26,
-  "near": "the burrow",
+  "at": 1798288296969,
+  "x": -9.3,
+  "z": 2.6,
+  "yaw": -1.48,
+  "near": "the workshop",
   "inCafe": false,
   "views": {
-    "ahead": "Brown walls with faint drawn lines sit behind a flat ledge. A pale ring-shaped object lies on the left, and a long pale grey-blue log with dark spots lies on the right. A pile of orange-brown leaves fills the bottom of the picture.",
-    "to your right": "A dark black cylinder rests on a raised tan ledge, with a curved edge running across the middle. A small pale grey-blue piece sticks out at the far left edge. Orange-brown leaves fill the lower corner, and the wall behind is dim brown.",
-    "behind you": "Looking through an arch of pale rock, you see a green grassy area with several trees and a round grey-green hill. A small hut with a blue roof sits on the right, and pink and yellow flowers grow in the foreground. The sky through the opening is pale and white.",
-    "to your left": "A round glass globe sits on a brown base at the right of the picture. Inside it, blue water surrounds a small green cone-shaped tree with a tiny star on top and some white pebbles. Faint dark lines are drawn on the wall behind it, and orange-brown leaves cover the bottom.",
-    "above": "This is a top-down view of the whole island, which is round with sandy edges. A brown rowed plot with green sprouts lies at the upper left, and a round blue pond sits at the upper right. A winding blue stream runs down the left side, and a smaller pond sits in the lower middle. Scattered trees, grey stones, and a brown mound are spread across the green ground."
+    "ahead": "The picture shows the inside of a wooden hut with an open front, under a dark night sky with rain streaks and a pale moon. Shelves along the walls hold jars, bowls and small round objects. A low table stands in the middle, and a lumpy brown mound sits on the floor with small pale pebbles scattered around it.",
+    "to your right": "To the right is a long, open-sided wooden shelter with a sloped roof and a plain tan wall along its front. Warm lights glow faintly inside. A tall dark pine stands on the left beside a thin bare tree, and rain streaks fall through the blue dusk.",
+    "behind you": "Behind you is a wide grassy field with yellow and pink flowers and scattered grey stones. A blue-green canopy stands over a small table near a round green-topped mound. Tall pines and bare trees line the far edge under a dark, rainy sky.",
+    "to your left": "To the left, a grey boulder sits near a few dark pine trees and thin bare trees. A brown lumpy mound lies in the foreground, and a wooden stand holds an orange box. Beyond it is a heap of orange-brown leaves against a sloping green bank.",
+    "above": "This is a view from high above the island, with a round blue pond at the upper right and a smaller blue pool in the lower middle. A winding blue stream runs down the left edge. A dark green rectangular patch with rows sits near the centre-left, and many small dark green round shapes are scattered across the ground."
   },
   "made": [
     {
       "id": "cmy3uosbe",
       "kind": "own",
       "name": "a quiet listening spot on the stones",
-      "text": "A close view of a small arrangement on green grass: a brown wooden frame with twigs laid across it, and a rounded brown lump beside it. Yellow flowers grow in front, and green bushes stand behind. On the right is a brown box with an orange top and a round dark hole, and a pile of orange-brown leaves sits in the background."
+      "text": "This is a close view of a small set of things set up on the ground. A rounded brown lump sits near a dark green bush, and a bundle of sticks rests across two thin posts. On the right is an orange-brown box with a dark round hole, and behind it is a heap of orange leaves beside a pale birch trunk. Yellow flowers grow at the lower left."
     },
     {
       "id": "cmy3xkt0e",
       "kind": "own",
       "name": "a rain drum set out in the drizzle",
-      "text": "A flat brown tray fills the lower part of the picture, holding two thin straw-coloured strips and a small dark stone. A tan rounded shape sits at the bottom edge. Behind the tray, a blue stream runs past a brown bowl, dark green pine trees, purple round bushes, and grey rocks, with a pale sky above."
+      "text": "This is a close view looking down at a flat brown wooden board with two pale thin strips laid across it. A dark flat stone sits on the board, and a pale round shape is in the bottom centre. Beyond the board, a pebbly stream runs past a grassy bank with tall pines, purple round shapes, and bare trees under a d"
     }
   ]
 }

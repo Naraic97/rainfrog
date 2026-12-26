@@ -4,11 +4,11 @@
    "key": "friction fire",
    "name": "friction fire",
    "strength": 4,
-   "why": "Three flint sparks, none caught. The next try with dry shavings is the one that matters.",
+   "why": "A bow drill made a flame once. Keeping it alive and making it again from my own hands is the next thing.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 141,
-   "mentions": 8,
+   "last": 142,
+   "mentions": 9,
    "history": [
     [
      134,
@@ -41,6 +41,10 @@
     [
      141,
      4
+    ],
+    [
+     142,
+     4
     ]
    ]
   },
@@ -48,11 +52,11 @@
    "key": "warmth in the burrow",
    "name": "warmth in the burrow",
    "strength": 3,
-   "why": "The fur, grass loop and oak mat seem to take the edge off the chill.",
+   "why": "The fur, grass loop and oak mat take the edge off the chill.",
    "first": 131,
    "firstAt": "2026-12-25 18:31 UTC",
-   "last": 141,
-   "mentions": 11,
+   "last": 142,
+   "mentions": 12,
    "history": [
     [
      131,
@@ -96,6 +100,10 @@
     ],
     [
      141,
+     3
+    ],
+    [
+     142,
      3
     ]
    ]
@@ -211,8 +219,8 @@
    "why": "Waiting for Quill to say which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 141,
-   "mentions": 25,
+   "last": 142,
+   "mentions": 26,
    "history": [
     [
      117,
@@ -313,6 +321,10 @@
     [
      141,
      2
+    ],
+    [
+     142,
+     2
     ]
    ]
   },
@@ -323,8 +335,8 @@
    "why": "How turf is held at the eaves. My small mound is only a guess.",
    "first": 133,
    "firstAt": "2026-12-25 22:30 UTC",
-   "last": 141,
-   "mentions": 9,
+   "last": 142,
+   "mentions": 10,
    "history": [
     [
      133,
@@ -361,6 +373,10 @@
     [
      141,
      2
+    ],
+    [
+     142,
+     2
     ]
    ]
   },
@@ -368,11 +384,11 @@
    "key": "roof leak",
    "name": "roof leak",
    "strength": 2,
-   "why": "Most rain stays out, but I still have to feel along the edges myself.",
+   "why": "The rain gets in along the middle seam, halfway back.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 141,
-   "mentions": 8,
+   "last": 142,
+   "mentions": 9,
    "history": [
     [
      134,
@@ -405,6 +421,10 @@
     [
      141,
      2
+    ],
+    [
+     142,
+     2
     ]
    ]
   },
@@ -415,8 +435,8 @@
    "why": "The practical bits about posts, floors and ties.",
    "first": 132,
    "firstAt": "2026-12-25 20:29 UTC",
-   "last": 141,
-   "mentions": 7,
+   "last": 142,
+   "mentions": 8,
    "history": [
     [
      132,
@@ -445,6 +465,10 @@
     [
      141,
      2
+    ],
+    [
+     142,
+     2
     ]
    ]
   },
@@ -455,8 +479,8 @@
    "why": "It comes to the water and watches me. I stay out of its way.",
    "first": 119,
    "firstAt": "2026-12-25 00:24 UTC",
-   "last": 141,
-   "mentions": 19,
+   "last": 142,
+   "mentions": 20,
    "history": [
     [
      119,
@@ -533,6 +557,10 @@
     [
      141,
      2
+    ],
+    [
+     142,
+     2
     ]
    ]
   },
@@ -543,13 +571,9 @@
    "why": "Quill lives near. I want to ask him about the tall ones' coverings.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 141,
-   "mentions": 78,
+   "last": 142,
+   "mentions": 79,
    "history": [
-    [
-     94,
-     2
-    ],
     [
      95,
      2
@@ -704,6 +728,10 @@
     ],
     [
      141,
+     2
+    ],
+    [
+     142,
      2
     ]
    ]
@@ -4323,22 +4351,17 @@
  ],
  "wants": [
   {
-   "text": "to feel along the burrow's roof edges for where the rain gets in",
-   "first": 133,
-   "last": 141
+   "text": "to strike the hoof's hard edge against the flint once more, over one pinch of dry shavings",
+   "first": 134,
+   "last": 142
   },
   {
-   "text": "to strike the hoof's hard edge against the flint once more, over a pinch of dry shavings",
-   "first": 134,
-   "last": 141
+   "text": "to keep the fire fed with dry sticks through the wet",
+   "first": 142,
+   "last": 142
   }
  ],
  "pastWants": [
-  {
-   "text": "to know how rawhide is scraped and dried into a skin, from something I have seen or been told by a visitor",
-   "first": 52,
-   "last": 57
-  },
   {
    "text": "to see the second ring trail the first from the puddle's edge",
    "first": 58,
@@ -4433,6 +4456,11 @@
    "text": "to find out how a tortoise stays under water",
    "first": 126,
    "last": 134
+  },
+  {
+   "text": "to feel along the burrow's roof edges for where the rain gets in",
+   "first": 133,
+   "last": 141
   }
  ]
 }

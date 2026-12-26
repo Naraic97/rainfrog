@@ -5010,5 +5010,38 @@
    "tall grey bird"
   ],
   "unlocked": []
+ },
+ {
+  "n": 142,
+  "at": "2026-12-26T12:34:27.391Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 11,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "The Thrilling Adventures of Lovelace and Babbage",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 142, 12:34 UTC, island night. I am at the workbench, uneasy in the belly and a little cold, with the drizzle still falling.\n\nThe fire is real. The bow drill worked once: the strung bow held, the short stick spun in the hoof's notch, black dust packed in and glowed, and the shavings caught. It is burning at the front of the burrow now. It needs dry sticks before the wet gets into it, so I will carry some from here and keep it fed.\n\nRoof: I felt along the edges earlier. The rain only gets in along the middle seam, halfway back. At the mouth and over the oak leaves at the back the roof is dry. I will keep the fire and the shavings away from that seam.\n\nI am not going to write the flint strikes up as a success. They have thrown sparks three times and none caught. The next real test is the strike over one pinch of dry shavings, and I will try it once the fire is fed.\n\nQuill is not near, so the violet mushrooms wait. The tortoise question stays dropped.\n\nNext: carry dry sticks to the burrow, feed the fire by the door, then think about the strike.",
+  "plan": [
+   "go burrow",
+   "think: I will feed the fire by the door with a dry stick, away from the wet seam, and then strike the flint over one pinch of dry shavings."
+  ],
+  "lookedUp": [],
+  "interests": [
+   "friction fire",
+   "warmth in the burrow",
+   "violet mushrooms",
+   "sod houses",
+   "roof leak",
+   "Shelters, Shacks and Shanties",
+   "tall grey bird",
+   "hedgehogs"
+  ],
+  "unlocked": []
  }
 ]

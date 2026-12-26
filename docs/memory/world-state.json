@@ -1,36 +1,36 @@
 {
- "t": 1798281207167,
+ "t": 1798288467660,
  "pos": {
-  "name": "the burrow",
-  "x": 5.5,
-  "z": -4.5,
+  "name": "the workshop",
+  "x": -9.3,
+  "z": 2.6,
   "uses": {
-   "nap": {
-    "doing": "napping in the burrow",
-    "minutes": 30,
-    "cooldown": 90,
+   "workbench": {
+    "doing": "working at the workbench",
+    "minutes": 8,
+    "cooldown": 5,
     "restores": {
-     "rest": 35,
-     "comfort": 10
+     "curiosity": 22,
+     "comfort": 4
     }
    }
   }
  },
- "yaw": 2.256525837701183,
+ "yaw": -1.4840579881189115,
  "needs": {
-  "belly": 65.36454255974397,
-  "rest": 70.2849028039503,
-  "social": 63.51908216416836,
-  "curiosity": 88.59864323883052,
+  "belly": 47.96180367085514,
+  "rest": 92.94582055730187,
+  "social": 48.05480384737211,
+  "curiosity": 100,
   "comfort": 100
  },
  "cooldowns": {
-  "berrybush:pick": 1798281012133.6584,
+  "berrybush:pick": 1798291078503.8325,
   "greet:v332983": 1798120027069.617,
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798283026712.1467,
-  "wander": 1798256888755.5115,
-  "think": 1798276056256.3333,
+  "wander": 1798282344809.5925,
+  "think": 1798289863396,
   "workshop:workbench": 1798264337421.401,
   "bugpatch:feed": 1798271060524.292,
   "cafe:browse": 1798249083143.4026,
@@ -56,74 +56,70 @@
   "nook:readbook": 1798260195077.3853,
   "stray:southwest": 1798710586454.0747,
   "shore:comb": 1798224939942.2556,
-  "burrow:in": 1798280434925.3333,
+  "burrow:in": 1798289203396,
   "greet:v333011": 1798271519456.5881
  },
  "queue": [
   {
-   "a": "think",
-   "text": "feeling along the burrow roof edges with my face and feet, from the mouth to the back, slowly, for a dark wet line or a drip"
+   "a": "go",
+   "place": "burrow"
   },
   {
    "a": "think",
-   "text": "striking the hoof's hard edge over one pinch of dry shavings, pressing harder, and watching whether a spark lands and holds"
-  },
-  {
-   "a": "wander"
+   "text": "I will feed the fire by the door with a dry stick, away from the wet seam, and then strike the flint over one pinch of dry shavings."
   }
  ],
  "recent": [
+  "go",
+  "go",
+  "think",
   "use:berrybush",
   "go",
-  "use:shallows",
-  "use:mailbox",
-  "use:wood",
+  "think",
   "go",
-  "go",
-  "go"
+  "use:workshop"
  ],
  "act": {
-  "kind": "stay",
-  "place": "burrow",
+  "kind": "use",
+  "place": "workshop",
   "segs": [
    {
     "k": "do",
-    "start": 1798280815750.013,
-    "end": 1798281295750.013,
+    "start": 1798288106794.388,
+    "end": 1798288586794.388,
     "at": {
-     "name": "the burrow",
-     "x": 5.5,
-     "z": -4.5,
+     "name": "the workshop",
+     "x": -9.3,
+     "z": 2.6,
      "uses": {
-      "nap": {
-       "doing": "napping in the burrow",
-       "minutes": 30,
-       "cooldown": 90,
+      "workbench": {
+       "doing": "working at the workbench",
+       "minutes": 8,
+       "cooldown": 5,
        "restores": {
-        "rest": 35,
-        "comfort": 10
+        "curiosity": 22,
+        "comfort": 4
        }
       }
      }
     },
     "planned": 480000,
-    "use": "stay",
-    "what": "sit",
-    "place": "burrow",
-    "doing": "sitting quietly in the burrow",
+    "use": "workbench",
+    "place": "workshop",
+    "doing": "working at the workbench",
     "restores": {
-     "comfort": 10
+     "curiosity": 22,
+     "comfort": 4
     },
-    "cooldownKey": "burrow:in",
-    "cooldownMs": 1500000
+    "cooldownKey": "workshop:workbench",
+    "cooldownMs": 300000
    }
   ],
-  "start": 1798280815750.013,
-  "end": 1798281295750.013,
+  "start": 1798288106794.388,
+  "end": 1798288586794.388,
   "intent": {
-   "a": "stay",
-   "what": "sit",
-   "said": "striking the hoof's hard edge over the flint chips and shavings, pressing harder, to see whether the spark lands and keeps glowing"
+   "a": "use",
+   "place": "workshop"
   }
  },
  "seed": 1337,
@@ -137,16 +133,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798280955325,
+  "at": 1798287860011,
   "kind": "drizzle",
   "code": 51,
-  "tempC": 5.6,
-  "rainMm": 0.1,
-  "windKmh": 24,
-  "windFrom": 249,
-  "cloud": 85,
-  "day": true,
-  "humidity": 78,
+  "tempC": 3.8,
+  "rainMm": 0.09,
+  "windKmh": 15,
+  "windFrom": 279,
+  "cloud": 73,
+  "day": false,
+  "humidity": 90,
   "own": true
  },
  "things": [
@@ -180,7 +176,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798281205416,
+   "watered": 1798288404712,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -575,14 +571,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798281205416,
+   "watered": 1798288404712,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 88.92427875233224,
+   "grown": 90.94891148783798,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798281205416,
+   "grownAt": 1798288404712,
    "sawLook": "a twig with a few soft green shoots coming from its buds"
   },
   {
@@ -2190,8 +2186,8 @@
    "designTries": 0,
    "greyFix": 1,
    "clay": {
-    "wet": 91,
-    "slump": 0.636
+    "wet": 90.1,
+    "slump": 0.982
    }
   },
   {
@@ -2428,8 +2424,8 @@
    "designRev": 6,
    "designTries": 0,
    "clay": {
-    "wet": 91.1,
-    "slump": 0.636
+    "wet": 90.2,
+    "slump": 0.982
    },
    "bare": true,
    "desc": "a hollow shell, open at the top"
@@ -2523,16 +2519,16 @@
    "name": "plant fibres"
   },
   {
+   "key": "tall grey bird",
+   "name": "tall grey bird"
+  },
+  {
    "key": "hide and skin softening",
    "name": "hide and skin softening"
   },
   {
    "key": "following the split bark smell",
    "name": "Following the split-bark smell"
-  },
-  {
-   "key": "tall grey bird",
-   "name": "tall grey bird"
   },
   {
    "key": "soul",
@@ -2629,25 +2625,28 @@
  "qctx": {
   "home": null,
   "doing": {
-   "kind": "camp",
-   "where": "camp",
-   "x": -4,
-   "z": -21.92,
-   "start": 1798280126805,
-   "end": 1798282095695.3252,
-   "mode": "forage",
-   "label": "busy at his other place, a long way from home"
+   "kind": "trip",
+   "where": "wood",
+   "x": -6.86,
+   "z": -18.36,
+   "start": 1798282155822,
+   "end": 1798289345290.643,
+   "mode": "sniff",
+   "label": "off on a long way round, further than usual"
   }
  },
  "ate": [
-  "log",
   "bugpatch",
   "shallows",
   "berrybush",
   "shallows",
-  "wood"
+  "wood",
+  "berrybush"
  ],
- "fireAt": null,
+ "fireAt": {
+  "x": 2.33,
+  "z": -1.9
+ },
  "chill": 81,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
@@ -2657,7 +2656,7 @@
   "marsh",
   "wood"
  ],
- "strain": 5,
+ "strain": 42,
  "walls": [
   {
    "x": -3.18,
@@ -2720,25 +2719,28 @@
   "toad": 17
  },
  "stray": null,
- "rainAt": 1798281015841,
+ "rainAt": 1798288281610,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798280635741,
+  "at": 1798288213334,
   "words": [
-   "hopeful"
+   "worried",
+   "wary"
   ]
  },
  "bookRest": 0,
  "indoors": {
   "pack": [
-   "p69",
-   "p43",
    "p72",
-   "p70"
+   "p59",
+   "p69",
+   "p74",
+   "p75",
+   "p76"
   ],
   "bed": "the flat mat of crisp oak leaves pressed",
   "damp": false,
-  "read": "Shelters, Shacks and Shanties"
+  "read": null
  },
  "stayed": "sit",
  "names": {
@@ -2779,7 +2781,7 @@
   {
    "key": "flint and rawhide",
    "name": "flint and rawhide",
-   "xp": 391.6,
+   "xp": 399.6,
    "level": 5
   },
   {
@@ -2837,6 +2839,12 @@
    "level": 4
   },
   {
+   "key": "tall grey bird",
+   "name": "tall grey bird",
+   "xp": 127,
+   "level": 4
+  },
+  {
    "key": "hide and skin softening",
    "name": "hide and skin softening",
    "xp": 121.6,
@@ -2849,12 +2857,6 @@
    "level": 3
   },
   {
-   "key": "tall grey bird",
-   "name": "tall grey bird",
-   "xp": 91,
-   "level": 3
-  },
-  {
    "key": "soul",
    "name": "soul",
    "xp": 76.4,
@@ -2863,7 +2865,7 @@
   {
    "key": "tortoise under water",
    "name": "tortoise under water",
-   "xp": 48,
+   "xp": 52,
    "level": 2
   },
   {
@@ -2957,5 +2959,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798281219290
+ "plannedAt": 1798288479427
 }
