@@ -31,6 +31,6 @@ export function laidOut(THREE, o) {
 // Is he on his bed? Once he is home in the middle of the room, or at the bed itself, he does whatever he does there sitting on it, and does not get off it and on
 // again with every change of what he is at. Off it only to walk, to put a thing down or fetch one, or for something elsewhere in the room.
 export function onBed(p, bed, home, laid) {
-  if (p.sleeping) return true; if (!laid || p.mode === 'walk' || p.hold || p.sail) return false;
+  if (p.sleeping) return true; if (!laid || p.mode === 'walk' || p.hold || p.sail || p.stay === 'bed' || p.stay === 'door') return false;
   return Math.hypot(p.x - home.x, p.z - home.z) < 0.75 || Math.hypot(p.x - bed.x, p.z - bed.z) < 0.95;
 }

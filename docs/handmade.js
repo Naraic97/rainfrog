@@ -1,10 +1,10 @@
 // How a thing made by hand looks. The design says "a box of stone here, a cylinder of sticks there"; this gives each part the shape that stuff really has when somebody
 // with two hands has worked it: worn stones, sticks that bend and taper, thick uneven clay that is hollow if it is a pot, reeds in bundles, skins that sag.
 // Only drawing, the same every time for the same thing. The frog cannot change this file.
-import { buildRope, cleanRope } from './ropes.js?v=20261221zzzzzzzzzzi';
-import { blockPart as block } from './blocks.js?v=20261221zzzzzzzzzzi';
-import { kindOf, drawThing } from './drawn.js?v=20261221zzzzzzzzzzi';
-import { shapeOf, guessOf, drawShaped } from './shaped.js?v=20261221zzzzzzzzzzi';
+import { buildRope, cleanRope } from './ropes.js?v=20261221zzzzzzzzzzw';
+import { blockPart as block } from './blocks.js?v=20261221zzzzzzzzzzw';
+import { kindOf, drawThing } from './drawn.js?v=20261221zzzzzzzzzzw';
+import { shapeOf, guessOf, drawShaped } from './shaped.js?v=20261221zzzzzzzzzzw';
 const TAU = Math.PI * 2;
 const rnd = (s) => { const v = Math.sin(s * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 const wave = (x, y, z, s) => Math.sin(x * 2.3 + s * 1.7) * Math.sin(y * 2.9 + s * 2.3) * 0.6 + Math.sin(z * 3.1 + s * 3.1 + x * 1.3) * 0.5 + Math.sin(x * 5.3 - y * 4.1 + z * 4.7 + s) * 0.22;
@@ -92,16 +92,16 @@ export function dryWall(THREE, parts) {
 }
 export const isDryWall = (parts, name) => /\b(wall|screen|wind ?break|dyke|dike)\b/i.test(name || '') && parts.length > 0 && parts.filter((p) => p.mat === 'stone' && p.shape === 'box').length >= parts.length * 0.7;
 // a flake struck off a flint: a thin dark leaf of glassy stone with sharp edges, a ridge or two down its back, thick at the end it was struck from, where a bit of pale rind is left
-export function flintFlakes(THREE, name) {
-  const many = /\b(chips|flakes)\b/i.test(name), list = [], one = (L, W, H, x, z, turn, s) => {
+export function flintFlakes(THREE, name, n = 5) {
+  const many = n > 1 && /\b(chips|flakes)\b/i.test(name), list = [], one = (L, W, H, x, z, turn, s) => {
     const N = 9, rim = [], pos = [], tri = (a, b, c) => pos.push(...a, ...b, ...c); for (let i = 0; i < N; i++) { const a = (i / N) * TAU, u = Math.cos(a), w = W * (0.62 + 0.38 * (1 - u) / 2) * (0.88 + rnd(s + i) * 0.24); rim.push([u * L * (u > 0 ? 0.62 : 0.46) * (0.93 + rnd(s + i * 3) * 0.14), 0.012 + 0.02 * rnd(s + i * 5), Math.sin(a) * w * 0.5]); }
     const r1 = [-L * 0.26, H, W * 0.05], r2 = [L * 0.2, H * 0.62, -W * 0.06], u0 = [0, 0, 0]; for (let i = 0; i < N; i++) { const a = rim[i], b = rim[(i + 1) % N], near = (a[0] + b[0]) / 2 > -L * 0.04 ? r2 : r1; tri(b, a, near); tri(a, b, u0); } for (const f of [1, -1]) { const e = rim.filter((q) => Math.sign(q[2]) === f || q[2] === 0).sort((p, q) => Math.abs(p[0]) - Math.abs(q[0]))[0]; if (f > 0) tri(r1, e, r2); else tri(r1, r2, e); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.rotateY(turn); g.translate(x, 0, z); list.push([g, ['#5d5d64', '#686469', '#565e65'][Math.floor(rnd(s + 2) * 3)], s]);
   };
-  if (many) for (let k = 0; k < 5; k++) one(0.3 + rnd(k + 2) * 0.14, 0.17, 0.05, Math.cos(k * 2.3) * 0.2, Math.sin(k * 2.3) * 0.17, k * 1.7, k * 9 + 3); else one(0.9, 0.66, 0.13, 0, 0, 0.3, [7, 19, 31, 43][String(name).length % 4]);
+  if (many) for (let k = 0; k < n; k++) one(0.3 + rnd(k + 2) * 0.14, 0.17, 0.05, Math.cos(k * 2.3) * (0.2 + (k > 4 ? 0.13 : 0)), Math.sin(k * 2.3) * (0.17 + (k > 4 ? 0.13 : 0)), k * 1.7, k * 9 + 3); else one(0.9, 0.66, 0.13, 0, 0, 0.3, [7, 19, 31, 43][String(name).length % 4]);
   const m = together(THREE, list, 0.38); m.material.flatShading = true; m.material.side = THREE.DoubleSide; const g = new THREE.Group(); g.add(m); return g;
 }
-export const isFlake = (name) => /\bflint\b.*\b(flakes?|chips)\b|\b(flakes?|chips) of flint\b/i.test(name || '') && !/\b(knife|axe|handle|haft\w*)\b/i.test(name || '');
+export const isFlake = (name) => /\bflint\b.*\b(flakes?|chips?)\b|\b(flakes?|chips?) of flint\b/i.test(name || '') && !/\b(knife|axe|handle|haft\w*)\b/i.test(name || '');
 // a piece of skin: a soft sheet with a cut, uneven edge that lies in folds; dried hide is pale and stiff and turns up at the rim; a cap has kept the shape of what it dried on
 export function skinPiece(THREE, name) {
   const stiff = /\b(raw|dried|stiff)/i.test(name) || /\bhide\b/i.test(name), cap = /\bcap\b/i.test(name), R = 12, N = 34, pos = [], idx = [], up = (u, a) => cap ? 0.34 * Math.sqrt(Math.max(0, 1 - u ** 3)) + 0.012 * Math.sin(a * 7) * u : stiff ? 0.05 + 0.11 * u * u * (0.7 + 0.5 * Math.sin(a * 3 + 1)) + 0.012 * Math.sin(u * 9 + a) : 0.055 + 0.05 * Math.sin(Math.cos(a) * u * 6.5 + 0.8) * (0.4 + u * 0.6) + 0.026 * Math.sin(Math.sin(a) * u * 9 + Math.cos(a) * 3);
@@ -113,7 +113,7 @@ export function skinPiece(THREE, name) {
 export const isSkin = (name) => /\b(leather|raw ?hide|hides?|pelt)\b/i.test(name || '') && !/\b(drum|bag|pouch|strap|thong|belt|cord|strips?|lace|shoe|boot|jacket|bound|book|rack|ball)\b/i.test(name || '') && !(shapeOf(name) && shapeOf(name).form !== 'hat');
 // what is drawn from what it is called, whatever anybody has designed for it
 export const isNamed = (name) => isFlake(name) || isSkin(name) || !!kindOf(name);
-export const byName = (THREE, name, model) => (isFlake(name) ? flintFlakes(THREE, name) : isSkin(name) && !/\bstitched\b/i.test(name) ? skinPiece(THREE, name) : drawThing(THREE, name, { lump, shadeIt, smooth, branch }, model));
+export const byName = (THREE, name, model) => (isFlake(name) ? flintFlakes(THREE, name, (model && model.n) || 5) : isSkin(name) && !/\bstitched\b/i.test(name) ? skinPiece(THREE, name) : drawThing(THREE, name, { lump, shadeIt, smooth, branch }, model));
 // a thing nobody has drawn, or could: something that will do, from whatever its name lets on
 export const drawAnyway = (THREE, name) => drawShaped(THREE, guessOf(name), { lump, shadeIt, smooth });
 export const blockPart = (THREE, p, i) => block(THREE, p, i, { shadeIt, smooth, vessel, flintFlakes });

@@ -9,6 +9,7 @@ const WHY = { belly: 'you were too hungry to put it off', rest: 'you were worn o
 // one step of a plan, in words he would know it by
 function stepSaid(q) {
   if (!q) return ''; const P = life.PLACES[q.place], u = P && P.uses && Object.values(P.uses)[0];
+  if (q.a === 'stay') return `staying in at home${q.said ? `, to ${q.said}`.replace(/, to (?=\w+ing\b)/, ', ') : ''}`; if (q.a === 'use' && q.place === 'burrow') return 'going home, to be in out of the weather';
   if (q.a === 'use' && P) return `${nameOf(q.place)}, for ${u ? u.doing : 'whatever is there'}`;
   if (q.a === 'go' && P) return `going to ${nameOf(q.place)}`;
   if (q.a === 'work') return String(q.doing || 'something with your hands'); if (q.a === 'touch') return `going to ${q.thing}`;
@@ -28,11 +29,11 @@ export function doingLines(sim, now) {
   return out;
 }
 
-const same = (q, act) => !!q && q.a === act.kind && (q.place || null) === (act.place || null) && ['use', 'go'].includes(q.a);
+const same = (q, act) => !!q && q.a === act.kind && (q.place || null) === (act.place || null) && ['use', 'go'].includes(q.a) || !!q && q.a === 'stay' && act.kind === 'stay' && !(act.intent || {}).idle && q.what === (act.intent || {}).what;
 // after a thought with a plan in it: on his way somewhere, only strolling about, or lying awake for a nap, he turns to the new plan. Work in his hands, a meal, a page he has begun: those he finishes
 export function follow(before, next, now) {
   const act = before.act; if (!act || next.act !== act || SELF.includes(act.kind) || act.why || act.kind === 'work' && !idle(act) || (act.segs || []).some((s) => s.hold)) return next;
-  const seg = segNow(act, now), q = next.queue || [], walks = !!seg && seg.k === 'walk', naps = !!seg && seg.use === 'nap'; if (!seg || !q.length || !(walks || naps || idle(act))) return next;
+  const seg = segNow(act, now), q = next.queue || [], walks = !!seg && seg.k === 'walk', naps = !!seg && ['nap', 'stay'].includes(seg.use); if (!seg || !q.length || !(walks || naps || idle(act))) return next;
   if (same(q[0], act)) return { ...next, queue: q.slice(1) }; // it is what he is doing already
   const first = q.find((s) => !TALK.includes(s.a)); if (!first) return next; // only something to say: he goes on with what he was at
   const p = life.pose(before, now); return { ...next, act: null, pos: { x: p.x, z: p.z }, yaw: p.yaw ?? next.yaw };

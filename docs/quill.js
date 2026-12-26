@@ -2,11 +2,12 @@
 // He has a life of his own (life.quillAt says where he is and what he is doing from the clock). Here he walks there,
 // looks at the frog when they are together, nods while he talks, and curls up in his den at night.
 // Cannot be changed by the frog.
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzi';
-import { standAt } from './stance.js?v=20261221zzzzzzzzzzi';
-import { roomBy, goRound, pushOut, walled } from './solid.js?v=20261221zzzzzzzzzzi';
-import { makeDen } from './den.js?v=20261221zzzzzzzzzzi';
-import { jobOf, roam, pose, feelOf, waking, mouthfuls } from './quillmoves.js?v=20261221zzzzzzzzzzi';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzw';
+import { standAt } from './stance.js?v=20261221zzzzzzzzzzw';
+import { roomBy, goRound, pushOut, walled } from './solid.js?v=20261221zzzzzzzzzzw';
+import { makeDen } from './den.js?v=20261221zzzzzzzzzzw';
+import { jobOf, roam, pose, feelOf, waking, mouthfuls } from './quillmoves.js?v=20261221zzzzzzzzzzw';
+import { during, play, endFrom, makeQuillProps } from './quillscene.js?v=20261221zzzzzzzzzzw';
 
 const SPEED = 1.5, BODY = 0.34; // his pace, and how near a wall his middle can come
 
@@ -60,7 +61,7 @@ export function makeQuill(THREE, scene, life) {
   // a small dry smile
   { const c = new THREE.CatmullRomCurve3([V(-0.066, -0.088, 0.278), V(-0.032, -0.112, 0.316), V(0, -0.104, 0.341), V(0.032, -0.112, 0.316), V(0.066, -0.088, 0.278)]); head.add(new THREE.Mesh(new THREE.TubeGeometry(c, 16, 0.0065, 6), dark)); }
   // what he carries is held in front of his mouth; the mouth itself opens to eat and to yawn
-  const held = mouthfuls(THREE), bite = new THREE.Group(), gape = part(sph(0.042, 12), std(0x6b2f2a), 0, -0.105, 0.305, [1, 0.1, 0.6]); gape.visible = false; bite.position.set(0, -0.1, 0.4); for (const x of Object.values(held)) bite.add(x); head.add(bite, gape); let thingKey = '', thing = null;
+  const held = mouthfuls(THREE), bite = new THREE.Group(), gape = part(sph(0.042, 12), std(0x6b2f2a), 0, -0.105, 0.305, [1, 0.1, 0.6]); gape.visible = false; bite.position.set(0, -0.1, 0.4); for (const x of Object.values(held)) bite.add(x); head.add(bite, gape); let thingKey = '', thing = null, props = null, tail = null, lastD = null, scene0 = null; const propsOf = (build) => props || (props = makeQuillProps(THREE, root, bite, build));
   const brows = [-1, 1].map((sx) => { const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.0125, 0.06, 3, 8), dark); b.rotation.z = Math.PI / 2; const h = new THREE.Group(); h.position.set(sx * 0.118, 0.178, 0.232); h.add(b); h.visible = false; head.add(h); return { h, sx }; });
   // eyes: big and round, with a shine, so he looks like someone
   const eyes = [];
@@ -104,7 +105,12 @@ export function makeQuill(THREE, scene, life) {
     let q = life.quillAt(now, o.seed || 1337, { frogListens: !!o.frogListens, home: o.home, doing: o.doing, meeting: !!o.meet, frog: o.frog });
     // beside the frog there is a place that is free, and he goes to that one
     if (o.frog && !q.asleep && (o.meet || Math.hypot(q.x - o.frog.x, q.z - o.frog.z) < GAP)) { const k = `${q.id}:${Math.round(o.frog.x * 3)},${Math.round(o.frog.z * 3)}`; if (k !== besideKey) { besideKey = k; beside = roomBy(o.frog, pos && Math.hypot(pos.x - o.frog.x, pos.z - o.frog.z) < 4 ? pos : q, GAP, 0.72); } q = { ...q, x: beside.x, z: beside.z }; } else besideKey = '';
-    const D = o.doing, job = q.doing && !q.asleep && !o.meet ? jobOf(D, now) : null, way = job && roam(job, D, now); if (way) { const c = life.slimSpot(life.clearSpot({ x: q.x + way.x, z: q.z + way.z })); q = { ...q, x: c.x, z: c.z }; }
+    // what he was at is over. He looks at what has come of it before he goes on to the next thing, and until word comes of how it went he stays by it
+    const D0 = o.doing, did = o.den && (o.den.did || []).at(-1); if (D0 && D0.use && now < D0.end && q.doing && pos && Math.hypot(pos.x - q.x, pos.z - q.z) < 0.8) lastD = { D: D0, x: pos.x, z: pos.z };
+    if (lastD && !tail && did && did.sc && did.kind === lastD.D.kind && did.at >= lastD.D.end - 6e4) { tail = did.at - lastD.D.end < 12e4 && now - lastD.D.end < 18e4 ? { sc: did.sc, id: did.at, t, x: lastD.x, z: lastD.z } : null; lastD = null; }
+    if (tail && (t - tail.t > 6 || o.meet || q.asleep)) tail = null; if (lastD && (now - lastD.D.end > 4e4 || o.meet || q.asleep)) lastD = null;
+    const stay = tail || (lastD && now >= lastD.D.end ? lastD : null); if (stay) q = { ...q, x: stay.x, z: stay.z, mode: 'idle', visiting: false };
+    const D = stay && !tail ? lastD.D : D0, job = tail ? null : stay ? jobOf({ ...D, end: Infinity }, now) : q.doing && !q.asleep && !o.meet ? jobOf(D, now) : null, way = job && roam(job, D, now); if (way) { const c = life.slimSpot(life.clearSpot({ x: q.x + way.x, z: q.z + way.z })); q = { ...q, x: c.x, z: c.z }; }
     const away = Math.abs(now - seenAt) > 20000; seenAt = now;
     if (!known && o.den) { known = true; pos = null; } // until word comes of what he is at he is only put where he would be by the clock. When it comes he is simply there, and does not set out across the island
     if (!pos) { pos = pushOut(q.x, q.z, BODY); goalKey = ''; }
@@ -151,8 +157,10 @@ export function makeQuill(THREE, scene, life) {
     g.position.y = Math.abs(Math.sin(phase)) * 0.05 * walkK - curl * 0.14;
     g.rotation.z = Math.sin(phase) * 0.07 * walkK;
     g.rotation.x = curl * 0.35 + (q.mode === 'forage' && !moving ? 0.28 + Math.sin(t * 1.5) * 0.06 : 0) + (q.mode === 'sniff' && !moving ? Math.sin(t * 3) * 0.05 : 0);
+    // with a real thing in front of him or in his mouth
+    const use = !moving && !withFrog && !asleep && o.build ? (tail ? tail.sc : job && D && D.use && D.kind !== 'nest' ? D.use : null) : null; scene0 = use ? (tail ? play(use, endFrom(use) + t - tail.t) : during(use, (now - D.start) / 1000)) : null;
     // what he is busy with, and getting up
-    const busy = job && (!moving || job === 'haul' || job === 'bring' || job === 'carry') && !withFrog ? (D.kind === 'fetch' && !moving && job !== 'root' ? { ...pose('sort', t), prop: job === 'bring' ? 'thing' : 'leaves' } : pose(job, t)) : null, up2 = wake >= 0 && wake < 1 && !moving ? waking(wake) : null, B0 = busy || up2 || {}, A = B0.arms || [0, 0], k7 = ez(9);
+    const busy = scene0 ? scene0.P : job && (!moving || job === 'haul' || job === 'bring' || job === 'carry') && !withFrog ? (D.kind === 'fetch' && !moving && job !== 'root' ? { ...pose('sort', t), prop: job === 'bring' ? 'thing' : 'leaves' } : pose(job, t)) : null, up2 = wake >= 0 && wake < 1 && !moving ? waking(wake) : null, B0 = busy || up2 || {}, A = B0.arms || [0, 0], k7 = ez(9);
     cur.pitch += ((B0.pitch || 0) - cur.pitch) * k7; cur.roll += ((B0.roll || 0) - cur.roll) * k7; cur.up += ((B0.up || 0) - cur.up) * k7; cur.hx += ((B0.hx || 0) - cur.hx) * k7; cur.hy += ((B0.hy || 0) - cur.hy) * k7; cur.a0 += (A[0] - cur.a0) * ez(16); cur.a1 += (A[1] - cur.a1) * ez(16); if (withFrog && o.frogYawns && !yawned && t - yawnT > 40) yawnT = t; yawned = !!o.frogYawns; const caught = Math.sin(Math.PI * Math.min(1, Math.max(0, (t - yawnT - 2.6) / 2.4))); // a yawn goes from the one to the other
     open += (Math.max(B0.open || 0, caught) - open) * ez(16);
     if (busy) g.rotation.x = cur.pitch; else g.rotation.x += cur.pitch; g.rotation.z += cur.roll + (shiverK > 0.05 ? Math.sin(t * 51) * 0.018 * shiverK * (0.5 + 0.5 * Math.max(0, Math.sin(t * 0.8))) : 0); g.position.y += cur.up - alarm * 0.05;
@@ -180,8 +188,10 @@ export function makeQuill(THREE, scene, life) {
     arms[1].rotation.x = -Math.sin(phase) * 0.7 * walkK + (talking ? Math.sin(t * 6 + 1) * 0.35 - 0.3 : 0);
     const glad = B && B.tone === 'glad' && !mine ? 1 : 0; arms[0].rotation.z = -0.15 - glad * 0.3; arms[1].rotation.z = 0.15 + glad * 0.3; if (glad) { arms[0].rotation.x -= 0.9 + Math.sin(t * 11) * 0.25; arms[1].rotation.x -= 0.9 + Math.sin(t * 11) * 0.25; }
     arms[0].rotation.x += cur.a0; arms[1].rotation.x += cur.a1;
+    if (scene0) propsOf(o.build).update(tail ? `e${tail.id}` : `d${D.start}`, use, scene0); else if (props && props.on) props.hide();
     feet[0].position.y = 0.07 + Math.max(0, Math.sin(phase)) * 0.08 * walkK;
     feet[1].position.y = 0.07 + Math.max(0, -Math.sin(phase)) * 0.08 * walkK;
+    if (!root.visible && props) props.hide();
     const label = moving && way ? q.label : moving ? (q.visiting ? 'coming over to see the frog' : 'ambling about') : q.label;
     return { x: pos.x, z: pos.z, y: gy + 1.25 - curl * 0.35, label, asleep, visiting: q.visiting, moving, with: !!withFrog };
   }
@@ -191,5 +201,14 @@ export function makeQuill(THREE, scene, life) {
     if (!root.visible || !pos) return; stance.stand(root, pos.x, pos.z, heading, tip, dt, 0.7, 0.18); root.updateMatrixWorld(true);
     for (const f of feet) { sole.set(f.position.x, 0, f.position.z).applyMatrix4(root.matrixWorld); f.position.y += Math.max(-0.12, Math.min(0.12, (standAt(sole.x, sole.z) - sole.y) / root.scale.y)); }
   }
-  return { update, stand, dens: [home.group, camp.group], group: root, yaw: () => heading };
+  // on a stage of its own (quillwatch.js): just him, held as he is told, with nothing of the island about him
+  function show(S, t, dt, sc, id, build) {
+    root.visible = true; root.position.set(S.x, 0, S.z); root.rotation.set(0, S.yaw, 0); const P = S.P, k = 1 - Math.exp(-dt * 11), w = S.walk; walkK += (w - walkK) * k; if (w) phase += dt * 9;
+    cur.pitch += (P.pitch - cur.pitch) * k; cur.roll += (P.roll - cur.roll) * k; cur.up += (P.up - cur.up) * k; cur.hx += (P.hx - cur.hx) * k; cur.hy += (P.hy - cur.hy) * k; cur.a0 += (P.arms[0] - cur.a0) * k; cur.a1 += (P.arms[1] - cur.a1) * k; open += (P.open - open) * k; calm += (P.soft - calm) * k;
+    g.rotation.set(cur.pitch, 0, cur.roll + Math.sin(phase) * 0.07 * walkK); g.position.y = cur.up + Math.abs(Math.sin(phase)) * 0.05 * walkK; g.scale.set(1, 1 + Math.sin(t * 2.1) * 0.015, 1); head.rotation.set(cur.hx, cur.hy, 0);
+    arms[0].rotation.set(cur.a0 + Math.sin(phase) * 0.7 * walkK, 0, -0.15); arms[1].rotation.set(cur.a1 - Math.sin(phase) * 0.7 * walkK, 0, 0.15); feet[0].position.y = 0.07 + Math.max(0, Math.sin(phase)) * 0.08 * walkK; feet[1].position.y = 0.07 + Math.max(0, -Math.sin(phase)) * 0.08 * walkK;
+    gape.visible = open > 0.06; gape.scale.y = 0.1 + open * 1.05; nose.position.y = -0.01 + Math.sin(t * (P.sniff > 0.2 ? 14 : 5)) * (0.008 + 0.005 * P.sniff); const shut = Math.sin(t * 0.9) > 0.988; for (const e of eyes) { e.eye.visible = !shut; e.shut.visible = shut; e.eye.scale.y = 1 - calm * 0.45; } for (const n in held) held[n].visible = n === P.prop;
+    root.updateMatrixWorld(true); if (sc) propsOf(build).update(id, sc, S, true); else if (props) props.hide();
+  }
+  return { update, stand, show, dens: [home.group, camp.group], group: root, yaw: () => heading };
 }

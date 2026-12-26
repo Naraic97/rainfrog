@@ -1,5 +1,6 @@
 // What a tied, knotted or coiled thing looks like is worked out from what is so of it: how many strands, whether the knot in it holds, how dry it has got, whether it has been
 // split. So when he ties a knot there is a knot, and when it slides open it is seen to (docs/ropes.js draws it).
+import * as flint from './flint.js';
 import { slack, SLIPS, GIVES } from './knots.js';
 import { justColour, wetOf, feelOf } from './weathering.js';
 import { potOf } from './pots.js';
@@ -35,7 +36,9 @@ export const known = (i) => (i && i.asm && i.asm.length > 1) || ropeOf(i) || pot
 const ONE = /^(?:an? |the |his |one )?(?:[\w-]+ ){0,4}(?:stick|branch|rod|twig|pole|stake|log)$/i;
 const oneStick = (i) => (!i.model && !i.art && ONE.test(i.name || '') && !/\b(?:flint|stone|tipped|bow|drum|fire)\b/i.test(i.name) ? { k: 'cord', as: 'pile', n: 1, dry: Math.round(clamp(1 - (wetOf(i) - 14) / 42, 0, 1) * 100) / 100, woods: woodColors(i, 1), ...kindsOf(i, 1) } : null);
 const CHIPPED = (i) => !!i && /\bflat\b.*\bstone$/i.test(i.name || '') && /\bchip (?:knocked|broken|struck|gone|missing)\b/i.test(i.note || ''); // a flat stone with a piece out of its edge, if its words say so
-export const look = (i) => { if (i && i.asm && i.asm.length > 1) return lookAt(i); if (isCone(i)) return { ...i, model: coneModel(i) }; const R = ropeOf(i) || oneStick(i), P = R ? null : potOf(i); return R ? { ...i, model: { v: 3, rope: R, parts: [] } } : P ? { ...i, model: { v: 3, pot: P, parts: [] } } : lumpOf(i) ? { ...i, model: { v: 3, lump: lumpOf(i), parts: [] } } : CHIPPED(i) ? { ...i, model: { v: 3, parts: [], chip: 1 } } : i; };
+// flint is drawn as big as what is left of it
+export const look = (i) => { const o = lookBare(i), model = i && o.model !== undefined || flint.sizeOf(i) !== null ? flint.sized(i, o.model) : undefined; return model && model !== o.model ? { ...o, model } : o; };
+const lookBare = (i) => { if (i && i.asm && i.asm.length > 1) return lookAt(i); if (isCone(i)) return { ...i, model: coneModel(i) }; const R = ropeOf(i) || oneStick(i), P = R ? null : potOf(i); return R ? { ...i, model: { v: 3, rope: R, parts: [] } } : P ? { ...i, model: { v: 3, pot: P, parts: [] } } : lumpOf(i) ? { ...i, model: { v: 3, lump: lumpOf(i), parts: [] } } : CHIPPED(i) ? { ...i, model: { v: 3, parts: [], chip: 1 } } : i; };
 // words written when it was fresh are left out once it no longer is, and the other way about
 const FRESH = /\b(green|bendy|supple|fresh|juicy|damp|wet|springy)\b/i, OLD = /\b(dry|dried|brittle|stiff|crisp|crackl\w*|rustl\w*)\b/i;
 // The words are put in the order somebody would want them: what it is, and then what has been done to it. Nothing stops in the middle of a word, and what only a maker of pictures would say is left out

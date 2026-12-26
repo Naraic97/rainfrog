@@ -1,20 +1,21 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
-import { canLay, laidOut } from './bedding.js?v=20261221zzzzzzzzzzi';
+import { canLay, laidOut } from './bedding.js?v=20261221zzzzzzzzzzw';
 import * as THREE from 'three';
-import { HOME, PLACES } from './life.js?v=20261221zzzzzzzzzzi';
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzi';
-import { standAt } from './stance.js?v=20261221zzzzzzzzzzi';
-import { settle, found, follow, isLow, isStiff, drape, liftOf } from './resting.js?v=20261221zzzzzzzzzzi';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzzzzi';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzzzzzi';
-import { growth } from './growth.js?v=20261221zzzzzzzzzzi';
-import * as shapesMod from './shapes.js?v=20261221zzzzzzzzzzi';
-import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzzzzzi';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzzzzzi';
-import { layOver } from './overlay.js?v=20261221zzzzzzzzzzi';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzzzzzi';
-import { air } from './breeze.js?v=20261221zzzzzzzzzzi';
+import { HOME, PLACES } from './life.js?v=20261221zzzzzzzzzzw';
+import { settleIn } from './home.js?v=20261221zzzzzzzzzzw';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzw';
+import { standAt } from './stance.js?v=20261221zzzzzzzzzzw';
+import { settle, found, follow, isLow, isStiff, drape, liftOf } from './resting.js?v=20261221zzzzzzzzzzw';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzzzzw';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzzzzzw';
+import { growth } from './growth.js?v=20261221zzzzzzzzzzw';
+import * as shapesMod from './shapes.js?v=20261221zzzzzzzzzzw';
+import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzzzzzw';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzzzzzw';
+import { layOver } from './overlay.js?v=20261221zzzzzzzzzzw';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzzzzzw';
+import { air } from './breeze.js?v=20261221zzzzzzzzzzw';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model, name) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model), name || '') : null; };
 
@@ -273,7 +274,10 @@ export function makeCreations(scene) {
       items.set(c.id, { cond: c.cond, species: c.species, grown: c.grown, willow: g.userData.willow, dis: Number(c.dismantleAt) || 0, firstColor: c.model && c.model.parts && c.model.parts.length ? (c.model.parts.find((q) => q.mat === 'clay' || q.mat === 'mud') || c.model.parts[0]).color : null, msig, designed: !!g.userData.designed, stage: g.userData.stage || 0, coated: c.coated || '', g, at: Number(c.at) || 0, madeAt: Number(c.madeAt) || Number(c.at) || 0, watered: Number(c.watered) || 0, kind: c.kind });
     }
     for (const [id, it] of items) if (!ids.has(id)) { scene.remove(it.g); items.delete(id); }
+    tidyHome();
   }
+  // what stands in his home keeps off the walls and off what stands next to it
+  const tidyHome = () => settleIn(THREE, [...[...items.values()].map((i) => i.g), ...[...small.values()].filter((s) => !s.laid).map((s) => s.g)]);
 
   const BUILD_MS = 14000;
   const ease = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
@@ -305,7 +309,7 @@ export function makeCreations(scene) {
     if (it.lump) it.lump.visible = false;
     const model = it.g.userData.designed ? it.g.children.find((c) => c.children && c.children.length) : null;
     if (model && it.ps) { const parts = model.children[0] && model.children[0].children ? model.children[0].children : model.children; parts.forEach((c, i) => { c.visible = true; c.scale.copy(it.ps[i]); }); }
-    it.g.scale.setScalar(1);
+    it.g.scale.setScalar(it.g.userData.fit || 1);
   }
 
   // it pops in with a little overshoot when the frog gets there; lanterns glow once it is dark
@@ -324,8 +328,8 @@ export function makeCreations(scene) {
       it.g.visible = u > 0;
       if (u <= 0) continue;
       const k = Math.min(1, u);
-      if (it.built) it.g.scale.setScalar(1);
-      else it.g.scale.setScalar(k < 1 ? 1 + Math.sin(k * Math.PI) * 0.25 * (1 - k) + (k - 1) : 1);
+      if (it.built) it.g.scale.setScalar(it.g.userData.fit || 1);
+      else it.g.scale.setScalar((it.g.userData.fit || 1) * (k < 1 ? 1 + Math.sin(k * Math.PI) * 0.25 * (1 - k) + (k - 1) : 1));
       const glow = it.g.getObjectByName('glow');
       if (glow) glow.material.emissiveIntensity = 0.3 + (1 - daylight) * 1.6;
       if (it.willow !== undefined) {
@@ -383,9 +387,11 @@ export function makeCreations(scene) {
     const wet = ['slumped', 'soaked', 'wet', 'loosened', 'green', 'swollen'].includes(o.state), rot = o.state === 'rotten', pale = o.state === 'dry' && (o.kind === 'clay' || o.kind === 'mud');
     g.traverse((x) => { if (!x.material || !x.material.color) return; if (wet) { x.material.color.multiplyScalar(0.74); x.material.roughness = 0.35; } else if (pale) x.material.color.lerp(new THREE.Color(0xe2cdb6), 0.35); else if (rot) x.material.color.lerp(new THREE.Color(0x3d3524), 0.6); else if (o.state === 'dry' && ['fibre', 'grass', 'flower'].includes(o.kind)) x.material.color.lerp(new THREE.Color(0xa68c55), 0.6); });
     if (o.state === 'slumped') g.scale.y *= 0.45;
+    if (growing(o)) g.traverse((x) => { const at = x.userData.grow; if (at) { x.position.set(...at.p); x.rotation.set(...at.r); } }); // still on the wood it came up out of: one ear above another, not loose
     return g;
   }
-  const sig = (o) => `${o.up || 0}|${o.laid ? 1 : 0}|${o.art && artById.get(o.art) ? artSig(artById.get(o.art)) : ''}|${o.y || 0}|${o.state || ''}|${o.kind || ''}|${o.model && o.model.parts ? o.model.parts.length : 0}|${o.model && (o.model.rope || o.model.pot || o.model.lump || o.model.bit) ? JSON.stringify(o.model.rope || o.model.pot || o.model.lump || o.model.bit) : ''}|${o.x},${o.z}`;
+  const growing = (o) => !!(o.grows && o.x === o.grows.x && o.z === o.grows.z);
+  const sig = (o) => `${growing(o) ? 1 : 0}|${o.up || 0}|${o.laid ? 1 : 0}|${o.art && artById.get(o.art) ? artSig(artById.get(o.art)) : ''}|${o.y || 0}|${o.state || ''}|${o.kind || ''}|${o.model && o.model.parts ? o.model.parts.length : 0}|${o.model && (o.model.rope || o.model.pot || o.model.lump || o.model.bit) ? JSON.stringify(o.model.rope || o.model.pot || o.model.lump || o.model.bit) : ''}|${o.model && o.model.big || ''}${o.model && (o.model.parts || []).filter((p) => p.shape === 'chip').map((p) => p.size[0]) || ''}|${o.x},${o.z}`;
   function syncSmall(list) {
     const ids = new Set(), spots = [];
     for (const o0 of Array.isArray(list) ? list : []) {
@@ -399,7 +405,7 @@ export function makeCreations(scene) {
       if (had && had.sig === `${sig(o)}|${onHeap}|${inRing}`) continue;
       if (had) scene.remove(had.g);
       let g; try { g = smallThing(o); } catch { g = smallThing({ ...o, model: null, art: null }); } // one bad drawing gets a plain shape, and never stops the rest
-      g.position.set(o.x, o.water ? Math.max(heightAt(o.x, o.z), -0.08) : Number(o.y) ? heightAt(HOME.x, HOME.z) + HOME.lift + Number(o.y) : standAt(o.x, o.z) + liftOf(o), o.z); g.rotation.y = liftOf(o) ? Math.atan2(-o.x, -o.z) : o.art && artById.get(o.art) && !Number(o.y) ? Math.atan2(-o.x, -o.z) : Number(o.y) ? Math.atan2(HOME.x - o.x, HOME.z - o.z) : hash(o.id) * 6.28; if (!liftOf(o) && !Number(o.y) && !o.water) settle(THREE, g, o.x, o.z, g.rotation.y, isStiff(o.name)); // it lies the way the ground does, under the whole of it
+      g.position.set(o.x, o.water ? Math.max(heightAt(o.x, o.z), -0.08) : Number(o.y) ? heightAt(HOME.x, HOME.z) + HOME.lift + Number(o.y) : standAt(o.x, o.z) + liftOf(o), o.z); g.rotation.y = liftOf(o) ? Math.atan2(-o.x, -o.z) : o.art && artById.get(o.art) && !Number(o.y) ? Math.atan2(-o.x, -o.z) : Number(o.y) ? Math.atan2(HOME.x - o.x, HOME.z - o.z) : growing(o) ? o.grows.a : hash(o.id) * 6.28; if (!liftOf(o) && !Number(o.y) && !o.water && !growing(o)) settle(THREE, g, o.x, o.z, g.rotation.y, isStiff(o.name)); // it lies the way the ground does, under the whole of it
       let laid = 0;
       if (o.laid && canLay(o)) { g = laidOut(THREE, o); g.position.set(o.x, heightAt(HOME.x, HOME.z) + HOME.lift + 0.035 + Math.max(0, Number(o.y) - 0.05), o.z); g.rotation.y = Math.atan2(HOME.x - o.x, HOME.z - o.z); laid = g.userData.top; }
       else if (o.laid) { const turn = g.rotation.clone(); g.rotation.set(0, 0, 0); const size = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()), wide = Math.min(3, Math.max(1, (/\b(mat|blanket|hide|pelt|bed|bedding)\b/i.test(o.name || '') ? 1.75 : inRing ? 0.62 : /\bheap of\b.*\bfur$/i.test(o.name || '') ? 1.15 : /\bfur$/i.test(o.name || '') ? 0.7 : 1.1) / (Math.max(size.x, size.z) || 1))); g.scale.x *= wide; g.scale.z *= wide; g.scale.y *= Math.min(1, 0.12 / (size.y || 1)); g.rotation.copy(turn); g.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(g), floor = heightAt(HOME.x, HOME.z) + HOME.lift + Number(o.y); g.position.y += floor - box.min.y - 0.01; laid = Math.max(0.02, box.max.y - box.min.y + Number(o.y) - 0.04); } // laid to lie on: spread out and pressed flat
@@ -407,6 +413,7 @@ export function makeCreations(scene) {
       scene.add(g); small.set(o.id, { g, sig: `${sig(o)}|${onHeap}|${inRing}`, laid });
     }
     for (const [id, x] of small) if (!ids.has(id)) { scene.remove(x.g); small.delete(id); }
+    tidyHome();
   }
   let held = null;
   function setHeld(o) {
@@ -439,7 +446,7 @@ export function makeCreations(scene) {
   // everything small that can be seen just now, and where, so that it can be pointed at
   const lying = () => [...[...small].filter(([, s]) => s.g.visible).map(([id, s]) => ({ id: `item:${id}`, x: s.g.position.x, y: s.g.position.y + 0.12, z: s.g.position.z })), ...(held && held.g.visible ? [{ id: `item:${held.id}`, x: held.g.position.x, y: held.g.position.y + 0.12, z: held.g.position.z }] : []), ...[...onGround].map(([id, a]) => ({ id: `art:${id}`, x: a.g.position.x, y: a.g.position.y, z: a.g.position.z, r: 0.8 }))];
   // how high what lies on the floor within reach of a spot comes, so that he can lie on it: 0 if the floor is bare there
-  const bedTop = (at) => { let top = 0; for (const [, s] of small) { if (!s.laid || !s.g.visible || Math.hypot(s.g.position.x - at.x, s.g.position.z - at.z) > 0.6) continue; top = Math.max(top, s.laid); } return top; };
+  const bedTop = (at) => { let top = 0; for (const [, s] of small) { if (!s.laid || !s.g.visible || Math.hypot(s.g.position.x - at.x, s.g.position.z - at.z) > 0.72) continue; top = Math.max(top, s.laid); } return top; };
   // everything of his that stands or lies out of doors, for the snow to lie on
   const standing = () => [...[...items.values()].map((i) => i.g), ...[...small.values()].map((s) => s.g)].filter((g) => g && g.visible && Math.hypot(g.position.x - HOME.x, g.position.z - HOME.z) > HOME.r);
   return { standing, bedTop, lying, hideWhile, smallThing, sync, update, setMirror, mirrorTaken, syncArt, syncSmall, setHeld, placeHeld, heldOut, willows };

@@ -9,6 +9,7 @@ import * as minerals from './minerals.js';
 import { already } from './remember.js';
 import { TRAITS, cleanTraits, traitsOf } from './props.js';
 import * as weathering from './weathering.js';
+import * as flint from './flint.js';
 
 export const TRY_EVERY_MS = 8 * 60_000;
 export const MAX_TRY_ITEMS = 5; // a cord on a bent stick, two bits of wood and something soft is four
@@ -56,13 +57,25 @@ export function byName(m, req) {
   for (const w of req.on || []) { const p = plain(w), hit = p.length >= 4 && !/^t\d+$/.test(p) && have.find((i) => !ids.includes(i.id) && (plain(i.name) === p || plain(i.name).endsWith(` ${p}`) || plain(i.name).includes(p) && p.includes(' '))); if (hit && ids.length < MAX_TRY_ITEMS) ids.push(hit.id); else on.push(w); }
   const { on: _o, ...rest } = req; return { ...rest, ids, ...(on.length ? { on } : {}) };
 }
+// he says he is staying in to try something with things he has, and asked for no try: what he said is the try, or he would only sit there
+const HANDS_ON = /\b(?:try(?:ing)?|rub(?:s|bing)?|scrap(?:e|es|ing)|drill(?:s|ing)?|spin(?:s|ning)?|twirl\w*|rotat\w+|strik(?:e|es|ing)|knock(?:s|ing)?|tie|tying|lash\w*|scoop\w*|carv(?:e|es|ing))\b/i, NOT_THE_THING = /^(?:some|hard|soft|grey|sharp|dead|tree|small|long|short|thin|thick|piece|with|from|that|this|brown|white|black|green|flat|round|smooth|crude|little|tough|loose|broken|dried|heap|handful|bundle|pinch)$/;
+export function meantTry(m, intents, now, thought = '') {
+  if (m.pendingTry || (m.tryNext || []).length || now - (m.tryAt || 0) < TRY_EVERY_MS) return null;
+  const said = (intents || []).filter((i) => i.a === 'stay' && i.said && HANDS_ON.test(i.said)).map((i) => i.said)[0]; if (!said) return null;
+  const words = new Set((said.toLowerCase().match(/[a-z]+/g) || []).map((w) => w.replace(/s$/, ''))), have = [...(m.pack || []).slice().reverse(), ...((m.workshop && m.workshop.items) || []).filter((i) => onShelf(m, i.id))];
+  const hit = [], taken = new Set(); for (const i of have) { const w = (String(i.name || '').toLowerCase().match(/[a-z]+/g) || []).map((x) => x.replace(/s$/, '')).filter((x) => x.length >= 4 && !NOT_THE_THING.test(x) && words.has(x) && !taken.has(x)); if (w.length && hit.length < MAX_TRY_ITEMS) { hit.push(i.id); for (const x of w) taken.add(x); } }
+  // for spinning a stick, or a bow to spin it with, he takes what he was thinking of doing it with, though the plan is only half of it
+  if (hit.length && /\b(?:drill\w*|spin\w*|twirl\w*|bow)\b/i.test(said)) { const T = String(thought).toLowerCase(), named = (re) => (m.pack || []).find((i) => re.test(i.name || '') && !hit.includes(i.id) && (i.name.toLowerCase().match(re) || []).some((w) => w && T.includes(w.replace(/s$/, '')))), any = (re) => (m.pack || []).some((i) => hit.includes(i.id) && re.test(i.name || ''));
+    for (const re of [/\b(sticks?|twigs?|spindle)\b/i, ...(/\bbow\b/i.test(said) ? [/\b(cord|string|ribbon|thong|twine|rope)\b/i, /\bbow\b/i] : [])]) { const i = any(re) ? null : named(re); if (i && hit.length < MAX_TRY_ITEMS) hit.push(i.id); } }
+  return hit.length ? { ids: hit, intent: said.replace(/^trying\s+(?=\S)/i, '') } : null;
+}
 export function parseTry(section) {
   const line = String(section || '').split('\n')[0];
   if (!line.trim() || /^(none|no|nothing)\b/i.test(line.trim())) return null;
   const [left, ...rest] = line.split('|');
   const ids = [...new Set((left.match(/\b[ponsw]\d+\b/gi) || []).map((x) => x.toLowerCase()))].slice(0, MAX_TRY_ITEMS);
   const hasIntent = rest.join(' ').trim().length > 0;
-  const intent = (rest.length > 1 && whyIn(rest.slice(1).join(' ')) && rest[0].trim() ? rest[0] : rest.join(' ')).replace(/\s+/g, ' ').trim().replace(/^(?:(?:and|then|next|first)\b[, ]*)+/i, '').slice(0, 200) || left.replace(/\b[ponsw]\d+\b/gi, '').replace(/[,\s]+/g, ' ').trim().slice(0, 200);
+  const intent = (rest.length > 1 && whyIn(rest.slice(1).join(' ')) && rest[0].trim() ? rest[0] : rest.join(' ')).replace(/\s+/g, ' ').trim().replace(/^(?:(?:and|then|next|first)\b[, ]*)+/i, '').slice(0, 600) || left.replace(/\b[ponsw]\d+\b/gi, '').replace(/[,\s]+/g, ' ').trim().slice(0, 200);
   const on = hasIntent ? [...new Set(left.split(/,|;|\+|\band\b|\bwith\b/i).map((x) => x.replace(/\b[ponsw]\d+\b(\s*\([^)]*\))?/gi, '').replace(/[[\]"“”<>]/g, '').replace(/^\s*(?:the|a|an|my|some|on|in|at)\s+/i, '').trim()).filter((x) => x.length >= 3 || /^t\d$/i.test(x)))].slice(0, MAX_TRY_ITEMS - ids.length) : [];
   const why = whyIn(rest.length > 1 ? rest.slice(1).join(' ') : '') || whyIn(rest[0]);
   return { ids, intent, ...(why ? { why } : {}), ...(on.length ? { on } : {}) };
@@ -103,7 +116,9 @@ export function judgePrompt(m, items, intent, ctx) {
     '- Only the things he is holding, his hands, what he is working on, and what is really at this place. If he names something that would not be here, it is not here. Nothing appears from nowhere. No magic, no metal unless a thing is metal, no tool he does not have.',
     '- Only what the listed things really are. If his idea leans on a part, fitting or tool that the list does not show (pegs, a rim ring, a handle, a second hand), it is not there: let him find that out by trying, and nothing changes. Never add parts to a thing to make his idea work.',
     '- A try is a few minutes long. You show only what his hands do in that time. Drying, soaking through, hardening, shrinking, rotting, sprouting and rusting are NOT yours to decide: the island does those by itself afterwards, from the weather and from where he leaves a thing. So never say that something dried, set, hardened or softened with time. Each thing is given to you in the state it is in right now (\"Right now\"), and that is how it behaves: soaked hide stretches, dry hide does not; damp clay takes a shape, dry clay cracks or crumbles, sodden clay slumps. Clay stays hard in water only once a real fire has baked it.',
-    '- Use real physics, from what the things are like (their traits) and what such materials are really like. A green stick bends, a dry one snaps; cord slips unless it is tied or notched; wet clay slumps; flint chips along its grain.',
+    '- Use real physics, from what the things are like (their traits) and what such materials are really like. A green stick bends, and a dry one of most woods snaps, but ash, hazel and yew stay springy when they are dry, and oak and beech are too stiff for his hands; cord slips unless it is tied or notched; wet clay slumps; flint chips along its grain.',
+    '- What he hopes for, expects or believes changes nothing. When his idea is wrong, the things simply do what such things do, and what he hoped for does not come, not even faintly, as a hint, or now and then. Say plainly what he sees instead. If an earlier try of his tells of something that such things cannot do, do not repeat it.',
+    '- Sparks are burning crumbs of iron. They come only when something as hard as flint or quartz strikes steel, iron or the heavy brassy-yellow cubes. Flint or quartz on another hard stone gives at most a dim cold glint. Fungus, wood, bone, shell, horn, clay, chalk, slate, hide and black glass give no spark, whatever strikes them. Rubbing by hand makes things warm at most, unless dry wood turns or rubs fast on dry wood or on the dry hoof: so no smoke, scorching or glow from rubbing on stone, or from pressing, scraping or knocking.',
     '- Most first tries at something new come out crude, weak, or only half work, or fail in a way that shows why (a stick that snaps, a knot that slips, an arrow that wobbles). A crude result is still something: make it an item and say it is crude. Better results need better materials, a sensible change of idea, or another go. Use his earlier tries so that you are consistent, and let him improve when he changes something sensible.',
     '- Never say what would have worked, never suggest what to try next, never name a recipe. Only show what happened, as he would see and feel it.',
     '- Things can be used up, broken or worn. Say which (by id). Use the ids given and no others.',
@@ -111,7 +126,7 @@ export function judgePrompt(m, items, intent, ctx) {
     '- If what he does would really feed, comfort or interest a frog here, with something that lives here, you may give a small effect (belly, comfort, curiosity). Only when it truly fits the place, the thing he made and a fair chance; many tries catch nothing. Crafting alone gives no effect. Put what he gets in "catch", plainly.',
     ...(ctx.wash ? [`- Moving water sorts things by weight. If he really swirls or washes gravel or sand from the stream bed in something hollow, the light stuff goes over the lip first and the heaviest stays till last: a pinch of black sand, ${ctx.wash === 'gold' ? 'and in it this time one or two tiny soft yellow grains, very heavy, that do not float, rust or crumble (make them an item, named only by how they look)' : ctx.wash === 'garnet' ? 'and in it this time a few small dark red grains, hard and glassy' : 'and nothing else in it this time'}. If he only picks about with his fingers he finds none of this.`] : []),
     ...(items.some((i) => i.magic || /blue-stained mushroom/i.test(i.name)) ? ['- The blue-stained mushrooms: if he eats any, they are bitter and dusty and that is all that happens in these few minutes. Do not hint that anything will come later, give no effect, and do not make a new item of them.'] : []),
-    ...(items.some((i) => i.fungus) ? ['- The mushrooms he is holding: if he eats one, say only that he ate it and how it felt in the mouth, and nothing about what kind it is, whether it is safe, or what may come later. Give no effect and make no new item of it.', ...(items.some((i) => i.fungus === 'hoof') ? ['- The hard grey hoof: the brown felt inside can be cut or scraped out and beaten soft. Dry, it catches the smallest spark and then glows slowly, without flame, for a very long time. A plain lump of it does nothing.'] : []), ...(items.some((i) => /melting into black ink/.test(i.name)) ? ['- The black wet from the melting mushroom is a good strong stain: it marks stone, clay, bark and skin and dries dark brown-black.'] : [])] : []),
+    ...(items.some((i) => i.fungus || /\bhoof\b/i.test(i.name || '')) ? ['- The mushrooms he is holding: if he eats one, say only that he ate it and how it felt in the mouth, and nothing about what kind it is, whether it is safe, or what may come later. Give no effect and make no new item of it.', ...(items.some((i) => i.fungus === 'hoof' || /\bhoof\b/i.test(i.name || '')) ? ['- The hard grey hoof is a fungus that grew on a dead tree. It is not wood, so never call it wood. The brown felt inside can be cut or scraped out and beaten soft. Dry, it catches the smallest spark and then glows slowly, without flame, for a very long time. A plain lump of it does nothing.'] : []), ...(items.some((i) => /melting into black ink/.test(i.name)) ? ['- The black wet from the melting mushroom is a good strong stain: it marks stone, clay, bark and skin and dries dark brown-black.'] : [])] : []),
     ...minerals.facts(items),
     '- Reeds are what they are. Fresh ones bend and creak, dry ones snap. Dry they are hollow, closed at each joint, very light, and they float for days, longer in a tight bundle than singly. A bulrush stem is not hollow: under the green skin it is white, wet and spongy, and it peels into long thin strips; strips laid close and crosswise, and beaten or pressed hard while wet, stick together with their own sap and dry into a stiff pale sheet that takes a mark. A dry reed cut slantwise has a sharp firm tip that holds a drop of wet. The leaves are tough, and lie flat and weave when damp. Any of this happens only if he really does it, and a poor or hasty try comes out poor.',
     '- The stones of the stream bed have been rolled by water till only the tough ones are left. The grainy brown ones are very hard: they crush and strike well, seldom crack, and ring when sound. Struck hard and slantwise near an edge, flint breaks clean and curved with a sharp rim; quartz and the grainy stone break too, coarser, with a rougher edge that still cuts; soft pale stone only crumbles. A round stone has no edge to start from, so a square blow mostly bounces. Frost also splits stones, and those look much the same but dull at the edge.',
@@ -125,9 +140,10 @@ export function judgePrompt(m, items, intent, ctx) {
     '- If something he is holding is still itself afterwards but is not as it was (split, bent, scratched, marked, rubbed), say so in "changes" too, with its own id (p1, p2...) and one short plain phrase for how it is now, for example that two of the strands are tied together. It stays that way until he changes it again. Do this instead of telling a change in "what_happens" and leaving it out here.',
     '- If he works on something that stays where it is (a thing he made, the ground, a tree, the water) and it is changed by it, say so in "changes": its id, or "here" for the place itself, and one short plain phrase for how it is different now. Leave it empty if nothing about it really changed. He cannot carry these away or wreck them with bare hands in a few minutes.',
     '- If he lays, sets or hangs something down and leaves it there when he is done, put its id in "left", and say in "what_happens" where it lies. If he picks it up again, or only holds or works it, leave "left" empty. What is in "left" stays behind, and is not in his pack afterwards.',
+    '- "got" is true only if this go really gave him what he hoped to make or find out, and false if it did not, however near it came.',
     '- "what_happens" is one to three plain sentences, past tense, from his point of view. No game words, no numbers.',
     'Reply with strict JSON only, no other text:',
-    '{"what_happens": "...", "used_up": ["p1"], "worn": ["p2"], "new_items": [{"name": "...", "note": "...", "traits": ["..."], "build": [{"id": "p1", "lies": "flat", "on": "", "where": "middle", "held": "tied", "with": "p2", "firm": true}]}], "effect": {"belly": 0, "comfort": 0, "curiosity": 0}, "changes": [{"id": "here", "now": "..."}], "left": [], "catch": "", "high": false}',
+    '{"what_happens": "...", "used_up": ["p1"], "worn": ["p2"], "new_items": [{"name": "...", "note": "...", "traits": ["..."], "build": [{"id": "p1", "lies": "flat", "on": "", "where": "middle", "held": "tied", "with": "p2", "firm": true}]}], "effect": {"belly": 0, "comfort": 0, "curiosity": 0}, "changes": [{"id": "here", "now": "..."}], "left": [], "catch": "", "high": false, "got": true}',
   ].join('\n');
   const user = [
     `He is at ${ctx.placeName || 'a spot on the island'}. ${ctx.weather ? `The weather: ${ctx.weather}.` : ''}`,
@@ -140,7 +156,7 @@ export function judgePrompt(m, items, intent, ctx) {
     ...(ctx.targets || []).map((t) => (t.type === 'made' ? `- ${t.id}: ${t.name}, ${t.c.kind === 'plant' ? 'which he planted and which grows here' : 'which he made and which stands here'}${ctx.look && ctx.look(t.c) ? `: ${ctx.look(t.c)}` : ''}${ctx.madeOf && ctx.madeOf(t.c) ? `, made of ${ctx.madeOf(t.c)}` : ''}${t.c.for ? ` (for: ${t.c.for})` : ''}.${(t.c.changed || []).length ? ` Changed since: ${t.c.changed.map((x) => x.now).join('; ')}.` : ''}` : t.type === 'place' ? `- here: ${t.name} itself` : `- ${t.name}, if there is such a thing here`)),
     (ctx.marks || []).length ? `What he has already changed about this place: ${ctx.marks.map((x) => x.now).join('; ')}.` : '',
     `What he hopes to make or find out: ${intent}`,
-    past.length ? `His earlier tries with these things or this idea (for consistency):\n${past.map((t) => `- tried ${t.intent} with ${(t.names || []).join(', ')}: ${t.what}`).join('\n')}` : 'He has not tried anything like this before.',
+    past.length ? `His earlier tries with these things or this idea (for consistency, unless one tells of what such things cannot do):\n${past.map((t) => `- tried ${t.intent} with ${(t.names || []).join(', ')}: ${t.what}`).join('\n')}` : 'He has not tried anything like this before.',
     used.size ? '' : '',
   ].filter(Boolean).join('\n');
   return { system, user };
@@ -175,7 +191,7 @@ export function readJudge(text, ids) {
   const catchText = clip(j.catch, 160);
   const changes = (Array.isArray(j.changes) ? j.changes : []).slice(0, 3).map((x) => ({ id: clip(x && x.id, 20).toLowerCase(), now: clip(x && x.now, 120) })).filter((x) => x.id && x.now.length >= 4 && !/^(nothing|none|unchanged|no change)/i.test(x.now));
   const left = pick(j.left).filter((x) => !usedUp.includes(x));
-  return { what, changes, ...(build.length > 1 ? { build } : {}), ...(left.length ? { left } : {}), usedUp, worn, items, effect: Object.keys(effect).length ? effect : null, catchText, high: j.high === true };
+  return { what, changes, ...(build.length > 1 ? { build } : {}), ...(left.length ? { left } : {}), usedUp, worn, items, effect: Object.keys(effect).length ? effect : null, catchText, high: j.high === true, ...(typeof j.got === 'boolean' ? { got: j.got } : {}) };
 }
 
 // Clay left in rain or water does not harden, whatever the judge writes: it stays soft and slumps. A backstop for the physics rule in the prompt.
@@ -200,27 +216,35 @@ const LIVES = [
   { re: /\bfeathers?\b/i, n: 5, hit: false, tired: 'Its edges have come apart and will not close again.', end: 'There was nothing left but the shaft.', left: { name: 'a bare feather shaft', note: 'Stiff, light and hollow at one end.', traits: ['light', 'hollow', 'stiff', 'small'] } },
   { re: /\b(leather|hide|rawhide|skin)\b/i, n: 12, hit: false, tired: 'It is worn thin in the middle.', end: 'It tore across where it was thin.', left: { name: 'a few small bits of skin', note: 'Too small to cover anything.', traits: ['tough', 'small'] } },
 ];
-export const lifeOf = (it) => (it.tip || it.fletch || it.brew || it.fungus || it.art || KEPT.test(it.name || '') ? null : LIVES.find((l) => l.re.test(it.name || '')) || null);
+// a tool made all of flint has more in it than a flake, and a flake has as much as its size
+const stoneLife = (it) => { const L = LIVES[0], n = flint.usesOf(it); return n === L.n ? L : { ...L, n }; };
+export const lifeOf = (it) => (it.tip || it.fletch || it.art || !flint.isPiece(it) ? plainLife(it) : stoneLife(it));
+const plainLife = (it) => (it.tip || it.fletch || it.brew || it.fungus || it.art || KEPT.test(it.name || '') ? null : LIVES.find((l) => l.re.test(it.name || '')) || null);
 export function applyTry(m, req, items, verdict, now) {
   let pack = (m.pack || []).map((p) => ({ ...p }));
   let packNext = m.packNext || 1;
   pack = pack.filter((p) => !verdict.usedUp.includes(p.id));
   pack = pack.map((p) => (verdict.worn.includes(p.id) || (items.some((i) => i.id === p.id) && !verdict.usedUp.includes(p.id)) ? { ...p, lastUsedAt: now, ...(verdict.worn.includes(p.id) ? { worn: (p.worn || 0) + 1 } : {}) } : p));
   // nothing lasts for ever: what is struck, pulled about or cut gives out in the end, and leaves what such a thing leaves
-  const gone = []; pack = pack.map((p) => { const L = !(items || []).some((i) => i.id === p.id) ? null : lifeOf(p); if (!L) return p; const struck = !verdict.worn.includes(p.id) && L.hit && HIT.test(req.intent) ? 1 : 0, worn = (p.worn || 0) + struck; if (worn >= L.n) { gone.push(L.end); return { id: p.id, at: now, uses: 0, wet: p.wet, made: true, lastUsedAt: now, ...(p.wood ? { wood: p.wood } : {}), ...L.left }; } const tired = worn >= Math.ceil(L.n * 0.6) && !(p.note || '').startsWith(L.tired); return struck || tired ? { ...p, worn, ...(tired ? { note: `${L.tired} ${p.note || ''}`.trim().slice(0, 240) } : {}) } : p; });
+  const gone = []; pack = pack.map((p) => { const L = !(items || []).some((i) => i.id === p.id) ? null : lifeOf(p); if (!L) return p; const struck = !verdict.spare && !verdict.worn.includes(p.id) && L.hit && HIT.test(req.intent) ? 1 : 0, worn = (p.worn || 0) + struck; if (worn >= L.n) { gone.push(L.end); return { id: p.id, at: now, uses: 0, wet: p.wet, made: true, lastUsedAt: now, ...(p.wood ? { wood: p.wood } : {}), ...L.left }; } const tired = worn >= Math.ceil(L.n * 0.6) && !(p.note || '').startsWith(L.tired); return struck || tired ? { ...p, worn, ...(tired ? { note: `${L.tired} ${p.note || ''}`.trim().slice(0, 240) } : {}) } : p; });
+  // a lump he knocked pieces off is smaller by them, and once there is too little to strike it is only chips
+  const lump = pack.find((p) => (items || []).some((i) => i.id === p.id) && flint.isFlint(p)) || (items || []).find((i) => flint.isFlint(i)), off = (verdict.items || []).filter((x) => !lump ? false : flint.isFlint(x) && HIT.test(req.intent) || flint.isPiece(x) || flint.isChips(x));
+  if (off.length) pack = pack.flatMap((p) => { if (p.id !== lump.id) return [p]; const q = { ...p, strikes: (p.strikes || 0) + 1 }; if (flint.spentOf(q) < flint.STRIKES) return [q]; gone.push('There was not enough left of the flint to strike again.'); return []; });
+  pack = pack.map((p) => { if (!flint.isFlint(p) || flint.spentOf(p) < flint.STRIKES || !(items || []).some((i) => i.id === p.id)) return p; gone.push(LIVES[0].end); return { id: p.id, at: now, uses: 0, wet: p.wet, made: true, lastUsedAt: now, ...LIVES[0].left }; });
+  const cutFor = (it) => (it.cut ? { cut: it.cut, ...(it.worn ? { worn: it.worn } : {}) } : !lump || !off.length ? {} : flint.isFlint(it) ? { strikes: Math.min(flint.STRIKES - 1, flint.spentOf(lump) + 2) } : flint.isPiece(it) ? { cut: flint.flakeFrom(lump) } : flint.isChips(it) ? { chips: 3 } : {});
   if (gone.length) verdict = { ...verdict, what: `${verdict.what} ${gone.join(' ')}` };
   const made = [];
   for (const it0 of verdict.items) {
     const it = softenClay({ ...it0, traits: it0.traits || [] }, items, `${req.intent} ${verdict.what}`); // some of what is settled by the island itself says nothing of how it feels
     if (pack.length >= roomOf({ pack })) break;
-    const item = { id: `p${packNext}`, name: it.name, note: it.note, at: now, uses: 0, ...(it.traits.length ? { traits: it.traits } : {}), made: true };
+    const item = { id: `p${packNext}`, name: it.name, note: it.note, at: now, uses: 0, ...(it.traits.length ? { traits: it.traits } : {}), made: true, ...cutFor({ ...it, cut: it0.cut, worn: it0.worn }) };
     { const w = [...new Set((items || []).map((i) => i.wood).filter(Boolean))]; if (it0.wood) item.wood = it0.wood; else if (w.length === 1 && !/\b(ash(?:es)?|charcoal|powder)\b/i.test(item.name)) item.wood = w[0]; }
     { const lots = (items || []).filter((i) => Array.isArray(i.woods) && verdict.usedUp.includes(i.id)); if (lots.length === 1 && /\bsticks\b/i.test(item.name) && !/\b(small|short|split|handful)\b/i.test(item.name)) item.woods = lots[0].woods; } // two sticks tied together are still the two they were
     // it is as wet or dry as what went into it
     if (items.length && !it.traits.includes('wet') && !it.traits.includes('dry')) item.wet = Math.round(items.reduce((a, i) => a + weathering.wetOf(i), 0) / items.length);
     packNext += 1; pack.push(item); made.push(item);
   }
-  const tries = [...(m.tries || []), { t: now, intent: req.intent, names: items.map((i) => i.name), ids: items.map((i) => i.id), what: verdict.what, made: made.map((x) => x.name), sc: sceneOf(m, req, items, verdict, made) }].slice(-KEEP_TRIES);
+  const tries = [...(m.tries || []), { t: now, intent: req.intent, names: items.map((i) => i.name), ids: items.map((i) => i.id), what: verdict.what, made: made.map((x) => x.name), ...(typeof verdict.got === 'boolean' ? { got: verdict.got } : {}), sc: sceneOf(m, req, items, verdict, made) }].slice(-KEEP_TRIES);
   return { pack, packNext, made, tries: thin(tries), tryAt: now, what: verdict.what };
 }
 

@@ -1,20 +1,17 @@
 # Mizzle, notes
-- I am Mizzle, a round rain frog on a pale green circular patch of ground.
-- The island has three stones, a green sprout by the two stones on the right, and a wind chime by the mailbox.
-- The rain-catcher bowl is near the middle. A drop falls every three seconds, with a pale ring and a quicker ring inside it. Four beads hang on the rim and drip in turn.
-- A second pool sits on the far side, with a ring of seven small grey stones and a two-stone marker by its edge.
-- The sprout has three water beads on its leaf tips that drip on staggered beats.
-- The willow cutting is planted at the puddle's rim. Keep off it.
-- Sounds (docs/sounds.json): peep (say), tick (look), croak (rain), drip (soak), ripple (swim), ping (mirror), knock (reach). These are my own unheard guesses.
-- I have heard six real rain frog recordings at the listening booth. That question is closed.
-- Quill is my friend and lives in the hedgerow. He named the violet mushrooms by the hill.
-- Vine: the plain knot held wet and when pulled dry. Soaking has not fixed the cracks at tight bends.
-- Clay: air-drying sets clay, but hardening may need great heat, which I cannot make. The crude clay pot is a rain drum with a thin skin tied on. Its far side and ragged hole give only a dull knock, about twenty times, and no ring.
-- Charcoal: rubbed on wet clay it left dark grey streaks. Once the clay was dry they were gone. Closed.
-- A tall grey bird with a yellow eye comes to the water. It frightens me, and I hide in the burrow when it is near.
-- Three grey stones in a low triangle, near the marsh-side path, are my marker for the violet mushrooms and the clay pot.
-- Inside its fur are tiny clean bones and one very small skull, all in order. I do not know what made it.
-- Storms wear me down; shelter in the burrow helps.
-- Twisted bark-fibre cord: two dry strands twisted together hold where the twist is tight, but one end slips.
-- Christmas: a feast kept in church and by families, with giving between people. Closed.
-- A clear ball with a tiny island inside is a gift. It is for looking at, not for use. On the ledge in the burrow.
+- I am Mizzle, a round rain frog on a pale green circular island.
+- Places: the burrow (home, with fur, grass loop and oak mat at the back), the workshop (workbench, fire-pan marker ring nearby), the cafe and reading nook, the bug patch, the puddle, the pond, the shallows, the hill, the shore, the shrine, the mailbox, the chime, the berry bush, the log, the deep wood, the marsh, the stream, the pale sand.
+- Quill is my friend and lives in the hedgerow. He named the violet mushrooms by the hill. I will not taste one until he says which are safe.
+- Fire, honest record: the bow drill made a flame once, on the shavings, and that fire is burning at the front of the burrow. It needs dry sticks through the wet. Keep it away from the damp middle seam of the roof.
+- Pegged spin on the flat stone: smoked, a red point, then greyed to ash with no flame. Three or so tries. Next: blow gently on the red point before it greys.
+- Flint strike: dull, quick sparks that fall a hand's width and die, three times. Nothing has caught.
+- Reed cord: twisted rough reed fibres hold their twist. Lashing the smooth stick to the bow did not make a loop.
+- Roof: rain gets in only along the middle seam, halfway back. Mouth and back are dry.
+- Vine: plain knot holds when wet and when pulled dry.
+- Clay: air-drying sets clay, but hardening may need great heat I cannot make.
+- A tall grey bird with a yellow eye comes to the water. I hide in the burrow when it is near.
+- Real rain frogs: I have heard six at the listening booth. Settled and closed.
+- Christmas is closed. The tortoise question is dropped.
+- My sounds (docs/sounds.json): a croak of two short falling notes, a falling drip for rain, a short tick for looking about, and a soft puff for blowing on a red point.
+- The clear ball with a tiny island inside is a gift, on the ledge in the burrow.
+- Shelters, Shacks and Shanties (D. C. Beard) is open in the nook at about 34%. I keep the practical bits and skip words I do not know.

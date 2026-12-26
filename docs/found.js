@@ -6,7 +6,7 @@ const COOKED = /\b(roasted|cooked|burnt|smoked|baked|boiled)\b/;
 const NAMES = [
   ['brambles', /\b(hoop|ring|loop|wreath)\b.*\bbrambles?$|\bbramble (hoop|ring|loop|wreath)$/],
   ['fur', /\b(tuft|scrap|bit) of\b.*\b(fur|wool|hair)\b/], ['flint', /\bknobbly flint$|\b(pieces?|lumps?) of flint$/], ['curl', /\bstone with a curl\b/], ['shine', /\bwood that shines\b/], ['knot', /\bblack knot of\b.*\bwood$/],
-  ['limpet', /\bshell like a hill\b/], ['purse', /\bcase with a curled horn\b/], ['dots', /\bshell covered in rows of dots$/], ['seaheart', /\bhard brown heart\b/], ['glowlump', /\byellow lump that lets the light\b/], ['kelp', /\bstrap of kelp$/],
+  ['limpet', /\bshell like a hill\b/], ['purse', /\bcase with a curled horn\b/], ['dots', /\bshell covered in rows of dots$/], ['seaheart', /\bhard brown heart\b/], ['glowlump', /\byellow lump that lets the light\b/], ['kelp', /\bstrap of kelp$|\bdry black weed$/],
   ['holed', /\bstone with a hole\b/], ['greytip', /\bfeather with a grey tip$/], ['shaft', /\bbare feather shaft$/], ['jelly', /\bclear round of cold jelly$/], ['sails', /\btiny blue sails$/], ['crabcase', /\bgreen case with eight\b/], ['crab', /^(a )?small green crab$/],
   ['beaks', /\bcovered in small white beaks$/], ['seaglass', /\bgreen stone that lets the light\b/], ['razor', /\bshell with straight edges$/], ['ice', /\bsheet of (clear )?ice$/], ['drift', /\bpiece of driftwood$/], ['holes', /\bstone full of tiny holes$/],
   ['comb', /\bgrey papery ball$/], ['puffball', /\bround white ball\b|\bpapery ball full of dust$/], ['head', /\bstalk with a round dry head$|\bround dry seed heads?$|\bgreen seed head$/], ['wings', /\bbunch of winged seeds$/],

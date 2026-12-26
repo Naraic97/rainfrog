@@ -69,7 +69,13 @@ export function restingPlace(h, rnd, quill) {
   for (let i = 0; i < 16; i++) { const a = rnd() * 6.283, r = 1.3 + rnd() * 1.1, x = r2(p.x + Math.cos(a) * r), z = r2(p.z + Math.sin(a) * r); if (Math.hypot(x, z) < 23 * K && !underBuilding(x, z, 0.4) && (id === 'pond' || id === 'shallows' || !nearWater(x, z, 0.1)) && !life.inHome({ x, z })) return { x, z, place: id }; }
   return null;
 }
-const atWords = (l) => { if (!life.PLACES[l.place]) return l.place === 'fire' ? 'in the ash where your fire was' : 'on the ground'; const n = life.PLACES[l.place].name; return l.under ? `under a tree near ${n}` : `by ${n}`; };
+// the tree that the sky set alight was never a fire of his
+const OWN_ASH = 'in the ash where your fire was', TREE_ASH = 'in the ash at the foot of a burnt tree', byTree = (m, l) => (m.fires || []).some((f) => f.tree && Math.hypot(f.x - l.x, f.z - l.z) < 2.5);
+export function burntTree(m) { // what was told before that was put right
+  const wrong = (m.out || []).filter((i) => i.at2 === OWN_ASH && byTree(m, i)); if (!wrong.length) return m; const names = wrong.map((i) => i.name);
+  return { ...m, out: m.out.map((i) => (wrong.includes(i) ? { ...i, at2: TREE_ASH, ...(i.src && i.src.where === OWN_ASH ? { src: { ...i.src, where: TREE_ASH } } : {}) } : i)), events: (m.events || []).map((e) => (e.label && e.label.endsWith(OWN_ASH) && names.some((n) => e.label.includes(n)) ? { ...e, label: e.label.replace(OWN_ASH, TREE_ASH) } : e)) };
+}
+const atWords = (l, m = {}) => { if (!life.PLACES[l.place]) return l.place === 'fire' ? (byTree(m, l) ? TREE_ASH : OWN_ASH) : 'on the ground'; const n = life.PLACES[l.place].name; return l.under ? `under a tree near ${n}` : `by ${n}`; };
 
 export function happenStep(sim, m, now, rnd = Math.random, keep = 400) {
   const w = m.weather || {}, s = m.hap || { at: now, wet: 0, blow: 0, sea: 0, frost: 0, last: {}, days: [], n: 1 }, dt = Math.min(3, (now - s.at) / H);
@@ -82,8 +88,8 @@ export function happenStep(sim, m, now, rnd = Math.random, keep = 400) {
   if (!p.sleeping) for (const l of lying) if (near(l, p) < 3.2) {
     const { goneAt, melts, under, ...it } = l;
     lying = lying.filter((x) => x !== l);
-    out = [...out, { ...it, wild: true, goneAt: l.magic ? now + LIFE_SEEN : goneAt, melts, at2: atWords(l), leftAt: l.at, seen: { key: 'found', text: 'just as you found it', at: now } }];
-    events = [...events, { t: now, kind: 'found', label: `came across ${l.name} lying ${atWords(l)}`, text: l.note }].slice(-keep);
+    out = [...out, { ...it, wild: true, goneAt: l.magic ? now + LIFE_SEEN : goneAt, melts, at2: atWords(l, m), leftAt: l.at, seen: { key: 'found', text: 'just as you found it', at: now } }];
+    events = [...events, { t: now, kind: 'found', label: `came across ${l.name} lying ${atWords(l, m)}`, text: l.note }].slice(-keep);
     extra = { cameAcross: { id: l.id, at: now } };
   }
   // the blue-stained ones come so seldom: if he left them where they stood, they cross his mind once more some hours later, and then no more.

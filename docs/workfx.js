@@ -2,6 +2,7 @@
 // by adding a line to KINDS. Only drawing and a little noise; it changes nothing on the island. The frog cannot change this file.
 // n: how many bits a stroke, hz: strokes a second, up/out: how they fly, g: how fast they fall, size, col: colours, life: seconds
 // shape: bit (a chip), curl (a shaving), dust, drop, spark, thread. glow: light at the work. smoke: how much. pose: how his hands go. sound: noise it makes
+import { struckPair, sparksOf } from './matter.js?v=20261221zzzzzzzzzzw';
 export const KINDS = {
   forge: { n: 26, hz: 1.3, up: 2.1, out: 2.0, g: 5.5, size: 0.034, col: [0xffe9a0, 0xffa63c, 0xff6a1a], life: 0.75, shape: 'spark', glow: 0xff7a26, smoke: 0.2, sound: 'clang' },
   melt: { n: 4, hz: 2, up: 0.9, out: 0.3, g: 3, size: 0.05, col: [0xffc04a, 0xff7a1a], life: 0.6, shape: 'spark', glow: 0xff8a30, smoke: 0.6, sound: 'hiss' },
@@ -42,7 +43,9 @@ export function kindOfWork(intent, names = [], fire = false) {
   if (has(/^\W*(?:(?:to|then|and|i will|gently|softly)\s+)*(?:tap|knock on|rap)\w*\b/i, s) && !has(/\bsparks?\b/i, s)) return 'tap';
   if (has(/\b(pan(?:ning|ned)?|swirl\w*)\b/i, s) && has(/\b(gravel|sand|grit|stream|water|gold)\b/i, a)) return 'pan';
   if (has(/\b(blow\w*|fan(?:ning|ned)?|breathe)\b/i, s) && has(/\b(fire|embers?|glow\w*|coals?|flames?|smoke)\b/i, a)) return 'blow';
-  if (has(/\bsparks?\b/i, s) || (has(/\b(strik\w*|hit\w*|knock\w*|bang\w*)\b/i, s) && has(STONE, n) && has(/\b(yellow cubes?|pyrite|iron|steel)\b/i, a))) return 'strike';
+  // sparks fly only off things that give them, whatever he hopes for
+  const struck = has(/\b(strik\w*|struck|hit\w*|knock\w*|bang\w*|sparks?)\b/i, s) && struckPair(names.map((name) => ({ name })), s); if (struck && sparksOf(struck[0].m, struck[1].m).kind === 'hot') return 'strike';
+  if (struck && has(/\bsparks?\b/i, s) && has(/\b(strik\w*|struck|hit\w*|knock\w*|bang\w*)\b/i, s)) return struck.some((x) => ['soft', 'loose'].includes(x.m.kind)) ? 'pound' : 'knap';
   if (has(/\b(knap\w*|flak\w+|chip\w*)\b/i, s) || (has(/\b(strik\w*|hit\w*|split\w*|break\w*|crack\w*)\b/i, s) && (has(STONE, a) || (has(ROCK, a) && !has(WOOD, a))))) return 'knap';
   if (has(/\b(rub\w*|spin\w*|twirl\w*|friction|drill\w*)\b/i, s) && has(WOOD, a) && has(/\b(smoke|fire|hot|warm|ember|glow|together)\b/i, s)) return 'rub';
   if (fire && has(/\b(bake|baking|fire it|harden\w*|roast\w*|cook\w*|toast\w*|dry)\b/i, s)) return 'bake';

@@ -3,8 +3,8 @@
 // Nothing here knows what the clock says: time is always passed in. Chance comes from a seeded hash.
 // This file is read-only for the frog (it is the rules of the world, not part of the world).
 
-import { STANDING } from './standing.js?v=20261221zzzzzzzzzzi';
-import { wide, K } from './widen.js?v=20261221zzzzzzzzzzi';
+import { STANDING } from './standing.js?v=20261221zzzzzzzzzzw';
+import { wide, K } from './widen.js?v=20261221zzzzzzzzzzw';
 export const MIN = 60000;
 export const HOUR = 3600000;
 export const DAY = 86400000;
@@ -155,7 +155,7 @@ export const HOME = (() => { const b = PLACES.burrow, r = Math.hypot(b.x, b.z); 
 export const HOME_SPOTS = 13;
 export function homeSpot(i) {
   const at = (a, r, y) => { const c = Math.cos(a), s = Math.sin(a), fx = -HOME.ox, fz = -HOME.oz; return { x: Math.round((HOME.x + (fx * c - fz * s) * r) * 100) / 100, z: Math.round((HOME.z + (fz * c + fx * s) * r) * 100) / 100, y }; };
-  if (i === 'bed') return at(Math.PI, 0.85, 0.06);
+  if (i === 'bed') return at(Math.PI, 0.33, 0.06); // far enough from the ledge that the back of him, 1.27 at the widest, does not go into it or what stands on it
   if (i < 7) return at(Math.PI + [0, 0.52, -0.52, 1.04, -1.04, 1.56, -1.56][i], 1.98, 0.47);
   return at([1.45, -1.45, 0.95, -0.95, 2.05, -2.05][(i - 7) % 6], i > 10 ? 1.4 : 1.45, 0.05);
 }
@@ -649,6 +649,7 @@ export const FULL = 75;
 export function refusal(s, intent) {
   const t = s.t;
   if (intent.a === 'amble') return null;
+  if (intent.a === 'stay' || (intent.a === 'use' && intent.place === 'burrow')) return canReach(s, 'burrow') ? null : OVER; // home is always open to him
   if (s.bookRest > t && ['use', 'go'].includes(intent.a) && intent.place === 'nook') return 'you have not long put the book down, and your eyes are tired of small print';
   if (intent.a === 'use') {
     const useId = firstUse(intent.place);
@@ -694,7 +695,7 @@ function stepRates(s, seg) {
   if (seg.k === 'do' && seg.use === 'sleep') r.belly *= 0.2;
   // the weather only touches it when it is outside: rain suits a rain frog, cold and heat do not
   const w = weatherInfo(s.weather);
-  const sheltered = seg.k === 'do' && (seg.use === 'sleep' || seg.use === 'nap');
+  const sheltered = seg.k === 'do' && ['sleep', 'nap', 'stay'].includes(seg.use);
   if (w && !sheltered) {
     if (w.wet) r.comfort *= 0.5;
     if (w.kind === 'storm' || w.cold) r.comfort *= 1.5;
@@ -960,6 +961,8 @@ function buildAct(s, intent, cap = Infinity) {
   const t = s.t;
   if (intent.a === 'go' && (intent.place === 'cafe' || intent.place === 'nook') && cafeReady(s, intent.place)) intent = { ...intent, a: 'use' };
   // nobody walks all the way to the shrine or the mailbox and does not look at what is there
+  // home, and not tired: he is in, and finds something quiet to do there
+  if (intent.a === 'use' && intent.place === 'burrow' && s.needs.rest >= TIRED) intent = { ...intent, stay: quietChoice(s) };
   if (intent.a === 'go' && (intent.place === 'shrine' || (intent.place === 'mailbox' && !((s.cooldowns['mailbox:mail'] || 0) > s.t)))) intent = { ...intent, a: 'use' };
   const segs = [];
   let at = { ...s.pos };
@@ -976,7 +979,11 @@ function buildAct(s, intent, cap = Infinity) {
   const POOL = MERE, bank = () => { const d = dist(at, POOL); return onBank(d > 0.8 ? { x: POOL.x + (at.x - POOL.x) / d, z: POOL.z + (at.z - POOL.z) / d } : { ...POOL }); };
   if (['wait', 'think'].includes(intent.a) && dist(at, POOL) < 4) addWalk(bank());
 
-  if (intent.a === 'use') {
+  if (intent.a === 'stay' || intent.stay) {
+    const P = stayPlan(s, intent.stay || intent.what || 'sit', !!intent.idle), ms = Math.min(20, Math.max(1, intent.minutes || P.minutes)) * MIN, k = ms / (STAY_MIN * MIN); place = 'burrow'; addWalk(P.at);
+    addDo({ ms, extra: { use: 'stay', what: P.what, place, doing: P.doing, ...(P.face ? { face: P.face } : {}), ...(intent.text ? { text: intent.text } : {}), restores: { comfort: 10 * k, ...(P.what === 'sit' || P.what === 'lie' ? {} : { curiosity: 5 * k }) }, ...(intent.idle ? {} : { cooldownKey: 'burrow:in', cooldownMs: 25 * MIN }) } });
+    s.stayed = P.what;
+  } else if (intent.a === 'use') {
     const useId = firstUse(intent.place);
     const u = useOf(intent.place, useId);
     place = intent.place;
@@ -988,9 +995,7 @@ function buildAct(s, intent, cap = Infinity) {
     // and anywhere else he eats until he has had enough
     if (['soak', 'swim'].includes(useId) && !HOT.has(place) && coldOf(s) > 0) gives = { ...gives, comfort: Math.round((gives.comfort || 0) * 0.15) }; // cold water does a cold frog no good
     const bite = !caught && (u.restores.belly || 0) >= 18 ? Math.max(0.3, Math.min(1, (100 - s.needs.belly) / u.restores.belly)) : 1;
-    // home, and not tired: he is in out of the weather for a bit, and does not go to sleep over it
-    if (useId === 'nap' && place === 'burrow' && s.needs.rest >= 70) addDo({ ms: 6 * MIN, extra: { use: 'wait', place, doing: `settled in the burrow, ${(weatherInfo(s.weather) || {}).wet ? 'out of the rain' : windWord(s.weather) ? 'out of the wind' : 'with the door open on the quiet'}`, restores: { comfort: 10 }, cooldownKey: 'burrow:nap', cooldownMs: 25 * MIN } });
-    else addDo({ ms: Math.round(u.minutes * MIN * bite), extra: { use: useId, place, doing: bugs && !heap ? `${u.doing}, ${BUGS[bugs].eat}` : u.doing, ...(bugs ? { bugs } : {}), ...(heap ? { roam: { x: PLACES.antheap.x, z: PLACES.antheap.z, face: Math.atan2(0.85, 0.99) } } : {}), restores: bite < 1 ? Object.fromEntries(Object.entries(gives).map(([k, v]) => [k, v * bite])) : gives, ...(pond ? { odds: pond } : {}), cooldownKey: `${place}:${useId}`, cooldownMs: u.cooldown * MIN } });
+    addDo({ ms: Math.round(u.minutes * MIN * bite), extra: { use: useId, place, doing: bugs && !heap ? `${u.doing}, ${BUGS[bugs].eat}` : u.doing, ...(bugs ? { bugs } : {}), ...(heap ? { roam: { x: PLACES.antheap.x, z: PLACES.antheap.z, face: Math.atan2(0.85, 0.99) } } : {}), restores: bite < 1 ? Object.fromEntries(Object.entries(gives).map(([k, v]) => [k, v * bite])) : gives, ...(pond ? { odds: pond } : {}), cooldownKey: `${place}:${useId}`, cooldownMs: u.cooldown * MIN } });
   } else if (intent.a === 'touch') {
     const th = findThing(s, intent.thing);
     const pat = intent.pattern !== undefined ? (cleanPattern(intent.pattern) || 'x.x.xx..') : null;
@@ -1087,12 +1092,38 @@ function sleepAct(s) {
   return { kind: 'sleep', place: bed, segs, start: t, end: cursor + ms, intent: { a: 'sleep' } };
 }
 
+// ---------- being in at home ----------
+// Home is somewhere to be, and not only somewhere to sleep. He lies down for a nap when he is tired; in out of the cold and rested, he does one of the
+// quiet things there are to do in there. What there is to do comes from what he really has (s.indoors, set by worker/src/quiet.js).
+export const TIRED = 45, STAY_MIN = 8, STAY_COLD_MIN = 12;
+const STAYS = [
+  ['pack', /\b(?:pack|sort\w*|tidy\w*|put\w* (?:\w+ ){0,3}away|go(?:ing)? (?:over|through) (?:my|his|the) things|my things|(?:his|her) things)\b/i],
+  ['bed', /\b(?:bed(?:ding)?|mat|leaves|fur|where i sleep|sleeping place)\b/i],
+  ['door', /\b(?:doors?|doorway|mouth|look(?:ing)? out|watch\w*|rain|snow|wind|sky|listen\w*|outside)\b/i],
+  ['think', /\b(?:think\w*|thought|read|book|page|wonder\w*|remember\w*|turn\w* (?:it )?over|work out)\b/i],
+];
+// which of them he means, in his own words. Anything else is simply sitting
+export const stayKind = (text) => (STAYS.find(([, re]) => re.test(String(text || ''))) || ['sit'])[0];
+const doorSpot = () => ({ x: HOME.x - HOME.ox * 1.45, z: HOME.z - HOME.oz * 1.45 }), bedSpot = () => ({ x: HOME.x - HOME.ox * 0.95, z: HOME.z - HOME.oz * 0.95 });
+export function stayPlan(s, what, idle = false) {
+  const I = s.indoors || {}, w = weatherInfo(s.weather) || {}, chill = Number.isFinite(s.chill) ? s.chill : 70;
+  if (what === 'pack' && !(I.pack || []).length) what = 'sit';
+  if (what === 'think' && idle && !I.read) what = 'sit';
+  const doing = { pack: 'going through what is in his pack', bed: I.bed ? `turning over ${I.bed} where he sleeps` : 'smoothing the earth where he sleeps', think: I.read ? `sitting in the burrow, thinking over what he read in ${I.read}` : 'sitting in the burrow, thinking',
+    door: `sitting in the mouth of the burrow, ${w.kind === 'snow' ? 'watching the snow' : w.wet ? 'watching the rain' : daylight(s.t) < 0.25 ? 'looking out at the dark' : 'looking out'}`, sit: 'sitting quietly in the burrow', lie: 'lying still at the back of the burrow, to get warm' }[what];
+  return { what, doing, at: what === 'door' ? doorSpot() : what === 'bed' ? bedSpot() : { x: HOME.x, z: HOME.z }, face: what === 'door' ? { x: HOME.x - HOME.ox * 8, z: HOME.z - HOME.oz * 8 } : what === 'bed' ? homeSpot('bed') : null, minutes: idle ? 4 : chill < WARMED ? STAY_COLD_MIN : STAY_MIN };
+}
+// left to himself he takes one or another of them, and not the one he has just done
+export function quietChoice(s) {
+  const I = s.indoors || {}, all = ['door', 'door', 'sit', 'sit', ...((I.pack || []).length ? ['pack'] : []), ...(I.damp ? ['bed'] : []), ...(I.read ? ['think', 'think'] : [])], some = all.filter((k) => k !== s.stayed); return some[Math.floor(rnd(s.seed, s.t, 71) * some.length)];
+}
+
 // the weather nudges where it likes to be: out in the wet, in the burrow when it is cold
 function weatherPull(s, useId) {
   const w = weatherInfo(s.weather);
   if (!w) return 0;
   if ((useId === 'soak' || useId === 'swim') && (w.wet || w.hot) && s.needs.comfort < 95) return (w.wet ? 8 : 6) + (useId === 'swim' && w.hot ? 3 : 0);
-  if (useId === 'nap' && (w.cold || w.kind === 'storm') && s.needs.rest < 70) return 4;
+  if (useId === 'nap' && (w.cold || w.kind === 'storm') && s.needs.rest < 70) return 4; // in, and there he naps or not as he is tired
   return 0;
 }
 
@@ -1111,16 +1142,19 @@ const CHILLED = 46, WARMED = 52;
 function warmFirst(s) {
   const c = Number.isFinite(s.chill) ? s.chill : 70, home = inHome(s.pos);
   if (c >= (home ? WARMED : CHILLED) || ashore(s.pos) || s.needs.belly < INSTINCT.belly || !s.weather || !(Number(s.weather.tempC) < 9) || (s.fireAt && dist(s.pos, s.fireAt) < 5)) return null;
-  return { a: 'work', x: HOME.x, z: HOME.z, minutes: home ? 4 : 1.5, idle: true, doing: home ? 'lying still at the back of the burrow, to get warm' : 'back in the burrow, out of the cold' };
+  if (home) return { a: 'stay', what: c < SHIVERS ? 'lie' : quietChoice(s), idle: true }; // shivering he only lies still
+  return { a: 'work', x: HOME.x, z: HOME.z, minutes: 1.5, idle: true, doing: 'back in the burrow, out of the cold' };
 }
 
+// he has been in, or has slept, a little while ago: his feet do not take him back there for nothing. If he means to go home he always can
+const inLately = (s) => ((s.cooldowns['burrow:in'] || 0) > s.t && s.needs.rest >= TIRED) || (s.cooldowns['burrow:nap'] || 0) > s.t;
 function autopilot(s) {
   const t = s.t, dark = daylight(t) < 0.25, inFirst = warmFirst(s); if (inFirst) return inFirst;
   let best = null;
   for (const [pid, p] of Object.entries(PLACES)) {
     for (const uid of Object.keys(p.uses)) {
       const intent = { a: 'use', place: pid };
-      if (refusal(s, intent)) continue;
+      if (refusal(s, intent) || (pid === 'burrow' && inLately(s))) continue;
       const u = p.uses[uid];
       let value = 0;
       for (const n of NEEDS) value += (n === 'belly' && isFood(pid) ? Math.max(4, appetite(s, pid) * 1.7) : u.restores[n] || 0) * Math.max(0, (75 - s.needs[n]) / 75);
@@ -1151,7 +1185,7 @@ function autopilot(s) {
   if (dark && ashore(s.pos)) { const h = knows(s, 'hollow') ? PLACES.hollow : s.pos; return { a: 'work', x: h.x, z: h.z, minutes: 4, idle: true, doing: knows(s, 'hollow') ? 'sitting in the mouth of the hollow, listening to the sea' : 'keeping low among the black rocks for the night' }; }
   if (daylight(t) < 0.25 && !(s.fireAt && dist(s.pos, s.fireAt) < 5)) {
     if (!inHome(s.pos)) return { a: 'work', x: HOME.x, z: HOME.z, minutes: 1.5, idle: true, doing: 'back in the burrow for the night' };
-    return { a: 'work', x: HOME.x, z: HOME.z, minutes: 4, idle: true, doing: ['putting his home straight', 'keeping his feet warm under him, listening to the dark', 'going over his things by feel'][Math.floor(rnd(s.seed, t, 4) * 3)] };
+    return { a: 'stay', what: quietChoice(s), idle: true };
   }
   // nothing pressing, a whole day in front of him and nothing the matter with him: now and then his feet simply keep going, some way that they have not gone lately
   if (!ashore(s.pos) && daylight(t) > 0.55 && daylight(t + 20 * MIN) > 0.5 && NEEDS.every((n) => s.needs[n] >= 50) && !((s.cooldowns.stray || 0) > t) && !((s.cooldowns.explore || 0) > t) && !['storm', 'snow'].includes((weatherInfo(s.weather) || {}).kind) && (Number.isFinite(s.chill) ? s.chill : 70) >= 50 && rnd(s.seed, t, 11) < 0.16) {
@@ -1183,7 +1217,7 @@ function instinct(s) {
     if (!best)
     for (const [pid, p] of Object.entries(PLACES)) {
       const intent = { a: 'use', place: pid };
-      if (refusal(s, intent)) continue;
+      if (refusal(s, intent) || (pid === 'burrow' && inLately(s))) continue;
       const gain = p.uses[firstUse(pid)].restores[need] || 0;
       if (gain < 10) continue;
       const score = need === 'belly' ? appetite(s, pid) - dist(s.pos, p) * 0.35 : gain - dist(s.pos, p) * 0.8;
@@ -1424,11 +1458,12 @@ const FIDGETS = {
   gaze: [['croak', 30], ['look', 10]],
   // sitting quietly, thinking, listening or sitting on the bench: still, with only a glance or a slow sniff now and then. No hopping about.
   wait: [['look', 30], ['sniff', 8], ['yawn', 0]],
+  stay: [['look', 30], ['sniff', 8], ['yawn', 0]],
   think: [['look', 30], ['sniff', 6], ['yawn', 0]],
   listen: [['look', 30], ['yawn', 0]],
   sitbench: [['look', 30], ['sniff', 8], ['yawn', 0]],
 };
-const QUIET = new Set(['wait', 'think', 'listen', 'sitbench']);
+const QUIET = new Set(['stay', 'wait', 'think', 'listen', 'sitbench']);
 const FIDGET_SLOT = 7000;
 
 // every few seconds there may be a little something: a glance, a sniff, a croak, a hop...
@@ -1470,7 +1505,8 @@ export function pose(state, now) {
   const out = {
     ...base,
     x: seg.at.x, z: seg.at.z, yaw,
-    mode: seg.use === 'work' && seg.act ? (seg.act === 'make' ? 'sit' : 'place') : modes[seg.use] || 'sit',
+    ...(seg.use === 'stay' ? { stay: seg.what } : {}),
+    mode: seg.use === 'stay' ? { pack: 'tinker', bed: 'tinker', door: 'look', think: 'think' }[seg.what] || 'sit' : seg.use === 'work' && seg.act ? (seg.act === 'make' ? 'sit' : 'place') : modes[seg.use] || 'sit',
     ...(seg.hold ? { hold: seg.hold, act: seg.act } : {}), u: Math.min(1, Math.max(0, (now - seg.start) / Math.max(1, seg.end - seg.start))),
     label: seg.doing,
     text: seg.text && now - seg.start < (seg.use === 'say' ? seg.end - seg.start : 9000) ? seg.text : null,

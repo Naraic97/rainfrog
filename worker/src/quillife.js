@@ -5,11 +5,12 @@ import { dropAt } from './happenings.js';
 import { COUNTED, countUp, toCount, settleCount } from './counts.js';
 import { work, readIdea, STUFF, isHunt } from './quillhome.js';
 import { nosedBark, loosened } from './bark.js';
-import { wentFar, canCamp, canSleepOut, canMove, moveIn, wanted, found, build, slept } from './quillcamp.js';
+import { BY, wentFar, canCamp, canSleepOut, canMove, moveIn, wanted, found, build, slept } from './quillcamp.js';
 import { livesOut, leaving, leave, loadDue, nextLoad, carried } from './quilloldnest.js';
 import * as life from '../../docs/life.js';
 import { quillTakes } from './leaves.js';
 import { canGather, canMake, gatherAt, gathered, attempt, makeStale, fetchStuff, meansToTie, giftOf } from './quillmake.js';
+import { atIt, builtShown, meansToDig, digWhere, dug, cameApart, shown } from './quilldoes.js';
 const MIN = 60_000, H = 3600_000;
 const pick = (l, r) => l[Math.floor(r() * l.length)];
 // where his rounds take him. He knows all of it: he was walking it before there was a frog here
@@ -17,15 +18,21 @@ const ROUNDS = { hedge: null, log: 'the old log', pond: 'the edge of the pond', 
 // where the thing he has in mind is, going by his own words
 const SPOTS = [['pond', /\b(pond|near bank|far bank|reeds?|big puddle)\b/i], ['shore', /\b(shore|sea|beach|stones by the)\b/i], ['marsh', /\b(marsh|wet ground|bog)\b/i], ['ridge', /\b(ridge|high (?:bare )?rocks)\b/i], ['hill', /\bhill\b/i], ['log', /\blogs?\b/i], ['berrybush', /\b(thorn\w*|bramble\w*|berr\w+)\b/i], ['bugpatch', /\b(long )?grass\b/i], ['wood', /\b(woods?|trees?|leaves|moss|bark|sticks?|twigs?|owl)\b/i], ['den', /\b(nest|den|bed|bowl|home|hollow)\b/i], ['bugpatch', /\b(slugs?|beetles?)\b/i]]; // what he hopes to eat on the way comes last
 export const spotOf = (t) => (SPOTS.find(([, re]) => re.test(String(t || '').replace(/\b(?:from|leave) the [a-z]+/gi, ''))) || ['hedge'])[0];
+// the hole is where he says he will dig, and not where he gets the stick
+const digSpot = (t) => { const s = digWhere(t), at = spotOf(s); return at !== 'hedge' || /\b(?:hedge|bank)\b/i.test(s) ? at : spotOf(t); };
 const FETCH = /\b(bring|fetch|carry|drag|take|get|pick|gather|collect|pull|line|pad|patch|mend|build|make|put|pile)\b/i, HOMEWARD = /\b(home|nest|bed|bowl|den|hollow|back|lining|doorway|entrance|roof|wall)\b/i;
 // what comes of an errand of his own: what he means to drag home is dragged home, what he means to count is counted, and for the rest he has been there and seen to it
 function errand(m, q, o, now, c, rnd) {
   const text = o.text || '', want = Object.keys(COUNTED).find((k) => new RegExp(`\\b${k.replace(/s$/, '')}s?\\b`, 'i').test(text)), fetches = !isHunt(text) && FETCH.test(text) && HOMEWARD.test(text) && STUFF.some((s) => s.re.test(text));
-  const counted = want && (/\b(count|check|how many|still|missing|gone|fallen)\b/i.test(text)) ? countUp(m, q, COUNTED[want].where, now, rnd, want) : null; let out = { ...q }, came = '';
+  const counted = want && (/\b(count|check|how many|still|missing|gone|fallen)\b/i.test(text)) ? countUp(m, q, COUNTED[want].where, now, rnd, want) : null; let out = { ...q }, came = '', sc = null;
   if (nosedBark(text)) return { q: out, came: '', bark: true }; if (counted) { out = settleCount({ ...out, tally: counted.tally }, counted.k); came = counted.came; }
-  if (fetches) { const cut = text.search(FETCH), idea = readIdea(`${text.slice(Math.max(0, cut)).replace(/\|/g, ' ')} | ${/\b(bowl|bed|lining|line|pad)\b/i.test(text) ? 'inside' : (/\b(?:over (?:my|the) (?:nest|bed|den|home|roof)|on the roof|at the (?:front|back|door|side)|(?:in|by) the doorway|round the (?:door|back))\b[^.]*/i.exec(text) || ['inside'])[0]} | ${text}`), r = (livesOut(out) ? build : work)({ ...out, idea }, now, c, rnd); out = r.q; came = `${came} ${r.came}`.trim(); }
+  if (!came && meansToDig(text)) return dug(out, o.where, text, c);
+  if (fetches) { const cut = text.search(FETCH), idea = readIdea(`${text.slice(Math.max(0, cut)).replace(/\|/g, ' ')} | ${/\b(bowl|bed|lining|line|pad)\b/i.test(text) ? 'inside' : (/\b(?:over (?:my|the) (?:nest|bed|den|home|roof)|on the roof|at the (?:front|back|door|side)|(?:in|by) the doorway|round the (?:door|back))\b[^.]*/i.exec(text) || ['inside'])[0]} | ${text}`), far = livesOut(out), r = (far ? build : work)({ ...out, idea }, now, c, rnd); sc = builtShown(far ? out.camp : out, far ? r.q.camp : r.q, idea, r.came); out = r.q; came = `${came} ${r.came}`.trim(); }
   if (!came && meansToTie(text)) came = pick(['Got there and set about it, and it would not stay tied. It came undone as fast as he did it, and he left it.', 'The stalks snapped, one after the other, and in the end there was nothing left to tie with.'], rnd); // he has no thumbs
-  return { q: out, came: came || pick(['Went and saw to it, properly this time, and came away with wet feet and his mind at rest about it.', 'It took longer than he had thought, and it was worth going.', 'Did it. It was not quite how he had pictured it, and he stood there a while on account of that.'], rnd) };
+  // hunting, following, watching and swimming come out as they do on any other night
+  const like = came ? null : isHunt(text) ? 'hunt' : /\b(?:follow|track|trail)\w*\b/i.test(text) ? 'follow' : /\b(?:swim|paddle)\w*\b/i.test(text) ? 'swim' : /\b(?:watch|listen|wait|sit still)\w*\b/i.test(text) ? 'watch' : null;
+  if (like) return { q: like === 'hunt' ? { ...out, fat: Math.min(100, (out.fat ?? 45) + DEEDS.hunt.fat(c)) } : out, came: DEEDS[like].came(c, rnd) };
+  return { q: out, sc, came: came || pick(['Got there and had a good smell round. It was much as he had left it.', 'Went to it and stood there a while. He is no further on with it than he was.', 'Nosed about in it, and nothing was settled by it.'], rnd) }; // nothing is said to have come of it, since nothing has
 }
 // the frog's own handiwork, as somebody with a good nose and no manners finds it
 const made = (m) => (m.creations || []).filter((x) => x.name && x.kind !== 'plant' && Number.isFinite(x.x) && !life.inHome(x));
@@ -105,11 +112,12 @@ export function choices(sim, m, q, now, rnd = Math.random) {
 export function begin(q, kind, sim, now, rnd = Math.random, m = null) {
   const d = DEEDS[kind]; if (!d) return q; if (d.camp || d.out) q = found(q, now, rnd); const den = life.quillDen(sim.seed || 1337, life.quillLives(q));
   const been = (q.did || []).slice(-3).map((x) => x.where), told = kind === 'trip' && wanted(q, now), opts = told ? [told] : d.at.filter((a) => !been.includes(a)), count = kind === 'count' ? toCount(q) : null, where0 = count ? COUNTED[count].where : pick(opts.length ? opts : d.at, rnd), a = rnd() * 6.283;
-  const text = d.plan ? (q.plan || {}).text : d.own ? q.own : null, mine = d.nose && m ? pick(made(m), rnd) : null, F = where0 === 'fire' && (sim.fireAt || null), G = kind === 'gather' ? gatherAt(q) : null, where = G ? G.where : text ? spotOf(text) : mine ? near(mine) : where0;
+  const text = d.plan ? (q.plan || {}).text : d.own ? q.own : null, mine = d.nose && m ? pick(made(m), rnd) : null, F = where0 === 'fire' && (sim.fireAt || null), G = kind === 'gather' ? gatherAt(q) : null, where = G ? G.where : text ? (meansToDig(text) ? digSpot(text) : spotOf(text)) : mine ? near(mine) : where0;
   let p = F ? F : mine ? mine : where === 'camp' ? q.camp : where === 'den' ? den : where === 'hedge' ? (q.camp && q.camp.home && !(q.stay && q.stay.state === 'settled') ? { x: den.x + Math.cos(a) * 2.5, z: den.z + Math.sin(a) * 2.5 } : { x: Math.cos(a) * 12.6 * K, z: Math.sin(a) * 12.6 * K }) : life.PLACES[where]; const r = where === 'den' ? 0.5 : where === 'camp' ? (d.out ? 0 : 1.5) : 1.2 + rnd() * 1.2;
   p = life.clearSpot({ x: p.x + Math.cos(a) * r, z: p.z + Math.sin(a) * r });
+  const use = atIt(q, kind, text), other = d.camp || d.out ? `his second nest, ${BY[(q.camp || {}).place] || 'a long way off'}` : null;
   const until = d.out ? untilLight(now, now + d.min * MIN * (0.8 + rnd() * 0.5)) : now + d.min * MIN * (0.8 + rnd() * 0.5);
-  return { ...q, doing: { kind, where, x: Math.round(p.x * 100) / 100, z: Math.round(p.z * 100) / 100, start: now, end: life.FAR_DEEDS.includes(kind) ? roundVisits(q, now, until, sim.seed || 1337, d.out) : until, mode: d.mode, ...(d.out ? { out: true } : {}), label: count ? `counting the ${count}` : G ? `looking for ${G.word}, for something he means to make` : kind === 'make' && q.making ? `trying to make ${q.making.name}` : d.say, ...(kind === 'fetch' ? nextLoad(q, life.quillDen(sim.seed || 1337)) : {}), ...(count ? { count } : {}), ...(text ? { text } : {}), ...(mine ? { on: mine.id, name: mine.name } : {}) }, ...(d.own ? { own: null } : {}) };
+  return { ...q, doing: { kind, where, x: Math.round(p.x * 100) / 100, z: Math.round(p.z * 100) / 100, start: now, end: life.FAR_DEEDS.includes(kind) ? roundVisits(q, now, until, sim.seed || 1337, d.out) : until, mode: d.mode, ...(d.out ? { out: true } : {}), label: count ? `counting the ${count}` : G ? `looking for ${G.word}, for something he means to make` : kind === 'make' && q.making ? `trying to make ${q.making.name}` : d.camp ? `building ${other}` : d.out ? `asleep in ${other}` : d.say, ...(use ? { use } : {}), ...(kind === 'fetch' ? nextLoad(q, life.quillDen(sim.seed || 1337)) : {}), ...(count ? { count } : {}), ...(text ? { text } : {}), ...(mine ? { on: mine.id, name: mine.name } : {}) }, ...(d.own ? { own: null } : {}) };
 }
 // A far errand and a visit do not mix: he misses the visit and comes home after it. But if the two of them have not talked for most of a day, he turns back in time for it
 const MISS_YOU = 18 * H;
@@ -120,6 +128,9 @@ export function roundVisits(q, now, end, seed, out = false) {
 // begun late in the evening, a night out goes on until the morning
 const untilLight = (now, end) => { const h = new Date(now).getUTCHours(), day = new Date(now); day.setUTCHours(5, 0, 0, 0); const five = day.getTime() + (h >= 5 ? 24 * H : 0); return h >= 21 || h < 5 ? Math.max(end, five) : end; };
 const near = (p) => Object.keys(ROUNDS).filter((k) => life.PLACES[k]).sort((a, b) => Math.hypot(life.PLACES[a].x - p.x, life.PLACES[a].z - p.z) - Math.hypot(life.PLACES[b].x - p.x, life.PLACES[b].z - p.z))[0];
+const TIPPED = /\b(?:flint|stone|slate)[- ](?:tipped|headed)\b/i;
+// his own words, cut only between words and never on one that leads nowhere
+const inShort = (t) => { const s = String(t).replace(/[.\s]+$/, ''); return s.length <= 150 ? s : `${s.slice(0, 151).replace(/\s+\S*$/, '').replace(/(?:[\s,;]+(?:the|a|an|my|and|or|to|of|in|on|with|under|for|it|its|beneath|into))+$/i, '')}…`; };
 // when he has done with it, what came of it. Returns the mind, and whether something new has happened to him
 export function deedStep(sim, m, now, give, rnd = Math.random) {
   let q = makeStale(m.quill || {}, now); if (!m.quill || !q.doing) return m;
@@ -130,19 +141,20 @@ export function deedStep(sim, m, now, give, rnd = Math.random) {
   c.fetch = (kind, word) => { const r = fetchStuff(out, kind, word, now, o.where === 'camp' || livesOut(q) ? (q.camp || {}).place : null); if (!r.got) return false; out = r.m; if (kind === 'leaves' && !r.dry) c.wet = true; return true; };
   // the leaves he drags home come from under a tree, and are gone from there. Where none lie, or only sodden ones, his nest is no better for the walk
   const lf = o.kind === 'nest' && m.litter ? quillTakes(m, o, now) : null; if (lf && !lf.none) { out = lf.m; if (!lf.dry) c.wet = true; } const more = d.den && !(lf && lf.none) ? d.den(c) : 0;
-  let came = lf && lf.none ? 'Went all round under the trees there. What leaves there were have gone to black crumbs, and there was not a mouthful worth carrying.' : d.came(c, rnd);
+  let sc = null, came = lf && lf.none ? 'Went all round under the trees there. What leaves there were have gone to black crumbs, and there was not a mouthful worth carrying.' : d.came(c, rnd);
   q = { ...q, doing: null, fat: Math.max(0, Math.min(100, (q.fat ?? 45) + (d.fat ? d.fat(c) : 0) - 0.4)), ...(d.den && livesOut(q) ? { camp: { ...q.camp, den: Math.min(6, (q.camp.den || 1) + more) } } : { den: Math.min(6, (q.den || 1) + more) }) };
+  if (o.kind === 'nest') sc = { act: 'build', parts: [{ name: 'dry leaves', kind: 'leaves' }], end: more > 0 ? 'held' : lf && lf.none ? 'none' : 'fell' };
   if (/fox dung/.test(came)) out = dropAt(out, 'dung', { x: Math.round((o.x + 0.5) * 100) / 100, z: Math.round((o.z + 0.4) * 100) / 100, place: o.where }, now); // it is really there, and he leaves some
-  if (d.plan || d.own) { const r = errand(m, q, o, now, c, rnd); came = r.came; q = r.q; if (r.bark) { const b = loosened(out, o, now, rnd); out = b.m; came = b.came; } if (d.plan && q.plan) q = { ...q, plan: { ...q.plan, done: now } }; }
-  if (o.kind === 'gather' && q.making) { const r = gathered(out, q, now, c); out = r.m; q = r.q; came = r.came; }
-  if (o.kind === 'make' && q.making) { const r = attempt(q, now, rnd); q = r.q; came = r.came; if (r.made) out = { ...out, events: [...(out.events || []), { t: now, kind: 'talk', label: `${q.name} made ${r.made.name}`, text: null }].slice(-400) }; }
+  if (d.plan || d.own) { const r = errand(m, q, o, now, c, rnd); came = r.came; q = r.q; sc = r.sc || null; if (r.bark) { const b = loosened(out, o, now, rnd); out = b.m; came = b.came; } if (d.plan && q.plan) q = { ...q, plan: { ...q.plan, done: now } }; }
+  if (o.kind === 'gather' && q.making) { const r = gathered(out, q, now, c); out = r.m; sc = r.sc || null; q = r.q; came = r.came; }
+  if (o.kind === 'make' && q.making) { const r = attempt(q, now, rnd); q = r.q; sc = r.sc; came = r.came; if (r.made) out = { ...out, events: [...(out.events || []), { t: now, kind: 'talk', label: `${q.name} made ${r.made.name}`, text: null }].slice(-400) }; }
   if (d.nose) came = nosed(m, o, rnd);
   if (life.FAR_DEEDS.includes(o.kind)) q = { ...q, farAt: now };
   if (o.kind === 'trip') q = wentFar(q, o.where);
   if (o.kind === 'move' && q.camp) { const r = moveIn(q, now); came = r.came; q = r.q; }
-  if (d.camp && q.camp) { const r = build(q, now, c, rnd); came = r.came; q = r.q; }
+  if (d.camp && q.camp) { const r = build(q, now, c, rnd); came = r.came; sc = builtShown(q.camp, r.q.camp, q.idea || (o.use && o.use.parts[0] ? { use: o.use.parts[0].name, kind: o.use.parts[0].kind } : null), came); q = r.q; }
   if (d.out && q.camp) { const r = slept(q, now, c); came = r.came; q = r.q; }
-  if (d.home) { const r = (q.camp && q.camp.home && life.quillLives(q).own ? build : work)(q, now, c, rnd); came = r.came; q = r.q; }
+  if (d.home) { const own = q.camp && q.camp.home && life.quillLives(q).own, r = (own ? build : work)(q, now, c, rnd); came = r.came; sc = q.idea ? builtShown(own ? q.camp : q, own ? r.q.camp : r.q, q.idea, came) : null; q = r.q; }
   if (o.kind === 'fetch' && q.nest && livesOut(q)) { const r = carried(q, o, now); came = r.came; q = r.q; }
   if (q.camp && q.camp.home && !(m.quill.camp || {}).home) { const r = leaving(q, now, life.quillDen(sim.seed || 1337)); q = r.q; out = leave(out, r.left, now); } // the day he moved
   if (d.count) { const n = countUp(m, m.quill, o.where, now, rnd, o.count); came = n.came; q = settleCount({ ...q, tally: n.tally }, n.k); }
@@ -151,10 +163,11 @@ export function deedStep(sim, m, now, give, rnd = Math.random) {
     const l = (m.lying || []).find((x) => !x.magic && Math.hypot(x.x - o.x, x.z - o.z) < 5), had = [...(q.things || []), ...(q.given || []).map((n) => ({ name: n }))].map((t) => t.name), t = (TROVE[o.where] || []).filter(([n]) => !had.includes(n));
     const got = l ? [l.name, l.note, l.model] : t.length && rnd() < 0.45 ? pick(t, rnd) : null;
     if (l) out = { ...out, lying: m.lying.filter((x) => x !== l) };
-    if (got) { q = { ...q, things: [...(q.things || []), { name: got[0], note: got[1], at: now, from: 'found', ...(got[2] ? { model: got[2] } : {}) }].slice(-12) }; came = `Found ${got[0]}. ${got[1]} Took it home.`; }
+    if (got) { q = { ...q, things: [...(q.things || []), { name: got[0], note: got[1], at: now, from: 'found', ...(got[2] ? { model: got[2] } : {}) }].slice(-12) }; came = `Found ${got[0]}. ${got[1]} Took it home.`; sc = { act: 'fetch', parts: [shown({ name: got[0], model: got[2] })], end: 'got' }; } else sc = { act: 'fetch', parts: [], end: 'none' };
   }
-  if (d.give && (q.things || []).length) { const t = giftOf(q), r = t && give({ ...out, quill: q }, t); if (r) { out = r; q = { ...r.quill, things: (q.things || []).filter((x) => x !== t), gaveAt: now, doing: null }; came = `Left ${t.name} for the frog and went before anybody could make a thing of it.`; } else came = 'Got there and thought better of it. Brought it home again.'; }
-  q = { ...q, did: [...(q.did || []), { at: now, kind: o.kind, where: o.where, what: `${o.text ? `did what he had in mind (${o.text.replace(/[.\s]+$/, '').slice(0, 130)})` : o.name ? `had a nose round the frog's ${String(o.name).replace(/^(a|an|the)\s+/i, '')}` : ['gather', 'make'].includes(o.kind) ? o.label : d.say}${ROUNDS[o.where] ? ` by ${ROUNDS[o.where]}` : o.where === 'hedge' ? ' along the hedge' : ''}`, came }].slice(-10), lastThinkAt: 0, thinkTryAt: 0 }; // done, or awake again: he makes up his mind what is next there and then
+  if (d.give && (q.things || []).length) { const t = giftOf(q), r = t && give({ ...out, quill: q }, t); if (r) { out = r; sc = { act: 'bring', parts: [shown(t)], end: 'left' }; q = { ...r.quill, things: (q.things || []).filter((x) => x !== t), gaveAt: now, doing: null }; came = `Left ${t.name} for the frog and went before anybody could make a thing of it.`; } else came = 'Got there and thought better of it. Brought it home again.'; }
+  const A = d.mode !== 'sleep' && (['den', 'hedge', 'camp'].includes(o.where) || TIPPED.test(o.text || '') || o.kind === 'fetch') ? cameApart(q, now) : null; if (A) q = { ...A.q, did: [...(q.did || []), A.did] }; // when he next has it in his mouth
+  q = { ...q, did: [...(q.did || []), { at: now, kind: o.kind, where: o.where, what: `${o.text ? `went to do what he had in mind (${inShort(o.text)})` : o.name ? `had a nose round the frog's ${String(o.name).replace(/^(a|an|the)\s+/i, '')}` : ['gather', 'make', 'camp', 'campsleep'].includes(o.kind) && o.label ? o.label : d.say}${ROUNDS[o.where] ? ` by ${ROUNDS[o.where]}` : o.where === 'hedge' ? ' along the hedge' : ''}`, came, ...(sc ? { sc } : {}) }].slice(-10), lastThinkAt: 0, thinkTryAt: 0 }; // done, or awake again: he makes up his mind what is next there and then
   if (q.plan && now - q.plan.at > 8 * H) q = { ...q, plan: null };
   return { ...out, quill: q };
 }

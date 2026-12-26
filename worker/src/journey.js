@@ -77,11 +77,13 @@ export function missing(id, done, held) {
 }
 // ---- how a try came out. The words are the island's own, so only what plainly says that it did not work counts
 const WRONG = /\b(?:would not|will not|did not (?:hold|work|catch|ring|stay|take)|does not (?:hold|ring|stand|catch|stay)|no ring|only (?:gives )?a dull|gives only a dull|(?:skin|stems?|wood|sticks?|vines?|it|they) splits?|snapp?(?:s|ed)|broke|breaks|crumbl\w+|slipp?(?:s|ed)|falls? apart|fell apart|came apart|comes away|collaps\w+|nothing (?:happens|caught)|went out)\b/i;
-export const failed = (t) => !!t && !((t.made || []).length) && WRONG.test(t.what || '');
+// every try that did not get him what he was after. Whoever settled it says so (got). For the ones kept from before that was said, it is read from the words: something went wrong, or he was after heat or fire and got none
+const HEATWARD = /\b(?:rub\w*|drill\w*|spin\w*|twirl\w*|rotat\w*|spark\w*)\b[^.]*\b(?:stick|twig|spindle|wood|hoof|hollow|notch|flint|cube)\w*|\b(?:fire|alight|ember|smoke)\b/i, CAUGHT = /\b(?:flame stood|caught|alight|took hold|smoked by itself|red point|burst)\b/i;
+export const failed = (t) => { if (!t || (t.made || []).length) return false; if (typeof t.got === 'boolean') return !t.got; return WRONG.test(t.what || '') || (HEATWARD.test(t.intent || '') && /\bwarm\w*|\bhot\b|\bnothing\b/i.test(t.what || '') && !CAUGHT.test(t.what || '')); };
 const alike = (a, b) => { const x = stems(a), y = stems(b); let n = 0; for (const s of x) if (y.has(s)) n += 1; return n >= Math.max(3, Math.ceil(Math.min(x.size, y.size) * 0.55)); };
 const tail = (s) => s.replace(/(?:[,;]?\s+(?:to|then|and|so|for|with|in|on|the|a|his))+(?=…?$)/i, '').replace(/[,;.\s]+(?=…?$)/, '');
-const wanted = (t) => tail(clip(String(t.intent || '').replace(/^(?:to|then|i will|i hope to)\s+/i, '').split(/,?\s*\b(?:to (?:see|hear|find)|and see|and listen|so i know|then pull)\b/i)[0].replace(/\bmy\b/g, 'his').replace(/[,;.\s…]+$/, ''), 110));
-const outcome = (t) => { const s = (String(t.what || '').match(/[^.!?]+[.!?]+/g) || [String(t.what || '')]).map((x) => x.trim()); return clip(s.find((x) => WRONG.test(x)) || s[0], 170); };
+const wanted = (t) => tail(clip(String(t.intent || '').replace(/^(?:to|then|i will|i hope to)\s+/i, '').split(/,?\s*\b(?:to (?:see|hear|find)|and see|and listen|so i know|then pull)\b/i)[0].replace(/\bmy\b/g, 'his').replace(/[,;.\s…]+$/, ''), 600));
+const outcome = (t) => { const s = (String(t.what || '').match(/[^.!?]+[.!?]+/g) || [String(t.what || '')]).map((x) => x.trim()); return clip(s.find((x) => WRONG.test(x)) || s[0], 600); };
 // ---- where he is stuck
 export function stuck(m, now, watch = []) {
   const out = [], T = (m.tries || []).filter((t) => now - triedAt(t) < 12 * H), used = new Set();
@@ -140,14 +142,16 @@ export const PAST_TO = D(24, '14:22'), KEEP_STORY = 160;
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export function storyStep(sim, m, now) {
   // one who began after these days has a story of his own from the start
-  const mine = (m.started || now) < D(19, '00:00'), from = m.storyAt || (mine ? PAST_TO : m.started || now), old = m.story || (mine ? PAST : []), fresh = [], add = (at, kind, text) => { if (at > from && at <= now) fresh.push({ at, kind, text: clip(text, 230) }); };
+  const mine = (m.started || now) < D(19, '00:00'), from = m.storyAt || (mine ? PAST_TO : m.started || now), old = m.story || (mine ? PAST : []), fresh = [], add = (at, kind, text) => { if (at > from && at <= now) fresh.push({ at, kind, text: clip(text, 900) }); };
   const cr = m.crafted || {}; for (const i of craftsPublic(m).flatMap((g) => g.items)) if (i.done && cr[i.id] > from && (m.storyAt || cr[i.id] < now)) add(cr[i.id], 'first', `Found out ${i.label}${i.by ? `: ${plain(i.by)}` : ''}.`);
-  for (const t of m.tries || []) if (triedAt(t) > from && failed(t) && ![...old.filter((s) => now - s.at < 12 * H), ...fresh].some((s) => s.kind === 'failed' && alike(s.text, `${wanted(t)} ${outcome(t)}`))) add(triedAt(t), 'failed', `Tried to ${wanted(t)}. ${outcome(t)}`);
+  // what failed, the same failure told once. Once, the tries still kept from before are gone through again, for those that were passed over
+  const since = m.storyAll ? from : mine ? PAST_TO : m.started || 0;
+  for (const t of m.tries || []) { const at = triedAt(t), text = clip(`Tried to ${wanted(t)}. ${outcome(t)}`, 900); if (at > since && at <= now && failed(t) && ![...old, ...fresh].some((s) => s.kind === 'failed' && Math.abs(at - s.at) < 12 * H && alike(s.text, `${wanted(t)} ${outcome(t)}`))) fresh.push({ at, kind: 'failed', text }); }
   for (const e of m.events || []) if (e.t > from) { if (e.kind === 'learned') add(e.t, 'found', `${cap(e.label)}${e.text ? `: ${e.text}` : ''}`); else if (e.kind === 'found' && /^came to a place/.test(e.label || '')) add(e.t, 'first', `Came to a place he had never been before: ${e.text || ''}`); else if (e.kind === 'fire' && /^made fire/.test(e.label || '')) add(e.t, 'first', cap(e.label)); }
   for (const c of m.creations || []) if ((c.madeAt || 0) > from && c.kind !== 'plant') add(c.madeAt, 'made', `Made ${/^(?:a|an|the|his)\b/i.test(c.name || '') ? '' : 'the '}${c.name || c.kind}.`);
   for (const a of m.art || []) if ((a.at || 0) > from) add(a.at, 'made', `Drew “${a.title}”.`);
-  if (!fresh.length && m.storyAt && now - m.storyAt < 10 * 60_000) return m;
-  return { ...m, story: fresh.length || !m.story ? [...old, ...fresh.sort((a, b) => a.at - b.at)].slice(-KEEP_STORY) : m.story, storyAt: now };
+  if (!fresh.length && m.storyAll && m.storyAt && now - m.storyAt < 10 * 60_000) return m;
+  return { ...m, storyAll: 1, story: fresh.length || !m.story ? [...old, ...fresh].sort((a, b) => a.at - b.at).slice(-KEEP_STORY) : m.story, storyAt: now };
 }
 export function journeyPublic(sim, m, now, watch = []) {
   const last = (m.tries || []).at(-1), P = paths(m, now, sim), n = P.flatMap((p) => p.steps);

@@ -1,8 +1,8 @@
 // Carrying things: he takes a thing out, holds it in front of him on the way, stoops (or reaches up) and it goes where it is going; and the same
 // the other way about when he picks something up. Only drawing: what he does is decided elsewhere. The frog cannot change this file.
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzi';
-import { liftOf } from './resting.js?v=20261221zzzzzzzzzzi';
-import { HOME } from './life.js?v=20261221zzzzzzzzzzi';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzw';
+import { liftOf } from './resting.js?v=20261221zzzzzzzzzzw';
+import { HOME } from './life.js?v=20261221zzzzzzzzzzw';
 const ease = (v) => { const x = Math.max(0, Math.min(1, v)); return x * x * (3 - 2 * x); };
 // h: what he is handling { id, act, x, z, y, up, item }. p: where he is and what he is doing (life.pose)
 export function handlingAt(h, p, done) {
@@ -25,7 +25,7 @@ export function makeHandling(THREE, scene, build) {
       const s = handlingAt(h, p, doneId === key); if (s.done) doneId = key; if (!g) return s;
       g.visible = s.show || !!s.ground;
       g.userData.inHands = !s.ground && s.k > 0.5; if (g.visible) {
-        to.set(h.x, floor(h) - (s.sink || 0) * 0.12, h.z); at.set(frog.x + Math.sin(heading) * 0.86, frog.y + 0.52 + Math.sin(t * 5) * 0.012 * (p.mode === 'walk' ? 3 : 1), frog.z + Math.cos(heading) * 0.86);
+        to.set(h.x, floor(h) - (s.sink || 0) * 0.12, h.z); at.set(frog.x + Math.sin(heading) * 1.16, frog.y + 0.2 + Math.sin(t * 5) * 0.012 * (p.mode === 'walk' ? 3 : 1), frog.z + Math.cos(heading) * 0.86);
         const k = s.ground ? 0 : s.k; g.position.lerpVectors(to, at, k); g.position.y += Math.sin(k * Math.PI) * 0.12;
         const out = h.act === 'pick' ? 1 : ease((t - since) / 1.1); g.scale.setScalar(Math.max(0.01, out)); g.rotation.y = heading + (h.act === 'plant' ? 0 : 0.3); g.rotation.z = (s.sink || 0) * 1.25 * (h.act === 'plant' ? 1 : 0);
       }

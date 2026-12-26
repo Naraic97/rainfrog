@@ -1,6 +1,7 @@
 // A sharp stone on the end of a stick, and a stick that flies. Whether he ever puts one on the other is up to him: nothing here is told to him, and there is no recipe.
 // When the island has said that a thing held, this keeps it one thing, remembers how well it was fastened, and settles how it does in the water and in the air.
 import { oneLess } from './joined.js';
+import { chipHeap, offStick, tipFrom } from './flint.js';
 import { traitsOf } from './props.js';
 import { kindOf, wetOf } from './weathering.js';
 // what each kind of wood is like as a shaft or a bow. weight and spring as they feel in the hand, straight: how true it runs, tough: how much knocking it takes
@@ -26,7 +27,6 @@ const feathered = (i) => !!(i && (i.fletch || /\b(feather\w*|fletch\w*)\b/i.test
 // how tight it sits now: green stems shrink as they dry and leave the stone rattling; skin and sinew draw up
 export const grip = (t, now) => (!t ? 0 : Math.max(0, Math.min(1, t.fast + (t.tie === 'green' && now - (t.at || now) > 3 * DAY ? -0.25 : t.tie === 'hide' && now - (t.at || now) > DAY ? 0.15 : 0))));
 const tieKind = (i) => (!i ? null : /\b(rawhide|hide|sinews?|gut)\b/i.test(i.name) ? 'hide' : kindOf(i.name).id === 'fibre' && wetOf(i) > 40 ? 'green' : 'cord');
-const chipHeap = (n) => ({ chips: n, note: `${n} thin chip${n > 1 ? 's' : ''} knocked off flint. Too small to hold as a blade, but each has an edge` });
 
 // after the island has spoken: if the stone or the feather stayed on, it is one thing now, and the pieces are in it
 export function join(v, items, req) {
@@ -38,7 +38,7 @@ export function join(v, items, req) {
   const stone = on(point, STONEY), plume = on(quill, /\b(feather\w*|fletch\w*|quill|vane)\b/i), again = !stone && !plume && had && tie && HOLD.test(seen) && /\b(tie|bind|lash|wind|wrap|tighten|fasten|again|re-?\w*)\b/i.test(said);
   if (!stone && !plume && !again && !((had || shaft.fletch) && v.usedUp.includes(shaft.id) && v.items.length)) return v;
   const notch = /\b(split|notch\w*|slot|cleft)\b/i.test(`${said} ${v.what} ${shaft.note || ''}`), kind = tieKind(tie), fast = r2(Math.min(0.95, 0.45 + (kind === 'cord' || kind === 'hide' ? 0.15 : 0) + (notch ? 0.2 : 0) + (glue ? 0.2 : 0)));
-  const small = stone && /\b(chips?|small|tiny|heads?)\b/i.test(point.name), tip = stone ? { fast, edge: small ? 3 : 6, small, tie: kind || 'cord', at: req.now || 0 } : had ? { ...had, ...(again ? { fast: Math.max(fast, had.fast), tie: kind || had.tie, at: req.now || 0 } : {}) } : null, fletch = plume || feathered(shaft);
+  const tip = stone ? { fast, ...tipFrom(point), tie: kind || 'cord', at: req.now || 0 } : had ? { ...had, ...(again ? { fast: Math.max(fast, had.fast), tie: kind || had.tie, at: req.now || 0 } : {}) } : null, fletch = plume || feathered(shaft);
   const arrow = fletch || isArrow(shaft) || (/\barrow\b/i.test(said) && !/\bspear\b/i.test(said)), best = v.items.find((x) => TIPPED.test(x.name) || /\b(stick|shaft|rod|pole)\b/i.test(x.name)) || v.items[0], left = tie && !v.usedUp.includes(tie.id) ? oneLess(tie) : null;
   const name = best ? best.name : again ? shaft.name : arrow && (/\barrow\b/i.test(said) || isArrow(shaft) && /arrow/i.test(shaft.name)) ? (tip ? 'a flint-tipped arrow' : 'a feathered arrow') : fletch ? (tip ? 'a feathered stick with a flint tip' : 'a feathered stick') : /\bspear\b/i.test(said) ? 'a flint-tipped spear' : 'a flint-tipped stick';
   const note = best && best.note ? best.note : `${cap((v.changes.find((c) => c.id === shaft.id) || v.changes[0] || { now: v.what }).now).replace(/[.\s]*$/, '.')}`, own = (best && best.traits.length ? best.traits : ['long', 'stiff']).filter((t) => t !== 'hard' && t !== 'blunt');
@@ -80,9 +80,9 @@ export function work(m, req, items, targets, weather, now, rnd = Math.random) {
   if (shoot && !plume && rnd() < 0.75) return R(tip ? `It went off with its head down and its tail swinging round after it, and hit the ground side on, not far off.` : `It went end over end like a thrown twig, and came down flat.`);
   const skill = 1 - Math.exp(-n / 14), chance = Math.min(0.85, (0.1 + 0.6 * skill) * (shoot ? 0.7 + 0.5 * B.spring : 1) * (0.55 + 0.5 * g.straight) * (shoot ? (g.weight > 1.3 ? 0.7 : 1) : g.weight < 0.8 ? 0.7 : g.weight > 1.1 && g.weight < 1.4 ? 1.1 : 1) * (tip ? 1.15 : 0.9) * (wind ? (g.weight < 0.8 ? 0.4 : g.weight > 1.1 ? 0.75 : 0.6) : 1)), hit = !!name && rnd() < chance;
   const hard = hit && /\b(stone|rock|cairn|boulder|wall|slab|pebble|shrine)\b/i.test(name), k = hit || rnd() < 0.3 ? knock(dart, now, rnd, hard) : null, edit = k ? { [dart.id]: k.patch } : {}, after = !k ? '' : k.off ? ` When he ${hit ? 'pulled it out' : 'picked it up'} there was nothing on the end of it.` : k.dull ? ' The edge of the stone has gone.' : '';
-  const back = k && k.off && !tip.small && rnd() < 0.6 ? [{ name: 'a sharp flint flake', note: 'struck off a piece of flint. It has a thin, sharp edge', traits: ['sharp', 'hard', 'brittle'], wet: 5 }] : [];
+  const back = k && k.off && !tip.small && rnd() < 0.6 ? [offStick(tip)] : [];
   // soft wood does not take a hard stop
-  if (hit && rnd() < (1 - g.tough) * (hard ? 0.5 : 0.12)) return R(`It went straight, and struck the ${name}, and the shaft broke across behind the front of it.${tip && !tip.small ? ' The stone was still whole when he unwound it.' : ''}`, { used: [dart.id], made: tip && !tip.small ? [{ name: 'a sharp flint flake', note: 'struck off a piece of flint. It has a thin, sharp edge', traits: ['sharp', 'hard', 'brittle'], wet: 5 }] : [] });
+  if (hit && rnd() < (1 - g.tough) * (hard ? 0.5 : 0.12)) return R(`It went straight, and struck the ${name}, and the shaft broke across behind the front of it.${tip && !tip.small ? ' The stone was still whole when he unwound it.' : ''}`, { used: [dart.id], made: tip && !tip.small ? [offStick(tip)] : [] });
   const way = g.weight > 1.3 ? ' It dropped sooner than he had thought it would.' : g.weight < 0.8 ? ' It wavered in the air like a blown straw.' : g.straight < 0.8 ? ' It wagged from side to side as it went.' : '';
   if (hit) return R(`${shoot ? 'The cord hummed against his arm, and the arrow went' : `The ${what} went`} straight${plume && shoot ? ', turning a little as it flew' : ''}. ${hard ? `It struck the ${name} with a crack and sprang off.` : tip && tip.edge > 0 ? `It went into the ${name} and stood there, shaking.` : `It knocked against the ${name} and dropped.`}${after}${back.length ? ' He felt about in the grass until he found the stone.' : ''}`, { edit, made: back });
   if (!name) return R(`${shoot ? 'The cord hummed, and the arrow' : `The ${what}`} went up and over and came down a long way off, and he had to go and look for it.${after}`, { edit, made: back });

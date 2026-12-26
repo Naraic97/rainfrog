@@ -1,5 +1,5 @@
 // Where the tall toothed plants stand on the far side of the old log from his burrow, and the broad low leaves among them. The page draws these and the island counts them, so what is counted is what is there.
-import { wide } from './widen.js?v=20261221zzzzzzzzzzi';
+import { wide } from './widen.js?v=20261221zzzzzzzzzzw';
 export const PATCH = { ...wide(13.7, -5.1), r: 0.7 };
 const dot = (i, n, k = 1) => { const a = i * 2.4, r = PATCH.r * Math.sqrt((i + 0.5) / n) * k; return { x: PATCH.x + Math.cos(a) * r, z: PATCH.z + Math.sin(a) * r }; };
 export const NETTLES = Array.from({ length: 14 }, (_, i) => ({ i, ...dot(i, 14) }));

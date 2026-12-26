@@ -1,7 +1,8 @@
 // The Journey tab: what he is at now, his paths and his story, all in one place. It draws what the always-on part has worked out and adds nothing of its own.
 // The frog cannot change this file.
-import { K } from './widen.js?v=20261221zzzzzzzzzzi';
-import { PLACES, applyNames } from './life.js?v=20261221zzzzzzzzzzi';
+import { K } from './widen.js?v=20261221zzzzzzzzzzw';
+import { PLACES, applyNames } from './life.js?v=20261221zzzzzzzzzzw';
+import { planWords } from './planwords.js?v=20261221zzzzzzzzzzw';
 const CSS = `
 .jy { color: #26302a; font-size: 15.5px; line-height: 1.5; margin: 0 -18px -20px; container-type: inline-size; } .jy p, .jy h2, .jy h3 { margin: 0; } .jy h2 { font-weight: normal; font-size: clamp(22px, 3.6cqw, 30px); line-height: 1.15; } .jy h3 { font-size: 16px; font-weight: bold; }
 .jy section { padding: 26px 24px 28px; } .jy .now { background: #24392e; color: #f2f5ec; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 18px 32px; align-items: center; } .jy .now svg { display: block; width: 100%; max-height: 400px; }
@@ -37,7 +38,7 @@ const SHAPE = {
 export function map(L, all = null) {
   const s = svg('svg', { viewBox: '-31 -30.5 62 61', role: 'img', 'aria-label': 'A map of the island, with where he is', 'font-family': 'Georgia, serif', 'font-size': 1.95 }), sim = (L && L.sim) || {}; applyNames(sim);
   s.append(svg('ellipse', { cx: 0.3, cy: 1.2, rx: 29.2, ry: 29, fill: '#182820' }), svg('circle', { r: 24 * K, fill: '#7f9f6d' }), svg('circle', { r: 14.4 * K, fill: '#a3c08d' }));
-  const seen = [...Object.keys(SHAPE), ...(sim.found || [])].filter((id) => PLACES[id] && !PLACES[id].isle && !PLACES[id].thing), drop = { pond: 0.6, burrow: 2.6, cafe: -3, workshop: 3.4, puddle: 2.8 }, side = { puddle: -1.4, berrybush: 1.6 }, words = [];
+  const seen = [...Object.keys(SHAPE), ...(sim.found || [])].filter((id) => PLACES[id] && !PLACES[id].isle && !PLACES[id].thing), drop = { pond: 0.6, burrow: 2.6, cafe: -3, workshop: 3.4, puddle: 2.8, stream: -2.2 }, side = { puddle: -1.4, berrybush: 1.6, stream: -3.5 }, words = [];
   for (const id of seen) { const q = PLACES[id], g = svg('g', { transform: `translate(${q.x} ${q.z})` }); for (const [t, o] of SHAPE[id] || [['circle', { r: 0.6, fill: '#e2decf' }]]) g.append(svg(t, o)); words.push(svg('text', { x: q.x + (side[id] || 0), y: q.z + (drop[id] === undefined ? 3 : drop[id]), 'text-anchor': 'middle', fill: '#16211a' }, (sim.names || {})[id] || q.name.replace(/^the (?:internet |offering |pond )?/, ''))); s.append(g); }
   if (all) for (const p of all.filter((x) => x.wild && !x.isle && !x.been)) { s.append(svg('circle', { cx: p.x, cy: p.z, r: 1.7, fill: '#24392e', 'fill-opacity': 0.25, stroke: '#24392e', 'stroke-width': 0.3, 'stroke-dasharray': '0.8 0.6' })); words.push(svg('text', { x: Math.max(-20, Math.min(20, p.x)), y: p.z > 18 || p.x > 18 ? p.z - 2.5 : p.z + 3.4, 'text-anchor': 'middle', fill: '#16211a', 'font-style': 'italic' }, p.name.replace(/^the /, ''))); }
   if (all) { s.append(...words); return s; }
@@ -53,7 +54,7 @@ export function journeyNow(L, s, ago) {
   const me = $('jme'); if (me) { me.setAttribute('transform', `translate(${s.x} ${s.z})`); me.style.display = away ? 'none' : ''; }
   put('jmind', th ? `“${th.text}” (${ago(th.at)})` : 'Nothing just now.');
   put('jlast', J.last ? `${cap(J.last.tried)}, ${ago(J.last.at)}. ${J.last.came}` : 'Nothing with his hands lately.');
-  put('jnext', !q ? 'Nothing planned.' : q.a === 'use' || q.a === 'go' ? `Going to ${(PLACES[q.place] || { name: q.place || 'somewhere' }).name}.` : q.a === 'work' ? `${cap(q.doing || 'something with his hands')}.` : { think: 'Sitting and thinking.', say: 'Saying something.', wait: 'Resting a while.', greet: 'Saying hello.', amble: 'Ambling about.' }[q.a] || `${cap(q.a)}.`);
+  put('jnext', !q ? 'Nothing planned.' : `${cap(planWords(q))}.`);
 }
 // which of his interests and skills belong to which path: the first one that fits has them, and the rest are about company
 export function share(P, all) { const out = Object.fromEntries(P.map((p) => [p.id, []])), rest = []; for (const x of all) { const p = P.find((q) => word(q.like).test(x.name) && !(q.not && word(q.not).test(x.name))); (p ? out[p.id] : rest).push(x); } return [out, rest]; }

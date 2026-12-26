@@ -1,4 +1,5 @@
 // Making cord by hand: plant fibres worked into a length that holds a knot. Mostly it works; sometimes the fibres just come apart.
+import { chipHeap } from './flint.js';
 import { srcOf, cordOf } from './thread.js';
 export const TWIST_EVERY_MS = 15 * 60_000;
 export const CORD = { name: 'a length of twisted cord', note: 'twisted from plant fibre. It holds a knot' };
@@ -21,11 +22,11 @@ export function twist(m, now, roll, fibre = fibreIn(m)) {
   const left = typeof fibre.left === 'number' ? fibre.left : null;
   pack = left !== null && left > 1 ? pack.map((p) => (p.id === fibre.id ? { ...p, left: left - 1, lastUsedAt: now } : p)) : pack.filter((p) => p.id !== fibre.id);
   // flint chips are too small for a blade but are sharp enough to split fibre fine: one is used up, and the cord holds more often
-  const heap = pack.find((p) => /\bflint chips\b/i.test(p.name || '') && (p.chips || 0) > 0);
+  const heap = pack.find((p) => /\bflint chips?\b/i.test(p.name || '') && (p.chips || 0) > 0);
   let chipped = false;
   if (heap) {
     chipped = true;
-    pack = heap.chips > 1 ? pack.map((p) => (p === heap ? { ...p, chips: heap.chips - 1, note: `${heap.chips - 1} thin chips knocked off flint. Too small to hold as a blade, but each has an edge`, lastUsedAt: now } : p)) : pack.filter((p) => p !== heap);
+    pack = heap.chips > 1 ? pack.map((p) => (p === heap ? { ...p, ...chipHeap(heap.chips - 1), lastUsedAt: now } : p)) : pack.filter((p) => p !== heap);
   }
   const hold = Math.min(0.95, chance + (chipped ? 0.12 : 0));
   const how = chipped ? 'split it fine with a flint chip and ' : '';
