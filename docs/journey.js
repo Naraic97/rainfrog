@@ -1,9 +1,9 @@
 // The Journey tab: what he is at now, his paths and his story, all in one place. It draws what the always-on part has worked out and adds nothing of its own.
 // The frog cannot change this file.
-import { PLACES, applyNames } from './life.js?v=20261221zzzzzzzzzzx';
-import { planWords } from './planwords.js?v=20261221zzzzzzzzzzx';
+import { PLACES, applyNames } from './life.js?v=20261221zzzzzzzzzzy';
+import { planWords } from './planwords.js?v=20261221zzzzzzzzzzy';
 <<<<<<< HEAD
-import { aim, ofHim, planned, hisNames } from './matter.js?v=20261221zzzzzzzzzzx';
+import { aim, ofHim, planned, hisNames } from './matter.js?v=20261221zzzzzzzzzzy';
 =======
 >>>>>>> origin/main
 const CSS = `

@@ -1,7 +1,7 @@
 // What grows where, for pointing at it: a line from the foot of each plant to its top, and how far off the line still counts. What the plants are is not written here.
 // The frog cannot change this file.
-import { TREES } from './trees.js?v=20261221zzzzzzzzzzx';
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzx';
+import { TREES } from './trees.js?v=20261221zzzzzzzzzzy';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzy';
 // a tree is its trunk and its crown
 const WOOD = new Map(TREES.map((t) => [t.id, [
   { id: `plant:tree:${t.id}`, tree: true, x: t.x, y: t.y, z: t.z, h: t.tall * 0.6, r: Math.max(0.14, t.thick * 0.6) },
