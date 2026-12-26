@@ -20,15 +20,20 @@ function work(sc, S, s, u) {
   const P = S.P, n = S.items.length;
   if (sc.act === 'fetch') { nosing(P, s); const c = s % 3; if (c < 0.5) { P.hx = -hump(c * 2) * 0.35; P.hit = { k: 'hands', n: Math.floor(s / 3) }; } S.items.forEach((o) => { o.show = false; }); }
   else if (sc.act === 'press') { // one paw and then the other, with his weight on it
-    const k = Math.sin(s * 5), in2 = smooth(u * 2.5); P.pitch = 0.36 + 0.05 * Math.abs(k); P.hx = 0.16; P.roll = k * 0.05; P.arms = [-0.85 - 0.45 * Math.max(0, k), -0.85 - 0.45 * Math.max(0, -k)];
+    const by = sc.way, k = Math.sin(s * 5), in2 = smooth(u * 2.5); P.pitch = 0.36 + 0.05 * Math.abs(k); P.hx = 0.16; P.roll = k * 0.05; P.arms = [-0.85 - 0.45 * Math.max(0, k), -0.85 - 0.45 * Math.max(0, -k)];
     S.items.forEach((o, i) => { o.x *= mix(1, 0.3, in2); o.z = mix(o.z, AT - 0.1, in2); o.y = i * 0.05 * in2; o.squash = 1 - 0.28 * in2 - 0.1 * Math.abs(k); });
+    if (by === 'fold') { P.arms = [-1.05, -1.05]; P.hx = 0.3 + 0.12 * k; P.roll = 0; } // held down with both paws, and pushed over with his nose
+    if (by === 'gnaw') { P.arms = [-1, -1]; P.hx = 0.34 + 0.05 * Math.sin(s * 22) * (s % 2.4 < 1.7 ? 1 : 0); P.hy = 0.22 * Math.sin(s * 0.9); P.roll = 0; S.items.forEach((o) => { o.squash = 1; }); }
+    if (by === 'tie') { P.arms = [-1, -0.7]; P.hx = 0.24 + 0.14 * Math.sin(s * 2.4); P.hy = 0.42 * Math.cos(s * 2.4); P.roll = 0.08 * Math.cos(s * 2.4); }
   } else if (sc.act === 'build') { // nose under it, and up against the rest
     const c = (s % 3.2) / 3.2, push = hump(c * 1.4), up = smooth(u * 1.5); P.pitch = 0.18 + 0.16 * push; P.hx = 0.18 - 0.34 * push; P.arms = [-0.7 - 0.6 * push, -0.7 - 0.6 * push]; P.roll = Math.sin(s * 7) * 0.03 * push;
     S.items.forEach((o) => { o.z += 0.16 * up; if (sc.side !== 'inside') { o.rx = -LEAN * up - 0.1 * push; o.y = 0.1 * up + 0.04 * push; } else o.squash = 1 - 0.25 * up; }); S.nest = 1;
   } else if (sc.act === 'dig') {
-    const first = n ? 3 : 0, stick = S.items[0]; if (stick) { stick.x = mix(0, 0.55, smooth(s / first)); stick.ry = mix(0.2, 1.1, smooth(s / first)); stick.z = AT - 0.05 + 0.1 * smooth(s / first); }
+    const lean = sc.held && n, first = n && !lean ? 3 : 0, stick = S.items[0]; if (stick && !lean) { stick.x = mix(0, 0.55, smooth(s / first)); stick.ry = mix(0.2, 1.1, smooth(s / first)); stick.z = AT - 0.05 + 0.1 * smooth(s / first); }
     if (s < first) { P.pitch = 0.34; P.hx = 0.2; P.hy = -mix(0, 0.45, smooth(s / first)); P.sniff = 1; } // a push with the nose, and it is out of his way
     else { P.pitch = 0.38; P.hx = 0.1; P.arms = [-1.2 + Math.sin(s * 9) * 0.75, -1.2 - Math.sin(s * 9) * 0.75]; P.roll = Math.sin(s * 9) * 0.05; P.hit = { k: 'dig', n: Math.floor(s * 2.8) }; }
+    if (lean && u < 0.6) { const c = (s % 1.8) / 1.8, push = hump(c * 1.3), slip = sc.held === 'slips' ? smooth((c - 0.6) / 0.2) * (1 - smooth((c - 0.85) / 0.15)) : 0; P.arms = [-0.5, -0.5]; P.pitch = 0.2 + 0.2 * push; P.hx = 0.1 + 0.32 * push - 0.2 * slip; P.hy = 0.5 * slip; P.roll = 0.1 * slip; P.hit = push > 0.9 && sc.held === 'digs' ? { k: 'dig', n: Math.floor(s / 1.8) } : null; stick.in = 'mouth'; } // the stick in his mouth and his weight on it
+    else if (lean) { stick.x = 0.55; stick.ry = 1.1; stick.z = AT + 0.05; }
     S.hole = smooth((u * DO.dig - first) / (DO.dig - first));
   } else if (sc.act === 'apart') {
     const old = S.items[0], [stick, flint] = S.got; const down = smooth((s - 0.6) / 0.9) * (1 - smooth((s - 1.7) / 0.8)), gone = s > 3.4, f = clamp((s - 3.4) / 0.42), again = s > 5; P.pitch = 0.36 * down; P.hx = 0.12 * down; P.sniff = s < 1.5 ? 1 : 0;

@@ -1,6 +1,7 @@
 // What Quill has done, as it can be shown: what he had in his mouth or in front of him, what he did with it, and what became of it. It is read from the same record
 // as his own words about it, so the two cannot disagree. Here too is what he does with an idea of his own that is digging, and how an old stick of his comes apart.
 import { STUFF, isHunt } from './quillhome.js';
+import { leaned } from './quilllearn.js';
 const H = 3600_000, BIG = 1800;
 // a thing with its own drawing, if that is not too much to keep
 export const shown = (t) => (t ? { name: t.name, ...(t.kind ? { kind: t.kind } : {}), ...(t.model && JSON.stringify(t.model).length <= BIG ? { model: t.model } : {}) } : null);
@@ -33,16 +34,17 @@ export const meansToDig = (text) => DIGS.test(String(text || '').replace(RAKES, 
 export const digWhere = (text) => { const s = String(text || ''), i = s.search(DIGS); return i < 0 ? s : s.slice(i).replace(/\b(?:hollow|hole|scrape)s?\b/gi, ''); };
 const WITH = /\b(?:digging )?(stick|root|bone|antler|wedge|scraper|flint|shell|tool)\b/i;
 const DEEP = ['', 'a dip as deep as his nose is long', 'deep enough to lie in, with his back out of it', 'deep enough to turn round in, and nothing of him sticks out'];
-// He has two good front paws for it and no notion of any tool. A stick he has brought is something to push about
+// He has two good front paws for it. A stick he has brought is something to push about, until he has come upon what else it does (quilllearn.js)
 export function dug(q, where, text, c = {}) {
   const holes = q.holes || {}, had = holes[where] || 0, w = (WITH.exec(String(text || '').replace(/\b\w+[- ](?:tipped|headed) /gi, '')) || [])[1], tool = w ? [{ name: w.toLowerCase(), kind: (stuffIn(w)[0] || {}).kind || 'sticks' }] : [];
-  const pre = w ? `Pushed the ${w.toLowerCase()} about with his nose, and it lay where he left it. He used his paws. ` : 'Dug with his front paws. ', out = (came, end, n = had) => ({ q: n === had ? q : { ...q, holes: { ...holes, [where]: n } }, came: pre + came, sc: { act: 'dig', parts: tool, end } });
+  const long = w && /stick|root|bone|antler/i.test(w), soft = !c.frost && !['marsh', 'pond', 'shore', 'ridge'].includes(where), L = long && soft ? leaned(q, c.m, w.toLowerCase(), c.now || 0, c.rnd || Math.random) : null; // only firm earth teaches him anything about a stick
+  if (L) q = L.q; const pre = L ? L.said : w ? `Pushed the ${w.toLowerCase()} about with his nose, and it lay where he left it. He used his paws. ` : 'Dug with his front paws. ', out = (came, end, n = had) => ({ q: n === had ? q : { ...q, holes: { ...holes, [where]: n } }, came: pre + came, sc: { act: 'dig', parts: tool, end, ...(L && L.held ? { held: L.ok ? 'digs' : 'slips' } : {}) } });
   if (c.frost) return out('The ground was shut hard with frost. Two scratches and a sore paw.', 'none');
   if (where === 'marsh' || where === 'pond') return out('It filled with black water as fast as he threw the earth out.', 'none');
   if (where === 'shore') return out('The sides ran down into it as fast as he dug, and then there was no hole.', 'none');
   if (where === 'ridge') return had ? out('It is rock under there, a claw down, wherever he tries, and it is no deeper than it was.', 'none') : out('A claw down it was all rock. There is a dent up there now, and that is all there will be.', 'dug', 1);
   if (had >= 3) return out('Then there were roots as thick as himself. It is as deep as it will go.', 'none');
-  return out(`Earth went out behind him for a good while. It is ${DEEP[had + 1]}.`, 'dug', had + 1);
+  const to = Math.min(3, had + (L && L.ok ? 2 : 1)); return out(`Earth went out behind him for a good while. It is ${DEEP[to]}.`, 'dug', to); // with the earth loosened it goes quicker
 }
 
 // ---------- the old stick ----------

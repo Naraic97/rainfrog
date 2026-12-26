@@ -112,6 +112,7 @@ export function renderQuillTab(view, L, el, ago, ctx = {}) {
   const rc = box('WHAT HE HAS BEEN UP TO');
   if (!(Q.did || []).length) rc.append(el('p', 'quiet', 'Nothing finished yet. What he does will be written here, with what came of it.'));
   for (const d of (Q.did || []).slice().reverse()) { rc.append(el('p', 'k', `${ago(d.at)}, ${d.what}`)); rc.append(el('p', '', d.came)); const b = watchButton(el, d, ago); if (b) rc.append(b); }
+  if ((Q.learning || []).length) { const lr = box('WHAT HE IS LEARNING'); for (const l of Q.learning) { lr.append(el('p', '', l.say.charAt(0).toUpperCase() + l.say.slice(1))); lr.append(el('p', 'quiet', !l.n ? 'He has only noticed it so far, and has not tried.' : `Tried ${l.n === 1 ? 'once' : `${l.n} times`}, ${l.ok ? `and it came off ${l.ok === 1 ? 'once' : `${l.ok} times`}` : 'and it has not come off yet'}.${l.level === 'knows' ? ' He has the way of it now.' : ''}`)); } }
   if (voiceSupported()) {
     const vb = el('button', '', voiceOn() ? 'voices: on' : 'voices: off');
     vb.addEventListener('click', () => { setVoice(!voiceOn()); vb.textContent = voiceOn() ? 'voices: on' : 'voices: off'; });
