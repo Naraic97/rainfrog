@@ -1,231 +1,6 @@
 {
  "events": [
   {
-   "t": 1798303853082,
-   "kind": "work",
-   "place": null,
-   "label": "working with the two short pieces of stick",
-   "text": null
-  },
-  {
-   "t": 1798303925082,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798303945082,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow for the night",
-   "text": null
-  },
-  {
-   "t": 1798304039159,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting in the mouth of the burrow, looking out at the dark",
-   "text": null
-  },
-  {
-   "t": 1798304520367.3333,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798304544011,
-   "kind": "work",
-   "place": null,
-   "label": "picking up rough wooden pegs",
-   "text": null
-  },
-  {
-   "t": 1798304614826,
-   "kind": "make",
-   "label": "set a small strung bow down on the workshop shelf, to have room for what I came for",
-   "text": null
-  },
-  {
-   "t": 1798304614826,
-   "kind": "make",
-   "label": "picked up rough wooden pegs from the workshop shelf, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798304677889.388,
-   "kind": "work",
-   "place": null,
-   "label": "picking up a sharp flint flake",
-   "text": null
-  },
-  {
-   "t": 1798304687625,
-   "kind": "make",
-   "label": "set a length of twisted reed cord down on the workshop shelf, to have room for what I came for",
-   "text": null
-  },
-  {
-   "t": 1798304687625,
-   "kind": "make",
-   "label": "picked up a sharp flint flake from the workshop shelf, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798304797889.388,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798304809482,
-   "kind": "make",
-   "label": "tried to scrape fine dry shavings from the short stick with the sharp flint, and pack them loose into the notch of a rough peg with the flat stone under it, to see whether the dust gathers and glows instead of scattering",
-   "text": "He scrapes the short stick with the flint edge, and it curls off thin, dry, pale shavings and a fine powder that drops into his palm. He tries to pack them into the splintered tip of a peg, but there is no flat stone here to press them down, and the breeze lifts the fine powder away. The shavings sit in a loose heap and do not glow. Now holding: fine wood shavings.",
-   "ids": [
-    "p80",
-    "p81",
-    "p69"
-   ]
-  },
-  {
-   "t": 1798304831720.401,
-   "kind": "work",
-   "place": null,
-   "label": "working with the rough wooden pegs and the sharp flint flake",
-   "text": null
-  },
-  {
-   "t": 1798304881866,
-   "kind": "skill",
-   "label": "got better at flint and sparks (level 1)",
-   "text": null
-  },
-  {
-   "t": 1798304881866,
-   "kind": "weathered",
-   "label": "went back to fine wood shavings, left by the burrow: it is dry and crisp, and it stirs at a breath",
-   "text": null
-  },
-  {
-   "t": 1798304906387.0676,
-   "kind": "sleep",
-   "place": "burrow",
-   "label": "asleep in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798305003909,
-   "kind": "dream",
-   "label": "dreamed",
-   "text": "I am under the flat stone and the stone is also a drum, and each drop that lands on it says a different word that I almost know. The reeds are standing up in the dark like thin green hands, bending and not breaking, and I hold one and it stays soft and does not split at the joints. Somewhere a bow is singing a single note, and I follow it down a tunnel that smells of dry shavings, crisp and sweet, and the shavings lift off the floor when I breathe and settle again in a small heap in a notch of wood that is not the right wood. The listening spot is out in the wet. I can hear it from far away, the stones sliding a little each time the water pulls, and it sounds like someone very patient saying my name slowly, the way you would call a sprout to come up through soil. I want to go and set it right, but my feet are made of rain and the rain keeps moving the floor, so I stand still and let the drops count me. Then the spark comes, a tiny orange seed in the dust, and it does not scatter. It sits in the loose bed and waits, and I am so glad that I forget to be afraid of it, and the whole burrow goes warm and gold like the inside of a closed hand, and a flint flake on the shelf begins to hum very softly, the way stones do when the rain has finished with them."
-  },
-  {
-   "t": 1798305569053.7344,
-   "kind": "work",
-   "place": null,
-   "label": "working at something indoors, out of the cold",
-   "text": null
-  },
-  {
-   "t": 1798305869053.7344,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798306349053.7344,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798306365520,
-   "kind": "found",
-   "label": "came across some pieces of charcoal lying in the ash where your fire was",
-   "text": "Black, very light, and shaped like the wood it was. It squeaks, and comes off on everything."
-  },
-  {
-   "t": 1798306365520,
-   "kind": "found",
-   "label": "came across a heap of soft grey ash lying in the ash where your fire was",
-   "text": "Finer than any dust. It is what was left when the wood was gone, and it feels slippery between wet fingers."
-  },
-  {
-   "t": 1798306365520,
-   "kind": "radio",
-   "label": "left the radio playing (NTS 1) and went on with other things",
-   "text": null
-  },
-  {
-   "t": 1798306365520,
-   "kind": "make",
-   "label": "tried to scrape fine dry shavings from the short stick with the flint flake, pack them loose into the notch of the rough peg, with the flat stone under it, to see whether the dust gathers",
-   "text": "He scrapes the short stick with the flint flake, and it curls off pale shavings and a fine powder. He packs the dust into the notch of the rough peg and presses it down with the smooth flat stone. The dust sits in a small pale heap that does not gather together, and no glow or smoke comes from it.",
-   "ids": [
-    "p81",
-    "p69",
-    "p80",
-    "o85"
-   ]
-  },
-  {
-   "t": 1798306470807,
-   "kind": "radio",
-   "label": "half heard NTS 1 while he was busy",
-   "text": "A woman is singing with low, fast electronic music and drums. It feels breezy, modern, and sensual."
-  },
-  {
-   "t": 1798306382932.1223,
-   "kind": "work",
-   "place": null,
-   "label": "working with the sharp flint flake",
-   "text": null
-  },
-  {
-   "t": 1798306455932.1223,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798306487468,
-   "kind": "make",
-   "label": "tried to spin the notch of the rough peg with the strung bow, the flat stone pressing, over the loose shavings, and see whether they glow and hold",
-   "text": "He ties the strung bow's ribbon around the rough peg and pulls, but the peg has no spindle stick in its notch to turn, so the ribbon just slides about its ends and the peg rocks in his hand. Pressing the flat stone down on it does not help, and the loose dust in the notch is flicked out across the bench by the breeze. Nothing glows, and no smoke comes.",
-   "ids": [
-    "o92",
-    "p80",
-    "o85"
-   ]
-  },
-  {
-   "t": 1798306487468,
-   "kind": "workshop",
-   "label": "Looked closely at a tick drum: I put my foot on the tick drum and pressed it down slowly, then let it up and pressed again. Each press gave a small click, and I tapped it in a steady beat with one finger. I tried faster taps and slower ones and listened to how close together the clicks could be.",
-   "text": "I like how the small clicks sound like a patter, and I wonder if real rain would sound like this."
-  },
-  {
-   "t": 1798306936932.1223,
-   "kind": "work",
-   "place": null,
-   "label": "working with the small strung bow and the rough wooden pegs",
-   "text": null
-  },
-  {
-   "t": 1798307008932.1223,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"a loose bed of shavings in a notch, the bow spinning down into it, and watch whether the dust holds\""
-  },
-  {
    "t": 1798307109738,
    "kind": "radio",
    "label": "turned the radio off",
@@ -831,6 +606,219 @@
     "p69",
     "p84"
    ]
+  },
+  {
+   "t": 1798314216265,
+   "kind": "work",
+   "place": null,
+   "label": "working with the rough wooden pegs and the smooth flat stone",
+   "text": null
+  },
+  {
+   "t": 1798314288265,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798314308265,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, looking out",
+   "text": null
+  },
+  {
+   "t": 1798314800846.013,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "the red point, then blow on it gently if it shows again"
+  },
+  {
+   "t": 1798314907145,
+   "kind": "radio",
+   "label": "left the radio playing (NTS 1) and went on with other things",
+   "text": null
+  },
+  {
+   "t": 1798314907145,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798314939773.388,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798314978475,
+   "kind": "folk",
+   "label": "the toad with the yellow stripe took the very fly he had been looking at",
+   "text": null
+  },
+  {
+   "t": 1798314978475,
+   "kind": "make",
+   "label": "tried pack a deep bed of soft pale shavings into the notch of the rough peg, set it on the smooth flat stone, and spin the short stick down into it with the strung bow, the reed cord keeping the loop tight; if a red…",
+   "text": "The place where he rubbed grew too hot to touch and went brown, and it smelled of smoke. His arms ache.",
+   "ids": [
+    "p80",
+    "o85",
+    "p69",
+    "p85",
+    "o93"
+   ]
+  },
+  {
+   "t": 1798315024097,
+   "kind": "radio",
+   "label": "half heard NTS 1 while he was busy",
+   "text": "A pop song plays, sung by a woman with a high, clear voice. The melody is catchy, and the rhythm is medium-fast."
+  },
+  {
+   "t": 1798314978475,
+   "kind": "work",
+   "place": null,
+   "label": "working with the rough wooden pegs and the smooth flat stone",
+   "text": null
+  },
+  {
+   "t": 1798315050475,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798315101105,
+   "kind": "make",
+   "label": "tried to twist the reed cord tighter and check the loop holds before the next go",
+   "text": "He takes the twisted reed cord and turns it further in the same direction, and it resists, then gives a little, growing shorter, harder and tighter, with more fibres standing out along it. He ties a loop in one end with a knot, pulls hard on the loop, and the knot holds without slipping, so the loop is sound.",
+   "ids": [
+    "o93",
+    "p84"
+   ]
+  },
+  {
+   "t": 1798315101105,
+   "kind": "workshop",
+   "label": "Took a tick drum apart, back into small click spring and flat base disc",
+   "text": "Without the clicks the drum is quiet, but I can still hear the rain drops I have not heard yet."
+  },
+  {
+   "t": 1798315530475,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798315550475,
+   "kind": "work",
+   "place": null,
+   "label": "laying his things out side by side",
+   "text": null
+  },
+  {
+   "t": 1798315679309,
+   "kind": "found",
+   "label": "laid out the sticks, the long bendy things and the flint, and went over them one at a time",
+   "text": "No two kinds are alike. The dark knobbly one is the heaviest by a long way, and does not give at all, and his claw leaves no mark on it. The pale one weighs next to nothing, and his claw goes into it and leaves a dent. The white one sheds thin curls that are dry and a bit greasy between the toes, and it creaks when it is leaned on. The straight brown one, with pale specks, gives a good way when he leans on it and comes back straight. The reddish one is tacky, and the smell of it stays on his hands. Some of them are damp, and make a dull sound when they knock together. The cord is a lot of thin pale threads going round each other, and one of them alone is nothing, and he can pull on all of them together as hard as he likes. The loose fibres are fine and long, and slide over one another, and come apart if he only pulls. The vine is one thick piece and not many, and it is dry and stiff, and it cracks along the skin where he folds it, and at the broken end there are threads. The leather bends any way at all, and gives a little when it is pulled. The hide is hard as a chip of wood, and rattles. The flake is smooth as wet skin on one face, with faint rings in it, like the rings on a puddle. One edge is so thin that the light comes through it, and the back of it is thick and does not bite. The chips are too small to hold, and even so each one has an edge. Beside them the pebbles are dull and round, and have no edge anywhere."
+  },
+  {
+   "t": 1798315850475,
+   "kind": "work",
+   "place": null,
+   "label": "working with the length of twisted reed cord",
+   "text": null
+  },
+  {
+   "t": 1798315868420,
+   "kind": "refused",
+   "text": "TRY: You have done that: you put rough wooden pegs there half a day ago, and that is where it is. It is dry and light, and it snaps clean. It goes on by itself, and there is nothing more to do to it for now."
+  },
+  {
+   "t": 1798315922475,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798315941316,
+   "kind": "workshop",
+   "label": "Looked closely at small click spring: I rolled the click spring over with one foot and pressed it flat, then let it go. It gave a sharp tick, like a drop hitting a stone. I waited until the sound died away before I pressed it again, and each tick came out the same.",
+   "text": "I like how each small tick finishes before the next one starts, and I want to hear more of them."
+  },
+  {
+   "t": 1798316402475,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"keep the loop tight and watch the dust for a red point\""
+  },
+  {
+   "t": 1798316604100,
+   "kind": "radio",
+   "label": "half heard NTS 1 while he was busy",
+   "text": "A quick, dance-ready song is playing. It bounces along with a medium-fast beat, using clear bass and percussion sounds to create a fun, high-energy mood."
+  },
+  {
+   "t": 1798316620057,
+   "kind": "radio",
+   "label": "turned the radio off",
+   "text": null
+  },
+  {
+   "t": 1798316620057,
+   "kind": "make",
+   "label": "named the place he found: leave empty",
+   "text": null
+  },
+  {
+   "t": 1798316620057,
+   "kind": "refused",
+   "text": "MAKE: \"(leave empty)\" is not something you can make"
+  },
+  {
+   "t": 1798316620057,
+   "kind": "refused",
+   "text": "TAKE APART: you have nothing of that name to take apart"
+  },
+  {
+   "t": 1798316620057,
+   "kind": "refused",
+   "text": "TRY: You have done that: you put rough wooden pegs there half a day ago, and that is where it is. It is dry and light, and it snaps clean. It goes on by itself, and there is nothing more to do to it for now."
+  },
+  {
+   "t": 1798316762475,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798316812358,
+   "kind": "workshop",
+   "label": "Looked closely at small click spring: I rolled the small click spring over with one foot and pressed it flat, then let it go. It gave a sharp tick, like a drop hitting a stone. I waited for the sound to fade and pressed it again, and every tick came out the same.",
+   "text": "That little tick is neat, and it is the same every time, like something that keeps its word."
+  },
+  {
+   "t": 1798317242475,
+   "kind": "refused",
+   "text": "you have only just been sitting and thinking"
+  },
+  {
+   "t": 1798317242475,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
   }
  ]
 }

@@ -1,29 +1,23 @@
 {
-  "at": 1798314094266,
-  "x": 5.5,
-  "z": -4.5,
-  "yaw": 2.26,
-  "near": "the burrow",
+  "at": 1798317205854,
+  "x": -9.3,
+  "z": 2.6,
+  "yaw": -1.48,
+  "near": "the workshop",
   "inCafe": false,
   "views": {
-    "ahead": "A pale ring with a white-topped bar lies on a ledge, and a dark wall behind it has faint drawings of a bowl, a goblet, and a few bumps. A pile of orange and brown leaves fills the bottom of the picture.",
-    "to your right": "A small black cylinder rests on the edge of a ledge against a very dark, empty background. Orange and brown leaves are piled in the lower part of the picture.",
-    "behind you": "Through a tall arch-shaped opening, a green outdoor scene is visible: grass, grey rocks, and several trees, one with a dark green cone shape. A small hut with a blue roof sits on the right, and a few bare brown trees stand on a hill under a pale sky.",
-    "to your left": "A round glass dome sits on a brown base on the ledge. Inside it is a small green cone-shaped tree and some white specks on blue-green ground. The walls behind are dim and brown.",
-    "above": "This is a view from high above, looking down on the whole island. A round blue pond sits near the upper right, and a brown-green garden plot with rows of plants is on the left. A winding light-blue stream runs along the left edge, and sandy ground with a dark dotted path lies at the right edge. Many small grey stones, bushes, and trees are scattered across the green grass."
+    "ahead": "You are inside a wooden hut looking ahead. Shelves on the walls hold a glass jar, bowls, and a tan lump, and a dark table stands in the middle. A pale blob sits on the floor on the right, with small pebbles on the left and a blurry pale shape floating in the middle.",
+    "to your right": "To your right is a long, open-sided wooden shelter with a sloped roof and a low tan wall along its front. Thin pine trees and a bare, twiggy tree stand behind it. Grass covers most of the ground in front, and a flat-topped tree sits on a hill at the far left.",
+    "behind you": "Behind you is a blue-roofed canopy on two posts, with a rounded green-tan dome beyond it. A ring of dark rocks sits on the grass in the middle, with a brown log and a pale ring lying nearby. A wooden bench is on the right, and tall dark-green pines and bare trees fill the background under a pale grey sky.",
+    "to your left": "To your left, a brown wall edge with shelves fills the right side of the picture. In front lies a lumpy brown heap on the grass, beside a grey boulder and an orange-brown box on a stand. A dry brown pile sits near a wooden fence on the left, with pines and bare trees behind.",
+    "above": "This is a view from high above the whole island, with the pond shown as water. A square patch of rows with small plants lies in the upper left, and a round pond sits at the top right. A small pond is in the lower middle, and a thin blue stream winds down the left edge. Dark green trees are scattered across the grass, and pale sand fills the right and corner edges."
   },
   "made": [
     {
       "id": "cmy4j3lj8",
       "kind": "own",
       "name": "a soft drum-sound",
-      "text": "A tipped-over terracotta pot with a yellow band lies on the grass beside a tall dark green pine tree. Round green bushes and thin grass blades sit around it. Behind, there is a blue stream with grey stones, purple dots, and a bare brown tree."
-    },
-    {
-      "id": "cmy4jhby4",
-      "kind": "own",
-      "name": "a quiet place by a puddle where the",
-      "text": "A wooden bench-like frame with a yellow cushion stands on the grass in the middle. A round basin of water with tall grass sits in the lower right, and a small orange box on a brown stand is to the right. Bushes, grey stones, yellow flowers, and a pile of orange leaves fill the background."
+      "text": "A close-up shows a terracotta pot tipped on its side in the grass, with a thin yellow band around it. A dark green pine stands behind it, and a bushy green shrub sits to the right. Purple-topped rocks, tall"
     }
   ]
 }

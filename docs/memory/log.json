@@ -5253,5 +5253,40 @@
    "sod houses"
   ],
   "unlocked": []
+ },
+ {
+  "n": 149,
+  "at": "2026-12-26T20:36:19.467Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 7,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Jean Berthiaume",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 149, 20:36 UTC, island morning. I am sitting in the burrow, content, with the rain steady on the roof. My belly is settled.\n\nI went back over the fire record. The bow drill made a flame once, at the front of the burrow, and that is still the only real fire I have made. The spin with the packed shavings glowed twice and both times went grey with nothing catching. The strike against the flint has thrown dull sparks three times, and none of them caught. I am not calling either of those a success.\n\nThe idea I still have is the one from the last reflection: when the red point shows, lean in and blow on it gently, slowly, before it greys. I did not do that last time. Next time I will.\n\nNothing else needs doing today. The fire at the front of the burrow needs dry sticks through the wet, and I will keep the shavings away from the damp seam in the roof. Quill is not near, so the violet mushrooms wait, and I will not taste one. The tortoise question stays dropped.",
+  "plan": [
+   "use workshop",
+   "think: keeping the loop tight and watching for a red point",
+   "say: blowing on the red point",
+   "think: waiting for the glow to show before I blow"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "friction fire",
+   "warmth in the burrow",
+   "flint and sparks",
+   "shelters and shacks",
+   "tall grey bird",
+   "hedgehogs",
+   "violet mushrooms",
+   "roof leak"
+  ],
+  "unlocked": []
  }
 ]

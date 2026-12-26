@@ -1,16 +1,16 @@
 {
- "t": 1798314238107,
+ "t": 1798317379565,
  "pos": {
   "x": -9.3,
   "z": 2.6
  },
  "yaw": -1.4840579881189115,
  "needs": {
-  "belly": 72.98965450678149,
-  "rest": 85.05255002832847,
-  "social": 63.448416380931555,
-  "curiosity": 98.34113888888889,
-  "comfort": 99.72485972222223
+  "belly": 55.53711006233704,
+  "rest": 80.63599346724747,
+  "social": 52.94436691532827,
+  "curiosity": 99.23838888888888,
+  "comfort": 100
  },
  "cooldowns": {
   "berrybush:pick": 1798291078503.8325,
@@ -18,8 +18,8 @@
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798303617268.6023,
   "wander": 1798311274458.1243,
-  "think": 1798314398849.388,
-  "workshop:workbench": 1798308610192.6462,
+  "think": 1798318562475,
+  "workshop:workbench": 1798317542475,
   "bugpatch:feed": 1798315232955.292,
   "cafe:browse": 1798249083143.4026,
   "greet:v332985": 1798130866265.7139,
@@ -44,7 +44,7 @@
   "nook:readbook": 1798260195077.3853,
   "stray:southwest": 1798710586454.0747,
   "shore:comb": 1798224939942.2556,
-  "burrow:in": 1798315439512,
+  "burrow:in": 1798316300846.013,
   "greet:v333011": 1798271519456.5881,
   "stray:northeast": 1798813133516.05,
   "greet:v333018": 1798312469179.4229,
@@ -52,53 +52,114 @@
  },
  "queue": [
   {
-   "a": "think",
-   "text": "the red point, then blow on it gently if it shows again"
-  },
-  {
-   "a": "wait",
-   "minutes": 2
-  },
-  {
    "a": "use",
-   "place": "burrow"
+   "place": "workshop"
+  },
+  {
+   "a": "think",
+   "text": "keeping the loop tight and watching for a red point"
+  },
+  {
+   "a": "say",
+   "text": "blowing on the red point"
+  },
+  {
+   "a": "think",
+   "text": "waiting for the glow to show before I blow"
   }
  ],
  "recent": [
   "go",
-  "go",
-  "go",
-  "go",
   "think",
-  "use:burrow",
-  "use:burrow",
-  "go"
+  "go",
+  "use:workshop",
+  "go",
+  "use:workshop",
+  "think",
+  "use:workshop"
  ],
  "act": {
-  "kind": "work",
-  "place": null,
+  "kind": "stay",
+  "place": "burrow",
   "segs": [
    {
-    "k": "do",
-    "start": 1798314216265,
-    "end": 1798314288265,
-    "at": {
+    "k": "walk",
+    "start": 1798317242475,
+    "end": 1798317245991.8247,
+    "from": {
      "x": -9.3,
      "z": 2.6
     },
-    "planned": 72000,
-    "use": "work",
-    "doing": "working with the rough wooden pegs and the smooth flat stone"
+    "to": {
+     "x": -5.2,
+     "z": 1.6
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798317245991.8247,
+    "end": 1798317253639.3462,
+    "from": {
+     "x": -5.2,
+     "z": 1.6
+    },
+    "to": {
+     "x": 3.0233366425493724,
+     "z": -2.4736390711767595
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798317253639.3462,
+    "end": 1798317255056.013,
+    "from": {
+     "x": 3.0233366425493724,
+     "z": -2.4736390711767595
+    },
+    "to": {
+     "x": 4.3390640511950185,
+     "z": -3.550143314614106
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798317255056.013,
+    "end": 1798317256306.013,
+    "from": {
+     "x": 4.3390640511950185,
+     "z": -3.550143314614106
+    },
+    "to": {
+     "x": 5.5,
+     "z": -4.5
+    }
+   },
+   {
+    "k": "do",
+    "start": 1798317256306.013,
+    "end": 1798317736306.013,
+    "at": {
+     "x": 5.5,
+     "z": -4.5
+    },
+    "planned": 480000,
+    "use": "stay",
+    "what": "sit",
+    "place": "burrow",
+    "doing": "sitting quietly in the burrow",
+    "restores": {
+     "comfort": 10
+    },
+    "cooldownKey": "burrow:in",
+    "cooldownMs": 1500000
    }
   ],
-  "start": 1798314216265,
-  "end": 1798314288265,
+  "start": 1798317242475,
+  "end": 1798317736306.013,
   "intent": {
-   "a": "work",
-   "x": -9.3,
-   "z": 2.6,
-   "minutes": 1.2,
-   "doing": "working with the rough wooden pegs and the smooth flat stone"
+   "a": "stay",
+   "what": "sit",
+   "said": "resting in the warm burrow after the fire attempt"
   }
  },
  "seed": 1337,
@@ -112,16 +173,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798314216265,
+  "at": 1798316751860,
   "kind": "overcast",
   "code": 3,
   "tempC": 3.6,
   "rainMm": 0,
-  "windKmh": 12,
-  "windFrom": 269,
-  "cloud": 69,
+  "windKmh": 14,
+  "windFrom": 264,
+  "cloud": 77,
   "day": true,
-  "humidity": 73,
+  "humidity": 75,
   "own": true
  },
  "things": [
@@ -155,7 +216,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798314216265,
+   "watered": 1798317312546,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -550,14 +611,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798314216265,
+   "watered": 1798317312546,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 97.23599918106503,
+   "grown": 98.08690232207562,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798314216265,
+   "grownAt": 1798317312546,
    "sawLook": "a small bush of thin upright shoots, too young to spare more than one or two"
   },
   {
@@ -2165,7 +2226,7 @@
    "designTries": 0,
    "greyFix": 1,
    "clay": {
-    "wet": 76,
+    "wet": 73.9,
     "slump": 2.145
    },
    "clayLook": "soft all over, its edges gone round and beginning to lean",
@@ -2407,7 +2468,7 @@
    "designRev": 6,
    "designTries": 0,
    "clay": {
-    "wet": 76.1,
+    "wet": 74,
     "slump": 2.174
    },
    "clayLook": "soft and shapeless, sagging into itself",
@@ -3209,10 +3270,28 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 0.84,
+ "flow": 0.8227206167798192,
  "qctx": {
   "home": null,
-  "doing": null
+  "doing": {
+   "kind": "camp",
+   "where": "camp",
+   "x": -5.85,
+   "z": -20.27,
+   "start": 1798314779316,
+   "end": 1798317350985.4236,
+   "mode": "forage",
+   "label": "building his second nest, under the big trees",
+   "use": {
+    "act": "build",
+    "parts": [
+     {
+      "name": "dry oak leaves and bramble stems, dragged in the mouth from",
+      "kind": "leaves"
+     }
+    ]
+   }
+  }
  },
  "ate": [
   "berrybush",
@@ -3223,7 +3302,7 @@
   "bugpatch"
  ],
  "fireAt": null,
- "chill": 71,
+ "chill": 56,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -3233,7 +3312,7 @@
   "wood",
   "sands"
  ],
- "strain": 24,
+ "strain": 18,
  "walls": [
   {
    "x": -3.18,
@@ -3305,19 +3384,11 @@
   "mouse": 39,
   "toad": 17
  },
- "stray": {
-  "id": "fr29971872",
-  "kind": "toad",
-  "friend": true,
-  "x": -11.64,
-  "z": -0.02,
-  "start": 1798312333776,
-  "end": 1798315380216.9082
- },
+ "stray": null,
  "rainAt": 1798288281610,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798314144426,
+  "at": 1798316620057,
   "words": [
    "hopeful"
   ]
@@ -3327,11 +3398,11 @@
   "pack": [
    "p59",
    "p75",
+   "p76",
+   "p85",
    "p69",
    "p80",
-   "p76",
-   "p84",
-   "p85"
+   "p84"
   ],
   "bed": "the flat mat of crisp oak leaves pressed",
   "damp": false,
@@ -3340,19 +3411,20 @@
  "stayed": "sit",
  "names": {
   "stream": "the running water",
-  "ridge": "leave empty"
+  "ridge": "leave empty",
+  "shore": "leave empty"
  },
  "skills": [
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 762.52,
+   "xp": 770.52,
    "level": 5
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 515.1,
+   "xp": 519.1,
    "level": 5
   },
   {
@@ -3376,7 +3448,7 @@
   {
    "key": "drum sounds",
    "name": "drum sounds",
-   "xp": 387.7,
+   "xp": 393.7,
    "level": 5
   },
   {
@@ -3388,37 +3460,37 @@
   {
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins",
-   "xp": 332.4,
+   "xp": 334.4,
    "level": 5
   },
   {
    "key": "drip sounds",
    "name": "drip sounds",
-   "xp": 281.4,
+   "xp": 285.4,
    "level": 5
   },
   {
    "key": "drip and ripple sounds",
    "name": "drip and ripple sounds",
-   "xp": 280,
+   "xp": 284,
    "level": 5
   },
   {
    "key": "vines and fibres",
    "name": "vines and fibres",
-   "xp": 257.2,
+   "xp": 265.2,
    "level": 5
   },
   {
    "key": "drum tuning",
    "name": "drum tuning",
-   "xp": 197.2,
+   "xp": 199.2,
    "level": 5
   },
   {
    "key": "plant fibres",
    "name": "plant fibres",
-   "xp": 170.9,
+   "xp": 178.9,
    "level": 4
   },
   {
@@ -3448,7 +3520,7 @@
   {
    "key": "tortoise under water",
    "name": "tortoise under water",
-   "xp": 90,
+   "xp": 92,
    "level": 3
   },
   {
@@ -3566,5 +3638,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798314248969
+ "plannedAt": 1798317387508
 }

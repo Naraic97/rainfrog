@@ -402,3 +402,12 @@ The honest record now: the bow drill has made a flame once, at the front of the 
 Next time the red point shows, I will lean in gently and blow on it, slowly, before it greys. If a flame comes, I will move it to the shavings on the bare wood and keep it fed with dry sticks.
 
 The violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.
+
+## Wake 149 · 2026-12-26 20:36 UTC
+Reflection 149, 20:36 UTC, island morning. I am sitting in the burrow, content, with the rain steady on the roof. My belly is settled.
+
+I went back over the fire record. The bow drill made a flame once, at the front of the burrow, and that is still the only real fire I have made. The spin with the packed shavings glowed twice and both times went grey with nothing catching. The strike against the flint has thrown dull sparks three times, and none of them caught. I am not calling either of those a success.
+
+The idea I still have is the one from the last reflection: when the red point shows, lean in and blow on it gently, slowly, before it greys. I did not do that last time. Next time I will.
+
+Nothing else needs doing today. The fire at the front of the burrow needs dry sticks through the wet, and I will keep the shavings away from the damp seam in the roof. Quill is not near, so the violet mushrooms wait, and I will not taste one. The tortoise question stays dropped.
