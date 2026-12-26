@@ -1206,6 +1206,7 @@ function warmFirst(s) {
 
 // he has been in, or has slept, a little while ago: his feet do not take him back there for nothing. If he means to go home he always can
 const inLately = (s) => ((s.cooldowns['burrow:in'] || 0) > s.t && s.needs.rest >= TIRED) || (s.cooldowns['burrow:nap'] || 0) > s.t;
+const farDay = (s, dark) => !dark && daylight(s.t + 25 * MIN) > 0.5 && (Number.isFinite(s.chill) ? s.chill : 70) >= 55 && s.needs.social >= 60 && !callerAt(s, s.t);
 function autopilot(s) {
   const t = s.t, dark = daylight(t) < 0.25, inFirst = warmFirst(s); if (inFirst) return inFirst;
   let best = null;
@@ -1213,7 +1214,7 @@ function autopilot(s) {
     for (const uid of Object.keys(p.uses)) {
       const intent = { a: 'use', place: pid };
       if (refusal(s, intent) || (pid === 'burrow' && inLately(s))) continue;
-      if (p.west && !farOut(s.pos) && (dark || (Number.isFinite(s.chill) ? s.chill : 70) < 55 || daylight(t + 25 * MIN) < 0.5)) continue; // left to himself he does not set out on a long way late, or with a chill on him
+      if (p.west && !farOut(s.pos) && !farDay(s, dark)) continue; // left to himself he does not set out on a long way late, or with a chill on him, or when he wants company or has it
       const u = p.uses[uid];
       let value = 0;
       for (const n of NEEDS) value += (n === 'belly' && isFood(pid) ? Math.max(4, appetite(s, pid) * 1.7) : u.restores[n] || 0) * Math.max(0, (75 - s.needs[n]) / 75);
@@ -1255,7 +1256,7 @@ function autopilot(s) {
   const r = rnd(s.seed, t, 1);
   if (r < 0.5) return { a: 'amble' };
   if (r < 0.72) {
-    const ids = Object.keys(PLACES).filter((id) => canReach(s, id) && (!PLACES[id].west || (!dark && daylight(t + 25 * MIN) > 0.5 && (Number.isFinite(s.chill) ? s.chill : 70) >= 55)));
+    const ids = Object.keys(PLACES).filter((id) => canReach(s, id) && (!PLACES[id].west || farDay(s, dark)));
     const pick = ids[Math.floor(rnd(s.seed, t, 3) * ids.length)];
     return !pick || refusal(s, { a: 'go', place: pick }) ? { a: 'amble' } : { a: 'go', place: pick };
   }
