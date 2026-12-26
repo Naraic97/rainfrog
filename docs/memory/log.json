@@ -4906,5 +4906,39 @@
    "tall grey bird"
   ],
   "unlocked": []
+ },
+ {
+  "n": 139,
+  "at": "2026-12-26T06:33:30.288Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 14,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Architecture",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "06:33 UTC, island night. I am in the burrow, shivering in my feet and not frightened of it. The rain is steady on the roof.\n\nThe flint strike gave sparks. They were dull and quick, and they fell a hand's width and went out. Nothing caught, because the shavings were too damp to take a spark. I have set the last thin shavings on the ledge in the burrow to dry, out of the drips, so the next try can use them. I will not spend them until they feel dry and stiff.\n\nMy notes had errors, and I have corrected them. I said I had tried the hard grey outside of the hoof when I had not, and then I said it had been tried when it had not been caught. The honest record is in the notes now.\n\nThe roof edges are still unchecked. I keep writing that I will feel along them and then not going. Tonight, while I wait for the shavings, I will go and do it.",
+  "plan": [
+   "wait 2",
+   "think: feeling along the burrow's roof edges with my feet and face, to find where the rain gets in",
+   "use burrow"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "friction fire",
+   "warmth in the burrow",
+   "roof leak",
+   "sod houses",
+   "Shelters, Shacks and Shanties",
+   "violet mushrooms",
+   "hedgehogs",
+   "tall grey bird"
+  ],
+  "unlocked": []
  }
 ]

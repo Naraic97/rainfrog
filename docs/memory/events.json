@@ -1,122 +1,6 @@
 {
  "events": [
   {
-   "t": 1798255152986,
-   "kind": "workshop",
-   "label": "Used speaker to make a quiet listening spot on the stones where soft hums can be. I carry the cloth-faced speaker down from the bench and set it on the flat stones by the damp moss. I tuck it so its little holes face the sky, then press my nose to the cloth and wait.",
-   "text": "I feel a little proud that the humming thing now has a home, ready for when the rain drums start."
-  },
-  {
-   "t": 1798255578765.9565,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798255612596.9695,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798255648486.006,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798255661722,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798255694800.7244,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798255729042,
-   "kind": "make",
-   "label": "tried press the hard grey hoof down on the twig's end in the pit of a smooth pebble, hold it still and turn it hard and quick, to see whether it smokes or only warms",
-   "text": "He sets the hoof's point on the twig's end in the pebble's pit and turns it hard between his palms. The wood grew warm where it rubbed, and smooth. That was all.",
-   "ids": [
-    "p43",
-    "p69",
-    "o47"
-   ]
-  },
-  {
-   "t": 1798255729042,
-   "kind": "work",
-   "place": null,
-   "label": "working with the hard grey hoof off a dead tree and the",
-   "text": null
-  },
-  {
-   "t": 1798255792875,
-   "kind": "learned",
-   "label": "had a proper go at something out of “The Book of Camp-Lore and Woodcraft”",
-   "text": "Find a smooth pebble with a small hollow in one side, and see whether a dry twig can turn in it without slipping."
-  },
-  {
-   "t": 1798255801042,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798255821042,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"If the stiff sappy twig only warms, the soft dry wood in the book may be what makes the difference.\""
-  },
-  {
-   "t": 1798256036469,
-   "kind": "weather",
-   "label": "it turned grey and overcast",
-   "text": null
-  },
-  {
-   "t": 1798256181042,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798256209054.8687,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798256218461,
-   "kind": "make",
-   "label": "tried cut a notch in the soft brown inside of the hoof with the flint, lay the thin shavings under it, and spin a dry snapping stick in it between my palms, hard and quick, to see whether it smokes",
-   "text": "He cuts the notch into the soft brown inside of the hoof, lays the thin shavings beneath it, and spins the dry twig between his palms. The place where they rubbed grew too hot to touch, went brown, and smelled of smoke. His arms ache. It cracked right through.",
-   "ids": [
-    "p69",
-    "p70",
-    "p43"
-   ]
-  },
-  {
-   "t": 1798256227508,
-   "kind": "skill",
-   "label": "got better at tortoise under water (level 2)",
-   "text": null
-  },
-  {
    "t": 1798256408755.5115,
    "kind": "work",
    "place": null,
@@ -791,6 +675,115 @@
    "kind": "feeling",
    "label": "began to shiver",
    "text": "It is in his feet and working upward."
+  },
+  {
+   "t": 1798265660524.292,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798265674920,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798265708751.013,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "lying still at the back of the burrow, to get warm",
+   "text": null
+  },
+  {
+   "t": 1798265948751.013,
+   "kind": "refused",
+   "text": "you ate at the bug patch not long ago, and there is little left there until more comes"
+  },
+  {
+   "t": 1798265948751.013,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798265983245,
+   "kind": "make",
+   "label": "picked up sharp flake of flint from the workshop shelf, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798266114551,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798266148382.013,
+   "kind": "work",
+   "place": null,
+   "label": "working at something indoors, out of the cold",
+   "text": null
+  },
+  {
+   "t": 1798266179436,
+   "kind": "make",
+   "label": "tried strike the hoof's hard edge hard against the flint flake, over one small pinch of the damp shavings laid beneath, and watch for sparks to see whether a spark jumps down onto the shavings and catches",
+   "text": "In the dark he sees a dull, quick spark now and then, gone before it falls a hand's width, with a smell like hot dust. Nothing it touches is even warm. He has no fire here, so nothing catches.",
+   "ids": [
+    "p43",
+    "p72"
+   ]
+  },
+  {
+   "t": 1798266242184,
+   "kind": "learned",
+   "label": "had a proper go at something out of “Shelters, Shacks and Shanties”",
+   "text": "Push four forked sticks into the damp ground at the same height, then lay two poles through the forks to make a little raised platform."
+  },
+  {
+   "t": 1798266448382.013,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798266468382.013,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798266484869,
+   "kind": "feeling",
+   "label": "stopped shivering",
+   "text": null
+  },
+  {
+   "t": 1798266734905,
+   "kind": "make",
+   "label": "left some thin wood shavings on the ledge in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798266734905,
+   "kind": "work",
+   "place": null,
+   "label": "setting something down",
+   "text": null
+  },
+  {
+   "t": 1798266759905,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
   }
  ]
 }

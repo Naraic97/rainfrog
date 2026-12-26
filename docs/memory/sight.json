@@ -1,23 +1,29 @@
 {
-  "at": 1798265493574,
-  "x": -3.5,
-  "z": 4.8,
-  "yaw": -0.73,
-  "near": "the bug patch",
+  "at": 1798266623733,
+  "x": 5.5,
+  "z": -4.5,
+  "yaw": 2.26,
+  "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "A grassy mound rises under a dark blue-grey night sky with thin rain streaks. Pale birch trees with white trunks stand on the left beside a tall dark green pine. In the middle is a brown wooden hut with a round dark window, a stack of logs, and a low fence.",
-    "to your right": "A wooden stall with a dark sloped roof sits on the left, and a larger open building with a glowing sign reading \"NET CAFE\" stands in the middle. Strings of small coloured lights hang under its roof, and a teal umbrella stands beside it. In the foreground a small round pond with grass at its edge sits among white and pink flowers.",
-    "behind you": "A round orange-brown ring stands on a single post in the foreground, with a brown base on the grass. Behind it is a green mound with a low pile of grey stones, and dark pine trees stand at the left and right edges. Yellow flowers grow along the right side, under a dark sky with rain.",
-    "to your left": "Two tall dark green pine trees with brown trunks stand on the grass, one close on the left and one farther right. Yellow flowers grow in the grass below them, and a few pale birch trunks stand in the distance. A grey rock sits at the right edge, and thin rain streaks fall through the dim air.",
-    "above": "This is a view from high above the island. A square brown patch with rows of small plants lies on the upper left, next to a red and white striped post. A round blue pond sits at the upper right, below it a large domed green bush, and a thin light blue stream winds along the left edge. A sandy beige strip runs along the upper right corner, and many dark green and brown dots mark scattered trees and bushes."
+    "ahead": "Ahead, the picture is mostly dark sky above a flat brown ledge. On the left sits a low brown object with a pale top and a ring at one end. On the right lies a long grey-blue log with dark spots, and brown leaves fill the bottom of the picture.",
+    "to your right": "To your right there is mostly dark background. A black, rounded shape rests on the brown ledge, and a pale grey piece sits at the far left edge. Brown leaves cover the bottom of the picture.",
+    "behind you": "Looking behind you, you see a narrow opening framed by twisted brown branches, with a green grassy area beyond it. Inside the opening are a hill, dark green cone-shaped trees, bare brown trees, and some small orange and brown shapes. Thin white streaks fall through a dark blue-grey sky, and the ground in front of you is plain brown.",
+    "to your left": "To your left, a clear glass dome sits on a brown base against the dark background. Inside it are a small green cone-shaped tree and some white specks on a blue-green floor. Leaves lie at the bottom of the picture.",
+    "above": "From high above, the island is mostly green ground with scattered dark green and brown dots that are trees and bushes. A patch of brown rows with a red-and-white striped post lies on the left, and a round dark pond with pale spots sits at the top right. A large round green mound is near the centre-right, a small blue pool sits lower centre, and a thin blue-grey stream winds along the left edge."
   },
   "made": [
     {
       "id": "cmy3uosbe",
       "kind": "own",
       "name": "a quiet listening spot on the stones",
-      "text": "This close view shows a brown wooden frame with a dark green bush behind it and a small brown clay figure beside the frame. Behind them is a heap of orange-brown leaves, and a brown box with a round dark hole sits on the right."
+      "text": "This close-up shows a small wooden frame with sticks and a leafy green bush on top, with a reddish-brown rounded object beneath it. On the right is a brown box with a dark round opening. Yellow flowers grow at the lower left, a pile of brown leaves lies behind, and a pale birch-like trunk stands at the top left."
+    },
+    {
+      "id": "cmy3xkt0e",
+      "kind": "own",
+      "name": "a rain drum set out in the drizzle",
+      "text": "This close-up shows a brown wooden tray with two pale wooden strips lying on its dark surface, and a dark flat stone on the left"
     }
   ]
 }

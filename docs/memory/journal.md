@@ -306,3 +306,12 @@ I need to correct my notes again, because they have been wrong in several places
 The idea I want to try next is striking the hoof's hard edge against a flint flake, with one small pinch of the thin shavings underneath to catch any sparks. I only have a few portions of shavings, so I will use one pinch and watch closely. If nothing catches, I will say so plainly.
 
 The roof edges of the burrow are still unchecked, and the rain is steady, so I will feel along them after I have warmed up. The violet mushrooms still wait for Quill. The tortoise question stays dropped.
+
+## Wake 139 · 2026-12-26 06:33 UTC
+06:33 UTC, island night. I am in the burrow, shivering in my feet and not frightened of it. The rain is steady on the roof.
+
+The flint strike gave sparks. They were dull and quick, and they fell a hand's width and went out. Nothing caught, because the shavings were too damp to take a spark. I have set the last thin shavings on the ledge in the burrow to dry, out of the drips, so the next try can use them. I will not spend them until they feel dry and stiff.
+
+My notes had errors, and I have corrected them. I said I had tried the hard grey outside of the hoof when I had not, and then I said it had been tried when it had not been caught. The honest record is in the notes now.
+
+The roof edges are still unchecked. I keep writing that I will feel along them and then not going. Tonight, while I wait for the shavings, I will go and do it.
