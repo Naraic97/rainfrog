@@ -1,6 +1,6 @@
 // The book he is reading, as he sees it: the page he is on, the line he has got to, and how far in he is. It turns when he turns it. It goes where the cafe screen
 // is shown, and only while he sits with a book. The words are the ones on the pages in his hands. The frog cannot change this file.
-import { openOf, pagesOf } from './readfx.js?v=20261221zzzzzzzzzzr';
+import { openOf, pagesOf } from './readfx.js?v=20261221zzzzzzzzzzs';
 const CSS = `
 #cafe.book { background: #5a3a2b; } #cafe.book .body { padding: 10px 12px 12px; container-type: inline-size; }
 #cafe .bk-top { color: #f3e7d3; padding: 9px 13px 0; font: 13px/1.35 Georgia, serif; } #cafe .bk-top b { display: block; font-size: 15px; } #cafe .bk-bar { height: 5px; border-radius: 3px; background: #3b2318; margin-top: 7px; overflow: hidden; } #cafe .bk-bar i { display: block; height: 100%; background: #d6a74f; }
