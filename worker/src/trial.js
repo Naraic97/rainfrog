@@ -126,9 +126,10 @@ export function judgePrompt(m, items, intent, ctx) {
     '- If something he is holding is still itself afterwards but is not as it was (split, bent, scratched, marked, rubbed), say so in "changes" too, with its own id (p1, p2...) and one short plain phrase for how it is now, for example that two of the strands are tied together. It stays that way until he changes it again. Do this instead of telling a change in "what_happens" and leaving it out here.',
     '- If he works on something that stays where it is (a thing he made, the ground, a tree, the water) and it is changed by it, say so in "changes": its id, or "here" for the place itself, and one short plain phrase for how it is different now. Leave it empty if nothing about it really changed. He cannot carry these away or wreck them with bare hands in a few minutes.',
     '- If he lays, sets or hangs something down and leaves it there when he is done, put its id in "left", and say in "what_happens" where it lies. If he picks it up again, or only holds or works it, leave "left" empty. What is in "left" stays behind, and is not in his pack afterwards.',
+    '- "got" is true only if this go really gave him what he hoped to make or find out, and false if it did not, however near it came.',
     '- "what_happens" is one to three plain sentences, past tense, from his point of view. No game words, no numbers.',
     'Reply with strict JSON only, no other text:',
-    '{"what_happens": "...", "used_up": ["p1"], "worn": ["p2"], "new_items": [{"name": "...", "note": "...", "traits": ["..."], "build": [{"id": "p1", "lies": "flat", "on": "", "where": "middle", "held": "tied", "with": "p2", "firm": true}]}], "effect": {"belly": 0, "comfort": 0, "curiosity": 0}, "changes": [{"id": "here", "now": "..."}], "left": [], "catch": "", "high": false}',
+    '{"what_happens": "...", "used_up": ["p1"], "worn": ["p2"], "new_items": [{"name": "...", "note": "...", "traits": ["..."], "build": [{"id": "p1", "lies": "flat", "on": "", "where": "middle", "held": "tied", "with": "p2", "firm": true}]}], "effect": {"belly": 0, "comfort": 0, "curiosity": 0}, "changes": [{"id": "here", "now": "..."}], "left": [], "catch": "", "high": false, "got": true}',
   ].join('\n');
   const user = [
     `He is at ${ctx.placeName || 'a spot on the island'}. ${ctx.weather ? `The weather: ${ctx.weather}.` : ''}`,
@@ -176,7 +177,7 @@ export function readJudge(text, ids) {
   const catchText = clip(j.catch, 160);
   const changes = (Array.isArray(j.changes) ? j.changes : []).slice(0, 3).map((x) => ({ id: clip(x && x.id, 20).toLowerCase(), now: clip(x && x.now, 120) })).filter((x) => x.id && x.now.length >= 4 && !/^(nothing|none|unchanged|no change)/i.test(x.now));
   const left = pick(j.left).filter((x) => !usedUp.includes(x));
-  return { what, changes, ...(build.length > 1 ? { build } : {}), ...(left.length ? { left } : {}), usedUp, worn, items, effect: Object.keys(effect).length ? effect : null, catchText, high: j.high === true };
+  return { what, changes, ...(build.length > 1 ? { build } : {}), ...(left.length ? { left } : {}), usedUp, worn, items, effect: Object.keys(effect).length ? effect : null, catchText, high: j.high === true, ...(typeof j.got === 'boolean' ? { got: j.got } : {}) };
 }
 
 // Clay left in rain or water does not harden, whatever the judge writes: it stays soft and slumps. A backstop for the physics rule in the prompt.
@@ -229,7 +230,7 @@ export function applyTry(m, req, items, verdict, now) {
     if (items.length && !it.traits.includes('wet') && !it.traits.includes('dry')) item.wet = Math.round(items.reduce((a, i) => a + weathering.wetOf(i), 0) / items.length);
     packNext += 1; pack.push(item); made.push(item);
   }
-  const tries = [...(m.tries || []), { t: now, intent: req.intent, names: items.map((i) => i.name), ids: items.map((i) => i.id), what: verdict.what, made: made.map((x) => x.name), sc: sceneOf(m, req, items, verdict, made) }].slice(-KEEP_TRIES);
+  const tries = [...(m.tries || []), { t: now, intent: req.intent, names: items.map((i) => i.name), ids: items.map((i) => i.id), what: verdict.what, made: made.map((x) => x.name), ...(typeof verdict.got === 'boolean' ? { got: verdict.got } : {}), sc: sceneOf(m, req, items, verdict, made) }].slice(-KEEP_TRIES);
   return { pack, packNext, made, tries: thin(tries), tryAt: now, what: verdict.what };
 }
 

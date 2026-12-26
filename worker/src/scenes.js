@@ -1,6 +1,7 @@
 // What a try looked like, for the page to play: what he had in his hands, what he did with it, how often and how hard, and what came of it.
 // All of it is read out of the try itself, after it has been settled. It changes nothing on the island and he is not told of it.
 import { look } from './ropes.js';
+import { twirls } from './fire.js';
 import { sized } from './flint.js';
 import { handParts } from './handmodels.js';
 import { woodOf } from './points.js';
@@ -28,8 +29,10 @@ const ACTS = [
   ['join', /\b(put|set|fit\w*|push .* into|stand|stack\w*|lean|balance|lay|place|hang)\b/i],
   ['look', /\b(look\w*|turn\w*|hold\w*|held|feel\w*|listen\w*|weigh\w*|lift\w*|tip\w*|see)\b/i],
 ];
+const SPINRUB = /\brub\w*\s+(?:(?:the|my|a|that|this|one|his)\s+)?(?:[\w-]+\s+){0,2}?(?:stick|twig|spindle)\b[^.]*\b(?:hollow|notch|hole|hoof|smok\w*|fire|ember\w*|hot|warm\w*|heat\w*)\b/i;
 export function actOf(intent) {
   if (/\bover (?:his|my|a) knee\b/i.test(intent || '')) return 'bend';
+  if (twirls(intent || '') || SPINRUB.test(intent || '')) return 'drill'; // a stick worked for heat stands between his palms and turns
   const s = String(intent || '').replace(/^\W*(?:to|try to|i will|and see)\s+/i, '').split(/\b(?:to see|so that|because|and see|until|in case|hoping)\b/i)[0]; let best = null;
   for (const [k, re] of ACTS) { const m = s.match(re); if (m && (!best || m.index < best.i)) best = { k, i: m.index }; }
   return best ? best.k : 'look';
