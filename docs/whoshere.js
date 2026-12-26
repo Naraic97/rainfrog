@@ -1,10 +1,10 @@
 // Who is on the island at this moment, and where: him, Quill, whoever has dropped by, and the owl if it is up in its tree. It goes by the same clock as the island itself,
 // so it says what is really there to be seen. Pressing a name takes the view to them. The frog cannot change this file.
-import { map, svg } from './journey.js?v=20261221zzzzzzzzzzn';
-import { thumb } from './thumbs.js?v=20261221zzzzzzzzzzn';
-import * as life from './life.js?v=20261221zzzzzzzzzzn';
-import { owlAt } from './owl.js?v=20261221zzzzzzzzzzn';
-import { heronAt } from './heron-move.js?v=20261221zzzzzzzzzzn';
+import { map, svg } from './journey.js?v=20261221zzzzzzzzzzo';
+import { thumb } from './thumbs.js?v=20261221zzzzzzzzzzo';
+import * as life from './life.js?v=20261221zzzzzzzzzzo';
+import { owlAt } from './owl.js?v=20261221zzzzzzzzzzo';
+import { heronAt } from './heron-move.js?v=20261221zzzzzzzzzzo';
 const KEEP = ['burrow', 'pond', 'puddle', 'hill', 'mailbox', 'workshop', 'radio', 'cafe', 'shrine', 'log', 'berrybush', 'bugpatch', 'wood', 'shore', 'marsh', 'stream', 'ridge', 'blackshore', 'grove', 'springs', 'vents', 'hollow', 'sands'];
 const about = (ms) => { const m = Math.max(1, Math.round(ms / 60_000)); return m === 1 ? 'a minute' : `${m} minutes`; };
 export function whereabouts(p) {

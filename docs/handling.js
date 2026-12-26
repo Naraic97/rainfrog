@@ -1,8 +1,8 @@
 // Carrying things: he takes a thing out, holds it in front of him on the way, stoops (or reaches up) and it goes where it is going; and the same
 // the other way about when he picks something up. Only drawing: what he does is decided elsewhere. The frog cannot change this file.
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzn';
-import { liftOf } from './resting.js?v=20261221zzzzzzzzzzn';
-import { HOME } from './life.js?v=20261221zzzzzzzzzzn';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzo';
+import { liftOf } from './resting.js?v=20261221zzzzzzzzzzo';
+import { HOME } from './life.js?v=20261221zzzzzzzzzzo';
 const ease = (v) => { const x = Math.max(0, Math.min(1, v)); return x * x * (3 - 2 * x); };
 // h: what he is handling { id, act, x, z, y, up, item }. p: where he is and what he is doing (life.pose)
 export function handlingAt(h, p, done) {

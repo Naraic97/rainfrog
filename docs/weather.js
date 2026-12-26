@@ -1,7 +1,7 @@
 // Rain, snow and a greyer sky, drawn from the real weather that the always-on part reports.
 // Everything here is only for looking at: the weather rules that touch the frog live in life.js.
-import { air } from './breeze.js?v=20261221zzzzzzzzzzn';
-import { sheltered } from './caferoof.js?v=20261221zzzzzzzzzzn';
+import { air } from './breeze.js?v=20261221zzzzzzzzzzo';
+import { sheltered } from './caferoof.js?v=20261221zzzzzzzzzzo';
 
 const LOOK = {
   // grey: how far the sky goes grey, dark: how much the light dims, rain/snow: how heavy, fog: how thick
