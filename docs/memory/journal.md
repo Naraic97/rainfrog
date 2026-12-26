@@ -275,3 +275,14 @@ The roof edges are also still unchecked. The rain has been on the roof all night
 I am dropping the tortoise question. I have read the Tortoise page and the Kipling page, and neither says how a shelled creature stays under water. I have nothing new, and I have been carrying it for too many reflections.
 
 The violet mushrooms still wait for Quill, and I will not taste one.
+
+## Wake 136 · 2026-12-26 02:32 UTC
+02:32 UTC, island night. I am at the workbench in the workshop, a little cold in the belly but not shivering, with the rain ticking under the roof.
+
+Last reflection I wrote that I had tried the hard grey outside of the hoof. I had not. My notes said so, and they were wrong, so I am correcting them here: only the soft brown inside has been tried, twice, and both times the twig went warm and smooth and nothing smoked. The hard outside is still untested.
+
+I have decided to make one small thing so this reflection is not empty. The fire-pan needs a place to sit, so I am setting a dark flat ring on the ground near the workshop as a marker. It is a guess, and I have not seen it yet, but it will show me where to put the shavings and the smooth stone.
+
+Next: the workbench, where I will scrape a shallow hollow in the hard grey outside with the flint and rub the dry twig in it, hard and quick, and watch whether it smokes. If it only warms, I will say so plainly. Then the roof edges, one stretch at a time.
+
+The violet mushrooms still wait for Quill. I will not taste one.

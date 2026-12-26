@@ -1,28 +1,26 @@
 {
- "t": 1798249540410,
+ "t": 1798252324121,
  "pos": {
-  "name": "the internet cafe",
-  "x": -9.1,
-  "z": -2.55,
+  "name": "the bug patch",
+  "x": -3.5,
+  "z": 4.8,
   "uses": {
-   "browse": {
-    "doing": "at the cafe, looking things up",
-    "minutes": 5,
-    "cooldown": 5,
+   "feed": {
+    "doing": "eating at the bug patch",
+    "minutes": 10,
+    "cooldown": 90,
     "restores": {
-     "curiosity": 35,
-     "social": 10
-    },
-    "requires": "cafe"
+     "belly": 45
+    }
    }
   }
  },
- "yaw": -2.0019350675136787,
+ "yaw": -0.7310700182659089,
  "needs": {
-  "belly": 43.653714565442456,
-  "rest": 83.45851155798633,
-  "social": 81.27899803285952,
-  "curiosity": 100,
+  "belly": 86.16964500435304,
+  "rest": 79.46724807222844,
+  "social": 74.0896771438033,
+  "curiosity": 95.25474444444447,
   "comfort": 100
  },
  "cooldowns": {
@@ -33,7 +31,7 @@
   "wander": 1798237819130.0935,
   "think": 1798247390899.3333,
   "workshop:workbench": 1798229866428.5198,
-  "bugpatch:feed": 1798238748513.2917,
+  "bugpatch:feed": 1798257479575.292,
   "cafe:browse": 1798249083143.4026,
   "greet:v332985": 1798130866265.7139,
   "greet:quill": 1798165328937.4507,
@@ -54,132 +52,119 @@
   "mailbox:mail": 1798169921015.222,
   "wood:rootle": 1798174486450.518,
   "greet:v332995": 1798185177589.6562,
-  "nook:readbook": 1798238916616.2256,
+  "nook:readbook": 1798251306120.5288,
   "stray:southwest": 1798710586454.0747,
   "shore:comb": 1798224939942.2556,
   "burrow:in": 1798249814221.0674
  },
  "queue": [
   {
+   "a": "use",
+   "place": "workshop"
+  },
+  {
+   "a": "think",
+   "text": "I will scrape a shallow hollow in the hard grey outside of the hoof with the flint, then rub the dry twig in the dip and watch for smoke. If it only warms, I will say so."
+  },
+  {
    "a": "go",
    "place": "burrow"
   },
   {
-   "a": "use",
-   "place": "burrow"
-  },
-  {
-   "a": "think",
-   "text": "I will scrape a shallow hollow in the hard grey outside of the hoof with the flint, then rub the dry twig in it hard and quick and watch for smoke."
+   "a": "stay",
+   "what": "sit",
+   "said": "looking along the roof edges, one stretch at a time, for where the drips come through"
   }
  ],
  "recent": [
   "go",
   "go",
-  "use:shallows",
+  "use:nook",
+  "use:burrow",
   "go",
   "go",
-  "go",
-  "go",
-  "use:nook"
+  "use:bugpatch",
+  "use:berrybush"
  ],
  "act": {
   "kind": "use",
-  "place": "nook",
+  "place": "berrybush",
   "segs": [
    {
     "k": "walk",
-    "start": 1798248783143.4026,
-    "end": 1798248785120.5288,
+    "start": 1798252079575.292,
+    "end": 1798252082448.782,
     "from": {
-     "name": "the internet cafe",
-     "x": -9.1,
-     "z": -2.55,
+     "name": "the bug patch",
+     "x": -3.5,
+     "z": 4.8,
      "uses": {
-      "browse": {
-       "doing": "at the cafe, looking things up",
-       "minutes": 5,
-       "cooldown": 5,
+      "feed": {
+       "doing": "eating at the bug patch",
+       "minutes": 10,
+       "cooldown": 90,
        "restores": {
-        "curiosity": 35,
-        "social": 10
-       },
-       "requires": "cafe"
+        "belly": 45
+       }
       }
      }
     },
     "to": {
-     "x": -7.59,
-     "z": -4.38
+     "x": -0.2,
+     "z": 3.8000000000000003
     }
    },
    {
     "k": "walk",
-    "start": 1798248785120.5288,
-    "end": 1798248786120.5288,
+    "start": 1798252082448.782,
+    "end": 1798252083448.782,
     "from": {
-     "x": -7.59,
-     "z": -4.38
+     "x": -0.2,
+     "z": 3.8000000000000003
     },
     "to": {
-     "name": "the reading nook",
-     "x": -7.17,
-     "z": -5.29,
-     "uses": {
-      "readbook": {
-       "doing": "reading a book in the cafe",
-       "minutes": 8,
-       "cooldown": 10,
-       "restores": {
-        "curiosity": 30,
-        "comfort": 12,
-        "social": 4
-       },
-       "requires": "library"
-      }
-     }
+     "x": 0.8,
+     "z": 3.8000000000000003
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798252083448.782,
+    "end": 1798252090463.152,
+    "from": {
+     "x": 0.8,
+     "z": 3.8000000000000003
+    },
+    "to": {
+     "x": 9.1,
+     "z": 5.2
     }
    },
    {
     "k": "do",
-    "start": 1798248786120.5288,
-    "end": 1798249746120.5288,
+    "start": 1798252090463.152,
+    "end": 1798252450463.152,
     "at": {
-     "name": "the reading nook",
-     "x": -7.17,
-     "z": -5.29,
-     "uses": {
-      "readbook": {
-       "doing": "reading a book in the cafe",
-       "minutes": 8,
-       "cooldown": 10,
-       "restores": {
-        "curiosity": 30,
-        "comfort": 12,
-        "social": 4
-       },
-       "requires": "library"
-      }
-     }
+     "x": 9.1,
+     "z": 5.2
     },
-    "planned": 960000,
-    "use": "readbook",
-    "place": "nook",
-    "doing": "reading a book in the cafe",
+    "planned": 360000,
+    "use": "pick",
+    "place": "berrybush",
+    "doing": "picking berries from the bush",
     "restores": {
-     "curiosity": 30,
-     "comfort": 12,
-     "social": 4
+     "belly": 20,
+     "comfort": 6
     },
-    "cooldownKey": "nook:readbook",
-    "cooldownMs": 600000
+    "cooldownKey": "berrybush:pick",
+    "cooldownMs": 4500000
    }
   ],
-  "start": 1798248783143.4026,
-  "end": 1798249746120.5288,
+  "start": 1798252079575.292,
+  "end": 1798252450463.152,
   "intent": {
    "a": "use",
-   "place": "nook"
+   "place": "berrybush"
   }
  },
  "seed": 1337,
@@ -193,16 +178,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798249155318,
+  "at": 1798252273072,
   "kind": "partly",
   "code": 2,
-  "tempC": 2.7,
+  "tempC": 3.8,
   "rainMm": 0,
-  "windKmh": 16,
-  "windFrom": 232,
-  "cloud": 37,
+  "windKmh": 17,
+  "windFrom": 222,
+  "cloud": 42,
   "day": true,
-  "humidity": 66,
+  "humidity": 64,
   "own": true
  },
  "things": [
@@ -236,7 +221,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798249475977,
+   "watered": 1798252273072,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -631,14 +616,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798249475977,
+   "watered": 1798252273072,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 80.07266510168614,
+   "grown": 80.84993159375135,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798249475977,
+   "grownAt": 1798252273072,
    "sawLook": "a twig with a few soft green shoots coming from its buds"
   },
   {
@@ -1948,7 +1933,7 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 0.9278554192028594,
+ "flow": 0.9104502851571681,
  "qctx": {
   "home": null,
   "doing": {
@@ -1963,15 +1948,15 @@
   }
  },
  "ate": [
-  "shore",
-  "bugpatch",
   "bugpatch",
   "shallows",
   "berrybush",
-  "shallows"
+  "shallows",
+  "bugpatch",
+  "berrybush"
  ],
  "fireAt": null,
- "chill": 47,
+ "chill": 59,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -1980,7 +1965,7 @@
   "marsh",
   "wood"
  ],
- "strain": 5,
+ "strain": 8,
  "walls": [
   {
    "x": -3.18,
@@ -2031,12 +2016,12 @@
  "rainAt": 1798238511948,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798249215898,
+  "at": 1798251469975,
   "words": [
-   "curious"
+   "hungry"
   ]
  },
- "bookRest": 0,
+ "bookRest": 1798254306120.5288,
  "indoors": {
   "pack": [
    "p68",
@@ -2049,7 +2034,7 @@
   "damp": false,
   "read": "The Book of Camp-Lore and Woodcraft"
  },
- "stayed": "sit",
+ "stayed": "door",
  "skills": [
   {
    "key": "rain frogs",
@@ -2132,7 +2117,7 @@
   {
    "key": "drum tuning",
    "name": "drum tuning",
-   "xp": 170.7,
+   "xp": 176.7,
    "level": 4
   },
   {
@@ -2262,5 +2247,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798249549738
+ "plannedAt": 1798252335787
 }

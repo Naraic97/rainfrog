@@ -1,98 +1,6 @@
 {
  "events": [
   {
-   "t": 1798234791918,
-   "kind": "weather",
-   "label": "it started to drizzle",
-   "text": null
-  },
-  {
-   "t": 1798234898136.3582,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798234930963.7637,
-   "kind": "refused",
-   "text": "you have only just been sitting and thinking"
-  },
-  {
-   "t": 1798234930963.7637,
-   "kind": "use",
-   "place": "nook",
-   "label": "reading a book in the cafe",
-   "text": null
-  },
-  {
-   "t": 1798234973591,
-   "kind": "browse",
-   "label": "read some more of Shelters, Shacks and Shanties (22% through) in the cafe reading nook (looked up “library: Shelters, Shacks and Shanties”)",
-   "text": "Picking up where it left off: Such a diagonal board at each end will hold the side in place until the opposite side is raised and similarly supported. It is now a simple thing to slip the end plates in place under the side-plates until their outside edges are even with the outside of the corner posts. A long wire…"
-  },
-  {
-   "t": 1798235350249,
-   "kind": "learned",
-   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
-   "text": "Set green, growing sod up on edge against the wire netting, with the grass facing outward. / Fill the space between the two walls, at least a foot apart, with mud or dirt, then plaster against the sod with mud and stones. / \"Eaves\" seems to be the lower edge of a roof, where poles are pegged so the sod does not slide off. / Wants to know: Will the grass on the roof of that sod house keep drinking rain and stay green, or will the roof dry out like a log in the sun?"
-  },
-  {
-   "t": 1798235424213.0007,
-   "kind": "use",
-   "place": "burrow",
-   "label": "settled in the burrow, out of the rain",
-   "text": null
-  },
-  {
-   "t": 1798235753052,
-   "kind": "make",
-   "label": "made a picture on the wall of his burrow: “Grass house with a low door”",
-   "text": "The house sits low and hairy like it grew there, and the long stalks hanging off the edge are the part I like, though the door came out a bit dark and lumpy."
-  },
-  {
-   "t": 1798235797040.4062,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798235817040.4062,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798236033302,
-   "kind": "work",
-   "place": null,
-   "label": "picking up A small piece of charcoal",
-   "text": null
-  },
-  {
-   "t": 1798236033302,
-   "kind": "make",
-   "label": "set three loose sticks down on the ledge in the burrow, to have room for what I came for",
-   "text": null
-  },
-  {
-   "t": 1798236033302,
-   "kind": "make",
-   "label": "picked up A small piece of charcoal in the burrow, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798236033302,
-   "kind": "make",
-   "label": "tried draw a low grass house with stalks at the eaves on the burrow wall beside my grass house picture, to see whether the charcoal shows the roof better than claws did",
-   "text": "He takes the charcoal in his claws and draws a low house with a sloping roof on the earth wall beside the pale pebble smear. Short dark strokes run along the eaves where the stalks would hang, and they show clearer and blacker than the claw marks did. The charcoal crumbles a little at its edge as he presses and drags, and it leaves dust on his fingers.",
-   "ids": [
-    "p23"
-   ]
-  },
-  {
    "t": 1798236107169,
    "kind": "skill",
    "label": "got better at charcoal (level 2)",
@@ -809,6 +717,96 @@
    "kind": "browse",
    "label": "read some more of The Book of Camp-Lore and Woodcraft (9% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
    "text": "Picking up where it left off: THE BOW STRING The objection to whang string or belt lacing is that it is apt to be too greasy, so if one can secure a strip of buckskin, a buckskin thong about two inches wide, and twist it into a string, it will probably best serve the purpose (Fig. 6). THE SPINDLE The spindle is the…"
+  },
+  {
+   "t": 1798249724598,
+   "kind": "learned",
+   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+   "text": "The fire-board is a flat stick about eleven inches long with notches cut near its edge to hold the end of the spindle / To make fire, press your left foot on the board, hold the spindle in a thimble with your left hand, and draw the bow back and forth like a fiddle until smoke shows and the spark forms / Cedar bark, dry birch bark, and very fine dry grass make good tinder, and a charred rag can be put out by smothering it under a folded paper. / Wants to know: Whether the squirrels and mice on this island gather the same soft shredded bark for their nests, and whether I could ever find a puff-ball near the edge of the wood."
+  },
+  {
+   "t": 1798249790824,
+   "kind": "browse",
+   "label": "read some more of The Book of Camp-Lore and Woodcraft (11% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
+   "text": "Picking up where it left off: At this stage you gently fan the smoking embers with one hand. If you fan it too briskly, as often happens, the powder will be blown away. As soon as you are satisfied that you have secured a spark, lift the powdered embers on the fire-pan and place carefully on top of it a bunch of…"
+  },
+  {
+   "t": 1798250168739,
+   "kind": "learned",
+   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+   "text": "Once the spark is caught, lift the dust and set it on a bunch of tinder, then blow until it bursts into flame / The co-li-li is a fire saw made from two halves of dry bamboo: one half has a groove and loose inner fibres, and the sharp edge of the other half is sawed through the groove until the dust chars and… / A plow stick is a fire-board with a gutter in it, and a stick pushed up and down the gutter makes the dust and then the fire / Wants to know: How can a sunglass or a clear piece of glass make fire from the sun, when I only know sunlight as warm light on my leaf?"
+  },
+  {
+   "t": 1798250234671,
+   "kind": "browse",
+   "label": "read some more of The Book of Camp-Lore and Woodcraft (13% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
+   "text": "Picking up where it left off: But as the sun is not always visible, as lenses are not supposed to grow in the wild woods and were not to be found in the camps and log cabins of the pioneers, and as watch crystals have short lives in the woods, we will pass this method of fire making without matches as one which…"
+  },
+  {
+   "t": 1798250664194,
+   "kind": "learned",
+   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+   "text": "Refugees fleeing an uprising once made fire by rubbing sticks made from the splinters of a lightning-struck tree, because they had left their flints behind. / To use the fire piston, pull the piston up, put the fungus in, and push down as fast as you can, because the squeezed air makes the fungus catch. / Flint seems to be a hard stone that makes sparks when struck, but I have never seen it, so I am only guessing. / Wants to know: How does a spark get from a stone to the tinder without touching it, and does the cedar bark catch as easily as the fungus?"
+  },
+  {
+   "t": 1798250706120.5288,
+   "kind": "use",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, looking out",
+   "text": null
+  },
+  {
+   "t": 1798250730354,
+   "kind": "go",
+   "place": "bugpatch",
+   "label": "having a look around at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1798250759912.6255,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798250790721.251,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, looking out",
+   "text": null
+  },
+  {
+   "t": 1798251469975,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch, crunching small beetles",
+   "text": null
+  },
+  {
+   "t": 1798251535206,
+   "kind": "weathered",
+   "label": "went back to a grey felty lump, lying by the bug patch: it is nearly dry",
+   "text": null
+  },
+  {
+   "t": 1798252079575.292,
+   "kind": "use",
+   "place": "berrybush",
+   "label": "picking berries from the bush",
+   "text": null
+  },
+  {
+   "t": 1798252090404,
+   "kind": "weathered",
+   "label": "went back to a flat stone roof propped on two pebbles, left by the berry bush: it is dry",
+   "text": null
+  },
+  {
+   "t": 1798252090404,
+   "kind": "weathered",
+   "label": "went back to a grey felty lump, lying by the berry bush: it is nearly dry",
+   "text": null
   }
  ]
 }

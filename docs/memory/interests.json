@@ -4,11 +4,11 @@
    "key": "warmth in the burrow",
    "name": "warmth in the burrow",
    "strength": 3,
-   "why": "The fur, grass loop and oak mat seem to take a little chill off. I still want to see whether they hold through a full rest.",
+   "why": "The fur, grass loop and oak mat seem to take the chill off. I want to see whether they hold through a full rest.",
    "first": 131,
    "firstAt": "2026-12-25 18:31 UTC",
-   "last": 135,
-   "mentions": 5,
+   "last": 136,
+   "mentions": 6,
    "history": [
     [
      131,
@@ -28,6 +28,34 @@
     ],
     [
      135,
+     3
+    ],
+    [
+     136,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "friction fire",
+   "name": "friction fire",
+   "strength": 3,
+   "why": "The soft inside only warmed the twig. The hard grey outside is the next real test, and the marker for the fire-pan is set down.",
+   "first": 134,
+   "firstAt": "2026-12-26 00:31 UTC",
+   "last": 136,
+   "mentions": 3,
+   "history": [
+    [
+     134,
+     2
+    ],
+    [
+     135,
+     2
+    ],
+    [
+     136,
      3
     ]
    ]
@@ -127,8 +155,8 @@
    "why": "Looked at from every side. Waiting for Quill to say which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 135,
-   "mentions": 19,
+   "last": 136,
+   "mentions": 20,
    "history": [
     [
      117,
@@ -205,77 +233,9 @@
     [
      135,
      2
-    ]
-   ]
-  },
-  {
-   "key": "tall grey bird",
-   "name": "tall grey bird",
-   "strength": 2,
-   "why": "It comes to the water and watches me. I stay out of its way.",
-   "first": 119,
-   "firstAt": "2026-12-25 00:24 UTC",
-   "last": 135,
-   "mentions": 15,
-   "history": [
-    [
-     119,
-     2
     ],
     [
-     120,
-     2
-    ],
-    [
-     121,
-     2
-    ],
-    [
-     122,
-     2
-    ],
-    [
-     123,
-     2
-    ],
-    [
-     124,
-     2
-    ],
-    [
-     126,
-     2
-    ],
-    [
-     127,
-     2
-    ],
-    [
-     128,
-     2
-    ],
-    [
-     129,
-     2
-    ],
-    [
-     130,
-     2
-    ],
-    [
-     131,
-     2
-    ],
-    [
-     133,
-     2
-    ],
-    [
-     134,
-     2
-    ],
-    [
-     135,
+     136,
      2
     ]
    ]
@@ -284,11 +244,11 @@
    "key": "sod houses",
    "name": "sod houses",
    "strength": 2,
-   "why": "I want to know how the turf is held at the eaves. My small mound is only a guess.",
+   "why": "How turf is held at the eaves. My small mound is only a guess.",
    "first": 133,
    "firstAt": "2026-12-25 22:30 UTC",
-   "last": 135,
-   "mentions": 3,
+   "last": 136,
+   "mentions": 4,
    "history": [
     [
      133,
@@ -300,6 +260,10 @@
     ],
     [
      135,
+     2
+    ],
+    [
+     136,
      2
     ]
    ]
@@ -311,13 +275,9 @@
    "why": "Quill lives near. I want to ask him about the tall ones' coverings when he is close.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 135,
-   "mentions": 74,
+   "last": 136,
+   "mentions": 75,
    "history": [
-    [
-     90,
-     2
-    ],
     [
      91,
      2
@@ -473,25 +433,9 @@
     [
      135,
      2
-    ]
-   ]
-  },
-  {
-   "key": "friction fire",
-   "name": "friction fire",
-   "strength": 2,
-   "why": "The soft inside only warmed the twig. The hard grey outside has not been tried yet, and that is the next test.",
-   "first": 134,
-   "firstAt": "2026-12-26 00:31 UTC",
-   "last": 135,
-   "mentions": 2,
-   "history": [
-    [
-     134,
-     2
     ],
     [
-     135,
+     136,
      2
     ]
    ]
@@ -500,12 +444,88 @@
    "key": "roof leak",
    "name": "roof leak",
    "strength": 2,
-   "why": "The rain is ticking on the roof and most stays out. I still have to look along the edges with my own eyes.",
+   "why": "Rain is ticking on the roof and most stays out. I still have to look along the edges with my own eyes.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 135,
-   "mentions": 2,
+   "last": 136,
+   "mentions": 3,
    "history": [
+    [
+     134,
+     2
+    ],
+    [
+     135,
+     2
+    ],
+    [
+     136,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "tall grey bird",
+   "name": "tall grey bird",
+   "strength": 2,
+   "why": "It comes to the water and watches me. I stay out of its way.",
+   "first": 119,
+   "firstAt": "2026-12-25 00:24 UTC",
+   "last": 135,
+   "mentions": 15,
+   "history": [
+    [
+     119,
+     2
+    ],
+    [
+     120,
+     2
+    ],
+    [
+     121,
+     2
+    ],
+    [
+     122,
+     2
+    ],
+    [
+     123,
+     2
+    ],
+    [
+     124,
+     2
+    ],
+    [
+     126,
+     2
+    ],
+    [
+     127,
+     2
+    ],
+    [
+     128,
+     2
+    ],
+    [
+     129,
+     2
+    ],
+    [
+     130,
+     2
+    ],
+    [
+     131,
+     2
+    ],
+    [
+     133,
+     2
+    ],
     [
      134,
      2
@@ -4153,12 +4173,12 @@
   {
    "text": "to try the hard grey outside of the hoof for fire",
    "first": 134,
-   "last": 135
+   "last": 136
   },
   {
    "text": "to find where the rain gets in at the burrow roof edges",
    "first": 133,
-   "last": 135
+   "last": 136
   }
  ],
  "pastWants": [
