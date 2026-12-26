@@ -1,4 +1,4 @@
-{ "on": { "say": "croak", "rain": "drip", "look": "tick" },
+{ "on": { "say": "croak", "rain": "drip", "look": "tick", "smell": "puff" },
   "sounds": {
     "croak": { "notes": [
       { "wave": "triangle", "from": 420, "to": 300, "at": 0, "dur": 0.12, "gain": 0.5 },
@@ -6,6 +6,8 @@
     "drip": { "notes": [
       { "wave": "sine", "from": 700, "to": 300, "at": 0, "dur": 0.2, "gain": 0.35 } ] },
     "tick": { "notes": [
-      { "wave": "triangle", "from": 1200, "to": 900, "at": 0, "dur": 0.05, "gain": 0.3 } ] }
+      { "wave": "triangle", "from": 1200, "to": 900, "at": 0, "dur": 0.05, "gain": 0.3 } ] },
+    "puff": { "notes": [
+      { "wave": "triangle", "from": 260, "to": 170, "at": 0, "dur": 0.3, "gain": 0.2, "low": 900 } ] }
   }
 }

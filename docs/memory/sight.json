@@ -1,23 +1,23 @@
 {
-  "at": 1798317205854,
+  "at": 1798321523596,
   "x": -9.3,
   "z": 2.6,
-  "yaw": -1.48,
+  "yaw": -1.52,
   "near": "the workshop",
   "inCafe": false,
   "views": {
-    "ahead": "You are inside a wooden hut looking ahead. Shelves on the walls hold a glass jar, bowls, and a tan lump, and a dark table stands in the middle. A pale blob sits on the floor on the right, with small pebbles on the left and a blurry pale shape floating in the middle.",
-    "to your right": "To your right is a long, open-sided wooden shelter with a sloped roof and a low tan wall along its front. Thin pine trees and a bare, twiggy tree stand behind it. Grass covers most of the ground in front, and a flat-topped tree sits on a hill at the far left.",
-    "behind you": "Behind you is a blue-roofed canopy on two posts, with a rounded green-tan dome beyond it. A ring of dark rocks sits on the grass in the middle, with a brown log and a pale ring lying nearby. A wooden bench is on the right, and tall dark-green pines and bare trees fill the background under a pale grey sky.",
-    "to your left": "To your left, a brown wall edge with shelves fills the right side of the picture. In front lies a lumpy brown heap on the grass, beside a grey boulder and an orange-brown box on a stand. A dry brown pile sits near a wooden fence on the left, with pines and bare trees behind.",
-    "above": "This is a view from high above the whole island, with the pond shown as water. A square patch of rows with small plants lies in the upper left, and a round pond sits at the top right. A small pond is in the lower middle, and a thin blue stream winds down the left edge. Dark green trees are scattered across the grass, and pale sand fills the right and corner edges."
+    "ahead": "Looking ahead into a brown wooden enclosure with shelves holding jars, stones, and small bowls. A pale pile of lumpy rock sits on the floor near the front, and beyond the open side you can see dark green pointed trees and a grey sky.",
+    "to your right": "To the right is a long wooden shelter with a dark brown sloping roof and a low beige wall along its front. Through the open sides you can see a thin bare tree, a pine tree, and a few flat-topped purple plants on the grassy ground.",
+    "behind you": "Behind you, a dark round patch on the grass holds a pile of black lumps and a brown log. Nearby are a small blue-roofed table, tan wooden stumps, a tan ring lying on the grass, and a grey boulder in the bottom right corner. Tall pine trees, bare pale trees, and patches of yellow, pink, and white flowers fill the background.",
+    "to your left": "To your left, the edge of a brown wooden wall stands close by, with a small shelf on its side. On the grass are a lumpy brown rock pile and a couple of grey boulders, and behind them sit a small brown box, bare trees, pine trees, and a grassy slope.",
+    "above": "This is a view from high above the whole island, with the blue pond at the upper right and a smaller pool near the center bottom. A plot of brown rows with green plants sits at the upper left, and a thin blue stream winds down the left edge. Sandy ground runs along the right side, with scattered rocks and dark green bushes across the rest."
   },
   "made": [
     {
-      "id": "cmy4j3lj8",
+      "id": "cmy4jhby4",
       "kind": "own",
-      "name": "a soft drum-sound",
-      "text": "A close-up shows a terracotta pot tipped on its side in the grass, with a thin yellow band around it. A dark green pine stands behind it, and a bushy green shrub sits to the right. Purple-topped rocks, tall"
+      "name": "a quiet place by a puddle where the",
+      "text": "A close view of a small wooden frame with a yellow cloth top, set on the grass near"
     }
   ]
 }

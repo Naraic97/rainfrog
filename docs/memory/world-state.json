@@ -1,25 +1,25 @@
 {
- "t": 1798317379565,
+ "t": 1798321674983,
  "pos": {
   "x": -9.3,
   "z": 2.6
  },
- "yaw": -1.4840579881189115,
+ "yaw": -1.5220544754849652,
  "needs": {
-  "belly": 55.53711006233704,
-  "rest": 80.63599346724747,
-  "social": 52.94436691532827,
-  "curiosity": 99.23838888888888,
-  "comfort": 100
+  "belly": 51.67367672900376,
+  "rest": 74.2426841462409,
+  "social": 51.17625793458084,
+  "curiosity": 100,
+  "comfort": 98.499575
  },
  "cooldowns": {
-  "berrybush:pick": 1798291078503.8325,
+  "berrybush:pick": 1798322969176.2346,
   "greet:v332983": 1798120027069.617,
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798303617268.6023,
-  "wander": 1798311274458.1243,
-  "think": 1798318562475,
-  "workshop:workbench": 1798317542475,
+  "wander": 1798320416321.347,
+  "think": 1798321108517.4202,
+  "workshop:workbench": 1798318387686,
   "bugpatch:feed": 1798315232955.292,
   "cafe:browse": 1798249083143.4026,
   "greet:v332985": 1798130866265.7139,
@@ -28,7 +28,7 @@
   "stream:dip": 1798135757426,
   "log:grub": 1798293770974.1548,
   "burrow:nap": 1798245529443.631,
-  "shrine:offerings": 1798210591399.1316,
+  "shrine:offerings": 1798321002037.2356,
   "touch:cmxudcq9e": 1798146048015.2517,
   "explore": 1798311868771.2756,
   "stray:southeast": 1798663344862.4094,
@@ -57,109 +57,47 @@
   },
   {
    "a": "think",
-   "text": "keeping the loop tight and watching for a red point"
-  },
-  {
-   "a": "say",
-   "text": "blowing on the red point"
-  },
-  {
-   "a": "think",
-   "text": "waiting for the glow to show before I blow"
+   "text": "Blow gently on the red point while it is still lit, before it greys."
   }
  ],
  "recent": [
-  "go",
   "think",
   "go",
-  "use:workshop",
+  "wander",
   "go",
-  "use:workshop",
-  "think",
-  "use:workshop"
+  "go",
+  "go",
+  "go",
+  "think"
  ],
  "act": {
-  "kind": "stay",
-  "place": "burrow",
+  "kind": "think",
+  "place": null,
   "segs": [
    {
-    "k": "walk",
-    "start": 1798317242475,
-    "end": 1798317245991.8247,
-    "from": {
+    "k": "do",
+    "start": 1798321359674.9456,
+    "end": 1798321719674.9456,
+    "at": {
      "x": -9.3,
      "z": 2.6
     },
-    "to": {
-     "x": -5.2,
-     "z": 1.6
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798317245991.8247,
-    "end": 1798317253639.3462,
-    "from": {
-     "x": -5.2,
-     "z": 1.6
-    },
-    "to": {
-     "x": 3.0233366425493724,
-     "z": -2.4736390711767595
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798317253639.3462,
-    "end": 1798317255056.013,
-    "from": {
-     "x": 3.0233366425493724,
-     "z": -2.4736390711767595
-    },
-    "to": {
-     "x": 4.3390640511950185,
-     "z": -3.550143314614106
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798317255056.013,
-    "end": 1798317256306.013,
-    "from": {
-     "x": 4.3390640511950185,
-     "z": -3.550143314614106
-    },
-    "to": {
-     "x": 5.5,
-     "z": -4.5
-    }
-   },
-   {
-    "k": "do",
-    "start": 1798317256306.013,
-    "end": 1798317736306.013,
-    "at": {
-     "x": 5.5,
-     "z": -4.5
-    },
-    "planned": 480000,
-    "use": "stay",
-    "what": "sit",
-    "place": "burrow",
-    "doing": "sitting quietly in the burrow",
+    "planned": 360000,
+    "use": "think",
+    "doing": "sitting and thinking",
     "restores": {
-     "comfort": 10
+     "curiosity": 8
     },
-    "cooldownKey": "burrow:in",
-    "cooldownMs": 1500000
+    "cooldownKey": "think",
+    "cooldownMs": 1800000,
+    "text": "\"Keep the loop tight, keep my back to the wind, and blow gently when the red point shows.\""
    }
   ],
-  "start": 1798317242475,
-  "end": 1798317736306.013,
+  "start": 1798321359674.9456,
+  "end": 1798321719674.9456,
   "intent": {
-   "a": "stay",
-   "what": "sit",
-   "said": "resting in the warm burrow after the fire attempt"
+   "a": "think",
+   "text": "\"Keep the loop tight, keep my back to the wind, and blow gently when the red point shows.\""
   }
  },
  "seed": 1337,
@@ -173,16 +111,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798316751860,
+  "at": 1798321134830,
   "kind": "overcast",
   "code": 3,
-  "tempC": 3.6,
+  "tempC": 3.5,
   "rainMm": 0,
-  "windKmh": 14,
-  "windFrom": 264,
-  "cloud": 77,
+  "windKmh": 12,
+  "windFrom": 256,
+  "cloud": 84,
   "day": true,
-  "humidity": 75,
+  "humidity": 77,
   "own": true
  },
  "things": [
@@ -216,7 +154,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798317312546,
+   "watered": 1798321636759,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -611,14 +549,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798317312546,
+   "watered": 1798321636759,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 98.08690232207562,
+   "grown": 99.27089521946293,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798317312546,
+   "grownAt": 1798321636759,
    "sawLook": "a small bush of thin upright shoots, too young to spare more than one or two"
   },
   {
@@ -2226,12 +2164,12 @@
    "designTries": 0,
    "greyFix": 1,
    "clay": {
-    "wet": 73.9,
+    "wet": 71.6,
     "slump": 2.145
    },
-   "clayLook": "soft all over, its edges gone round and beginning to lean",
+   "clayLook": "soft and shapeless, sagging into itself",
    "claySaw": {
-    "slump": 1.271
+    "slump": 2.145
    }
   },
   {
@@ -2468,7 +2406,7 @@
    "designRev": 6,
    "designTries": 0,
    "clay": {
-    "wet": 74,
+    "wet": 71.7,
     "slump": 2.174
    },
    "clayLook": "soft and shapeless, sagging into itself",
@@ -3068,6 +3006,308 @@
    "designOk": true,
    "designRev": 6,
    "designTries": 0
+  },
+  {
+   "id": "cmy4vw9q5",
+   "kind": "own",
+   "name": "a ticking drop-tap",
+   "x": -3.47,
+   "z": 0.28,
+   "at": 1798317668162,
+   "madeAt": 1798317647933,
+   "watered": 1798317647933,
+   "near": "the workshop",
+   "from": "n96",
+   "model": {
+    "v": 3,
+    "parts": [
+     {
+      "shape": "sphere",
+      "size": [
+       0.18,
+       0.11,
+       0.2
+      ],
+      "pos": [
+       -0.32,
+       0.09,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#86867e",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "stone"
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.17,
+       0.12,
+       0.18
+      ],
+      "pos": [
+       0.32,
+       0.095,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#96968d",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "stone"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.07,
+       0.9,
+       0.07
+      ],
+      "pos": [
+       -0.32,
+       0.535,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#7e5d3c",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.07,
+       0.89,
+       0.07
+      ],
+      "pos": [
+       0.32,
+       0.53,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#7b5b3b",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.05,
+       0.73,
+       0.05
+      ],
+      "pos": [
+       0,
+       0.535,
+       0.055
+      ],
+      "rot": [
+       0,
+       0,
+       1.571
+      ],
+      "color": "#795939",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.05,
+       0.72,
+       0.05
+      ],
+      "pos": [
+       0,
+       0.535,
+       -0.055
+      ],
+      "rot": [
+       0,
+       0,
+       1.571
+      ],
+      "color": "#765738",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.055,
+       0.76,
+       0.055
+      ],
+      "pos": [
+       0,
+       0.925,
+       0.045
+      ],
+      "rot": [
+       0,
+       0,
+       1.571
+      ],
+      "color": "#745637",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "wrap",
+      "size": [
+       0.1,
+       0.08,
+       0.15
+      ],
+      "pos": [
+       -0.32,
+       0.535,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#d5b25f",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "reeds"
+     },
+     {
+      "shape": "wrap",
+      "size": [
+       0.1,
+       0.08,
+       0.15
+      ],
+      "pos": [
+       0.32,
+       0.535,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#d1af5e",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "reeds"
+     },
+     {
+      "shape": "wrap",
+      "size": [
+       0.085,
+       0.075,
+       0.12
+      ],
+      "pos": [
+       -0.32,
+       0.925,
+       0.02
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#cdab5c",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "reeds"
+     },
+     {
+      "shape": "wrap",
+      "size": [
+       0.085,
+       0.075,
+       0.12
+      ],
+      "pos": [
+       0.32,
+       0.925,
+       0.02
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#c9a85a",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "reeds"
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.17,
+       0.055,
+       0.15
+      ],
+      "pos": [
+       0.005,
+       0.078,
+       0
+      ],
+      "rot": [
+       0,
+       0.4,
+       0.05
+      ],
+      "color": "#8c8c83",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "stone"
+     }
+    ],
+    "stood": 2
+   },
+   "mats": [
+    "stone",
+    "sticks",
+    "reeds"
+   ],
+   "designOk": true,
+   "designRev": 6,
+   "designTries": 0
   }
  ],
  "xp": {
@@ -3135,12 +3375,12 @@
    "name": "drip sounds"
   },
   {
-   "key": "drip and ripple sounds",
-   "name": "drip and ripple sounds"
-  },
-  {
    "key": "vines and fibres",
    "name": "vines and fibres"
+  },
+  {
+   "key": "drip and ripple sounds",
+   "name": "drip and ripple sounds"
   },
   {
    "key": "drum tuning",
@@ -3215,6 +3455,10 @@
    "name": "knots and lashing"
   },
   {
+   "key": "what things are worth",
+   "name": "What things are worth"
+  },
+  {
    "key": "glass bottles",
    "name": "Glass bottles"
   },
@@ -3233,10 +3477,6 @@
   {
    "key": "leave empty",
    "name": "(leave empty)"
-  },
-  {
-   "key": "what things are worth",
-   "name": "What things are worth"
   },
   {
    "key": "shelters and shacks",
@@ -3270,39 +3510,30 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 0.8227206167798192,
+ "flow": 0.8,
  "qctx": {
   "home": null,
   "doing": {
-   "kind": "camp",
-   "where": "camp",
-   "x": -5.85,
-   "z": -20.27,
-   "start": 1798314779316,
-   "end": 1798317350985.4236,
-   "mode": "forage",
-   "label": "building his second nest, under the big trees",
-   "use": {
-    "act": "build",
-    "parts": [
-     {
-      "name": "dry oak leaves and bramble stems, dragged in the mouth from",
-      "kind": "leaves"
-     }
-    ]
-   }
+   "kind": "trip",
+   "where": "wood",
+   "x": -7.31,
+   "z": -19.41,
+   "start": 1798319388997,
+   "end": 1798328211445.5442,
+   "mode": "sniff",
+   "label": "off on a long way round, further than usual"
   }
  },
  "ate": [
-  "berrybush",
   "log",
   "bugpatch",
   "shallows",
   "bugpatch",
-  "bugpatch"
+  "bugpatch",
+  "berrybush"
  ],
  "fireAt": null,
- "chill": 56,
+ "chill": 46,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -3312,7 +3543,7 @@
   "wood",
   "sands"
  ],
- "strain": 18,
+ "strain": 13,
  "walls": [
   {
    "x": -3.18,
@@ -3360,6 +3591,11 @@
    "r": 0.93
   },
   {
+   "x": -3.47,
+   "z": 0.28,
+   "r": 0.93
+  },
+  {
    "x": 4.5,
    "z": -11,
    "r": 1.42,
@@ -3388,7 +3624,7 @@
  "rainAt": 1798288281610,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798316620057,
+  "at": 1798321134830,
   "words": [
    "hopeful"
   ]
@@ -3399,16 +3635,17 @@
    "p59",
    "p75",
    "p76",
-   "p85",
    "p69",
+   "p86",
+   "p85",
    "p80",
-   "p84"
+   "p87"
   ],
   "bed": "the flat mat of crisp oak leaves pressed",
   "damp": false,
   "read": null
  },
- "stayed": "sit",
+ "stayed": "door",
  "names": {
   "stream": "the running water",
   "ridge": "leave empty",
@@ -3418,7 +3655,7 @@
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 770.52,
+   "xp": 792.52,
    "level": 5
   },
   {
@@ -3470,15 +3707,15 @@
    "level": 5
   },
   {
-   "key": "drip and ripple sounds",
-   "name": "drip and ripple sounds",
-   "xp": 284,
+   "key": "vines and fibres",
+   "name": "vines and fibres",
+   "xp": 285.2,
    "level": 5
   },
   {
-   "key": "vines and fibres",
-   "name": "vines and fibres",
-   "xp": 265.2,
+   "key": "drip and ripple sounds",
+   "name": "drip and ripple sounds",
+   "xp": 284,
    "level": 5
   },
   {
@@ -3490,8 +3727,8 @@
   {
    "key": "plant fibres",
    "name": "plant fibres",
-   "xp": 178.9,
-   "level": 4
+   "xp": 198.9,
+   "level": 5
   },
   {
    "key": "calls",
@@ -3502,7 +3739,7 @@
   {
    "key": "tall grey bird",
    "name": "tall grey bird",
-   "xp": 127,
+   "xp": 155,
    "level": 4
   },
   {
@@ -3590,6 +3827,12 @@
    "level": 1
   },
   {
+   "key": "what things are worth",
+   "name": "What things are worth",
+   "xp": 8,
+   "level": 1
+  },
+  {
    "key": "glass bottles",
    "name": "Glass bottles",
    "xp": 6,
@@ -3620,12 +3863,6 @@
    "level": 0
   },
   {
-   "key": "what things are worth",
-   "name": "What things are worth",
-   "xp": 0,
-   "level": 0
-  },
-  {
    "key": "shelters and shacks",
    "name": "shelters and shacks",
    "xp": 0,
@@ -3638,5 +3875,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798317387508
+ "plannedAt": 1798321689216
 }

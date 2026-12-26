@@ -4,11 +4,11 @@
    "key": "friction fire",
    "name": "friction fire",
    "strength": 4,
-   "why": "The bow drill made a flame once, and the packed-shaving glow has gone grey twice. Blowing on a red point is the next thing to try.",
+   "why": "The bow drill made a flame once. The pegged glow has gone grey three times; blowing on a red point is the next thing to try.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 149,
-   "mentions": 16,
+   "last": 150,
+   "mentions": 17,
    "history": [
     [
      134,
@@ -73,6 +73,10 @@
     [
      149,
      4
+    ],
+    [
+     150,
+     4
     ]
    ]
   },
@@ -83,8 +87,8 @@
    "why": "The fur, grass loop and oak mat take the edge off the chill, and the fire at the front keeps it up.",
    "first": 131,
    "firstAt": "2026-12-25 18:31 UTC",
-   "last": 149,
-   "mentions": 18,
+   "last": 150,
+   "mentions": 19,
    "history": [
     [
      131,
@@ -156,6 +160,10 @@
     ],
     [
      149,
+     3
+    ],
+    [
+     150,
      3
     ]
    ]
@@ -275,8 +283,8 @@
    "why": "Three strikes threw dull sparks and none caught. One pinch of dry shavings is the next try.",
    "first": 143,
    "firstAt": "2026-12-26 14:35 UTC",
-   "last": 149,
-   "mentions": 7,
+   "last": 150,
+   "mentions": 8,
    "history": [
     [
      143,
@@ -305,6 +313,10 @@
     [
      149,
      2
+    ],
+    [
+     150,
+     2
     ]
    ]
   },
@@ -315,8 +327,8 @@
    "why": "It comes to the water and watches me. I stay out of its way.",
    "first": 119,
    "firstAt": "2026-12-25 00:24 UTC",
-   "last": 149,
-   "mentions": 27,
+   "last": 150,
+   "mentions": 28,
    "history": [
     [
      119,
@@ -425,6 +437,10 @@
     [
      149,
      2
+    ],
+    [
+     150,
+     2
     ]
    ]
   },
@@ -435,13 +451,9 @@
    "why": "Quill lives near. I want to ask him about the tall ones' coverings.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 149,
-   "mentions": 86,
+   "last": 150,
+   "mentions": 87,
    "history": [
-    [
-     102,
-     2
-    ],
     [
      103,
      2
@@ -597,6 +609,10 @@
     [
      149,
      2
+    ],
+    [
+     150,
+     2
     ]
    ]
   },
@@ -607,8 +623,8 @@
    "why": "The practical bits about posts, floors and ties, and the notched stick.",
    "first": 144,
    "firstAt": "2026-12-26 15:56 UTC",
-   "last": 149,
-   "mentions": 6,
+   "last": 150,
+   "mentions": 7,
    "history": [
     [
      144,
@@ -633,6 +649,10 @@
     [
      149,
      2
+    ],
+    [
+     150,
+     2
     ]
    ]
   },
@@ -643,8 +663,8 @@
    "why": "Waiting for Quill to say which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 149,
-   "mentions": 32,
+   "last": 150,
+   "mentions": 33,
    "history": [
     [
      117,
@@ -773,6 +793,10 @@
     [
      149,
      2
+    ],
+    [
+     150,
+     2
     ]
    ]
   },
@@ -783,8 +807,8 @@
    "why": "The rain gets in along the middle seam, halfway back. I keep the fire and shavings away from it.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 149,
-   "mentions": 14,
+   "last": 150,
+   "mentions": 15,
    "history": [
     [
      134,
@@ -840,6 +864,10 @@
     ],
     [
      149,
+     2
+    ],
+    [
+     150,
      2
     ]
    ]
@@ -3159,8 +3187,8 @@
    "why": "How turf is held at the eaves. My small mound is only a guess.",
    "first": 133,
    "firstAt": "2026-12-25 22:30 UTC",
-   "last": 148,
-   "mentions": 15,
+   "last": 150,
+   "mentions": 16,
    "history": [
     [
      133,
@@ -3220,6 +3248,10 @@
     ],
     [
      148,
+     1
+    ],
+    [
+     150,
      1
     ]
    ]
@@ -4597,17 +4629,17 @@
   {
    "text": "to blow gently on the red point in the pegged dust, before it greys, to see whether it becomes a flame",
    "first": 148,
-   "last": 149
+   "last": 150
   },
   {
    "text": "to strike the flint once more, over one pinch of dry shavings",
    "first": 134,
-   "last": 149
+   "last": 150
   },
   {
    "text": "to keep the fire fed with dry sticks through the wet",
    "first": 142,
-   "last": 149
+   "last": 150
   }
  ],
  "pastWants": [
