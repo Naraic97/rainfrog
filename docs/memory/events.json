@@ -1,315 +1,6 @@
 {
  "events": [
   {
-   "t": 1798224591639.8184,
-   "kind": "go",
-   "place": "bugpatch",
-   "label": "having a look around at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1798224622448.4438,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1798224666517,
-   "kind": "browse",
-   "label": "read about Shelters, Shacks and Shanties, by D. C. Beard at the cafe (looked up “how: how to keep warm in a shelter at night”)",
-   "text": "grow. I am careful to call your attention to this because I lately saw some men teaching Boy Scouts how to make camps and they were placing the boughs for the lads around the shelter with their branches pointing upward in such a manner that they could not shed the rain. These instructors were city men and…"
-  },
-  {
-   "t": 1798224932821.896,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow, out of the cold",
-   "text": null
-  },
-  {
-   "t": 1798224973376,
-   "kind": "wildfrog",
-   "label": "from the reeds comes a low, soft croak, three times in a row, a little rattly, like a wet stick drawn across a rough stone",
-   "text": null
-  },
-  {
-   "t": 1798225035818.9075,
-   "kind": "work",
-   "place": null,
-   "label": "lying still at the back of the burrow, to get warm",
-   "text": null
-  },
-  {
-   "t": 1798225216496,
-   "kind": "radio",
-   "label": "left the radio playing (NTS 1) and went on with other things",
-   "text": null
-  },
-  {
-   "t": 1798225216496,
-   "kind": "learned",
-   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
-   "text": "The fur and the grass loop keep the cold off a little better than bare earth, though only a little, so I will keep lying on them while I am in the burrow."
-  },
-  {
-   "t": 1798225216496,
-   "kind": "make",
-   "label": "picked up a loop of dry grass stems on the floor at the back of the burrow, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798225275818.9075,
-   "kind": "work",
-   "place": null,
-   "label": "picking up a tuft of brown fur",
-   "text": null
-  },
-  {
-   "t": 1798225283796,
-   "kind": "make",
-   "label": "picked up a tuft of brown fur on the floor at the back of the burrow, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798225283796,
-   "kind": "make",
-   "label": "tried the grass loop with the brown fur tucked in, lying at the back of the burrow to see whether the pair keeps my belly warm for longer than the oak mat alone",
-   "text": "He tucks the brown fur into the dry grass loop, where it lies soft and fine inside the stems, and sets the pair at the back of the burrow against the wall beside the oak mat. The dry stems rustle a little as he lowers his belly onto them, and the fur keeps some warmth in against the cold floor, though it is small.",
-   "ids": [
-    "p20",
-    "w2"
-   ]
-  },
-  {
-   "t": 1798225395818.9075,
-   "kind": "work",
-   "place": null,
-   "label": "working with the loop of dry grass stems and the tuft of",
-   "text": null
-  },
-  {
-   "t": 1798225409157,
-   "kind": "feeling",
-   "label": "stopped shivering",
-   "text": null
-  },
-  {
-   "t": 1798225467818.9075,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1798225530477,
-   "kind": "browse",
-   "label": "read about Kurma at the cafe (looked up “tortoise stays water”)",
-   "text": "Kurma (Sanskrit: कूर्म, lit. 'Turtle' or 'Tortoise'), is the second avatar of the Hindu preserver deity, Vishnu. Originating in Vedic literature such as the Yajurveda as being synonymous with the Saptarishi called Kashyapa, Kurma is most commonly associated in post-Vedic literature such as the Puranas. He…"
-  },
-  {
-   "t": 1798225781211.31,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1798225834571,
-   "kind": "browse",
-   "label": "read about Desert rain frog at the cafe (looked up “rain frogs”)",
-   "text": "Reproduction During the breeding season, which occurs between June and October, male desert rain frogs emerge from their burrows at night and call out to females using a distinctive squeaking sound. When a female hears a male's call and is interested in mating, she will approach him and the two will mate…"
-  },
-  {
-   "t": 1798226023849,
-   "kind": "weather",
-   "label": "it started to snow",
-   "text": null
-  },
-  {
-   "t": 1798226081211.31,
-   "kind": "use",
-   "place": "burrow",
-   "label": "settled in the burrow, out of the wind",
-   "text": null
-  },
-  {
-   "t": 1798226454208.3215,
-   "kind": "refused",
-   "text": "you ate at the bug patch not long ago, and there is little left there until more comes"
-  },
-  {
-   "t": 1798226454208.3215,
-   "kind": "work",
-   "place": null,
-   "label": "lying still at the back of the burrow, to get warm",
-   "text": null
-  },
-  {
-   "t": 1798226694208.3215,
-   "kind": "work",
-   "place": null,
-   "label": "going over his things by feel",
-   "text": null
-  },
-  {
-   "t": 1798226934208.3215,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798226954208.3215,
-   "kind": "use",
-   "place": "nook",
-   "label": "reading a book in the cafe",
-   "text": null
-  },
-  {
-   "t": 1798227015506,
-   "kind": "browse",
-   "label": "read some more of Shelters, Shacks and Shanties (6% through) in the cafe reading nook (looked up “library: Shelters, Shacks and Shanties”)",
-   "text": "Picking up where it left off: There is nothing in nature which has a wilder, more sylvan and charming perfume than the balsam, and the scout who has not slept in the woods on a balsam bed has a pleasure in store for him. Balsam The leaves of the balsam are blunt or rounded at the ends and some of them are even…"
-  },
-  {
-   "t": 1798227258493,
-   "kind": "weather",
-   "label": "it started to rain",
-   "text": null
-  },
-  {
-   "t": 1798227379437,
-   "kind": "learned",
-   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
-   "text": "Snap balsam twigs off with the thumb and fingers and a twist of the wrist, like breaking pipe-stems / Lay the boughs shingle-fashion, tips pointing toward the head and butts overlapping, to make a thick soft bed / An overhanging cliff keeps off rain and is easy to guard from enemies, so it makes a good place to shelter. / Wants to know: What a \"sylvan\" perfume is, since I have not heard that word, and whether a cliff roof can be made where there is no cliff."
-  },
-  {
-   "t": 1798227445959,
-   "kind": "browse",
-   "label": "read some more of Shelters, Shacks and Shanties (8% through) in the cafe reading nook (looked up “library: Shelters, Shacks and Shanties”)",
-   "text": "Picking up where it left off: But while these cliff-dwellings had reached the dignity of castles in the Southwest, in the Eastern States--Pennsylvania, for instance--the Iroquois Indians were making primitive camps and using every available overhanging cliff for that purpose. To-day any one may use a pointed stick…"
-  },
-  {
-   "t": 1798227881988,
-   "kind": "learned",
-   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
-   "text": "Lay the leafy boughs with their tips pointing down, so the rain runs off them and does not drip into the camp. / Cut a fir tree partly through so it falls, then strip the branches from its top and lay them butt-up to thatch the roof. / Peel birch bark in one whole piece by cutting a ring around the trunk at each end, slitting it between the rings, and prying it off with a blunt-edged stick. / Wants to know: What are the potsherds and bone awls the writer found under the cliffs, and what were they used for? I also wonder what Boy Scouts are, since the writer seems to think they should know how to make…"
-  },
-  {
-   "t": 1798227948125,
-   "kind": "browse",
-   "label": "read some more of Shelters, Shacks and Shanties (10% through) in the cafe reading nook (looked up “library: Shelters, Shacks and Shanties”)",
-   "text": "Picking up where it left off: Fig. 11. Fig. 12. Fig. 13. Fig. 14. [Illustration: One-night shelter. The fallen tree and the scout-master.] Using Bark To shingle with bark, cut the bark in convenient sections, commence at the bottom, place one piece of bark set on edge flat against the wall of your shelter, place a…"
-  },
-  {
-   "t": 1798228378849,
-   "kind": "learned",
-   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
-   "text": "Lay bark in overlapping rows from the bottom up, each row covering the edges of the row below by a few inches, and hold it with stakes or poles / For a lean-to, rest poles on a crosspiece laid through two forked uprights, and lay browse with its tips pointing down / Tie a frame together with green rootlets or strips of inner bark, the way the book says to lash poles. / Wants to know: What is a beaver? I have not heard the word, and I want to know what kind of creature would make a mat or a hut before I can guess whether it lives near the cliffs where I shelter."
-  },
-  {
-   "t": 1798228407457.5586,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798228438719.119,
-   "kind": "work",
-   "place": null,
-   "label": "laying his things out side by side",
-   "text": null
-  },
-  {
-   "t": 1798228446443,
-   "kind": "radio",
-   "label": "turned the radio off",
-   "text": null
-  },
-  {
-   "t": 1798228446443,
-   "kind": "make",
-   "label": "set a tuft of brown fur down on the workshop shelf, to have room for what I came for",
-   "text": null
-  },
-  {
-   "t": 1798228446443,
-   "kind": "make",
-   "label": "picked up five loose sticks from the workshop shelf, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798228446445,
-   "kind": "talk",
-   "label": "Quill made a roof of bracken fronds",
-   "text": null
-  },
-  {
-   "t": 1798228529834,
-   "kind": "found",
-   "label": "laid out the long bendy things and the odd things off his shelves, and went over them one at a time",
-   "text": "The cord is a lot of thin pale threads going round each other, and one of them alone is nothing, and he can pull on all of them together as hard as he likes. The vine is one thick piece and not many, and it is dry and stiff, and it cracks along the skin where he folds it, and at the broken end there are threads. The leather bends any way at all, and gives a little when it is pulled. The hide is hard as a chip of wood, and rattles. The grass snaps if it is bent sharply. The box is cold, and heavier than a stone that size, and something inside it ticks once when it is tipped. There is a small square hole in the side. The round thing with the crack in it has a thin needle inside that shivers and swings, and always comes to rest the same way round however he turns it. The round shut thing on the shelf is cold and smooth, and opens like a mussel, and is full of tiny toothed wheels that fit into each other. The buttons are all flat and round, and every one has little holes through the middle. Some are shell and cold, and some are wood and not cold. The snail shell weighs nothing, and the sea is not in it, but a sort of breath is. The acorn-cup stone has a dip in it that the tip of a toe fits. The stiff cap keeps its shape when he presses it, and booms a little. The seeds are hard and round and run away when he lets go of them."
-  },
-  {
-   "t": 1798228738719.119,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798228772550.1318,
-   "kind": "work",
-   "place": null,
-   "label": "working at something indoors, out of the cold",
-   "text": null
-  },
-  {
-   "t": 1798228772623,
-   "kind": "make",
-   "label": "tried to lash two of the loose sticks crossed at the middle with the double bark cord, to see whether the bark holds the crossing firm, the way the book says to lash poles for a lean-to.",
-   "text": "He lays the two dry sticks across each other at the middle and binds them with the double bark cord, winding the strands round the crossing several times and pulling hard. The cord bites firm around the crossing and holds, but when he ties off the tail the joined end slips and the wrap at that side sags a little. Now holding: crossed stick lashing.",
-   "ids": [
-    "p49",
-    "p59"
-   ]
-  },
-  {
-   "t": 1798229072550.1318,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798229101512,
-   "kind": "workshop",
-   "label": "Meant to use speaker to make a rain drum that sings back, set out in the open rain, but it came to nothing",
-   "text": null
-  },
-  {
-   "t": 1798229566428.5198,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798229601183,
-   "kind": "feeling",
-   "label": "began to shiver",
-   "text": "It is in his feet and working upward."
-  },
-  {
-   "t": 1798229601183,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
    "t": 1798229635014.013,
    "kind": "wait",
    "place": null,
@@ -778,6 +469,321 @@
    "kind": "browse",
    "label": "read some more of The Book of Camp-Lore and Woodcraft (4% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
    "text": "Picking up where it left off: This great Republic belongs to you and so does this BOOK OF CAMP-LORE AND WOODCRAFT. DAN BEARD Suffern, New York, December first, 1930. FOREWORD HIDDEN in a drawer in the antique highboy, back of the moose head in my studio, there are specimens of Indian bead work, bits of buckskin,…"
+  },
+  {
+   "t": 1798237808298,
+   "kind": "learned",
+   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+   "text": "Fire can be made by rubbing a stick in a hollow on a flat board, which is called a fire-board and a drill / Meat and fish can be cooked with no pot, pan or stove, only over a fire laid a certain way / The writer's hunting knife has a rawhide sheath, and he says he has eaten grizzly bear and smelled beaver scent. / Wants to know: What is a thimble for, if it is worn on the hand while rubbing a stick, and why does a rubbed stick make fire at all? / Wants to try: Rub a dry twig hard and quick in a small hollow scooped in a flat piece of old wood, to see whether it smokes."
+  },
+  {
+   "t": 1798237874556,
+   "kind": "browse",
+   "label": "read some more of The Book of Camp-Lore and Woodcraft (6% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
+   "text": "Picking up where it left off: KINDS OF PACKS. ALPINE RUCKSACK. ORIGIN OF BROAD BREAST STRAPS. MAKE YOUR OWN OUTFITS IX. PREPARING FOR CAMPING TRIP 165 PORTERS OF THE PORTAGE. OLD-TIME INDIAN FIGHTERS AND WILD ANIMALS. MODERN STAMPEDE FOR THE OPEN. HOW TO GET READY FOR CAMP. CUT YOUR FINGER NAILS. GO TO YOUR…"
+  },
+  {
+   "t": 1798238247698,
+   "kind": "learned",
+   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+   "text": "Joe Van Vleck's fire-kit had a thimble made of a burl, a spindle of balsam, a bow with a permanent bend, a fire-pan set under the fire-board to catch the charcoal dust that falls through the slot… / Fire-making by rubbing is called \"friction\" / A burl seems to be a knobbly lump on a tree, which I guess is what the thimble is made from, but I have not seen one, so I am not sure. / Wants to know: How does a bow get a permanent bend, and how would the spindle be twirled fast enough to make fire?"
+  },
+  {
+   "t": 1798238316616.2256,
+   "kind": "use",
+   "place": "burrow",
+   "label": "napping in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798238572360,
+   "kind": "weather",
+   "label": "it turned grey and overcast",
+   "text": null
+  },
+  {
+   "t": 1798238694351,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I was inside a sod house where the roof was a soft green lawn, and rain was drumming on the grass like small clay drums, and I was counting the drops to find the place where the water got in, but the grass kept turning into a page of the book, and the page was wet, and I could not find the edge of it before"
+  },
+  {
+   "t": 1798240129443.631,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798240144331,
+   "kind": "browse",
+   "label": "read about Hide (skin) at the cafe (looked up “rawhide and drum skins”)",
+   "text": "A hide or skin is an animal skin treated for human use. The word \"hide\" is related to the Dutch word huid and the German word Haut, which mean skin. The industry defines hides as \"skins\" of large animals e.g. cow, buffalo; while skins refer to \"skins\" of smaller animals: goat, sheep, deer, pig, fish, alligator,…"
+  },
+  {
+   "t": 1798240442836.0337,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798240475833.0452,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"I will look along the roof edges for the gap where the water gets in.\""
+  },
+  {
+   "t": 1798240835833.0452,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798240855833.0452,
+   "kind": "refused",
+   "text": "you have only just been sitting and thinking"
+  },
+  {
+   "t": 1798240855833.0452,
+   "kind": "work",
+   "place": null,
+   "label": "keeping his feet warm under him, listening to the dark",
+   "text": null
+  },
+  {
+   "t": 1798241095833.0452,
+   "kind": "work",
+   "place": null,
+   "label": "putting his home straight",
+   "text": null
+  },
+  {
+   "t": 1798241264937,
+   "kind": "work",
+   "place": null,
+   "label": "picking up a hard grey hoof off a dead tree",
+   "text": null
+  },
+  {
+   "t": 1798241264937,
+   "kind": "make",
+   "label": "set a small piece of charcoal down on the ledge in the burrow, to have room for what I came for",
+   "text": null
+  },
+  {
+   "t": 1798241264937,
+   "kind": "make",
+   "label": "picked up a hard grey hoof off a dead tree on the ledge in the burrow, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798241335204,
+   "kind": "weathered",
+   "label": "went back to a small piece of charcoal, left on the ledge in the burrow: it is dry and light",
+   "text": null
+  },
+  {
+   "t": 1798241385937,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798241420751.173,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798241461851,
+   "kind": "make",
+   "label": "put a long grey feather, one loose hedgehog spine, a smooth flat stone, a windbreak hoop of bramble, crude clay pot, crossed stick lashing and a loop of dry grass stems away on the workshop shelf, to have room in my pack",
+   "text": null
+  },
+  {
+   "t": 1798241461851,
+   "kind": "make",
+   "label": "tried rub the twig hard and quick in a small hollow scooped in the hoof, to see whether it smokes",
+   "text": "The twig grew warm where he rubbed it in the hoof's hollow, and smooth. That was all.",
+   "ids": [
+    "p43",
+    "o62"
+   ]
+  },
+  {
+   "t": 1798241461851,
+   "kind": "work",
+   "place": null,
+   "label": "working with the hard grey hoof off a dead tree and the two",
+   "text": null
+  },
+  {
+   "t": 1798241533851,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Hm."
+  },
+  {
+   "t": 1798241539851,
+   "kind": "use",
+   "place": "berrybush",
+   "label": "picking berries from the bush",
+   "text": null
+  },
+  {
+   "t": 1798241706225,
+   "kind": "weather",
+   "label": "cloud drifted over",
+   "text": null
+  },
+  {
+   "t": 1798241915341.2346,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798242016225.633,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798242256225.633,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "going through what is in his pack",
+   "text": null
+  },
+  {
+   "t": 1798242496225.633,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, looking out at the dark",
+   "text": null
+  },
+  {
+   "t": 1798242737433.9663,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "going through what is in his pack",
+   "text": null
+  },
+  {
+   "t": 1798242978642.2996,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798243218642.2996,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, looking out at the dark",
+   "text": null
+  },
+  {
+   "t": 1798243247053,
+   "kind": "make",
+   "label": "took a sharp flint flake and some sticks and twigs back from the workshop into my pack",
+   "text": null
+  },
+  {
+   "t": 1798243247053,
+   "kind": "refused",
+   "text": "TRY: there is nothing in your pack or your workshop, or lying about, with the id o32"
+  },
+  {
+   "t": 1798243247053,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798243279723.0544,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I rubbed the twig and it only went warm and smooth, with no smoke, and I think the soft wet inside of the hoof took the heat."
+  },
+  {
+   "t": 1798243289723.0544,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "The book's wood was a flat old piece, so I will try a hollow in the hard grey outside of the hoof, which is the wood my hands have not yet tested this way."
+  },
+  {
+   "t": 1798243302123.0544,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798243322123.0544,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798243815954.0674,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"The hard outside of the hoof, scraped to a hollow with the flint, may be the wood that smokes\""
+  },
+  {
+   "t": 1798243819780,
+   "kind": "wildfrog",
+   "label": "a soft rattle answers from the pond edge, close to the sound you made",
+   "text": null
+  },
+  {
+   "t": 1798244003009,
+   "kind": "go",
+   "place": "pond",
+   "label": "having a look around at the pond",
+   "text": null
+  },
+  {
+   "t": 1798244024009,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798244204009,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, looking out at the dark",
+   "text": null
+  },
+  {
+   "t": 1798244685814.9937,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "going through what is in his pack",
+   "text": null
+  },
+  {
+   "t": 1798244749691,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, looking out at the dark",
+   "text": null
   }
  ]
 }

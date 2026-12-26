@@ -9,12 +9,14 @@
 - I have heard six real rain frog recordings at the listening booth. That question is closed.
 - Quill is my friend and lives in the hedgerow. He named the violet mushrooms by the hill.
 - Vine: the plain knot held wet and when pulled dry. Soaking has not fixed the cracks at tight bends.
-- Clay: air-drying sets clay, but hardening may need great heat, which I cannot make. The crude clay pot is a rain drum with a thin skin tied on. Its far side and ragged hole give only a dull knock, about twenty times, and no ring.
-- Charcoal: rubbed on wet clay it left dark grey streaks. Once the clay was dry they were gone. Closed.
-- A tall grey bird with a yellow eye comes to the water. It frightens me, and I hide in the burrow when it is near.
-- Three grey stones in a low triangle, near the marsh-side path, are my marker for the violet mushrooms and the clay pot.
+- Clay: air-drying sets clay, but hardening may need great heat, which I cannot make. The crude clay pot is a rain drum with a dull knock and no ring. Charcoal streaks on wet clay vanished when dry. Both closed.
+- A tall grey bird with a yellow eye comes to the water. I hide in the burrow when it is near.
+- Three grey stones in a low triangle, near the marsh-side path, mark the violet mushrooms and the clay pot.
 - Inside its fur are tiny clean bones and one very small skull, all in order. I do not know what made it.
 - Storms wear me down; shelter in the burrow helps.
-- Twisted bark-fibre cord: two dry strands twisted together hold where the twist is tight, but one end slips.
+- Twisted bark-fibre cord holds where the twist is tight, but one end slips.
 - Christmas: a feast kept in church and by families, with giving between people. Closed.
-- A clear ball with a tiny island inside is a gift. It is for looking at, not for use. On the ledge in the burrow.
+- A clear ball with a tiny island inside is a gift, for looking at. On the ledge in the burrow.
+- Friction fire: rubbing a twig in a hollow of the soft inside of the grey hoof only warmed it. Next try: the hard grey outside.
+- Sod: the book says walls need mud and stones, and eaves need pegged poles so the turf stays on. I made a small sod mound as a guess at the shape, in the reading nook.
+- Warm layers (fur, grass loop, oak mat) at the back of the burrow seem to take a little chill off.

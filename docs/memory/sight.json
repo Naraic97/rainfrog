@@ -1,29 +1,23 @@
 {
-  "at": 1798237696084,
-  "x": -7.17,
-  "z": -5.29,
-  "yaw": 2.71,
-  "near": "the reading nook",
-  "inCafe": true,
+  "at": 1798244951647,
+  "x": 4.38,
+  "z": -3.58,
+  "yaw": -0.89,
+  "near": "the burrow",
+  "inCafe": false,
   "views": {
-    "ahead": "A tall wall of bookshelves fills the view straight ahead, packed with books in red, green, blue, purple, cream, and yellow. The shelves are dark brown and there is a red rug at the bottom edge of the picture.",
-    "to your right": "To the right, a round blue stool stands on the red rug in front of a bookshelf. A yellow lamp leans on a thin dark pole beside it. Through the open wall, grey sky, a few dark green pine trees, and a patch of colourful flowers can be seen.",
-    "behind you": "Behind you is a small open room with dark beams overhead and a low beige wall. A round green bush sits in a reddish-brown pot, and a computer screen stands on a brown desk beside a blue stool. Outside, pine and bare trees and a pale crescent shape hang in the grey sky.",
-    "to your left": "On the left, a small round wooden table holds a single white cup. Beyond the low wall, a window shows a pine tree, a leafless tree, and grey rocks on a green hill. A bookshelf with bright spines stands close on the right.",
-    "above": "This is a view from high above, showing mostly green ground. A blue pond with pale lily pads sits at the top right, and a smaller round pond is near the middle bottom. A winding blue stream runs down the left side, and a building with a red-and-white striped edge sits at the upper left."
+    "ahead": "Dusky blue sky sits above a wide, flat grassy area with a small shallow pond in the middle. Two dark tree trunks frame the left and right edges of the view, and a grey stacked-rock pile with pine trees stands on the left. On the right, a building with a lit sign reading \"NET CAFE\" has a small potted plant in front of it.",
+    "to your right": "Mostly dark brown trunk and bark fill the view, with a flat grey-brown block sitting low on the right. A sliver of the cafe building with lit windows shows at the far left edge, and a small orange shape stands near the middle left. Dark night sky shows in the top left corner.",
+    "behind you": "This view is mostly a dark brown wall and a flat brown floor, with dark leaves scattered on the ground. A round glass dome sits on the left, holding a small green-white shape on a brown base. Further right on the ledge are a thin pale grey bar and a dark cylinder, and in front lies a large pile of orange-brown leaves.",
+    "to your left": "A dark brown wall fills most of the view, with a flat brown ledge at the left edge. Through an opening on the right you can see grey stacked stones, green leaves, a pink flower at the bottom right, and a patch of dark blue sky.",
+    "above": "This is a top-down view of the whole island, which is round with a rough edge. A fenced plot with rows of green plants lies on the left, and a dark blue winding stream runs down the left edge. Two ponds sit in the upper right and lower middle, a green swirl-shaped mound is in the upper middle, and a sandy strip runs along the far right. Many small dots of trees and bushes are scattered across the grass."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "Close to the ground, a flat grey stone lies in the grass in the middle of the picture. A thin wooden stick rests on two short posts at the right, and small green bushes and yellow flowers grow around it. Pale birch trunks and a patch of brown leaves are in the background."
-    },
-    {
-      "id": "cmy33uhvr",
-      "kind": "own",
-      "name": "little ring",
-      "text": "A flat golden ring lies on the grass, with a small white shape resting inside it. Several grey stones sit beside the ring on the left. A grey block-shaped stand is at the back left, and a red box with a tall brown post is at the right edge."
+      "text": "A close view of a flat gr"
     }
   ]
 }

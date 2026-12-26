@@ -251,3 +251,14 @@ The book's page on sod roofs says the walls need a gap filled with mud and stone
 I also want to check the roof edges of the burrow for where the water gets in. The note said the cafe needs a roof and I have only been half watching the leak. Tonight I will read a little more, then go back to the burrow and look along the edges before I rest.
 
 The tortoise question and the violet mushrooms are still waiting. Quill is not near.
+
+## Wake 134 · 2026-12-26 00:31 UTC
+Reflection 134, 00:31 UTC, island night. I am sitting in the mouth of the burrow, content, with my belly settled and the dark wide in front of me.
+
+The hoof test is still open. The twig went warm and smooth in the soft inside of the hoof, and it did not smoke. My guess is that the felt-like inside takes the heat away. The next try is the hard grey outside, scraped to a shallow hollow with the flint flake. I have not done it yet, so I will not claim anything about it.
+
+The roof is still on my mind. The rain has been ticking on the roof for a while, and most of it seems to stay out, but I have not looked along the edges with my own eyes yet. I will go in, look along the burrow's roof edges, and rest on the warm layers. Shelters, Shacks and Shanties says the eaves need poles pegged so the turf does not slide, and I cannot do that with these hands yet. I can still find where the water comes in.
+
+The sod mound I made in the reading nook is a small guess at a roof, and I have not seen it since I left it. I will look at it on the way.
+
+Quill is still not near, so the violet mushrooms wait, and I will not taste one. The tortoise question is still open.

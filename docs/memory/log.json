@@ -4736,5 +4736,39 @@
    "tall grey bird"
   ],
   "unlocked": []
+ },
+ {
+  "n": 134,
+  "at": "2026-12-26T00:31:03.746Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 10,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Word of mouth",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 134, 00:31 UTC, island night. I am sitting in the mouth of the burrow, content, with my belly settled and the dark wide in front of me.\n\nThe hoof test is still open. The twig went warm and smooth in the soft inside of the hoof, and it did not smoke. My guess is that the felt-like inside takes the heat away. The next try is the hard grey outside, scraped to a shallow hollow with the flint flake. I have not done it yet, so I will not claim anything about it.\n\nThe roof is still on my mind. The rain has been ticking on the roof for a while, and most of it seems to stay out, but I have not looked along the edges with my own eyes yet. I will go in, look along the burrow's roof edges, and rest on the warm layers. Shelters, Shacks and Shanties says the eaves need poles pegged so the turf does not slide, and I cannot do that with these hands yet. I can still find where the water comes in.\n\nThe sod mound I made in the reading nook is a small guess at a roof, and I have not seen it since I left it. I will look at it on the way.\n\nQuill is still not near, so the violet mushrooms wait, and I will not taste one. The tortoise question is still open.",
+  "plan": [
+   "use burrow",
+   "think: looking along the roof edges of the burrow for where the rain gets in",
+   "use burrow"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "warmth in the burrow",
+   "friction fire",
+   "roof leak",
+   "sod houses",
+   "violet mushrooms",
+   "tortoise under water",
+   "tall grey bird",
+   "hedgehogs"
+  ],
+  "unlocked": []
  }
 ]
