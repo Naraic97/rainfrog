@@ -8,6 +8,7 @@ import worker, { Frog } from './src/index.js';
 import * as St from './src/settled.js';
 import * as Gr from '../docs/growth.js';
 import { K, wide } from '../docs/widen.js';
+const at2 = (x, z) => Object.values(wide(x, z)); // a spot on the first drawing of the island, where it is now
 
 const T0 = Date.UTC(2026, 11, 18, 13, 0, 0); // awake
 const worn = (s, rest = 40) => ({ ...s, needs: { ...s.needs, rest } });
@@ -4532,19 +4533,19 @@ test('the wood it is made of tells: in how it flies, what it stands, and how it 
     assert.equal(He.heronLines(sat(life.HOME.x, life.HOME.z), m, DAY0).join(' ').includes('cannot see'), true);
   });
   test('it cannot get at him indoors, and keeps off when Quill or a fire is by him', () => {
-    for (const [s, extra] of [[sat(life.HOME.x, life.HOME.z), {}], [sat(5, -8.6), { fires: [{ id: 'f1', x: 5.5, z: -8, state: 'flames', at: DAY0, fuel: 2, hot: 300 }] }]]) { let m = mind0({ heron: bird(), heronLook: DAY0 - MIN, ...extra }); for (let i = 0; i < 15; i++) ({ m } = He.heronStep(s, m, DAY0 + i * MIN, () => 0)); assert.ok(!(m.hurts || []).length); assert.ok(!m.heron || !m.heron.strikes); }
+    for (const [s, extra] of [[sat(life.HOME.x, life.HOME.z), {}], [sat(...at2(5, -8.6)), { fires: [{ id: 'f1', x: 5.5, z: -8, state: 'flames', at: DAY0, fuel: 2, hot: 300 }] }]]) { let m = mind0({ heron: bird(), heronLook: DAY0 - MIN, ...extra }); for (let i = 0; i < 15; i++) ({ m } = He.heronStep(s, m, DAY0 + i * MIN, () => 0)); assert.ok(!(m.hurts || []).length); assert.ok(!m.heron || !m.heron.strikes); }
   });
   test('close to, it strikes: he is hurt and his legs take him home, and he is alive', () => {
-    const r = He.heronStep(sat(5, -8.6), mind0({ heron: bird() }), DAY0, () => 0.1); assert.equal(r.m.hurts.length, 1); assert.equal(r.sim.queue[0].place, 'burrow'); assert.equal(r.sim.act, null); assert.equal(r.m.heronKnown.hits, 1);
+    const r = He.heronStep(sat(...at2(5, -8.6)), mind0({ heron: bird() }), DAY0, () => 0.1); assert.equal(r.m.hurts.length, 1); assert.equal(r.sim.queue[0].place, 'burrow'); assert.equal(r.sim.act, null); assert.equal(r.m.heronKnown.hits, 1);
   });
   test('whether he fights is his: what he says he does is what is done, and what he holds matters', () => {
     const m = mind0({ heron: bird(), pack: [spear] }), k = (intent, on = ['the bird']) => He.about(m, { intent, on, ids: [] }, DAY0);
     assert.equal(k('to stab at it with the point'), 'fight'); assert.equal(k('to shout at it and puff myself up'), 'noise'); assert.equal(k('to keep still until it looks away'), 'hide'); assert.equal(k('to give it the fish'), 'feed'); assert.equal(k('to shoot an arrow at it'), 'shoot'); assert.equal(k('to twist the vines into cord', []), null); assert.equal(He.about(mind0(), { intent: 'to stab the bird', on: [] }, DAY0), null);
-    const wins = (items, how = 'to stab the bird') => { let n = 0, s = 11; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; for (let i = 0; i < 400; i++) if (He.act(sat(5, -8.2), m, { intent: how, on: [], ids: [] }, items, DAY0, rnd).won) n++; return n; };
+    const wins = (items, how = 'to stab the bird') => { let n = 0, s = 11; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; for (let i = 0; i < 400; i++) if (He.act(sat(...at2(5, -8.2)), m, { intent: how, on: [], ids: [] }, items, DAY0, rnd).won) n++; return n; };
     const a = wins([]), b = wins([{ id: 'p2', name: 'a dry stick' }]), c = wins([spear]); assert.ok(a < b && b < c && c < 300, `${a} ${b} ${c}`);
   });
   test('driven off it stays away longer than if he had only gone home, and it is not killed', () => {
-    const r = He.act(sat(5, -8.2), mind0({ heron: bird({ sore: 1 }) }), { intent: 'to stab the bird', on: [], ids: ['p1'] }, [spear], DAY0, () => 0.01); assert.ok(r.won); assert.equal(r.m.heron.phase, 'leaving'); assert.ok(r.m.heronKnown.nextAt - DAY0 > 190 * HR); assert.ok(r.m.lying.some((l) => l.name === 'a long grey feather'));
+    const r = He.act(sat(...at2(5, -8.2)), mind0({ heron: bird({ sore: 1 }) }), { intent: 'to stab the bird', on: [], ids: ['p1'] }, [spear], DAY0, () => 0.01); assert.ok(r.won); assert.equal(r.m.heron.phase, 'leaving'); assert.ok(r.m.heronKnown.nextAt - DAY0 > 190 * HR); assert.ok(r.m.lying.some((l) => l.name === 'a long grey feather'));
   });
   // a whole visit, a minute at a time, with him sitting at one spot; `each` is shown where the bird is every ten seconds
   const visit = async (seed, at, each, flow = 0.7) => {
@@ -4575,15 +4576,15 @@ test('the wood it is made of tells: in how it flies, what it stands, and how it 
     m = { ...m, heronKnown: { visits: 1, last: DAY0 } }; ({ sim: s, m } = He.heronStep(s, m, DAY0, () => 0)); const c = He.heronCard(m, DAY0); assert.equal(c.here, true); assert.equal(c.saw, true); assert.equal(c.visits, 1); assert.equal(c.moments.length, 1); assert.match(c.moments[0].text, /^He saw a grey bird/);
     // a visit from before the card was kept still shows, and what is kept outlasts the list of events
     assert.equal(He.heronCard({ ...m, heronKnown: { visits: 1 } }, DAY0).moments.length, 1); assert.equal(He.heronCard({ ...m, events: [] }, DAY0).moments.length, 1);
-    const r = He.act(sat(5, -8.2), mind0({ heron: bird({ sore: 1 }) }), { intent: 'to stab the bird', on: [], ids: ['p1'] }, [spear], DAY0, () => 0.01), after = He.heronCard(r.m, DAY0 + MIN); assert.equal(after.here, false); assert.equal(after.won, 1); assert.ok(after.moments.some((x) => x.text === 'It was driven off'));
+    const r = He.act(sat(...at2(5, -8.2)), mind0({ heron: bird({ sore: 1 }) }), { intent: 'to stab the bird', on: [], ids: ['p1'] }, [spear], DAY0, () => 0.01), after = He.heronCard(r.m, DAY0 + MIN); assert.equal(after.here, false); assert.equal(after.won, 1); assert.ok(after.moments.some((x) => x.text === 'It was driven off'));
     assert.equal(brain.publicState(s, m, DAY0).heronCard.kind, 'heron');
     const told = JSON.stringify(brain.buildPrompt(s, m, DAY0, {}, {}, {})); assert.match(told, /tall grey bird/); assert.doesNotMatch(told, /\bheron\b|tall grey fisher|eat a frog/i);
   });
   test('a whole go through his mind: he sees it, says he goes for it, and that is what happens', async () => {
     net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\nIt is so big. I am going to stand.\n=== TRY ===\np1, the bird | to jab at the bird with the point\n=== PLAN ===\nwait 1\n=== END ===') }) });
-    const s = sat(5, -8.2), m = mind0({ pack: [spear], heron: bird({ alarm: { at: DAY0, thought: false, n: 1 } }), nextThinkAt: DAY0 + HR }), r = await brain.think(s, m, DAY0, 90, {}, env()); assert.equal(r.m.heronKnown.fights, 1); assert.ok(r.m.events.some((e) => e.kind === 'heron' && /tried to jab/.test(e.label))); assert.equal(r.sim.act, null); assert.ok(r.m.tries.at(-1).what.length > 10);
+    const s = sat(...at2(5, -8.2)), m = mind0({ pack: [spear], heron: bird({ alarm: { at: DAY0, thought: false, n: 1 } }), nextThinkAt: DAY0 + HR }), r = await brain.think(s, m, DAY0, 90, {}, env()); assert.equal(r.m.heronKnown.fights, 1); assert.ok(r.m.events.some((e) => e.kind === 'heron' && /tried to jab/.test(e.label))); assert.equal(r.sim.act, null); assert.ok(r.m.tries.at(-1).what.length > 10);
     // and from further off he goes up to it first
-    const f = await brain.think(sat(5, -5), { ...m, tryAt: 0 }, DAY0, 90, {}, env()); assert.ok(f.m.pendingTry && /bird/.test(f.m.pendingTry.spot)); assert.equal(f.sim.queue[0].a, 'work');
+    const f = await brain.think(sat(...at2(5, -5)), { ...m, tryAt: 0 }, DAY0, 90, {}, env()); assert.ok(f.m.pendingTry && /bird/.test(f.m.pendingTry.spot)); assert.equal(f.sim.queue[0].a, 'work');
   });
 }
 

@@ -123,7 +123,7 @@ export const KEEP_EVENTS = 400;
 const KEEP_THOUGHTS = 150;
 
 export function emptyMind() {
-  return { events: [], thoughts: [], gifts: [], thinksToday: 0, day: '', nextThinkAt: 0, nextGiftThinkAt: 0, adoptedPlanAt: 0, lastError: null, lastModel: null, started: null, weather: null, weatherTryAt: 0, creations: [], lastMakeAt: 0, interests: [], name: null, granted: [], diary: [], diaryDone: null, diaryTryAt: 0, browsing: null, browsed: [], pendingLookup: null, reading: {}, practice: {}, fileInterests: [] };
+  return { spaced: 1, events: [], thoughts: [], gifts: [], thinksToday: 0, day: '', nextThinkAt: 0, nextGiftThinkAt: 0, adoptedPlanAt: 0, lastError: null, lastModel: null, started: null, weather: null, weatherTryAt: 0, creations: [], lastMakeAt: 0, interests: [], name: null, granted: [], diary: [], diaryDone: null, diaryTryAt: 0, browsing: null, browsed: [], pendingLookup: null, reading: {}, practice: {}, fileInterests: [] };
 }
 
 const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);

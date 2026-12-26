@@ -244,7 +244,7 @@ test('visitors come from the clock: same for everyone, never more than an hour o
     seen++;
     assert.deepEqual(v, visitorAt(t + 1000 < v.end ? t + 1000 : t, seed));
     assert.ok(v.end - v.start >= 18 * MIN && v.end - v.start <= 70 * MIN);
-    assert.ok(Math.hypot(v.x, v.z) >= 3.4 && Math.hypot(v.x, v.z) <= 12.6);
+    assert.ok(Math.hypot(v.x, v.z) >= 3.4 && Math.hypot(v.x, v.z) <= 12.6 * 1.2);
   }
   assert.ok(seen > 20 && empty > 20, `${seen} present, ${empty} empty`);
 });

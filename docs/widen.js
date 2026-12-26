@@ -7,8 +7,8 @@ export const K = 1.2;
 const WHOLE = [
   [-7.86, -3.63, 3.9, 6.2], // the cafe, with the tables in front of it
   [7.35, -6.55, 0, 0, [[5.5, -4.5, 2.7, 4.6], [9.2, -8.6, 3.75, 5.8]]], // the burrow and the pond: they touch, so they move as one
-  [-11.32, 3.17, 2.3, 3.3], // the shed
-  [-8.01, 6.15, 1.0, 2.0], // the radio
+  [-11.32, 3.17, 2.95, 4.1], // the shed
+  [-8.01, 6.15, 1.0, 1.7], // the radio
   [-4.88, -10.42, 1.1, 2.4], // the shrine
   [-0.68, -7.5, 1.1, 2.4], // the mailbox
   [-3.5, 4.8, 1.5, 2.6], // the bug patch
@@ -48,3 +48,21 @@ export function narrow(x, z) {
 }
 // a thing that lies somewhere, moved to where that is now
 export const moved = (o) => ({ ...o, ...wide(o.x, o.z) });
+// What was already lying about, built or lived in when the land was spaced out goes along with it, once: every spot in his state (x and z together), but not the insides of a
+// drawing, which are measured from the thing itself. What is on the land over the water stays. Something that has been moved says so (`spaced`), and is left alone from then on.
+const INSIDE = ['model', 'art', 'parts', 'feel', 'madeOf'], r3 = (v) => Math.round(v * 1000) / 1000;
+export function shifted(o) {
+  if (Array.isArray(o)) return o.map(shifted);
+  if (!o || typeof o !== 'object') return o;
+  const out = {}; for (const k of Object.keys(o)) out[k] = INSIDE.includes(k) ? o[k] : shifted(o[k]);
+  if (Number.isFinite(o.x) && Number.isFinite(o.z)) { const p = wide(o.x, o.z); out.x = r3(p.x); out.z = r3(p.z); }
+  return out;
+}
+const prints = (l) => (l || []).map((a) => { const p = wide(a[0], a[1]); return [r3(p.x), r3(p.z), ...a.slice(2)]; });
+// one part of what is kept: how he is (sim), or all the rest (mind)
+export function spaced(o) {
+  if (!o || o.spaced) return o; const out = shifted(o); if (o.marks && !Array.isArray(o.marks)) out.marks = { ...o.marks, m: prints(o.marks.m), q: prints(o.marks.q) };
+  return { ...out, spaced: 1 };
+}
+// all of it as the page is given it, from a server that has not moved it yet
+export const spacedState = (d) => (!d || !d.sim || d.sim.spaced ? d : { ...spaced(d), sim: spaced(d.sim) });

@@ -11,7 +11,8 @@ import { ask, addLesson, loadHealth, healthSnapshot, fillLooks, restoreClay, slu
 import { wildFrogStep } from './wildfrog.js';
 import { lookBack } from './trip.js';
 import { worldStep } from './worldstep.js';
-import { saveStep, listSaves, restore } from './saves.js';
+import { save, saveStep, listSaves, restore } from './saves.js';
+import { spaced } from '../../docs/widen.js';
 import { lookOver } from './watcher.js';
 import { journeyPublic } from './journey.js';
 import { folkTalk } from './minds.js';
@@ -53,6 +54,8 @@ export class Frog {
     const s = this.state.storage;
     let sim = await s.get('sim');
     let m = (await s.get('mind')) || emptyMind();
+    // the land was spaced out: all that is his is moved along with it, once, and a copy of how it was is kept (docs/widen.js)
+    if (sim && !(sim.spaced && m.spaced)) { await save(s, sim, m, Date.now(), 'before'); sim = spaced(sim); m = spaced(m); await s.put('sim', sim); await s.put('mind', m); }
     const base = this.env.PAGES_BASE;
     const file = await getJson(`${base}/memory/world-state.json`);
     const wakeInfo = await getJson(`${base}/memory/state.json`);
@@ -65,7 +68,7 @@ export class Frog {
     const wake = (wakeInfo && wakeInfo.wakes) || 0;
     if (!sim) {
       // the very first time, carry on from the frog that the wakes have been looking after
-      sim = file && file.pos ? { ...file, queue: [] } : life.initialState(Date.now());
+      sim = file && file.pos ? { ...spaced(file), queue: [] } : life.initialState(Date.now());
       m.started = Date.now();
       m.adoptedPlanAt = 0; // so the first thing it does is follow the plan the last wake left
     }
@@ -312,8 +315,8 @@ export class Frog {
     let sim = await s.get('sim');
     const m = (await s.get('mind')) || emptyMind();
     if (!sim) { const r = await this.step(false); return { sim: r.sim, m: r.m }; } // a read never wakes the model
-    const t = tick(sim, m, Date.now());
-    return { sim: t.sim, m };
+    const M = spaced(m), t = tick(spaced(sim), M, Date.now()); // (load moves what is kept)
+    return { sim: t.sim, m: M };
   }
 }
 

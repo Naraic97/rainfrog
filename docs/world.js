@@ -52,6 +52,7 @@ import { shaken } from './drawn.js?v=20261221zzzzzzzzzzw';
 import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zzzzzzzzzzw';
 import { makeBubbles } from './bubbles.js?v=20261221zzzzzzzzzzw';
 import { faceOf } from './face.js?v=20261221zzzzzzzzzzw';
+import { spaced } from './widen.js?v=20261221zzzzzzzzzzw';
 import { readState } from './leanstate.js?v=20261221zzzzzzzzzzw';
 import { makeGround } from './groundmesh.js?v=20261221zzzzzzzzzzw';
 import { air, blow, windy, makeDrift } from './breeze.js?v=20261221zzzzzzzzzzw';
@@ -216,7 +217,7 @@ async function loadSnapshot() {
     const r = await fetch('memory/world-state.json', { cache: 'no-cache' });
     if (!r.ok) return;
     const snap = await r.json();
-    if (good(snap)) { sim = snap; lastAdvance = 0; }
+    if (good(snap)) { sim = spaced(snap); lastAdvance = 0; }
   } catch (e) { /* keep the local state */ }
 }
 loadConfig().then(loadSnapshot);

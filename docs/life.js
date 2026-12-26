@@ -127,7 +127,7 @@ export const PLACES = {
 };
 // Those are the spots on the first drawing of the island. DRAWN keeps them, for whatever is still worked out on that drawing (the ground, and all that was placed by dice); PLACES has them where they are
 export const DRAWN = Object.fromEntries(Object.entries(PLACES).map(([id, p]) => [id, id === 'cafe' ? { ...p, ...CAFE_DRAWN.pc } : id === 'nook' ? { ...p, ...CAFE_DRAWN.nook } : { ...p }]));
-for (const [id, p] of Object.entries(PLACES)) if (id !== 'cafe' && id !== 'nook') { const q = wide(p.x, p.z); p.x = Math.round(q.x * 100) / 100; p.z = Math.round(q.z * 100) / 100; }
+for (const [id, p] of Object.entries(PLACES)) if (id !== 'cafe' && id !== 'nook') { const q = id === 'stream' ? wide(-14.5, p.z) : wide(p.x, p.z); p.x = Math.round(q.x * 100) / 100; p.z = Math.round(q.z * 100) / 100; } // (at the stream he stands as near the water as he did)
 // what he has found by walking there, and what he calls it
 // thing: something he comes across, and not a place with a name of its own. It is on no list of places, and he is not asked what he calls it
 export const WILDS = Object.keys(PLACES).filter((id) => PLACES[id].wild);
@@ -618,6 +618,7 @@ export function rnd(seed, t, salt = 0) {
 
 export function initialState(now, seed = 1337, abilities = []) {
   return {
+    spaced: 1, // (widen.js)
     t: now,
     pos: { x: 0, z: 0 },
     yaw: 0.5,
