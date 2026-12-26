@@ -57,6 +57,15 @@ export function byName(m, req) {
   for (const w of req.on || []) { const p = plain(w), hit = p.length >= 4 && !/^t\d+$/.test(p) && have.find((i) => !ids.includes(i.id) && (plain(i.name) === p || plain(i.name).endsWith(` ${p}`) || plain(i.name).includes(p) && p.includes(' '))); if (hit && ids.length < MAX_TRY_ITEMS) ids.push(hit.id); else on.push(w); }
   const { on: _o, ...rest } = req; return { ...rest, ids, ...(on.length ? { on } : {}) };
 }
+// he says he is staying in to try something with things he has, and asked for no try: what he said is the try, or he would only sit there
+const HANDS_ON = /\b(?:try(?:ing)?|rub(?:s|bing)?|scrap(?:e|es|ing)|drill(?:s|ing)?|spin(?:s|ning)?|twirl\w*|rotat\w+|strik(?:e|es|ing)|knock(?:s|ing)?|tie|tying|lash\w*|scoop\w*|carv(?:e|es|ing))\b/i, NOT_THE_THING = /^(?:some|hard|soft|grey|sharp|dead|tree|small|long|short|thin|thick|piece|with|from|that|this|brown|white|black|green|flat|round|smooth|crude|little|tough|loose|broken|dried|heap|handful|bundle|pinch)$/;
+export function meantTry(m, intents, now) {
+  if (m.pendingTry || (m.tryNext || []).length || now - (m.tryAt || 0) < TRY_EVERY_MS) return null;
+  const said = (intents || []).filter((i) => i.a === 'stay' && i.said && HANDS_ON.test(i.said)).map((i) => i.said)[0]; if (!said) return null;
+  const words = new Set((said.toLowerCase().match(/[a-z]+/g) || []).map((w) => w.replace(/s$/, ''))), have = [...(m.pack || []).slice().reverse(), ...((m.workshop && m.workshop.items) || []).filter((i) => onShelf(m, i.id))];
+  const hit = [], taken = new Set(); for (const i of have) { const w = (String(i.name || '').toLowerCase().match(/[a-z]+/g) || []).map((x) => x.replace(/s$/, '')).filter((x) => x.length >= 4 && !NOT_THE_THING.test(x) && words.has(x) && !taken.has(x)); if (w.length && hit.length < MAX_TRY_ITEMS) { hit.push(i.id); for (const x of w) taken.add(x); } }
+  return hit.length ? { ids: hit, intent: said.slice(0, 200) } : null;
+}
 export function parseTry(section) {
   const line = String(section || '').split('\n')[0];
   if (!line.trim() || /^(none|no|nothing)\b/i.test(line.trim())) return null;

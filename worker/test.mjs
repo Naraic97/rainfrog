@@ -6111,3 +6111,11 @@ test('a whisper left in the frog\'s box goes to him: no gift, nothing on the pag
   assert.match(said(T0 + 3600_000), /notion has got into your head.*high rocks/); assert.doesNotMatch(said(T0 + 49 * 3600_000), /high rocks/);
   assert.ok(!JSON.stringify(brain.publicState(sim, w.m, T0)).includes('high rocks')); assert.ok(Q.whisperFrog(m0, '@whisper', T0).error);
 });
+
+test('what he says he stays in to try is tried, with the things he names, and reading is not', async () => {
+  const T = await import('./src/trial.js'), now = Date.parse('2026-12-28T09:00:00Z'), m = { pack: [{ id: 'p1', name: 'a hard grey hoof off a dead tree' }, { id: 'p2', name: 'some sticks and twigs' }, { id: 'p3', name: 'a long grey feather' }], tryAt: 0 };
+  const t = T.meantTry(m, [{ a: 'stay', said: 'sitting on the ledge with the hoof and the twig, trying the hollow' }], now);
+  assert.deepEqual([...t.ids].sort(), ['p1', 'p2']); assert.match(t.intent, /trying the hollow/);
+  assert.equal(T.meantTry(m, [{ a: 'stay', said: 'reading about hoofs and twigs' }], now), null);
+  assert.equal(T.meantTry({ ...m, tryAt: now }, [{ a: 'stay', said: 'rubbing the twig' }], now), null);
+});
