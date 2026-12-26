@@ -416,7 +416,7 @@ renderer.setAnimationLoop(() => {
   workshop.update(t, { ...wsState, busy: busyIds, radioOn: frogListens || quillListens || !!(radioKeep && radioKeep.until > nowMs()) });
   frogNotes.group.position.set(fx, gy + 1.7, fz); frogNotes.update(t, frogListens ? 1 : 0);
   quillNotes.group.position.set(quillChar.group.position.x, quillChar.group.position.y + 1.35, quillChar.group.position.z); quillNotes.update(t, quillListens ? 1 : 0);
-  creations.placeHeld({ x: fx, z: fz }, !hands && !SN && !using.length && !p.play && !p.sleeping && !life.inCafe(p) && !life.inShed(p) && ['wait', 'think', 'work', 'say'].includes(p.use || 'wait') && ['sit', 'idle', 'think', 'talk'].includes(p.mode), () => roomBy({ x: fx, z: fz }, { x: fx + Math.sin(heading + 0.8), z: fz + Math.cos(heading + 0.8) }, 1.42, 0.3), inHand ? { x: fx + Math.sin(heading) * 0.86, y: gy + foot.lift + ahead + 0.36 + Math.sin(t * 1.4) * 0.012, z: fz + Math.cos(heading) * 0.86, yaw: heading } : null);
+  creations.placeHeld({ x: fx, z: fz }, !hands && !SN && !using.length && !p.play && !p.sleeping && !life.inCafe(p) && !life.inShed(p) && ['wait', 'think', 'work', 'say'].includes(p.use || 'wait') && ['sit', 'idle', 'think', 'talk'].includes(p.mode), () => roomBy({ x: fx, z: fz }, { x: fx + Math.sin(heading + 0.8), z: fz + Math.cos(heading + 0.8) }, 1.42, 0.3), inHand ? { x: fx + Math.sin(heading) * 1.22, y: gy + foot.lift + ahead + 0.1 + Math.sin(t * 1.4) * 0.012, z: fz + Math.cos(heading) * 1.22, yaw: heading } : null);
   home.update(dt, fx, fz, life.daylight(now));
   forest.others = creations.willows();
   creations.update(now, t, life.daylight(now)); flutter.update(now, t, brood, life.daylight(now));

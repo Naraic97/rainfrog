@@ -31,11 +31,11 @@ export const LANDS = 0.62;
 const swing = (h) => (h < 0.44 ? smooth(h / 0.44) : h < LANDS ? 1 - ((h - 0.44) / (LANDS - 0.44)) ** 2 : 0.13 * Math.sin(Math.min(1, (h - LANDS) / 0.3) * Math.PI));
 // Where the two things and his two hands are, as he stands: x to his right hand, y up, z in front of him, in his own size (he is about 2 high)
 export function stand(sc, C, t) {
-  const F = sc.hard || 1, ground = !!sc.on, W = { x: -0.1, y: ground ? 0.3 : sc.up ? 0.85 : 0.62, z: ground ? 1.75 : sc.up ? 1.7 : 1.36, rx: 0.1, ry: 0, rz: 0 }, T = { x: 0.62, y: 0.72, z: 1.2, rx: 0.1, ry: 0.4, rz: 0 }, doing = C.part === 'do', h = C.h, wob = Math.sin(t * 1.4) * 0.012;
+  const F = sc.hard || 1, ground = !!sc.on, W = { x: -0.1, y: ground ? 0.3 : sc.up ? 0.7 : 0.44, z: ground ? 1.75 : sc.up ? 1.75 : 1.5, rx: 0.1, ry: 0, rz: 0 }, T = { x: 0.62, y: 0.72, z: 1.2, rx: 0.1, ry: 0.4, rz: 0 }, doing = C.part === 'do', h = C.h, wob = Math.sin(t * 1.4) * 0.012;
   let bend = 0.06, nod = 0, sway = 0, jolt = 0, lean = 0, puff = 0, mouth = 0, apart = 0, hl = null, hr = null, look = { x: 0.05, y: -0.42 };
-  if (C.part === 'take') { const u = smooth(C.u * 1.6); if (!ground) { W.y = mix(0.12, 0.78, u); W.ry = Math.sin(C.u * 5) * 0.35 * u; } T.y = mix(0.1, 0.8, smooth(C.u * 2 - 0.7)); bend = 0.3 * (1 - u) + 0.08; }
+  if (C.part === 'take') { const u = smooth(C.u * 1.6); if (!ground) { W.y = mix(0.12, 0.55, u); W.ry = Math.sin(C.u * 5) * 0.35 * u; } T.y = mix(0.1, 0.8, smooth(C.u * 2 - 0.7)); bend = 0.3 * (1 - u) + 0.08; }
   else if (C.part === 'see' || C.part === 'pause') { W.y += ground ? 0 : 0.2; W.ry = Math.sin(C.u * Math.PI * 2) * 0.5; W.rx = 0.25; T.y = 0.42; T.x = 0.85; bend = 0.12; sway = Math.sin(C.u * 6.3) * 0.05; }
-  else if (C.part === 'after') { const glad = sc.mood === 'proud', low = sc.mood === 'down'; if (!ground) W.y = glad ? mix(0.8, 1.02, smooth(C.u * 4)) + wob : low ? mix(0.8, 0.4, smooth(C.u * 3)) : 0.72 + wob; W.ry = glad ? Math.sin(t * 1.3) * 0.4 : 0; T.y = 0.4; T.x = 0.85; bend = glad ? -0.05 : low ? 0.2 : 0.05; look = glad ? { x: 0, y: -0.1 } : low ? { x: 0, y: -0.5 } : null; }
+  else if (C.part === 'after') { const glad = sc.mood === 'proud', low = sc.mood === 'down'; if (!ground) W.y = glad ? mix(0.6, 0.82, smooth(C.u * 4)) + wob : low ? mix(0.6, 0.3, smooth(C.u * 3)) : 0.52 + wob; W.ry = glad ? Math.sin(t * 1.3) * 0.4 : 0; T.y = 0.4; T.x = 0.85; bend = glad ? -0.05 : low ? 0.2 : 0.05; look = glad ? { x: 0, y: -0.1 } : low ? { x: 0, y: -0.5 } : null; }
   else if (doing) {
     const s = swing(h), a = Math.sin(h * Math.PI * 2), on = smooth(Math.min(h, 1 - h) * 5);
     switch (sc.act) {
@@ -66,7 +66,7 @@ export function stand(sc, C, t) {
       case 'shoot': { // the bow stands upright in his left hand, and the string comes back with the arrow on it
         const d = h < LOOSE.shoot ? smooth(h / 0.5) : 0, off = Math.max(0, h - LOOSE.shoot), hum = off ? Math.sin(off * 160) * 0.05 * Math.exp(-off * 22) : 0; W.x = -0.2; W.y = 1.05; W.z = 1.62; W.rx = 0; W.rz = Math.PI / 2; W.ry = Math.PI; W.flex = d; W.nock = [W.x, W.y, 1.4 - 0.38 * d + hum];
         T.x = W.x + 0.05; T.y = 1.05; T.z = W.nock[2] + ARROW / 2; T.ry = -Math.PI / 2; T.rx = 0; if (off) flight(sc, off / (1 - LOOSE.shoot), T); const loose = smooth(off / 0.2); hr = [mix(T.x + 0.06, 0.6, loose), 1.05 - 0.2 * loose, mix(1.36 - 0.38 * d, 1.1, loose)]; if (off && loose < 1) hr[0] = mix(-0.09, 0.6, loose); hl = [W.x - 0.06, 1.05, W.z - 0.06]; bend = -0.03; look = { x: 0.1, y: 0.05 }; break; }
-      default: W.y = 0.82; W.ry = Math.sin(h * Math.PI * 2) * 1.1; W.rx = 0.2 + 0.4 * Math.sin(h * Math.PI * 2 + 1); sway = Math.sin(h * Math.PI * 2) * 0.05; bend = 0.1;
+      default: W.y = 0.56; W.ry = Math.sin(h * Math.PI * 2) * 1.1; W.rx = 0.2 + 0.4 * Math.sin(h * Math.PI * 2 + 1); sway = Math.sin(h * Math.PI * 2) * 0.05; bend = 0.1;
     }
   }
   if ((C.part === 'see' || C.part === 'after' || C.part === 'pause') && (sc.act === 'throw' || sc.act === 'shoot')) { flight(sc, 1, sc.tool || ground ? T : W); hr = C.part === 'after' && sc.act === 'shoot' ? null : [0.8, 0.6, 1.0]; if (sc.act === 'throw') hl = [-0.75, 0.6, 1.0]; if (C.part === 'see') look = { x: 0.1, y: 0 }; }
