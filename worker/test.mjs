@@ -5845,12 +5845,12 @@ test('what Quill makes has to be fetched first, and comes off or not by what it 
   const L = await import('./src/quillife.js'), K = await import('./src/quillmake.js'), W = await import('./src/quillhome.js'), S = await import('./src/stock.js');
   const T = T0, sim = life.initialState(T, 1337), base = { ...quill.emptyQuill(T), things: [{ name: 'a hawthorn wedge', note: 'a worn twig', at: 1, from: 'made', made: true }], did: [], fat: 60, farAt: T };
   const idea = (name, of, how, note = '') => K.plan(base, { name, of, how, note }, T);
-  // what he says he will do decides it
-  assert.deepEqual([idea('a flat pad of moss', 'moss', 'press it down').way, idea('a pad', 'leaves', 'pile them', 'bound with grass').way, idea('a leaf cup', 'an oak leaf', 'fold it').way, idea('a peg', 'a stick', 'gnaw the end').way, idea('a flint-tipped stick', 'a stick, a flint, grass', 'push it on').way, idea('a ring', 'bramble', 'weave it round').way], ['press', 'tie', 'fold', 'gnaw', 'chip', 'tie']);
+  // what he says he will do decides it, and he sets out on nothing that a hedgehog has not learned
+  assert.deepEqual([['a flat pad of moss', 'press it down'], ['a pad', 'pile them', 'bound with grass'], ['a leaf cup', 'fold it'], ['a peg', 'gnaw the end'], ['a flint-tipped stick', 'push it on'], ['a ring', 'weave it round']].map((x) => K.wayOf(...x)), ['press', 'tie', 'fold', 'gnaw', 'chip', 'tie']);
+  for (const [n, of, how] of [['a leaf cup', 'an oak leaf', 'fold it'], ['a peg', 'a stick', 'gnaw the end'], ['a flint-tipped stick', 'a stick, a flint', 'push it on'], ['a ring', 'bramble', 'weave it round'], ['a bank-digging scraper', 'a stick', 'press it'], ['a digging stick', 'a root', 'press it']]) assert.equal(idea(n, of, how), null, n);
+  assert.equal(K.makeStale({ making: { name: 'a bank scraper', way: 'tie', at: T } }, T).making, null, 'nor does he go on with one he had begun');
   assert.equal(idea('a roof of bracken fronds', 'bracken', 'lay it'), null, 'a roof is built where it stands'); assert.equal(idea('a small idea', 'moonlight', 'think'), null); assert.ok(idea('a pad for the nest floor', 'moss', 'press it'));
   assert.deepEqual(idea('a pinned pad', 'moss, the hawthorn wedge', 'press it').parts.map((p) => [p.kind || p.thing, p.have]), [['a hawthorn wedge', true], ['moss', false]]);
-  // tying never holds, whatever luck he has; pressing mostly does
-  for (const r of [0, 0.3, 0.99]) { const q = { ...base, making: { ...idea('a ring', 'bramble', 'weave it'), parts: [{ kind: 'sticks', word: 'bramble', have: true }] } }, a = K.attempt(q, T, () => r); assert.ok(!a.made && a.q.things.length === 1 && a.q.flops.length === 1 && !a.q.making); }
   // one whole go of it: thought of, fetched, made, and the moss is gone from the wood
   let m = { ...brain.emptyMind(), events: [], quill: { ...base, making: idea('a flat pad of moss', 'moss', 'press it down') } }; const had = S.leftOf(m, 'wood', 'moss').left;
   assert.ok(L.choices(sim, m, m.quill, T, () => 0.5).includes('gather')); assert.ok(!L.choices(sim, m, m.quill, T, () => 0.5).includes('make'), 'he has nothing to make it of');
@@ -5865,6 +5865,25 @@ test('what Quill makes has to be fetched first, and comes off or not by what it 
   const roof = { name: 'a roof of bracken fronds', note: 'bound together with a bramble thread', from: 'made', made: true }; assert.equal(K.canGive(roof), false); assert.equal(K.giftOf({ things: [roof] }), null); assert.ok(K.canGive({ name: 'a blue feather', from: 'found' }));
   assert.ok(K.handmade('a little woven basket') && K.handmade('a bone needle', 'carved smooth')); assert.ok(!K.handmade('an acorn cup', 'smooth and brown') && !K.handmade('a stone with a hole', 'you can look through it') && !K.handmade('a smooth polished pebble'));
   assert.ok(K.meansToTie('I will bind the sticks at the top with grass') && !K.meansToTie('carry the thin woven stalk-mat up to the nest'));
+});
+test('what Quill did, what came of it and what is shown of it are the same thing', async () => {
+  const L = await import('./src/quillife.js'), D = await import('./src/quilldoes.js'), K = await import('./src/quillmake.js'), T = T0, sim = life.initialState(T, 1337);
+  const stick = { name: 'flint-tipped stick', note: 'A stiff grey stick with a sharp grey flint lashed to one end with damp grass.', at: T - 30 * 3600_000, from: 'made', made: true }, base = { ...quill.emptyQuill(T), things: [stick], did: [], fat: 60, farAt: T };
+  const run = (q, kind, r = 0.1, m0 = {}) => { const b = L.begin(q, kind, sim, T, () => 0.5, { ...brain.emptyMind(T), quill: q }); return { b, q: L.deedStep(sim, { ...brain.emptyMind(T), ...m0, quill: b }, b.doing.end + 1, () => null, () => r).quill }; };
+  // a hole is dug with his paws, deeper each time, and a stick is no use to him
+  const dig = 'Go up the high ridge and scrape a hollow by the rotten log with the flint-tipped stick', a = run({ ...base, own: dig }, 'own'); assert.equal(a.b.doing.use.act, 'dig'); const [apart, d1] = a.q.did.slice(-2);
+  assert.equal(apart.kind, 'apart'); assert.match(apart.came, /dropped out/); assert.equal(apart.sc.got.length, 2); assert.deepEqual(a.q.things.map((t) => t.name), ['a stiff grey stick', 'a sharp grey flint']); assert.match(d1.came, /^Pushed the stick about.*paws/); assert.match(d1.what, /^went to do/); assert.equal(d1.sc.end, 'dug'); assert.equal(a.q.holes[d1.where], 1);
+  let q = { ...base, things: [], holes: {} }; const ends = []; for (let i = 0; i < 4; i++) { const r = D.dug(q, 'wood', 'dig a hole'); q = r.q; ends.push(r.sc.end); } assert.deepEqual(ends, ['dug', 'dug', 'dug', 'none']); assert.equal(D.dug(q, 'hill', 'dig', { frost: true }).sc.end, 'none');
+  assert.equal(L.begin({ ...base, plan: { text: 'I will drag a forked root free from the fallen tree, carry it back under the hedge, and see whether it digs a hollow in the bank soil.', at: T } }, 'errand', sim, T, () => 0.5).doing.where, 'hedge');
+  assert.ok(!D.meansToDig('scrape up some dry leaves for the bed') && !D.meansToDig('dig for worms') && D.meansToDig('dig by the log')); assert.equal(D.cameApart({ things: [{ ...stick, at: T }] }, T), null, 'fresh grass holds for a day'); assert.equal(D.cameApart({ things: [{ name: 'a roof of bracken fronds', note: 'bound with a bramble thread', at: 1, from: 'made' }] }, T), null);
+  // nothing is said to have come of what came to nothing
+  for (const r of [0, 0.4, 0.9]) assert.doesNotMatch(run({ ...base, things: [], own: 'roll down the hill on purpose' }, 'own', r).q.did.at(-1).came, /mind at rest|worth going|Did it/);
+  // fetching, pressing and building carry what was really there and how it ended
+  const M = K.plan({ ...base, things: [] }, { name: 'a flat pad of moss', of: 'moss', how: 'press it' }, T); let g = run({ ...base, things: [], making: M }, 'gather'); assert.deepEqual(g.q.did.at(-1).sc, { act: 'fetch', parts: [{ name: 'moss', kind: 'moss' }], end: 'got' });
+  const ok = run(g.q, 'make', 0.1).q.did.at(-1).sc, no = run(g.q, 'make', 0.99).q.did.at(-1); assert.equal(ok.end, 'made'); assert.equal(ok.got.name, 'a flat pad of moss'); assert.equal(no.sc.end, 'fell'); assert.match(no.came, /Tried to make/);
+  const h = run({ ...base, things: [], idea: { use: 'sticks', kind: 'sticks', side: 'back', how: '' } }, 'home').q.did.at(-1); assert.deepEqual([h.sc.act, h.sc.side, h.sc.end], ['build', 'back', 'held']); const o = run({ ...base, things: [], idea: { use: 'moss', kind: 'moss', side: 'over', how: '' } }, 'home').q.did.at(-1); assert.equal(o.sc.end, 'fell', o.came);
+  // no tool stays on his mind
+  const p = quill.quillPublic({ ...brain.emptyMind(T), quill: { ...base, plan: { text: 'see whether a forked root digs a hollow', at: T }, interests: [{ name: 'Digging tools', strength: 5, why: 'x', at: T }, { name: 'Following smells', strength: 4, why: 'y', at: T }] } }, T).quill; assert.deepEqual(p.interests.map((i) => i.name), ['Following smells']); assert.equal(p.plan, null);
 });
 test('he only gives the frog what he really has', async () => {
   let t = T0; while ((life.visitorAt(t, 1337) || {}).kind !== 'hedgehog') t += 5 * 60000; t += 3 * 60000; const v = life.visitorAt(t, 1337), sim = { ...life.initialState(t, 1337, []), act: { start: t, segs: [{ k: 'do', start: t, end: t + 7 * 60000, use: 'greet', visitor: v.id }] } };

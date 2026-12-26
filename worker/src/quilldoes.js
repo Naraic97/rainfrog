@@ -1,0 +1,57 @@
+// What Quill has done, as it can be shown: what he had in his mouth or in front of him, what he did with it, and what became of it. It is read from the same record
+// as his own words about it, so the two cannot disagree. Here too is what he does with an idea of his own that is digging, and how an old stick of his comes apart.
+import { STUFF, isHunt } from './quillhome.js';
+const H = 3600_000, BIG = 1800;
+// a thing with its own drawing, if that is not too much to keep
+export const shown = (t) => (t ? { name: t.name, ...(t.kind ? { kind: t.kind } : {}), ...(t.model && JSON.stringify(t.model).length <= BIG ? { model: t.model } : {}) } : null);
+const stuffIn = (text) => STUFF.map((s) => [s.re.exec(text || ''), s]).filter(([x]) => x).sort((a, b) => a[0].index - b[0].index).map(([x, s]) => ({ name: x[0].toLowerCase(), kind: s.id }));
+const kept = (q, name) => shown((q.things || []).find((t) => t.name === name)) || { name };
+export const partsShown = (q, M) => (M ? M.parts.map((p) => (p.thing ? kept(q, p.thing) : { name: p.word, kind: p.kind })) : []);
+// what he is at now. How it will come out nobody knows yet
+export function atIt(q, kind, text = null) {
+  const M = q.making;
+  if (kind === 'gather' && M) { const p = M.parts.find((x) => !x.have); return p ? { act: 'fetch', parts: [{ name: p.word, kind: p.kind }] } : null; }
+  if (kind === 'make' && M) return { act: 'press', parts: partsShown(q, M) };
+  if (['home', 'camp'].includes(kind) && q.idea && q.idea.kind) return { act: 'build', parts: [{ name: q.idea.use, kind: q.idea.kind }] };
+  if (kind === 'nest') return { act: 'build', parts: [{ name: 'dry leaves', kind: 'leaves' }] };
+  if (text && meansToDig(text)) return { act: 'dig', parts: [] };
+  return null;
+}
+// what he dragged home or out to his other place: it stayed, it came down again, or there was none
+const count = (l) => (l || []).reduce((a, b) => a + b.n, 0);
+export function builtShown(before, after, idea, came) {
+  const at = (after.built || []).find((b) => { const o = (before.built || []).find((x) => x.kind === b.kind && x.side === b.side); return b.n > (o ? o.n : 0); }), held = count(after.built) > count(before.built) || (after.den || 1) > (before.den || 1);
+  const part = at ? { name: at.use, kind: at.kind } : idea && idea.kind ? { name: idea.use, kind: idea.kind } : null; if (!part) return null;
+  return { act: 'build', parts: [part], ...(at ? { side: at.side } : {}), end: held ? 'held' : /none worth the carrying|shut hard with frost/.test(came) ? 'none' : 'fell' };
+}
+
+// ---------- digging ----------
+const DIGS = /\b(?:dig(?:s|ging)?|scrap(?:e|es|ing)|burrow(?:s|ing)?|hollow(?:s|ing)? out|deepen(?:s|ing)?)\b/i;
+const RAKES = /\bscrap(?:e|es|ing)\b (?:\w+ ){0,3}?(?:leaves|leaf|moss|grass|litter)\b/gi; // that is gathering
+export const meansToDig = (text) => DIGS.test(String(text || '').replace(RAKES, '')) && !isHunt(text);
+// where the hole is to be, if he says so after the word for digging
+export const digWhere = (text) => { const s = String(text || ''), i = s.search(DIGS); return i < 0 ? s : s.slice(i).replace(/\b(?:hollow|hole|scrape)s?\b/gi, ''); };
+const WITH = /\b(?:digging )?(stick|root|bone|antler|wedge|scraper|flint|shell|tool)\b/i;
+const DEEP = ['', 'a dip as deep as his nose is long', 'deep enough to lie in, with his back out of it', 'deep enough to turn round in, and nothing of him sticks out'];
+// He has two good front paws for it and no notion of any tool. A stick he has brought is something to push about
+export function dug(q, where, text, c = {}) {
+  const holes = q.holes || {}, had = holes[where] || 0, w = (WITH.exec(String(text || '').replace(/\b\w+[- ](?:tipped|headed) /gi, '')) || [])[1], tool = w ? [{ name: w.toLowerCase(), kind: (stuffIn(w)[0] || {}).kind || 'sticks' }] : [];
+  const pre = w ? `Pushed the ${w.toLowerCase()} about with his nose, and it lay where he left it. He used his paws. ` : 'Dug with his front paws. ', out = (came, end, n = had) => ({ q: n === had ? q : { ...q, holes: { ...holes, [where]: n } }, came: pre + came, sc: { act: 'dig', parts: tool, end } });
+  if (c.frost) return out('The ground was shut hard with frost. Two scratches and a sore paw.', 'none');
+  if (where === 'marsh' || where === 'pond') return out('It filled with black water as fast as he threw the earth out.', 'none');
+  if (where === 'shore') return out('The sides ran down into it as fast as he dug, and then there was no hole.', 'none');
+  if (where === 'ridge') return had ? out('It is rock under there, a claw down, wherever he tries, and it is no deeper than it was.', 'none') : out('A claw down it was all rock. There is a dent up there now, and that is all there will be.', 'dug', 1);
+  if (had >= 3) return out('Then there were roots as thick as himself. It is as deep as it will go.', 'none');
+  return out(`Earth went out behind him for a good while. It is ${DEEP[had + 1]}.`, 'dug', had + 1);
+}
+
+// ---------- the old stick ----------
+// From before he had to make things honestly he has a flint tied to a stick with fresh grass. Grass shrinks as it dries and goes soft when it rots, and either way it lets go.
+// He does not know how to put it back
+const TIPPED = /\b(?:flint|stone|slate)[- ](?:tipped|headed)\b/i, GRASS = /\b(?:tied|lashed|bound|wrapped|held)\b[^.]*\b(?:grass|reeds?|stalks?|stems?)\b/i;
+export function cameApart(q, now) {
+  const t = (q.things || []).find((x) => !x.of && x.from !== 'found' && TIPPED.test(x.name) && GRASS.test(x.note || '') && now - (x.at || 0) > 24 * H); if (!t) return null;
+  const wet = (t.wet || 0) > 50, two = [{ name: 'a stiff grey stick', note: 'As long as his body, and smooth at one end.' }, { name: 'a sharp grey flint', note: 'Gritty and cold, with one sharp edge.' }].map((x) => ({ ...x, at: now, from: 'apart', ...(t.old ? { old: true, x: t.x, z: t.z } : {}) }));
+  const came = `${wet ? 'The grass round it had gone black and soft in the wet' : 'The grass round it had dried and shrunk'}, and the flint dropped out on the ground. It is a stick and a stone now. He pushed the one against the other, and they stayed two things.`;
+  return { q: { ...q, things: q.things.flatMap((x) => (x === t ? two : [x])).slice(-12) }, did: { at: now - 1000, kind: 'apart', where: 'den', what: `picked up ${/^(?:a|an|the|his)\b/i.test(t.name) ? t.name.replace(/^(?:a|an|the|his)\s+/i, 'the ') : `the ${t.name}`}`, came, sc: { act: 'apart', parts: [shown(t)], got: two.map(shown), end: 'apart' } } };
+}
