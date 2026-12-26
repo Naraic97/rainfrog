@@ -24,6 +24,9 @@ export function feel(sim, m, now) {
   { const g = ovenWarm(m, at) * (home ? 0.3 : 1); if (g > (why.fire || 0)) { why.oven = g; why.fire = g; } }
   return { f: f + (why.fire || 0), home, sleeping: !!p.sleeping, why, t };
 }
+export const WARMED = 52;
+// a new plan does not send him out again while he is still getting warm: it waits until he is (warmthStep lets go of it)
+export const stayWarm = (sim, steps, max = 8) => { const held = (sim.queue || []).filter((q) => q.warmup); return held.length ? [...held, ...steps].slice(0, max + held.length) : steps; };
 // he is small, and near freezing it goes out of him quicker: up to twice as fast. In milder weather nothing changes
 const bitter = (aim) => 1 + Math.max(0, Math.min(1, (life.SHIVERS - aim) / 16));
 export function warmthStep(sim, m, now, keep = 400) {
@@ -42,9 +45,11 @@ export function warmthStep(sim, m, now, keep = 400) {
   // nothing he is only passing the time with keeps him out in it once he shivers: not a book, not turning stones over, not a walk that leads somewhere else. Work in his hands he finishes, and starving he goes on looking for food
   const act = sim.act, upNow = act && !['work', 'greet', 'sail'].includes(act.kind) && !(act.intent && act.intent.place === 'burrow') && !p.hold && !x.sleeping && !life.atSail(sim) && (sim.needs || {}).belly >= 22 ? { act: null, pos: { x: p.x, z: p.z }, yaw: p.yaw ?? sim.yaw } : {};
   // colder than that, his body does what it can by itself: in out of it, or to the fire
-  if (v < life.SHIVERS && !x.home && !x.sleeping && !life.atSail(sim) && !(x.why.fire > 5) && !hot(p) && now - (m.fledAt || 0) > (v < 22 ? 0.4 : 1) * H && (sim.queue || []).slice(0, 2).every((q) => q.place !== 'burrow') && !(sim.queue || []).some((q) => q.hold)) { const f = (m.fires || []).filter(alight).sort((a, b) => near(a, p) - near(b, p))[0], step = f && near(f, p) < near(life.HOME, p) ? { a: 'work', x: f.x + (p.x - f.x) / (near(f, p) || 1) * 1.5, z: f.z + (p.z - f.z) / (near(f, p) || 1) * 1.5, minutes: 9, doing: 'sitting close to the fire', why: 'cold' } : { a: 'go', place: !life.ashore(p) ? 'burrow' : ['springs', 'hollow', 'blackshore'].find((id) => life.knows(sim, id)) || 'blackshore', why: 'cold' }; sim2 = { ...sim2, queue: [step, { a: 'wait', minutes: 6 }, ...(sim.queue || [])].slice(0, 8), ...upNow }; m = { ...m, fledAt: now }; }
+  if (v < life.SHIVERS && !x.home && !x.sleeping && !life.atSail(sim) && !(x.why.fire > 5) && !hot(p) && now - (m.fledAt || 0) > (v < 22 ? 0.4 : 1) * H && (sim.queue || []).slice(0, 2).every((q) => q.place !== 'burrow') && !(sim.queue || []).some((q) => q.hold)) { const f = (m.fires || []).filter(alight).sort((a, b) => near(a, p) - near(b, p))[0], step = f && near(f, p) < near(life.HOME, p) ? { a: 'work', x: f.x + (p.x - f.x) / (near(f, p) || 1) * 1.5, z: f.z + (p.z - f.z) / (near(f, p) || 1) * 1.5, minutes: 9, doing: 'sitting close to the fire', why: 'cold' } : { a: 'go', place: !life.ashore(p) ? 'burrow' : ['springs', 'hollow', 'blackshore'].find((id) => life.knows(sim, id)) || 'blackshore', why: 'cold' }; sim2 = { ...sim2, queue: [step, ...(step.place === 'burrow' ? [1, 2, 3].map(() => ({ a: 'stay', what: 'lie', minutes: 8, warmup: true })) : [{ a: 'wait', minutes: 6 }]), ...(sim.queue || [])].slice(0, 8), ...upNow }; m = { ...m, fledAt: now }; }
   // and if home is already the next thing he means to do, he goes now
   else if (v < life.SHIVERS && !x.home && !(x.why.fire > 5) && !hot(p) && (sim.queue || [])[0]?.place === 'burrow') sim2 = { ...sim2, ...upNow };
+  // warm through, he has no more to stay in for, and gets on with what he meant to do. Nor does he lie there and starve
+  if ((v >= WARMED || (needs.belly < 22 && v >= life.SHIVERS)) && (sim2.queue || []).some((q) => q.warmup)) sim2 = { ...sim2, queue: sim2.queue.filter((q) => !q.warmup) };
   // how a night was, on waking
   // his sleeps are short and there are several in a day, so it is the bed that counts: how cold it is where he lies
   let night = m.night || null; if (x.sleeping) night = { at: now, f: Math.min(night && now - night.at < 20 * 60_000 && !night.told ? night.f : 99, x.f), said: night && night.said }; else if (night && !night.told && now - night.at < 20 * 60_000) { const bad = night.f < 4.6; if (bad && now - (night.said || 0) > 10 * H) { say('slept badly for the cold', 'He kept waking and turning round, and there was no warm side.'); night = { ...night, said: now }; } night = { ...night, told: true, bad }; }

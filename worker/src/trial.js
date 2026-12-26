@@ -75,7 +75,7 @@ export function parseTry(section) {
   const [left, ...rest] = line.split('|');
   const ids = [...new Set((left.match(/\b[ponsw]\d+\b/gi) || []).map((x) => x.toLowerCase()))].slice(0, MAX_TRY_ITEMS);
   const hasIntent = rest.join(' ').trim().length > 0;
-  const intent = (rest.length > 1 && whyIn(rest.slice(1).join(' ')) && rest[0].trim() ? rest[0] : rest.join(' ')).replace(/\s+/g, ' ').trim().replace(/^(?:(?:and|then|next|first)\b[, ]*)+/i, '').slice(0, 600) || left.replace(/\b[ponsw]\d+\b/gi, '').replace(/[,\s]+/g, ' ').trim().slice(0, 200);
+  const intent = (rest.length > 1 && whyIn(rest.slice(1).join(' ')) && rest[0].trim() ? rest[0] : rest.join(' ')).replace(/\s+/g, ' ').trim().replace(/^(?:(?:and|then|next|first)\b[, ]*)+/i, '').slice(0, 600) || (left.trim().split(/\s+/).length > 5 ? left : left.replace(/\b[ponsw]\d+\b/gi, '').replace(/[,\s]+/g, ' ')).trim().slice(0, 300); // in a whole sentence the numbers stand for things, and are read as their names (saidPlain)
   const on = hasIntent ? [...new Set(left.split(/,|;|\+|\band\b|\bwith\b/i).map((x) => x.replace(/\b[ponsw]\d+\b(\s*\([^)]*\))?/gi, '').replace(/[[\]"“”<>]/g, '').replace(/^\s*(?:the|a|an|my|some|on|in|at)\s+/i, '').trim()).filter((x) => x.length >= 3 || /^t\d$/i.test(x)))].slice(0, MAX_TRY_ITEMS - ids.length) : [];
   const why = whyIn(rest.length > 1 ? rest.slice(1).join(' ') : '') || whyIn(rest[0]);
   return { ids, intent, ...(why ? { why } : {}), ...(on.length ? { on } : {}) };
@@ -93,6 +93,9 @@ export function targetsOf(req, creations, places) {
     return { type: 'scene', name: clip(w, 50) };
   });
 }
+
+// a number in his own words is the thing that it stands for
+export const saidPlain = (s, items) => String(s || '').replace(/(?:\bthe\s+)?\b([ponsw]\d+)\b/gi, (all, id) => { const i = items.find((x) => x.id === id.toLowerCase()); return i ? `the ${plain(i.name)}` : all; });
 
 export function canTry(m, req, now) {
   if (!req) return { error: 'TRY: say what you are working with, then what you hope to find out' };

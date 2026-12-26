@@ -533,10 +533,12 @@ function quillSpot(t, seed = 1337, ctx = {}) {
 const AFRESH = Math.floor(Date.UTC(2026, 11, 24, 13, 30) / VISIT_SLOT);
 // from here on they call less often: Quill two or three times a day, so each of the two has time to himself, and the others about twice
 const SELDOM = Math.floor(Date.UTC(2026, 11, 24, 15, 0) / VISIT_SLOT);
+// and from here on the small ones come by more: about seven of them in a day. Quill keeps to his own time as before
+const SMALL_ONES = Math.floor(Date.UTC(2026, 11, 27, 0, 0) / VISIT_SLOT);
 export function visitorAt(t, seed = 1337) {
   const slot = Math.floor(t / VISIT_SLOT), die = slot >= AFRESH ? slot * 60_000 : slot * 60;
   const quill = isQuillSlot(slot);
-  if (slot >= SELDOM) { if (rnd(seed, die, 71) > (quill ? 0.34 : 0.26)) return null; }
+  if (slot >= SELDOM) { if (rnd(seed, die, 71) > (quill ? 0.34 : slot >= SMALL_ONES ? 0.9 : 0.26)) return null; }
   else if (!quill && rnd(seed, die, 71) > (slot >= AFRESH ? 0.62 : 0.45)) return null;
   const start = slot * VISIT_SLOT + (8 + rnd(seed, die, 72) * 12) * MIN;
   const end = start + (quill ? 18 + rnd(seed, die, 73) * 12 : 40 + rnd(seed, die, 73) * 30) * MIN; // Quill has things of his own to be getting on with

@@ -56,6 +56,7 @@ export function thirstStep(sim, m, now, keep = 400) {
 }
 export function thirstLines(m, items = []) {
   const v = m.water, out = []; if (!Number.isFinite(v)) return out;
+  if (v >= 88) out.push('You are full of water, round and heavy with it. Your skin will take no more.');
   if (v < 16) out.push('You are parched. Your skin is tight and papery, and it is hard to think of anything but water.'); else if (v < 34) out.push('You are thirsty. Your skin is dry and wants water.'); else if (v < 52) out.push('You could do with some water.');
   if (v < 52) out.push('A frog drinks through the skin of his belly: by sitting in water, or lying out in the rain, or having it poured on him. The sea is no good for it.');
   return out;

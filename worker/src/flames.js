@@ -1,0 +1,56 @@
+// What goes with a go at making fire, besides the fire itself (fire.js): what he speaks of and has on him is in his hands, what he speaks of and has not is missed, nothing is told that
+// did not happen, and the goes that ended in a flame stay with him. He is told none of the rest.
+import { twirls } from './fire.js';
+import { MAX_TRY_ITEMS, saidPlain } from './trial.js';
+import { isEmptyAnswer, clip } from '../../engine/mind.mjs';
+const name = (i) => String((i && i.name) || '');
+const SPUN = /\b(rub\w*|drill\w*|spin\w*|twirl\w*|bow)\b/i, WANTS = /\b(smok\w*|fire|flames?|ember\w*|glow\w*|red (?:point|glow)|tinder|alight|catch\w*)\b/i, CORDS = /\b(into|make|making|for)\b[^.;,]{0,24}\b(cord|thread|string|twine|yarn|rope)\b/i;
+export const forFire = (req) => { const s = String((req && req.intent) || ''); return (SPUN.test(s) || twirls(s)) && WANTS.test(s) && !CORDS.test(s); };
+// ---- what he speaks of ----
+const PARTS = [
+  ['shavings', /\b(shavings?|curls)\b/i], ['grass', /\b(grass|hay|straw)\b/i], ['moss', /\bmoss\b/i], ['fluff', /\b(fluff|thistledown)\b/i], ['bark', /\bbark\b/i], ['leaves', /\b(leaf|leaves)\b/i],
+  ['hoof', /\bhoof\b/i], ['short stick', /\bshort (?:[\w-]+ )?(?:sticks?|pieces? of stick)\b/i, /\bshort\b.*\bsticks?\b/i], ['bow', /\bbow\b/i],
+];
+const LOOSE = new Set(['shavings', 'grass', 'moss', 'fluff', 'bark', 'leaves']), GETS = /\b(scrap\w*|shav(?:e|ing) (?!s)|whittl\w*|peel\w*|cut\w*|gather\w*|fetch\w*|find\w*|without|no more|instead of)\b/i;
+// what is on him and named in what he means to do is in his hands with the rest
+export function withNamed(m, req, items) {
+  if (!forFire(req)) return items; const out = [...items];
+  for (const [, said, is = said] of PARTS) if (out.length < MAX_TRY_ITEMS + 1 && said.test(req.intent) && !out.some((i) => is.test(name(i)))) { const i = (m.pack || []).find((x) => is.test(name(x)) && !out.includes(x)); if (i) out.push(i); }
+  return out;
+}
+// the go as it is made: his words with the names of things in them, and everything that he speaks of and has on him in his hands
+export function inHand(m, req) {
+  const has = [...(m.pack || []), ...((m.workshop || {}).items || []), ...(m.out || [])], intent = saidPlain(req.intent, has), r = { ...req, intent }, items = (req.ids || []).map((id) => has.find((i) => i.id === id)); if (items.some((i) => !i)) return r;
+  return { ...r, ids: withNamed(m, r, items).map((i) => i.id) };
+}
+// what he counts on to catch the glow, and has not got
+export function missed(req, items) {
+  if (!forFire(req) || GETS.test(req.intent)) return ''; const gone = PARTS.filter(([w, said]) => LOOSE.has(w) && said.test(req.intent) && !items.some((i) => said.test(name(i)))).map(([w]) => w);
+  return gone.length ? `He felt about for the ${gone.join(' and the ')}, and there was none with him.` : '';
+}
+// ---- nothing is told that did not happen ----
+const STEPS = [/\bwarm\w*|\bheat\w*/i, /\bsmok\w*|\bscorch\w*|\bchar(?:s|red|ring)?\b/i, /\bglow\w*|\bember\w*|\bred (?:point|spot|speck|dot|heart|eye)\b/i, /\bflames?\b|\bcaught fire\b|\bfire (?:catches|caught|takes|took)\b/i];
+const NOT = /\b(?:no|not|never|without|nor|neither|nothing)\b[^.;]*/gi;
+export const howFar = (text) => { const s = String(text || '').replace(NOT, ' '); return STEPS.reduce((a, re, i) => (re.test(s) ? i + 1 : a), 0); };
+export const PLAIN_END = 'He kept at it until his arms ached. What he had in his hands grew a little warm, and that was all.';
+// told: how it was put into words. so: the plain facts, when they were worked out. A telling that goes further than they do is not used
+export const truly = (told, so) => (howFar(told) > (so ? howFar(so) : 1) ? so || PLAIN_END : told);
+// ---- the goes that ended in a flame ----
+const STOOD = /\ba small flame stood up\b/i, KEEP = 3, tidy = (s) => clip(String(s || '').replace(/^(?:tried |I(?:'ll| will| mean to) )?(?:to )?/i, '').replace(/,? (?:to see|and (?:watch|see))\b.*$/i, '').replace(/[….\s]+$/, ''), 170);
+const took = (s) => { const x = /\bspread into the ([^,.]+),/i.exec(s || ''); return x ? x[1].trim() : null; };
+export const keepFlame = (m, now, intent, fact) => ({ ...m, flames: [...(m.flames || []), { at: now, did: tidy(intent), ...(took(fact) ? { took: took(fact) } : {}) }].slice(-KEEP) });
+// one time: the flames he had before they were kept. They are still in his record, in his tries, his days and his long work
+export function oldFlames(m) {
+  if (m.flames) return m;
+  const all = [...((m.projects || {}).list || []).flatMap((p) => (p.steps || []).map((s) => ({ at: s.at, did: s.did, came: s.came }))), ...(m.events || []).filter((e) => e.kind === 'make').map((e) => ({ at: e.t, did: e.label, came: e.text })), ...(m.tries || []).map((t) => ({ at: t.t, did: t.intent, came: t.what }))].filter((x) => x.at && x.did && STOOD.test(x.came || ''));
+  const by = new Map(); for (const x of all) { const k = [...by.keys()].find((t) => Math.abs(t - x.at) < 60_000) ?? x.at, old = by.get(k); if (!old || tidy(x.did).length > old.did.length) by.set(k, { at: x.at, did: tidy(x.did), ...(took(x.came) ? { took: took(x.came) } : {}) }); }
+  return { ...m, flames: [...by.values()].sort((a, b) => a.at - b.at).slice(-KEEP) };
+}
+export const flameLines = (m) => ((m.flames || []).length ? [`Goes of yours that did end in a flame:\n${m.flames.map((f) => `- ${f.did}.${f.took ? ` The glow went into the ${f.took}.` : ''}`).join('\n')}`] : []);
+// one time: "leave empty" was a blank left blank, and was taken for the name of a place, a wish and an interest. And what he came across is told of him, not to him
+export function noBlankNames(sim, m) {
+  if (m.blankNames1) return { sim, m }; const kept = (o) => o && Object.fromEntries(Object.entries(o).filter(([k]) => !isEmptyAnswer(k)));
+  const names = sim.names && Object.fromEntries(Object.entries(sim.names).filter(([, n]) => !isEmptyAnswer(n)));
+  const events = (m.events || []).filter((e) => !/^named the place he found: \(?leave (?:it )?(?:empty|blank)\)?$/i.test(e.label || '')).map((e) => (e.kind === 'found' && /^came across .* where your fire was$/.test(e.label || '') ? { ...e, label: e.label.replace('your fire', 'his fire') } : e));
+  return { sim: { ...sim, ...(names ? { names } : {}), ...(sim.xp ? { xp: kept(sim.xp) } : {}) }, m: { ...m, blankNames1: 1, events, ...(m.practice ? { practice: kept(m.practice) } : {}), wishes: (m.wishes || []).filter((w) => !isEmptyAnswer(w.name)), interests: (m.interests || []).filter((i) => !isEmptyAnswer(i.name)) } };
+}

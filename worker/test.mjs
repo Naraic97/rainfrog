@@ -6259,7 +6259,7 @@ test('a stub spun by hand is less than a long stick, a bow he has not made turns
 });
 test('what lies under the tree the sky burnt is not said to be from a fire of his, and what was told before is put right', async () => {
   const H = await import('./src/happenings.js'), I = await import('../docs/itemwords.js'), sim = { ...life.initialState(T0, 1337), pos: { x: 1, z: 2 }, act: null }, coal = { id: 'w1', of: 'charcoal', name: 'some pieces of charcoal', note: 'Black.', x: 1.5, z: 2, place: 'fire', at: T0, uses: 0, goneAt: T0 + 9e8 }, run = (tree) => H.happenStep(sim, { ...brain.emptyMind(T0), out: [], fires: [{ id: 'f1', x: 1, z: 2, state: 'out', ...(tree ? { tree: 't64' } : {}) }], lying: [coal] }, T0 + 1000, () => 0.99);
-  assert.match(run(true).events.at(-1).label, /at the foot of a burnt tree$/); const own = run(false); assert.match(own.events.at(-1).label, /where your fire was$/); assert.equal(H.burntTree(own), own);
+  assert.match(run(true).events.at(-1).label, /at the foot of a burnt tree$/); const own = run(false); assert.match(own.events.at(-1).label, /where his fire was$/); assert.equal(H.burntTree(own), own);
   const put = H.burntTree({ ...own, fires: [{ id: 'f1', x: 1, z: 2, state: 'out', tree: 't64' }] }); assert.match(put.out[0].at2, /burnt tree/); assert.match(put.events.at(-1).label, /burnt tree$/); assert.equal(H.burntTree(put), put);
   assert.equal(I.noticed({ seen: 'just as you found it', note: '' }, []), '');
 });
@@ -6402,4 +6402,57 @@ test('what never was is taken out of his record once, and what he wanted to try 
   const lost = neverWas({ ...m, workshop: { ...m.workshop, items: [] } }, now); assert.deepEqual(lost.workshop.items.map((i) => [i.id, i.name, i.where]), [['n67', 'speaker', 'bench']]);
   const sh = await import('./src/shelf.js'); assert.ok(!sh.madeOfItself({ name: 'speaker' }, 'a quiet place by a puddle where the speaker can listen')); assert.ok(sh.madeOfItself({ name: 'small bright wire' }, 'a bent wire loop'));
   const b = { title: 'x', text: 'y', at: 1, goes: [] }; assert.equal(neverWas({ ...m, fromBook: b }, now).fromBook, b, 'what he has taken up since stays'); assert.equal(neverWas(brain.emptyMind(T0), now).fromBook, undefined);
+});
+
+// ---- a go at fire ends as fire does, whatever he hoped ----
+const FL = await import('./src/flames.js'), FI = await import('./src/fire.js'), TH = await import('./src/thread.js'), WA = await import('./src/warmth.js'), FR = await import('./src/fresh.js');
+const pegs = { id: 'p1', name: 'rough wooden pegs', note: 'Three short pegs.', wet: 12 }, lashed = { id: 'p2', name: 'lashed bow stick', wet: 12 }, flat = { id: 'p3', name: 'a smooth flat stone', wet: 12 }, reedCord = { id: 'p4', name: 'a length of twisted reed cord', wet: 12 }, stub = { id: 'p5', name: 'a short piece of stick', wet: 12 }, curlsOf = { id: 'p6', name: 'some thin wood shavings', wet: 12 };
+const goAt = (items, intent, m = {}, rnd = () => 0) => FI.work({ fires: [], rubs: 30, weather: { kind: 'overcast', tempC: 5 }, ...m }, {}, { ids: items.map((i) => i.id), intent }, items, [], { x: 8, z: 8 }, T0, rnd);
+test('a peg spun on a stone only warms, and says so for certain, however lucky he is', () => {
+  for (const s of ['spin the rough peg on the smooth flat stone over a soft pad of shredded reed, and blow gently on the red point', 'spin the peg in the notch of the smooth flat stone, with the bow loop and a pinch of reed fibres packed in as tinder']) { const r = goAt([pegs, lashed, flat, reedCord], s); assert.ok(r && r.sure && !r.lit, s); assert.match(r.fact, /No smoke came/); }
+});
+test('a bow with nothing standing in the notch turns nothing', () => { const r = goAt([pegs, lashed, flat], 'set the rough peg on the flat stone, pack the soft dust in its notch, and spin the lashed bow with the loop held tight until a red point glows'); assert.ok(r.sure && !r.lit); assert.match(r.fact, /round nothing/); });
+test('a short stick in the notch of a peg, with a bow and shavings, can end in a flame; so can shreds of dry cord, and a whole cord cannot', () => {
+  const s = 'spin the short stick in the notch of the peg with the bow'; assert.ok(goAt([stub, pegs, lashed, curlsOf], `${s} over the shavings to get a flame`).lit); assert.ok(goAt([stub, pegs, lashed, reedCord], `${s} over a pad of shredded reed for a flame`).lit); assert.ok(!goAt([stub, pegs, lashed, reedCord], `${s} for a flame`).lit);
+  assert.ok(!goAt([stub, pegs, lashed, { ...reedCord, wet: 60 }], `${s} over a pad of shredded reed for a flame`).lit);
+});
+test('what he speaks of and has on him is in his hands; what he has not got is missed', () => {
+  const req = { ids: ['p1', 'p2'], intent: 'spin the short stick in the notch of the peg with the bow over the shavings to get a flame' };
+  assert.deepEqual(FL.withNamed({ pack: [pegs, lashed, stub, curlsOf] }, req, [pegs, lashed]).map((i) => i.id).sort(), ['p1', 'p2', 'p5', 'p6']); assert.equal(FL.missed(req, [pegs, lashed, stub, curlsOf]), ''); assert.match(FL.missed(req, [pegs, lashed, stub]), /shavings, and there was none/);
+  assert.equal(FL.withNamed({ pack: [pegs, stub] }, { ids: ['p1'], intent: 'press the short stick into the clay' }, [pegs]).length, 1);
+});
+test('a telling never goes further than what came of it', () => {
+  const so = 'The place where they rubbed grew too hot to touch, went brown, and smelled of smoke.'; assert.equal(FL.truly('A red point glows in the dust.', so), so); assert.equal(FL.truly('It smoked a little, and no red point came.', so), 'It smoked a little, and no red point came.'); assert.equal(FL.truly('The peg grinds a dark hollow and smoke rises thickly.', null), FL.PLAIN_END); assert.equal(FL.truly('It grew warm. No smoke and no glow.', null), 'It grew warm. No smoke and no glow.');
+});
+test('spinning beside cold ash is not blowing on it, and spinning a peg is not making cord', () => {
+  const ash = { fires: [{ id: 'f1', x: 8, z: 8.5, state: 'out', outAt: T0 - 1000 }] }, r = goAt([pegs, lashed, flat], 'spin the peg on the flat stone and blow gently for a flame', ash); assert.doesNotMatch(r.fact, /ash went up his nose/); assert.match(goAt([], 'blow on the ash of the fire', ash).fact, /ash went up his nose/);
+  const fib = { id: 'p9', name: 'some rough reed fibres', fibre: 'rough', of: 'reed', left: 2 }; assert.equal(TH.work({}, { intent: 'spin the peg in the notch with a pinch of reed fibres' }, [pegs, fib], 1, () => 0), null); assert.ok(TH.work({}, { intent: 'twist the reed fibres tight' }, [fib], 1, () => 0).made.length);
+});
+test('the goes that ended in a flame stay with him, old ones too', () => {
+  const came = 'Black dust packed itself into the notch. The glow spread into the thin wood shavings, he breathed on it, and a small flame stood up.', m = FL.oldFlames({ projects: { list: [{ steps: [{ at: 5e6, did: 'spin the short stick in the notch of the hoof with the bow, to see…', came }, { at: 9e6, did: 'spin it again', came: 'It smoked.' }] }] }, events: [{ t: 5e6 + 5, kind: 'make', label: 'tried to spin it', text: came }] });
+  assert.equal(m.flames.length, 1); assert.match(FL.flameLines(m)[0], /spin the short stick in the notch of the hoof with the bow\. The glow went into the thin wood shavings\./); assert.equal(FL.oldFlames(m), m); assert.equal(FL.keepFlame(FL.keepFlame(FL.keepFlame(m, 1, 'a b', ''), 2, 'c', ''), 3, 'd', '').flames.length, 3);
+  const L = FI.fireLines({ ...life.initialState(T0), pos: { x: 8, z: 8 } }, { ...m, fireEver: 1, fires: [] }, T0); assert.ok(L.some((x) => /did end in a flame/.test(x)));
+});
+test('once he shivers he stays in until he is warm, whatever he plans meanwhile', () => {
+  const P = life.PLACES.workshop, cold = { ...life.initialState(T0), act: null, queue: [{ a: 'go', place: 'hill' }], pos: { x: P.x, z: P.z }, weather: { kind: 'overcast', tempC: 2 } }, r = WA.warmthStep(cold, { warm: 30, warmAt: T0 - 60_000, events: [] }, T0);
+  assert.equal(r.sim.queue[0].place, 'burrow'); assert.equal(r.sim.queue.filter((q) => q.warmup).length, 3); const held = WA.stayWarm(r.sim, [{ a: 'go', place: 'pond' }]); assert.deepEqual(held.map((q) => !!q.warmup), [true, true, true, false]); assert.equal(WA.stayWarm({ queue: [] }, [1]).length, 1);
+  const w = WA.warmthStep({ ...cold, queue: held }, { warm: 60, warmAt: T0 - 60_000, events: [] }, T0); assert.ok(w.sim.queue.every((q) => !q.warmup)); const h = WA.warmthStep({ ...cold, pos: { x: life.HOME.x, z: life.HOME.z }, queue: held, needs: { ...cold.needs, belly: 10 } }, { warm: 40, warmAt: T0 - 60_000, events: [] }, T0); assert.ok(h.sim.queue.every((q) => !q.warmup));
+});
+test('he feels it when he has drunk all he can hold', () => { assert.match(FR.thirstLines({ water: 97 })[0], /full of water/); assert.equal(FR.thirstLines({ water: 70 }).length, 0); });
+test('the small ones come by more from 27 December, and Quill as before', () => {
+  const day = (t0) => { const ids = new Map(); for (let t = t0; t < t0 + 20 * 86400e3; t += 5 * 60_000) { const v = life.visitorAt(t); if (v) ids.set(v.id, v.kind); } const all = [...ids.values()], q = all.filter((k) => k === 'hedgehog').length; return [(all.length - q) / 20, q / 20]; };
+  const [small, quill] = day(Date.UTC(2026, 11, 28)); assert.ok(small > 5.5 && small < 9, `${small}`); assert.ok(quill > 1.5 && quill < 4.5, `${quill}`);
+});
+test('a blank left blank is no name', () => {
+  const r = FL.noBlankNames({ names: { ridge: 'leave empty', shore: 'Grey edge' }, xp: { 'leave empty': 2, pebbles: 3 } }, { events: [{ kind: 'make', label: 'named the place he found: leave empty' }, { kind: 'found', label: 'came across ash lying in the ash where your fire was' }], wishes: [{ name: 'leave empty' }, { name: 'a shell' }], interests: [{ name: '(leave empty)' }] });
+  assert.deepEqual(r.sim.names, { shore: 'Grey edge' }); assert.deepEqual(Object.keys(r.sim.xp), ['pebbles']); assert.equal(r.m.wishes.length, 1); assert.equal(r.m.interests.length, 0); assert.deepEqual(r.m.events.map((e) => e.label), ['came across ash lying in the ash where his fire was']);
+});
+test('numbers in a whole sentence are read as the things they stand for', async () => { const T = await import('./src/trial.js'), q = T.parseTry('because p1 holds the dust that I think will catch and p2 is the bow that spins it'); assert.match(T.saidPlain(q.intent, [pegs, lashed]), /because the rough wooden pegs holds the dust .* and the lashed bow stick is the bow/); });
+test('with a full pack too, the stick he speaks of is in his hands, and a judge who sees fire where there is none is not believed', async () => {
+  const full = ['a pebble', 'a shell', 'a feather', 'a snail shell'].map((name, k) => ({ id: `p2${k}`, name, wet: 10 })), m = { ...brain.emptyMind(T0), pack: [pegs, lashed, flat, { id: 'p5', name: 'two short pieces of stick', wet: 12 }, ...full], packNext: 40, rubs: 3, fires: [], out: [], creations: [], weather: { kind: 'overcast', tempC: 4 } }, sim = { ...life.initialState(T0), pos: { x: 8, z: 8 }, act: null, queue: [] };
+  const judge = async () => new Response(okBody(JSON.stringify({ what_happens: 'A bright red point glows, and then a tall flame.' })), { status: 200 }), go = async (ids, intent) => (await brain.resolveTry(sim, m, { ids, intent }, T0, env(), {}, judge)).m, R0 = Math.random; Math.random = () => 0.99;
+  try {
+    const a = await go(['p1', 'p2'], 'spin the short stick in the notch of the peg with the bow over a bed of shavings to get a flame'); assert.match(a.events.at(-1).text, /smoked, and the dust|really smoked/); assert.match(a.events.at(-1).text, /felt about for the shavings/); assert.doesNotMatch(a.events.at(-1).text, /red point|tall flame/); assert.deepEqual(a.fires, []);
+    const b = await go(['p3'], 'rub the stone until it glows red and makes fire'); assert.doesNotMatch(b.events.at(-1).text, /flame/);
+  } finally { Math.random = R0; }
 });

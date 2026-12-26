@@ -23,7 +23,8 @@ import * as boughs from './boughs.js';
 import * as timber from './timber.js';
 import { handle } from './hands.js';
 import * as fire from './fire.js';
-import { warmthLines } from './warmth.js';
+import * as flames from './flames.js';
+import { warmthLines, stayWarm } from './warmth.js';
 import * as quiet from './quiet.js';
 import * as hollowing from './hollowing.js';
 import { EDGE } from './kindle.js';
@@ -1517,7 +1518,7 @@ export async function resolveTry(sim, m, req0, now, env, memory, fetchFn = fetch
 }
 async function resolveWith(sim, m, req0, now, env, memory, fetchFn) {
   { const away = larder.missing(m, trial.byName(m, req0).ids); if (away.length) return { m: larder.find(m, now, (i) => away.some((a) => a === i || !Number.isFinite(a.x))), needs: sim.needs, problem: `TRY: ${away[0].name} is not where you left it` }; }
-  const req = { ...trial.byName(m, req0), edged: (m.pack || []).some(EDGE) }, ground = trial.fromGround(m, req), lent = [...trial.fromShelf(m, req), ...ground]; if (!lent.length && (m.pack || []).length < roomOf(m) - 2) return resolveOne(sim, m, req, now, env, memory, fetchFn);
+  const req = flames.inHand(m, { ...trial.byName(m, req0), edged: (m.pack || []).some(EDGE) }), ground = trial.fromGround(m, req), lent = [...trial.fromShelf(m, req), ...ground]; if (!lent.length && (m.pack || []).length < roomOf(m) - 2) return resolveOne(sim, m, req, now, env, memory, fetchFn);
   const taken = lent.map((id) => trial.onShelf(m, id) || trial.lying(m, id)), using = (m.pack || []).filter((p) => req.ids.includes(p.id)), aside = (m.pack || []).filter((p) => !req.ids.includes(p.id)), had = new Set([...lent, ...using.map((p) => p.id)]);
   const t = await resolveOne(sim, { ...m, pack: [...using, ...taken.map(({ where, from, looked, ignored, place, at2, leftAt, seen, x, z, y, up, wild, goneAt, melts, of, ...i }) => i)], out: (m.out || []).filter((i) => !ground.includes(i.id)), ...(m.workshop ? { workshop: { ...m.workshop, items: m.workshop.items.filter((i) => !lent.includes(i.id)) } } : {}) }, req, now, env, memory, fetchFn);
   if (t.problem) return { ...t, m };
@@ -1623,9 +1624,13 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   const jp = trial.judgePrompt(m, can.items, req.intent, ctx);
   let v = null;
   if (!(burnt && burnt.sure)) try { const jr = await ask(jp.system, jp.user, env, fetchFn, { temp: 0.8, job: 'trying' }); if (jr.text) { const x = trial.readJudge(jr.text, can.items.map((i) => i.id)); if (!x.error) v = joined.settle(points.join(bending.keepWhole(x, req, can.items), can.items, { ...req, now }), can.items, lot, req); } } catch { /* the island is quiet this time */ }
+  // a go at fire ends as it ended. It may be told in many ways, and never as more than came of it
+  const atFire = flames.forFire(req) && !axe && !mended && !salted && !fire.nearest(m, here, 5, true) && !can.items.some((i) => i.ember > now), short = atFire && !(burnt && burnt.lit) ? flames.missed(req, can.items) : '';
+  if (v && atFire) { const what = flames.truly(v.what, burnt ? burnt.fact : null); v = { ...v, what, ...(what !== v.what ? { changes: [], items: [], usedUp: [] } : {}) }; }
   // cutting is settled by the wood and the edge, whether or not anybody was there to put it into words
   if (axe) { v = { ...(v || { what: axe.fact, catchText: '' }), changes: [], usedUp: [], worn: [], effect: null, items: axe.items }; if (axe.fell && !/\b(fell|down|came away|crash\w*|topple\w*)\b/i.test(v.what)) v.what = axe.fact; }
   if (burnt || mended) { const b = burnt || mended; v = { ...(v || { what: b.fact, catchText: '' }), changes: [], usedUp: b.used || [], worn: [], effect: null, items: b.made || [], high: v && v.high }; if (burnt && (burnt.lit || burnt.bake || burnt.sure || (burnt.made || []).length)) v.what = burnt.fact; if (burnt && burnt.sure) v = { ...v, got: false, spare: !!burnt.spare }; }
+  if (v && short) v.what = `${v.what} ${short}`;
   if (brewed || cropped || salted) { const b = brewed || cropped || salted; v = { ...(v || { catchText: '' }), what: b.fact, changes: [], usedUp: b.used || [], worn: [], effect: null, items: b.made || [], ...(typeof b.got === 'boolean' ? { got: b.got } : {}) }; }
   if (moved) v = { ...(v || { what: moved.fact, catchText: '' }), changes: [], usedUp: [], worn: [], effect: null, items: [] };
   if (v && !v.items.length) v = { ...v, usedUp: (v.usedUp || []).filter((id) => salted || !can.items.some((i) => i.id === id && present.keepsake(i))) };
@@ -1649,7 +1654,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   else if (mended) o = { ...o, creations: o.creations.map((c) => (c.id === stood.id ? { ...c, ...mended.patch } : c)) };
   if (burnt) {
     o = { ...o, fires: burnt.fires, ...(burnt.rubs ? { rubs: burnt.rubs } : {}), pack: o.pack.map((i) => (burnt.edit[i.id] ? { ...i, ...burnt.edit[i.id] } : i)), ...(burnt.bake ? { baking: [...(o.baking || []), burnt.bake] } : {}) };
-    if (burnt.lit) { const first = !m.fireEver; o = { ...o, fireN: (m.fireN || 0) + (burnt.lit === `f${(m.fireN || 0) + 1}` ? 1 : 0), fireEver: m.fireEver || now }; if (first) o = { ...o, events: [...o.events, { t: now + 1, kind: 'fire', label: 'made fire for the first time', text: burnt.fact }].slice(-KEEP_EVENTS) }; }
+    if (burnt.lit) { const first = !m.fireEver; o = { ...o, fireN: (m.fireN || 0) + (burnt.lit === `f${(m.fireN || 0) + 1}` ? 1 : 0), fireEver: m.fireEver || now }; o = flames.keepFlame(o, now, req.intent, burnt.fact); if (first) o = { ...o, events: [...o.events, { t: now + 1, kind: 'fire', label: 'made fire for the first time', text: burnt.fact }].slice(-KEEP_EVENTS) }; }
   }
   let needs = { ...sim.needs };
   if (brewed) { o = { ...o, pack: o.pack.map((i) => (brewed.edit[i.id] ? { ...i, ...(fresh.isFresh(i) ? { sea: undefined } : {}), ...brewed.edit[i.id] } : i)) }; if (brewed.belly) needs.belly = Math.min(100, needs.belly + brewed.belly); if (brewed.dose) o = brew.drank(o, now, brewed.dose); }
@@ -1683,7 +1688,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   if (['puddle', 'pond', 'shallows', 'stream', 'shore', 'sands'].includes(placeId) && !burnt && !brewed && !salted && weathering.DIPS.test(`${req.intent} ${v.what}`) && !/\bdr(?:y|ied|ies|ying)\b/i.test(req.intent.replace(/\b(?:if|when|while|as|whether|once|after|until)\b.*$/i, ''))) { const ids = new Set(can.items.map((i) => i.id)); o = { ...o, pack: o.pack.map((i) => (ids.has(i.id) ? weathering.dipped(i) : i)) }; }
   if (!salted) o = { ...o, pack: knots.note(o.pack, [...can.items.map((i) => i.id), ...t.made.map((x) => x.id)], req, v.what, weathering, now) };
   if (v.high && !o.high && can.items.some(high.isDriedFlowers) && fire.nearest(o, here, 5, true)) o = high.begin(o, now);
-  const head = mind.clip(`tried ${req.intent.replace(/^to\s+/i, '').replace(/^try(?:ing)?\s+(?=\S)/i, '').replace(/^(?=(?:strike|spin|rub|press|cut|scrape|tie|hit|knock|put|lay|make|use|turn|twist|push|pull|bend|hold|drop|set|split|dig|wind|wrap)\b)/i, 'to ').replace(/^(?:i(?:'ll| will| want to| mean to| am going to| would like to)|let me)\s+/i, 'to ')}`, 220);
+  const head = mind.clip(`tried ${req.intent.replace(/^to\s+/i, '').replace(/^try(?:ing)?\s+(?=\S)/i, '').replace(/^(?=(?:pack|blow|shred|fill|wet|light|feed|strike|spin|rub|press|cut|scrape|tie|hit|knock|put|lay|make|use|turn|twist|push|pull|bend|hold|drop|set|split|dig|wind|wrap)\b)/i, 'to ').replace(/^(?:i(?:'ll| will| want to| mean to| am going to| would like to)|let me)\s+/i, 'to ')}`, 220);
   const tail = [v.what, t.made.length ? `Now holding: ${t.made.map((x) => x.name).join(', ')}.` : '', v.catchText && v.effect ? `Caught: ${v.catchText}.` : ''].filter(Boolean).join(' ');
   o = { ...o, events: [...o.events, { t: now, kind: 'make', label: head, text: tail, ids: can.items.map((i) => i.id) }].slice(-KEEP_EVENTS), lessons: addLesson(o.lessons, { at: now, by: 'hands', text: foundOut(req.intent, v.what) }) };
   { const d = digChannel(o, here, req.intent, targets, can.items, now); if (d) { o = { ...o, channels: d.channels }; o.events[o.events.length - 1] = { ...o.events.at(-1), text: `${o.events.at(-1).text} ${d.saw}` }; o.lessons = [...o.lessons.slice(0, -1), { ...o.lessons.at(-1), text: `${o.lessons.at(-1).text} ${d.saw}` }]; } }
@@ -1831,7 +1836,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   if (life.atSail(sim)) { for (const k of ['make', 'use', 'takeApart', 'gather', 'strike', 'twist', 'try', 'draw']) r[k] = null; r.tries = []; r.puts = []; r.picks = []; } // out on the water his hands are full
   { const L = lessRadio(r.intents, m, now, !!r.reply && /\b(radio|listen\w*|station|tune)\b/i.test(r.reply)); if (L.cut) { r.intents = L.steps; r.problems.push(`PLAN: ${ENOUGH}`); } }
   { const W = placedSteps(sim, m, r.intents, now); r.intents = W.steps; r.problems.push(...W.problems); }
-  if (r.intents.length) { r.intents = asLook(sim, m, noIdle(r.intents, `${r.thought || ''} ${r.reply || ''}`, sim, m, now), r.thought).map((s) => asFeel(sim, m, tunes.asPlay(sim, m, s, now))); next.queue = r.intents; }
+  if (r.intents.length) { r.intents = asLook(sim, m, noIdle(r.intents, `${r.thought || ''} ${r.reply || ''}`, sim, m, now), r.thought).map((s) => asFeel(sim, m, tunes.asPlay(sim, m, s, now))); next.queue = stayWarm(sim, r.intents, maxSteps); }
   if (r.play) { const b = tunes.begin(sim, m, r.play, now); if (b.problem) r.problems.push(b.problem); else { m = b.m; next.queue = [b.step, ...(next.queue || []).filter((s) => s.a !== 'play')].slice(0, 8); } }
   const read = new Set(unseen(m).map((g) => g.id));
   // it answers a note out loud, so whoever is watching sees the reply as a speech bubble straight away
@@ -2121,7 +2126,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     }
   }
   // a name for somewhere he found
-  { const u = unnamed(sim); if (r.placeName2 && u) { next.names = { ...(next.names || {}), [u]: r.placeName2 }; next.found = sim.found; life.applyNames(next); add(`named the place he found: ${r.placeName2}`, 'make'); } }
+  { const u = unnamed(sim); if (r.placeName2 && !mind.isEmptyAnswer(r.placeName2) && u) { next.names = { ...(next.names || {}), [u]: r.placeName2 }; next.found = sim.found; life.applyNames(next); add(`named the place he found: ${r.placeName2}`, 'make'); } }
   // a picture: he goes to where he means to make it, and it is made there (art.js)
   let pendingDraw = m.pendingDraw || null;
   if (r.draw) {
