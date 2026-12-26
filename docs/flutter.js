@@ -1,6 +1,6 @@
 // Caterpillars, chrysalises, butterflies and moths. Each has its own traits (worker/src/brood.js): colours, pattern, wing shape, size. The caterpillar wears
 // the same colours it will fly in, and young ones take after their parents. Here they are only placed and drawn. The frog cannot change this file.
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzz';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzza';
 const hash = (a, b) => { let h = Math.imul((a | 0) ^ 0x9e3779b9, 16777619) ^ (b | 0); h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const LEG = 5200;
 // where one with wings is just now. Everyone works it out alike from the clock

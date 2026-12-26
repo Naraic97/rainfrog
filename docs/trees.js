@@ -1,11 +1,11 @@
 // Every tree on the island: where it stands, what kind it is, and how it looks, standing, cut into, fallen, or growing back.
 // The same list is used by the page and by the island's own rules (worker/src/timber.js). Plain scenery from fixed seeds. The frog cannot change this file.
-import { leafy, lit, white } from './handmade.js?v=20261221zzzzzzzzzzz';
-import { drawn } from './terrain.js?v=20261221zzzzzzzzzzz';
-import { DRAWN as PLACES, CAFE_DRAWN as CAFE } from './life.js?v=20261221zzzzzzzzzzz';
-import { narrow, moved } from './widen.js?v=20261221zzzzzzzzzzz';
-import { sheds, leafOn, turned, buds, catkins, leafShape, AUTUMN } from './leaves.js?v=20261221zzzzzzzzzzz';
-import { branches } from './branches.js?v=20261221zzzzzzzzzzz';
+import { leafy, lit, white } from './handmade.js?v=20261221zzzzzzzzzzza';
+import { drawn } from './terrain.js?v=20261221zzzzzzzzzzza';
+import { DRAWN as PLACES, CAFE_DRAWN as CAFE } from './life.js?v=20261221zzzzzzzzzzza';
+import { narrow, moved } from './widen.js?v=20261221zzzzzzzzzzza';
+import { sheds, leafOn, turned, buds, catkins, leafShape, AUTUMN } from './leaves.js?v=20261221zzzzzzzzzzza';
+import { branches } from './branches.js?v=20261221zzzzzzzzzzza';
 const { heightAt, plainHeight, sandy, nearWater, underBuilding, STREAM } = drawn; // the dice were thrown on the first drawing of the island, so that every tree is still the same tree. They are moved to where they stand now at the end (TREES)
 export const AIR = { blob: { lean: 0.17, flutter: 0.022 }, strand: { lean: 0.17, hang: 0.34, up: -1 }, cone: { lean: 0.06, hang: 0.3, flutter: 0.012 } }; // what of a tree gives in the wind (breeze.js)
 // the paths people (and frogs) wear: from the middle to each place that is used
