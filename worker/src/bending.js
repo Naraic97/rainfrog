@@ -76,3 +76,9 @@ export function bowMade(m) {
     events: (m.events || []).map((e) => (e.kind !== 'make' ? e : { ...e, label: clear(e.label), ...(give && e.t === BOW_AT ? { text: `${what} Now holding: ${bow.name}.`, ids: [bow.id] } : {}) })),
     lessons: (m.lessons || []).map((l) => (l.by !== 'hands' ? l : { ...l, text: give && l.at === BOW_AT ? `to make a bow drill out of the grey stick and the long ribbon: ${what}` : clear(l.text) })) };
 }
+// and one time more: he had another go before that was put right, and it was told as if there were no bow
+const NO_BOW = /\bnothing bent to hold the two ends apart\b/i, DREW = 'He wound the string of the bow once round the short stick and drew the bow to and fro. The stick turned half round each way and fell over, every time, for he had no hand left to keep it standing. It did not even grow warm.', DREW_AT = "to use the bow for a bow drill, the short stick spun in the hoof's notch over the shavings";
+export function bowKept(m) {
+  if (m.bowKept1 || !m.bowMade1) return m; const has = (m.tries || []).some((t) => t && t.t === BOW_AT && (t.made || []).length), late = new Set(has ? (m.tries || []).filter((t) => t && t.t > BOW_AT && NO_BOW.test(t.what || '')).map((t) => t.t) : []);
+  return { ...m, bowKept1: 1, tries: (m.tries || []).map((t) => (t && late.has(t.t) ? { ...t, intent: DREW_AT, what: DREW } : t)), events: (m.events || []).map((e) => (e.kind === 'make' && late.has(e.t) ? { ...e, label: `tried ${DREW_AT}`, text: DREW, ids: (e.ids || []).filter((x) => (m.pack || []).some((i) => i.id === x && !(i.woods || []).length)) } : e)), lessons: (m.lessons || []).map((l) => (l.by === 'hands' && late.has(l.at) ? { ...l, text: `${DREW_AT}: ${DREW}` } : l)) };
+}

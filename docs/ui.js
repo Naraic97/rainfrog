@@ -1,7 +1,7 @@
 // Everything a visitor sees about what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only the files in memory/ and things.json.
 import { bodyFirst } from './bodyfirst.js?v=20261221zzzzzzzzzzw';
-import { ofHim, deedLabel, aim } from './matter.js?v=20261221zzzzzzzzzzw';
+import { ofHim, deedLabel, aim, planned, hisNames } from './matter.js?v=20261221zzzzzzzzzzw';
 import { snowing, weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodShown, mergeInterests, weatherInfo, feelingShown, feltNow, coldWords } from './life.js?v=20261221zzzzzzzzzzw';
 import { makeSound } from './sound.js?v=20261221zzzzzzzzzzw';
 import { showBook, shutBook } from './bookview.js?v=20261221zzzzzzzzzzw';
@@ -20,7 +20,7 @@ import { renderSkills } from './skills.js?v=20261221zzzzzzzzzzw';
 import { radioBand, renderOnNow, renderStations, renderHeard, renderSaved } from './radiotab.js?v=20261221zzzzzzzzzzw';
 import { thumb } from './thumbs.js?v=20261221zzzzzzzzzzw';
 import { renderJourney, journeyNow, useTags } from './journey.js?v=20261221zzzzzzzzzzw';
-import { planLine } from './planwords.js?v=20261221zzzzzzzzzzw';
+import { planLine as inWords } from './planwords.js?v=20261221zzzzzzzzzzw';
 import { page, inUse, dayCard, longText, turnTo, more } from './pages.js?v=20261221zzzzzzzzzzw';
 import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzzzzzw';
 
@@ -210,6 +210,7 @@ function renderMind() {
 }
 
 let live = null; // what the always-on part last told us
+const planLine = (steps) => planned(inWords(steps), hisNames(live)); // a tool he has only thought of is not told as if he had it
 
 // every moment of the frog's days, newest first, grouped by island day
 const QUIET_KINDS = new Set(['amble', 'wait', 'refused']);
