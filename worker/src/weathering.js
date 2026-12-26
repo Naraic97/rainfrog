@@ -2,6 +2,7 @@
 // drier, colder or older, at a rate that comes from the real weather, from where it was left, and from what it is made of.
 // Every item carries `wet` (0 bone dry to 100 sodden) and a few hours counted up; how it looks and feels follows from those.
 // Pure: no clock, no network, no model.
+import { drySnap } from './sticks.js';
 import { sizeSaid } from './flint.js';
 import { inWater } from '../../docs/terrain.js';
 import { traitsOf, cleanTraits } from './props.js';
@@ -238,7 +239,7 @@ function stateOf(item) {
     case 'moss': return dry ? c('dry', 'dry, pale and crisp', ['dry', 'light', 'burns', 'soaks'], ['wet']) : damp ? c('wet', 'plump and full of water', ['wet', 'soft', 'soaks'], ['dry', 'burns']) : c('plain', 'springy and barely damp', ['soft', 'soaks'], ['wet', 'dry']);
     case 'grass': return dry ? c('dry', 'dry and crisp, and it rustles', ['dry', 'light', 'brittle', 'burns'], ['wet', 'soft', 'springy']) : damp ? c('fresh', sodden ? 'wet and limp' : onceDry(item) ? 'damp and limp' : 'fresh and bendy', ['soft', 'light', ...(sodden ? ['wet'] : [])], ['dry', 'burns', 'brittle']) : c('wilted', 'wilted and limp', ['soft', 'light'], ['dry', 'burns', 'wet']);
     case 'wood': { const bad = has('split') ? `, with ${has('warped') ? 'a twist in it and ' : ''}a crack running down it that was not there before` : has('warped') ? ', and gone crooked' : ''; if (bad) { const s = damp ? c('wet', `heavy and damp all through${bad}`, ['springy', 'heavy'], ['dry', 'burns', 'brittle', 'stiff', 'light']) : c('moved', `${dry ? 'dry' : 'not quite dry'}${bad}`, dry ? ['dry', 'stiff', 'burns'] : ['stiff'], dry ? ['wet', 'springy'] : ['wet', 'dry']); return s; }
-      return damp ? c('wet', 'heavy and damp all through, and it bends before it breaks', ['springy', 'heavy'], ['dry', 'burns', 'brittle', 'stiff', 'light']) : dry ? c('dry', /\b(hoof|felt|touchwood|cones?)\b/i.test(item.name) ? 'dry and light' : 'dry and light, and it snaps clean', ['dry', 'stiff', 'burns'], ['wet', 'springy']) : c('plain', 'not quite dry', ['stiff'], ['wet', 'dry']); }
+      return damp ? c('wet', 'heavy and damp all through, and it bends before it breaks', ['springy', 'heavy'], ['dry', 'burns', 'brittle', 'stiff', 'light']) : dry ? c('dry', /\b(hoof|felt|touchwood|cones?)\b/i.test(item.name) ? 'dry and light' : `dry and light, ${drySnap(item)}`, ['dry', 'stiff', 'burns'], ['wet', 'springy']) : c('plain', 'not quite dry', ['stiff'], ['wet', 'dry']); }
     case 'shavings': return damp ? c('wet', 'wet, flat and stuck together', ['wet', 'soft'], ['dry', 'burns', 'light']) : dry ? c('dry', 'dry and crisp, and it stirs at a breath', ['dry', 'light', 'burns'], ['wet', 'soft']) : c('plain', 'a little damp, and limp', ['light'], ['dry', 'burns', 'wet']);
     case 'feather': return damp ? c('wet', 'wet and clumped together', ['wet'], ['dry', 'light']) : c('dry', 'dry and soft', ['dry', 'soft', 'light'], ['wet']);
     case 'coal': return damp ? c('wet', 'wet and black, coming off on everything', ['wet'], ['dry', 'burns']) : c('dry', 'dry and light', ['dry', 'light'], ['wet']);

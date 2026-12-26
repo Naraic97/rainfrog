@@ -1,0 +1,45 @@
+// How far a stick goes before it breaks is a matter of the wood, and not of how anybody tells it. Which does what stands in sticks.js (BEARS).
+// Nothing here is told to him: the island only keeps to it when the try is put into words.
+import * as sticks from './sticks.js';
+import { woodOf } from './points.js';
+import { wetOf } from './weathering.js';
+const BENDS = /\b(bend\w*|bent|bow(?!l)|bows|curv\w*|flex\w*|arch\w*|lean\w* on|spring(?:y|s)?)\b/i, MEANS_IT = /\b(snap\w*|break\w*|broken|crack\w*|split\w*|in (?:two|half)|as far as (?:it|they)|until (?:it|they)|hard as)\b/i;
+const GONE = /\b(snap(?:s|ped)?|cracks?|cracked|broke|breaks|splinter(?:s|ed)?|in two|two (?:\w+ )?(?:pieces|halves))\b/i, OF_WOOD = /\b(stick|sticks|wood|branch|rod|bow|it)\b/i, OTHER = /\b(ribbon|cord|vine|string|twine|knot|thread|reed)s? (?:\w+ )?(?:snap|crack|broke|break)/i;
+const sound = (i) => wetOf(i) < 60 && !(i.marks || []).some((x) => ['split', 'rotten'].includes(x)) && !/\b(short|broken|snapped|pieces|cracked)\b/i.test(i.name || '') && !(i.done || []).some((d) => GONE.test(d.now)); // a stub has no length to bend
+const isStick = (i) => /\b(sticks?|branch\w*|rods?|poles?|shaft|sapling)\b/i.test(i.name || '');
+// the stick he bends or tries to break in this go
+export function bent(req, items) { const said = String(req.intent || ''); if (!BENDS.test(said) && !/\b(snap|break)(?:s|ing)?\b/i.test(said)) return null; const l = items.filter((i) => isStick(i) && !(i.n > 1)); return l.length === 1 ? l[0] : null; }
+const bears = (i) => (i && sound(i) && sticks.BEARS[woodOf(i)]) || null, soaked = (i) => wetOf(i) > 34;
+// what is settled before anybody tells it. A springy one breaks only if he means it to; a stiff one not even then
+const whole = (req, i) => { const k = (bears(i) || [])[0]; return k === 'holds' || (k === 'springs' && !MEANS_IT.test(String(req.intent || ''))) ? k : null; };
+export function facts(req, items) {
+  const i = bent(req, items), b = bears(i); if (!b) return []; const k = whole(req, i), S = 'HOW THE STICK BEARS BENDING IS DECIDED BY THE WOOD, so keep to it:';
+  if (k === 'springs') return [`${S} ${i.id} gives in an easy curve when he leans on it, pushes back, and springs straight when it is let go. It does not crack or snap in this go. Whether a knot holds, and whether his hands are enough, is for you to say.`];
+  if (k === 'holds') return [`${S} ${i.id} hardly gives at all, however hard he leans, and his hands are not strong enough to break it.`];
+  return b[0] === 'springs' ? [`${S} ${i.id} goes a long way round before it cracks, and then it splits along its length and hangs together by long strands.`] : soaked(i) ? [] : [`${S} ${i.id}, if it is really bent, ${b[2]}.`];
+}
+// and if it was told as snapped all the same, that is not what happened
+export function keepWhole(v, req, items) {
+  const i = v && bent(req, items), k = i && whole(req, i); if (!k) return v; const told = [...String(v.what || '').split(/(?<=[.!?])\s+/), ...(v.changes || []).filter((c) => c.id === i.id).map((c) => `it ${c.now}`)];
+  if (!told.some((s) => GONE.test(s) && OF_WOOD.test(s) && !OTHER.test(s) && !/\b(?:not|never|without)\b[^.]*\b(?:snap|crack|break|broke)/i.test(s))) return v;
+  const tie = items.find((x) => x !== i && /\b(ribbon|cord|vines?|string|twine|thong|strip)\b/i.test(x.name || '')), what = k === 'holds' ? 'He leaned on the stick with all he had, and it hardly gave. His hands gave out before it did. There is not a mark on it.' : `The stick gave in an easy curve when he leaned on it, and pushed back against his hands. ${tie ? 'Before he could make the other end fast the first knot slid along it and came off, and the stick jumped straight again.' : 'When he let go it jumped straight again.'} It is not hurt.`;
+  return { ...v, what, changes: (v.changes || []).filter((c) => c.id !== i.id), usedUp: (v.usedUp || []).filter((id) => !items.some((x) => x.id === id)), items: [], build: [], got: false };
+}
+// what happened to one stick out of a bundle happened to that one. It comes out of the bundle, and the rest are as they were
+export function setApart(i, lot, items, now, id, worked, text) {
+  const k = lot.k, held = items.find((x) => x.id === lot.id) || {}, rest = sticks.fewer(i, k, lot.left ? { woods: lot.left } : {}); if (!rest) return null;
+  const { model: _m, hand: _h, handDrawn: _d, modelRev: _r, base: _b, done: _o, seen: _s, ...kept } = i, broke = k === 1 && GONE.test(text), name = held.name || 'a stick', wood = held.wood && k === 1 ? { wood: held.wood } : {};
+  const off = { ...kept, id, at: now, lastUsedAt: now, n: k > 1 ? k : undefined, loose: k > 1 ? true : undefined, woods: k > 1 ? held.woods : undefined, ...wood, worn: 0, name: broke ? `two short pieces of ${name.replace(/^an? /, '')}` : name, note: broke ? 'Broken across, with white splintery ends.' : held.note, traits: broke ? ['stiff', 'burns', 'small'] : ['stiff', 'long', 'burns'], model: { v: 3, parts: sticks.sticksModel(broke ? 2 : k, false, held.wood ? Array(broke ? 2 : k).fill(held.wood) : held.woods) } };
+  return [rest, broke ? off : worked(off, text, now)];
+}
+// one time: a dry ash stick was told as if it had snapped at the first bend, and the mark of it was put on the whole bundle, of which none was missing
+const AT = 1798284590738, SO = 'He tied one end of the long ribbon round the top of the grey stick and leaned on it. The stick gave in an easy curve and pushed back against his hands. Before he could bring the other end down to the bottom the knot slid along it and came off, and the stick jumped straight. It is not hurt, and there is no bow.';
+export function unsnapped(m) {
+  if (m.unsnapped1) return m; const W = m.workshop, mine = (i) => (i.done || []).some((d) => d.at === AT && GONE.test(d.now));
+  const whole = (i) => { if (!mine(i)) return i; const done = i.done.filter((d) => d.at !== AT); return { ...i, done, worn: Math.max(0, (i.worn || 0) - 1), note: `${i.base || ''}${done.map((d) => ` ${d.now[0].toUpperCase()}${d.now.slice(1)}.`).join('')}`.trim() || i.note }; };
+  // the grey one is his again, whole, even if what was taken for its two halves has been burnt or lost since
+  const told = (m.tries || []).some((t) => t && t.t === AT) || (m.events || []).some((e) => e.t === AT), ash = (i) => i.wood === 'ash' && isStick(i) && sound(i) || (i.woods || []).includes('ash'), has = !told || [...(m.pack || []), ...(m.out || []), ...((W && W.items) || [])].some(ash), n = m.packNext || 1, back = has ? [] : [{ id: `p${n}`, ...sticks.ofTree('ash'), at: AT, uses: 0, wet: 14 }];
+  return { ...m, unsnapped1: 1, ...(has ? {} : { packNext: n + 1 }), pack: [...(m.pack || []).map(whole), ...back], ...(m.out ? { out: m.out.map(whole) } : {}), ...(W ? { workshop: { ...W, items: (W.items || []).map(whole) } } : {}),
+    tries: (m.tries || []).map((t) => (t && t.t === AT ? { ...t, what: SO, got: false, ...(t.sc ? { sc: { ...t.sc, end: 'slipped', after: 'The knot slid along it and came off, and the stick jumped straight.' } } : {}) } : t)),
+    events: (m.events || []).map((e) => (e.t === AT && e.kind === 'make' ? { ...e, text: SO } : e)), lessons: (m.lessons || []).map((l) => (l.at === AT && l.by === 'hands' ? { ...l, text: `${String(l.text).split(': ')[0]}: ${SO}` } : l)) };
+}
