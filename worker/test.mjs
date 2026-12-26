@@ -6186,3 +6186,9 @@ test('a stub spun by hand is less than a long stick, a bow he has not made turns
   assert.equal(M.ofHim('took a long ribbon back from the workshop into my pack'), 'took a long ribbon back from the workshop into his pack'); assert.equal(M.ofHim('carefully, so I do not waste them'), 'carefully, so he does not waste them'); assert.equal(M.ofHim('said “my hat”'), 'said “my hat”');
   assert.equal(W.busyWith(['a hard grey hoof off a dead tree', 'some thin wood shavings']), 'working with the hard grey hoof and the thin wood shavings');
 });
+test('what lies under the tree the sky burnt is not said to be from a fire of his, and what was told before is put right', async () => {
+  const H = await import('./src/happenings.js'), I = await import('../docs/itemwords.js'), sim = { ...life.initialState(T0, 1337), pos: { x: 1, z: 2 }, act: null }, coal = { id: 'w1', of: 'charcoal', name: 'some pieces of charcoal', note: 'Black.', x: 1.5, z: 2, place: 'fire', at: T0, uses: 0, goneAt: T0 + 9e8 }, run = (tree) => H.happenStep(sim, { ...brain.emptyMind(T0), out: [], fires: [{ id: 'f1', x: 1, z: 2, state: 'out', ...(tree ? { tree: 't64' } : {}) }], lying: [coal] }, T0 + 1000, () => 0.99);
+  assert.match(run(true).events.at(-1).label, /at the foot of a burnt tree$/); const own = run(false); assert.match(own.events.at(-1).label, /where your fire was$/); assert.equal(H.burntTree(own), own);
+  const put = H.burntTree({ ...own, fires: [{ id: 'f1', x: 1, z: 2, state: 'out', tree: 't64' }] }); assert.match(put.out[0].at2, /burnt tree/); assert.match(put.events.at(-1).label, /burnt tree$/); assert.equal(H.burntTree(put), put);
+  assert.equal(I.noticed({ seen: 'just as you found it', note: '' }, []), '');
+});

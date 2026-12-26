@@ -26,7 +26,7 @@ import { growStep } from './timber.js';
 import { broodStep } from './brood.js';
 import { deedStep, unstick } from './quillife.js';
 import { giveFrom, homeOf, mendWhispers, routeNotes, wholeName } from './quill.js';
-import { happenStep, bugStep, cropAt, restingPlace } from './happenings.js';
+import { burntTree, happenStep, bugStep, cropAt, restingPlace } from './happenings.js';
 import { clearStep } from './clearground.js';
 import { fungiStep, sickNeeds } from './fungi.js';
 import { step as tripStep, bedsStep, quillStep as tripQuill } from './trip.js';
@@ -90,7 +90,7 @@ export const SYSTEMS = [
   ['music', (sim, m, now, o) => musicStep(sim, m, now, o.rnd)],
   ['clayround', (sim, m, now) => roundStep(sim, m, now)],
   ['notice', (sim, m, now) => noticeStep(sim, m, now)],
-  ['memory', (sim, m) => ({ sim, m: readList(wholeLessons(backfill(unread(dryTests(falseSparks(m)))))) })],
+  ['memory', (sim, m) => ({ sim, m: readList(wholeLessons(backfill(unread(dryTests(falseSparks(burntTree(m))))))) })],
   ['snow', (sim, m, now) => snowStep(sim, m, now)], ['marks', (sim, m, now) => marksStep(sim, m, now)],
   ['body', (sim, m, now, o) => tick(sim, m, now, o.wake || 0)],
   ['new marks', (sim, m, now) => marksStep(sim, m, now)],
