@@ -1,29 +1,23 @@
 {
-  "at": 1798281089613,
-  "x": 5.5,
-  "z": -4.5,
-  "yaw": 2.26,
-  "near": "the burrow",
+  "at": 1798321523596,
+  "x": -9.3,
+  "z": 2.6,
+  "yaw": -1.52,
+  "near": "the workshop",
   "inCafe": false,
   "views": {
-    "ahead": "Brown walls with faint drawn lines sit behind a flat ledge. A pale ring-shaped object lies on the left, and a long pale grey-blue log with dark spots lies on the right. A pile of orange-brown leaves fills the bottom of the picture.",
-    "to your right": "A dark black cylinder rests on a raised tan ledge, with a curved edge running across the middle. A small pale grey-blue piece sticks out at the far left edge. Orange-brown leaves fill the lower corner, and the wall behind is dim brown.",
-    "behind you": "Looking through an arch of pale rock, you see a green grassy area with several trees and a round grey-green hill. A small hut with a blue roof sits on the right, and pink and yellow flowers grow in the foreground. The sky through the opening is pale and white.",
-    "to your left": "A round glass globe sits on a brown base at the right of the picture. Inside it, blue water surrounds a small green cone-shaped tree with a tiny star on top and some white pebbles. Faint dark lines are drawn on the wall behind it, and orange-brown leaves cover the bottom.",
-    "above": "This is a top-down view of the whole island, which is round with sandy edges. A brown rowed plot with green sprouts lies at the upper left, and a round blue pond sits at the upper right. A winding blue stream runs down the left side, and a smaller pond sits in the lower middle. Scattered trees, grey stones, and a brown mound are spread across the green ground."
+    "ahead": "Looking ahead into a brown wooden enclosure with shelves holding jars, stones, and small bowls. A pale pile of lumpy rock sits on the floor near the front, and beyond the open side you can see dark green pointed trees and a grey sky.",
+    "to your right": "To the right is a long wooden shelter with a dark brown sloping roof and a low beige wall along its front. Through the open sides you can see a thin bare tree, a pine tree, and a few flat-topped purple plants on the grassy ground.",
+    "behind you": "Behind you, a dark round patch on the grass holds a pile of black lumps and a brown log. Nearby are a small blue-roofed table, tan wooden stumps, a tan ring lying on the grass, and a grey boulder in the bottom right corner. Tall pine trees, bare pale trees, and patches of yellow, pink, and white flowers fill the background.",
+    "to your left": "To your left, the edge of a brown wooden wall stands close by, with a small shelf on its side. On the grass are a lumpy brown rock pile and a couple of grey boulders, and behind them sit a small brown box, bare trees, pine trees, and a grassy slope.",
+    "above": "This is a view from high above the whole island, with the blue pond at the upper right and a smaller pool near the center bottom. A plot of brown rows with green plants sits at the upper left, and a thin blue stream winds down the left edge. Sandy ground runs along the right side, with scattered rocks and dark green bushes across the rest."
   },
   "made": [
     {
-      "id": "cmy3uosbe",
+      "id": "cmy4jhby4",
       "kind": "own",
-      "name": "a quiet listening spot on the stones",
-      "text": "A close view of a small arrangement on green grass: a brown wooden frame with twigs laid across it, and a rounded brown lump beside it. Yellow flowers grow in front, and green bushes stand behind. On the right is a brown box with an orange top and a round dark hole, and a pile of orange-brown leaves sits in the background."
-    },
-    {
-      "id": "cmy3xkt0e",
-      "kind": "own",
-      "name": "a rain drum set out in the drizzle",
-      "text": "A flat brown tray fills the lower part of the picture, holding two thin straw-coloured strips and a small dark stone. A tan rounded shape sits at the bottom edge. Behind the tray, a blue stream runs past a brown bowl, dark green pine trees, purple round bushes, and grey rocks, with a pale sky above."
+      "name": "a quiet place by a puddle where the",
+      "text": "A close view of a small wooden frame with a yellow cloth top, set on the grass near"
     }
   ]
 }

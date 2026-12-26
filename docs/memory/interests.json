@@ -4,11 +4,11 @@
    "key": "friction fire",
    "name": "friction fire",
    "strength": 4,
-   "why": "Three flint sparks, none caught. The next try with dry shavings is the one that matters.",
+   "why": "The bow drill made a flame once. The pegged glow has gone grey three times; blowing on a red point is the next thing to try.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 141,
-   "mentions": 8,
+   "last": 150,
+   "mentions": 17,
    "history": [
     [
      134,
@@ -41,6 +41,42 @@
     [
      141,
      4
+    ],
+    [
+     142,
+     4
+    ],
+    [
+     143,
+     4
+    ],
+    [
+     144,
+     4
+    ],
+    [
+     145,
+     4
+    ],
+    [
+     146,
+     4
+    ],
+    [
+     147,
+     4
+    ],
+    [
+     148,
+     4
+    ],
+    [
+     149,
+     4
+    ],
+    [
+     150,
+     4
     ]
    ]
   },
@@ -48,11 +84,11 @@
    "key": "warmth in the burrow",
    "name": "warmth in the burrow",
    "strength": 3,
-   "why": "The fur, grass loop and oak mat seem to take the edge off the chill.",
+   "why": "The fur, grass loop and oak mat take the edge off the chill, and the fire at the front keeps it up.",
    "first": 131,
    "firstAt": "2026-12-25 18:31 UTC",
-   "last": 141,
-   "mentions": 11,
+   "last": 150,
+   "mentions": 19,
    "history": [
     [
      131,
@@ -97,6 +133,38 @@
     [
      141,
      3
+    ],
+    [
+     142,
+     3
+    ],
+    [
+     143,
+     3
+    ],
+    [
+     145,
+     3
+    ],
+    [
+     146,
+     3
+    ],
+    [
+     147,
+     3
+    ],
+    [
+     148,
+     3
+    ],
+    [
+     149,
+     3
+    ],
+    [
+     150,
+     3
     ]
    ]
   },
@@ -107,11 +175,15 @@
    "why": "",
    "first": 140,
    "firstAt": "2026-12-26 10:33 UTC",
-   "last": 140,
-   "mentions": 1,
+   "last": 148,
+   "mentions": 2,
    "history": [
     [
      140,
+     3
+    ],
+    [
+     148,
      3
     ]
    ]
@@ -205,245 +277,45 @@
    ]
   },
   {
-   "key": "violet mushrooms",
-   "name": "violet mushrooms",
+   "key": "flint and sparks",
+   "name": "flint and sparks",
    "strength": 2,
-   "why": "Waiting for Quill to say which are safe.",
-   "first": 117,
-   "firstAt": "2026-12-24 20:23 UTC",
-   "last": 141,
-   "mentions": 25,
-   "history": [
-    [
-     117,
-     2
-    ],
-    [
-     118,
-     2
-    ],
-    [
-     119,
-     2
-    ],
-    [
-     120,
-     2
-    ],
-    [
-     121,
-     2
-    ],
-    [
-     122,
-     2
-    ],
-    [
-     123,
-     2
-    ],
-    [
-     124,
-     3
-    ],
-    [
-     125,
-     3
-    ],
-    [
-     126,
-     3
-    ],
-    [
-     127,
-     3
-    ],
-    [
-     128,
-     3
-    ],
-    [
-     129,
-     3
-    ],
-    [
-     130,
-     3
-    ],
-    [
-     131,
-     3
-    ],
-    [
-     132,
-     2
-    ],
-    [
-     133,
-     2
-    ],
-    [
-     134,
-     2
-    ],
-    [
-     135,
-     2
-    ],
-    [
-     136,
-     2
-    ],
-    [
-     137,
-     2
-    ],
-    [
-     138,
-     2
-    ],
-    [
-     139,
-     2
-    ],
-    [
-     140,
-     2
-    ],
-    [
-     141,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "sod houses",
-   "name": "sod houses",
-   "strength": 2,
-   "why": "How turf is held at the eaves. My small mound is only a guess.",
-   "first": 133,
-   "firstAt": "2026-12-25 22:30 UTC",
-   "last": 141,
-   "mentions": 9,
-   "history": [
-    [
-     133,
-     2
-    ],
-    [
-     134,
-     2
-    ],
-    [
-     135,
-     2
-    ],
-    [
-     136,
-     2
-    ],
-    [
-     137,
-     2
-    ],
-    [
-     138,
-     2
-    ],
-    [
-     139,
-     2
-    ],
-    [
-     140,
-     2
-    ],
-    [
-     141,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "roof leak",
-   "name": "roof leak",
-   "strength": 2,
-   "why": "Most rain stays out, but I still have to feel along the edges myself.",
-   "first": 134,
-   "firstAt": "2026-12-26 00:31 UTC",
-   "last": 141,
+   "why": "Three strikes threw dull sparks and none caught. One pinch of dry shavings is the next try.",
+   "first": 143,
+   "firstAt": "2026-12-26 14:35 UTC",
+   "last": 150,
    "mentions": 8,
    "history": [
     [
-     134,
+     143,
+     3
+    ],
+    [
+     144,
+     3
+    ],
+    [
+     145,
+     3
+    ],
+    [
+     146,
+     3
+    ],
+    [
+     147,
+     3
+    ],
+    [
+     148,
      2
     ],
     [
-     135,
+     149,
      2
     ],
     [
-     136,
-     2
-    ],
-    [
-     137,
-     2
-    ],
-    [
-     138,
-     2
-    ],
-    [
-     139,
-     2
-    ],
-    [
-     140,
-     2
-    ],
-    [
-     141,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "shelters shacks and shanties",
-   "name": "Shelters, Shacks and Shanties",
-   "strength": 2,
-   "why": "The practical bits about posts, floors and ties.",
-   "first": 132,
-   "firstAt": "2026-12-25 20:29 UTC",
-   "last": 141,
-   "mentions": 7,
-   "history": [
-    [
-     132,
-     2
-    ],
-    [
-     133,
-     2
-    ],
-    [
-     137,
-     2
-    ],
-    [
-     138,
-     2
-    ],
-    [
-     139,
-     2
-    ],
-    [
-     140,
-     2
-    ],
-    [
-     141,
+     150,
      2
     ]
    ]
@@ -455,8 +327,8 @@
    "why": "It comes to the water and watches me. I stay out of its way.",
    "first": 119,
    "firstAt": "2026-12-25 00:24 UTC",
-   "last": 141,
-   "mentions": 19,
+   "last": 150,
+   "mentions": 28,
    "history": [
     [
      119,
@@ -533,6 +405,42 @@
     [
      141,
      2
+    ],
+    [
+     142,
+     2
+    ],
+    [
+     143,
+     2
+    ],
+    [
+     144,
+     2
+    ],
+    [
+     145,
+     2
+    ],
+    [
+     146,
+     2
+    ],
+    [
+     147,
+     2
+    ],
+    [
+     148,
+     2
+    ],
+    [
+     149,
+     2
+    ],
+    [
+     150,
+     2
     ]
    ]
   },
@@ -543,45 +451,9 @@
    "why": "Quill lives near. I want to ask him about the tall ones' coverings.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 141,
-   "mentions": 78,
+   "last": 150,
+   "mentions": 87,
    "history": [
-    [
-     94,
-     2
-    ],
-    [
-     95,
-     2
-    ],
-    [
-     96,
-     2
-    ],
-    [
-     97,
-     2
-    ],
-    [
-     98,
-     2
-    ],
-    [
-     99,
-     2
-    ],
-    [
-     100,
-     2
-    ],
-    [
-     101,
-     2
-    ],
-    [
-     102,
-     2
-    ],
     [
      103,
      2
@@ -704,6 +576,362 @@
     ],
     [
      141,
+     2
+    ],
+    [
+     142,
+     2
+    ],
+    [
+     143,
+     2
+    ],
+    [
+     144,
+     2
+    ],
+    [
+     145,
+     2
+    ],
+    [
+     146,
+     2
+    ],
+    [
+     147,
+     2
+    ],
+    [
+     148,
+     2
+    ],
+    [
+     149,
+     2
+    ],
+    [
+     150,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "shelters and shacks",
+   "name": "shelters and shacks",
+   "strength": 2,
+   "why": "The practical bits about posts, floors and ties, and the notched stick.",
+   "first": 144,
+   "firstAt": "2026-12-26 15:56 UTC",
+   "last": 150,
+   "mentions": 7,
+   "history": [
+    [
+     144,
+     2
+    ],
+    [
+     145,
+     2
+    ],
+    [
+     146,
+     2
+    ],
+    [
+     147,
+     2
+    ],
+    [
+     148,
+     2
+    ],
+    [
+     149,
+     2
+    ],
+    [
+     150,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "violet mushrooms",
+   "name": "violet mushrooms",
+   "strength": 2,
+   "why": "Waiting for Quill to say which are safe.",
+   "first": 117,
+   "firstAt": "2026-12-24 20:23 UTC",
+   "last": 150,
+   "mentions": 33,
+   "history": [
+    [
+     117,
+     2
+    ],
+    [
+     118,
+     2
+    ],
+    [
+     119,
+     2
+    ],
+    [
+     120,
+     2
+    ],
+    [
+     121,
+     2
+    ],
+    [
+     122,
+     2
+    ],
+    [
+     123,
+     2
+    ],
+    [
+     124,
+     3
+    ],
+    [
+     125,
+     3
+    ],
+    [
+     126,
+     3
+    ],
+    [
+     127,
+     3
+    ],
+    [
+     128,
+     3
+    ],
+    [
+     129,
+     3
+    ],
+    [
+     130,
+     3
+    ],
+    [
+     131,
+     3
+    ],
+    [
+     132,
+     2
+    ],
+    [
+     133,
+     2
+    ],
+    [
+     134,
+     2
+    ],
+    [
+     135,
+     2
+    ],
+    [
+     136,
+     2
+    ],
+    [
+     137,
+     2
+    ],
+    [
+     138,
+     2
+    ],
+    [
+     139,
+     2
+    ],
+    [
+     140,
+     2
+    ],
+    [
+     141,
+     2
+    ],
+    [
+     142,
+     2
+    ],
+    [
+     143,
+     2
+    ],
+    [
+     145,
+     2
+    ],
+    [
+     146,
+     2
+    ],
+    [
+     147,
+     2
+    ],
+    [
+     148,
+     2
+    ],
+    [
+     149,
+     2
+    ],
+    [
+     150,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "roof leak",
+   "name": "roof leak",
+   "strength": 2,
+   "why": "The rain gets in along the middle seam, halfway back. I keep the fire and shavings away from it.",
+   "first": 134,
+   "firstAt": "2026-12-26 00:31 UTC",
+   "last": 150,
+   "mentions": 15,
+   "history": [
+    [
+     134,
+     2
+    ],
+    [
+     135,
+     2
+    ],
+    [
+     136,
+     2
+    ],
+    [
+     137,
+     2
+    ],
+    [
+     138,
+     2
+    ],
+    [
+     139,
+     2
+    ],
+    [
+     140,
+     2
+    ],
+    [
+     141,
+     2
+    ],
+    [
+     142,
+     2
+    ],
+    [
+     145,
+     2
+    ],
+    [
+     146,
+     2
+    ],
+    [
+     147,
+     2
+    ],
+    [
+     148,
+     2
+    ],
+    [
+     149,
+     2
+    ],
+    [
+     150,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "shelters shacks and shanties",
+   "name": "Shelters, Shacks and Shanties",
+   "strength": 2,
+   "why": "The practical bits about posts, floors and ties.",
+   "first": 132,
+   "firstAt": "2026-12-25 20:29 UTC",
+   "last": 143,
+   "mentions": 9,
+   "history": [
+    [
+     132,
+     2
+    ],
+    [
+     133,
+     2
+    ],
+    [
+     137,
+     2
+    ],
+    [
+     138,
+     2
+    ],
+    [
+     139,
+     2
+    ],
+    [
+     140,
+     2
+    ],
+    [
+     141,
+     2
+    ],
+    [
+     142,
+     2
+    ],
+    [
+     143,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "what things are worth",
+   "name": "What things are worth",
+   "strength": 2,
+   "why": "the mouse with the nicked ear talked about it",
+   "first": 143,
+   "firstAt": "2026-12-26 15:56 UTC",
+   "last": 143,
+   "mentions": 1,
+   "history": [
+    [
+     143,
      2
     ]
    ]
@@ -2953,6 +3181,82 @@
    ]
   },
   {
+   "key": "sod houses",
+   "name": "sod houses",
+   "strength": 1,
+   "why": "How turf is held at the eaves. My small mound is only a guess.",
+   "first": 133,
+   "firstAt": "2026-12-25 22:30 UTC",
+   "last": 150,
+   "mentions": 16,
+   "history": [
+    [
+     133,
+     2
+    ],
+    [
+     134,
+     2
+    ],
+    [
+     135,
+     2
+    ],
+    [
+     136,
+     2
+    ],
+    [
+     137,
+     2
+    ],
+    [
+     138,
+     2
+    ],
+    [
+     139,
+     2
+    ],
+    [
+     140,
+     2
+    ],
+    [
+     141,
+     2
+    ],
+    [
+     142,
+     2
+    ],
+    [
+     143,
+     1
+    ],
+    [
+     145,
+     1
+    ],
+    [
+     146,
+     1
+    ],
+    [
+     147,
+     1
+    ],
+    [
+     148,
+     1
+    ],
+    [
+     150,
+     1
+    ]
+   ]
+  },
+  {
    "key": "drum tuning",
    "name": "drum tuning",
    "strength": 1,
@@ -4323,22 +4627,22 @@
  ],
  "wants": [
   {
-   "text": "to feel along the burrow's roof edges for where the rain gets in",
-   "first": 133,
-   "last": 141
+   "text": "to blow gently on the red point in the pegged dust, before it greys, to see whether it becomes a flame",
+   "first": 148,
+   "last": 150
   },
   {
-   "text": "to strike the hoof's hard edge against the flint once more, over a pinch of dry shavings",
+   "text": "to strike the flint once more, over one pinch of dry shavings",
    "first": 134,
-   "last": 141
+   "last": 150
+  },
+  {
+   "text": "to keep the fire fed with dry sticks through the wet",
+   "first": 142,
+   "last": 150
   }
  ],
  "pastWants": [
-  {
-   "text": "to know how rawhide is scraped and dried into a skin, from something I have seen or been told by a visitor",
-   "first": 52,
-   "last": 57
-  },
   {
    "text": "to see the second ring trail the first from the puddle's edge",
    "first": 58,
@@ -4433,6 +4737,11 @@
    "text": "to find out how a tortoise stays under water",
    "first": 126,
    "last": 134
+  },
+  {
+   "text": "to feel along the burrow's roof edges for where the rain gets in",
+   "first": 133,
+   "last": 141
   }
  ]
 }
