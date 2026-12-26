@@ -79,6 +79,7 @@ import { nestStep } from './quilloldnest.js';
 import { step as mudStep } from './mud.js';
 import { step as thatchStep } from './thatch.js';
 import { snowStep, marksStep } from './snow.js';
+import { galeStep } from './gale.js';
 import { crossingStep, putOut, airOver } from './crossing.js';
 const withNeeds = (sim, r) => ({ sim: r.needs === sim.needs ? sim : { ...sim, needs: r.needs }, m: r.m });
 export const SYSTEMS = [
@@ -126,6 +127,7 @@ export const SYSTEMS = [
   ['quill place', (sim, m) => ({ sim: { ...sim, qctx: { home: homeOf(m), doing: (m.quill && m.quill.doing) || null } }, m })],
   ['trip', (sim, m, now) => withNeeds(sim, tripStep(sim.needs, m, now))],
   ['the sea', (sim, m, now, o) => crossingStep(sim, m, now, o.rnd)],
+  ['the great wind', (sim, m, now) => galeStep(sim, m, now)],
   ['wild places', (sim, m, now) => wildStep(sim, m, now)],
   ['notes', (sim, m, now) => routeNotes(m, now)],
   // names that were once cut off in the middle of a word

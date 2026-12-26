@@ -267,7 +267,7 @@ function applyDaylight(d, wx) {
   c.lerp(tmpCol.copy(greyCol).multiplyScalar(0.35 + 0.65 * d), grey * 0.85);
   sky.copy(c);
   scene.fog.color.copy(c);
-  const fog = wx ? wx.fog : 0;
+  const fog = Math.max(wx ? wx.fog : 0, inGale() ? 0.95 : 0);
   scene.fog.near = 26 - 20 * fog;
   scene.fog.far = 58 - 34 * fog;
   hemi.intensity = (0.6 + 0.8 * d) * (1 - dark * 0.5 + grey * 0.15);
@@ -277,6 +277,8 @@ function applyDaylight(d, wx) {
 const viewWeatherKind = new URLSearchParams(location.search).get('weather');
 const viewSnow = params.get('snow') === null ? null : { deep: Number(params.get('snow')) || 0, fallen: 1, wet: Number(params.get('wet')) || 0 }; if (viewSnow) snow.sync(viewSnow, null); // ?snow=0.2 to look at snow of that depth
 const viewWeather = viewWeatherKind ? { kind: viewWeatherKind, tempC: viewWeatherKind === 'snow' ? -1 : 8, windKmh: Number(new URLSearchParams(location.search).get('wind')) || 10 } : null; // ?weather=rain to preview
+// the great wind (worker/src/gale.js) is over all the other weather while it lasts, and there is no seeing far in it
+const inGale = () => !!hearth.gale && nowMs() < hearth.gale, weatherNow = () => viewWeather || (inGale() ? { ...(sim.weather || {}), kind: 'rain', windKmh: 48 } : sim.weather);
 const clock = new THREE.Clock();
 // a camera for taking pictures from his point of view (used by a script, not by people): ?shot=eye|focus|top&x=&z=&yaw=
 const shot = (() => {
@@ -403,10 +405,10 @@ renderer.setAnimationLoop(() => {
     try { frameFns[i](t, dt); } catch (e) { console.error('frame function removed after an error', e); frameFns.splice(i, 1); }
   }
 
-  blow(viewWeather || sim.weather, dt); drift.update(t, camTarget);
-  const wx = weatherFx.update(t, dt, { x: p.x, z: p.z }, life.weatherInfo(viewWeather || sim.weather)); updateCafeRoof(t, dt, wx.rain || 0, camera.position, camTarget, p);
+  blow(weatherNow(), dt); drift.update(t, camTarget);
+  const wx = weatherFx.update(t, dt, { x: p.x, z: p.z }, life.weatherInfo(weatherNow())); updateCafeRoof(t, dt, wx.rain || 0, camera.position, camTarget, p);
   fishes.update(t, hearth.swim, frog.group.position, now); tickWater(t); pondFx.update(t, frog.group.position, swimHere ? 1 : frog.swimming);
-  if (waterFx) { try { const wi = life.weatherInfo(viewWeather || sim.weather); const sl = (sim.skills || []).filter((k) => life.relatesTo(k.name, ['swim', 'water', 'pond', 'float', 'dive', 'puddle', 'rain', 'wet'])).reduce((a, k) => Math.max(a, k.level || 0), 0); waterFx.update(t, dt, { x: frog.group.position.x, z: frog.group.position.z }, swimHere ? 1 : frog.swimming, p.mode, !!(wi && wi.wet), sl); } catch (e) { waterFx = null; console.error('water effects off', e); } }
+  if (waterFx) { try { const wi = life.weatherInfo(weatherNow()); const sl = (sim.skills || []).filter((k) => life.relatesTo(k.name, ['swim', 'water', 'pond', 'float', 'dive', 'puddle', 'rain', 'wet'])).reduce((a, k) => Math.max(a, k.level || 0), 0); waterFx.update(t, dt, { x: frog.group.position.x, z: frog.group.position.z }, swimHere ? 1 : frog.swimming, p.mode, !!(wi && wi.wet), sl); } catch (e) { waterFx = null; console.error('water effects off', e); } }
   flies.update(now, t, p, frog);
   critters.update(now, t, p, frog, p.chase && sim.act ? sim.act.segs.find((g) => g.use === 'forage') : null, sim.seed);
   // the radio effects show only while Mizzle is listening to it or Quill is sitting by it (not just because your own radio sound is on, or he walked past)
@@ -421,14 +423,14 @@ renderer.setAnimationLoop(() => {
   home.update(dt, fx, fz, life.daylight(now));
   forest.others = creations.willows();
   creations.update(now, t, life.daylight(now)); flutter.update(now, t, brood, life.daylight(now));
-  const airW = life.weatherInfo(viewWeather || sim.weather) || {}, airNow = { quill: quillSeen, heron: heronHere && !heronHere.gone ? heronHere : null, bonds: sim.bonds, thunderAt: (hearth.thunder || {}).at || 0, wet: !!airW.wet, tempC: airW.tempC, ooze: hearth.toad || null, beak: null };
+  const airW = life.weatherInfo(weatherNow()) || {}, airNow = { quill: quillSeen, heron: heronHere && !heronHere.gone ? heronHere : null, bonds: sim.bonds, thunderAt: (hearth.thunder || {}).at || 0, wet: !!airW.wet, tempC: airW.tempC, ooze: hearth.toad || null, beak: null };
   { const o = visitors.night(now, t, dt, sim.seed, { x: fx, z: fz }, hearth.trees, airNow); if (o && o.perched && t - hootAt > 24) { hootAt = t + Math.random() * 20; window.dispatchEvent(new CustomEvent('rf-owl', { detail: Math.max(0.12, 1 - Math.hypot(o.x - camTarget.x, o.z - camTarget.z) / 26) })); } }
   heron.update(hearth.heron, now, t, dt, { x: fx, z: fz }, airNow); if (heron.group) airNow.beak = heron.beak;
   visitors.update(now, t, dt, sim.seed, { x: fx, z: fz, moving: p.mode === 'walk' }, airNow); visitors.odd(life.strayAt(sim, now), now, t, dt, sim.seed, { x: fx, z: fz, moving: p.mode === 'walk' }, airNow);
-  const qs = quillChar.update(now, t, dt, { unsure: !!mindUrl && !quillState, frogListens: p.use === 'listen', home: quillState && quillState.home, doing: quillState && quillState.doing, den: quillState, trip: !!(quillState && quillState.trip), seed: sim.seed, frog: { x: p.x, z: p.z }, meet: p.use === 'greet' || out2, thunderAt: (hearth.thunder || {}).at || 0, tempC: (viewWeather || sim.weather || {}).tempC, heron: heronHere, guest: about.length ? about[0] : null, frogYawns: !!(p.fidget && p.fidget.kind === 'yawn'), build: window.rfThing, hit: (k, at, yaw, y) => workFx.once(k, at, yaw, y, null), beat, talking: qTalking }); withQuill = !!(qs && qs.with); quillSeen = qs && quillChar.group.visible && !qs.asleep ? { x: qs.x, z: qs.z, moving: qs.moving } : null;
+  const qs = quillChar.update(now, t, dt, { unsure: !!mindUrl && !quillState, frogListens: p.use === 'listen', home: quillState && quillState.home, doing: quillState && quillState.doing, den: quillState, trip: !!(quillState && quillState.trip), seed: sim.seed, frog: { x: p.x, z: p.z }, meet: p.use === 'greet' || out2, thunderAt: (hearth.thunder || {}).at || 0, tempC: (weatherNow() || {}).tempC, heron: heronHere, guest: about.length ? about[0] : null, frogYawns: !!(p.fidget && p.fidget.kind === 'yawn'), build: window.rfThing, hit: (k, at, yaw, y) => workFx.once(k, at, yaw, y, null), beat, talking: qTalking }); withQuill = !!(qs && qs.with); quillSeen = qs && quillChar.group.visible && !qs.asleep ? { x: qs.x, z: qs.z, moving: qs.moving } : null;
   { const g = quillChar.group; if (g.visible) quillChar.stand(stance, dt); } // (he keeps out of walls and trees by himself: quill.js)
   applyDaylight(life.daylight(now), wx);
-  { const air = life.weatherInfo(viewWeather || sim.weather), clap = fireFx.update(t, dt, nowMs(), { fires: hearth.fires, pots: (hearth.out || []).filter((o) => o.steam), day: life.daylight(now), storm: air && air.kind === 'storm', bolt: hearth.bolt, thunder: hearth.thunder, breathe: air && air.tempC < 6 && !p.sleeping && !swimHere && p.mode !== 'walk', frog: { x: fx, y: gy - (p.mode === 'nap' ? 0.22 : 0), z: fz, yaw: heading } }); hemi.intensity += fireFx.flash * 2.4; if (clap) window.dispatchEvent(new CustomEvent('rf-thunder', { detail: clap })); }
+  { const air = life.weatherInfo(weatherNow()), clap = fireFx.update(t, dt, nowMs(), { fires: hearth.fires, pots: (hearth.out || []).filter((o) => o.steam), day: life.daylight(now), storm: air && air.kind === 'storm', bolt: hearth.bolt, thunder: hearth.thunder, breathe: air && air.tempC < 6 && !p.sleeping && !swimHere && p.mode !== 'walk', frog: { x: fx, y: gy - (p.mode === 'nap' ? 0.22 : 0), z: fz, yaw: heading } }); hemi.intensity += fireFx.flash * 2.4; if (clap) window.dispatchEvent(new CustomEvent('rf-thunder', { detail: clap })); }
 
   const peer = pointing.into === 'workshop' ? workshop.front : null; workshop.light(!!peer, dt); // a card of the workshop is open: the view goes and looks in
   const on = pointing.body(), at = peer || (on ? on.position : { x: p.x, y: gy, z: p.z }), small = on && pointing.focus !== 'quill';
@@ -468,10 +470,10 @@ renderer.setAnimationLoop(() => {
     tripK += ((tripNow && tripNow.phase === 'peak' ? 1 : tripNow && tripNow.toad && tripNow.phase === 'rising' ? 0.75 : tripNow && tripNow.phase !== 'before' ? 0.4 : 0) - tripK) * (1 - Math.exp(-dt * 0.35));
     const css = tripK < 0.02 ? '' : `saturate(${(1 + 0.55 * tripK).toFixed(2)}) hue-rotate(${Math.round(Math.sin(t * 0.35) * 16 * tripK)}deg)`; if (css !== tripCss) { tripCss = css; canvas.style.filter = css; }
   }
-  isle.update(t, dt, { cam: camera.position, frog: { x: fx, z: fz }, now, seed: sim.seed, weather: viewWeather || sim.weather, day: life.daylight(now), wind: (air.s || 0) * 0.8, fog: wx ? wx.fog : 0 });
+  isle.update(t, dt, { cam: camera.position, frog: { x: fx, z: fz }, now, seed: sim.seed, weather: weatherNow(), day: life.daylight(now), wind: (air.s || 0) * 0.8, fog: wx ? wx.fog : 0 });
   flora.update(camera.position, frog.group.position, dt); wilds.update(t, now); shoreline.update(t, dt, now, sim, (hearth.shore || {}).tracks || viewTracks, { x: fx, z: fz }); forest.update(nowMs()); litter.update(t, camTarget, nowMs(), air);
   snow.update(t, dt, now, life.daylight(now), () => [...outdoors, home.outside, ...quillChar.dens, ...creations.standing()], [['frog', fx, fz, !swimHere && !afloat && indoors < 0.02 && into < 0.02 && benchLift < 0.04], ...(quillChar.group.visible ? [['quill', quillChar.group.position.x, quillChar.group.position.z, true]] : []), ...(visitors.kind ? [[visitors.kind, visitors.x, visitors.z, !visitors.flying]] : [])]);
-  { const near = stream.update(t, camTarget); if (t - brookAt > 0.4) { brookAt = t; window.dispatchEvent(new CustomEvent('stream-near', { detail: near })); const w = viewWeather || sim.weather || {}, c = camTarget; window.dispatchEvent(new CustomEvent('rf-rain', { detail: { b: air.s, r: { drizzle: 0.35, rain: 0.9, storm: 1.4 }[life.snowing(w) ? 'snow' : w.kind] || 0, leaves: Math.min(1, forest.tall.reduce((a, x) => a + Math.max(0, 1 - Math.hypot(x.x - c.x, x.z - c.z) / 7), 0) / 2.2), roof: indoors > 0.5 || life.inShed(c) || life.inCafe(c, 0) } })); } }
+  { const near = stream.update(t, camTarget); if (t - brookAt > 0.4) { brookAt = t; window.dispatchEvent(new CustomEvent('stream-near', { detail: near })); const w = weatherNow() || {}, c = camTarget; window.dispatchEvent(new CustomEvent('rf-rain', { detail: { b: air.s, r: { drizzle: 0.35, rain: 0.9, storm: 1.4 }[life.snowing(w) ? 'snow' : w.kind] || 0, leaves: Math.min(1, forest.tall.reduce((a, x) => a + Math.max(0, 1 - Math.hypot(x.x - c.x, x.z - c.z) / 7), 0) / 2.2), roof: indoors > 0.5 || life.inShed(c) || life.inCafe(c, 0) } })); } }
   { // the glass he is looking into, or the one on its stand when someone is near enough to see it
     const holding = frog.handMirror.visible, stand = creations.mirrorTaken(holding);
     if (holding) mirrorFx.draw(frog.mirrorFace, frog.handMirror);

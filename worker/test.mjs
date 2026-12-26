@@ -4830,7 +4830,7 @@ test('sound and music has steps of its own, each shown by something he has reall
   assert.ok(!has({ id: 'p9', name: 'a bone flute with three holes', note: 'He blows across the end.', src: { by: 'you' } }).has('blown'), 'a thing he was given is not his making');
   assert.ok(done({ ...base, music: { tunes: [{ id: 't1', name: 'Rain', plays: 1 }] } }).has('tune')); assert.ok(!done({ ...base, music: { tunes: [{ id: 't1', name: 'Rain', plays: 1 }] } }).has('heart')); assert.ok(done({ ...base, music: { tunes: [{ id: 't1', name: 'Rain', plays: 6 }] } }).has('heart'));
   assert.ok(done({ ...base, mudBeds: [{ x: 1, z: 1, until: T1 }] }).has('blackmud')); assert.ok(has({ id: 'p9', name: 'a reed basket', tarred: 1 }).has('tarred'));
-  const sim = { ...life.initialState(T1, 1337), found: ['stream'] }, W = J.places(sim, base, T1); assert.deepEqual(W.count, [1, 6]); assert.deepEqual(W.isle, [0, 5]); assert.equal(W.list.find((p) => p.id === 'stream').been, true); assert.equal(W.list.find((p) => p.id === 'marsh').way, 'south'); assert.match(W.sea, /does not know/);
+  const sim = { ...life.initialState(T1, 1337), found: ['stream'] }, W = J.places(sim, base, T1); assert.deepEqual(W.count, [1, 8]); assert.deepEqual(W.isle, [0, 5]); assert.equal(W.list.find((p) => p.id === 'stream').been, true); assert.equal(W.list.find((p) => p.id === 'marsh').way, 'south'); assert.match(W.sea, /does not know/);
   for (const id of life.WILDS.filter((k) => !life.PLACES[k].thing)) assert.ok(W.list.some((p) => p.id === id && p.has.length), id);
   const P = J.paths(base, T1, sim); for (const p of P) { assert.ok(p.use.length, p.id); for (const u of p.use) for (const n of u.where) assert.ok(n, u.what); } const stone = P.find((p) => p.id === 'stone'); assert.ok(P.find((p) => p.id === 'wood').helps.some((h) => h.path === 'Stone'), 'glue and tar hold an edge on'); assert.equal(stone.use.find((u) => u.what === 'slate').known, false);
 });
@@ -6402,4 +6402,46 @@ test('what never was is taken out of his record once, and what he wanted to try 
   const lost = neverWas({ ...m, workshop: { ...m.workshop, items: [] } }, now); assert.deepEqual(lost.workshop.items.map((i) => [i.id, i.name, i.where]), [['n67', 'speaker', 'bench']]);
   const sh = await import('./src/shelf.js'); assert.ok(!sh.madeOfItself({ name: 'speaker' }, 'a quiet place by a puddle where the speaker can listen')); assert.ok(sh.madeOfItself({ name: 'small bright wire' }, 'a bent wire loop'));
   const b = { title: 'x', text: 'y', at: 1, goes: [] }; assert.equal(neverWas({ ...m, fromBook: b }, now).fromBook, b, 'what he has taken up since stays'); assert.equal(neverWas(brain.emptyMind(T0), now).fromBook, undefined);
+});
+
+test('the island is round, the east of it is as it was, and the heath and the lake lie on dry ground out west', async () => {
+  const T = await import('../docs/terrain.js'), S = await import('../docs/standing.js');
+  for (let a = 0; a < 6.28; a += 0.05) { const at = (r) => T.heightAt(life.LAND.x + Math.cos(a) * r, life.LAND.z + Math.sin(a) * r); assert.ok(at(36.5) < T.SEA_Y, `sea all round, ${a}`); if (Math.abs(a - 1.36) > 0.12 && Math.abs(a - 2.13) > 0.12) assert.ok(at(29) > T.SEA_Y || T.lakeOut(life.LAND.x + Math.cos(a) * 29, life.LAND.z + Math.sin(a) * 29) < 0, `land all round, ${a}`); }
+  for (const id of ['shore', 'sands']) { const p = life.PLACES[id], q = life.DRAWN[id]; assert.ok(Math.abs(T.heightAt(p.x, p.z) - T.drawn.heightAt(q.x, q.z)) < 0.02, id); }
+  for (const id of ['heath', 'lake']) { const p = life.standAt(id), h = T.heightAt(p.x, p.z); assert.ok(h > 0 && h < 1.2, `${id} ${h}`); assert.ok(life.farOut(p)); assert.ok(!life.DRAWN[id]); const c = life.SHELTERS[id]; assert.ok(S.STANDING.every(([x, z, r]) => Math.hypot(x - c.x, z - c.z) > Math.min(r, 0.75)), `there is room in the shelter at ${id}`); }
+  for (const id of ['burrow', 'pond', 'cafe', 'ridge', 'marsh', 'wood', 'shore', 'sands']) assert.ok(!life.farOut(life.standAt(id)), id);
+  for (const B of T.BROOKS) for (let i = 1; i < B.length; i++) assert.ok(B[i].y <= B[i - 1].y + 1e-9, 'a brook runs down'); assert.ok(T.inWater(T.LAKE.x, T.LAKE.z)); assert.ok(!T.inWater(T.ISLET.x, T.ISLET.z));
+});
+
+test('a long way out he stops to look at new ground, goes quicker once he knows it, and does not set out empty, worn out or shivering', () => {
+  const t = Date.parse('2026-12-27T01:30:00Z'), full = { belly: 80, rest: 80, social: 80, curiosity: 60, comfort: 80 }, base = { ...life.initialState(t, 7), found: ['ridge', 'heath', 'lake'], needs: full, pos: { x: 6, z: -3.5 }, weather: { kind: 'clear', tempC: 8, windKmh: 5 } }, trip = (s, i) => life.advance({ ...s, queue: [i] }, t + 1000).state.act, mins = (a) => (a.end - a.start) / 60_000;
+  for (const [place, most] of [['heath', 9], ['lake', 6]]) {
+    const first = trip(base, { a: 'go', place }), halts = first.segs.filter((g) => g.halt); assert.ok(halts.length >= 1 && mins(first) < most, `${place} ${mins(first)}`);
+    const s = life.advance({ ...base, queue: [{ a: 'go', place }] }, first.end + 1000).state; for (const h of halts) assert.ok(life.trodLately(s, h.at)); const again = trip({ ...base, trod: { ...s.trod, [life.squareOf(life.standAt(place))]: t } }, { a: 'go', place }); assert.ok(mins(again) < mins(first) * 0.5, `${place} again ${mins(again)}`);
+    assert.equal(trip({ ...base, pos: life.standAt(place) }, { a: 'use', place: 'burrow' }).segs.filter((g) => g.halt).length, 0); // and straight home
+    const no = (o) => life.refusal({ ...base, ...o }, { a: 'use', place }); assert.match(no({ needs: { ...full, belly: 10 } }), /empty/); assert.match(no({ needs: { ...full, rest: 10 } }), /worn out/); assert.match(no({ chill: 20 }), /shivering/); assert.equal(life.refusal({ ...base, needs: { ...full, belly: 10 } }, { a: 'use', place: 'burrow' }), null);
+  }
+  for (const seg of trip(base, { a: 'go', place: 'wood' }).segs) assert.ok(!seg.halt); // nowhere he could go before takes longer than it did
+  const west = life.wayOut('west', base.pos, []), on = life.wayOut('west', base.pos, ['ridge']); assert.ok(west.x > -26 && on.x < -30); // the ridge first, and beyond it another day
+});
+
+test('under the leaning stone and among the old roots there is no wind and no rain, and he can sleep there', async () => {
+  const { feel } = await import('./src/warmth.js'), t = Date.parse('2026-12-27T01:30:00Z'), w = { kind: 'rain', tempC: 6, windKmh: 30 }, m = brain.emptyMind(t);
+  for (const id of ['heath', 'lake']) { const c = life.SHELTERS[id], s = { ...life.initialState(t, 7), found: ['heath', 'lake'], weather: w, pos: { x: c.x, z: c.z } }, open = feel({ ...s, pos: { x: life.PLACES[id].x, z: life.PLACES[id].z } }, m, t), in2 = feel(s, m, t); assert.ok(in2.f > open.f + 3, `${id} ${in2.f} ${open.f}`);
+    const n = life.advance({ ...s, pos: life.standAt(id), needs: { belly: 80, rest: 50, social: 80, curiosity: 60, comfort: 80 }, queue: [{ a: 'sleepout' }] }, t + 1000).state; assert.equal(n.camp.under, c.under); assert.match(n.act.segs.at(-1).doing, /asleep (?:under|among)/); }
+});
+
+test('the great wind comes once, he sits it out at home, it takes nothing from him, and a new island never has it', async () => {
+  const { galeStep, galeLines, blowing, LASTS } = await import('./src/gale.js'); let t = Date.parse('2026-12-27T01:30:00Z'); const base = { ...life.initialState(t, 7), pos: { x: 2, z: 2 } }, had = { spaced: 1, events: [] };
+  assert.equal(galeStep(base, brain.emptyMind(t), t).m.coast.done, 1); assert.equal(galeStep({ ...base, pos: { x: 80, z: 14 } }, had, t).m.coast, undefined);
+  let r = galeStep({ ...base, queue: [{ a: 'go', place: 'pond' }] }, had, t); assert.ok(blowing(r.m, t)); assert.deepEqual(r.sim.queue.map((q) => q.place), ['burrow', 'pond']); assert.deepEqual(r.sim.needs, base.needs); assert.match(r.m.events[0].label, /great wind/); assert.match(galeLines(r.sim, r.m, t)[0], /burrow is out of it/);
+  for (let i = 0; i < 60; i++) { t += 60_000; const s = life.advance(r.sim, t).state; r = galeStep(s, r.m, t); } assert.ok(r.m.coast.done); assert.equal(r.m.events.filter((e) => /great wind/.test(e.label)).length, 2); assert.match(galeLines(r.sim, r.m, t)[0], /further off/); const same = galeStep(r.sim, r.m, t + LASTS); assert.equal(same.m, r.m);
+  assert.ok(!r.m.events.some((e) => /land|west|heath|lake/i.test(`${e.label} ${e.text}`)));
+});
+
+test('the lake is sweet water with fish and clay in it, and what grows out there runs out like everything else', async () => {
+  const { waterAt } = await import('./src/fish.js'), { freshAt } = await import('./src/fresh.js'), { atSea } = await import('./src/salt.js'), S = await import('./src/stock.js'), p = life.standAt('lake'), m = brain.emptyMind(0);
+  assert.equal(waterAt(p, m), 'lake'); assert.equal(freshAt(p, m), 'the lake'); assert.ok(!atSea(p)); assert.ok(!atSea(life.PLACES.heath)); assert.ok(atSea(life.PLACES.sands) && atSea(life.PLACES.shore));
+  for (const [at, id] of [['heath', 'berries'], ['heath', 'flowers'], ['lake', 'reeds'], ['lake', 'stones'], ['lake', 'clay']]) { const n = S.storeOf(at, id).n; assert.ok(n >= 24, `${at} ${id}`); assert.equal(S.take(m, at, id, n, 1).got, n); assert.ok(S.bare(S.take(m, at, id, n, 1).m, at, id)); }
+  const far = { ...life.initialState(0, 7), found: ['heath', 'lake'], pos: { x: life.PLACES.heath.x, z: life.PLACES.heath.z } }; assert.match(brain.wildLines(far, { ...m, events: [] }, Date.parse('2026-12-27T01:30:00Z')).join(' '), /long way out from home.*leaning stone/);
 });

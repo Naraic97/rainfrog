@@ -10,6 +10,7 @@ import { RESTORE_CLAY } from './restore.js';
 import { layRow } from './quilloldnest.js';
 import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
+import { galeLines, blowing } from './gale.js';
 import { nearWater, heightAt, STREAM } from '../../docs/terrain.js';
 import * as shelf from './shelf.js';
 import * as knap from './knap.js';
@@ -124,7 +125,7 @@ export const KEEP_EVENTS = 400;
 const KEEP_THOUGHTS = 150;
 
 export function emptyMind() {
-  return { spaced: 1, events: [], thoughts: [], gifts: [], thinksToday: 0, day: '', nextThinkAt: 0, nextGiftThinkAt: 0, adoptedPlanAt: 0, lastError: null, lastModel: null, started: null, weather: null, weatherTryAt: 0, creations: [], lastMakeAt: 0, interests: [], name: null, granted: [], diary: [], diaryDone: null, diaryTryAt: 0, browsing: null, browsed: [], pendingLookup: null, reading: {}, practice: {}, fileInterests: [] };
+  return { spaced: 1, coast: { done: 1 }, events: [], thoughts: [], gifts: [], thinksToday: 0, day: '', nextThinkAt: 0, nextGiftThinkAt: 0, adoptedPlanAt: 0, lastError: null, lastModel: null, started: null, weather: null, weatherTryAt: 0, creations: [], lastMakeAt: 0, interests: [], name: null, granted: [], diary: [], diaryDone: null, diaryTryAt: 0, browsing: null, browsed: [], pendingLookup: null, reading: {}, practice: {}, fileInterests: [] };
 }
 
 const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -672,7 +673,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   if (m.pendingTry) parts.push(`You are on your way to ${m.pendingTry.fetch ? m.pendingTry.spot : m.pendingTry.tree ? 'a tree' : m.pendingTry.spot ? m.pendingTry.spot : placeName(m.pendingTry.place)}${m.pendingTry.fetch ? ',' : ''} to try something: ${m.pendingTry.req.intent}.`);
   parts.push(homeLine(m));
   for (const l of snowLines(sim, m, now)) parts.push(l);
-  for (const l of wildLines(sim, m, now)) parts.push(l);
+  for (const l of [...galeLines(sim, m, now), ...wildLines(sim, m, now)]) parts.push(l);
   for (const l of [...waterLines(sim, m, now), ...fresh.thirstLines(m), ...fish.fishLines(sim, m, now)]) parts.push(l);
   for (const l of [...foundLines(m), ...shoreLines(sim, m, now), ...stockHere(sim, m, now), ...lookLines(m, now)]) parts.push(l);
   for (const l of [...mudwork.mudLines(sim, m, now), ...nettles.nettleLines(sim, m, now), ...leaves.leafLines(sim, m, now), ...thatch.thatchLines(sim, m, now), ...larder.larderLines(m, now), ...campLines(sim, m, now), ...crossing.seaLines(sim, m, now)]) parts.push(l);
@@ -2223,6 +2224,7 @@ export function publicState(sim, m, now) {
     brood: broodPublic(m), fires: fire.firesPublic(m), warm: Math.round(m.warm ?? 70), water: Math.round(m.water ?? fresh.START), swim: fish.fishPublic(m), chill: !!m.coldNow, nerves: nervesPublic(m), hurts: injuries.hurtsPublic(m), heron: heron.heronPublic(m), heronCard: heron.heronCard(m, now), thunder: m.thunder || null, bolt: m.bolt || null, hands: m.hands || null, trees: m.trees || {},
     out: [...(m.out || []).filter((p) => !p.gone), ...(m.lying || []), ...quillKeeps(m, now)].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, ...(p.up && !p.fungus ? { up: p.up } : {}), ...(p.grows ? { grows: p.grows } : {}), model: look(p).model || null, ...(p.wood ? { wood: p.wood } : {}), ...(p.steam ? { steam: 1 } : {}), kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(weathering.liesAt(p)), ...(p.wild ? { wild: true } : {}), art: p.art || null, place: bedding.atOf(p), leftAt: p.leftAt, src: p.src || null, note: noteNow(p) || null, why: p.why || null, ...(p.chose ? { chose: p.chose } : {}), ...(p.asm ? { joins: pieces.joinsPublic(p) } : {}), home: p.place === 'burrow', ...(bedding.isSoft(p) && bedding.whereIn(p) === 'bed' ? { laid: 1 } : {}), full: (p.caught || []).length || 0, now: weathering.conditionOf(p).text, feel: weathering.feelOf(p), madeOf: stuffNow(p) || undefined, seen: p.seen ? p.seen.text : null })),
     lessons: (m.lessons || []).slice(-12),
+    ...(blowing(m, now) ? { gale: m.coast.until } : {}),
     stream: { level: Math.round(((m.stream && m.stream.level) || 0) * 100) / 100, soak: Math.round(((m.stream && m.stream.soak) || 0) * 10) / 10, ground: Math.round(((m.stream && m.stream.ground) || 0) * 100) / 100, since: (m.stream && m.stream.since) || null, channels: m.channels || [] },
     art: (m.art || []).slice(-artwork.KEEP_ART),
     books: Object.values(m.reading || {}).map((b) => ({ title: b.title, at: b.at, done: !!b.done })),

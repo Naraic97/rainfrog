@@ -156,7 +156,7 @@ export function wayOut(dir, from, found = []) {
   const [dx, dz] = COMPASS[dir];
   if (ashore(from)) { const at = WILDS.map((id) => PLACES[id]).filter((p) => p.isle).find((p) => ((p.x - ISLE.x) * dx + (p.z - ISLE.z) * dz) / Math.hypot(p.x - ISLE.x, p.z - ISLE.z) > 0.92); return at ? { x: at.x, z: at.z } : { x: ISLE.x + dx * 11.5, z: ISLE.z + dz * 11.5 }; }
   // where one place lies behind another he comes to the nearer one first, and after that he goes on to the further one
-  const l = WILDS.filter((id) => id !== 'stream' && !PLACES[id].isle).map((id) => ({ id, ...PLACES[id] })).filter((p) => (p.x * dx + p.z * dz) / Math.hypot(p.x, p.z) > 0.9).sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z)), w = l.find((p) => !found.includes(p.id)) || l.at(-1), out = seaward(dx, dz) - 3 * K;
+  const l = WILDS.filter((id) => id !== 'stream' && !PLACES[id].isle).map((id) => ({ id, ...PLACES[id] })).filter((p) => (p.west ? octant(p.x, p.z) === dir : (p.x * dx + p.z * dz) / Math.hypot(p.x, p.z) > 0.9)).sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z)), w = l.find((p) => !found.includes(p.id)) || l.at(-1), out = seaward(dx, dz) - 3 * K;
   return w ? { x: w.x, z: w.z } : { x: dx * out, z: dz * out };
 }
 

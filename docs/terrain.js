@@ -128,7 +128,7 @@ const drawnStream = (() => {
   return out;
 })();
 // on the land as it is it goes on further, out to where the sea is now
-const longStream = [...drawnStream, ...[[1.8, 26.4], [2.1, 27.6], [2.3, 28.9]].map(([x, z], i) => ({ x, z, y: -0.443 - 0.003 * i }))];
+const longStream = [...drawnStream, ...[[1.8, 26.4], [2.1, 27.6], [2.3, 28.9]].map(([x, z], i) => ({ x, z, y: [-0.45, -0.52, -0.72][i] }))];
 // the nearest bit of the stream: how far off it is, and how high its water stands there
 function streamAt(x, z, STREAM = drawnStream) {
   let d2 = Infinity, y = 0, k = 0;
