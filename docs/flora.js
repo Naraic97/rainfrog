@@ -68,7 +68,7 @@ export function makeFlora(THREE, scene) {
     const key = (things || []).map((c) => `${c.x},${c.z}`).join('|') || 'none';
     if (key === kept) return;
     kept = key;
-    for (const { list, pair } of batches) list.forEach((f, i) => { const gone = built(f.x, f.z, 0.22) || (things || []).some((c) => Math.hypot(c.x - f.x, c.z - f.z) < 0.62), k = gone ? 0.0001 : f.s; f.gone = gone; m.compose(pos.set(f.x, f.y - 0.01, f.z), q.setFromEuler(e.set(f.tilt, f.a, f.tilt * 0.6)), sc.set(k, k, k)); lieOn(m, 0.16); for (const im of pair) { im.setMatrixAt(i, m); im.setColorAt(i, shade.setScalar(f.shade)); im.instanceMatrix.needsUpdate = true; } });
+    for (const { list, pair } of batches) list.forEach((f, i) => { const gone = built(f.x, f.z, 0.22) || (things || []).some((c) => Math.hypot(c.x - f.x, c.z - f.z) < 0.85), k = gone ? 0.0001 : f.s; f.gone = gone; m.compose(pos.set(f.x, f.y - 0.01, f.z), q.setFromEuler(e.set(f.tilt, f.a, f.tilt * 0.6)), sc.set(k, k, k)); lieOn(m, 0.16); for (const im of pair) { im.setMatrixAt(i, m); im.setColorAt(i, shade.setScalar(f.shade)); im.instanceMatrix.needsUpdate = true; } });
   }
   clear([]);
 
