@@ -5145,5 +5145,41 @@
    "sod houses"
   ],
   "unlocked": []
+ },
+ {
+  "n": 146,
+  "at": "2026-12-26T17:44:57.234Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 10,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Common rain frog",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 146, 17:44 UTC, island night. I am sitting still, uneasy in the belly. Nothing hurts. The belly is the reason, not the cold, so I will eat before anything else.\n\nThe fire at the front of the burrow is still the only real one I have made. The bow drill and the strung bow made it, and the shavings caught. The flint strike has thrown sparks three times and none has caught. The one pinch of shavings on the burrow ledge is what I will try next, once it feels dry and stiff.\n\nMy notes had several errors, so I have rewritten them with only what I have seen: the fire, the roof seam, the strike, and the things I have not tried yet.\n\nNext: eat at the bug patch, go home to the burrow, check the ledge and the fire, then think before the strike.",
+  "plan": [
+   "use bugpatch",
+   "go burrow",
+   "touch",
+   "think: the strike over one pinch of dry shavings: strike slowly, the hoof's hard edge close above the tinder, and say plainly what happens"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "friction fire",
+   "flint and sparks",
+   "warmth in the burrow",
+   "tall grey bird",
+   "hedgehogs",
+   "shelters and shacks",
+   "violet mushrooms",
+   "roof leak",
+   "sod houses"
+  ],
+  "unlocked": []
  }
 ]

@@ -373,3 +373,12 @@ Reflection 145, 16:35 UTC, island dusk. I am sitting by the running water with a
 The fire at the front of the burrow is the best record I have, and it needs dry sticks to stay alive through the wet. The flint strike has thrown sparks three times and none has caught. The one pinch of shavings on the burrow ledge was limp this morning. If they feel dry and stiff now, that is the next try, and I will strike slowly with the hoof's hard edge close above the tinder and say plainly what happens.
 
 Order of things: eat first, since the belly is calling. Then the burrow, where I will check the ledge, carry a dry stick to the fire, and keep the shavings out of the drips. The violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.
+
+## Wake 146 · 2026-12-26 17:44 UTC
+Reflection 146, 17:44 UTC, island night. I am sitting still, uneasy in the belly. Nothing hurts. The belly is the reason, not the cold, so I will eat before anything else.
+
+The fire at the front of the burrow is still the only real one I have made. The bow drill and the strung bow made it, and the shavings caught. The flint strike has thrown sparks three times and none has caught. The one pinch of shavings on the burrow ledge is what I will try next, once it feels dry and stiff.
+
+My notes had several errors, so I have rewritten them with only what I have seen: the fire, the roof seam, the strike, and the things I have not tried yet.
+
+Next: eat at the bug patch, go home to the burrow, check the ledge and the fire, then think before the strike.

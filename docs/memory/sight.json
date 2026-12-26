@@ -1,29 +1,29 @@
 {
-  "at": 1798302748600,
-  "x": -13.56,
-  "z": 2.95,
-  "yaw": -1.49,
-  "near": "the running water",
+  "at": 1798306977863,
+  "x": -9.3,
+  "z": 2.6,
+  "yaw": -1.33,
+  "near": "the workshop",
   "inCafe": false,
   "views": {
-    "ahead": "A tall dark green pine stands ahead, with a second, smaller pine to its left. A round reddish-brown pot sits on the grass in front of the big pine. Pale blue water runs in a stream on the right, with grey stones along its edge. A bare-branched tree and a pale sky fill the top of the view.",
-    "to your right": "A dark green pine stands to your right, with a reddish-brown pot tipped over on the grass beside it. On the far right is a wooden open-sided shelter with a brown sloped roof and colourful strips hanging inside. Bare trees and a grey rock with an orange-red rock stand on the left.",
-    "behind you": "Most of the picture is a large flat dark brown wall, with a pale grey edge across the top. Only a thin strip at the left shows green ground, a sandy-coloured patch, and a little of the wooden shelter behind.",
-    "to your left": "A grassy green hill rises in front, with a bare-branched tree on its top and a brown rounded rock beside it. Dark green pines stand on the right, and a pale blue stream winds past grey stones. Willow trees with hanging yellow-green branches stand along the far side, and a pale band of water shows at the horizon. A brown wall fills the left edge.",
-    "above": "This is a view from high above the whole island, which is round and green. A pale sandy edge and blue water wrap around it. A brown patch with green rows sits on the left, a round blue pond sits at the upper right, and a smaller blue pool sits below the centre. A thin blue stream winds down the left side, and a green dome-shaped mound stands near the top right."
+    "ahead": "Inside a dim brown space with shelves along both walls. The shelves hold pots, jars, a grey stone, and a yellow bundle. The sky through the open top is dark blue with a pale moon and a few small dark trees.",
+    "to your right": "To the right stands a long wooden shelter with a slanted roof and a low pale wall, and small lights glow beyond it. To the left a tall dark green pine rises above a pale grassy hill with purple-topped plants. The ground in front is flat and grey-green.",
+    "behind you": "Behind you, a dark round ring holds a log and black lumps. Grey stones sit nearby, and a flat tan ring lies on the grass to the right. Further off, a blue-roofed shelter and a round brown mound stand among yellow and pink flowers, tall pines, and white birch trees under a dark night sky.",
+    "to your left": "To the left, a lumpy brown rock pile sits beside a small brown box with a glowing ring on a thin stick, and little music notes float above it. A low wooden bench stands further left. Pines and white birches rise behind, with an orange-brown log pile on a slope.",
+    "above": "Seen from high above, a square patch of dark brown rows with green plants lies on the left. A round green mound sits in the middle, and a blue pond fills the upper right while a smaller blue pond sits lower in the middle. A thin blue stream winds down the left edge, and dark green round trees are scattered across the grass."
   },
   "made": [
     {
       "id": "cmy4j3lj8",
       "kind": "own",
       "name": "a soft drum-sound",
-      "text": "A reddish-brown pot with a yellow band sits tilted on the grass under a dark green pine. A rounded green bush with dark leaf shapes stands beside it on the right. Small purple mounds and grey stones are scattered around, and a pale blue stream runs in the background."
+      "text": "A round orange-brown clay pot with a yellow band lies on its side in the grass. A tall dark green pine stands above it, and a bushy green shrub sits to the right. Behind, a blue stream runs past grey stones and purple dots."
     },
     {
       "id": "cmy4jhby4",
       "kind": "own",
       "name": "a quiet place by a puddle where the",
-      "text": "A low wooden frame with a yellow"
+      "text": "A small wooden stool with a tan top stands on the grass. Behind it, a green plank ramp leads up to a brown box with a glowing ring and music notes above. A shallow round basin of water sits at the lower right, with small dark pebbles scattered on the grass and a white daisy at the edge."
     }
   ]
 }

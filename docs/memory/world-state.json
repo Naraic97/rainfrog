@@ -1,16 +1,28 @@
 {
- "t": 1798302926582,
+ "t": 1798307097353,
  "pos": {
-  "x": -13.56438972712986,
-  "z": 2.9540829015306382
+  "name": "the workshop",
+  "x": -9.3,
+  "z": 2.6,
+  "uses": {
+   "workbench": {
+    "doing": "working at the workbench",
+    "minutes": 8,
+    "cooldown": 5,
+    "restores": {
+     "curiosity": 22,
+     "comfort": 4
+    }
+   }
+  }
  },
- "yaw": 0.15046148225908113,
+ "yaw": -1.3258176636680326,
  "needs": {
-  "belly": 54.63445922641046,
-  "rest": 70.37459638661001,
-  "social": 95.34295341796873,
+  "belly": 79.39684255974369,
+  "rest": 96.87294416852707,
+  "social": 79.89565341796867,
   "curiosity": 100,
-  "comfort": 99.5293111416287
+  "comfort": 99.33157967631021
  },
  "cooldowns": {
   "berrybush:pick": 1798291078503.8325,
@@ -18,9 +30,9 @@
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798303617268.6023,
   "wander": 1798282344809.5925,
-  "think": 1798300782061.1125,
-  "workshop:workbench": 1798302498142.0857,
-  "bugpatch:feed": 1798297519339.3542,
+  "think": 1798304917134.011,
+  "workshop:workbench": 1798307236932.1223,
+  "bugpatch:feed": 1798309128486.836,
   "cafe:browse": 1798249083143.4026,
   "greet:v332985": 1798130866265.7139,
   "greet:quill": 1798165328937.4507,
@@ -44,7 +56,7 @@
   "nook:readbook": 1798260195077.3853,
   "stray:southwest": 1798710586454.0747,
   "shore:comb": 1798224939942.2556,
-  "burrow:in": 1798295529742.013,
+  "burrow:in": 1798307849053.7344,
   "greet:v333011": 1798271519456.5881,
   "stray:northeast": 1798813133516.05,
   "greet:v333018": 1798312469179.4229,
@@ -60,18 +72,22 @@
    "place": "burrow"
   },
   {
+   "a": "touch",
+   "thing": "bench"
+  },
+  {
    "a": "think",
-   "text": "I will check the ledge shavings and feed the fire with a dry stick before I strike."
+   "text": "the strike over one pinch of dry shavings: strike slowly, the hoof's hard edge close above the tinder, and say plainly what happens"
   }
  ],
  "recent": [
   "go",
-  "greet",
+  "use:burrow",
+  "go",
+  "go",
+  "go",
   "go",
   "use:workshop",
-  "think",
-  "go",
-  "touch",
   "think"
  ],
  "act": {
@@ -80,11 +96,23 @@
   "segs": [
    {
     "k": "do",
-    "start": 1798302757134.011,
-    "end": 1798303117134.011,
+    "start": 1798307008932.1223,
+    "end": 1798307368932.1223,
     "at": {
-     "x": -13.56438972712986,
-     "z": 2.9540829015306382
+     "name": "the workshop",
+     "x": -9.3,
+     "z": 2.6,
+     "uses": {
+      "workbench": {
+       "doing": "working at the workbench",
+       "minutes": 8,
+       "cooldown": 5,
+       "restores": {
+        "curiosity": 22,
+        "comfort": 4
+       }
+      }
+     }
     },
     "planned": 360000,
     "use": "think",
@@ -94,14 +122,14 @@
     },
     "cooldownKey": "think",
     "cooldownMs": 1800000,
-    "text": "\"Keep my eyes on the dust, not the grass, and feed any glow at once.\""
+    "text": "\"a loose bed of shavings in a notch, the bow spinning down into it, and watch whether the dust holds\""
    }
   ],
-  "start": 1798302757134.011,
-  "end": 1798303117134.011,
+  "start": 1798307008932.1223,
+  "end": 1798307368932.1223,
   "intent": {
    "a": "think",
-   "text": "\"Keep my eyes on the dust, not the grass, and feed any glow at once.\""
+   "text": "\"a loose bed of shavings in a notch, the bow spinning down into it, and watch whether the dust holds\""
   }
  },
  "seed": 1337,
@@ -115,16 +143,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798302916328,
+  "at": 1798306681250,
   "kind": "partly",
   "code": 2,
-  "tempC": 3.6,
+  "tempC": 1.9,
   "rainMm": 0,
-  "windKmh": 15,
-  "windFrom": 289,
-  "cloud": 59,
-  "day": true,
-  "humidity": 76,
+  "windKmh": 23,
+  "windFrom": 284,
+  "cloud": 56,
+  "day": false,
+  "humidity": 84,
   "own": true
  },
  "things": [
@@ -158,7 +186,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798302916328,
+   "watered": 1798307049283,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -553,14 +581,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798302916328,
+   "watered": 1798307049283,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 95.0053127969889,
+   "grown": 96.0938596304728,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798302916328,
+   "grownAt": 1798307049283,
    "sawLook": "a small bush of thin upright shoots, too young to spare more than one or two"
   },
   {
@@ -2168,8 +2196,8 @@
    "designTries": 0,
    "greyFix": 1,
    "clay": {
-    "wet": 80.1,
-    "slump": 1.652
+    "wet": 78.6,
+    "slump": 1.826
    },
    "clayLook": "soft all over, its edges gone round and beginning to lean",
    "claySaw": {
@@ -2410,8 +2438,8 @@
    "designRev": 6,
    "designTries": 0,
    "clay": {
-    "wet": 80.2,
-    "slump": 1.652
+    "wet": 78.7,
+    "slump": 1.826
    },
    "clayLook": "soft and shapeless, sagging into itself",
    "claySaw": {
@@ -3109,12 +3137,12 @@
    "name": "Following the split-bark smell"
   },
   {
-   "key": "soul",
-   "name": "soul"
-  },
-  {
    "key": "tortoise under water",
    "name": "tortoise under water"
+  },
+  {
+   "key": "soul",
+   "name": "soul"
   },
   {
    "key": "missing reeds and hats",
@@ -3149,6 +3177,10 @@
    "name": "friction fire"
   },
   {
+   "key": "flint and sparks",
+   "name": "flint and sparks"
+  },
+  {
    "key": "knots and lashing",
    "name": "knots and lashing"
   },
@@ -3175,10 +3207,6 @@
   {
    "key": "what things are worth",
    "name": "What things are worth"
-  },
-  {
-   "key": "flint and sparks",
-   "name": "flint and sparks"
   },
   {
    "key": "shelters and shacks",
@@ -3212,30 +3240,30 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 0.9051069573200806,
+ "flow": 0.88,
  "qctx": {
   "home": null,
   "doing": {
    "kind": "trip",
    "where": "wood",
-   "x": -7.79,
-   "z": -18.76,
-   "start": 1798292821176,
-   "end": 1798303279415.1926,
+   "x": -4.76,
+   "z": -20.64,
+   "start": 1798306299147,
+   "end": 1798313381593.38,
    "mode": "sniff",
    "label": "off on a long way round, further than usual"
   }
  },
  "ate": [
-  "shallows",
   "wood",
   "berrybush",
   "log",
   "bugpatch",
-  "shallows"
+  "shallows",
+  "bugpatch"
  ],
  "fireAt": null,
- "chill": 80,
+ "chill": 49,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -3245,7 +3273,7 @@
   "wood",
   "sands"
  ],
- "strain": 38,
+ "strain": 30,
  "walls": [
   {
    "x": -3.18,
@@ -3321,9 +3349,9 @@
  "rainAt": 1798288281610,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798302478420,
+  "at": 1798306365520,
   "words": [
-   "uneasy"
+   "hopeful"
   ]
  },
  "bookRest": 0,
@@ -3333,10 +3361,10 @@
    "p75",
    "p76",
    "p77",
-   "p69",
-   "p74",
    "p78",
-   "p79"
+   "p69",
+   "p81",
+   "p80"
   ],
   "bed": "the flat mat of crisp oak leaves pressed",
   "damp": false,
@@ -3351,7 +3379,7 @@
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 720.52,
+   "xp": 748.52,
    "level": 5
   },
   {
@@ -3375,13 +3403,13 @@
   {
    "key": "flint and rawhide",
    "name": "flint and rawhide",
-   "xp": 399.6,
+   "xp": 415.6,
    "level": 5
   },
   {
    "key": "drum sounds",
    "name": "drum sounds",
-   "xp": 383.7,
+   "xp": 385.7,
    "level": 5
   },
   {
@@ -3393,7 +3421,7 @@
   {
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins",
-   "xp": 328.4,
+   "xp": 330.4,
    "level": 5
   },
   {
@@ -3417,7 +3445,7 @@
   {
    "key": "drum tuning",
    "name": "drum tuning",
-   "xp": 193.2,
+   "xp": 195.2,
    "level": 5
   },
   {
@@ -3451,15 +3479,15 @@
    "level": 3
   },
   {
-   "key": "soul",
-   "name": "soul",
-   "xp": 76.4,
+   "key": "tortoise under water",
+   "name": "tortoise under water",
+   "xp": 90,
    "level": 3
   },
   {
-   "key": "tortoise under water",
-   "name": "tortoise under water",
-   "xp": 74,
+   "key": "soul",
+   "name": "soul",
+   "xp": 76.4,
    "level": 3
   },
   {
@@ -3507,6 +3535,12 @@
   {
    "key": "friction fire",
    "name": "friction fire",
+   "xp": 20,
+   "level": 1
+  },
+  {
+   "key": "flint and sparks",
+   "name": "flint and sparks",
    "xp": 16,
    "level": 1
   },
@@ -3553,12 +3587,6 @@
    "level": 0
   },
   {
-   "key": "flint and sparks",
-   "name": "flint and sparks",
-   "xp": 0,
-   "level": 0
-  },
-  {
    "key": "shelters and shacks",
    "name": "shelters and shacks",
    "xp": 0,
@@ -3571,5 +3599,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798302933155
+ "plannedAt": 1798307108811
 }
