@@ -1,5 +1,5 @@
 {
- "t": 1798307097353,
+ "t": 1798310057432,
  "pos": {
   "name": "the workshop",
   "x": -9.3,
@@ -16,13 +16,13 @@
    }
   }
  },
- "yaw": -1.3258176636680326,
+ "yaw": -1.9333405640594041,
  "needs": {
-  "belly": 79.39684255974369,
-  "rest": 96.87294416852707,
-  "social": 79.89565341796867,
+  "belly": 96.23347777777776,
+  "rest": 91.80131365623824,
+  "social": 78.93239786241307,
   "curiosity": 100,
-  "comfort": 99.33157967631021
+  "comfort": 96.87510833333336
  },
  "cooldowns": {
   "berrybush:pick": 1798291078503.8325,
@@ -31,8 +31,8 @@
   "shallows:forage": 1798303617268.6023,
   "wander": 1798282344809.5925,
   "think": 1798304917134.011,
-  "workshop:workbench": 1798307236932.1223,
-  "bugpatch:feed": 1798309128486.836,
+  "workshop:workbench": 1798308610192.6462,
+  "bugpatch:feed": 1798315232955.292,
   "cafe:browse": 1798249083143.4026,
   "greet:v332985": 1798130866265.7139,
   "greet:quill": 1798165328937.4507,
@@ -72,22 +72,18 @@
    "place": "burrow"
   },
   {
-   "a": "touch",
-   "thing": "bench"
-  },
-  {
    "a": "think",
-   "text": "the strike over one pinch of dry shavings: strike slowly, the hoof's hard edge close above the tinder, and say plainly what happens"
+   "text": "check the ledge shavings and feed the fire with a dry stick"
   }
  ],
  "recent": [
   "go",
-  "use:burrow",
-  "go",
-  "go",
-  "go",
-  "go",
   "use:workshop",
+  "think",
+  "go",
+  "go",
+  "use:bugpatch",
+  "go",
   "think"
  ],
  "act": {
@@ -96,8 +92,8 @@
   "segs": [
    {
     "k": "do",
-    "start": 1798307008932.1223,
-    "end": 1798307368932.1223,
+    "start": 1798309858124.6462,
+    "end": 1798310218124.6462,
     "at": {
      "name": "the workshop",
      "x": -9.3,
@@ -122,14 +118,14 @@
     },
     "cooldownKey": "think",
     "cooldownMs": 1800000,
-    "text": "\"a loose bed of shavings in a notch, the bow spinning down into it, and watch whether the dust holds\""
+    "text": "\"a deeper bed in the notch, and a tighter loop so it holds\""
    }
   ],
-  "start": 1798307008932.1223,
-  "end": 1798307368932.1223,
+  "start": 1798309858124.6462,
+  "end": 1798310218124.6462,
   "intent": {
    "a": "think",
-   "text": "\"a loose bed of shavings in a notch, the bow spinning down into it, and watch whether the dust holds\""
+   "text": "\"a deeper bed in the notch, and a tighter loop so it holds\""
   }
  },
  "seed": 1337,
@@ -143,16 +139,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798306681250,
+  "at": 1798309808363,
   "kind": "partly",
   "code": 2,
-  "tempC": 1.9,
+  "tempC": 1.8,
   "rainMm": 0,
-  "windKmh": 23,
-  "windFrom": 284,
-  "cloud": 56,
+  "windKmh": 21,
+  "windFrom": 279,
+  "cloud": 54,
   "day": false,
-  "humidity": 84,
+  "humidity": 83,
   "own": true
  },
  "things": [
@@ -186,7 +182,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798307049283,
+   "watered": 1798309995994,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -581,14 +577,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798307049283,
+   "watered": 1798309995994,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 96.0938596304728,
+   "grown": 96.52788553541994,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798307049283,
+   "grownAt": 1798309995994,
    "sawLook": "a small bush of thin upright shoots, too young to spare more than one or two"
   },
   {
@@ -2196,8 +2192,8 @@
    "designTries": 0,
    "greyFix": 1,
    "clay": {
-    "wet": 78.6,
-    "slump": 1.826
+    "wet": 77.3,
+    "slump": 1.971
    },
    "clayLook": "soft all over, its edges gone round and beginning to lean",
    "claySaw": {
@@ -2438,8 +2434,8 @@
    "designRev": 6,
    "designTries": 0,
    "clay": {
-    "wet": 78.7,
-    "slump": 1.826
+    "wet": 77.4,
+    "slump": 1.971
    },
    "clayLook": "soft and shapeless, sagging into itself",
    "claySaw": {
@@ -3157,24 +3153,24 @@
    "name": "Shelters"
   },
   {
-   "key": "charcoal",
-   "name": "charcoal"
-  },
-  {
    "key": "warmth in the burrow",
    "name": "warmth in the burrow"
+  },
+  {
+   "key": "charcoal",
+   "name": "charcoal"
   },
   {
    "key": "radio bells",
    "name": "radio bells"
   },
   {
-   "key": "squeakers",
-   "name": "squeakers"
-  },
-  {
    "key": "friction fire",
    "name": "friction fire"
+  },
+  {
+   "key": "squeakers",
+   "name": "squeakers"
   },
   {
    "key": "flint and sparks",
@@ -3240,7 +3236,7 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 0.88,
+ "flow": 0.8636269770601074,
  "qctx": {
   "home": null,
   "doing": {
@@ -3255,15 +3251,15 @@
   }
  },
  "ate": [
-  "wood",
   "berrybush",
   "log",
   "bugpatch",
   "shallows",
+  "bugpatch",
   "bugpatch"
  ],
  "fireAt": null,
- "chill": 49,
+ "chill": 40,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -3273,7 +3269,7 @@
   "wood",
   "sands"
  ],
- "strain": 30,
+ "strain": 43,
  "walls": [
   {
    "x": -3.18,
@@ -3349,9 +3345,9 @@
  "rainAt": 1798288281610,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798306365520,
+  "at": 1798309307458,
   "words": [
-   "hopeful"
+   "uneasy"
   ]
  },
  "bookRest": 0,
@@ -3361,16 +3357,16 @@
    "p75",
    "p76",
    "p77",
-   "p78",
    "p69",
-   "p81",
-   "p80"
+   "p80",
+   "p82",
+   "p83"
   ],
   "bed": "the flat mat of crisp oak leaves pressed",
   "damp": false,
   "read": null
  },
- "stayed": "sit",
+ "stayed": "door",
  "names": {
   "stream": "the running water",
   "ridge": "leave empty"
@@ -3379,7 +3375,7 @@
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 748.52,
+   "xp": 750.52,
    "level": 5
   },
   {
@@ -3409,7 +3405,7 @@
   {
    "key": "drum sounds",
    "name": "drum sounds",
-   "xp": 385.7,
+   "xp": 387.7,
    "level": 5
   },
   {
@@ -3421,7 +3417,7 @@
   {
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins",
-   "xp": 330.4,
+   "xp": 332.4,
    "level": 5
   },
   {
@@ -3445,7 +3441,7 @@
   {
    "key": "drum tuning",
    "name": "drum tuning",
-   "xp": 195.2,
+   "xp": 197.2,
    "level": 5
   },
   {
@@ -3509,15 +3505,15 @@
    "level": 2
   },
   {
-   "key": "charcoal",
-   "name": "charcoal",
-   "xp": 28,
+   "key": "warmth in the burrow",
+   "name": "warmth in the burrow",
+   "xp": 31,
    "level": 2
   },
   {
-   "key": "warmth in the burrow",
-   "name": "warmth in the burrow",
-   "xp": 27,
+   "key": "charcoal",
+   "name": "charcoal",
+   "xp": 28,
    "level": 2
   },
   {
@@ -3527,16 +3523,16 @@
    "level": 2
   },
   {
-   "key": "squeakers",
-   "name": "squeakers",
+   "key": "friction fire",
+   "name": "friction fire",
    "xp": 24,
    "level": 2
   },
   {
-   "key": "friction fire",
-   "name": "friction fire",
-   "xp": 20,
-   "level": 1
+   "key": "squeakers",
+   "name": "squeakers",
+   "xp": 24,
+   "level": 2
   },
   {
    "key": "flint and sparks",
@@ -3599,5 +3595,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798307108811
+ "plannedAt": 1798310071776
 }

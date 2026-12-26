@@ -1,29 +1,29 @@
 {
-  "at": 1798306977863,
+  "at": 1798309947200,
   "x": -9.3,
   "z": 2.6,
-  "yaw": -1.33,
+  "yaw": -1.93,
   "near": "the workshop",
   "inCafe": false,
   "views": {
-    "ahead": "Inside a dim brown space with shelves along both walls. The shelves hold pots, jars, a grey stone, and a yellow bundle. The sky through the open top is dark blue with a pale moon and a few small dark trees.",
-    "to your right": "To the right stands a long wooden shelter with a slanted roof and a low pale wall, and small lights glow beyond it. To the left a tall dark green pine rises above a pale grassy hill with purple-topped plants. The ground in front is flat and grey-green.",
-    "behind you": "Behind you, a dark round ring holds a log and black lumps. Grey stones sit nearby, and a flat tan ring lies on the grass to the right. Further off, a blue-roofed shelter and a round brown mound stand among yellow and pink flowers, tall pines, and white birch trees under a dark night sky.",
-    "to your left": "To the left, a lumpy brown rock pile sits beside a small brown box with a glowing ring on a thin stick, and little music notes float above it. A low wooden bench stands further left. Pines and white birches rise behind, with an orange-brown log pile on a slope.",
-    "above": "Seen from high above, a square patch of dark brown rows with green plants lies on the left. A round green mound sits in the middle, and a blue pond fills the upper right while a smaller blue pond sits lower in the middle. A thin blue stream winds down the left edge, and dark green round trees are scattered across the grass."
+    "ahead": "Ahead, a open-fronted wooden cupboard stands against the dusk sky, with shelves holding pale rocks and a few small objects. A pale, rounded mound sits on the floor inside it. Beyond, a dark pine and a round tree stand on the grassy hill, and a pale moon glows above.",
+    "to your right": "To your right, a long wooden shelter with a sloped roof and a low pale wall stands on the grass. At the right, a blue-green canopy sits over a small table, with round brown stumps nearby. A dark log lies in the foreground at the lower right corner.",
+    "behind you": "Behind you, a green domed hut sits at the left edge, and tall dark-green pines and pale bare birch trees stand across the grass. Pink, yellow, and white flowers grow in patches, and a small wooden bench sits near the middle. A flat golden ring lies on the ground, with a dark heap of rocks at the lower left and a grey stone at the bottom.",
+    "to your left": "To your left, a wooden wall and a low shelf hold a pale mound and a small jar. Ahead on the grass, a heap of brown leaves and thin sticks lies near a grey rock. A brown box with a round window sits at the left, and a lumpy brown mound lies in the foreground.",
+    "above": "Seen from above, a striped field of green plants with a red-and-white post sits at the left. A round blue pond lies at the upper right, and a smaller pond sits near the lower middle. A green domed mound is near the centre-right, and a thin blue stream winds along the left edge among scattered dark trees."
   },
   "made": [
     {
       "id": "cmy4j3lj8",
       "kind": "own",
       "name": "a soft drum-sound",
-      "text": "A round orange-brown clay pot with a yellow band lies on its side in the grass. A tall dark green pine stands above it, and a bushy green shrub sits to the right. Behind, a blue stream runs past grey stones and purple dots."
+      "text": "A round reddish-brown pot with a yellow band stands in the grass, close to a dark pine. A leafy green bush grows beside it, and pale grey rocks lie by a patch of water at the left. Small purple round shapes are scattered in the grass."
     },
     {
       "id": "cmy4jhby4",
       "kind": "own",
       "name": "a quiet place by a puddle where the",
-      "text": "A small wooden stool with a tan top stands on the grass. Behind it, a green plank ramp leads up to a brown box with a glowing ring and music notes above. A shallow round basin of water sits at the lower right, with small dark pebbles scattered on the grass and a white daisy at the edge."
+      "text": "A small wooden frame with a yellow top sits in the grass near a few yellow flowers. At the lower right, a shallow round basin with stone edges holds a little water and dark pebbles. A plank path runs up the slope"
     }
   ]
 }

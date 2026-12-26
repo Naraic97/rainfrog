@@ -1,237 +1,6 @@
 {
  "events": [
   {
-   "t": 1798297180592,
-   "kind": "radio",
-   "label": "turned the radio off",
-   "text": null
-  },
-  {
-   "t": 1798297180592,
-   "kind": "make",
-   "label": "tried to spin the short stick in the hoof's notch with the strung bow over a bundle of reeds, to see whether the dust darkens and a flame stands up",
-   "text": "Black dust gathered where the wood met, and when he stopped it kept smoking on its own. A single red point glowed in the middle, lying on bare wood with nothing to catch it. In a little while the red faded and the dust went grey.",
-   "ids": [
-    "p69",
-    "p74",
-    "o64"
-   ]
-  },
-  {
-   "t": 1798297180592,
-   "kind": "work",
-   "place": null,
-   "label": "working with the two short pieces of stick",
-   "text": null
-  },
-  {
-   "t": 1798297252592,
-   "kind": "refused",
-   "text": "you have done use:workshop too often just now"
-  },
-  {
-   "t": 1798297252592,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798297278487.3765,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798297307170.0393,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798297367170.0393,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798297401254.4778,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798297428886.7595,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798297448260,
-   "kind": "found",
-   "label": "saw that willow cutting has changed",
-   "text": "It was a twig with a few soft green shoots coming from its buds. Now it is a small bush of thin upright shoots, too young to spare more than one or two."
-  },
-  {
-   "t": 1798297441043,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798297474609.4666,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798297508820,
-   "kind": "workshop",
-   "label": "Took button apart. I pull at the top with both front feet and it lifts off in one piece, with a little curled spring under it. I turn the spring over and it slides out, still ticking when I touch it. The flat base disc stays on the bench, cool and smooth under my belly.",
-   "text": "The click came from something hidden inside, and I want to know how it hides there."
-  },
-  {
-   "t": 1798297954609.4666,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting in the mouth of the burrow, looking out",
-   "text": null
-  },
-  {
-   "t": 1798298016155,
-   "kind": "found",
-   "label": "came across some pieces of charcoal lying in the ash where your fire was",
-   "text": "Black, very light, and shaped like the wood it was. It squeaks, and comes off on everything."
-  },
-  {
-   "t": 1798298197679,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798298230307.388,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798298266292,
-   "kind": "make",
-   "label": "tried to spin the short stick in the hoof's notch with the strung bow, the reeds laid flat beneath, and watch whether the dust darkens and holds a glow",
-   "text": "The black dust smoked hard under the spinning stick and went dark brown. Then the grass loop slipped and the spinning stopped.",
-   "ids": [
-    "p69",
-    "p74",
-    "o63"
-   ]
-  },
-  {
-   "t": 1798298266292,
-   "kind": "work",
-   "place": null,
-   "label": "working with the two short pieces of stick",
-   "text": null
-  },
-  {
-   "t": 1798298338292,
-   "kind": "greet",
-   "place": null,
-   "label": "with a mouse that has come by",
-   "text": null
-  },
-  {
-   "t": 1798298390669,
-   "kind": "found",
-   "label": "came across a heap of soft grey ash lying in the ash where your fire was",
-   "text": "Finer than any dust. It is what was left when the wood was gone, and it feels slippery between wet fingers."
-  },
-  {
-   "t": 1798298390669,
-   "kind": "talk",
-   "label": "talked with the mouse with the nicked ear about What things are worth",
-   "text": "One cold nut is five warm ones, and it is the very same nut."
-  },
-  {
-   "t": 1798298534302,
-   "kind": "folk",
-   "label": "the mouse with the nicked ear washed its face three times and looked at him between each",
-   "text": null
-  },
-  {
-   "t": 1798298534302,
-   "kind": "project",
-   "label": "took something on: a steady fire from dry shavings and the bow drill",
-   "text": null
-  },
-  {
-   "t": 1798298534302,
-   "kind": "refused",
-   "text": "MAKE: \"(none)\" is not something you can make"
-  },
-  {
-   "t": 1798298534302,
-   "kind": "refused",
-   "text": "TAKE APART: you have nothing of that name to take apart"
-  },
-  {
-   "t": 1798298590206.4229,
-   "kind": "refused",
-   "text": "you have only just been to say hello to this visitor"
-  },
-  {
-   "t": 1798298590206.4229,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798298622061.1125,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"If the dust smokes and holds, I will feed it dry shavings slowly. If it only goes warm again, I will try the notch with the reeds next.\""
-  },
-  {
-   "t": 1798298982061.1125,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798299013791.878,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798299032514,
-   "kind": "refused",
-   "text": "MAKE: \"(none)\" is not something you can make"
-  },
-  {
-   "t": 1798299032514,
-   "kind": "refused",
-   "text": "TAKE APART: you have nothing of that name to take apart"
-  },
-  {
-   "t": 1798299032514,
-   "kind": "refused",
-   "text": "TRY: You have done that: you put two short pieces of stick there half a day ago, and that is where it is. It is dry and light, and it snaps clean. It goes on by itself, and there is nothing more to do to it for now."
-  },
-  {
    "t": 1798299032514,
    "kind": "use",
    "place": "workshop",
@@ -826,6 +595,251 @@
    "place": null,
    "label": "sitting and thinking",
    "text": "\"a loose bed of shavings in a notch, the bow spinning down into it, and watch whether the dust holds\""
+  },
+  {
+   "t": 1798307109738,
+   "kind": "radio",
+   "label": "turned the radio off",
+   "text": null
+  },
+  {
+   "t": 1798307109738,
+   "kind": "work",
+   "place": null,
+   "label": "picking up fine wood shavings",
+   "text": null
+  },
+  {
+   "t": 1798307180870,
+   "kind": "make",
+   "label": "set a sharp flint flake down by the burrow, to have room for what I came for",
+   "text": null
+  },
+  {
+   "t": 1798307180870,
+   "kind": "make",
+   "label": "picked up fine wood shavings by the burrow, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798307240719.901,
+   "kind": "work",
+   "place": null,
+   "label": "picking up a small strung bow",
+   "text": null
+  },
+  {
+   "t": 1798307302180,
+   "kind": "make",
+   "label": "set some rough reed fibres down on the workshop shelf, to have room for what I came for",
+   "text": null
+  },
+  {
+   "t": 1798307302180,
+   "kind": "make",
+   "label": "picked up a small strung bow from the workshop shelf, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798307371749.484,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798307405580.4968,
+   "kind": "work",
+   "place": null,
+   "label": "working at something indoors, out of the cold",
+   "text": null
+  },
+  {
+   "t": 1798307429306,
+   "kind": "weathered",
+   "label": "went back to a sharp flint flake, left by the burrow: it is dry, and worn down to a small bit of what it was",
+   "text": null
+  },
+  {
+   "t": 1798307429306,
+   "kind": "make",
+   "label": "tried a loose bed of dry shavings packed in the notch of the rough peg, with the short stick spun down into it by the strung bow, to see whether the dust holds and glows",
+   "text": "The spun stick smoked for real in the notch, and the dust went dark brown. Then the loop slipped and it stopped.",
+   "ids": [
+    "p69",
+    "p80",
+    "p82",
+    "p83"
+   ]
+  },
+  {
+   "t": 1798307705580.4968,
+   "kind": "refused",
+   "text": "you ate at the bug patch not long ago, and there is little left there until more comes"
+  },
+  {
+   "t": 1798307705580.4968,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798307725580.4968,
+   "kind": "refused",
+   "text": "there is nothing called \"bench\" to touch (things you can touch: calls chime, look-out cairn, a patch of unknown small plants, stone rim, willow cutting, a flat tapping stone, little ring, a quiet sound-stone by the damp ground)"
+  },
+  {
+   "t": 1798307725580.4968,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "the strike over one pinch of dry shavings: strike slowly, the hoof's hard edge close above the tinder, and say plainly what happens"
+  },
+  {
+   "t": 1798307734978,
+   "kind": "play",
+   "place": null,
+   "label": "playing “slow night drum” on the small hand drum",
+   "text": null
+  },
+  {
+   "t": 1798307792914,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, looking out at the dark",
+   "text": null
+  },
+  {
+   "t": 1798307795423,
+   "kind": "go",
+   "place": "bugpatch",
+   "label": "having a look around at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1798307825023.292,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798307869247,
+   "kind": "workshop",
+   "label": "Looked closely at a tick drum: I sat close to the tick drum and pressed the small spring with one finger, slowly, then let it up. Each press gave a dry click, like a tiny drop on a stone. I tapped faster, then slower, and listened to how close together the clicks could go before they ran into each other.",
+   "text": "I wish the sky would send real drops so I could hear whether they sound like this."
+  },
+  {
+   "t": 1798308310192.6462,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"a tighter loop on the bow, and the shavings packed deep in the peg's notch\""
+  },
+  {
+   "t": 1798308550182,
+   "kind": "radio",
+   "label": "left the radio playing (NTS 1) and went on with other things",
+   "text": null
+  },
+  {
+   "t": 1798308550182,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798308584013.013,
+   "kind": "work",
+   "place": null,
+   "label": "working at something indoors, out of the cold",
+   "text": null
+  },
+  {
+   "t": 1798308620025,
+   "kind": "make",
+   "label": "tried pack a deep bed of fine shavings into the notch of the rough peg, spin it down with the short stick and the strung bow, with a tighter loop, to see whether the dust holds and glows",
+   "text": "He packs the shavings into the notch and spins the short stick down with the bow. It smokes for real and the dust goes dark brown, then the loop slips and it stops.",
+   "ids": [
+    "p80",
+    "p82",
+    "p69",
+    "p83"
+   ]
+  },
+  {
+   "t": 1798308884013.013,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798308904013.013,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, looking out at the dark",
+   "text": null
+  },
+  {
+   "t": 1798309083733,
+   "kind": "workshop",
+   "label": "someone left A handmade earthenware flask of wild berry mead on the offer table",
+   "text": null
+  },
+  {
+   "t": 1798309307458,
+   "kind": "radio",
+   "label": "turned the radio off",
+   "text": null
+  },
+  {
+   "t": 1798309307458,
+   "kind": "make",
+   "label": "tried pack a deep bed of fine shavings into the notch of the rough peg, and spin it down with the short stick and the strung bow on a tighter loop, to get a flame that holds for the burrow fire",
+   "text": "He spins the short stick down into the packed shavings with the tighter loop. It smokes for real and the dust goes dark brown, then the loop slips and it stops.",
+   "ids": [
+    "p80",
+    "p82",
+    "p83",
+    "p69"
+   ]
+  },
+  {
+   "t": 1798309307458,
+   "kind": "work",
+   "place": null,
+   "label": "working with the rough wooden pegs",
+   "text": null
+  },
+  {
+   "t": 1798309317501,
+   "kind": "skill",
+   "label": "got better at friction fire (level 2)",
+   "text": null
+  },
+  {
+   "t": 1798309379458,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch, crunching small beetles",
+   "text": null
+  },
+  {
+   "t": 1798309832955.292,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798309858124.6462,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"a deeper bed in the notch, and a tighter loop so it holds\""
   }
  ]
 }

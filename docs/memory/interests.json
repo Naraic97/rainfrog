@@ -7,8 +7,8 @@
    "why": "The bow drill caught once. The fire at the front of the burrow is mine, and keeping it fed through the wet is the job.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 146,
-   "mentions": 13,
+   "last": 147,
+   "mentions": 14,
    "history": [
     [
      134,
@@ -61,6 +61,10 @@
     [
      146,
      4
+    ],
+    [
+     147,
+     4
     ]
    ]
   },
@@ -71,8 +75,8 @@
    "why": "Three strikes, no catch yet. One pinch of dry shavings is the next try.",
    "first": 143,
    "firstAt": "2026-12-26 14:35 UTC",
-   "last": 146,
-   "mentions": 4,
+   "last": 147,
+   "mentions": 5,
    "history": [
     [
      143,
@@ -89,6 +93,10 @@
     [
      146,
      3
+    ],
+    [
+     147,
+     3
     ]
    ]
   },
@@ -99,8 +107,8 @@
    "why": "The fur, grass loop and oak mat take the edge off the chill.",
    "first": 131,
    "firstAt": "2026-12-25 18:31 UTC",
-   "last": 146,
-   "mentions": 15,
+   "last": 147,
+   "mentions": 16,
    "history": [
     [
      131,
@@ -160,6 +168,10 @@
     ],
     [
      146,
+     3
+    ],
+    [
+     147,
      3
     ]
    ]
@@ -275,8 +287,8 @@
    "why": "It comes to the water and watches me. I stay out of its way.",
    "first": 119,
    "firstAt": "2026-12-25 00:24 UTC",
-   "last": 146,
-   "mentions": 24,
+   "last": 147,
+   "mentions": 25,
    "history": [
     [
      119,
@@ -373,6 +385,10 @@
     [
      146,
      2
+    ],
+    [
+     147,
+     2
     ]
    ]
   },
@@ -383,13 +399,9 @@
    "why": "Quill lives near. I want to ask him about the tall ones' coverings.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 146,
-   "mentions": 83,
+   "last": 147,
+   "mentions": 84,
    "history": [
-    [
-     99,
-     2
-    ],
     [
      100,
      2
@@ -545,6 +557,10 @@
     [
      146,
      2
+    ],
+    [
+     147,
+     2
     ]
    ]
   },
@@ -555,8 +571,8 @@
    "why": "The practical bits about posts, floors and ties, and the notched stick.",
    "first": 144,
    "firstAt": "2026-12-26 15:56 UTC",
-   "last": 146,
-   "mentions": 3,
+   "last": 147,
+   "mentions": 4,
    "history": [
     [
      144,
@@ -569,6 +585,10 @@
     [
      146,
      2
+    ],
+    [
+     147,
+     2
     ]
    ]
   },
@@ -579,8 +599,8 @@
    "why": "Waiting for Quill to say which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 146,
-   "mentions": 29,
+   "last": 147,
+   "mentions": 30,
    "history": [
     [
      117,
@@ -697,6 +717,10 @@
     [
      146,
      2
+    ],
+    [
+     147,
+     2
     ]
    ]
   },
@@ -707,8 +731,8 @@
    "why": "The rain gets in along the middle seam, halfway back. I keep the fire and shavings away from it.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 146,
-   "mentions": 11,
+   "last": 147,
+   "mentions": 12,
    "history": [
     [
      134,
@@ -752,6 +776,10 @@
     ],
     [
      146,
+     2
+    ],
+    [
+     147,
      2
     ]
    ]
@@ -3071,8 +3099,8 @@
    "why": "How turf is held at the eaves. My small mound is only a guess.",
    "first": 133,
    "firstAt": "2026-12-25 22:30 UTC",
-   "last": 146,
-   "mentions": 13,
+   "last": 147,
+   "mentions": 14,
    "history": [
     [
      133,
@@ -3124,6 +3152,10 @@
     ],
     [
      146,
+     1
+    ],
+    [
+     147,
      1
     ]
    ]
@@ -4501,12 +4533,12 @@
   {
    "text": "to strike the hoof's hard edge against the flint once more, over one pinch of dry shavings",
    "first": 134,
-   "last": 146
+   "last": 147
   },
   {
    "text": "to keep the fire fed with dry sticks through the wet",
    "first": 142,
-   "last": 146
+   "last": 147
   }
  ],
  "pastWants": [

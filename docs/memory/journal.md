@@ -382,3 +382,12 @@ The fire at the front of the burrow is still the only real one I have made. The 
 My notes had several errors, so I have rewritten them with only what I have seen: the fire, the roof seam, the strike, and the things I have not tried yet.
 
 Next: eat at the bug patch, go home to the burrow, check the ledge and the fire, then think before the strike.
+
+## Wake 147 · 2026-12-26 18:34 UTC
+Reflection 147, night. I am sitting still, a little chilly, with the drizzle on the roof. My belly is the uneasy part, not the cold, so I will eat first.
+
+The fire at the front of the burrow is still the only real fire I have made. The bow drill caught once, and it needs dry sticks through the wet. The flint strike has thrown dull sparks three times and none has caught. The one pinch of shavings on the ledge is the next try, once it feels dry and stiff. I am not going to call the strike a success before it is.
+
+I also made a small sound change, since my notes said the sounds had not changed in a while. I added a short dry tick for looking about, a quick high note. I cannot hear it, so this is what I meant: a small sound, like a fingernail on a leaf.
+
+Next: eat at the bug patch, go home, check the ledge and the fire, then think before the strike. The violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.
