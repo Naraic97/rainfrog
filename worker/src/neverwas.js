@@ -3,12 +3,12 @@
 // And one little speaker, carried out from the bench five times, was each time made into a new thing beside it. The last time it was lost itself, so he has it back.
 // Any other thing that was only "used", and is still on the bench, was made into something out of nothing in the same way.
 import { MARKS } from './shelf.js';
-const PLATFORM = 1798266242184, SPEAKER = 'n67', USED = /^used .+? to make /i;
+const PLATFORM = 1798266242184, SPEAKER = 'n67', SPRING = 'n96', USED = /^used .+? to make /i;
 const BACK = { id: SPEAKER, name: 'speaker', note: 'Small and round, with rows of little holes in the front.', from: 'made', where: 'bench', looked: 8, ignored: 0, src: { by: 'apart', how: 'the worn-out rain frog sound button' }, madeOf: { what: 'Plastic' } };
 export function neverWas(m, now) {
   if (m.neverWas1) return m;
   const e = (m.events || []).find((x) => x.t === PLATFORM && x.kind === 'learned' && /four forked sticks/.test(x.text || '')), W = m.workshop, there = (id) => ((W && W.items) || []).find((i) => i.id === id);
-  const bad = (m.creations || []).filter((c) => c.kind === 'own' && c.from && (c.from === SPEAKER || (there(c.from) && there(c.from).used && !MARKS.test(there(c.from).name)))), gone = new Set(bad.map((c) => c.id)), at = [...new Set(bad.map((c) => c.madeAt))], then = (t) => at.some((a) => Math.abs(a - t) < 1000);
+  const bad = (m.creations || []).filter((c) => c.kind === 'own' && c.from && ([SPEAKER, SPRING].includes(c.from) || (there(c.from) && there(c.from).used && !MARKS.test(there(c.from).name)))), gone = new Set(bad.map((c) => c.id)), at = [...new Set(bad.map((c) => c.madeAt))], then = (t) => at.some((a) => Math.abs(a - t) < 1000);
   // the day log only goes back so far, and his story keeps the same words for longer
   const told = e ? `${e.label}: ${e.text}` : ((m.story || []).find((s) => s.at === PLATFORM && s.kind === 'found') || {}).text || '', wish = told.match(/“([^”]+)”: ([^]+)$/), lost = bad.some((c) => c.from === SPEAKER) && ![...((W && W.items) || []), ...(m.pack || []), ...(m.out || [])].some((i) => i.id === SPEAKER || i.name === 'speaker');
   return { ...m, neverWas1: 1,
