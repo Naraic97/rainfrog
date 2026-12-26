@@ -68,6 +68,19 @@ export function work(req, items, space = 1) {
   const made = Array.from({ length: k }, (_, j) => ({ ...one(k === 1 ? said : '', j), ...wet })); if (k === 3) made[2] = { ...one('thin'), ...wet };
   return R({ edit: { [i.id]: fewer(i, k) }, made, fact: `${k === 1 ? 'It slid out' : 'They slid out one after the other'} with a dry scrape. ${tied(i) ? `The ${T} hangs a little looser on the rest.` : 'The rest lie where they were.'}` });
 }
+// he speaks of one of them, by how it looks: `the grey stick`, `the dark, rough one`. Which it is, or null where he says none that is there
+const ONE_SAID = /\b(?:the|that|this|my|a|one|just the) ((?:[\w-]+,? (?:and )?){1,5}?)(?:stick|one|branch|rod)\b(?! of\b)/gi, NOT_THAT = /\b(?:two|three|four|other|both|short|broken|bundle|sticks|stubs?|pieces?)\b/i;
+export function saidOne(i, say) {
+  const w = woodsOf(i); if (!w) return null; const text = String(say || '');
+  for (const m of text.matchAll(ONE_SAID)) { if (NOT_THAT.test(m[1])) continue; const fit = [...new Set(w)].map((k) => [k, (m[1].match(new RegExp(TREES[k][3], 'gi')) || []).length]).filter(([, n]) => n).sort((a, b) => b[1] - a[1]); if (fit.length && (fit.length === 1 || fit[0][1] > fit[1][1] || new Set(w).size > 1)) return fit[0][0]; }
+  return null;
+}
+// and that one he takes out and has in his hands from then on. The rest stay as they were
+export function takeOne(i, say, id, now, by = []) {
+  const k = isLot(i) && countOf(i) > 1 ? saidOne(i, say) : null; if (!k || by.some((x) => x !== i && !isLot(x) && x.wood === k && /\b(?:stick|branch|rod)\b/i.test(x.name || ''))) return null; // he may mean one that is out already
+  const left = [...woodsOf(i)]; left.splice(left.indexOf(k), 1);
+  return { rest: fewer(i, 1, { woods: left }), one: { ...ofTree(k), id, at: now, uses: 0, wet: Number.isFinite(i.wet) ? i.wet : 14, ...(i.src ? { src: i.src } : {}) } };
+}
 // doing something with a few of them: only those few are in his hands, and only those can be lost. `the bundle` or `all` means all
 export function share(req, items) {
   const i = items.find(isLot); if (!i) return null; const said = String(req.intent || ''), n = countOf(i);

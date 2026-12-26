@@ -47,6 +47,12 @@ export function setApart(i, lot, items, now, id, worked, text) {
   const off = { ...kept, id, at: now, lastUsedAt: now, n: k > 1 ? k : undefined, loose: k > 1 ? true : undefined, woods: k > 1 ? held.woods : undefined, ...wood, worn: 0, name: broke ? `two short pieces of ${name.replace(/^an? /, '')}` : name, note: broke ? 'Broken across, with white splintery ends.' : held.note, traits: broke ? ['stiff', 'burns', 'small'] : ['stiff', 'long', 'burns'], model: { v: 3, parts: sticks.sticksModel(broke ? 2 : k, false, held.wood ? Array(broke ? 2 : k).fill(held.wood) : held.woods) } };
   return [rest, broke ? off : worked(off, text, now)];
 }
+// a single stick that went in two is two short pieces from then on
+export function inTwo(i, text) {
+  if (!isStick(i) || i.n > 1 || sticks.isLot(i) || !sound(i) || !/\b(?:snapped|broken?|broke)\b[^.]*\b(?:across|two|half|halves|pieces|through|apart)\b|\bin(?:to)? (?:two|half)\b/i.test(text) || /\b(?:not|hangs? together|hung together)\b/i.test(text)) return null;
+  const { model: _m, hand: _h, handDrawn: _d, modelRev: _r, base: _b, done: _o, seen: _s, ...kept } = i, w = woodOf(i);
+  return { ...kept, worn: 0, name: `two short pieces of ${i.name.replace(/^an? /, '')}`, note: 'Broken across, with white splintery ends.', traits: ['stiff', 'burns', 'small'], model: { v: 3, parts: sticks.sticksModel(2, false, w && sticks.BEARS[w] ? [w, w] : undefined) } };
+}
 // one time: a dry ash stick was told as if it had snapped at the first bend, and the mark of it was put on the whole bundle, of which none was missing
 const AT = 1798284590738, SO = 'He tied one end of the long ribbon round the top of the grey stick and leaned on it. The stick gave in an easy curve and pushed back against his hands. Before he could bring the other end down to the bottom the knot slid along it and came off, and the stick jumped straight. It is not hurt, and there is no bow.';
 export function unsnapped(m) {
