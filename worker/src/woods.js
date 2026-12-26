@@ -72,7 +72,7 @@ export function knownLines(sim, m, now, near = []) {
 }
 
 // ---------- for the people who watch ----------
-const MARKED = ['wood', 'ridge', 'marsh', 'stream', 'pond', 'hill', 'log', 'berrybush', 'burrow', 'workshop', 'shrine', 'radio', 'mailbox', 'shore'];
+const MARKED = ['wood', 'ridge', 'marsh', 'stream', 'pond', 'hill', 'log', 'berrybush', 'burrow', 'workshop', 'shrine', 'radio', 'mailbox', 'shore', 'heath', 'lake'];
 const placesOf = (kind) => { const l = TREES.filter((t) => t.kind === kind), c = {}; for (const t of l) { const n = MARKED.map((id) => [Math.hypot(life.PLACES[id].x - t.x, life.PLACES[id].z - t.z), id]).sort((a, b) => a[0] - b[0])[0]; c[n[1]] = (c[n[1]] || 0) + 1; } return { trees: l.length, near: Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([id]) => life.PLACES[id].name) }; };
 const GROW = Object.fromEntries(Object.keys(CARDS).map((k) => [k, placesOf(k)]));
 export const woodsPublic = (m) => Object.entries(CARDS).map(([id, c]) => { const K = (m.woodKnow || {})[id] || {}; return { id, name: c.name, about: c.about, ...GROW[id], props: c.props.map((p) => ({ good: p.good, text: p.text, ...(K[p.id] ? { at: K[p.id].at, how: K[p.id].how } : {}) })) }; });

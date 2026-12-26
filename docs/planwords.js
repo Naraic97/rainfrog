@@ -6,7 +6,7 @@ const FOR = {
   burrow: 'go home to the burrow', bugpatch: 'eat at the bug patch', puddle: 'sit in the puddle', hill: 'look out from the hill', cafe: 'look something up at the cafe', nook: 'read in the nook',
   mirror: 'look in the hand mirror', shallows: 'hunt for food in the pond shallows', log: 'look for grubs at the old log', berrybush: 'pick berries from the bush', pond: 'swim in the pond', workshop: 'work at the workbench',
   radio: 'listen to the radio', shrine: 'look over what was left at the shrine', mailbox: 'check the mailbox',
-  shore: 'turn over stones at @', wood: 'look for beetles in @', marsh: 'wade about in @', stream: 'sit with his feet in @', ridge: 'look out from @', blackshore: 'look over what the tide left at @', grove: 'eat fruit at @',
+  shore: 'turn over stones at @', wood: 'look for beetles in @', marsh: 'wade about in @', stream: 'sit with his feet in @', ridge: 'look out from @', heath: 'eat berries on @', lake: 'turn over stones in the shallows at @', blackshore: 'look over what the tide left at @', grove: 'eat fruit at @',
   springs: 'sit in the warm water at @', vents: 'look out from @', hollow: 'nap in @', sands: 'dig for cockles at @', mounds: 'eat at @', antheap: 'eat at @',
 };
 const nameOf = (id) => (PLACES[id] ? PLACES[id].name : String(id || 'somewhere'));

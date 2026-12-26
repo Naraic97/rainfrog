@@ -4,8 +4,8 @@
 // This file is read-only for the frog (it is the rules of the world, not part of the world).
 
 import { STANDING } from './standing.js?v=20261221zzzzzzzzzzza';
-import { wide, K, LAND, inland, seaward } from './widen.js?v=20261221zzzzzzzzzzza';
-export { LAND, inland };
+import { wide, narrow, K, LAND, inland, seaward } from './widen.js?v=20261221zzzzzzzzzzza';
+export { LAND, inland, seaward };
 export const MIN = 60000;
 export const HOUR = 3600000;
 export const DAY = 86400000;
@@ -15,6 +15,8 @@ export const ISLAND_RADIUS = LAND.r; // from the middle of the land, which is no
 // There is other land, a long way out over the water from the stony shore. It cannot be seen for what it is from here, nobody tells him it is there, and there is no walking to it.
 export const ISLE = { x: 84, z: 18, r: 14 };
 export const ashore = (p) => !!p && p.x > 45; // which side of the water somebody is on
+// the ground that lies further out than the island was first drawn, all round but in the east. It is a long way from home
+export const farOut = (p) => { if (!p || ashore(p) || Math.hypot(p.x, p.z) < 21) return false; const q = narrow(p.x, p.z); return Math.hypot(q.x, q.z) > 21.6; };
 export const sameSide = (a, b) => ashore(a) === ashore(b);
 export const midOf = (p) => (ashore(p) ? ISLE : LAND);
 
@@ -130,7 +132,7 @@ export const PLACES = {
     pick: { doing: 'eating small dark berries low down among the purple cushions', minutes: 6, cooldown: 60, restores: { belly: 26, comfort: 5, curiosity: 6 } },
   } },
   lake: { wild: true, west: true, name: 'the wide water', x: -24.2, z: 10.6, look: 'a wide sheet of still water lying in a hollow, so clear at the edge that you can see the stones on the bottom, with a small green hump of land out in it, a brook coming in on one side and another going out, and an old tree on the bank with its roots standing over a dry space', uses: {
-    paddle: { doing: 'turning over stones in the clear shallows and eating what was under them', minutes: 8, cooldown: 45, restores: { belly: 24, comfort: 14, curiosity: 8 } },
+    wade: { doing: 'turning over stones in the clear shallows and eating what was under them', minutes: 8, cooldown: 45, restores: { belly: 24, comfort: 14, curiosity: 8 } },
   } },
 };
 // Those are the spots on the first drawing of the island. DRAWN keeps them, for whatever is still worked out on that drawing (the ground, and all that was placed by dice); PLACES has them where they are
@@ -650,6 +652,13 @@ export const clampIsland = (p) => {
   return r > c.r ? { x: c.x + (dx / r) * c.r, z: c.z + (dz / r) * c.r } : p;
 };
 const OVER = 'that is on the other side of the water';
+// where a step would take him, if that is a long way out and he is not out there already
+const LONG_WAY = 'and it is a long way out there and back';
+function setsOut(s, i) {
+  const to = i.a === 'explore' ? COMPASS[i.dir] && wayOut(i.dir, s.pos, s.found) : ['use', 'go'].includes(i.a) ? PLACES[i.place] : i.a === 'walk' && Number.isFinite(i.x) ? i : null;
+  if (!to || ashore(s.pos) || farOut(s.pos) || !farOut(to)) return null;
+  if (coldOf(s) >= 1) return `you are shivering, ${LONG_WAY}`; if (s.needs.belly < 25) return `your belly is empty, ${LONG_WAY}`; return s.needs.rest < 22 ? `you are worn out, ${LONG_WAY}` : null;
+}
 
 function useOf(placeId, useId) { return PLACES[placeId]?.uses?.[useId]; }
 function firstUse(placeId) { const u = PLACES[placeId]?.uses; return u ? Object.keys(u)[0] : null; }
@@ -660,6 +669,7 @@ export function refusal(s, intent) {
   const t = s.t;
   if (intent.a === 'amble') return null;
   if (intent.a === 'stay' || (intent.a === 'use' && intent.place === 'burrow')) return canReach(s, 'burrow') ? null : OVER; // home is always open to him
+  { const far = setsOut(s, intent); if (far) return far; }
   if (s.bookRest > t && ['use', 'go'].includes(intent.a) && intent.place === 'nook') return 'you have not long put the book down, and your eyes are tired of small print';
   if (intent.a === 'use') {
     const useId = firstUse(intent.place);
@@ -977,6 +987,8 @@ export function besideOf(th, from) {
   for (let k = 0; k <= 24; k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.262, p = { x: th.x + Math.cos(a) * gap, z: th.z + Math.sin(a) * gap }, l = CAFE.local(p), q = clearSpot(p), wall = Math.max(0, 1.05 - Math.max(Math.abs(l.x) - CAFE.hw, Math.abs(l.z) - CAFE.hd)), bad = dist(p, q) * 2 + wall * 2 + MADE.reduce((n, c) => n + (dist(c, th) < 0.2 ? 0 : Math.max(0, c.r - dist(c, p))), 0) + Math.max(0, Math.hypot(p.x - midOf(p).x, p.z - midOf(p).z) - midOf(p).r); if (bad < 0.03) return p; if (!best || bad + k * 0.01 < best.bad) best = { ...q, bad: bad + k * 0.01 }; }
   return { x: best.x, z: best.z };
 }
+// how long he stops on a long walk, in minutes, on new ground and on ground he knows; how far apart, and how far from the middle of home it begins
+const HALT = { every: 6, fresh: 1.5, known: 0.4, from: 18 };
 function buildAct(s, intent, cap = Infinity) {
   const t = s.t;
   if (intent.a === 'go' && (intent.place === 'cafe' || intent.place === 'nook') && cafeReady(s, intent.place)) intent = { ...intent, a: 'use' };
@@ -992,7 +1004,17 @@ function buildAct(s, intent, cap = Infinity) {
     if (dist(at, to) > 0.3) { const w = walkSeg(at, to, cursor); segs.push(w); cursor = w.end; at = { ...to }; }
   };
   // in and out of the cafe by its door, and up to the desk or the nook head on, so he never walks through a wall or backs into furniture
-  const addWalk = (to) => { if (dist(at, to) < 0.3 || !sameSide(at, to)) return; for (const p of route(at, to)) walkTo(p); };
+  // A long way out he does not go in one breath. Past the ground he lives on he stops now and then: for a good look round where he has not stood lately, for a breath where he has
+  const addWalk = (to) => {
+    if (dist(at, to) < 0.3 || !sameSide(at, to)) return; const line = route(at, to); if (dist(at, to) < 10 || !farOut(to)) { for (const p of line) walkTo(p); return; }
+    const L = line.reduce((n, p, i) => n + dist(i ? line[i - 1] : at, p), 0); let gone = 0, since = 0;
+    for (const p of line) for (;;) {
+      const d = dist(at, p), need = HALT.every - since; if (gone + need > L - 4 || need > d) { walkTo(p); gone += d; since += d; break; }
+      const q = need >= d - 0.35 ? p : { x: at.x + (p.x - at.x) * need / d, z: at.z + (p.z - at.z) * need / d }, moved = dist(at, q); walkTo(q); gone += moved; since += moved;
+      if (Math.hypot(at.x, at.z) > HALT.from) { const fresh = !trodLately(s, at); addDo({ ms: (fresh ? HALT.fresh : HALT.known) * MIN, extra: { use: 'look', halt: true, doing: fresh ? 'stopping to look at ground he does not know' : 'stopping for a breath on the way', restores: { curiosity: fresh ? 7 : 1 } } }); since = 0; } else since = Math.max(0, HALT.every - 1);
+      if (q === p) break;
+    }
+  };
   const addDo = (d) => { segs.push({ k: 'do', start: cursor, end: cursor + d.ms, at: { ...at }, planned: d.ms, ...d.extra }); cursor += d.ms; };
 
   // only swimming and working in the water happen out in the pond: to look round it, sit or think, he is on the bank
@@ -1033,8 +1055,8 @@ function buildAct(s, intent, cap = Infinity) {
     }
   } else if (intent.a === 'go') {
     place = intent.place;
-    addWalk(place === 'pond' ? bank() : standAt(place));
-    addDo({ ms: 20000, extra: { use: 'look', place, doing: 'having a look around at ' + PLACES[place].name } });
+    const fresh = PLACES[place].west && !trodLately(s, standAt(place)); addWalk(place === 'pond' ? bank() : standAt(place));
+    addDo({ ms: fresh ? 2 * MIN : 20000, extra: { ...(fresh ? { restores: { curiosity: 16 } } : {}), use: 'look', place, doing: 'having a look around at ' + PLACES[place].name } });
   } else if (intent.a === 'walk') {
     // anywhere he can see: ground that he has not stood on lately holds him longer than ground he knows
     const to = openSpot(clampIsland({ x: intent.x, z: intent.z })), fresh = !trodLately(s, to); addWalk(to);
@@ -1054,7 +1076,7 @@ function buildAct(s, intent, cap = Infinity) {
   } else if (intent.a === 'explore') {
     // a long walk: out to where the ground he knows stops, a pause, then on
     const to = wayOut(intent.dir, at, s.found), r = Math.hypot(to.x, to.z), look = (min, doing) => addDo({ ms: min * MIN, extra: { use: 'look', doing, restores: { curiosity: 8 * min / 4 } } });
-    if (dist(at, to) > 9 * K && !ashore(at)) { addWalk(openSpot({ x: to.x * 14.6 * K / r, z: to.z * 14.6 * K / r })); look(1, 'stopping to look at the ground ahead'); }
+    if (dist(at, to) > 9 * K && !ashore(at) && !farOut(at)) { addWalk(openSpot({ x: to.x * 14.6 * K / r, z: to.z * 14.6 * K / r })); look(1, 'stopping to look at the ground ahead'); }
     addWalk(openSpot(clampIsland({ x: to.x + (rnd(s.seed, t, 61) - 0.5) * 2, z: to.z + (rnd(s.seed, t, 62) - 0.5) * 2 })));
     addDo({ ms: 4 * MIN, extra: { use: 'look', doing: 'having a slow look round, a long way from home', restores: { curiosity: 14 }, cooldownKey: 'explore', cooldownMs: 12 * MIN } });
     addDo({ ms: 15000, extra: { use: 'look', doing: 'looking back the way he came', cooldownKey: `stray:${intent.dir}`, cooldownMs: 6 * DAY } }); addDo({ ms: 10000, extra: { use: 'look', doing: 'looking back the way he came', cooldownKey: 'stray', cooldownMs: 5 * HOUR } });
@@ -1066,7 +1088,7 @@ function buildAct(s, intent, cap = Infinity) {
     // a real wander: off one way, a pause to look at something, then on another way. Not round and round the same spot
     const a = ACTIONS.wander, stops = 4, share = Object.fromEntries(Object.entries(a.restores).map(([k, v]) => [k, v / stops])); let way = rnd(s.seed, t, 7) * Math.PI * 2;
     for (let i = 0; i < stops; i++) {
-      const rad = 2 + rnd(s.seed, t, 80 + i) * 3, c = midOf(at), edge = 14 * K, off = (p) => Math.hypot(p.x - c.x, p.z - c.z), r = off(at); let to = { x: at.x + Math.cos(way) * rad, z: at.z + Math.sin(way) * rad };
+      const rad = 2 + rnd(s.seed, t, 80 + i) * 3, home = !ashore(at) && Math.hypot(at.x, at.z) < 14 * K, c = home ? { x: 0, z: 0 } : midOf(at), edge = home ? 14 * K : LAND.r - 4, off = (p) => Math.hypot(p.x - c.x, p.z - c.z), r = off(at); let to = { x: at.x + Math.cos(way) * rad, z: at.z + Math.sin(way) * rad };
       if (off(to) > (c === ISLE ? 10 : edge) && off(to) > r) { way = Math.atan2(c.z - at.z, c.x - at.x) + (rnd(s.seed, t, 90 + i) - 0.5) * 1.6; to = { x: at.x + Math.cos(way) * rad, z: at.z + Math.sin(way) * rad }; } // he turns back before he is at the edge of things
       addWalk(openSpot(clampIsland(to)));
       addDo({ ms: (a.minutes * MIN) / stops, extra: { use: 'wander', doing: a.doing, restores: share, ...(i === stops - 1 ? { cooldownKey: 'wander', cooldownMs: a.cooldown * MIN } : {}) } });
@@ -1101,9 +1123,12 @@ function buildAct(s, intent, cap = Infinity) {
   return { kind: intent.a, place, segs: live, start: t, end: last.end, intent };
 }
 
+// dry places that nobody built: under the leaning stone on the heath, and in among the roots of the old alder by the lake (terrain.js: LEANER, ALDER). Neither rain nor wind gets in there
+export const SHELTERS = { heath: { x: PLACES.heath.x - 1.9, z: PLACES.heath.z - 1.4, under: 'under the leaning stone' }, lake: { x: PLACES.lake.x + 2.3, z: PLACES.lake.z - 1.9, under: 'among the roots of the old tree' } };
+export const underRoof = (p) => Object.values(SHELTERS).find((q) => dist(p, q) < 1) || null;
 // Out for the night, because he said so: he lies down where he is, and stays there till it is light. When he shivers, or is hungry, he gets up and goes home like anybody
 const campNow = (s) => (s.camp && s.t < s.camp.until && coldOf(s) < 1 && !ashore(s.pos) && s.needs.belly >= 15 ? s.camp : null);
-function campHere(s) { const t = s.t, p = openSpot(clampIsland(s.pos)); let until = t + 40 * MIN; if (daylight(t) < 0.4 || daylight(t + 40 * MIN) < 0.4) for (until = t + 40 * MIN; until < t + 4 * HOUR && daylight(until) < 0.4;) until += 5 * MIN; s.camp = { x: r2(p.x), z: r2(p.z), at: t, until }; }
+function campHere(s) { const t = s.t, roof = Object.values(SHELTERS).find((q) => dist(q, s.pos) < 7), p = roof || openSpot(clampIsland(s.pos)); let until = t + 40 * MIN; if (daylight(t) < 0.4 || daylight(t + 40 * MIN) < 0.4) for (until = t + 40 * MIN; until < t + 4 * HOUR && daylight(until) < 0.4;) until += 5 * MIN; s.camp = { x: r2(p.x), z: r2(p.z), at: t, until, ...(roof ? { under: roof.under } : {}) }; }
 // the ground in squares of eight, and when he last stood on each
 export const squareOf = (p) => `${Math.floor(p.x / 8)},${Math.floor(p.z / 8)}`;
 export const trodLately = (s, p) => s.t - (((s.trod || {})[squareOf(p)]) || 0) < 4 * DAY;
@@ -1119,7 +1144,7 @@ function sleepAct(s) {
     for (const p of route(at, home)) { if (dist(from, p) < 0.05) continue; const wk = walkSeg(from, p, cursor); segs.push(wk); cursor = wk.end; from = p; }
   }
   const ms = sleepFor(s.needs.rest);
-  segs.push({ k: 'do', start: cursor, end: cursor + ms, at: { x: home.x, z: home.z }, planned: ms, use: 'sleep', ...(bed ? { place: bed } : {}), doing: bed === 'burrow' ? 'asleep in the burrow' : bed ? 'asleep in the hollow in the black rock' : camp ? 'asleep out in the open' : 'asleep in the open, tucked in against a rock', restores: { rest: 3 * (ms / MIN), comfort: camp ? 8 : 16 } });
+  segs.push({ k: 'do', start: cursor, end: cursor + ms, at: { x: home.x, z: home.z }, planned: ms, use: 'sleep', ...(bed ? { place: bed } : {}), doing: bed === 'burrow' ? 'asleep in the burrow' : bed ? 'asleep in the hollow in the black rock' : camp ? (camp.under ? `asleep ${camp.under}` : 'asleep out in the open') : 'asleep in the open, tucked in against a rock', restores: { rest: 3 * (ms / MIN), comfort: camp && !camp.under ? 8 : 16 } });
   return { kind: 'sleep', place: bed, segs, start: t, end: cursor + ms, intent: { a: 'sleep' } };
 }
 
@@ -1186,6 +1211,7 @@ function autopilot(s) {
     for (const uid of Object.keys(p.uses)) {
       const intent = { a: 'use', place: pid };
       if (refusal(s, intent) || (pid === 'burrow' && inLately(s))) continue;
+      if (p.west && !farOut(s.pos) && (dark || (Number.isFinite(s.chill) ? s.chill : 70) < 55 || daylight(t + 25 * MIN) < 0.5)) continue; // left to himself he does not set out on a long way late, or with a chill on him
       const u = p.uses[uid];
       let value = 0;
       for (const n of NEEDS) value += (n === 'belly' && isFood(pid) ? Math.max(4, appetite(s, pid) * 1.7) : u.restores[n] || 0) * Math.max(0, (75 - s.needs[n]) / 75);
@@ -1227,7 +1253,7 @@ function autopilot(s) {
   const r = rnd(s.seed, t, 1);
   if (r < 0.5) return { a: 'amble' };
   if (r < 0.72) {
-    const ids = Object.keys(PLACES).filter((id) => canReach(s, id));
+    const ids = Object.keys(PLACES).filter((id) => canReach(s, id) && (!PLACES[id].west || (!dark && daylight(t + 25 * MIN) > 0.5 && (Number.isFinite(s.chill) ? s.chill : 70) >= 55)));
     const pick = ids[Math.floor(rnd(s.seed, t, 3) * ids.length)];
     return !pick || refusal(s, { a: 'go', place: pick }) ? { a: 'amble' } : { a: 'go', place: pick };
   }
@@ -1302,6 +1328,7 @@ function finish(s, act) {
     const done = Math.min(1, Math.max(0, (seg.end - seg.start) / (seg.planned || 1)));
     if (seg.cooldownKey && done > 0) s.cooldowns[seg.cooldownKey] = seg.end + seg.cooldownMs;
     if (done > 0.5 && seg.use) practise(s, seg.use, done, seg.thing ? (s.things || []).find((x) => x && x.id === seg.thing) : null);
+    if (seg.halt && done > 0.5) s.trod = { ...(s.trod || {}), [squareOf(seg.at)]: seg.end };
     if (done > 0.5 && seg.thing) { s.tended = s.tended || {}; s.tended[seg.thing] = seg.end; }
   }
   const last = act.segs[act.segs.length - 1];

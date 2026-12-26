@@ -1,7 +1,7 @@
 // Sweet water, and being thirsty. A frog does not drink with his mouth: it goes in through the skin of his belly, sitting in water or in the rain. Wind, sun and a fire take
 // it out of him again. What he can carry it in, how long it lasts there and what gets into it are all worked out here, with the same air that works on everything else.
 import * as life from '../../docs/life.js';
-import { nearWater, streamAt, COLD_POOL } from '../../docs/terrain.js';
+import { nearWater, streamAt, lakeOut, brookAt, COLD_POOL } from '../../docs/terrain.js';
 import { kindOf, airAt } from './weathering.js';
 import { alight } from './fire.js';
 import { dress, empty, atSea, POT, LEAKS, FLAT } from './salt.js';
@@ -12,6 +12,7 @@ export const isFresh = (i) => !!(i && i.sea && i.sea.fresh), holds = (i) => (POT
 export function freshAt(p, m) {
   const P = life.PLACES; if (life.ashore(p)) return near(p, COLD_POOL) < 3 ? 'the small cold pool' : null; if (atSea(p) && !(near(p, P.marsh) < 5)) return null;
   if (near(p, P.puddle) < 2.4) return 'the puddle'; if (streamAt(p.x, p.z).d < 1.6 && m.stream && m.stream.on && m.stream.level > 0.03) return 'the running water';
+  if (lakeOut(p.x, p.z) < 1.6) return 'the lake'; if (brookAt(p.x, p.z).d < 1.6) return 'the brook';
   if (nearWater(p.x, p.z, 1.6)) return near(p, P.marsh) < 7 ? 'the dark pool' : 'the pond'; if (near(p, P.marsh) < 5) return 'the dark pool';
   return (m.channels || []).some((c) => c.wet > 1 && c.pts.slice(0, c.wet).some((q) => near(q, p) < 1.2)) ? 'the channel' : null;
 }
@@ -51,7 +52,7 @@ export function thirstStep(sim, m, now, keep = 400) {
   if (v < 30) { const bite = (30 - v) / 30, d = (n, r) => (n > 24 ? Math.max(24, n - r * dt * bite) : n); needs = { ...needs, comfort: d(needs.comfort, 34), rest: d(needs.rest, 12) }; }
   if (!dry && v < 30) { dry = { at: now }; if (!p.sleeping) say('began to feel dry', 'His skin has gone dull, and it pulls a little when he bends.'); } else if (dry && v > 62) { say('was not thirsty any more', bath ? 'It went in all along his belly until he was round again.' : wet ? 'The rain did it, a drop at a time.' : null); dry = null; }
   // very dry, and his body goes to water by itself, as any frog's would
-  if (v < 13 && !p.sleeping && !life.atSail(sim) && !bath && !wet && now - (m.toWaterAt || 0) > 2 * H && !(sim.queue || []).some((q) => q.hold)) { const run = life.ashore(p) ? (life.knows(sim, 'grove') ? 'grove' : 'springs') : (sim.found || []).includes('stream') && m.stream && m.stream.level > 0.05 && near(life.PLACES.stream, p) < near(life.PLACES.puddle, p) ? 'stream' : 'puddle'; sim2 = { ...sim2, act: sim.act && sim.act.kind === 'sleep' ? sim.act : null, queue: [run === 'grove' ? { a: 'work', x: Math.round((COLD_POOL.x + 0.5) * 100) / 100, z: COLD_POOL.z + 0.4, minutes: 6, doing: 'sitting in the small cold pool among the canes' } : { a: 'use', place: run }, ...(sim.queue || [])].slice(0, 8) }; m = { ...m, toWaterAt: now }; }
+  if (v < 13 && !p.sleeping && !life.atSail(sim) && !bath && !wet && now - (m.toWaterAt || 0) > 2 * H && !(sim.queue || []).some((q) => q.hold)) { const run = life.ashore(p) ? (life.knows(sim, 'grove') ? 'grove' : 'springs') : (sim.found || []).includes('stream') && m.stream && m.stream.level > 0.05 && near(life.PLACES.stream, p) < near(life.PLACES.puddle, p) ? 'stream' : life.knows(sim, 'lake') && near(life.PLACES.lake, p) < near(life.PLACES.puddle, p) ? 'lake' : 'puddle'; sim2 = { ...sim2, act: sim.act && sim.act.kind === 'sleep' ? sim.act : null, queue: [run === 'grove' ? { a: 'work', x: Math.round((COLD_POOL.x + 0.5) * 100) / 100, z: COLD_POOL.z + 0.4, minutes: 6, doing: 'sitting in the small cold pool among the canes' } : { a: 'use', place: run }, ...(sim.queue || [])].slice(0, 8) }; m = { ...m, toWaterAt: now }; }
   return { sim: { ...sim2, needs }, m: { ...m, water: r2(v), waterAt: now, dryNow: dry, events } };
 }
 export function thirstLines(m, items = []) {
