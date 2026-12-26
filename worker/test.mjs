@@ -5395,6 +5395,20 @@ test('a try is kept as a scene: what his hands did, how often and how hard, with
   const near = S.upTo(drum, { x: 6, z: 8 }); assert.ok(Math.abs(Math.hypot(near.x - 3, near.z - 4) - 1.25) < 0.02, 'he goes up to what he works at');
 });
 
+test('a ribbon tied to one stick out of three, which is then bent and snaps, is seen as just that', async () => {
+  const S = await import('./src/scenes.js'), D = await import('../docs/scene.js'), K = await import('./src/sticks.js');
+  const lot = { id: 'p59', name: 'three loose sticks', n: 3, woods: ['oak', 'willow', 'ash'], loose: true, wet: 14, note: '', model: { v: 3, parts: K.sticksModel(3, false, ['oak', 'willow', 'ash']) } }, ribbon = { id: 'p73', name: 'a long ribbon', traits: ['long', 'soft', 'flat'], model: { v: 3, parts: Array.from({ length: 20 }, () => ({ shape: 'box', size: [0.15, 0.02, 0.08], pos: [0, 0, 0], rot: [0, 0.3, 0], color: '#c22f4a', metal: 0.45, glow: false, seg: 0 })) } };
+  const intent = 'tying the long ribbon to the grey stick as a bow, and watching how it bends', what = 'He ties one end of the long ribbon round the top of the grey stick and tries to bend it. The dry stick barely gives, then cracks with a sharp snap near the middle and falls in two pieces.';
+  const items = K.share({ intent }, [lot, ribbon]).items, sc = { at: 1, ...S.sceneOf({}, { intent }, items, { what }) };
+  assert.deepEqual([sc.act, sc.then, sc.end, sc.fell, sc.give], ['tie', 'bend', 'broke', 1, 0.3]); assert.deepEqual([sc.work.model.rope.n, sc.work.model.rope.kinds], [1, ['ash']], 'one stick, and the one he took'); assert.equal(sc.tool.color, '#c22f4a', 'the ribbon keeps its colour');
+  const acts = new Set(); let was = null, snaps = 0; for (let s = 0; s < D.lengthOf(sc); s += 0.02) { const C = D.clock(sc, s), P = D.stand(sc, C, s); acts.add(C.act); if (C.broke && was && !was.broke) { snaps += 1; assert.ok(D.landed(sc, was, C)); assert.equal(D.noiseOf(sc, was, C).snd, 'crack'); } if (was && was.broke) assert.ok(C.broke, 'it stays broken'); for (const v of [...P.L, ...P.R]) assert.ok(Number.isFinite(v)); was = C; }
+  assert.deepEqual([...acts], ['tie', 'bend']); assert.equal(snaps, 1);
+  let n = 0; was = null; for (let s = 0; s < 90; s += 0.02) { const C = D.clock(sc, s, 90); if (C.broke && !(was && was.broke)) n += 1; was = C; } assert.equal(n, 1, 'done over again on the island, it still breaks only once');
+  const end = D.stand(sc, D.clock(sc, D.lengthOf(sc) - 0.1), 1).give.pieces; assert.ok(end[0].y < 0.2 && end[1].y > 0.4, 'one piece lies on the ground and one is in his hand');
+  const old = S.scenesPublic({ tries: [{ t: 1, intent, what, sc: { act: 'tie', end: 'broke', work: { ...sc.work, model: lot.model }, tool: { id: 'p73', name: 'a long ribbon' } } }], pack: [ribbon] })[0]; assert.deepEqual([old.then, old.work.model.rope.n, old.tool.color], ['bend', 1, '#c22f4a'], 'and one kept before this is put right too');
+  assert.equal(S.more('strike the hoof with the flint', 'The hoof has a dent. The flint went to bits in his hand.', { act: 'hit', end: 'broke', work: { name: 'a hard grey hoof' }, tool: { name: 'a sharp flint flake' } }).broke, 'tool', 'what broke is what is seen to break');
+});
+
 test('what he throws or shoots leaves his hand where the hand is, comes down on its point and stays there', async () => {
   const D = await import('../docs/scene.js'), at = (sc, s) => { const C = D.clock(sc, s); return { C, P: D.stand(sc, C, s) }; };
   for (const sc of [{ act: 'throw', n: 1, hard: 1, work: null, tool: { name: 'a spear with a flint tip' } }, { act: 'shoot', n: 1, hard: 1, work: { name: 'a hazel bow' }, tool: { name: 'an arrow' } }]) {

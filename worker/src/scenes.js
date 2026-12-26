@@ -6,6 +6,7 @@ import { sized } from './flint.js';
 import { matterOf, struckPair } from '../../docs/matter.js';
 import { handParts } from './handmodels.js';
 import { woodOf } from './points.js';
+import { treeStick } from './sticks.js';
 const KEEP = 12, BIG = 1800;
 // the first word of doing in what he meant to do says what his hands do
 const ACTS = [
@@ -59,8 +60,25 @@ export const saysBefore = (intent) => { const s = mine(whole(String(intent || ''
 const whole = (t) => (t.length === 200 && !/[.!?]$/.test(t) ? t.replace(/\s+\S*$/, '').replace(/\s+(?:to see\b.*|to|and|then|in|on|the|a|it)$/i, '') : t);
 // he says only what can be said in his own voice: a sentence that has him in it as "he" is left out, and not turned about
 export const saysAfter = (what) => { const l = String(what || '').split(/(?<=[.!?])\s+/).filter((x) => x.length > 6 && !/\b(he|he'd|he's|mizzle)\b/i.test(x)); return l.length ? cap(mine(l.length > 1 && l[0].length < 60 ? `${l[0]} ${l[1]}` : l[0])) : null; };
+// What more is to be seen of it than the first thing his hands did: tying something on and then bending it, how far it would bend, which of the two broke, and whether a piece of it fell
+const last = (x) => String((x && x.name) || '').toLowerCase().replace(/\b(?:of|with|off|from|very|that)\b.*$/, '').replace(/[^a-z ]+/g, ' ').trim().split(/\s+/).at(-1), STIFF = /\b(?:barely|hardly|scarcely) (?:gives?|gave|bends?|bent|moves?|moved)\b|\b(?:would not|will not|does not|did not|won't|doesn't|didn't) (?:bend|give)\b|\btoo stiff\b/i, SUPPLE = /\b(?:bends?|bent|curves?|curved|gives?|gave) (?:easily|right round|a long way|double|well|nicely)\b|\b(?:supple|springy)\b/i;
+export function more(intent, what, sc) {
+  const said = String(intent || ''), seen = String(what || ''), out = {};
+  if (sc.act === 'tie' && /\b(?:bend(?:s|ing)?|flex(?:es|ing)?)\b(?! (?:of|in|where)\b)/i.test(said)) out.then = 'bend';
+  if (sc.act === 'bend' || out.then) out.give = STIFF.test(seen) ? 0.3 : SUPPLE.test(seen) ? 1 : 0.6;
+  if (sc.end === 'broke') {
+    const w = last(sc.work), t = last(sc.tool), at = seen.split(/(?<=[.!?])\s+/).filter((x) => endOf(x) === 'broke'), of = (n) => !!n && at.some((x) => x.toLowerCase().includes(n));
+    if (sc.tool && !of(w) && (!sc.work || of(t) || at.some((x) => /\bin his hand\b/i.test(x)))) out.broke = 'tool';
+    if (at.some((x) => /\b(?:falls?|fell|drops?|dropped)\b/i.test(x))) out.fell = 1;
+  }
+  return out;
+}
+// a drawing too big to keep leaves its colour behind
+const hueOf = (o) => (((o.model || {}).parts || [])[0] || {}).color;
+// one stick out of a lot is drawn as that one stick, and not as the lot
+const single = (o) => { const m = o && treeStick(o); return m ? { ...o, model: m } : o; };
 // a thing as it was at that moment, with its own drawing if that is not too much to keep
-export function asWas(i0) { if (!i0) return null; const i = i0.done && !Array.isArray(i0.done) ? i0 : look(i0), o = { id: i.id, name: i.name }; for (const k of ['model', 'state', 'kind', 'wood', 'woods', 'art', 'tip', 'fletch', 'traits']) if (i[k] !== undefined && i[k] !== null) o[k] = i[k]; if (!o.model && !o.art) { const p = handParts(i.name, i.note || '', woodOf(i), i); if (p) o.model = sized(i, { v: 3, parts: p }); } if (JSON.stringify(o).length > BIG) delete o.model; return o; }
+export function asWas(i0) { if (!i0) return null; const i = i0.done && !Array.isArray(i0.done) ? i0 : look(i0), o = { id: i.id, name: i.name }; for (const k of ['model', 'state', 'kind', 'wood', 'woods', 'art', 'tip', 'fletch', 'traits']) if (i[k] !== undefined && i[k] !== null) o[k] = i[k]; if (!o.model && !o.art) { const p = handParts(i.name, i.note || '', woodOf(i), i); if (p) o.model = sized(i, { v: 3, parts: p }); } if (JSON.stringify(o).length > BIG) { const c = hueOf(o); delete o.model; if (c) o.color = c; } return single(o); }
 // which of them is worked, and which he works it with
 // out of a lot of sticks he works one
 const oneStick = (i) => ({ id: i.id, name: 'a thin stick', model: { v: 3, parts: [{ shape: 'cylinder', size: [0.07, 0.66, 0.07], pos: [0, 0.035, 0], rot: [0, 0, 1.5708], color: '#a98a5f', metal: 0, glow: false, seg: 8 }, { shape: 'cylinder', size: [0.04, 0.09, 0.04], pos: [0.15, 0.08, 0], rot: [0, 0, 0.6], color: '#8f7049', metal: 0, glow: false, seg: 6 }] } });
@@ -86,9 +104,10 @@ export function sceneOf(m, req, items, verdict, made = []) {
   const says = req.intent, on = standing(m, req), act0 = actOf(says), noStick = act0 === 'drill' && !SPUN.test(says) && !on && !(items || []).some((i) => STICKISH.test(i.name || '')), act = noStick ? 'rub' : act0, bareHands = noStick ? handsAlone(items) : null, // with no stick there is nothing to spin, and he is only rubbing
     h = bareHands || handsOf(says, items || [], on, act, !!(req.on || []).length), e = endOf(verdict.what, made);
   const at = act === 'drill' && SPUN.test(says) ? spun({ work: h.work, tool: h.tool }) : h;
-  return { act, n: timesOf(says), hard: forceOf(says), end: e, mood: moodOf(e, verdict.what), say: saysBefore(says), after: saysAfter(verdict.what), work: asWas(at.work), tool: asWas(at.tool), ...(h.bow ? { bow: asWas(h.bow) } : {}), ...(!on && !h.work && h.tool && (req.on || []).length ? { up: 1 } : {}), ...(on ? { on: { ...asWas(on), x: on.x, z: on.z } } : {}), ...(made.length ? { got: asWas(made[0]) } : {}) };
+  return { act, n: timesOf(says), hard: forceOf(says), end: e, ...more(says, verdict.what, { act, end: e, work: at.work, tool: at.tool }), mood: moodOf(e, verdict.what), say: saysBefore(says), after: saysAfter(verdict.what), work: asWas(at.work), tool: asWas(at.tool), ...(h.bow ? { bow: asWas(h.bow) } : {}), ...(!on && !h.work && h.tool && (req.on || []).length ? { up: 1 } : {}), ...(on ? { on: { ...asWas(on), x: on.x, z: on.z } } : {}), ...(made.length ? { got: asWas(made[0]) } : {}) };
 }
 // only the last few are kept whole, so that it does not grow
 export const thin = (tries) => { let left = KEEP; const out = []; for (const t of [...tries].reverse()) { if (t && t.sc && left-- <= 0) { const { sc, ...rest } = t; out.push(rest); } else out.push(t); } return out.reverse(); };
 // (his words are put together afresh from what was kept of the try, so that one kept before they were put right is right too)
-export const scenesPublic = (m) => (m.tries || []).filter((t) => t && t.sc).map((t) => { const spins = t.intent && SPUN.test(t.intent), none = !spins && t.sc.act === 'drill' && !t.sc.on && ![t.sc.tool, t.sc.work].some((i) => i && STICKISH.test(i.name || '')), sc = spins ? spun({ ...t.sc, act: 'drill' }) : none ? { ...t.sc, act: 'rub', ...handsAlone([t.sc.work, t.sc.tool].filter(Boolean)) } : t.sc; return { at: t.t, ...sc, ...(t.intent ? { say: saysBefore(t.intent) } : {}), ...(t.what ? { after: saysAfter(t.what) } : {}), ...(sc.tool && sc.tool.name === 'a thin stick' ? { tool: oneStick(sc.tool) } : {}) }; });
+const hued = (m, o0) => { const o = single(o0); if (!o || o.model || o.color || o.art) return o; const p = (m.pack || []).find((x) => x.id === o.id && x.name === o.name), c = p && hueOf(p); return c ? { ...o, color: c } : o; };
+export const scenesPublic = (m) => (m.tries || []).filter((t) => t && t.sc).map((t) => { const spins = t.intent && SPUN.test(t.intent), none = !spins && t.sc.act === 'drill' && !t.sc.on && ![t.sc.tool, t.sc.work].some((i) => i && STICKISH.test(i.name || '')), sc = spins ? spun({ ...t.sc, act: 'drill' }) : none ? { ...t.sc, act: 'rub', ...handsAlone([t.sc.work, t.sc.tool].filter(Boolean)) } : t.sc; return { at: t.t, ...sc, ...(sc.work ? { work: hued(m, sc.work) } : {}), ...(sc.tool ? { tool: hued(m, sc.tool) } : {}), ...more(t.intent, t.what, sc), ...(t.intent ? { say: saysBefore(t.intent) } : {}), ...(t.what ? { after: saysAfter(t.what) } : {}), ...(sc.tool && sc.tool.name === 'a thin stick' ? { tool: oneStick(sc.tool) } : {}) }; });
