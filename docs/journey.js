@@ -1,7 +1,8 @@
 // The Journey tab: what he is at now, his paths and his story, all in one place. It draws what the always-on part has worked out and adds nothing of its own.
 // The frog cannot change this file.
-import { PLACES, applyNames } from './life.js?v=20261221zzzzzzzzzzx';
-import { planWords } from './planwords.js?v=20261221zzzzzzzzzzx';
+import { PLACES, applyNames } from './life.js?v=20261221zzzzzzzzzzy';
+import { planWords } from './planwords.js?v=20261221zzzzzzzzzzy';
+import { aim, ofHim, planned, hisNames } from './matter.js?v=20261221zzzzzzzzzzy';
 const CSS = `
 .jy { color: #26302a; font-size: 15.5px; line-height: 1.5; margin: 0 -18px -20px; container-type: inline-size; } .jy p, .jy h2, .jy h3 { margin: 0; } .jy h2 { font-weight: normal; font-size: clamp(22px, 3.6cqw, 30px); line-height: 1.15; } .jy h3 { font-size: 16px; font-weight: bold; }
 .jy section { padding: 26px 24px 28px; } .jy .now { background: #24392e; color: #f2f5ec; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 18px 32px; align-items: center; } .jy .now svg { display: block; width: 100%; max-height: 400px; }
@@ -52,8 +53,8 @@ export function journeyNow(L, s, ago) {
   put('jnow', cap(s.label)); put('jwhere', away ? 'Away over the water' : n[0] < 4 ? `By ${n[1]}` : 'Out on the island');
   const me = $('jme'); if (me) { me.setAttribute('transform', `translate(${s.x} ${s.z})`); me.style.display = away ? 'none' : ''; }
   put('jmind', th ? `“${th.text}” (${ago(th.at)})` : 'Nothing just now.');
-  put('jlast', J.last ? `${cap(J.last.tried)}, ${ago(J.last.at)}. ${J.last.came}` : 'Nothing with his hands lately.');
-  put('jnext', !q ? 'Nothing planned.' : `${cap(planWords(q))}.`);
+  put('jlast', J.last ? `${cap(ofHim(aim(`tried ${J.last.tried}`)))}, ${ago(J.last.at)}. ${J.last.failed ? 'It did not work. ' : ''}${J.last.came}` : 'Nothing with his hands lately.');
+  put('jnext', !q ? 'Nothing planned.' : `${cap(planned(planWords(q), hisNames(L)))}.`);
 }
 // which of his interests and skills belong to which path: the first one that fits has them, and the rest are about company
 export function share(P, all) { const out = Object.fromEntries(P.map((p) => [p.id, []])), rest = []; for (const x of all) { const p = P.find((q) => word(q.like).test(x.name) && !(q.not && word(q.not).test(x.name))); (p ? out[p.id] : rest).push(x); } return [out, rest]; }

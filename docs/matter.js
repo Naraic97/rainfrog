@@ -40,8 +40,15 @@ export function honest(intent, owned) {
   return `to copy ${an} ${t[1]} without having one${/^\s*[:;,.]/.test(rest) || !rest.trim() ? rest : `,${rest}`}`;
 }
 const PUT_TOGETHER = /\b(?:bent|bend\w*|tied|tying|strung|string|cord|ribbon|vine|looped|wound|joined|fixed)\b/i;
+// the names of everything he has, on him or put by
+export const hisNames = (L) => [...((L || {}).pack || []), ...((((L || {}).workshop || {}).items) || []), ...((L || {}).out || []), ...((L || {}).creations || [])].map((i) => i.name);
+// what he plans, told to whoever watches: a tool that he has only thought of is not in his lap
+export function planned(text, owned) {
+  const s = String(text || ''), t = s.match(TOOL); if (!t || MAKES.test(s) || honest(s, owned) === s) return s; const an = /^[aeiou]/i.test(t[1]) ? 'an' : 'a';
+  return s.replace(t[0], /bow|drill/i.test(t[1]) ? `the makings of ${an} ${t[1]}` : `${an} ${t[1]} he has not made yet`);
+}
 // what stands over a try in his diary: only what he meant to do, in few words. What came of it is told apart from this
-const VERBS = /^(?=(?:strike|spin|rub|press|cut|scrape|tie|hit|knock|put|lay|make|use|turn|twist|push|pull|bend|hold|drop|set|split|dig|wind|wrap)\b)/i;
+const VERBS = /^(?=(?:strike|spin|rub|press|cut|scrape|tie|hit|knock|put|lay|make|copy|lean|use|turn|twist|push|pull|bend|hold|drop|set|split|dig|wind|wrap)\b)/i;
 export function aim(label) {
   const l = String(label || ''); if (!/^tried\s/i.test(l)) return l;
   let s = l.replace(/^tried\s+/i, '').replace(/^(?:at|by|in|on) [^,]{3,40}, (?=I(?:'ll| will)\b)/i, '').replace(/^(?:I(?:'ll| will| want to| mean to| am going to)|let me)\s+/i, 'to ').replace(VERBS, 'to ');

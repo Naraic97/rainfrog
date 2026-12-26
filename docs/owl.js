@@ -1,7 +1,7 @@
 // The owl. Some nights it comes over from the woods, sits in one of the trees for a while, and goes again. When, and in which tree, follows from the clock, so it is the same
 // for everybody and for the island itself. (How it looks is in folk.js.) The frog cannot change this file.
-import { TREES } from './trees.js?v=20261221zzzzzzzzzzx';
-import { rnd } from './life.js?v=20261221zzzzzzzzzzx';
+import { TREES } from './trees.js?v=20261221zzzzzzzzzzy';
+import { rnd } from './life.js?v=20261221zzzzzzzzzzy';
 const MIN = 60_000, NIGHT = 6 * 60 * MIN, FLY = 16_000, HIGH = TREES.filter((t) => t.tall > 2 && !['hazel', 'willow'].includes(t.kind) && Math.hypot(t.x, t.z) < 17);
 export function owlAt(t, seed = 1337, gone = {}) {
   const n = Math.round(t / NIGHT); if (rnd(seed, n * MIN, 2201) > 0.62) return null; const start = n * NIGHT + (rnd(seed, n * MIN, 2202) * 90 - 50) * MIN, stay = (16 + rnd(seed, n * MIN, 2203) * 26) * MIN, end = start + stay; if (t < start || t > end) return null;
