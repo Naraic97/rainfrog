@@ -310,7 +310,7 @@ export function weatherAll(m, w, now, near, keep = 400, roof = false) {
   out = out.map((it) => {
     if (near !== it.place && !(it.by && it.by === near)) return it;
     const c = conditionOf(it), old = it.seen && it.seen.key;
-    if (old && old !== c.key) say(`went back to ${it.name}, left ${it.at2 || 'there'}: it is ${c.text}`);
+    if (old && old !== c.key) say(`went back to ${it.name}, ${it.wild ? 'lying' : 'left'} ${it.at2 || 'there'}: it is ${c.text}`);
     return { ...it, seen: { key: c.key, text: c.text, at: now } };
   });
   return { ...m, pack, out, ...(lying ? { lying } : {}), ...(quill ? { quill } : {}), ...(workshop ? { workshop } : {}), weatheredAt: due ? now : last, ...(events.length ? { events: [...(m.events || []), ...events].slice(-keep) } : {}) };

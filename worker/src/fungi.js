@@ -41,6 +41,8 @@ export function fungiStep(sim, m, now, place, rnd = Math.random, keep = 400) {
   let o = { ...m, fungiAt: now, ...(m.lying ? { lying: upd(m.lying) } : {}), ...(m.out ? { out: upd(m.out) } : {}), ...(m.pack ? { pack: upd(m.pack) } : {}) };
   // one not yet found that was put down on bare ground, before they were kept to wood, goes to the trunk
   for (const l of o.lying || []) if (isFungus(l) && kind(l.fungus).onWood && !l.grows) { const spot = onTrunk((o.lying || []).filter((x) => x.grows), rnd); if (spot) o = { ...o, lying: o.lying.map((x) => (x === l ? { ...x, ...spot } : x)) }; }
+  // and one he has only come across, never taken, was never his to put anywhere: it goes there too
+  for (const l of o.out || []) if (l.wild && isFungus(l) && kind(l.fungus).onWood && !l.grows) { const spot = onTrunk([...(o.lying || []), ...o.out].filter((x) => x.grows), rnd); if (spot) o = { ...o, out: o.out.map((x) => (x === l ? { ...x, ...spot, at2: 'by the deep wood' } : x)) }; }
   const c = { t: Number.isFinite(w.tempC) ? w.tempC : 9, wet: s.wet || 0 }, up = (o.lying || []).filter(isFungus);
   if (up.length < MAX_UP && rnd() < dt / 16) {
     const can = KINDS.filter((k) => k.when(c) && now - (last[k.id] || 0) > (k.gap || 60) * H && !up.some((l) => l.fungus === k.id)), k = can[Math.floor(rnd() * can.length)], spot = k && (k.onWood ? onTrunk([...up, ...(o.out || []).filter((x) => x.grows)], rnd) : place({ at: k.at }, rnd, null));

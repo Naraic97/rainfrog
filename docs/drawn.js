@@ -1,7 +1,7 @@
 // Things drawn from what they are called: the thing itself and nothing beside it, no ground under it, no scene round it. Whatever anybody has designed for one of these, this is
 // how it looks. Only drawing, the same every time for the same thing. The frog cannot change this file.
-import { foundKind, drawFound } from './found.js?v=20261221zzzzzzzzzzm';
-import { shapeOf, drawShaped } from './shaped.js?v=20261221zzzzzzzzzzm';
+import { foundKind, drawFound } from './found.js?v=20261221zzzzzzzzzzn';
+import { shapeOf, drawShaped } from './shaped.js?v=20261221zzzzzzzzzzn';
 const TAU = Math.PI * 2, rnd = (s) => { const v = Math.sin(s * 91.7 + 47.3) * 43758.5453; return v - Math.floor(v); };
 // when the ball with the island in it was last shaken, so that what is loose inside it is in the air (the page says when)
 export const shaken = { at: 0 };
@@ -171,9 +171,9 @@ export function drawThing(THREE, name, { lump, shadeIt, smooth, branch }, model 
       for (let i = 0; i < 25; i++) { const a = -Math.PI / 2 + (i - 12) * 0.215, x = Math.cos(a) * r * 0.9, z = cz + Math.sin(a) * r * -0.68, from = r * 0.16, dx = x, dz = z - from, L = Math.hypot(dx, dz), m = new THREE.Mesh(new THREE.BoxGeometry(r * 0.022, r * 0.035, L), fold); m.position.set(dx / 2, -r * 0.072, from + dz / 2); m.rotation.y = Math.atan2(dx, dz); h.add(m); }
       const st = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.16, r * 0.12, r * 0.42, 10), white); st.position.set(0, -r * 0.03, r * 0.08); st.rotation.x = Math.PI / 2; h.add(st);
       h.userData.grow = grow; h.position.set(...lie.p); h.rotation.set(...lie.r); g.add(h); };
-    ear(0.3, '#7f909f', 3, { p: [-0.18, 0.09, -0.2], r: [0.06, -0.5, 0.05] }, { p: [-0.04, 0.14, -0.06], r: [0.2, -0.2, 0.05] });
-    ear(0.25, '#8b9bab', 6, { p: [0.2, 0.09, -0.06], r: [0.04, 0.9, -0.06] }, { p: [0.12, 0.34, -0.06], r: [0.24, 0.35, -0.08] });
-    ear(0.2, '#748493', 9, { p: [-0.02, 0.12, 0.34], r: [-2.7, 0.3, 0.1] }, { p: [-0.1, 0.52, -0.06], r: [0.22, -0.4, 0.1] });
+    ear(0.3, '#7f909f', 3, { p: [-0.18, 0.09, -0.2], r: [0.06, -0.5, 0.05] }, { p: [-0.04, 0.14, -0.12], r: [0.2, -0.2, 0.05] });
+    ear(0.25, '#8b9bab', 6, { p: [0.2, 0.09, -0.06], r: [0.04, 0.9, -0.06] }, { p: [0.12, 0.34, -0.14], r: [0.24, 0.35, -0.08] });
+    ear(0.2, '#748493', 9, { p: [-0.02, 0.12, 0.34], r: [-2.7, 0.3, 0.1] }, { p: [-0.1, 0.52, -0.16], r: [0.22, -0.4, 0.1] });
     return g; }
   if (kind === 'pointed') { // thin bent stems, caps like little bells that end in a point, and a dark blue bruise wherever they have been knocked
     const blue = new THREE.Color('#2f4f86'), one = (x, z, h, r, lean, turn, s) => {
