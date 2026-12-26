@@ -6124,6 +6124,12 @@ test('a go he said he would stay in for, and never started, is taken up once, wi
   const S = await import('./src/scenes.js'), now = Date.parse('2026-12-28T09:00:00Z'), sim = life.initialState(now, 7);
   const pack = [{ id: 'p43', name: 'a hard grey hoof off a dead tree' }, { id: 'p68', name: 'a sharp flint flake' }, { id: 'p69', name: 'some sticks and twigs' }], said = 'scraping a shallow hollow in the hoof with the flint flake, then rubbing the dry twig hard and quick in it, watching for smoke';
   const m = { ...brain.emptyMind(now - 3600_000), pack, thoughts: [{ at: now - 60_000, text: 'x', plan: [`stay in: ${said}`, 'think'] }] };
-  const a = await brain.tryStep(sim, m, now, {}); assert.equal(a.m.meantAt, now - 60_000); assert.ok(a.m.pendingTry || a.m.tries.length, 'it is under way');
+  const a = await brain.tryStep(sim, m, now, {}); assert.equal(a.m.meantFrom, now - 60_000); assert.ok(a.m.pendingTry || a.m.tries.length, 'it is under way');
   const h = S.handsOf(said, pack.slice().reverse(), null, 'drill'); assert.equal(h.work.id, 'p43'); assert.equal(h.tool.name, 'a thin stick'); assert.equal(S.actOf(said), 'drill');
+});
+
+test('a hollow called a dip does not send him to the pond', () => {
+  const sim = life.initialState(Date.parse('2026-12-28T09:00:00Z'), 7), m = { pack: [] };
+  assert.equal(brain.waterFor(sim, m, { intent: 'rub the twig hard and quick in the dip to see whether it smokes' }, { x: 4, z: -4 }), null);
+  assert.ok(brain.waterFor(sim, m, { intent: 'dip the twig and see whether it floats' }, { x: -20, z: 10 }));
 });

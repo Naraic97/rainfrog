@@ -1522,7 +1522,7 @@ async function resolveWith(sim, m, req0, now, env, memory, fetchFn) {
   return { ...t, m: { ...t.m, pack, out: [...(t.m.out || []), ...left], workshop: { ...w, nextId: n, items: [...w.items, ...back] } } };
 }
 // where he has to be for a go, and how he gets there. Null: here will do
-const WETS = /\b(?:soak(?:ing)?|dip(?:ping)?|dunk(?:ing)?|rins(?:e|ing)|steep(?:ing)?|submerge|wash(?:ing)?|wetting)\b|\bwet (?:the|it|them|this|that|my|some|both|one)\b|\b(?:in|into|under|through) (?:the |some )?(?:\w+ )?(?:water|puddle|pond|stream|shallows)\b/i, WATERS = ['puddle', 'pond', 'stream', 'shallows'], HOLDS = /\b(?:water|brine|full of rain)\b/i;
+const WETS = /\b(?:soak(?:ing)?|(?<!\b(?:the|a|that|its|shallow|small) )dip(?:ping)?|dunk(?:ing)?|rins(?:e|ing)|steep(?:ing)?|submerge|wash(?:ing)?|wetting)\b|\bwet (?:the|it|them|this|that|my|some|both|one)\b|\b(?:in|into|under|through) (?:the |some )?(?:\w+ )?(?:water|puddle|pond|stream|shallows)\b/i, WATERS = ['puddle', 'pond', 'stream', 'shallows'], HOLDS = /\b(?:water|brine|full of rain)\b/i;
 export function waterFor(sim, m, req, here) {
   const t = String(req.intent || ''); if (!WETS.test(t) || /\b(?:not|never|without|instead of) (?:\w+ ){0,2}(?:soak|dip|wet|water)/i.test(t)) return null; const known = life.knownPlaces(sim), can = WATERS.filter((k) => known[k]), d = (k) => Math.hypot(here.x - known[k].x, here.z - known[k].z);
   if (!can.length || can.some((k) => d(k) < 4) || [...(m.pack || []), ...((m.workshop || {}).items || [])].some((i) => (req.ids || []).includes(i.id) && HOLDS.test(`${i.name} ${i.note || ''}`) && /\b(bowl|cup|pot|shell|dish|jar|basin|pan)\b/i.test(i.name))) return null;
@@ -1768,7 +1768,9 @@ function atItNow(sim, m, done, p, here, now) {
 export async function tryStep(sim, m, now, env, fetchFn = fetch) {
   const p = m.pendingTry; if (life.atSail(sim)) return { sim, m }; if (p && crossing.overThere(sim, m, trial.byName(m, p.req), now)) return { sim, m: { ...m, pendingTry: null } };
   // something he said he would stay in and try, a little while ago, and it was never started: it is taken up now
-  { const last = (m.thoughts || []).at(-1); if (!p && !(m.tryNext || []).length && last && m.meantAt !== last.at && now - last.at < 45 * 60_000 && (m.tryAt || 0) < last.at) { const req = trial.meantTry(m, (last.plan || []).map((s) => ({ a: 'stay', said: (/^stay in: (.*)/.exec(s) || [])[1] })), now); if (req) m = { ...m, meantAt: last.at, tryNext: [req], tryNextAt: now }; } }
+  { const last = (m.thoughts || []).at(-1); if (!p && !(m.tryNext || []).length && last && m.meantFrom !== last.at && now - last.at < 45 * 60_000 && (m.tryAt || 0) < last.at) { const req = trial.meantTry(m, (last.plan || []).map((s) => ({ a: 'stay', said: (/^stay in: (.*)/.exec(s) || [])[1] })), now); if (req) m = { ...m, meantFrom: last.at, tryNext: [req], tryNextAt: now }; } }
+  // one that was sending him to water only because a hollow was called a dip is done where he is
+  if (p && !p.fetch && !p.tree && WATERS.includes(p.place) && /\b(?:the|a) dip\b/i.test(p.req.intent || '') && !waterFor(sim, m, p.req, life.pose(sim, now))) { const h = life.pose(sim, now); return { sim, m: { ...m, pendingTry: { ...p, at: now, place: nearestPlaceId(h.x, h.z), x: h.x, z: h.z, spot: 'where you are' } } }; }
   // the next go he had in mind, once he has seen how the last one came out
   if (!p && (m.tryNext || []).length) {
     if (now - (m.tryNextAt || 0) > 40 * 60_000) return { sim, m: { ...m, tryNext: [] } };
@@ -1783,7 +1785,7 @@ export async function tryStep(sim, m, now, env, fetchFn = fetch) {
   if (!p) return { sim, m };
   if (now - p.at > 40 * 60_000) return { sim, m: { ...unburden(sim, m, p.req.ids, now), pendingTry: null } };
   const at = life.PLACES[p.place], here = life.pose(sim, now);
-  if (p.tree || p.spot ? Math.hypot(here.x - p.x, here.z - p.z) > 1.2 : !at || Math.hypot(here.x - at.x, here.z - at.z) > 4) return { sim, m };
+  if (p.tree || p.spot ? Math.hypot(here.x - p.x, here.z - p.z) > 1.2 : !at || Math.hypot(here.x - at.x, here.z - at.z) > 5) return { sim, m }; // the pond is wide: he stops a good four and a half from the middle of it
   if (p.fetch) {
     const m1 = (p.got || []).filter((x) => x === p.fetch).length < 2 && takeUp(handFree(sim, m, p, now), p, now), got = [...(p.got || []), p.fetch]; if (!m1) return { sim, m: { ...m, pendingTry: null } }; // gone, or he has picked it up for this twice already and still not got it with him: he lets it be
     const { fetch: _f, spot: _s, x: _x, z: _z, ...q } = m1.pendingTry, aim = aimTry(sim, m1, q.req, now), rest = (sim.queue || []).filter((s) => !(s.a === 'work' && /^picking up /.test(s.doing || '')));
