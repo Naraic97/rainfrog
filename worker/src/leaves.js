@@ -75,7 +75,7 @@ export function work(m, sim, req, items, tree, here, now, room = 1) {
 }
 // gathering them at a place: from under the nearest tree there that has any
 export function gather(m, where, now) {
-  const p = life.PLACES[where], t = p && m.litter && pilesNear(m, p, 9)[0];
+  const p = typeof where === 'string' ? life.PLACES[where] : where, t = p && m.litter && pilesNear(m, p, 9)[0];
   if (!t) return { fact: 'you looked under what stands near there, and no dead leaves lie under any of it.' };
   const got = thing(m, t), litter = taken(m, t, HANDFUL); return { ...got, fact: got.fact + thin({ litter }, t), litter };
 }

@@ -11,16 +11,17 @@ const FOR = {
 };
 const nameOf = (id) => (PLACES[id] ? PLACES[id].name : String(id || 'somewhere'));
 const thing = (s) => { const n = String(s || '').trim(); return !n ? 'something he made' : /^(the|a|an|his|my|some)\b/i.test(n) ? n.replace(/^my\b/i, 'his') : `the ${n}`; };
-const PLAIN = { think: 'think', say: 'say something', wait: 'rest a while', greet: 'say hello', wander: 'wander about', amble: 'amble about', touch: 'do something with a thing he made', play: 'play something he made', explore: 'go exploring', sleep: 'sleep', sail: 'go out on the water' };
+const PLAIN = { think: 'think', say: 'say something', wait: 'rest a while', greet: 'say hello', wander: 'wander about', amble: 'amble about', touch: 'do something with a thing he made', play: 'play something he made', explore: 'go exploring', sleepout: 'sleep out in the open', sleep: 'sleep', sail: 'go out on the water' };
 
 // a step as the island keeps it ({ a: 'use', place: 'nook' }) or as it is written down after a thought ('use nook')
 export function planWords(step) {
   if (!step) return '';
-  if (typeof step === 'string') { const m = step.trim().match(/^(\S+)\s*(.*)$/); if (!m) return ''; const [, a, rest] = m; return a === 'use' || a === 'go' ? planWords({ a, place: rest }) : a === 'stay' ? planWords({ a, said: rest.replace(/^in\b[:\s]*/, '') }) : a in PLAIN ? planWords({ a, thing: a === 'touch' || a === 'play' ? rest : '', dir: a === 'explore' ? rest : '' }) : step.trim(); }
+  if (typeof step === 'string') { const m = step.trim().match(/^(\S+)\s*(.*)$/); if (!m) return ''; const [, a, rest] = m; return a === 'use' || a === 'go' ? planWords({ a, place: rest }) : a === 'stay' ? planWords({ a, said: rest.replace(/^in\b[:\s]*/, '') }) : a === 'walk' ? planWords({ a, by: rest }) : a in PLAIN ? planWords({ a, thing: a === 'touch' || a === 'play' ? rest : '', dir: a === 'explore' ? rest : '' }) : step.trim(); }
   const { a, place } = step;
   if (a === 'stay') { const t = String(step.said || '').trim().replace(/\bmyself\b/gi, 'himself').replace(/\bmy\b/gi, 'his').replace(/\bme\b/gi, 'him').replace(/\bI\b/g, 'he').replace(/[.\s]+$/, ''); return `stay in at home${t ? `: ${t}` : ''}`; }
   if (a === 'use') return FOR[place] ? FOR[place].replace('@', nameOf(place)) : `go to ${nameOf(place)}`;
   if (a === 'go') return `go to ${nameOf(place)}`;
+  if (a === 'walk') { const b = String(step.by || step.to || '').replace(/\bmy\b/gi, 'his'); return `walk ${/^(between|behind|beyond|past|some|a |north|south|east|west)/.test(b) ? b : `over to ${b || 'somewhere'}`}`; }
   if (a === 'work') return step.doing || 'do something with his hands';
   if (a === 'touch' && step.thing) return /^feel:/.test(step.hold || '') ? `feel ${thing(step.thing)}` : `${step.pattern ? 'play' : 'go to'} ${thing(step.thing)}`;
   if (a === 'play' && step.thing) return `play ${thing(step.thing)}`;

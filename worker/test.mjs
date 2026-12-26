@@ -6302,3 +6302,37 @@ test('a dry stick of springy wood bends, a snapped one is that one stick, and he
   const m = B.unsnapped(old); assert.equal(m.pack.length, 1); assert.equal(m.pack[0].note, 'Off different trees.'); assert.deepEqual(m.pack[0].done, []); for (const t of [m.tries[0].what, m.events[0].text, m.lessons[0].text]) { assert.match(t, /easy curve/); assert.doesNotMatch(t, /snap/); } assert.equal(m.tries[0].sc.end, 'slipped'); assert.equal(B.unsnapped(m), m);
   const lost = B.unsnapped({ ...old, pack: [ribbon] }); assert.equal(lost.pack.length, 2); assert.equal(lost.pack[1].wood, 'ash'); assert.equal(lost.packNext, 81); assert.equal(B.unsnapped({ ...brain.emptyMind(T0), pack: [] }).pack.length, 0);
 });
+
+test('he can walk to anywhere he can see, and says where in his own words', async () => {
+  const W = await import('./src/wherever.js'), { TREES } = await import('../docs/trees.js'), mind = await import('../engine/mind.mjs'), t = T0, P = life.PLACES;
+  const sim = { ...life.initialState(t, 5), pos: { x: 2, z: 3 }, found: ['stream', 'wood'] }, m = { ...brain.emptyMind(), started: 1, out: [{ id: 'p9', name: 'a small reed basket', x: -9, z: 9 }], fires: [{ id: 'f1', x: 8, z: 12, state: 'flames' }] }, at = (s) => W.spotFor(sim, m, s, t), d = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+  let p = at('a little way west'); assert.ok(p.x < 1 && Math.abs(p.z - 3) < 2.5, JSON.stringify(p)); p = at('far north-east'); assert.ok(p.x > 6 && p.z < -2, JSON.stringify(p));
+  assert.ok(d(at('the small reed basket'), { x: -9, z: 9 }) < 2.5); assert.ok(d(at('my fire'), { x: 8, z: 12 }) < 3); assert.equal(at('the old log').place, 'log');
+  p = at('between the hill and the old log'); assert.ok(d(p, { x: (P.hill.x + P.log.x) / 2, z: (P.hill.z + P.log.z) / 2 }) < 3); p = at('behind the workshop'); assert.ok(d(p, P.workshop) > 2.2 && d(p, P.workshop) < 7 && Math.hypot(p.x, p.z) > Math.hypot(P.workshop.x, P.workshop.z));
+  p = at('the nearest birch'); const b = TREES.find((x) => x.id === p.tree); assert.equal(b.kind, 'birch'); assert.ok(d(p, b) < 3.5); assert.equal(at('the moon'), null); assert.equal(at('the marsh'), null, 'he does not know it yet'); assert.equal(at('here').here, true);
+  // the step in his plan, all the way through his legs
+  const steps = mind.parsePlan('walk a little way west\ngo behind the workshop\nwalk to the moon\nsleep out\ngo the hill', 5); assert.deepEqual(steps.intents.map((i) => i.a), ['walk', 'walk', 'walk', 'sleepout', 'go']);
+  const r = W.placed(sim, m, steps.intents, t); assert.equal(r.steps.length, 4); assert.equal(r.problems.length, 1); const go = life.advance({ ...sim, needs: { belly: 80, rest: 80, social: 80, comfort: 80, curiosity: 60 }, queue: r.steps.slice(0, 1) }, t + 60_000).state, seg = go.act.segs.at(-1); assert.ok(d(seg.at, r.steps[0]) < 1.5); assert.match(seg.doing, /having a look round/);
+  // ground he has stood on lately holds him for less long
+  const fresh = go.act.end - go.act.start, again = life.advance({ ...go, act: null, t: t + 60_000, trod: { [life.squareOf(r.steps[0])]: t }, queue: r.steps.slice(0, 1), pos: sim.pos }, t + 61_000).state; assert.ok(again.act.end - again.act.start < fresh - 60_000);
+  assert.equal(life.advance({ ...sim, queue: [{ a: 'walk', to: 'nowhere' }] }, t + 1000).events[0].kind, 'refused');
+});
+
+test('he can sleep out under the sky, stays till it is light, and the cold sends him home', async () => {
+  let t = T0; while (life.daylight(t) > 0.05 || life.daylight(t + 40 * 60_000) > 0.05) t += 5 * 60_000; const wx = { kind: 'clear', tempC: 15, windKmh: 2 }, N = { belly: 85, rest: 60, social: 80, comfort: 80, curiosity: 80 }, H = life.HOME, W = await import('./src/warmth.js');
+  const s0 = { ...life.initialState(t, 5), weather: wx, chill: 75, pos: { x: -6, z: 14 }, needs: N, queue: [{ a: 'sleepout' }] }, s = life.advance(s0, t + 8 * 60_000).state, p = life.pose(s, t + 8 * 60_000); assert.equal(p.sleeping, true); assert.equal(p.away, true); assert.match(p.label, /open/); assert.ok(Math.hypot(p.x + 6, p.z - 14) < 4);
+  assert.ok(!W.feel(s, brain.emptyMind(), t + 8 * 60_000).home, 'it is as cold for him as it is out there');
+  let k = s, u = t; for (; u < t + 3 * 3600_000 && life.daylight(u) < 0.35; u += 5 * 60_000) { k = life.advance({ ...k, needs: { ...k.needs, belly: 85, social: 80 } }, u).state; assert.ok(!life.inHome(life.pose(k, u)), 'he stays out for the night'); } k = life.advance(k, u + 3600_000).state; assert.ok(!k.camp || k.camp.until < u + 3600_000);
+  let c = { ...s, chill: 20 }; c = life.advance(c, t + 60 * 60_000).state; assert.equal(c.camp, undefined); assert.ok(life.inHome(life.pose(c, t + 60 * 60_000)) || Math.hypot(c.pos.x - H.x, c.pos.z - H.z) < 4, 'shivering, he goes home');
+  assert.match(life.refusal({ ...s0, chill: 20 }, { a: 'sleepout' }), /shivering/);
+});
+
+test('he can gather anywhere, and finds there what is really there', async () => {
+  const W = await import('./src/wherever.js'), { TREES } = await import('../docs/trees.js'), St2 = await import('./src/stock.js'), t = T0, sim = { ...life.initialState(t, 5), pos: { x: 2, z: 3 } }, m0 = { ...brain.emptyMind(), started: t - 1e8 };
+  const go = async (line, m = m0, s = sim) => { net({ model: () => ({ status: 200, body: okBody(`=== THOUGHT ===\nI will see.\n=== PLAN ===\nwander\n=== GATHER ===\n${line}\n=== END ===`) }) }); return brain.think(s, m, t, 3, {}, env()); };
+  let r = await go('a little way west | some long grass'); assert.equal(r.m.pack.length, 1, JSON.stringify(r.m.lastProblems || '')); assert.equal(r.m.pack[0].name, 'some long grass'); assert.equal(r.sim.queue.concat(r.sim.act ? [r.sim.act.intent] : [])[0].a, 'walk'); assert.ok(Object.keys(r.m.stock).some((k) => /^g-?\d+_-?\d+\/grass$/.test(k)));
+  r = await go('a little way west | some chalk'); assert.equal(r.m.pack ? r.m.pack.length : 0, 0); assert.ok(r.m.events.some((e) => /came away with nothing/.test(e.label)));
+  r = await go('the nearest birch | a few sticks'); assert.equal(r.m.pack[0].wood, 'birch');
+  assert.equal(W.groundAt({ x: 2, z: 3 }, 'flint'), null); const far = [...Array(60)].map((_, i) => ({ x: -12 + (i % 10) * 2.4, z: -6 + Math.floor(i / 10) * 3 })).find((p) => TREES.every((x) => Math.hypot(x.x - p.x, x.z - p.z) > 5.5)); assert.equal(W.groundAt(far, 'sticks'), null); assert.ok(W.groundAt(far, 'grass')); assert.equal(St2.storeOf('g-2_1', 'grass').n, 30);
+  r = await go('old log | a stick'); assert.equal(r.m.pack[0].name, 'a stick'); assert.ok(r.sim.queue.concat(r.sim.act ? [r.sim.act.intent] : []).some((q) => q.a === 'go' && q.place === 'log'));
+});

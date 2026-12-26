@@ -668,6 +668,12 @@ export function refusal(s, intent) {
   } else if (intent.a === 'explore') {
     if (!COMPASS[intent.dir]) return 'to set off somewhere you need a direction, such as north or south-west';
     if ((s.cooldowns.explore || 0) > t) return 'you only just came back from a long walk';
+  } else if (intent.a === 'walk') {
+    if (!Number.isFinite(intent.x) || !Number.isFinite(intent.z)) return 'you could not tell where that would be';
+    if (!sameSide(intent, s.pos)) return OVER;
+  } else if (intent.a === 'sleepout') {
+    if (coldOf(s) >= 1) return 'you are shivering, and you would not sleep out here like this';
+    if (s.needs.rest > 82) return 'you are not sleepy';
   } else if (intent.a === 'greet') {
     const v = callerAt(s, t);
     if (!v && !intent.idle && quillNear(s, t)) return (s.cooldowns['greet:quill'] || 0) > t ? 'you have already said hello to Quill, and he has gone back to what he was doing' : null;
@@ -1016,6 +1022,10 @@ function buildAct(s, intent, cap = Infinity) {
     place = intent.place;
     addWalk(place === 'pond' ? bank() : standAt(place));
     addDo({ ms: 20000, extra: { use: 'look', place, doing: 'having a look around at ' + PLACES[place].name } });
+  } else if (intent.a === 'walk') {
+    // anywhere he can see: ground that he has not stood on lately holds him longer than ground he knows
+    const to = openSpot(clampIsland({ x: intent.x, z: intent.z })), fresh = !trodLately(s, to); addWalk(to);
+    addDo({ ms: (fresh ? 2 : 0.7) * MIN, extra: { use: 'look', doing: `having a look round${intent.by ? `, ${/^(between|behind|beyond|north|south|east|west|some|a little|where)/.test(intent.by) ? intent.by : `by ${intent.by}`}` : ''}`.slice(0, 90), ...(intent.face ? { face: { x: Number(intent.face.x) || 0, z: Number(intent.face.z) || 0 } } : {}), restores: { curiosity: fresh ? 9 : 2 } } });
   } else if (intent.a === 'work') {
     // up to something that stands somewhere, to work at it with his hands
     addWalk(clampIsland({ x: Number(intent.x) || 0, z: Number(intent.z) || 0 }));
@@ -1078,9 +1088,16 @@ function buildAct(s, intent, cap = Infinity) {
   return { kind: intent.a, place, segs: live, start: t, end: last.end, intent };
 }
 
+// Out for the night, because he said so: he lies down where he is, and stays there till it is light. When he shivers, or is hungry, he gets up and goes home like anybody
+const campNow = (s) => (s.camp && s.t < s.camp.until && coldOf(s) < 1 && !ashore(s.pos) && s.needs.belly >= 15 ? s.camp : null);
+function campHere(s) { const t = s.t, p = openSpot(clampIsland(s.pos)); let until = t + 40 * MIN; if (daylight(t) < 0.4 || daylight(t + 40 * MIN) < 0.4) for (until = t + 40 * MIN; until < t + 4 * HOUR && daylight(until) < 0.4;) until += 5 * MIN; s.camp = { x: r2(p.x), z: r2(p.z), at: t, until }; }
+// the ground in squares of eight, and when he last stood on each
+export const squareOf = (p) => `${Math.floor(p.x / 8)},${Math.floor(p.z / 8)}`;
+export const trodLately = (s, p) => s.t - (((s.trod || {})[squareOf(p)]) || 0) < 4 * DAY;
+
 function sleepAct(s) {
-  const t = s.t;
-  const away = ashore(s.pos), home = !away ? PLACES.burrow : knows(s, 'hollow') ? PLACES.hollow : clampIsland(s.pos), bed = !away ? 'burrow' : knows(s, 'hollow') ? 'hollow' : null; // over the water there is no burrow: the dry hollow if he has found it, or else where he is
+  const t = s.t, camp = campNow(s);
+  const away = ashore(s.pos), home = camp ? { x: camp.x, z: camp.z } : !away ? PLACES.burrow : knows(s, 'hollow') ? PLACES.hollow : clampIsland(s.pos), bed = camp ? null : !away ? 'burrow' : knows(s, 'hollow') ? 'hollow' : null; // over the water there is no burrow: the dry hollow if he has found it, or else where he is
   const segs = [];
   let cursor = t;
   const at = { ...s.pos };
@@ -1089,7 +1106,7 @@ function sleepAct(s) {
     for (const p of route(at, home)) { if (dist(from, p) < 0.05) continue; const wk = walkSeg(from, p, cursor); segs.push(wk); cursor = wk.end; from = p; }
   }
   const ms = sleepFor(s.needs.rest);
-  segs.push({ k: 'do', start: cursor, end: cursor + ms, at: { x: home.x, z: home.z }, planned: ms, use: 'sleep', ...(bed ? { place: bed } : {}), doing: bed === 'burrow' ? 'asleep in the burrow' : bed ? 'asleep in the hollow in the black rock' : 'asleep in the open, tucked in against a rock', restores: { rest: 3 * (ms / MIN), comfort: 16 } });
+  segs.push({ k: 'do', start: cursor, end: cursor + ms, at: { x: home.x, z: home.z }, planned: ms, use: 'sleep', ...(bed ? { place: bed } : {}), doing: bed === 'burrow' ? 'asleep in the burrow' : bed ? 'asleep in the hollow in the black rock' : camp ? 'asleep out in the open' : 'asleep in the open, tucked in against a rock', restores: { rest: 3 * (ms / MIN), comfort: camp ? 8 : 16 } });
   return { kind: 'sleep', place: bed, segs, start: t, end: cursor + ms, intent: { a: 'sleep' } };
 }
 
@@ -1184,6 +1201,7 @@ function autopilot(s) {
   if (best && best.value >= 6) return best.intent;
   // nothing pressing, and it is dark: small animals do not hang about in the open at night. He goes in, unless he is by his fire, and has things to do indoors
   if (dark && ashore(s.pos)) { const h = knows(s, 'hollow') ? PLACES.hollow : s.pos; return { a: 'work', x: h.x, z: h.z, minutes: 4, idle: true, doing: knows(s, 'hollow') ? 'sitting in the mouth of the hollow, listening to the sea' : 'keeping low among the black rocks for the night' }; }
+  { const C = campNow(s); if (C) return { a: 'work', x: C.x, z: C.z, minutes: 4, idle: true, doing: dark ? 'lying low in the open, listening to the night' : 'sitting where he slept, waking up' }; }
   if (daylight(t) < 0.25 && !(s.fireAt && dist(s.pos, s.fireAt) < 5)) {
     if (!inHome(s.pos)) return { a: 'work', x: HOME.x, z: HOME.z, minutes: 1.5, idle: true, doing: 'back in the burrow for the night' };
     return { a: 'stay', what: quietChoice(s), idle: true };
@@ -1242,13 +1260,14 @@ function takeIntent(s, events) {
 }
 
 function startNext(s, events) {
-  let act;
+  let act; if (s.camp && !campNow(s)) delete s.camp;
   if (sleepy(s)) act = sleepAct(s);
   else {
     const inst = instinct(s);
     if (inst) events.push({ t: s.t, kind: 'instinct', text: `feeling ${FEELING[inst.need]}, so it went to ${inst.intent.a === 'greet' ? 'whoever had come by' : PLACES[inst.intent.place].name} before carrying on` });
     const intent = inst ? inst.intent : takeIntent(s, events) || autopilot(s);
-    act = buildAct(s, intent); if (inst || intent.why) act.why = inst ? inst.need : intent.why; // it was his body that sent him, and not his plan
+    if (intent.a === 'sleepout') campHere(s);
+    act = intent.a === 'sleepout' ? sleepAct(s) : buildAct(s, intent); if (inst || intent.why) act.why = inst ? inst.need : intent.why; // it was his body that sent him, and not his plan
     const kind = intent.a === 'use' ? 'use:' + intent.place : intent.a;
     if (['use', 'wander', 'think', 'go', 'greet', 'touch', 'explore'].includes(intent.a)) s.recent = [...s.recent, kind].slice(-8);
   }
@@ -1274,6 +1293,7 @@ function finish(s, act) {
   }
   const last = act.segs[act.segs.length - 1];
   s.pos = last.k === 'walk' ? { ...last.to } : { ...last.at };
+  if (!ashore(s.pos)) s.trod = { ...(s.trod || {}), [squareOf(s.pos)]: s.t };
   const lastWalk = [...act.segs].reverse().find((g) => g.k === 'walk');
   if (lastWalk) s.yaw = Math.atan2(lastWalk.to.x - lastWalk.from.x, lastWalk.to.z - lastWalk.from.z);
   s.act = null;
@@ -1522,6 +1542,7 @@ export function pose(state, now) {
     const f = (now - seg.start) / Math.max(1, seg.end - seg.start);
     out.sleepPhase = f < 0.12 ? 'drifting' : f < 0.3 ? 'deep' : f < 0.68 ? 'dreaming' : f < 0.88 ? 'deep' : 'stirring';
     out.label = { drifting: 'curled up in the burrow, asleep and drifting off', deep: 'fast asleep in the burrow', dreaming: 'asleep and dreaming in the burrow', stirring: 'asleep, stirring in the burrow' }[out.sleepPhase];
+    if (!ashore(seg.at) && !seg.place) { out.away = true; out.label = { drifting: 'curled up in the open, drifting off', deep: 'fast asleep out in the open', dreaming: 'asleep and dreaming out in the open', stirring: 'asleep in the open, stirring' }[out.sleepPhase]; }
     if (ashore(seg.at)) { out.away = true; out.label = `${{ drifting: 'drifting off', deep: 'fast asleep', dreaming: 'asleep and dreaming', stirring: 'asleep, stirring' }[out.sleepPhase]} ${seg.place ? 'in the hollow in the black rock' : 'out among the black rocks'}`; }
     return out;
   }

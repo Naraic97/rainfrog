@@ -12,6 +12,7 @@ function stepSaid(q) {
   if (q.a === 'stay') return `staying in at home${q.said ? `, to ${q.said}`.replace(/, to (?=\w+ing\b)/, ', ') : ''}`; if (q.a === 'use' && q.place === 'burrow') return 'going home, to be in out of the weather';
   if (q.a === 'use' && P) return `${nameOf(q.place)}, for ${u ? u.doing : 'whatever is there'}`;
   if (q.a === 'go' && P) return `going to ${nameOf(q.place)}`;
+  if (q.a === 'walk') return `walking ${/^(between|behind|beyond|some|a little)/.test(q.by || '') ? q.by : `over to ${q.by || q.to || 'something'}`}`; if (q.a === 'sleepout') return 'lying down to sleep out in the open';
   if (q.a === 'work') return String(q.doing || 'something with your hands'); if (q.a === 'touch') return `going to ${q.thing}`;
   return { think: 'sitting and thinking', wander: 'wandering about', explore: `setting off ${q.dir || ''}`.trim(), greet: 'going over to say hello', play: 'making music' }[q.a] || '';
 }

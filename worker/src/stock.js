@@ -55,8 +55,10 @@ const KINDS = [
 const byId = Object.fromEntries(KINDS.map((k) => [k.id, k]));
 // a tree has its own, so that picking one bare leaves the next as it was
 const TREE = { nuts: [3, 'grow'], needles: [10, 'grow'], flowers: [4, 'grow'], bark: [4, null], resin: [3, 'slow'], cones: [4, 'wind'], sticks: [8, 'slow'] }, isTree = (at) => /^t\d+$/.test(at);
+// a square of open ground (wherever.js) has a small part of what the whole of the open has
+const SQUARE = { grass: 30, flowers: 8, stones: 5, sticks: 8, clay: 3, mud: 4, ground: 40, worms: 4, roots: 3, moss: 4, feathers: 1, thorns: 3, cones: 6, needles: 10, nuts: 5 }, isSquare = (at) => /^g-?\d+_-?\d+$/.test(at);
 export const kindOf = (name) => (KINDS.find((k) => k.re.test(String(name || ''))) || {}).id || null;
-export function storeOf(at, id) { const K = byId[id]; if (!K) return null; const o = isTree(at) ? TREE[id] || [4, 'slow'] : (K.at || {})[at] ?? K.n, [n, back] = Array.isArray(o) ? o : [o, K.back]; return { n, back: back || null, say: K.say }; }
+export function storeOf(at, id) { const K = byId[id]; if (!K) return null; const o = isSquare(at) ? SQUARE[id] || 2 : isTree(at) ? TREE[id] || [4, 'slow'] : (K.at || {})[at] ?? K.n, [n, back] = Array.isArray(o) ? o : [o, K.back]; return { n, back: back || null, say: K.say }; }
 const keyOf = (at, id) => `${at}/${id}`;
 // how much there is, and what part of all there was
 export function leftOf(m, at, id) { const S = storeOf(at, id); if (!S) return null; const e = (m.stock || {})[keyOf(at, id)]; return { ...S, left: e ? e.left : S.n, share: e ? clamp(e.left / S.n) : 1 }; }
