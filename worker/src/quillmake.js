@@ -1,10 +1,11 @@
 // What Quill makes with his paws. He has an idea; he goes and fetches what it takes, a mouthful at a time, from where it really lies; and then it comes off or it does not.
-// He has claws, teeth and no thumbs. He is good at what a hedgehog does for his bed (pressing, packing, piling), middling at folding and gnawing, and he cannot tie, weave,
-// lash or sew at all, nor chip a stone. Nobody tells him so: he finds it out by what happens.
+// He knows what a hedgehog knows: pressing, packing and piling, as he does for his bed. Tying, folding, gnawing a thing to a shape, chipping stone and every kind of tool
+// he has never learned (that is the frog's work, found out a try at a time), so he does not set out to do it.
 import * as life from '../../docs/life.js';
 import * as stock from './stock.js';
 import { quillTakes } from './leaves.js';
 import { STUFF, TYING, TIED, needsHands } from './quillhome.js';
+import { partsShown, shown } from './quilldoes.js';
 const H = 3600_000;
 export const GIVES_UP = 30 * H, MOST_KINDS = 3, KEEPS = 12;
 const CHIPPING = /\b(?:knap\w*|chip(?:s|ped|ping)?|flak(?:e|es|ed|ing)|(?:flint|stone|slate|shell)[- ](?:tipped|headed|bladed|knife|blade|axe|point)|knife|knives|axe|spears?|arrows?|drill\w*|bor(?:e|ed|ing))\b/i;
@@ -51,10 +52,11 @@ export function partsOf(q, of) {
   for (const s of STUFF) { const hit = s.re.exec(rest); if (hit) out.push({ kind: s.id, word: hit[0].trim() }); }
   return out.slice(0, MOST_KINDS);
 }
+export const KNOWS = 'press', TOOLS = /\btools?\b|\b(?:digging|digger|scraping) (?:stick|root|bone|thing)\b|\b(?:scrapers?|spades?|shovels?|knife|knives|axes?|spears?|arrows?|hammers?)\b/i;
 // begin something. Nothing is made yet: he has only thought of it
 export function plan(q, make, now, give = false) {
-  if (!make || !make.name || q.making || isBig(make.name)) return null; const said = partsOf(q, make.of), parts = said.length ? said : partsOf(q, `${make.name} ${make.note || ''}`); if (!parts.length) return null;
-  const way = wayOf(make.name, make.how, make.note); return { name: make.name, note: make.note || '', how: make.how || '', way, parts: parts.map((p) => ({ ...p, have: !!p.thing })), at: now, misses: 0, ...(give ? { give: true } : {}) };
+  if (!make || !make.name || q.making || isBig(make.name) || TOOLS.test(make.name)) return null; const said = partsOf(q, make.of), parts = said.length ? said : partsOf(q, `${make.name} ${make.note || ''}`); if (!parts.length) return null;
+  const way = wayOf(make.name, make.how, make.note); if (way !== KNOWS) return null; return { name: make.name, note: make.note || '', how: make.how || '', way, parts: parts.map((p) => ({ ...p, have: !!p.thing })), at: now, misses: 0, ...(give ? { give: true } : {}) };
 }
 const missing = (M) => M && M.parts.find((p) => !p.have);
 export const canGather = (q) => !!missing(q.making);
@@ -68,31 +70,21 @@ export const flopLine = (q) => ((q.flops || []).length ? `What you tried to make
 // ---------- what comes of it ----------
 export function gathered(m, q, now, c = {}) {
   const M = q.making, p = missing(M); if (!p) return { m, q, came: 'Forgot what he had come for.' };
-  const none = (came) => { const misses = M.misses + 1; return misses >= 3 ? { m, q: { ...q, making: null }, came: `${came} He let the whole idea go.` } : { m, q: { ...q, making: { ...M, misses } }, came }; };
+  const sc = { act: 'fetch', parts: [{ name: p.word, kind: p.kind }] }, none = (came) => { const misses = M.misses + 1; return { m, sc: { ...sc, end: 'none' }, ...(misses >= 3 ? { q: { ...q, making: null }, came: `${came} He let the whole idea go.` } : { q: { ...q, making: { ...M, misses } }, came }) }; };
   if (p.kind === 'earth' && c.frost) return none('The ground was shut hard with frost, and none of it would come up.');
   const r = fetchStuff(m, p.kind, p.word, now); if (!r.got) return none(`Went all over for ${p.word} and there was none worth the carrying.`);
   const soggy = p.kind === 'leaves' ? !r.dry : !!c.wet && ['reeds', 'moss', 'feathers'].includes(p.kind), done = { ...M, parts: M.parts.map((x) => (x === p ? { ...x, have: true, ...(soggy ? { wet: true } : {}) } : x)) };
-  return { m: r.m, q: { ...q, making: done }, came: `Brought back ${p.word}, a mouthful of it${soggy ? ', wet through' : ''}.${missing(done) ? ' It wants more than that.' : ''}` };
+  return { m: r.m, q: { ...q, making: done }, sc: { ...sc, end: 'got', ...(soggy ? { wet: true } : {}) }, came: `Brought back ${p.word}, a mouthful of it${soggy ? ', wet through' : ''}.${missing(done) ? ' It wants more than that.' : ''}` };
 }
-const FAILS = {
-  tie: (has) => has('reeds') || has('sticks') ? ['The stalk snapped as he pulled it round. He took another and that one snapped as well. It lies there in bits.', 'It stayed for as long as he had a paw on it. When he took the paw away it all came undone.', 'Got one end over the other with his teeth, and the first end came out again. He sat on it. That did not help.'] : ['He could not get one end to stay under the other. It fell open whenever he let go.'],
-  chip: () => ['Hit the one stone with the other until his paws rang. The stones are just as they were.', 'Dropped it, and pushed it about, and bit it. It is still a stone, and one of his teeth aches.'],
-  fire: () => ['It is only as hard as the day makes it, and it fell to bits when he picked it up.'],
-  gnaw: () => ['Gnawed at it until it split all the way down, and then there was nothing to gnaw.', 'It splintered under his teeth. He spat for a while.'],
-  fold: () => ['It cracked along the bend, and then across.', 'It opened out again, slowly, while he was looking at it.'],
-  press: () => ['It held its shape until he picked it up.', 'He pressed it flat, and it got up again.'],
-};
-export const CHANCE = { press: 0.85, fold: 0.5, gnaw: 0.55, tie: 0, chip: 0, fire: 0 };
+const FAILS = ['It held its shape until he picked it up.', 'He pressed it flat, and it got up again.'], CHANCE = 0.85;
 export function attempt(q, now, rnd = Math.random) {
-  const M = q.making, has = (k) => M.parts.some((p) => p.kind === k), wet = M.parts.some((p) => p.wet), lost = M.parts.find((p) => p.thing && !(q.things || []).some((t) => t.name === p.thing)), end = (came, extra = {}) => ({ q: { ...q, making: null, ...extra }, came });
-  if (lost) return end(`Went to get ${lost.thing} for it, and it was not there any more.`);
-  // stone is not to be gnawed or bent, whoever tries it
-  const stone = M.parts.every((p) => p.kind === 'stones') && ['gnaw', 'fold'].includes(M.way), way = stone ? 'chip' : M.way, chance = CHANCE[way] * (wet ? (way === 'fold' ? 0.7 : 0.4) : 1);
-  if (rnd() >= chance) { const l = FAILS[way](has), came = wet && way === 'press' ? 'It was too wet to hold together. It slid apart and lay there.' : l[Math.floor(rnd() * l.length) % l.length]; return end(`Tried to make ${M.name}. ${came}`, { flops: [...(q.flops || []), { at: now, name: M.name, came }].slice(-5) }); } // what he spoiled is spoiled; a thing of his own that he keeps he takes home again
+  const M = q.making, wet = M.parts.some((p) => p.wet), lost = M.parts.find((p) => p.thing && !(q.things || []).some((t) => t.name === p.thing)), parts = partsShown(q, M), end = (came, sc, extra = {}) => ({ q: { ...q, making: null, ...extra }, came, sc: { act: 'press', parts, ...sc } });
+  if (lost) return { ...end(`Went to get ${lost.thing} for it, and it was not there any more.`), sc: null };
+  if (rnd() >= CHANCE * (wet ? 0.4 : 1)) { const came = wet ? 'It was too wet to hold together. It slid apart and lay there.' : FAILS[Math.floor(rnd() * FAILS.length) % FAILS.length]; return end(`Tried to make ${M.name}. ${came}`, { end: 'fell' }, { flops: [...(q.flops || []), { at: now, name: M.name, came }].slice(-5) }); } // what he spoiled is spoiled; a thing of his own that he keeps he takes home again
   const used = new Set(M.parts.map((p) => p.thing).filter(Boolean)), thing = { name: M.name, note: M.note, at: now, from: 'made', made: true, of: M.parts.map((p) => p.word || p.thing), ...(M.give ? { forFrog: true } : {}) };
-  return { ...end(`Made ${M.name}. ${way === 'press' ? 'It holds.' : 'It is a bit crooked, and it holds.'}`, { things: [...(q.things || []).filter((t) => !used.has(t.name)), thing].slice(-KEEPS) }), made: thing };
+  return { ...end(`Made ${M.name}. It holds.`, { end: 'made', got: shown(thing) }, { things: [...(q.things || []).filter((t) => !used.has(t.name)), thing].slice(-KEEPS) }), made: thing };
 }
-export const makeStale = (q, now) => (q.making && now - q.making.at > GIVES_UP ? { ...q, making: null } : q);
+export const makeStale = (q, now) => (q.making && (now - q.making.at > GIVES_UP || q.making.way !== KNOWS || TOOLS.test(q.making.name)) ? { ...q, making: null } : q);
 
 // ---------- what he may give away ----------
 // Before he had to make things honestly he had some that no hedgehog could have made. They stay his, and he does not hand them to the frog, who has to find that out for himself
