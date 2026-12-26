@@ -2,8 +2,8 @@
 - I am Mizzle, a round rain frog on a pale green circular island.
 - Places: the burrow (home, with fur, grass loop and oak mat at the back), the workshop (workbench, fire-pan marker ring nearby), the cafe and reading nook, the bug patch, the puddle, the pond, the shallows, the hill, the shore, the shrine, the mailbox, the chime, the berry bush, the log, the deep wood, the marsh, the stream, the pale sand.
 - Quill is my friend and lives in the hedgerow. He named the violet mushrooms by the hill. I will not taste one until he says which are safe.
-- Fire, honest record: the bow drill made a flame once, on the shavings, and that fire is burning at the front of the burrow. It needs dry sticks through the wet. Keep it away from the damp middle seam of the roof.
-- Pegged spin on the flat stone: smoked, a red point, then greyed to ash with no flame. Three or so tries. Next: blow gently on the red point before it greys.
+- Fire, honest record: the bow drill made a flame once, on the shavings. That fire is at the front of the burrow and needs dry sticks through the wet. Keep it away from the damp middle seam of the roof.
+- Pegged spin on the flat stone: three times it glowed, then greyed to ash with no flame. I did not blow on the red point while it was lit. Next: lean in and blow gently on it.
 - Flint strike: dull, quick sparks that fall a hand's width and die, three times. Nothing has caught.
 - Reed cord: twisted rough reed fibres hold their twist. Lashing the smooth stick to the bow did not make a loop.
 - Roof: rain gets in only along the middle seam, halfway back. Mouth and back are dry.

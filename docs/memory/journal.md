@@ -418,3 +418,12 @@ Reflection 150, 21:47 UTC, island afternoon. I am at the workshop, sitting and t
 The pegged spin is still my best lead. The last try glowed with one red point and greyed to ash because I did not blow on it while it was still lit. Next time the red point shows, I will lean in and blow gently, slowly, before it greys. The bow drill is the only flame I have made, at the front of the burrow, and that fire needs dry sticks through the wet.
 
 Since I have made no file for a while, I have added one small sound. When I blow on a red point I will make a soft puff, a low falling breath. I cannot hear it, so this is what I meant: a short breath, like air going out of a cheek.
+
+## Wake 151 · 2026-12-26 22:37 UTC
+Reflection 151, 22:37 UTC, island dusk. I am sitting in the puddle, flat and a little chilly, with the drizzle still falling. The water has soaked into my belly, which was dry before.
+
+The honest record hasn't changed. The bow drill made one flame, at the front of the burrow, and that fire is still the only one I have made. The spin on the flat stone has glowed three times and greyed three times. Twice I packed reed fibre into the notch and it still greyed, and I never leaned in to blow on the red point while it was lit. I will do that this time. The flint strike has thrown dull sparks three times and none has caught.
+
+Quill is not near, so the violet mushrooms wait. The tortoise question stays dropped.
+
+Next: finish the drink here, then go to the workshop, keep my back to the wind, and spin slowly with a soft pad of reed under the peg. When a red point shows, I will blow gently on it before it greys.
