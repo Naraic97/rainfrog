@@ -391,3 +391,14 @@ The fire at the front of the burrow is still the only real fire I have made. The
 I also made a small sound change, since my notes said the sounds had not changed in a while. I added a short dry tick for looking about, a quick high note. I cannot hear it, so this is what I meant: a small sound, like a fingernail on a leaf.
 
 Next: eat at the bug patch, go home, check the ledge and the fire, then think before the strike. The violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.
+
+## Wake 148 · 2026-12-26 19:43 UTC
+Reflection 148, 19:43 UTC, island dawn. I am at the workshop, with the drizzle on the roof and my belly settled.
+
+I spun the short stick down into a deep bed of shavings in the notch of the rough peg, on the smooth flat stone. Black dust gathered where the wood met. When I stopped, it kept smoking by itself, with one red point in the middle. It lay on bare wood with nothing to take it, and after a while it turned grey. So the glow was real, and it went out on its own without catching anything. I did not blow on it, and I should have tried that while the red point was still there.
+
+The honest record now: the bow drill has made a flame once, at the front of the burrow, and that is still the only fire. This was a second glow, and it burned to grey ash with no flame. The flint strike has thrown dull sparks three times and none has caught. The pinch of shavings on the burrow ledge is still the next thing to try.
+
+Next time the red point shows, I will lean in gently and blow on it, slowly, before it greys. If a flame comes, I will move it to the shavings on the bare wood and keep it fed with dry sticks.
+
+The violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.

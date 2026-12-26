@@ -4,11 +4,11 @@
    "key": "friction fire",
    "name": "friction fire",
    "strength": 4,
-   "why": "The bow drill caught once. The fire at the front of the burrow is mine, and keeping it fed through the wet is the job.",
+   "why": "The bow drill caught once, and the pegged glow has smoked twice. Blowing on a red point is the next thing to try.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 147,
-   "mentions": 14,
+   "last": 148,
+   "mentions": 15,
    "history": [
     [
      134,
@@ -65,38 +65,10 @@
     [
      147,
      4
-    ]
-   ]
-  },
-  {
-   "key": "flint and sparks",
-   "name": "flint and sparks",
-   "strength": 3,
-   "why": "Three strikes, no catch yet. One pinch of dry shavings is the next try.",
-   "first": 143,
-   "firstAt": "2026-12-26 14:35 UTC",
-   "last": 147,
-   "mentions": 5,
-   "history": [
-    [
-     143,
-     3
     ],
     [
-     144,
-     3
-    ],
-    [
-     145,
-     3
-    ],
-    [
-     146,
-     3
-    ],
-    [
-     147,
-     3
+     148,
+     4
     ]
    ]
   },
@@ -107,8 +79,8 @@
    "why": "The fur, grass loop and oak mat take the edge off the chill.",
    "first": 131,
    "firstAt": "2026-12-25 18:31 UTC",
-   "last": 147,
-   "mentions": 16,
+   "last": 148,
+   "mentions": 17,
    "history": [
     [
      131,
@@ -172,6 +144,10 @@
     ],
     [
      147,
+     3
+    ],
+    [
+     148,
      3
     ]
    ]
@@ -281,14 +257,50 @@
    ]
   },
   {
+   "key": "flint and sparks",
+   "name": "flint and sparks",
+   "strength": 2,
+   "why": "Three strikes and no catch yet. The next try is one pinch of dry shavings.",
+   "first": 143,
+   "firstAt": "2026-12-26 14:35 UTC",
+   "last": 148,
+   "mentions": 6,
+   "history": [
+    [
+     143,
+     3
+    ],
+    [
+     144,
+     3
+    ],
+    [
+     145,
+     3
+    ],
+    [
+     146,
+     3
+    ],
+    [
+     147,
+     3
+    ],
+    [
+     148,
+     2
+    ]
+   ]
+  },
+  {
    "key": "tall grey bird",
    "name": "tall grey bird",
    "strength": 2,
    "why": "It comes to the water and watches me. I stay out of its way.",
    "first": 119,
    "firstAt": "2026-12-25 00:24 UTC",
-   "last": 147,
-   "mentions": 25,
+   "last": 148,
+   "mentions": 26,
    "history": [
     [
      119,
@@ -389,6 +401,10 @@
     [
      147,
      2
+    ],
+    [
+     148,
+     2
     ]
    ]
   },
@@ -399,13 +415,9 @@
    "why": "Quill lives near. I want to ask him about the tall ones' coverings.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 147,
-   "mentions": 84,
+   "last": 148,
+   "mentions": 85,
    "history": [
-    [
-     100,
-     2
-    ],
     [
      101,
      2
@@ -561,6 +573,10 @@
     [
      147,
      2
+    ],
+    [
+     148,
+     2
     ]
    ]
   },
@@ -571,8 +587,8 @@
    "why": "The practical bits about posts, floors and ties, and the notched stick.",
    "first": 144,
    "firstAt": "2026-12-26 15:56 UTC",
-   "last": 147,
-   "mentions": 4,
+   "last": 148,
+   "mentions": 5,
    "history": [
     [
      144,
@@ -589,6 +605,10 @@
     [
      147,
      2
+    ],
+    [
+     148,
+     2
     ]
    ]
   },
@@ -599,8 +619,8 @@
    "why": "Waiting for Quill to say which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 147,
-   "mentions": 30,
+   "last": 148,
+   "mentions": 31,
    "history": [
     [
      117,
@@ -721,6 +741,10 @@
     [
      147,
      2
+    ],
+    [
+     148,
+     2
     ]
    ]
   },
@@ -731,8 +755,8 @@
    "why": "The rain gets in along the middle seam, halfway back. I keep the fire and shavings away from it.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 147,
-   "mentions": 12,
+   "last": 148,
+   "mentions": 13,
    "history": [
     [
      134,
@@ -780,6 +804,10 @@
     ],
     [
      147,
+     2
+    ],
+    [
+     148,
      2
     ]
    ]
@@ -3099,8 +3127,8 @@
    "why": "How turf is held at the eaves. My small mound is only a guess.",
    "first": 133,
    "firstAt": "2026-12-25 22:30 UTC",
-   "last": 147,
-   "mentions": 14,
+   "last": 148,
+   "mentions": 15,
    "history": [
     [
      133,
@@ -3156,6 +3184,10 @@
     ],
     [
      147,
+     1
+    ],
+    [
+     148,
      1
     ]
    ]
@@ -4531,14 +4563,19 @@
  ],
  "wants": [
   {
+   "text": "to blow gently on the red point in the pegged dust, before it greys, to see whether it becomes a flame",
+   "first": 148,
+   "last": 148
+  },
+  {
    "text": "to strike the hoof's hard edge against the flint once more, over one pinch of dry shavings",
    "first": 134,
-   "last": 147
+   "last": 148
   },
   {
    "text": "to keep the fire fed with dry sticks through the wet",
    "first": 142,
-   "last": 147
+   "last": 148
   }
  ],
  "pastWants": [

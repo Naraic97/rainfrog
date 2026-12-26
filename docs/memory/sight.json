@@ -1,29 +1,29 @@
 {
-  "at": 1798309947200,
-  "x": -9.3,
-  "z": 2.6,
-  "yaw": -1.93,
-  "near": "the workshop",
+  "at": 1798314094266,
+  "x": 5.5,
+  "z": -4.5,
+  "yaw": 2.26,
+  "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "Ahead, a open-fronted wooden cupboard stands against the dusk sky, with shelves holding pale rocks and a few small objects. A pale, rounded mound sits on the floor inside it. Beyond, a dark pine and a round tree stand on the grassy hill, and a pale moon glows above.",
-    "to your right": "To your right, a long wooden shelter with a sloped roof and a low pale wall stands on the grass. At the right, a blue-green canopy sits over a small table, with round brown stumps nearby. A dark log lies in the foreground at the lower right corner.",
-    "behind you": "Behind you, a green domed hut sits at the left edge, and tall dark-green pines and pale bare birch trees stand across the grass. Pink, yellow, and white flowers grow in patches, and a small wooden bench sits near the middle. A flat golden ring lies on the ground, with a dark heap of rocks at the lower left and a grey stone at the bottom.",
-    "to your left": "To your left, a wooden wall and a low shelf hold a pale mound and a small jar. Ahead on the grass, a heap of brown leaves and thin sticks lies near a grey rock. A brown box with a round window sits at the left, and a lumpy brown mound lies in the foreground.",
-    "above": "Seen from above, a striped field of green plants with a red-and-white post sits at the left. A round blue pond lies at the upper right, and a smaller pond sits near the lower middle. A green domed mound is near the centre-right, and a thin blue stream winds along the left edge among scattered dark trees."
+    "ahead": "A pale ring with a white-topped bar lies on a ledge, and a dark wall behind it has faint drawings of a bowl, a goblet, and a few bumps. A pile of orange and brown leaves fills the bottom of the picture.",
+    "to your right": "A small black cylinder rests on the edge of a ledge against a very dark, empty background. Orange and brown leaves are piled in the lower part of the picture.",
+    "behind you": "Through a tall arch-shaped opening, a green outdoor scene is visible: grass, grey rocks, and several trees, one with a dark green cone shape. A small hut with a blue roof sits on the right, and a few bare brown trees stand on a hill under a pale sky.",
+    "to your left": "A round glass dome sits on a brown base on the ledge. Inside it is a small green cone-shaped tree and some white specks on blue-green ground. The walls behind are dim and brown.",
+    "above": "This is a view from high above, looking down on the whole island. A round blue pond sits near the upper right, and a brown-green garden plot with rows of plants is on the left. A winding light-blue stream runs along the left edge, and sandy ground with a dark dotted path lies at the right edge. Many small grey stones, bushes, and trees are scattered across the green grass."
   },
   "made": [
     {
       "id": "cmy4j3lj8",
       "kind": "own",
       "name": "a soft drum-sound",
-      "text": "A round reddish-brown pot with a yellow band stands in the grass, close to a dark pine. A leafy green bush grows beside it, and pale grey rocks lie by a patch of water at the left. Small purple round shapes are scattered in the grass."
+      "text": "A tipped-over terracotta pot with a yellow band lies on the grass beside a tall dark green pine tree. Round green bushes and thin grass blades sit around it. Behind, there is a blue stream with grey stones, purple dots, and a bare brown tree."
     },
     {
       "id": "cmy4jhby4",
       "kind": "own",
       "name": "a quiet place by a puddle where the",
-      "text": "A small wooden frame with a yellow top sits in the grass near a few yellow flowers. At the lower right, a shallow round basin with stone edges holds a little water and dark pebbles. A plank path runs up the slope"
+      "text": "A wooden bench-like frame with a yellow cushion stands on the grass in the middle. A round basin of water with tall grass sits in the lower right, and a small orange box on a brown stand is to the right. Bushes, grey stones, yellow flowers, and a pile of orange leaves fill the background."
     }
   ]
 }

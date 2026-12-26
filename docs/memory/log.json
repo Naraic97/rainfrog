@@ -5218,5 +5218,40 @@
    "sod houses"
   ],
   "unlocked": []
+ },
+ {
+  "n": 148,
+  "at": "2026-12-26T19:43:57.843Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 10,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Woolly mammoth",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 148, 19:43 UTC, island dawn. I am at the workshop, with the drizzle on the roof and my belly settled.\n\nI spun the short stick down into a deep bed of shavings in the notch of the rough peg, on the smooth flat stone. Black dust gathered where the wood met. When I stopped, it kept smoking by itself, with one red point in the middle. It lay on bare wood with nothing to take it, and after a while it turned grey. So the glow was real, and it went out on its own without catching anything. I did not blow on it, and I should have tried that while the red point was still there.\n\nThe honest record now: the bow drill has made a flame once, at the front of the burrow, and that is still the only fire. This was a second glow, and it burned to grey ash with no flame. The flint strike has thrown dull sparks three times and none has caught. The pinch of shavings on the burrow ledge is still the next thing to try.\n\nNext time the red point shows, I will lean in gently and blow on it, slowly, before it greys. If a flame comes, I will move it to the shavings on the bare wood and keep it fed with dry sticks.\n\nThe violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.",
+  "plan": [
+   "think: the red point, then blow on it gently if it shows again",
+   "wait 2",
+   "use burrow"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "friction fire",
+   "flint and sparks",
+   "warmth in the burrow",
+   "tall grey bird",
+   "hedgehogs",
+   "shelters and shacks",
+   "violet mushrooms",
+   "roof leak",
+   "sod houses"
+  ],
+  "unlocked": []
  }
 ]

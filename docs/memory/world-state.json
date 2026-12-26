@@ -1,36 +1,24 @@
 {
- "t": 1798310057432,
+ "t": 1798314238107,
  "pos": {
-  "name": "the workshop",
   "x": -9.3,
-  "z": 2.6,
-  "uses": {
-   "workbench": {
-    "doing": "working at the workbench",
-    "minutes": 8,
-    "cooldown": 5,
-    "restores": {
-     "curiosity": 22,
-     "comfort": 4
-    }
-   }
-  }
+  "z": 2.6
  },
- "yaw": -1.9333405640594041,
+ "yaw": -1.4840579881189115,
  "needs": {
-  "belly": 96.23347777777776,
-  "rest": 91.80131365623824,
-  "social": 78.93239786241307,
-  "curiosity": 100,
-  "comfort": 96.87510833333336
+  "belly": 72.98965450678149,
+  "rest": 85.05255002832847,
+  "social": 63.448416380931555,
+  "curiosity": 98.34113888888889,
+  "comfort": 99.72485972222223
  },
  "cooldowns": {
   "berrybush:pick": 1798291078503.8325,
   "greet:v332983": 1798120027069.617,
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798303617268.6023,
-  "wander": 1798282344809.5925,
-  "think": 1798304917134.011,
+  "wander": 1798311274458.1243,
+  "think": 1798314398849.388,
   "workshop:workbench": 1798308610192.6462,
   "bugpatch:feed": 1798315232955.292,
   "cafe:browse": 1798249083143.4026,
@@ -42,11 +30,11 @@
   "burrow:nap": 1798245529443.631,
   "shrine:offerings": 1798210591399.1316,
   "touch:cmxudcq9e": 1798146048015.2517,
-  "explore": 1798295438516.05,
+  "explore": 1798311868771.2756,
   "stray:southeast": 1798663344862.4094,
-  "stray": 1798312743516.05,
+  "stray": 1798329173771.2756,
   "stray:east": 1798665573442.0608,
-  "stray:north": 1798678812257.2322,
+  "stray:north": 1798829563771.2756,
   "puddle:soak": 1798163087511.4497,
   "greet:v332993": 1798174461607.6558,
   "touch:cmy1feug8": 1798177645489.9434,
@@ -56,7 +44,7 @@
   "nook:readbook": 1798260195077.3853,
   "stray:southwest": 1798710586454.0747,
   "shore:comb": 1798224939942.2556,
-  "burrow:in": 1798307849053.7344,
+  "burrow:in": 1798315439512,
   "greet:v333011": 1798271519456.5881,
   "stray:northeast": 1798813133516.05,
   "greet:v333018": 1798312469179.4229,
@@ -64,68 +52,53 @@
  },
  "queue": [
   {
-   "a": "use",
-   "place": "bugpatch"
-  },
-  {
-   "a": "go",
-   "place": "burrow"
-  },
-  {
    "a": "think",
-   "text": "check the ledge shavings and feed the fire with a dry stick"
+   "text": "the red point, then blow on it gently if it shows again"
+  },
+  {
+   "a": "wait",
+   "minutes": 2
+  },
+  {
+   "a": "use",
+   "place": "burrow"
   }
  ],
  "recent": [
   "go",
-  "use:workshop",
+  "go",
+  "go",
+  "go",
   "think",
-  "go",
-  "go",
-  "use:bugpatch",
-  "go",
-  "think"
+  "use:burrow",
+  "use:burrow",
+  "go"
  ],
  "act": {
-  "kind": "think",
+  "kind": "work",
   "place": null,
   "segs": [
    {
     "k": "do",
-    "start": 1798309858124.6462,
-    "end": 1798310218124.6462,
+    "start": 1798314216265,
+    "end": 1798314288265,
     "at": {
-     "name": "the workshop",
      "x": -9.3,
-     "z": 2.6,
-     "uses": {
-      "workbench": {
-       "doing": "working at the workbench",
-       "minutes": 8,
-       "cooldown": 5,
-       "restores": {
-        "curiosity": 22,
-        "comfort": 4
-       }
-      }
-     }
+     "z": 2.6
     },
-    "planned": 360000,
-    "use": "think",
-    "doing": "sitting and thinking",
-    "restores": {
-     "curiosity": 8
-    },
-    "cooldownKey": "think",
-    "cooldownMs": 1800000,
-    "text": "\"a deeper bed in the notch, and a tighter loop so it holds\""
+    "planned": 72000,
+    "use": "work",
+    "doing": "working with the rough wooden pegs and the smooth flat stone"
    }
   ],
-  "start": 1798309858124.6462,
-  "end": 1798310218124.6462,
+  "start": 1798314216265,
+  "end": 1798314288265,
   "intent": {
-   "a": "think",
-   "text": "\"a deeper bed in the notch, and a tighter loop so it holds\""
+   "a": "work",
+   "x": -9.3,
+   "z": 2.6,
+   "minutes": 1.2,
+   "doing": "working with the rough wooden pegs and the smooth flat stone"
   }
  },
  "seed": 1337,
@@ -139,16 +112,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798309808363,
-  "kind": "partly",
-  "code": 2,
-  "tempC": 1.8,
+  "at": 1798314216265,
+  "kind": "overcast",
+  "code": 3,
+  "tempC": 3.6,
   "rainMm": 0,
-  "windKmh": 21,
-  "windFrom": 279,
-  "cloud": 54,
-  "day": false,
-  "humidity": 83,
+  "windKmh": 12,
+  "windFrom": 269,
+  "cloud": 69,
+  "day": true,
+  "humidity": 73,
   "own": true
  },
  "things": [
@@ -182,7 +155,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798309995994,
+   "watered": 1798314216265,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -577,14 +550,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798309995994,
+   "watered": 1798314216265,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 96.52788553541994,
+   "grown": 97.23599918106503,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798309995994,
+   "grownAt": 1798314216265,
    "sawLook": "a small bush of thin upright shoots, too young to spare more than one or two"
   },
   {
@@ -2192,8 +2165,8 @@
    "designTries": 0,
    "greyFix": 1,
    "clay": {
-    "wet": 77.3,
-    "slump": 1.971
+    "wet": 76,
+    "slump": 2.145
    },
    "clayLook": "soft all over, its edges gone round and beginning to lean",
    "claySaw": {
@@ -2434,8 +2407,8 @@
    "designRev": 6,
    "designTries": 0,
    "clay": {
-    "wet": 77.4,
-    "slump": 1.971
+    "wet": 76.1,
+    "slump": 2.174
    },
    "clayLook": "soft and shapeless, sagging into itself",
    "claySaw": {
@@ -3113,12 +3086,12 @@
    "name": "drum tuning"
   },
   {
-   "key": "calls",
-   "name": "calls"
-  },
-  {
    "key": "plant fibres",
    "name": "plant fibres"
+  },
+  {
+   "key": "calls",
+   "name": "calls"
   },
   {
    "key": "tall grey bird",
@@ -3236,19 +3209,10 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 0.8636269770601074,
+ "flow": 0.84,
  "qctx": {
   "home": null,
-  "doing": {
-   "kind": "trip",
-   "where": "wood",
-   "x": -4.76,
-   "z": -20.64,
-   "start": 1798306299147,
-   "end": 1798313381593.38,
-   "mode": "sniff",
-   "label": "off on a long way round, further than usual"
-  }
+  "doing": null
  },
  "ate": [
   "berrybush",
@@ -3259,7 +3223,7 @@
   "bugpatch"
  ],
  "fireAt": null,
- "chill": 40,
+ "chill": 71,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -3269,7 +3233,7 @@
   "wood",
   "sands"
  ],
- "strain": 43,
+ "strain": 24,
  "walls": [
   {
    "x": -3.18,
@@ -3341,13 +3305,21 @@
   "mouse": 39,
   "toad": 17
  },
- "stray": null,
+ "stray": {
+  "id": "fr29971872",
+  "kind": "toad",
+  "friend": true,
+  "x": -11.64,
+  "z": -0.02,
+  "start": 1798312333776,
+  "end": 1798315380216.9082
+ },
  "rainAt": 1798288281610,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798309307458,
+  "at": 1798314144426,
   "words": [
-   "uneasy"
+   "hopeful"
   ]
  },
  "bookRest": 0,
@@ -3355,18 +3327,17 @@
   "pack": [
    "p59",
    "p75",
-   "p76",
-   "p77",
    "p69",
    "p80",
-   "p82",
-   "p83"
+   "p76",
+   "p84",
+   "p85"
   ],
   "bed": "the flat mat of crisp oak leaves pressed",
   "damp": false,
   "read": null
  },
- "stayed": "door",
+ "stayed": "sit",
  "names": {
   "stream": "the running water",
   "ridge": "leave empty"
@@ -3375,7 +3346,7 @@
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 750.52,
+   "xp": 762.52,
    "level": 5
   },
   {
@@ -3435,7 +3406,7 @@
   {
    "key": "vines and fibres",
    "name": "vines and fibres",
-   "xp": 229.2,
+   "xp": 257.2,
    "level": 5
   },
   {
@@ -3445,15 +3416,15 @@
    "level": 5
   },
   {
-   "key": "calls",
-   "name": "calls",
-   "xp": 157.6,
+   "key": "plant fibres",
+   "name": "plant fibres",
+   "xp": 170.9,
    "level": 4
   },
   {
-   "key": "plant fibres",
-   "name": "plant fibres",
-   "xp": 142.9,
+   "key": "calls",
+   "name": "calls",
+   "xp": 157.6,
    "level": 4
   },
   {
@@ -3595,5 +3566,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798310071776
+ "plannedAt": 1798314248969
 }

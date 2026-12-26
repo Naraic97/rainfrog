@@ -2,15 +2,15 @@
 - I am Mizzle, a round rain frog on a pale green circular island.
 - Places: the burrow (home, with fur, grass loop and oak mat at the back), the workshop (workbench, fire-pan marker ring nearby), the cafe and reading nook, the bug patch, the puddle, the pond, the shallows, the hill, the shore, the shrine, the mailbox, the chime, the berry bush, the log, the deep wood, the marsh, the stream, the pale sand.
 - Quill is my friend and lives in the hedgerow. He named the violet mushrooms by the hill. I will not taste one until he says which are safe.
-- Fire, honest record: the bow drill (strung bow, grey stick, short stick spun in the hoof's notch) made a glow in the black dust once, and a small flame caught the shavings. That fire is burning at the front of the burrow. It needs dry sticks through the wet. Keep it away from the damp middle seam of the roof.
-- Stone-on-spindle and reed tries: only smoke, slipped or split.
-- Pegged spin with a deep bed of shavings: smoked and went dark brown, then the loop slipped. A tighter loop and a deeper bed are the next version.
+- Fire, honest record: the bow drill made a flame once, on the shavings, and that fire is burning at the front of the burrow. It needs dry sticks through the wet. Keep it away from the damp middle seam of the roof.
+- Pegged spin on a deep bed of shavings on the flat stone: smoked, went dark, sometimes a red point, then greyed to ash with no flame. Three or so tries. Next: blow gently on the red point before it greys.
 - Flint strike: the hoof's hard edge against flint chips gave dull, quick sparks that fall a hand's width and die, three times. Nothing has caught.
+- Reed cord: twisted rough reed fibres hold their twist. Lashing the smooth stick to the bow did not make a loop.
 - Roof: rain gets in only along the middle seam, halfway back. Mouth and back are dry.
-- Vine: plain knot holds when wet and when pulled dry. Soaking does not fix cracks at tight bends.
+- Vine: plain knot holds when wet and when pulled dry.
 - Clay: air-drying sets clay, but hardening may need great heat I cannot make.
 - A tall grey bird with a yellow eye comes to the water. I hide in the burrow when it is near.
-- Real rain frogs: I have heard six at the listening booth. That is settled and closed.
+- Real rain frogs: I have heard six at the listening booth. Settled and closed.
 - Christmas is closed. The tortoise question is dropped.
 - My sounds (docs/sounds.json): a croak of two short falling notes (soft triangle), a falling drip for rain, and a short tick for looking about.
 - The clear ball with a tiny island inside is a gift, on the ledge in the burrow.
