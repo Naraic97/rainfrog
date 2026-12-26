@@ -1,12 +1,12 @@
 // Looking again at something Quill did: a small window with him in it and the very things he had, played from beginning to end, with what came of it in the words that were
 // written down. It is a picture of what has been, and it changes nothing on the island. Nobody on the island can change this file.
 import * as THREE from 'three';
-import * as life from './life.js?v=20261221zzzzzzzzzzv';
-import { makeQuill } from './quill.js?v=20261221zzzzzzzzzzv';
-import { jobOf, pose } from './quillmoves.js?v=20261221zzzzzzzzzzv';
-import { play, lengthOf } from './quillscene.js?v=20261221zzzzzzzzzzv';
-import { makeWorkFx } from './workfx.js?v=20261221zzzzzzzzzzv';
-import { openStage, turnable, fit, showIn } from './stage.js?v=20261221zzzzzzzzzzv';
+import * as life from './life.js?v=20261221zzzzzzzzzzw';
+import { makeQuill } from './quill.js?v=20261221zzzzzzzzzzw';
+import { jobOf, pose } from './quillmoves.js?v=20261221zzzzzzzzzzw';
+import { play, lengthOf } from './quillscene.js?v=20261221zzzzzzzzzzw';
+import { makeWorkFx } from './workfx.js?v=20261221zzzzzzzzzzw';
+import { openStage, turnable, fit, showIn } from './stage.js?v=20261221zzzzzzzzzzw';
 let V = null;
 function begin() {
   const { R, stage, canvas, shade } = openStage(THREE, 0.62), S = { R, stage, canvas, shade, cam: new THREE.PerspectiveCamera(30, 1.3, 0.1, 60), turn: 0.85, hit: '' }; S.quill = makeQuill(THREE, stage, life); S.fx = makeWorkFx(THREE, stage, (n) => window.dispatchEvent(new CustomEvent('rf-work', { detail: n })));

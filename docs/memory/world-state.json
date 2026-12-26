@@ -1,52 +1,40 @@
 {
- "t": 1798281207167,
+ "t": 1798321674983,
  "pos": {
-  "name": "the burrow",
-  "x": 5.5,
-  "z": -4.5,
-  "uses": {
-   "nap": {
-    "doing": "napping in the burrow",
-    "minutes": 30,
-    "cooldown": 90,
-    "restores": {
-     "rest": 35,
-     "comfort": 10
-    }
-   }
-  }
+  "x": -9.3,
+  "z": 2.6
  },
- "yaw": 2.256525837701183,
+ "yaw": -1.5220544754849652,
  "needs": {
-  "belly": 65.36454255974397,
-  "rest": 70.2849028039503,
-  "social": 63.51908216416836,
-  "curiosity": 88.59864323883052,
-  "comfort": 100
+  "belly": 51.67367672900376,
+  "rest": 74.2426841462409,
+  "social": 51.17625793458084,
+  "curiosity": 100,
+  "comfort": 98.499575
  },
  "cooldowns": {
-  "berrybush:pick": 1798281012133.6584,
+  "berrybush:pick": 1798322969176.2346,
   "greet:v332983": 1798120027069.617,
   "greet:v332984": 1798128555292.6953,
-  "shallows:forage": 1798283026712.1467,
-  "wander": 1798256888755.5115,
-  "think": 1798276056256.3333,
-  "workshop:workbench": 1798264337421.401,
-  "bugpatch:feed": 1798271060524.292,
+  "shallows:forage": 1798303617268.6023,
+  "wander": 1798320416321.347,
+  "think": 1798321108517.4202,
+  "workshop:workbench": 1798318387686,
+  "bugpatch:feed": 1798315232955.292,
   "cafe:browse": 1798249083143.4026,
   "greet:v332985": 1798130866265.7139,
   "greet:quill": 1798165328937.4507,
   "greet:v332987": 1798141772984.723,
   "stream:dip": 1798135757426,
-  "log:grub": 1798267593765.8218,
+  "log:grub": 1798293770974.1548,
   "burrow:nap": 1798245529443.631,
-  "shrine:offerings": 1798210591399.1316,
+  "shrine:offerings": 1798321002037.2356,
   "touch:cmxudcq9e": 1798146048015.2517,
-  "explore": 1798192891454.0747,
+  "explore": 1798311868771.2756,
   "stray:southeast": 1798663344862.4094,
-  "stray": 1798210196454.0747,
+  "stray": 1798329173771.2756,
   "stray:east": 1798665573442.0608,
-  "stray:north": 1798678812257.2322,
+  "stray:north": 1798829563771.2756,
   "puddle:soak": 1798163087511.4497,
   "greet:v332993": 1798174461607.6558,
   "touch:cmy1feug8": 1798177645489.9434,
@@ -56,74 +44,60 @@
   "nook:readbook": 1798260195077.3853,
   "stray:southwest": 1798710586454.0747,
   "shore:comb": 1798224939942.2556,
-  "burrow:in": 1798280434925.3333,
-  "greet:v333011": 1798271519456.5881
+  "burrow:in": 1798316300846.013,
+  "greet:v333011": 1798271519456.5881,
+  "stray:northeast": 1798813133516.05,
+  "greet:v333018": 1798312469179.4229,
+  "touch:cmy3xkt0e": 1798305457134.011
  },
  "queue": [
   {
-   "a": "think",
-   "text": "feeling along the burrow roof edges with my face and feet, from the mouth to the back, slowly, for a dark wet line or a drip"
+   "a": "use",
+   "place": "workshop"
   },
   {
    "a": "think",
-   "text": "striking the hoof's hard edge over one pinch of dry shavings, pressing harder, and watching whether a spark lands and holds"
-  },
-  {
-   "a": "wander"
+   "text": "Blow gently on the red point while it is still lit, before it greys."
   }
  ],
  "recent": [
-  "use:berrybush",
+  "think",
   "go",
-  "use:shallows",
-  "use:mailbox",
-  "use:wood",
+  "wander",
   "go",
   "go",
-  "go"
+  "go",
+  "go",
+  "think"
  ],
  "act": {
-  "kind": "stay",
-  "place": "burrow",
+  "kind": "think",
+  "place": null,
   "segs": [
    {
     "k": "do",
-    "start": 1798280815750.013,
-    "end": 1798281295750.013,
+    "start": 1798321359674.9456,
+    "end": 1798321719674.9456,
     "at": {
-     "name": "the burrow",
-     "x": 5.5,
-     "z": -4.5,
-     "uses": {
-      "nap": {
-       "doing": "napping in the burrow",
-       "minutes": 30,
-       "cooldown": 90,
-       "restores": {
-        "rest": 35,
-        "comfort": 10
-       }
-      }
-     }
+     "x": -9.3,
+     "z": 2.6
     },
-    "planned": 480000,
-    "use": "stay",
-    "what": "sit",
-    "place": "burrow",
-    "doing": "sitting quietly in the burrow",
+    "planned": 360000,
+    "use": "think",
+    "doing": "sitting and thinking",
     "restores": {
-     "comfort": 10
+     "curiosity": 8
     },
-    "cooldownKey": "burrow:in",
-    "cooldownMs": 1500000
+    "cooldownKey": "think",
+    "cooldownMs": 1800000,
+    "text": "\"Keep the loop tight, keep my back to the wind, and blow gently when the red point shows.\""
    }
   ],
-  "start": 1798280815750.013,
-  "end": 1798281295750.013,
+  "start": 1798321359674.9456,
+  "end": 1798321719674.9456,
   "intent": {
-   "a": "stay",
-   "what": "sit",
-   "said": "striking the hoof's hard edge over the flint chips and shavings, pressing harder, to see whether the spark lands and keeps glowing"
+   "a": "think",
+   "text": "\"Keep the loop tight, keep my back to the wind, and blow gently when the red point shows.\""
   }
  },
  "seed": 1337,
@@ -137,16 +111,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798280955325,
-  "kind": "drizzle",
-  "code": 51,
-  "tempC": 5.6,
-  "rainMm": 0.1,
-  "windKmh": 24,
-  "windFrom": 249,
-  "cloud": 85,
+  "at": 1798321134830,
+  "kind": "overcast",
+  "code": 3,
+  "tempC": 3.5,
+  "rainMm": 0,
+  "windKmh": 12,
+  "windFrom": 256,
+  "cloud": 84,
   "day": true,
-  "humidity": 78,
+  "humidity": 77,
   "own": true
  },
  "things": [
@@ -180,7 +154,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798281205416,
+   "watered": 1798321636759,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -575,15 +549,15 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798281205416,
+   "watered": 1798321636759,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 88.92427875233224,
+   "grown": 99.27089521946293,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798281205416,
-   "sawLook": "a twig with a few soft green shoots coming from its buds"
+   "grownAt": 1798321636759,
+   "sawLook": "a small bush of thin upright shoots, too young to spare more than one or two"
   },
   {
    "id": "cmy046e4f",
@@ -2190,8 +2164,12 @@
    "designTries": 0,
    "greyFix": 1,
    "clay": {
-    "wet": 91,
-    "slump": 0.636
+    "wet": 71.6,
+    "slump": 2.145
+   },
+   "clayLook": "soft and shapeless, sagging into itself",
+   "claySaw": {
+    "slump": 2.145
    }
   },
   {
@@ -2428,11 +2406,908 @@
    "designRev": 6,
    "designTries": 0,
    "clay": {
-    "wet": 91.1,
-    "slump": 0.636
+    "wet": 71.7,
+    "slump": 2.174
+   },
+   "clayLook": "soft and shapeless, sagging into itself",
+   "claySaw": {
+    "slump": 1.623
    },
    "bare": true,
    "desc": "a hollow shell, open at the top"
+  },
+  {
+   "id": "cmy4j3lj8",
+   "kind": "own",
+   "name": "a soft drum-sound",
+   "x": -13.67,
+   "z": -0.06,
+   "at": 1798296174083,
+   "madeAt": 1798296154820,
+   "watered": 1798296154820,
+   "near": "the workshop",
+   "from": "n67",
+   "model": {
+    "v": 3,
+    "parts": [
+     {
+      "shape": "frustum",
+      "size": [
+       0.7,
+       0.6,
+       0.85
+      ],
+      "pos": [
+       0,
+       0.314,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#aa6a46",
+      "metal": 0,
+      "glow": false,
+      "seg": 3,
+      "mat": "clay"
+     },
+     {
+      "shape": "torus",
+      "size": [
+       0.9,
+       0.25,
+       0.9
+      ],
+      "pos": [
+       0,
+       0.602,
+       0
+      ],
+      "rot": [
+       1.571,
+       0,
+       0
+      ],
+      "color": "#be774e",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "torus",
+      "size": [
+       0.75,
+       0.21,
+       0.75
+      ],
+      "pos": [
+       0,
+       0.036,
+       0
+      ],
+      "rot": [
+       1.571,
+       0,
+       0
+      ],
+      "color": "#ba744c",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "torus",
+      "size": [
+       0.79,
+       0.16,
+       0.79
+      ],
+      "pos": [
+       0,
+       0.214,
+       0
+      ],
+      "rot": [
+       1.571,
+       0,
+       0.02
+      ],
+      "color": "#b7724b",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "clay"
+     },
+     {
+      "shape": "torus",
+      "size": [
+       0.855,
+       0.14,
+       0.855
+      ],
+      "pos": [
+       0,
+       0.489,
+       0
+      ],
+      "rot": [
+       1.571,
+       0,
+       0
+      ],
+      "color": "#c7a659",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "reeds"
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.06,
+       0.06,
+       0.06
+      ],
+      "pos": [
+       0,
+       0.489,
+       0.42
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#c3a357",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "reeds"
+     },
+     {
+      "shape": "capsule",
+      "size": [
+       0.025,
+       0.13,
+       0.025
+      ],
+      "pos": [
+       -0.025,
+       0.431,
+       0.41
+      ],
+      "rot": [
+       0.12,
+       0,
+       -0.3
+      ],
+      "color": "#bfa056",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "reeds"
+     },
+     {
+      "shape": "capsule",
+      "size": [
+       0.025,
+       0.1,
+       0.025
+      ],
+      "pos": [
+       0.025,
+       0.444,
+       0.412
+      ],
+      "rot": [
+       0.12,
+       0,
+       0.4
+      ],
+      "color": "#d5b25f",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "reeds"
+     }
+    ],
+    "stood": 1,
+    "open": true
+   },
+   "mats": [
+    "clay",
+    "reeds",
+    "sticks"
+   ],
+   "designOk": true,
+   "designRev": 6,
+   "designTries": 0,
+   "clay": {
+    "wet": 12,
+    "slump": 0
+   },
+   "clayLook": "dry and hard",
+   "claySaw": {
+    "slump": 0
+   },
+   "bare": true,
+   "desc": "a hollow shell, open at the top"
+  },
+  {
+   "id": "cmy4jhby4",
+   "kind": "own",
+   "name": "a quiet place by a puddle where the",
+   "x": -4.7,
+   "z": 6.06,
+   "at": 1798296815377,
+   "madeAt": 1798296795580,
+   "watered": 1798296795580,
+   "near": "the workshop",
+   "from": "n67",
+   "model": {
+    "v": 3,
+    "parts": [
+     {
+      "shape": "cylinder",
+      "size": [
+       0.085,
+       0.3,
+       0.085
+      ],
+      "pos": [
+       -0.37,
+       0.15,
+       0.14
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#735537",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.08,
+       0.3,
+       0.08
+      ],
+      "pos": [
+       0.37,
+       0.15,
+       0.14
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#805f3d",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.08,
+       0.63,
+       0.08
+      ],
+      "pos": [
+       -0.37,
+       0.315,
+       -0.14
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#7e5d3c",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.075,
+       0.6,
+       0.075
+      ],
+      "pos": [
+       0.37,
+       0.3,
+       -0.14
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#7b5b3b",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.065,
+       0.38,
+       0.065
+      ],
+      "pos": [
+       -0.37,
+       0.27,
+       0
+      ],
+      "rot": [
+       1.571,
+       0,
+       0
+      ],
+      "color": "#795939",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.065,
+       0.38,
+       0.065
+      ],
+      "pos": [
+       0.37,
+       0.27,
+       0
+      ],
+      "rot": [
+       1.571,
+       0,
+       0
+      ],
+      "color": "#765738",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.095,
+       0.88,
+       0.095
+      ],
+      "pos": [
+       0,
+       0.34,
+       -0.09
+      ],
+      "rot": [
+       0,
+       0,
+       1.571
+      ],
+      "color": "#745637",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.09,
+       0.9,
+       0.09
+      ],
+      "pos": [
+       0.01,
+       0.34,
+       0.01
+      ],
+      "rot": [
+       0,
+       0,
+       1.571
+      ],
+      "color": "#815f3d",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.095,
+       0.86,
+       0.095
+      ],
+      "pos": [
+       -0.005,
+       0.34,
+       0.11
+      ],
+      "rot": [
+       0,
+       0,
+       1.571
+      ],
+      "color": "#7f5e3c",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.075,
+       0.86,
+       0.075
+      ],
+      "pos": [
+       0,
+       0.55,
+       -0.11
+      ],
+      "rot": [
+       0,
+       0,
+       1.549
+      ],
+      "color": "#7c5c3b",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "wrap",
+      "size": [
+       0.095,
+       0.085,
+       0.095
+      ],
+      "pos": [
+       -0.37,
+       0.555,
+       -0.14
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#c9a85a",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "reeds"
+     },
+     {
+      "shape": "wrap",
+      "size": [
+       0.09,
+       0.085,
+       0.09
+      ],
+      "pos": [
+       0.37,
+       0.54,
+       -0.14
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#c5a558",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "reeds"
+     },
+     {
+      "shape": "wrap",
+      "size": [
+       0.1,
+       0.07,
+       0.1
+      ],
+      "pos": [
+       -0.37,
+       0.265,
+       0.14
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#c1a156",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "reeds"
+     },
+     {
+      "shape": "wrap",
+      "size": [
+       0.095,
+       0.07,
+       0.095
+      ],
+      "pos": [
+       0.37,
+       0.265,
+       0.14
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#bd9e55",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "reeds"
+     },
+     {
+      "shape": "sheet",
+      "size": [
+       0.64,
+       0.03,
+       0.3
+      ],
+      "pos": [
+       0.04,
+       0.395,
+       0.01
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#d3b05f",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "reeds"
+     }
+    ],
+    "stood": 1
+   },
+   "mats": [
+    "sticks",
+    "reeds"
+   ],
+   "designOk": true,
+   "designRev": 6,
+   "designTries": 0
+  },
+  {
+   "id": "cmy4vw9q5",
+   "kind": "own",
+   "name": "a ticking drop-tap",
+   "x": -3.47,
+   "z": 0.28,
+   "at": 1798317668162,
+   "madeAt": 1798317647933,
+   "watered": 1798317647933,
+   "near": "the workshop",
+   "from": "n96",
+   "model": {
+    "v": 3,
+    "parts": [
+     {
+      "shape": "sphere",
+      "size": [
+       0.18,
+       0.11,
+       0.2
+      ],
+      "pos": [
+       -0.32,
+       0.09,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#86867e",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "stone"
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.17,
+       0.12,
+       0.18
+      ],
+      "pos": [
+       0.32,
+       0.095,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#96968d",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "stone"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.07,
+       0.9,
+       0.07
+      ],
+      "pos": [
+       -0.32,
+       0.535,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#7e5d3c",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.07,
+       0.89,
+       0.07
+      ],
+      "pos": [
+       0.32,
+       0.53,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#7b5b3b",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.05,
+       0.73,
+       0.05
+      ],
+      "pos": [
+       0,
+       0.535,
+       0.055
+      ],
+      "rot": [
+       0,
+       0,
+       1.571
+      ],
+      "color": "#795939",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.05,
+       0.72,
+       0.05
+      ],
+      "pos": [
+       0,
+       0.535,
+       -0.055
+      ],
+      "rot": [
+       0,
+       0,
+       1.571
+      ],
+      "color": "#765738",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "cylinder",
+      "size": [
+       0.055,
+       0.76,
+       0.055
+      ],
+      "pos": [
+       0,
+       0.925,
+       0.045
+      ],
+      "rot": [
+       0,
+       0,
+       1.571
+      ],
+      "color": "#745637",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "sticks"
+     },
+     {
+      "shape": "wrap",
+      "size": [
+       0.1,
+       0.08,
+       0.15
+      ],
+      "pos": [
+       -0.32,
+       0.535,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#d5b25f",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "reeds"
+     },
+     {
+      "shape": "wrap",
+      "size": [
+       0.1,
+       0.08,
+       0.15
+      ],
+      "pos": [
+       0.32,
+       0.535,
+       0
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#d1af5e",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "reeds"
+     },
+     {
+      "shape": "wrap",
+      "size": [
+       0.085,
+       0.075,
+       0.12
+      ],
+      "pos": [
+       -0.32,
+       0.925,
+       0.02
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#cdab5c",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "reeds"
+     },
+     {
+      "shape": "wrap",
+      "size": [
+       0.085,
+       0.075,
+       0.12
+      ],
+      "pos": [
+       0.32,
+       0.925,
+       0.02
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "color": "#c9a85a",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "reeds"
+     },
+     {
+      "shape": "sphere",
+      "size": [
+       0.17,
+       0.055,
+       0.15
+      ],
+      "pos": [
+       0.005,
+       0.078,
+       0
+      ],
+      "rot": [
+       0,
+       0.4,
+       0.05
+      ],
+      "color": "#8c8c83",
+      "metal": 0,
+      "glow": false,
+      "seg": 0,
+      "mat": "stone"
+     }
+    ],
+    "stood": 2
+   },
+   "mats": [
+    "stone",
+    "sticks",
+    "reeds"
+   ],
+   "designOk": true,
+   "designRev": 6,
+   "designTries": 0
   }
  ],
  "xp": {
@@ -2442,30 +3317,27 @@
   "youtube rain frog call recording": 34.5,
   "calls": 10,
   "sounds": 17.5,
-  "stones and sprouts": 102.02,
+  "stones and sprouts": 104.52,
   "sounds rain frog call": 30.5,
   "clay shaping": 15,
-  "rain drums": 104.02,
+  "rain drums": 106.52,
   "strawberry rain frog calls": 10,
   "sprout and stones": 2.5,
   "seeds": 3,
-  "rain drops": 69.02,
-  "rawhide and drum skins": 22.5,
-  "drum sounds": 30,
+  "rain drops": 71.52,
+  "rawhide and drum skins": 25,
+  "drum sounds": 32.5,
   "drip sounds": 15,
   "drip and ripple sounds": 15,
   "plant fibres": 1.5,
   "stone walls": 35,
-  "drum tuning": 12.5,
+  "drum tuning": 15,
   "clay setting": 20,
   "radio bells": 2.5,
-  "warmth in the burrow": 1
+  "warmth in the burrow": 1,
+  "rain frog call": 2.5
  },
  "interests": [
-  {
-   "key": "rain frogs",
-   "name": "rain frogs"
-  },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts"
@@ -2503,24 +3375,28 @@
    "name": "drip sounds"
   },
   {
-   "key": "drip and ripple sounds",
-   "name": "drip and ripple sounds"
-  },
-  {
    "key": "vines and fibres",
    "name": "vines and fibres"
+  },
+  {
+   "key": "drip and ripple sounds",
+   "name": "drip and ripple sounds"
   },
   {
    "key": "drum tuning",
    "name": "drum tuning"
   },
   {
+   "key": "plant fibres",
+   "name": "plant fibres"
+  },
+  {
    "key": "calls",
    "name": "calls"
   },
   {
-   "key": "plant fibres",
-   "name": "plant fibres"
+   "key": "tall grey bird",
+   "name": "tall grey bird"
   },
   {
    "key": "hide and skin softening",
@@ -2531,16 +3407,16 @@
    "name": "Following the split-bark smell"
   },
   {
-   "key": "tall grey bird",
-   "name": "tall grey bird"
+   "key": "tortoise under water",
+   "name": "tortoise under water"
   },
   {
    "key": "soul",
    "name": "soul"
   },
   {
-   "key": "tortoise under water",
-   "name": "tortoise under water"
+   "key": "missing reeds and hats",
+   "name": "Missing reeds and hats"
   },
   {
    "key": "hedgehogs",
@@ -2551,28 +3427,36 @@
    "name": "Shelters"
   },
   {
-   "key": "charcoal",
-   "name": "charcoal"
+   "key": "warmth in the burrow",
+   "name": "warmth in the burrow"
   },
   {
-   "key": "missing reeds and hats",
-   "name": "Missing reeds and hats"
+   "key": "charcoal",
+   "name": "charcoal"
   },
   {
    "key": "radio bells",
    "name": "radio bells"
   },
   {
+   "key": "friction fire",
+   "name": "friction fire"
+  },
+  {
    "key": "squeakers",
    "name": "squeakers"
   },
   {
-   "key": "warmth in the burrow",
-   "name": "warmth in the burrow"
+   "key": "flint and sparks",
+   "name": "flint and sparks"
   },
   {
    "key": "knots and lashing",
    "name": "knots and lashing"
+  },
+  {
+   "key": "what things are worth",
+   "name": "What things are worth"
   },
   {
    "key": "glass bottles",
@@ -2583,8 +3467,8 @@
    "name": "hemp and cannabis seeds"
   },
   {
-   "key": "friction fire",
-   "name": "friction fire"
+   "key": "rain frog call",
+   "name": "rain frog call"
   },
   {
    "key": "violet mushrooms",
@@ -2595,8 +3479,8 @@
    "name": "(leave empty)"
   },
   {
-   "key": "sod houses",
-   "name": "sod houses"
+   "key": "shelters and shacks",
+   "name": "shelters and shacks"
   },
   {
    "key": "roof leak",
@@ -2616,7 +3500,8 @@
   "cmxx51r2h": 1798014948305.615,
   "cmxyz34fi": 1798030795774.682,
   "cmxudcq9e": 1798143348015.2517,
-  "cmy1feug8": 1798174945489.9434
+  "cmy1feug8": 1798174945489.9434,
+  "cmy3xkt0e": 1798302757134.011
  },
  "slow": 1,
  "taste": {
@@ -2625,39 +3510,40 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 1,
+ "flow": 0.8,
  "qctx": {
   "home": null,
   "doing": {
-   "kind": "camp",
-   "where": "camp",
-   "x": -4,
-   "z": -21.92,
-   "start": 1798280126805,
-   "end": 1798282095695.3252,
-   "mode": "forage",
-   "label": "busy at his other place, a long way from home"
+   "kind": "trip",
+   "where": "wood",
+   "x": -7.31,
+   "z": -19.41,
+   "start": 1798319388997,
+   "end": 1798328211445.5442,
+   "mode": "sniff",
+   "label": "off on a long way round, further than usual"
   }
  },
  "ate": [
   "log",
   "bugpatch",
   "shallows",
-  "berrybush",
-  "shallows",
-  "wood"
+  "bugpatch",
+  "bugpatch",
+  "berrybush"
  ],
  "fireAt": null,
- "chill": 81,
+ "chill": 46,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
   "ridge",
   "shore",
   "marsh",
-  "wood"
+  "wood",
+  "sands"
  ],
- "strain": 5,
+ "strain": 13,
  "walls": [
   {
    "x": -3.18,
@@ -2695,6 +3581,21 @@
    "r": 0.93
   },
   {
+   "x": -13.67,
+   "z": -0.06,
+   "r": 0.93
+  },
+  {
+   "x": -4.7,
+   "z": 6.06,
+   "r": 0.93
+  },
+  {
+   "x": -3.47,
+   "z": 0.28,
+   "r": 0.93
+  },
+  {
    "x": 4.5,
    "z": -11,
    "r": 1.42,
@@ -2716,14 +3617,14 @@
  "bonds": {
   "moth": 17,
   "owl": 5,
-  "mouse": 21,
+  "mouse": 39,
   "toad": 17
  },
  "stray": null,
- "rainAt": 1798281015841,
+ "rainAt": 1798288281610,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798280635741,
+  "at": 1798321134830,
   "words": [
    "hopeful"
   ]
@@ -2731,61 +3632,60 @@
  "bookRest": 0,
  "indoors": {
   "pack": [
+   "p59",
+   "p75",
+   "p76",
    "p69",
-   "p43",
-   "p72",
-   "p70"
+   "p86",
+   "p85",
+   "p80",
+   "p87"
   ],
   "bed": "the flat mat of crisp oak leaves pressed",
   "damp": false,
-  "read": "Shelters, Shacks and Shanties"
+  "read": null
  },
- "stayed": "sit",
+ "stayed": "door",
  "names": {
   "stream": "the running water",
-  "ridge": "leave empty"
+  "ridge": "leave empty",
+  "shore": "leave empty"
  },
  "skills": [
   {
-   "key": "rain frogs",
-   "name": "rain frogs",
-   "xp": 705.62,
-   "level": 5
-  },
-  {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 684.02,
+   "xp": 792.52,
    "level": 5
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 511.1,
+   "xp": 519.1,
    "level": 5
   },
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 478.02,
+   "xp": 482.52,
    "level": 5
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 463.62,
+   "xp": 468.12,
    "level": 5
   },
   {
    "key": "flint and rawhide",
    "name": "flint and rawhide",
-   "xp": 391.6,
+   "xp": 415.6,
    "level": 5
   },
   {
    "key": "drum sounds",
    "name": "drum sounds",
-   "xp": 375.2,
+   "xp": 393.7,
    "level": 5
   },
   {
@@ -2797,31 +3697,37 @@
   {
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins",
-   "xp": 321.9,
+   "xp": 334.4,
    "level": 5
   },
   {
    "key": "drip sounds",
    "name": "drip sounds",
-   "xp": 277.4,
-   "level": 5
-  },
-  {
-   "key": "drip and ripple sounds",
-   "name": "drip and ripple sounds",
-   "xp": 276,
+   "xp": 285.4,
    "level": 5
   },
   {
    "key": "vines and fibres",
    "name": "vines and fibres",
-   "xp": 217.2,
+   "xp": 285.2,
+   "level": 5
+  },
+  {
+   "key": "drip and ripple sounds",
+   "name": "drip and ripple sounds",
+   "xp": 284,
    "level": 5
   },
   {
    "key": "drum tuning",
    "name": "drum tuning",
-   "xp": 186.7,
+   "xp": 199.2,
+   "level": 5
+  },
+  {
+   "key": "plant fibres",
+   "name": "plant fibres",
+   "xp": 198.9,
    "level": 5
   },
   {
@@ -2831,9 +3737,9 @@
    "level": 4
   },
   {
-   "key": "plant fibres",
-   "name": "plant fibres",
-   "xp": 130.9,
+   "key": "tall grey bird",
+   "name": "tall grey bird",
+   "xp": 155,
    "level": 4
   },
   {
@@ -2845,13 +3751,13 @@
   {
    "key": "following the split bark smell",
    "name": "Following the split-bark smell",
-   "xp": 96.4,
+   "xp": 104.4,
    "level": 3
   },
   {
-   "key": "tall grey bird",
-   "name": "tall grey bird",
-   "xp": 91,
+   "key": "tortoise under water",
+   "name": "tortoise under water",
+   "xp": 92,
    "level": 3
   },
   {
@@ -2861,10 +3767,10 @@
    "level": 3
   },
   {
-   "key": "tortoise under water",
-   "name": "tortoise under water",
-   "xp": 48,
-   "level": 2
+   "key": "missing reeds and hats",
+   "name": "Missing reeds and hats",
+   "xp": 55,
+   "level": 3
   },
   {
    "key": "hedgehogs",
@@ -2879,15 +3785,15 @@
    "level": 2
   },
   {
-   "key": "charcoal",
-   "name": "charcoal",
-   "xp": 28,
+   "key": "warmth in the burrow",
+   "name": "warmth in the burrow",
+   "xp": 31,
    "level": 2
   },
   {
-   "key": "missing reeds and hats",
-   "name": "Missing reeds and hats",
-   "xp": 27,
+   "key": "charcoal",
+   "name": "charcoal",
+   "xp": 28,
    "level": 2
   },
   {
@@ -2897,21 +3803,33 @@
    "level": 2
   },
   {
+   "key": "friction fire",
+   "name": "friction fire",
+   "xp": 24,
+   "level": 2
+  },
+  {
    "key": "squeakers",
    "name": "squeakers",
    "xp": 24,
    "level": 2
   },
   {
-   "key": "warmth in the burrow",
-   "name": "warmth in the burrow",
-   "xp": 23,
+   "key": "flint and sparks",
+   "name": "flint and sparks",
+   "xp": 16,
    "level": 1
   },
   {
    "key": "knots and lashing",
    "name": "knots and lashing",
    "xp": 12.4,
+   "level": 1
+  },
+  {
+   "key": "what things are worth",
+   "name": "What things are worth",
+   "xp": 8,
    "level": 1
   },
   {
@@ -2927,9 +3845,9 @@
    "level": 0
   },
   {
-   "key": "friction fire",
-   "name": "friction fire",
-   "xp": 4,
+   "key": "rain frog call",
+   "name": "rain frog call",
+   "xp": 4.5,
    "level": 0
   },
   {
@@ -2941,12 +3859,12 @@
   {
    "key": "leave empty",
    "name": "(leave empty)",
-   "xp": 0,
+   "xp": 2,
    "level": 0
   },
   {
-   "key": "sod houses",
-   "name": "sod houses",
+   "key": "shelters and shacks",
+   "name": "shelters and shacks",
    "xp": 0,
    "level": 0
   },
@@ -2957,5 +3875,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798281219290
+ "plannedAt": 1798321689216
 }

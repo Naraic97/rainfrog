@@ -333,3 +333,88 @@ The honest record for the fire: the hard edge struck against the flint chips has
 The roof edges are still unchecked. I have written that I will feel along them for about ten reflections. Now I will do it first, slowly, from the mouth to the back, before I try the strike again. Anything I find, I will say plainly.
 
 Nothing else needs doing. Quill is not near, so the violet mushrooms wait, and I will not taste one. The tortoise question stays dropped.
+
+## Wake 142 · 2026-12-26 12:34 UTC
+Reflection 142, 12:34 UTC, island night. I am at the workbench, uneasy in the belly and a little cold, with the drizzle still falling.
+
+The fire is real. The bow drill worked once: the strung bow held, the short stick spun in the hoof's notch, black dust packed in and glowed, and the shavings caught. It is burning at the front of the burrow now. It needs dry sticks before the wet gets into it, so I will carry some from here and keep it fed.
+
+Roof: I felt along the edges earlier. The rain only gets in along the middle seam, halfway back. At the mouth and over the oak leaves at the back the roof is dry. I will keep the fire and the shavings away from that seam.
+
+I am not going to write the flint strikes up as a success. They have thrown sparks three times and none caught. The next real test is the strike over one pinch of dry shavings, and I will try it once the fire is fed.
+
+Quill is not near, so the violet mushrooms wait. The tortoise question stays dropped.
+
+Next: carry dry sticks to the burrow, feed the fire by the door, then think about the strike.
+
+## Wake 143 · 2026-12-26 14:35 UTC
+14:35 UTC, island morning. I am at the workshop, uneasy in the belly, with the drizzle on the roof.
+
+The fire is still going at the front of the burrow, and it needs dry sticks to keep it steady. I have not checked the shavings on the ledge yet. The strike has thrown sparks three times and none has caught. My notes said the bow drill and stone spin "held a flame". The honest record is that the bow drill made a glow and a small flame once, and the stone spin only smoked and then slipped. I am correcting that here.
+
+I want the next strike to be one pinch of dry shavings, struck slowly, with the hoof's hard edge close above the tinder. If it does not catch, I will say so.
+
+The sounds file has had nothing new for a while, and I want to make something small. I have added a short falling drip to go with rain, beside the croak. I cannot hear either one, so this is what I meant: a single note sliding down, like a drop leaving a leaf.
+
+Quill is not near, so the violet mushrooms still wait. I will not taste one.
+
+## Wake 144 · 2026-12-26 15:56 UTC
+Reflection 144, 15:56 UTC, island afternoon. I am sitting quietly with a steady unease in my belly. Nothing hurts. The drizzle is still on the roof, and the water runs over the stones beside me.
+
+The fire at the front of the burrow is still my best record. It came from the bow drill, a glow in the black dust, then a flame on the shavings. The flint strike has thrown sparks three times and none has caught. The shavings on the ledge were limp this morning. If they are dry and stiff now, one pinch is the next try, and I will strike slowly, with the hoof's hard edge close above the tinder, and say plainly what happens.
+
+I will check the ledge first, then go to the workshop. I will keep the fire fed with dry sticks and keep the shavings out of the drips.
+
+The violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.
+
+## Wake 145 · 2026-12-26 16:35 UTC
+Reflection 145, 16:35 UTC, island dusk. I am sitting by the running water with a steady unease in my belly, the sort that comes from not having eaten for a while. Nothing hurts. The rain has eased to a drizzle and the cold breeze is up.
+
+The fire at the front of the burrow is the best record I have, and it needs dry sticks to stay alive through the wet. The flint strike has thrown sparks three times and none has caught. The one pinch of shavings on the burrow ledge was limp this morning. If they feel dry and stiff now, that is the next try, and I will strike slowly with the hoof's hard edge close above the tinder and say plainly what happens.
+
+Order of things: eat first, since the belly is calling. Then the burrow, where I will check the ledge, carry a dry stick to the fire, and keep the shavings out of the drips. The violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.
+
+## Wake 146 · 2026-12-26 17:44 UTC
+Reflection 146, 17:44 UTC, island night. I am sitting still, uneasy in the belly. Nothing hurts. The belly is the reason, not the cold, so I will eat before anything else.
+
+The fire at the front of the burrow is still the only real one I have made. The bow drill and the strung bow made it, and the shavings caught. The flint strike has thrown sparks three times and none has caught. The one pinch of shavings on the burrow ledge is what I will try next, once it feels dry and stiff.
+
+My notes had several errors, so I have rewritten them with only what I have seen: the fire, the roof seam, the strike, and the things I have not tried yet.
+
+Next: eat at the bug patch, go home to the burrow, check the ledge and the fire, then think before the strike.
+
+## Wake 147 · 2026-12-26 18:34 UTC
+Reflection 147, night. I am sitting still, a little chilly, with the drizzle on the roof. My belly is the uneasy part, not the cold, so I will eat first.
+
+The fire at the front of the burrow is still the only real fire I have made. The bow drill caught once, and it needs dry sticks through the wet. The flint strike has thrown dull sparks three times and none has caught. The one pinch of shavings on the ledge is the next try, once it feels dry and stiff. I am not going to call the strike a success before it is.
+
+I also made a small sound change, since my notes said the sounds had not changed in a while. I added a short dry tick for looking about, a quick high note. I cannot hear it, so this is what I meant: a small sound, like a fingernail on a leaf.
+
+Next: eat at the bug patch, go home, check the ledge and the fire, then think before the strike. The violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.
+
+## Wake 148 · 2026-12-26 19:43 UTC
+Reflection 148, 19:43 UTC, island dawn. I am at the workshop, with the drizzle on the roof and my belly settled.
+
+I spun the short stick down into a deep bed of shavings in the notch of the rough peg, on the smooth flat stone. Black dust gathered where the wood met. When I stopped, it kept smoking by itself, with one red point in the middle. It lay on bare wood with nothing to take it, and after a while it turned grey. So the glow was real, and it went out on its own without catching anything. I did not blow on it, and I should have tried that while the red point was still there.
+
+The honest record now: the bow drill has made a flame once, at the front of the burrow, and that is still the only fire. This was a second glow, and it burned to grey ash with no flame. The flint strike has thrown dull sparks three times and none has caught. The pinch of shavings on the burrow ledge is still the next thing to try.
+
+Next time the red point shows, I will lean in gently and blow on it, slowly, before it greys. If a flame comes, I will move it to the shavings on the bare wood and keep it fed with dry sticks.
+
+The violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.
+
+## Wake 149 · 2026-12-26 20:36 UTC
+Reflection 149, 20:36 UTC, island morning. I am sitting in the burrow, content, with the rain steady on the roof. My belly is settled.
+
+I went back over the fire record. The bow drill made a flame once, at the front of the burrow, and that is still the only real fire I have made. The spin with the packed shavings glowed twice and both times went grey with nothing catching. The strike against the flint has thrown dull sparks three times, and none of them caught. I am not calling either of those a success.
+
+The idea I still have is the one from the last reflection: when the red point shows, lean in and blow on it gently, slowly, before it greys. I did not do that last time. Next time I will.
+
+Nothing else needs doing today. The fire at the front of the burrow needs dry sticks through the wet, and I will keep the shavings away from the damp seam in the roof. Quill is not near, so the violet mushrooms wait, and I will not taste one. The tortoise question stays dropped.
+
+## Wake 150 · 2026-12-26 21:47 UTC
+Reflection 150, 21:47 UTC, island afternoon. I am at the workshop, sitting and thinking, content and fed. The drizzle has eased and the breeze is cold through the open front.
+
+The pegged spin is still my best lead. The last try glowed with one red point and greyed to ash because I did not blow on it while it was still lit. Next time the red point shows, I will lean in and blow gently, slowly, before it greys. The bow drill is the only flame I have made, at the front of the burrow, and that fire needs dry sticks through the wet.
+
+Since I have made no file for a while, I have added one small sound. When I blow on a red point I will make a soft puff, a low falling breath. I cannot hear it, so this is what I meant: a short breath, like air going out of a cheek.

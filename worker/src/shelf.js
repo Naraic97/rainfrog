@@ -111,7 +111,7 @@ export function joinedOf(i) {
 // what leaves a mark can make a picture and still be there. Anything else is only itself: carried out and set down it is not a new thing, and there is not one more of it
 export const MARKS = /\b(paints?|pencils?|chalk|crayons?|ink|charcoal|dyes?|brush(?:es)?)\b/i;
 const lastWord = (n) => (String(n).toLowerCase().trim().split(/\s+/).at(-1) || '').replace(/[^a-z]/g, '');
-export const madeOfItself = (item, made) => { const w = lastWord(item.name); return w.length > 2 && !item.button && new RegExp(`\\b${w}\\b`, 'i').test(made) && !/\b(paints?|pencil|chalk|crayon|ink|charcoal|tools?|knife|flake|needle)\b/i.test(w); };
+export const madeOfItself = (item, made) => { const w = lastWord(item.name); return w.length > 2 && !item.button && new RegExp(`\\b${w}\\b`, 'i').test(String(made).split(/\b(?:where|when|by|for|that|which|so|to|in|on|under|near|beside|with)\b/i)[0]) && !/\b(paints?|pencil|chalk|crayon|ink|charcoal|tools?|knife|flake|needle)\b/i.test(w); };
 // do what it chose. Returns the new workshop and a short sentence for the day log, or an error.
 export function applyDecision(w, d, now) {
   const item = findItem(w, d.item);
