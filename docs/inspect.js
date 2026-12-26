@@ -1,17 +1,18 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import { bodyFirst } from './bodyfirst.js?v=20261221zzzzzzzzzzs';
-import * as life from './life.js?v=20261221zzzzzzzzzzs';
-import { growth } from './growth.js?v=20261221zzzzzzzzzzs';
-import { portrait } from './portrait.js?v=20261221zzzzzzzzzzs';
+import { bodyFirst } from './bodyfirst.js?v=20261221zzzzzzzzzzt';
+import * as life from './life.js?v=20261221zzzzzzzzzzt';
+import { growth } from './growth.js?v=20261221zzzzzzzzzzt';
+import { portrait } from './portrait.js?v=20261221zzzzzzzzzzt';
 import * as THREE from 'three';
-import { plantParts, plantMaterial, KINDS as GROWN } from './plants.js?v=20261221zzzzzzzzzzs';
-import { treeById } from './trees.js?v=20261221zzzzzzzzzzs';
-import { REEDS } from './reeds.js?v=20261221zzzzzzzzzzs';
-import { NETTLES } from './nettles.js?v=20261221zzzzzzzzzzs';
-import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzzzzs';
-import { noteParts, howSaid, noticed, clayNow, happenedAt } from './itemwords.js?v=20261221zzzzzzzzzzs';
-import { paint } from './art.js?v=20261221zzzzzzzzzzs';
+import { plantParts, plantMaterial, KINDS as GROWN } from './plants.js?v=20261221zzzzzzzzzzt';
+import { treeById } from './trees.js?v=20261221zzzzzzzzzzt';
+import { REEDS } from './reeds.js?v=20261221zzzzzzzzzzt';
+import { NETTLES } from './nettles.js?v=20261221zzzzzzzzzzt';
+import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzzzzt';
+import { noteParts, howSaid, noticed, clayNow, happenedAt } from './itemwords.js?v=20261221zzzzzzzzzzt';
+import { paint } from './art.js?v=20261221zzzzzzzzzzt';
+import { watchButton } from './mindviews.js?v=20261221zzzzzzzzzzt';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
@@ -250,7 +251,7 @@ function draw() {
     if (Q.camp) { body.append(el('h4', '', Q.camp.home ? 'Where he lives now' : 'His other place')); body.append(row('Where', { shore: 'above the stony shore', wood: 'under the big trees', marsh: 'on a dry hump in the marsh', ridge: 'below the high rocks' }[Q.camp.place] || 'far off'), row('Nights there', String(Q.camp.nights || 0)), row('Does the frog know?', Q.camp.known === 'saw' ? 'he has seen it' : Q.camp.known ? 'he has been told' : 'no')); for (const b of (Q.camp.built || []).slice(-5)) body.append(row(b.use, { over: 'over the top', inside: 'inside', front: 'by the way in', back: 'at the back', left: 'on the left', right: 'on the right' }[b.side] || '')); }
     if (Q.thought) { body.append(el('h4', '', 'Thinking')); body.append(el('q', '', `“${Q.thought.text}”`)); body.append(el('small', '', `${ago(Q.thought.at)}${Q.waiting ? ` · ${Q.waiting} to answer` : ''}`)); }
     if ((Q.interests || []).length) { body.append(el('h4', '', 'Into')); for (const i of Q.interests.slice(0, 5)) { body.append(row(i.name, dots(i.strength))); if (i.why) body.append(el('p', 'quiet', i.why)); } }
-    if ((Q.did || []).length) { body.append(el('h4', '', 'What he has been doing')); lines(body, Q.did.slice(-4).reverse().map((d) => [d.at, `${d.what[0].toUpperCase()}${d.what.slice(1)}. ${d.came}`])); }
+    if ((Q.did || []).length) { body.append(el('h4', '', 'What he has been doing')); for (const d of Q.did.slice(-4).reverse()) { lines(body, [[d.at, `${d.what[0].toUpperCase()}${d.what.slice(1)}. ${d.came}`]]); const b = watchButton(el, d, ago); if (b) body.lastElementChild.querySelector('.what').append(' ', b); } }
     quoteOf(body, n1, about(live.thoughts, /\b(quill|hedgehog)\b/i), 'Nothing about him lately.'); quoteOf(body, `${Q.name} (about ${n1})`, about(Q.thoughts, /\b(frog|mizzle)\b/i), 'Nothing he would admit to.');
     { const F2 = (live.folk || []).filter((f) => f.visits); if (F2.length) { body.append(el('h4', '', 'What he makes of the others')); for (const f of F2) body.append(row(`the ${f.kind}`, f.quill)); } }
     const lt = (Q.talks || []).at(-1);

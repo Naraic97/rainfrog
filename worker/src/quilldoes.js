@@ -49,9 +49,10 @@ export function dug(q, where, text, c = {}) {
 // From before he had to make things honestly he has a flint tied to a stick with fresh grass. Grass shrinks as it dries and goes soft when it rots, and either way it lets go.
 // He does not know how to put it back
 const TIPPED = /\b(?:flint|stone|slate)[- ](?:tipped|headed)\b/i, GRASS = /\b(?:tied|lashed|bound|wrapped|held)\b[^.]*\b(?:grass|reeds?|stalks?|stems?)\b/i;
+const STICK = { v: 3, parts: [{ shape: 'cylinder', size: [0.07, 0.66, 0.07], pos: [0, 0.035, 0], rot: [0, 0, 1.5708], color: '#8b867c', metal: 0, glow: false, seg: 8 }, { shape: 'cylinder', size: [0.04, 0.09, 0.04], pos: [0.15, 0.08, 0], rot: [0, 0, 0.6], color: '#77726a', metal: 0, glow: false, seg: 6 }] };
 export function cameApart(q, now) {
   const t = (q.things || []).find((x) => !x.of && x.from !== 'found' && TIPPED.test(x.name) && GRASS.test(x.note || '') && now - (x.at || 0) > 24 * H); if (!t) return null;
-  const wet = (t.wet || 0) > 50, two = [{ name: 'a stiff grey stick', note: 'As long as his body, and smooth at one end.' }, { name: 'a sharp grey flint', note: 'Gritty and cold, with one sharp edge.' }].map((x) => ({ ...x, at: now, from: 'apart', ...(t.old ? { old: true, x: t.x, z: t.z } : {}) }));
+  const wet = (t.wet || 0) > 50, two = [{ name: 'a stiff grey stick', note: 'As long as his body, and smooth at one end.', model: STICK }, { name: 'a sharp flake of flint', note: 'Grey, gritty and cold, with one sharp edge.', model: { v: 3, parts: [], n: 1 } }].map((x) => ({ ...x, at: now, from: 'apart', ...(t.old ? { old: true, x: t.x, z: t.z } : {}) }));
   const came = `${wet ? 'The grass round it had gone black and soft in the wet' : 'The grass round it had dried and shrunk'}, and the flint dropped out on the ground. It is a stick and a stone now. He pushed the one against the other, and they stayed two things.`;
   return { q: { ...q, things: q.things.flatMap((x) => (x === t ? two : [x])).slice(-12) }, did: { at: now - 1000, kind: 'apart', where: 'den', what: `picked up ${/^(?:a|an|the|his)\b/i.test(t.name) ? t.name.replace(/^(?:a|an|the|his)\s+/i, 'the ') : `the ${t.name}`}`, came, sc: { act: 'apart', parts: [shown(t)], got: two.map(shown), end: 'apart' } } };
 }
