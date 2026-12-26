@@ -3,7 +3,7 @@
 import { roundStep } from './clayround.js';
 import { musicStep } from './tunes.js';
 import { falseSparks } from './fire.js';
-import { unsnapped } from './bending.js';
+import { unsnapped, bowMade } from './bending.js';
 import { meantStep, unread, dryTests } from './meant.js';
 import { feelStep } from './feel.js';
 import { lookStep, goneStep } from './look.js';
@@ -91,7 +91,7 @@ export const SYSTEMS = [
   ['music', (sim, m, now, o) => musicStep(sim, m, now, o.rnd)],
   ['clayround', (sim, m, now) => roundStep(sim, m, now)],
   ['notice', (sim, m, now) => noticeStep(sim, m, now)],
-  ['memory', (sim, m) => ({ sim, m: readList(wholeLessons(backfill(unread(dryTests(unsnapped(falseSparks(burntTree(m)))))))) })],
+  ['memory', (sim, m) => ({ sim, m: readList(wholeLessons(backfill(unread(dryTests(bowMade(unsnapped(falseSparks(burntTree(m))))))))) })],
   ['snow', (sim, m, now) => snowStep(sim, m, now)], ['marks', (sim, m, now) => marksStep(sim, m, now)],
   ['body', (sim, m, now, o) => tick(sim, m, now, o.wake || 0)],
   ['new marks', (sim, m, now) => marksStep(sim, m, now)],

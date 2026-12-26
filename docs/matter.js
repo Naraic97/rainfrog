@@ -31,10 +31,23 @@ export function matterOf(i) {
 // the page shows what he did to whoever watches, so what is written down in his own words ("into my pack") is said of him there. What is in quotes stays as it was said
 export const ofHim = (s) => String(s || '').split(/(“[^”]*”)/).map((t) => (t[0] === '“' ? t : t.replace(/\bI am\b/g, 'he is').replace(/\bI'm\b/g, 'he is').replace(/\bI do\b/g, 'he does').replace(/\bI have\b/g, 'he has').replace(/\bI(?=(?:'ll)? )/g, 'he').replace(/\bmyself\b/g, 'himself').replace(/\bmy\b/g, 'his').replace(/\bmine\b/g, 'his').replace(/\bme\b/g, 'him'))).join('');
 // a tool that he only has the idea of is not spoken of as if it were in his hands. owned: the names of everything he has
-const TOOL = /\b(?:the|my|a|an|his) ((?:bow|hand|fire)[ -]?drill|bow|axe|spade)\b/i, MAKES = /\b(?:mak(?:e|ing)|build\w*|tie|tying|bend\w*|carv\w*|turn\w* .* into|like|idea of|none (?:made|yet))\b/i;
+const TOOL = /\b(?:the|my|a|an|his) ((?:bow|hand|fire)[ -]?drill|bow|axe|spade)\b/i, MAKES = /\b(?:mak(?:e|ing)|build\w*|tie|tying|bend\w*|carv\w*|turn\w* .* into|like|copy|copying|idea of|none (?:made|yet))\b/i;
 export function honest(intent, owned) {
   const s = String(intent || ''), t = s.match(TOOL); if (!t || MAKES.test(s)) return s; const last = t[1].toLowerCase().split(/[ -]/).at(-1), has = (owned || []).some((n) => new RegExp(`\\b${last === 'drill' ? '(?:drill|bow)' : last}\\b`, 'i').test(n || '')); if (has) return s;
-  const an = /^[aeiou]/i.test(t[1]) ? 'an' : 'a', lead = s.slice(0, t.index); return /^\W*(?:to )?(?:(?:try(?:ing)?|us(?:e|ing))\s+)?$/i.test(lead) ? `the idea of ${an} ${t[1]}, with none made yet,${s.slice(t.index + t[0].length)}` : `${lead}${an} ${t[1]} (there is none made yet)${s.slice(t.index + t[0].length)}`;
+  const an = /^[aeiou]/i.test(t[1]) ? 'an' : 'a', lead = s.slice(0, t.index), rest = s.slice(t.index + t[0].length);
+  if (!/^\W*(?:to )?(?:(?:try(?:ing)?|us(?:e|ing))\s+)?$/i.test(lead)) return `${lead}${an} ${t[1]} (there is none made yet)${rest}`;
+  if (/^\s*[:;,(-]/.test(rest) && PUT_TOGETHER.test(rest)) return `to make ${an} ${t[1]}${rest}`; // he says what he means to put it together from
+  return `to copy ${an} ${t[1]} without having one${/^\s*[:;,.]/.test(rest) || !rest.trim() ? rest : `,${rest}`}`;
+}
+const PUT_TOGETHER = /\b(?:bent|bend\w*|tied|tying|strung|string|cord|ribbon|vine|looped|wound|joined|fixed)\b/i;
+// what stands over a try in his diary: only what he meant to do, in few words. What came of it is told apart from this
+const VERBS = /^(?=(?:strike|spin|rub|press|cut|scrape|tie|hit|knock|put|lay|make|use|turn|twist|push|pull|bend|hold|drop|set|split|dig|wind|wrap)\b)/i;
+export function aim(label) {
+  const l = String(label || ''); if (!/^tried\s/i.test(l)) return l;
+  let s = l.replace(/^tried\s+/i, '').replace(/^(?:at|by|in|on) [^,]{3,40}, (?=I(?:'ll| will)\b)/i, '').replace(/^(?:I(?:'ll| will| want to| mean to| am going to)|let me)\s+/i, 'to ').replace(VERBS, 'to ');
+  s = s.replace(/[,;]?\s+(?:and )?(?:to see|see|watch|watching|so that I|so I|because)\b[^]*$/i, (x, at) => (at > 20 ? '' : x)).replace(/[.\s]+$/, '');
+  if (s.length > 100) { const cut = [...s.slice(0, 101).matchAll(/[,;](?= )/g)].map((x) => x.index).filter((i) => i > 40).at(-1); if (cut) s = s.slice(0, cut); }
+  return `tried ${s.replace(/[,;:\s]+$/, '')}`;
 }
 // what a line in his diary is called: something is only made when there is something to show for it
 export function deedLabel(text) {
