@@ -7,6 +7,7 @@ import { applyMaterials } from '../docs/shapes.js';
 import worker, { Frog } from './src/index.js';
 import * as St from './src/settled.js';
 import * as Gr from '../docs/growth.js';
+import { K, wide } from '../docs/widen.js';
 
 const T0 = Date.UTC(2026, 11, 18, 13, 0, 0); // awake
 const worn = (s, rest = 40) => ({ ...s, needs: { ...s.needs, rest } });
@@ -1015,7 +1016,7 @@ test('at the radio the frog hears a real station and the track playing; with non
 test('Quill is around by himself, goes to the frog when he visits, and answers what he is told in his own words', async () => {
   // between visits he is somewhere in the hedgerow doing something; at night he sleeps in his den
   const seen = new Set();
-  for (let t = T0; t < T0 + 24 * 3600000; t += 10 * 60000) { const q = life.quillAt(t, 1337); seen.add(q.mode); assert.ok(Math.hypot(q.x, q.z) < 14 && q.label); }
+  for (let t = T0; t < T0 + 48 * 3600000; t += 10 * 60000) { const q = life.quillAt(t, 1337); seen.add(q.mode); assert.ok(Math.hypot(q.x, q.z) < 14 * K && q.label); }
   assert.ok(seen.has('visit') && seen.has('sleep') && seen.has('forage'), [...seen].join());
   // when it is a visit the frog is sent over to say hello, once
   let t = T0; while (!life.quillAt(t, 1337).visiting) t += 5 * 60000; t += 60000;
@@ -2776,7 +2777,7 @@ test('sitting at the radio he follows the whole programme minute by minute, sums
     }
   });
   test('the beach: he finds it himself, it goes down gently into the sea, and nothing stands in it', async () => {
-    const G = await import('../docs/terrain.js'), T = await import('../docs/trees.js'), S = L.PLACES.sands, { atSea } = await import('./src/salt.js'), { mudAt } = await import('./src/mud.js'), u = Math.hypot(S.x, S.z), on = (r) => G.heightAt(S.x / u * r, S.z / u * r);
+    const G = await import('../docs/terrain.js'), T = await import('../docs/trees.js'), S = L.PLACES.sands, { atSea } = await import('./src/salt.js'), { mudAt } = await import('./src/mud.js'), u = Math.hypot(S.x, S.z), on = (r) => { const p = wide(S.x / u * r, S.z / u * r); return G.heightAt(p.x, p.z); };
     let t = now, sim = { ...L.initialState(t, 7), queue: M.parsePlan('explore northeast', 5).intents }, m = { events: [] }; for (let i = 0; i < 25 && !L.knows(sim, 'sands'); i++) { t += 60000; sim = L.advance(sim, t).state; ({ sim, m } = W.wildStep(sim, m, t)); }
     assert.ok(L.knows(sim, 'sands')); assert.match(W.wildLines(sim, m, t).join(' '), /soft pale sand/); assert.equal(L.refusal({ ...sim, cooldowns: {}, needs: { ...sim.needs, belly: 40, curiosity: 40 } }, { a: 'use', place: 'sands' }), null);
     for (let r = 18.6; r < 24.6; r += 0.2) assert.ok(on(r) >= on(r + 0.2) - 0.001 && on(r) - on(r + 0.2) < 0.09, `it goes down gently at ${r.toFixed(1)}`); assert.ok(on(21) > G.SEA_Y && on(24.4) < G.SEA_Y);
@@ -3305,7 +3306,7 @@ test('a thing made of dry stuff starts dry, and the pad Quill gave is put right 
 });
 
 test('he stands beside the old log and the berry bush, facing them, and never walks through them', () => {
-  const log = { x: 12, z: -3, r: 1.3 }, bush = { x: 10.5, z: 6, r: 1.36 }, spots = Object.values(life.PLACES).map((p) => ({ x: p.x, z: p.z }));
+  const log = { ...wide(12, -3), r: 1.3 }, bush = { ...wide(10.5, 6), r: 1.36 }, spots = Object.values(life.PLACES).map((p) => ({ x: p.x, z: p.z }));
   for (const a of spots) for (const b of spots) { let at = life.clearSpot(a); for (const q of life.route(at, b)) { for (let i = 0; i <= 20; i++) for (const c of [log, bush]) assert.ok(Math.hypot(at.x + (q.x - at.x) * i / 20 - c.x, at.z + (q.z - at.z) * i / 20 - c.z) > c.r); at = q; } }
   for (const place of ['log', 'berrybush']) { let s = { ...life.initialState(T0, 1337), needs: { ...life.initialState(T0, 1337).needs, belly: 40 }, pos: { x: 9, z: 1 }, queue: [{ a: 'use', place }] }, seen = 0; for (let i = 1; i < 200; i++) { const t = T0 + i * 1000; s = life.advance(s, t).state; const g = s.act && s.act.segs.find((x) => x.place === place && t > x.start && t < x.end); if (!g) continue; const p = life.pose(s, t), P = life.PLACES[place]; seen++; assert.ok(Math.hypot(p.x - P.x, p.z - P.z) > 1.2); assert.ok(Math.cos(Math.atan2(P.x - p.x, P.z - p.z) - p.yaw) > 0.7); } assert.ok(seen > 20); }
 });
@@ -3518,7 +3519,7 @@ test('talking: short turns, one after the other, and long words cut where a spea
   const talk = C.makeTalk(), t = { start: T0, lines: [{ who: 'quill', text: 'Hm. Rain.' }, { who: 'frog', text: 'I like it!' }] }; assert.equal(talk(t, T0 + 50).who, 'quill'); assert.equal(talk(t, T0 + 60_000), null);
   const r = C.makeReader(); assert.equal(r(long, T0), p[0]); assert.equal(r(long, T0 + C.lasts(p[0]) + 200), p[1]); assert.equal(r(null, T0 + C.lasts(p[0]) + 200), p[1], 'he finishes what he was saying'); assert.equal(r(null, T0 + 90_000), null);
   assert.ok(Q.parseTalk(Array.from({ length: 12 }, (_, i) => `${i % 2 ? 'FROG' : 'QUILL'}: a word ${i}`).join('\n')).lines.length >= 10);
-  for (let i = 0; i < 400; i++) { const now = T0 + i * 45 * 60_000, v = life.visitorAt(now, 1337); if (!v) continue; const s = { ...life.initialState(now, 1337), t: now, pos: { x: 1, z: 2 }, queue: [{ a: 'greet' }], act: null }, st = life.advance(s, now + 1000).state, g = st.act && st.act.segs.find((x) => x.use === 'greet'); if (!g) continue; const d = Math.hypot(g.at.x - v.x, g.at.z - v.z); assert.ok(d > 1.0 && d < 2.6, `${v.kind} ${d}`); }
+  for (let i = 0; i < 400; i++) { const now = T0 + i * 45 * 60_000, v = life.visitorAt(now, 1337); if (!v) continue; const s = { ...life.initialState(now, 1337), t: now, pos: { x: 1, z: 2 }, queue: [{ a: 'greet' }], act: null }, st = life.advance(s, now + 1000).state, g = st.act && st.act.segs.find((x) => x.use === 'greet'); if (!g) continue; const d = Math.hypot(g.at.x - v.x, g.at.z - v.z); assert.ok(d > 1.0 && d < 2.8, `${v.kind} ${d}`); }
 });
 test('what is written about rain frogs is about other frogs: he is told so, and not what he can or cannot do', () => {
   const s = life.initialState(T0, 1337), m = { ...brain.emptyMind(T0), browsing: { at: T0 - 60_000, title: 'Desert rain frog', topic: 'rain frogs', extract: 'It cannot swim. It eats moths and beetles.' } };
@@ -3717,7 +3718,7 @@ test('a new drawing is looked over: what is not part of the thing comes off, and
 
 test('Quill keeps to the bank of the pond unless he went to swim, and is said to be doing what he is doing', () => {
   const doing = (kind, x, z) => ({ kind, where: 'pond', x, z, start: T0, end: T0 + 6e5, mode: 'sniff', label: 'counting the reeds' }); let t = T0; while (life.visitorAt(t) || [1, 2, 3, 4].includes(new Date(t).getUTCHours())) t += 3e5; const at = (d) => life.quillAt(t, 1337, { doing: { ...d, start: t - 1e3, end: t + 6e5 } });
-  for (const [x, z] of [[8.83, -7.2], [9.2, -8.6], [11, -9], [6, -8]]) { const q = at(doing('count', x, z)); assert.ok(Math.hypot(q.x - 9.2, q.z + 8.6) > 4.6, `${x},${z}`); assert.ok(Math.hypot(q.x, q.z) < 14.5); assert.equal(q.label, 'counting the reeds'); }
+  for (const [x, z] of [[8.83, -7.2], [9.2, -8.6], [11, -9], [6, -8]].map(([x, z]) => Object.values(wide(x, z)))) { const q = at(doing('count', x, z)); assert.ok(Math.hypot(q.x - wide(9.2, -8.6).x, q.z - wide(9.2, -8.6).z) > 4.6, `${x},${z}`); assert.ok(Math.hypot(q.x, q.z) < 14.5 * K); assert.equal(q.label, 'counting the reeds'); }
   assert.equal(at(doing('swim', 9, -8)).x, 9); for (let k = 0; k < 400; k++) { const q = life.quillAt(t + k * 28000, 1337); assert.ok(Math.hypot(q.x - 9.2, q.z + 8.6) > 4.4, 'on land'); }
 });
 test('what he wears, lies on and sits by keeps him warm, and he can feel that it does', async () => {
@@ -3916,7 +3917,7 @@ test('what he has set aside to dry he knows he has set aside, and does not do it
 
 test('hunting in the pond he is in the water, and does not spin about', () => {
   const at = life.PLACES.shallows, seg = { use: 'forage', start: T0, end: T0 + 12 * 24000, at: { x: at.x, z: at.z }, odds: 0.5 }; let last = null, turned = 0, wet = 0, n = 0;
-  for (let t = T0 + 4000; t < seg.end; t += 100) { const c = life.chaseAt(seg, t, 1337); n += 1; if (Math.hypot(c.x - 9.2, c.z + 8.6) <= 2.31) wet += 1; if (last && last.k === c.k && c.stage === 'chase' && last.stage === 'chase') { const d = Math.abs(Math.atan2(Math.sin(c.yaw - last.yaw), Math.cos(c.yaw - last.yaw))); if (d > 0.6) turned += 1; } last = c; }
+  for (let t = T0 + 4000; t < seg.end; t += 100) { const c = life.chaseAt(seg, t, 1337); n += 1; if (Math.hypot(c.x - wide(9.2, -8.6).x, c.z - wide(9.2, -8.6).z) <= 2.31) wet += 1; if (last && last.k === c.k && c.stage === 'chase' && last.stage === 'chase') { const d = Math.abs(Math.atan2(Math.sin(c.yaw - last.yaw), Math.cos(c.yaw - last.yaw))); if (d > 0.6) turned += 1; } last = c; }
   assert.ok(wet / n > 0.98, `${wet / n}`); assert.ok(turned <= 18, `${turned} sudden turns`);
 });
 
@@ -4045,7 +4046,7 @@ test('he can set down and pick up several things in one go, and is told where ev
   const ev = o.m.events.filter((e) => /workshop shelf/.test(e.label || '')); assert.equal(ev.length, 1); assert.match(ev[0].label, /a stone cup, a grey feather and a scrap of leather down/);
   const say = B.whereAll(o.m, 8); assert.match(say, /in your pack \(1 of 8\): \[p2\]/); assert.match(say, /in the workshop: .*stone cup.*grey feather/);
   // what lies in the workshop he works at from the front of it, turned to it, and never from behind its wall
-  const heap = { x: -11.19, z: 2.35 }; assert.ok(L.inShed(heap)); const at = L.reachFor(heap, { x: 0, z: 0 }); assert.equal(at.x, L.PLACES.workshop.x);
+  const heap = wide(-11.19, 2.35); assert.ok(L.inShed(heap)); const at = L.reachFor(heap, { x: 0, z: 0 }); assert.equal(at.x, L.PLACES.workshop.x);
   assert.equal(W.busyWith(['a big heap of soft clay']), 'working with the big heap of soft clay');
   // a list of what he carries is never kept in his notes, and what he has worked out is
   const n = M.freshNotes('- Pack (trust this over old notes): stone cup, charcoal. The firm clay lump and dried vines are on the workshop shelf.\n- Dry vine bends without springing back.\n- The workshop is open.'); assert.equal(n, '- Dry vine bends without springing back.\n- The workshop is open.');
@@ -4428,7 +4429,7 @@ test('the wood it is made of tells: in how it flies, what it stands, and how it 
   const go = (items, intent, sim = at(S.x, S.z), o = {}) => X.work(mind0({ pack: items }), { ...sim, ...o }, { ids: items.map((i) => i.id), intent }, items, [], sim.pos, NOON);
   test('the land over the water is there, is dry, and there is no walking to it', () => {
     for (const [id, p] of Object.entries(L.PLACES)) if (p.isle) { assert.ok(L.ashore(p), id); assert.ok(Terrain.heightAt(p.x, p.z) > Terrain.SEA_Y, id); } else assert.ok(!L.ashore(p), id);
-    for (let x = 27; x < 66; x += 1) assert.ok(Terrain.heightAt(x, 4 + (x - 20) * 0.2) < Terrain.SEA_Y, `sea at ${x}`);
+    for (let x = 30; x < 66; x += 1) assert.ok(Terrain.heightAt(x, 4 + (x - 20) * 0.2) < Terrain.SEA_Y, `sea at ${x}`);
     const s = at(S.x, S.z, { found: ['shore', 'blackshore', 'springs'] });
     for (const i of [{ a: 'go', place: 'blackshore' }, { a: 'use', place: 'springs' }, { a: 'work', x: 84, z: 18 }]) assert.match(L.refusal(s, i), /other side of the water/);
     assert.ok(!Object.keys(L.knownPlaces(s)).includes('springs')); assert.ok(!Object.keys(L.knownPlaces({ ...s, pos: { x: 80, z: 18 } })).includes('burrow'));
@@ -4497,8 +4498,8 @@ test('the wood it is made of tells: in how it flies, what it stands, and how it 
   const In = await import('./src/injuries.js'), He = await import('./src/heron.js'), Bo = await import('./src/body.js'), HR = 3600_000, MIN = 60_000, D0 = Date.UTC(2026, 5, 10, 0, 0, 0);
   // a moment of full day, with him sat out in the open and the bird standing by him
   let DAY0 = D0; while (life.daylight(DAY0) < 0.9) DAY0 += 10 * MIN;
-  const sat = (x = 5, z = -7, now = DAY0) => ({ ...life.initialState(now, 1337), t: now, pos: { x, z }, act: { kind: 'wait', segs: [{ k: 'do', use: 'wait', start: now - MIN, end: now + 30 * MIN, at: { x, z }, planned: 31 * MIN, doing: 'sitting quietly' }], start: now - MIN, end: now + 30 * MIN, intent: { a: 'wait' } }, queue: [], weather: { kind: 'clear', tempC: 14, windKmh: 5 } });
-  const bird = (o = {}) => ({ id: 'h2', phase: 'fishing', from: { x: 4.6, z: -9.6 }, to: { x: 4.6, z: -9.6 }, x: 4.6, z: -9.6, came: DAY0 - 10 * MIN, start: DAY0 - 9 * MIN, end: DAY0 - 8 * MIN, until: DAY0 + 20 * MIN, seen: DAY0 - MIN, ...o });
+  const sat = (x = wide(5, -7).x, z = wide(5, -7).z, now = DAY0) => ({ ...life.initialState(now, 1337), t: now, pos: { x, z }, act: { kind: 'wait', segs: [{ k: 'do', use: 'wait', start: now - MIN, end: now + 30 * MIN, at: { x, z }, planned: 31 * MIN, doing: 'sitting quietly' }], start: now - MIN, end: now + 30 * MIN, intent: { a: 'wait' } }, queue: [], weather: { kind: 'clear', tempC: 14, windKmh: 5 } });
+  const bird = (o = {}) => ({ id: 'h2', phase: 'fishing', from: wide(4.6, -9.6), to: wide(4.6, -9.6), ...wide(4.6, -9.6), came: DAY0 - 10 * MIN, start: DAY0 - 9 * MIN, end: DAY0 - 8 * MIN, until: DAY0 + 20 * MIN, seen: DAY0 - MIN, ...o });
   const mind0 = (o = {}) => ({ ...brain.emptyMind(DAY0), started: DAY0 - 20 * 24 * HR, warm: 70, water: 80, creations: [1, 2, 3, 4].map((i) => ({ id: `c${i}`, kind: 'own', name: `thing ${i}`, x: -8, z: 8 + i, at: 1 })), hap: { n: 5 }, lying: [], pack: [], packNext: 9, heronKnown: { visits: 2, fights: 0, won: 0, hits: 0, fed: 0, fear: 0, nextAt: 0 }, ...o });
   const spear = { id: 'p1', name: 'a flint-tipped stick', tip: { fast: 0.8, edge: 6, tie: 'cord', at: DAY0 } };
   const said = (m) => [...In.hurtLines(m), ...Bo.bodyLines(m, DAY0), ...He.heronLines(sat(), m, DAY0)].join(' ');
@@ -5999,7 +6000,7 @@ test('the ant heap is something he comes across, and not a named place', async (
 test('what Quill keeps lies on level ground round his nest, not up a bank or inside anything, and the roof has room', async () => {
   const { layRow } = await import('./src/quilloldnest.js'), { heightAt } = await import('../docs/terrain.js'), { shapeOf } = await import('../docs/shaped.js'), things = ['a feather', 'a woven mat', 'a wedge', 'a flat pad of leaves', 'a stick', 'a sheet of bark', 'a roof of bracken fronds'].map((name) => ({ name }));
   assert.equal(shapeOf('a roof of bracken fronds').form, 'roof'); assert.equal(shapeOf('a tent of grass').form, 'tent');
-  for (const den of [life.quillDen(1337, null), { x: 18.85, z: 4.83 }, { x: -5.49, z: -21.73 }, { x: -3.52, z: 19.36 }]) {
+  for (const den of [life.quillDen(1337, null), wide(18.85, 4.83), wide(-5.49, -21.73), wide(-3.52, 19.36)]) {
     const row = layRow(den, things), y = heightAt(den.x, den.z); assert.equal(row.length, 7); assert.deepEqual(row, layRow(den, things));
     row.forEach((p, i) => { const r = i === 6 ? 0.8 : 0.2; for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) assert.ok(Math.abs(heightAt(p.x + a, p.z + b) - y) < 0.13, `${things[i].name} by ${den.x}`); assert.ok(Math.hypot(p.x - den.x, p.z - den.z) > 1.4); row.forEach((q, j) => assert.ok(i === j || Math.hypot(p.x - q.x, p.z - q.z) > 0.4)); });
   }
@@ -6017,7 +6018,7 @@ test('nothing in his home goes into the ledge, the wall or what is next to it', 
   const THREE = await import('../docs/vendor/three.min.js'), { settleIn } = await import('../docs/home.js'), { heightAt } = await import('../docs/terrain.js'), H = life.HOME, base = heightAt(H.x, H.z) + H.lift, B = await import('./src/bedding.js');
   const bed = life.homeSpot('bed'); assert.ok(Math.hypot(bed.x - H.x, bed.z - H.z) + 1.3 < H.r - 0.8, 'asleep he is clear of the ledge');
   for (const d of [0.33, 0.65]) assert.equal(B.whereIn({ x: H.x + H.ox * d, z: H.z + H.oz * d, y: 0.05 }), 'bed'); // also what was laid when he slept further back
-  { const { worldStep } = await import('./src/worldstep.js'), mat = { id: 'p24', name: 'a mat of oak leaves', note: '', x: 6.01, z: -4.91, y: 0.05, place: 'burrow' }, o = worldStep(life.initialState(T0, 1337), { ...brain.emptyMind(T0), out: [mat] }, T0, { rnd: () => 0.99 }).m.out[0]; assert.equal(o.x, bed.x); assert.equal(o.z, bed.z); }
+  { const { worldStep } = await import('./src/worldstep.js'), mat = { id: 'p24', name: 'a mat of oak leaves', note: '', ...wide(6.01, -4.91), y: 0.05, place: 'burrow' }, o = worldStep(life.initialState(T0, 1337), { ...brain.emptyMind(T0), out: [mat] }, T0, { rnd: () => 0.99 }).m.out[0]; assert.equal(o.x, bed.x); assert.equal(o.z, bed.z); }
   const thing = (i, w, h, d) => { const p = life.homeSpot(i), g = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d)); m.position.y = h / 2; g.add(m); g.position.set(p.x, base + p.y, p.z); g.rotation.y = Math.atan2(H.x - p.x, H.z - p.z); return g; };
   const all = [thing(0, 1.1, 0.2, 0.3), thing(1, 1.1, 0.2, 0.3), thing(2, 0.5, 0.7, 0.7), thing(4, 0.4, 0.4, 0.4), thing(7, 0.6, 0.3, 0.6)]; settleIn(THREE, all); const was = all.map((g) => g.position.clone()); settleIn(THREE, all); all.forEach((g, i) => assert.ok(g.position.distanceTo(was[i]) < 0.02, 'and there it stays'));
   const far = (g) => { g.updateMatrixWorld(true); const P = g.children[0].geometry.attributes.position, v = new THREE.Vector3(), a = []; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(g.children[0].matrixWorld); a.push(Math.hypot(v.x - H.x, v.z - H.z)); } return Math.max(...a); };

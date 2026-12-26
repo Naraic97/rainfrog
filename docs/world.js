@@ -382,7 +382,7 @@ renderer.setAnimationLoop(() => {
   // what makes him hop instead of waddle: a bank to get up, the edge of some water, the step into his home, or somebody new turning up
   {
     const hx = Math.sin(heading), hz = Math.cos(heading), rise = heightAt(fx + hx * 0.7, fz + hz * 0.7) - heightAt(fx, fz), P = life.PLACES.puddle;
-    const wetNow = inWater(fx + hx * 0.5, fz + hz * 0.5) || (stream.level > 0.02 && fx < 5 && fz > -5 && streamAt(fx + hx * 0.4, fz + hz * 0.4).d < 0.5) || Math.hypot(fx + hx * 0.5 - P.x, fz + hz * 0.5 - P.z) < 1.05;
+    const wetNow = inWater(fx + hx * 0.5, fz + hz * 0.5) || (stream.level > 0.02 && fx < 6 && fz > -6 && streamAt(fx + hx * 0.4, fz + hz * 0.4).d < 0.5) || Math.hypot(fx + hx * 0.5 - P.x, fz + hz * 0.5 - P.z) < 1.05;
     if (afloat) hopUntil = Math.min(hopUntil, t); else if (rise > 0.15 || rise < -0.24 || wetNow !== wetWas || (indoors > 0.05 && indoors < 0.95)) hopUntil = t + 0.75;
     wetWas = wetNow;
   }
