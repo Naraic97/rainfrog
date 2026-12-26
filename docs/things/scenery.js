@@ -1,10 +1,10 @@
 // Grass and bushes to fill out the island. Plain scenery: nothing here decides anything.
-import { blades, leafy } from '../handmade.js?v=20261221zzzzzzzzzzv';
-import { PLACES, CAFE } from '../life.js?v=20261221zzzzzzzzzzv';
-import { heightAt, nearWater, underBuilding } from '../terrain.js?v=20261221zzzzzzzzzzv';
-import { addSolids } from '../solid.js?v=20261221zzzzzzzzzzv';
-import { windy } from '../breeze.js?v=20261221zzzzzzzzzzv';
-import { lieOn } from '../resting.js?v=20261221zzzzzzzzzzv';
+import { blades, leafy } from '../handmade.js?v=20261221zzzzzzzzzzw';
+import { PLACES, CAFE } from '../life.js?v=20261221zzzzzzzzzzw';
+import { heightAt, nearWater, underBuilding } from '../terrain.js?v=20261221zzzzzzzzzzw';
+import { addSolids } from '../solid.js?v=20261221zzzzzzzzzzw';
+import { windy } from '../breeze.js?v=20261221zzzzzzzzzzw';
+import { lieOn } from '../resting.js?v=20261221zzzzzzzzzzw';
 
 export default function (ctx) {
   const { THREE, scene } = ctx;
