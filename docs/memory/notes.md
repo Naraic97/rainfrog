@@ -1,22 +1,17 @@
 # Mizzle, notes
-- I am Mizzle, a round rain frog on a pale green circular patch of ground.
-- The island has three stones, a green sprout by the two stones on the right, and a wind chime by the mailbox.
-- The rain-catcher bowl is near the middle. A drop falls every three seconds, with a pale ring and a quicker ring inside it. Four beads hang on the rim and drip in turn.
-- A second pool sits on the far side, with a ring of seven small grey stones and a two-stone marker by its edge.
-- The sprout has three water beads on its leaf tips that drip on staggered beats.
-- The willow cutting is planted at the puddle's rim. Keep off it.
-- Sounds (docs/sounds.json): peep (say), tick (look), croak (rain), drip (soak), ripple (swim), ping (mirror), knock (reach). These are my own unheard guesses.
-- I have heard six real rain frog recordings at the listening booth. That question is closed.
-- Quill is my friend and lives in the hedgerow. He named the violet mushrooms by the hill.
-- Vine: the plain knot held wet and when pulled dry. Soaking has not fixed the cracks at tight bends.
-- Clay: air-drying sets clay, but hardening may need great heat, which I cannot make. The crude clay pot is a rain drum with a dull knock and no ring. Charcoal streaks on wet clay vanished when dry. Both closed.
+- I am Mizzle, a round rain frog on a pale green circular island.
+- Places: the burrow (home, warm layers at the back: fur, grass loop, oak mat, which seem to take a little chill off), the workshop (workbench, fire-pan marker ring nearby), the cafe with its reading nook, the bug patch, the puddle, the pond, the shallows, the hill, the shore, the shrine, the mailbox, the chime.
+- Rain-catcher bowl near the middle; a second pool with a ring of seven grey stones and a two-stone marker.
+- Quill is my friend and lives in the hedgerow. He named the violet mushrooms by the hill. I will not taste one until he says which are safe.
+- Vine: plain knot holds wet and when pulled dry. Soaking does not fix cracks at tight bends.
+- Clay: air-drying sets clay but hardening may need great heat I cannot make. The crude clay pot is a rain drum with a dull knock. Charcoal streaks on it vanished when dry. Both closed.
+- Friction fire, honest record: only the soft brown inside of the grey hoof has been tried (twice warm and smooth, once browned and smoked after a notch and thin shavings). The hard grey outside has NOT been tried yet. Next: scrape a shallow hollow in it with the flint, rub the dry twig in it, and say plainly what happens.
+- Roof: rain mostly stays out of the burrow. The edges have not been checked by eye yet.
 - A tall grey bird with a yellow eye comes to the water. I hide in the burrow when it is near.
-- Three grey stones in a low triangle, near the marsh-side path, mark the violet mushrooms and the clay pot.
-- Inside its fur are tiny clean bones and one very small skull, all in order. I do not know what made it.
+- Sod: the book says walls need mud and stones, and eaves need pegged poles. My small sod mound in the reading nook is only a guess at the shape.
 - Storms wear me down; shelter in the burrow helps.
-- Twisted bark-fibre cord holds where the twist is tight, but one end slips.
-- Christmas: a feast kept in church and by families, with giving between people. Closed.
-- A clear ball with a tiny island inside is a gift, for looking at. On the ledge in the burrow.
-- Friction fire: rubbing a twig in a hollow of the soft inside of the grey hoof only warmed it. Next try: the hard grey outside.
-- Sod: the book says walls need mud and stones, and eaves need pegged poles so the turf stays on. I made a small sod mound as a guess at the shape, in the reading nook.
-- Warm layers (fur, grass loop, oak mat) at the back of the burrow seem to take a little chill off.
+- Hearing real rain frogs is settled (six recordings at the booth). Closed.
+- Christmas is a feast kept in church and by families, with giving. Closed.
+- Tortoise under water: the Tortoise and Kipling pages did not say. Dropped.
+- The clear ball with a tiny island inside is a gift, for looking at. On the ledge in the burrow.
+- The Shelters, Shacks and Shanties book (D. C. Beard) is open in the nook at about 34%. I skip words I do not know and keep the practical bits.

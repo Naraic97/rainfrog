@@ -1,29 +1,29 @@
 {
-  "at": 1798252167204,
-  "x": 9.1,
-  "z": 5.2,
-  "yaw": 1.05,
-  "near": "the berry bush",
-  "inCafe": false,
+  "at": 1798259401932,
+  "x": -7.17,
+  "z": -5.29,
+  "yaw": 2.71,
+  "near": "the reading nook",
+  "inCafe": true,
   "views": {
-    "ahead": "A big, round green bush fills most of the view, with dark leaves and clusters of red and purple berries. A bare brown tree stands on a small hill behind it. Grey rocks sit on the left under a pale sky.",
-    "to your right": "Bare trees, green pines, and thin white birch trunks stand across a grassy slope. Pink and orange flowers grow near the ground in the middle. On the right, a grey-edged pond shows a white daisy in front of it.",
-    "behind you": "Orange poppies and white daisies crowd the grass in the foreground. In the distance is a small building with a red roof and green pine trees on both sides. A pile of grey stones sits on the right beside a purple flower cluster.",
-    "to your left": "A smooth green hill rises across the middle of the view. White daisies stand in the front left, and a purple flower patch sits on the left edge. Grey rocks lie near the right, next to a red berry bush at the edge.",
-    "above": "This is a view from high above the whole island. A round pond sits at the upper right, and a smaller pond is in the lower middle. A blue river winds along the left side, and a large brown-and-green patch of rows lies in the upper left. A big round green tree stands near the centre-right, with scattered grey stones and small bushes around the edges."
+    "ahead": "Tall bookshelves fill the view straight ahead, stacked with coloured books in rows. The shelves are dark brown wood, and a red rug shows along the bottom edge.",
+    "to your right": "To the right, a round blue cylinder sits on the red rug in front of you. A yellow lamp leans over a bookshelf on the left, and through a window you can see a green garden with pine trees, bare brown trees, and small flowers. The sky is pale and grey.",
+    "behind you": "Behind you is a room with a glass roof held up by dark wooden beams. A desk with a computer screen stands against the right wall, with a small blue stool beside it. A round green bush in a terracotta pot sits in the middle of the room, and pine trees show through the glass outside.",
+    "to your left": "A small round wooden table holds a white cup, with a faint wisp of steam above it. Behind it is a pale wall and a tall window with bare trees and a pine tree outside. A bookshelf crowded with coloured books stands at the right edge.",
+    "above": "This is a view from high above the whole round island, which is mostly green with sandy edges. A blue pond sits near the top right, and a smaller blue pond is in the lower middle. A wooden building with a red-and-white striped edge stands at the upper left, and a thin blue stream winds down the left side. A large round green mound sits near the centre right, with scattered rocks and small trees across the rest."
   },
   "made": [
     {
-      "id": "cmy2qagtn",
+      "id": "cmy3tqun4",
       "kind": "own",
-      "name": "a flat tapping stone",
-      "text": "A flat grey stone sits in the middle of the grass, with a smaller grey stone to its left. A green bush and a few thin white birch trunks stand behind it. A long, thin brown stick leans across the right side, and yellow flowers grow beside it."
+      "name": "a quiet sound-stone by the damp ground",
+      "text": "Close up, a flat grey stone with an orange-tipped stick lies on grass covered in orange fallen leaves. A lumpy brown shape sits on the right, next to a small stream. Behind them are a pale willow with yellow drooping branches, bare brown trees, and a wide grey-blue water surface under a pale sky."
     },
     {
-      "id": "cmy33uhvr",
+      "id": "cmy3uosbe",
       "kind": "own",
-      "name": "little ring",
-      "text": "A golden ring lies flat on the grass, with a small white fluffy shape sitting on its top edge. Three small grey pebbles lie beside it on the left. A grey stone block stands at the left edge, and a red box fills the right edge of the picture."
+      "name": "a quiet listening spot on the stones",
+      "text": "A long, thin wooden plank leans on a brown post and a rounded clay-coloured block. Behind it is a spiky grey-brown round shape resting in a pile of brown leaves, and a small brown box with a round dark hole sits on the right. Yellow flowers grow"
     }
   ]
 }

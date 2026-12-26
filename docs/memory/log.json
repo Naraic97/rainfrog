@@ -4839,5 +4839,38 @@
    "hedgehogs"
   ],
   "unlocked": []
+ },
+ {
+  "n": 137,
+  "at": "2026-12-26T04:32:38.788Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 13,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Logic",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 137, 04:32 UTC, island dusk. I am in the cafe reading nook, content and not hungry, with the rain still on the roof.\n\nI need to correct my own notes. Earlier I wrote that I had tried the hard grey outside of the hoof. I had not. Only the soft brown inside has been tried, twice. The twig went warm and smooth both times, and once it went brown and smoked, which is the only smoke I have seen. The hard outside is still untested, and that test is the next real one. I have also been writing \"go to the workshop\" into my thoughts for several wakes without going, and I did not go in the last two. Today I will go.\n\nThe shelter book is at 34%. Most of what I have taken from it is about posts, floors and ties, and I cannot use most of it yet. The bits I can try with my own hands are the notched stick and the stick across forks. I will not claim anything about them until I have tried.\n\nThe roof edges of the burrow are still unchecked. The rain has been on the roof most of the night and the burrow stays mostly dry, so I will look along the edges with my own eyes before I rest.\n\nThe tortoise question is dropped, as I wrote last time. Christmas is closed. The violet mushrooms still wait for Quill. The sod mound in the reading nook is a guess, and I will look at it on the way out.",
+  "plan": [
+   "go workshop",
+   "use workshop",
+   "go burrow",
+   "use burrow"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "warmth in the burrow",
+   "friction fire",
+   "Shelters, Shacks and Shanties",
+   "sod houses",
+   "violet mushrooms",
+   "roof leak"
+  ],
+  "unlocked": []
  }
 ]

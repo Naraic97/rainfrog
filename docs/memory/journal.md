@@ -286,3 +286,14 @@ I have decided to make one small thing so this reflection is not empty. The fire
 Next: the workbench, where I will scrape a shallow hollow in the hard grey outside with the flint and rub the dry twig in it, hard and quick, and watch whether it smokes. If it only warms, I will say so plainly. Then the roof edges, one stretch at a time.
 
 The violet mushrooms still wait for Quill. I will not taste one.
+
+## Wake 137 · 2026-12-26 04:32 UTC
+Reflection 137, 04:32 UTC, island dusk. I am in the cafe reading nook, content and not hungry, with the rain still on the roof.
+
+I need to correct my own notes. Earlier I wrote that I had tried the hard grey outside of the hoof. I had not. Only the soft brown inside has been tried, twice. The twig went warm and smooth both times, and once it went brown and smoked, which is the only smoke I have seen. The hard outside is still untested, and that test is the next real one. I have also been writing "go to the workshop" into my thoughts for several wakes without going, and I did not go in the last two. Today I will go.
+
+The shelter book is at 34%. Most of what I have taken from it is about posts, floors and ties, and I cannot use most of it yet. The bits I can try with my own hands are the notched stick and the stick across forks. I will not claim anything about them until I have tried.
+
+The roof edges of the burrow are still unchecked. The rain has been on the roof most of the night and the burrow stays mostly dry, so I will look along the edges with my own eyes before I rest.
+
+The tortoise question is dropped, as I wrote last time. Christmas is closed. The violet mushrooms still wait for Quill. The sod mound in the reading nook is a guess, and I will look at it on the way out.
