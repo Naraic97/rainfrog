@@ -6,7 +6,7 @@ import { growth } from './growth.js?v=20261221zzzzzzzzzzt';
 import { portrait } from './portrait.js?v=20261221zzzzzzzzzzt';
 import * as THREE from 'three';
 import { plantParts, plantMaterial, KINDS as GROWN } from './plants.js?v=20261221zzzzzzzzzzt';
-import { treeById } from './trees.js?v=20261221zzzzzzzzzzt';
+import { treeById, burntBy } from './trees.js?v=20261221zzzzzzzzzzt';
 import { REEDS } from './reeds.js?v=20261221zzzzzzzzzzt';
 import { NETTLES } from './nettles.js?v=20261221zzzzzzzzzzt';
 import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzzzzt';
@@ -107,7 +107,7 @@ function plantInfo(id, L) {
     const t = treeById(id.slice(5)), w = t && (L.woods || []).find((x) => x.id === t.kind), S = (t && (L.trees || {})[t.id]) || {}; if (!w) return { ...none, title: 'A tree' };
     const on = S.down ? [] : (G.boughs || {})[t.kind] || [], knows = w.props.filter((p) => p.at).length, now = [w.about];
     if (S.down) now.push(S.logs > 0 ? 'It has been cut down, and lies where it fell.' : S.grown > 0.03 ? 'It was cut down, and is growing again.' : 'It has been cut down. Only the stump is left.'); else if (S.cut > 0.02) now.push('It has been cut into, but still stands.');
-    if (S.struck) now.push('Lightning has struck it.'); if (!S.down && (S.bare || S.low)) now.push('Some of its bark has been pulled off.'); if (on.length) now.push(`On it just now: ${on.join(', ')}.`);
+    if (S.struck) now.push(S.down ? 'Lightning struck it once.' : burntBy(S, L.now || Date.now()).k < 1 ? 'Lightning has struck it.' : 'Lightning struck it, and it burned from the inside. One side of it is black, and the branches there are dead.'); if (!S.down && (S.bare || S.low)) now.push('Some of its bark has been pulled off.'); if (on.length) now.push(`On it just now: ${on.join(', ')}.`);
     return { ...none, title: w.name, now, good: [...w.props.filter((p) => p.good).map((p) => p.text), ...((G.gives || {})[t.kind] || [])], bad: w.props.filter((p) => !p.good).map((p) => p.text), his: knows ? `He has found out ${knows} of ${w.props.length} things about its wood so far.` : 'He has not found out anything about it yet.' };
   }
   const [kind, place] = id.split('@'), p = place ? (L.scenery || {})[kind] : (G.kinds || {})[id]; if (!p) return { ...none, title: place ? 'Something' : none.title }; const left = id === 'nettle' && Number.isFinite(L.nettles) ? [L.nettles, NETTLES.length] : id === 'reeds' && Number.isFinite(L.reeds) ? [L.reeds, REEDS.length] : null, now = [p.about, p.nowIs, (p.left || {})[place]].filter(Boolean);

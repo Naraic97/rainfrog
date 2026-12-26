@@ -99,6 +99,32 @@ function parts(t) { // everything about one tree standing at its foot, before it
   if (t.kind === 'willow') { P('trunk', 0, 0, 0, w, H, w, 0x7f7462, 0, a0); for (let k = 0; k < 4; k++) limb(a0 + k * 1.57, H * 0.75, 0.55, 0.8, 0.8, 0x7f7462); const c = pick([0xa9ba72, 0x9fb169, 0xb2c17c]); for (let k = 0; k < 5; k++) { const a = a0 + k * 1.57, q = k < 4 ? 0.4 : 0; P('blob', Math.cos(a) * q, H + (k === 4 ? 0.34 : 0.14), Math.sin(a) * q, 0.68, 0.46, 0.68, c, 0, a); } for (let k = 0; k < 26; k++) { const a = a0 + k * 0.2417, q = 0.5 + 0.1 * (k % 3); P('strand', Math.cos(a) * q, H + 0.06 - 0.06 * (k % 3), Math.sin(a) * q, 1, 0.75 + 0.4 * ((k * 7) % 5) / 5, 1, k % 2 ? c : 0x93a660); } }
   return out;
 }
+// One that the lightning struck, and that burned from the inside afterwards. The fire went up one side of it: there the bark is off in a long pale strip,
+// the wood is black, and the branches are dead. The other side lives. k: how far the burning has got, 0 to 1; days: how long ago it was
+export const BURNS_H = 3;
+export const burntBy = (S, now) => (S && S.struck ? { k: Math.min(1, Math.max(0, (now - S.struck) / (BURNS_H * 3600_000))), days: Math.max(0, (now - S.struck) / 86400_000) } : null);
+export const burntSide = (t) => Math.atan2(-t.x, -t.z) + 0.5 * Math.sin(t.rot * 7); // toward the middle of the island, more or less: x is the sine of it and z the cosine
+const CHAR = 0x1d1a18, mixed = (c, d, k) => { const f = (sh) => Math.round(((c >> sh) & 255) * (1 - k) + ((d >> sh) & 255) * k) << sh; return f(16) | f(8) | f(0); }, dark = (c, k) => mixed(c, CHAR, k);
+const reach = (x) => { const l = x.geo === 'limb' || x.geo === 'twig' ? x.sy : 0, lean = -(x.rz || 0); return [x.x + Math.cos(x.ry || 0) * Math.sin(lean) * l, x.z - Math.sin(x.ry || 0) * Math.sin(lean) * l]; }; // where the far end of it is
+// a part of it as the fire left it, or null if it is gone
+export function scorched(t, x, b) {
+  if (x.geo === 'trunk') return { ...x, c: dark(x.c, 0.3 * b.k) }; if (x.geo === 'ring') return x;
+  if (x.geo === 'cone') { const n = Math.round((x.y - 0.98 - t.up) / 0.4); return b.k < 0.3 || n > 1 ? x : n < 1 ? null : { ...x, c: mixed(x.c, 0x6b4a2c, 0.75 * b.k) }; } // a pine: the lowest of it burned off, and the next went brown
+  const a = burntSide(t), [ex, ez] = reach(x), side = Math.sin(a) * ex + Math.cos(a) * ez, off = Math.hypot(ex, ez), into = off > 0.05 ? side / off : 0, wood = x.geo === 'limb' || x.geo === 'twig';
+  if (into < 0.3 || b.k < 0.3) return x;
+  return wood ? { ...x, c: dark(x.c, 0.9 * b.k) } : null; // no leaf, bud or tail on that side
+}
+// what the fire added: the strip, the black, the hollow at the foot, and the ash round it until the rain has taken it
+export function burnMarks(t, b, ground) {
+  const K = KINDS[t.kind], H = K.h + t.up, w = K.wide, a0 = burntSide(t), r = dice(Number(t.id.slice(1)) * 331 + 5), out = [], R = (y) => w * (0.135 - 0.05 * Math.min(1, y / H));
+  const on = (a, y, sx, sy, sink, c) => { const q = R(y) - sink; out.push({ geo: 'wedge', x: Math.sin(a) * q, y, z: Math.cos(a) * q, sx, sy, sz: sx, c }); };
+  if (b.k > 0.15) for (let i = 0; i < 15; i++) { const u = i / 14, a = a0 + (u - 0.5) * 3.6, mid = 1 - Math.abs(u - 0.5) * 2, tall = b.k * (0.12 + 0.62 * mid * mid + 0.16 * r()) * Math.min(H, 2.2) * 0.62; on(a, tall * 0.75, w * 0.045, tall, w * 0.034, i % 3 ? CHAR : 0x2b2522); } // tongues of black, highest in the middle
+  const n = Math.ceil(H / 0.045), twist = (y) => a0 + 0.55 * (y / H) + 0.05 * Math.sin(y * 9); for (let i = 0; i <= n; i++) { const y = 0.3 + (H * 0.94 - 0.3) * (i / n), a = twist(y), thin = 0.6 + 0.4 * Math.sin(i * 0.61); on(a, y, w * 0.036 * (0.8 + 0.3 * thin), 0.24, w * 0.017, b.k > 0.3 ? 0x2b2522 : 0x6d5236); on(a, y, w * 0.025 * (0.85 + 0.25 * thin), 0.2, w * 0.003, y < 0.9 && b.k > 0.5 ? dark(K.heart, 0.55) : K.heart); } // the bark off from top to foot, turning a little as it comes down
+  if (b.k > 0.3 && t.kind === 'pine') for (let i = 0; i < 7; i++) { const a = a0 + (r() - 0.5) * 2.4, y = 0.72 + t.up + 0.09 * i; out.push({ geo: 'limb', x: 0, y, z: 0, sx: 0.45, sy: 0.3 + 0.3 * r(), sz: 0.45, ry: a - Math.PI / 2, rz: -(1.15 + 0.3 * r()), c: 0x2b2522 }); } // dead boughs, where the needles were
+  if (b.k > 0.5) { on(a0, 0.16, w * 0.062, 0.24, w * 0.036, 0x080706);
+    const left = Math.max(0, 1 - b.days / 14); if (left > 0.05) for (let i = 0; i < 46; i++) { const a = a0 + (r() - 0.5) * (i < 26 ? 2.4 : 6), q = w * 0.14 + r() * 0.34, x = Math.sin(a) * q, z = Math.cos(a) * q, size = (0.018 + 0.036 * r()) * (0.5 + 0.5 * left); out.push({ geo: 'wedge', x, y: ground(x, z), z, sx: size, sy: 0.008, sz: size * (0.6 + 0.4 * r()), c: i % 3 ? 0x34302d : 0x85817b }); } }
+  return out;
+}
 export function makeTrees(THREE, scene, windy = null) {
   const up = (g) => { g.translate(0, 0.5, 0); return g; };
   const geos = { trunk: up(new THREE.CylinderGeometry(0.085, 0.135, 1, 14)), limb: up(new THREE.CylinderGeometry(0.028, 0.048, 1, 6)), blob: leafy(THREE, [[0, 0, 0, 0.6]], 84, 0.15, 3), cone: lit(THREE, new THREE.ConeGeometry(0.55, 0.95, 16, 3), 0.62, 1.12), strand: new THREE.CylinderGeometry(0.026, 0.006, 1, 5).translate(0, -0.5, 0), ring: new THREE.CylinderGeometry(0.1335, 0.1345, 0.022, 9, 1, true, 0, 2.2), stump: up(new THREE.CylinderGeometry(0.125, 0.14, 1, 11)), face: new THREE.CylinderGeometry(0.112, 0.112, 1, 11), wedge: new THREE.SphereGeometry(1, 9, 6), twig: up(new THREE.CylinderGeometry(0.72, 1, 1, 5, 1, true)), bud: new THREE.OctahedronGeometry(1), leaf: leafShape(THREE) };
@@ -142,21 +168,23 @@ export function makeTrees(THREE, scene, windy = null) {
       m.compose(p.set(part.x, part.y, part.z), q2.setFromEuler(e.set(part.rx || 0, part.ry || 0, part.rz || 0, 'YXZ')), s.set(part.sx, part.sy, part.sz)); (lists[part.geo] = lists[part.geo] || []).push([tm.clone().multiply(m), part.c]); }, when = now > 1e11 ? now : Date.now(), at6 = sixHours(when);
     if (stood.at !== at6) { stood.at = at6; stood.of.clear(); }
     // a crown standing as it was is not worked out again: there are thousands of twigs, and a tree coming down is drawn many times over
-    const stand = (t, all) => { let had = stood.of.get(t.id); if (!had) { const was = lists; lists = {}; crown(t, all, when, 1, add); had = lists; lists = was; stood.of.set(t.id, had); } for (const [g, l] of Object.entries(had)) { const to = lists[g] = lists[g] || []; for (const x of l) to.push(x); } };
+    const stand = (t, all, add, key) => { let had = stood.of.get(key); if (!had) { const was = lists; lists = {}; crown(t, all, when, 1, add); had = lists; lists = was; stood.of.set(key, had); } for (const [g, l] of Object.entries(had)) { const to = lists[g] = lists[g] || []; for (const x of l) to.push(x); } };
     for (const t of TREES) {
       const S = state[t.id], K = KINDS[t.kind], all = look.get(t.id);
       if (!S || !S.down) {
-        if (sheds(t.kind)) stand(t, all); else for (const x of all) add(t, x, 1);
+        const b = burntBy(S, when), put = b ? (o, x, size) => { const y = scorched(o, x, b); if (y) add(o, y, size); } : add;
+        if (sheds(t.kind)) stand(t, all, put, b ? `${t.id}/${b.k.toFixed(2)}` : t.id); else for (const x of all) put(t, x, 1);
+        if (b) for (const x of burnMarks(t, b, (dx, dz) => (heightAt(t.x + dx * t.s, t.z + dz * t.s) - t.y + 0.022) / t.s)) add(t, x, 1);
         if (S && S.cut > 0.02) { const d = 0.135 * K.wide, a = S.side || 0, k = Math.min(1, S.cut); add(t, { geo: 'wedge', x: Math.sin(a) * d * 0.52, y: 0.3 / t.s + 0.1, z: Math.cos(a) * d * 0.52, sx: d * 0.6, sy: 0.03 + 0.1 * k, sz: d * 0.6, c: K.heart }, 1); }
         if (S && S.bare) { const a = (S.side || 0) + 0.9, d = 0.12 * K.wide; add(t, { geo: 'wedge', x: Math.sin(a) * d * 0.62, y: 0.62, z: Math.cos(a) * d * 0.62, sx: d * 0.75, sy: 0.2, sz: d * 0.75, c: K.heart }, 1); }
         if (S && S.low) { const a = S.low.side || 0, d = 0.135 * K.wide, n = Math.min(3, S.low.n || 1); add(t, { geo: 'wedge', x: Math.sin(a) * d * 0.56, y: 0.13 + 0.03 * n, z: Math.cos(a) * d * 0.56, sx: d * 0.62, sy: 0.07 + 0.035 * n, sz: d * 0.62, c: K.under || 0x8a5a38 }, 1); } // the bark is off low down, and what was under it is darker and redder than the wood
         continue;
       }
       // what is left standing, and what lies on the ground
-      const h = 0.24 / t.s; if (t.kind === 'hazel') for (let k = 0; k < 7; k++) add(t, { geo: 'stump', x: Math.cos(k * 0.9) * 0.1, y: 0, z: Math.sin(k * 0.9) * 0.1, sx: 0.3, sy: h * (0.7 + 0.1 * (k % 3)), sz: 0.3, c: K.heart }, 1);
-      else { add(t, { geo: 'stump', x: 0, y: 0, z: 0, sx: K.wide, sy: h, sz: K.wide, c: all[0].c }, 1); add(t, { geo: 'face', x: 0, y: h, z: 0, sx: K.wide, sy: 0.012, sz: K.wide, c: K.heart }, 1); }
+      const h = 0.24 / t.s, bark = S.struck ? dark(all[0].c, 0.7) : all[0].c; if (t.kind === 'hazel') for (let k = 0; k < 7; k++) add(t, { geo: 'stump', x: Math.cos(k * 0.9) * 0.1, y: 0, z: Math.sin(k * 0.9) * 0.1, sx: 0.3, sy: h * (0.7 + 0.1 * (k % 3)), sz: 0.3, c: K.heart }, 1);
+      else { add(t, { geo: 'stump', x: 0, y: 0, z: 0, sx: K.wide, sy: h, sz: K.wide, c: bark }, 1); add(t, { geo: 'face', x: 0, y: h, z: 0, sx: K.wide, sy: 0.012, sz: K.wide, c: K.heart }, 1); }
       const f = falling.get(t.id), u = f ? Math.min(1, (now - f) / 1900) : 1, dir = S.dir || 0, tilt = fallen(t, dir) * u * u, left = S.logs0 ? S.logs / S.logs0 : 0;
-      if (left > 0) { const had = S.down > 1e11 ? S.down : when, bareNow = sheds(t.kind) && leafOn(t.kind, had) < 0.6, leafy = (u < 1 || now - S.down < 40 * 3600_000) && !bareNow; if (bareNow && left >= 1) { if (!wood.has(t.id)) wood.set(t.id, branches(t.kind, t.id, all)); for (const x of wood.get(t.id).wood) add(t, { ...x, y: x.y + 0.14 }, 1, tilt, dir); } for (const x of all) { const solid = x.geo === 'trunk' || x.geo === 'limb' || x.geo === 'ring'; if (!solid && (!leafy || left < 1)) continue; if (x.geo === 'ring' && x.y > (K.h + t.up) * left) continue; if (x.geo === 'limb' && left < 1) continue; add(t, { ...x, x: x.x, y: x.y + 0.14, ...(x.geo === 'trunk' ? { sy: x.sy * left * (bareNow && left >= 1 ? wood.get(t.id).stop : 1) } : {}), ...(!solid && u >= 1 ? { sx: x.sx * 0.8, sy: x.sy * 0.8, sz: x.sz * 0.55 } : {}) }, 1, tilt, dir); } }
+      if (left > 0) { const had = S.down > 1e11 ? S.down : when, bareNow = sheds(t.kind) && leafOn(t.kind, had) < 0.6, leafy = (u < 1 || now - S.down < 40 * 3600_000) && !bareNow; if (bareNow && left >= 1) { if (!wood.has(t.id)) wood.set(t.id, branches(t.kind, t.id, all)); for (const x of wood.get(t.id).wood) add(t, { ...x, y: x.y + 0.14 }, 1, tilt, dir); } for (const x of all) { const solid = x.geo === 'trunk' || x.geo === 'limb' || x.geo === 'ring'; if (!solid && (!leafy || left < 1)) continue; if (x.geo === 'ring' && x.y > (K.h + t.up) * left) continue; if (x.geo === 'limb' && left < 1) continue; add(t, { ...x, x: x.x, y: x.y + 0.14, ...(x.geo === 'trunk' ? { c: bark, sy: x.sy * left * (bareNow && left >= 1 ? wood.get(t.id).stop : 1) } : {}), ...(!solid && u >= 1 ? { sx: x.sx * 0.8, sy: x.sy * 0.8, sz: x.sz * 0.55 } : {}) }, 1, tilt, dir); } }
       // it comes again: shoots from the root, or a seedling beside it
       if (S.grown > 0.03) { const o = { ...t, x: t.x + (S.seedling ? 0.45 : 0), z: t.z + (S.seedling ? 0.3 : 0) }; const z = Math.max(0.1, S.grown); if (sheds(t.kind)) crown(o, all, when, z, add); else for (const x of all) add(o, x, z); }
     }
@@ -173,7 +201,7 @@ export function makeTrees(THREE, scene, windy = null) {
       if (!over) for (const o of tall.concat(this.others)) { const ox = o.x - to.x, oz = o.z - to.z, u = (ox * dx + oz * dz) / (L * L), off = Math.hypot(ox - dx * u, oz - dz * u), R = o.r + 0.55; if (off < R && u * L > L - 2.4 - R && u * L < L + R) most = Math.min(most, (u * L - Math.sqrt(R * R - off * off)) / L); }
       const want = Math.max(Math.min(1, 3.4 / L), most); near += (want - near) * (want < near ? 1 - Math.exp(-dt * 14) : 1 - Math.exp(-dt * 1.6)); if (near < 0.999) camera.position.lerp(to, 1 - near);
     },
-    set(next, now) { const s2 = JSON.stringify(next || {}) + sixHours(now); if (s2 === sig) return; season = sixHours(now); for (const [id, S] of Object.entries(next || {})) if (S.down && !first && !(state[id] && state[id].down)) falling.set(id, now); sig = s2; first = false; state = next || {}; draw(now); },
+    set(next, now) { const s2 = JSON.stringify(next || {}) + sixHours(now) + Object.values(next || {}).map((S) => { const b = burntBy(S, now); return b ? `/${Math.floor(b.k * 8)}` : ''; }).join(''); if (s2 === sig) return; season = sixHours(now); for (const [id, S] of Object.entries(next || {})) if (S.down && !first && !(state[id] && state[id].down)) falling.set(id, now); sig = s2; first = false; state = next || {}; draw(now); },
     update(now) { if (sixHours(now) !== season) { season = sixHours(now); draw(now); } if (!falling.size) return; draw(now); for (const [id, at] of falling) if (now - at > 2100) falling.delete(id); },
   };
 }
