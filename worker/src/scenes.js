@@ -37,7 +37,7 @@ const SPUN = /\b(?:spin|spins|spinning|twirl\w*|drill(?:s|ing)?)\s+(?:(?:the|my|
 const spun = (sc) => (sc.tool && STICKISH.test(sc.tool.name || '') ? sc : { ...sc, work: sc.work && !/\b(flint|flake)\b/i.test(sc.work.name || '') ? sc.work : sc.tool, tool: oneStick(sc.tool || { id: 'stick' }) });
 export function actOf(intent) {
   if (/\bover (?:his|my|a) knee\b/i.test(intent || '')) return 'bend';
-  if (twirls(intent || '') || SPINRUB.test(intent || '') || SPUN.test(intent || '')) return 'drill'; // a stick worked for heat stands between his palms and turns
+  if (twirls(intent || '') || SPINRUB.test(intent || '') || SPUN.test(intent || '') || /\b(?:stick|twig|spindle) (?:\w+ )?(?:spun|twirled)\b/i.test(intent || '')) return 'drill'; // a stick worked for heat stands between his palms and turns
   const s = String(intent || '').replace(/^\W*(?:to|try to|i will|and see)\s+/i, '').split(/\b(?:to see|so that|because|and see|until|in case|hoping)\b/i)[0]; let best = null;
   for (const [k, re] of ACTS) { const m = s.match(re); if (m && (!best || m.index < best.i)) best = { k, i: m.index }; }
   return best ? best.k : 'look';
@@ -110,7 +110,7 @@ const handsAlone = (items) => ({ work: (items || []).find((i) => (matterOf(i) ||
 export function sceneOf(m, req, items, verdict, made = []) {
   const says = req.intent, on = standing(m, req), act0 = actOf(says), noStick = act0 === 'drill' && !SPUN.test(says) && !on && !(items || []).some((i) => STICKISH.test(i.name || '')), act = noStick ? 'rub' : act0, bareHands = noStick ? handsAlone(items) : null, // with no stick there is nothing to spin, and he is only rubbing
     h = bareHands || handsOf(says, items || [], on, act, !!(req.on || []).length), e = endOf(verdict.what, made);
-  const at = act === 'drill' && SPUN.test(says) ? spun({ work: h.work, tool: h.tool }) : h; if (act === 'drill' && !on && !at.work) at.work = namedIn(m, says, [at.tool, h.cord]);
+  const at = act === 'drill' && SPUN.test(says) ? spun({ work: h.work, tool: h.tool }) : h; if (act === 'drill' && !on && (!at.work || h.cord && STICKISH.test(at.work.name || ''))) at.work = namedIn(m, says, [at.tool, h.cord]) || at.work;
   return { act, n: timesOf(says), hard: forceOf(says), end: e, ...more(says, verdict.what, { act, end: e, work: at.work, tool: at.tool }), mood: moodOf(e, verdict.what), say: saysBefore(says), after: saysAfter(verdict.what), work: asWas(at.work), tool: asWas(at.tool), ...(h.bow ? { bow: asWas(h.bow) } : {}), ...(h.cord ? { cord: asWas(h.cord) } : {}), ...(!on && !h.work && h.tool && (req.on || []).length ? { up: 1 } : {}), ...(on ? { on: { ...asWas(on), x: on.x, z: on.z } } : {}), ...(made.length ? { got: asWas(made[0]) } : {}) };
 }
 // only the last few are kept whole, so that it does not grow
