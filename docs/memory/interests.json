@@ -4,11 +4,11 @@
    "key": "friction fire",
    "name": "friction fire",
    "strength": 4,
-   "why": "The bow drill has caught once and the fire is burning at the burrow. Keeping it fed is the job now.",
+   "why": "The bow drill caught once and the fire is burning at the front of the burrow. Keeping it fed through the wet is the job now.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 144,
-   "mentions": 11,
+   "last": 145,
+   "mentions": 12,
    "history": [
     [
      134,
@@ -53,6 +53,10 @@
     [
      144,
      4
+    ],
+    [
+     145,
+     4
     ]
    ]
   },
@@ -63,8 +67,8 @@
    "why": "Three strikes, no catch yet. One pinch of dry shavings is the next try.",
    "first": 143,
    "firstAt": "2026-12-26 14:35 UTC",
-   "last": 144,
-   "mentions": 2,
+   "last": 145,
+   "mentions": 3,
    "history": [
     [
      143,
@@ -72,6 +76,10 @@
     ],
     [
      144,
+     3
+    ],
+    [
+     145,
      3
     ]
    ]
@@ -83,8 +91,8 @@
    "why": "The fur, grass loop and oak mat take the edge off the chill.",
    "first": 131,
    "firstAt": "2026-12-25 18:31 UTC",
-   "last": 143,
-   "mentions": 13,
+   "last": 145,
+   "mentions": 14,
    "history": [
     [
      131,
@@ -136,6 +144,10 @@
     ],
     [
      143,
+     3
+    ],
+    [
+     145,
      3
     ]
    ]
@@ -251,8 +263,8 @@
    "why": "It comes to the water and watches me. I stay out of its way.",
    "first": 119,
    "firstAt": "2026-12-25 00:24 UTC",
-   "last": 144,
-   "mentions": 22,
+   "last": 145,
+   "mentions": 23,
    "history": [
     [
      119,
@@ -341,6 +353,10 @@
     [
      144,
      2
+    ],
+    [
+     145,
+     2
     ]
    ]
   },
@@ -351,13 +367,9 @@
    "why": "Quill lives near. I want to ask him about the tall ones' coverings.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 144,
-   "mentions": 81,
+   "last": 145,
+   "mentions": 82,
    "history": [
-    [
-     97,
-     2
-    ],
     [
      98,
      2
@@ -513,6 +525,10 @@
     [
      144,
      2
+    ],
+    [
+     145,
+     2
     ]
    ]
   },
@@ -523,11 +539,15 @@
    "why": "The practical bits about posts, floors and ties, and the notched stick.",
    "first": 144,
    "firstAt": "2026-12-26 15:56 UTC",
-   "last": 144,
-   "mentions": 1,
+   "last": 145,
+   "mentions": 2,
    "history": [
     [
      144,
+     2
+    ],
+    [
+     145,
      2
     ]
    ]
@@ -539,8 +559,8 @@
    "why": "Waiting for Quill to say which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 143,
-   "mentions": 27,
+   "last": 145,
+   "mentions": 28,
    "history": [
     [
      117,
@@ -649,6 +669,62 @@
     [
      143,
      2
+    ],
+    [
+     145,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "roof leak",
+   "name": "roof leak",
+   "strength": 2,
+   "why": "The rain gets in along the middle seam, halfway back. I keep the fire and shavings away from it.",
+   "first": 134,
+   "firstAt": "2026-12-26 00:31 UTC",
+   "last": 145,
+   "mentions": 10,
+   "history": [
+    [
+     134,
+     2
+    ],
+    [
+     135,
+     2
+    ],
+    [
+     136,
+     2
+    ],
+    [
+     137,
+     2
+    ],
+    [
+     138,
+     2
+    ],
+    [
+     139,
+     2
+    ],
+    [
+     140,
+     2
+    ],
+    [
+     141,
+     2
+    ],
+    [
+     142,
+     2
+    ],
+    [
+     145,
+     2
     ]
    ]
   },
@@ -712,54 +788,6 @@
    "history": [
     [
      143,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "roof leak",
-   "name": "roof leak",
-   "strength": 2,
-   "why": "The rain gets in along the middle seam, halfway back.",
-   "first": 134,
-   "firstAt": "2026-12-26 00:31 UTC",
-   "last": 142,
-   "mentions": 9,
-   "history": [
-    [
-     134,
-     2
-    ],
-    [
-     135,
-     2
-    ],
-    [
-     136,
-     2
-    ],
-    [
-     137,
-     2
-    ],
-    [
-     138,
-     2
-    ],
-    [
-     139,
-     2
-    ],
-    [
-     140,
-     2
-    ],
-    [
-     141,
-     2
-    ],
-    [
-     142,
      2
     ]
    ]
@@ -3015,8 +3043,8 @@
    "why": "How turf is held at the eaves. My small mound is only a guess.",
    "first": 133,
    "firstAt": "2026-12-25 22:30 UTC",
-   "last": 143,
-   "mentions": 11,
+   "last": 145,
+   "mentions": 12,
    "history": [
     [
      133,
@@ -3060,6 +3088,10 @@
     ],
     [
      143,
+     1
+    ],
+    [
+     145,
      1
     ]
    ]
@@ -4437,12 +4469,12 @@
   {
    "text": "to strike the hoof's hard edge against the flint once more, over one pinch of dry shavings",
    "first": 134,
-   "last": 144
+   "last": 145
   },
   {
    "text": "to keep the fire fed with dry sticks through the wet",
    "first": 142,
-   "last": 144
+   "last": 145
   }
  ],
  "pastWants": [

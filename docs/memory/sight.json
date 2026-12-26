@@ -1,16 +1,29 @@
 {
-  "at": 1798300437210,
-  "x": 4.34,
-  "z": -3.55,
-  "yaw": -0.89,
-  "near": "the burrow",
+  "at": 1798302748600,
+  "x": -13.56,
+  "z": 2.95,
+  "yaw": -1.49,
+  "near": "the running water",
   "inCafe": false,
   "views": {
-    "ahead": "A pale grey sky fills the top of the picture, with dark brown tree trunks framing the left and right edges. Ahead, a dark brown mound sits in a flat, pale green circle of ground with a small dark stump beside it. A grey stack of rocks is on the left, and tall dark green cone-shaped trees stand farther back. On the right, a building with a red and white striped awning has a sign reading \"NET CAFE.\" Pink flowers grow i",
-    "to your right": "Most of the picture is a large, dark brown tree trunk filling the upper middle. A flat tan slab sticks out on the right, and brown ground fills the bottom. At the far left edge, you can see a small part of the building with a striped awning and a green potted bush.",
-    "behind you": "The walls and floor are brown, and the light is dim. A pile of orange and brown leaves lies on the ground in the middle. On the left, a clear glass ball sits on a small brown base, with a tiny green tree inside. A small tan roll lies on the ledge, and a dark grey block rests at the far right.",
-    "to your left": "A large dark brown wall fills the left side, with a flat tan ledge in front of it and brown ground at the bottom. On the right, two tree trunks rise up near a grey stack of rocks. A pink flower and a bare, thin tree are visible at the edges.",
-    "above": "This is a view from high above, showing mostly green ground. A large brown fenced patch with rows of green plants sits on the left, with a red and white striped post beside it. A round blue pond with pale spots is at the top right, and a small blue pool is near the bottom middle. A thin blue stream winds along the far left edge"
+    "ahead": "A tall dark green pine stands ahead, with a second, smaller pine to its left. A round reddish-brown pot sits on the grass in front of the big pine. Pale blue water runs in a stream on the right, with grey stones along its edge. A bare-branched tree and a pale sky fill the top of the view.",
+    "to your right": "A dark green pine stands to your right, with a reddish-brown pot tipped over on the grass beside it. On the far right is a wooden open-sided shelter with a brown sloped roof and colourful strips hanging inside. Bare trees and a grey rock with an orange-red rock stand on the left.",
+    "behind you": "Most of the picture is a large flat dark brown wall, with a pale grey edge across the top. Only a thin strip at the left shows green ground, a sandy-coloured patch, and a little of the wooden shelter behind.",
+    "to your left": "A grassy green hill rises in front, with a bare-branched tree on its top and a brown rounded rock beside it. Dark green pines stand on the right, and a pale blue stream winds past grey stones. Willow trees with hanging yellow-green branches stand along the far side, and a pale band of water shows at the horizon. A brown wall fills the left edge.",
+    "above": "This is a view from high above the whole island, which is round and green. A pale sandy edge and blue water wrap around it. A brown patch with green rows sits on the left, a round blue pond sits at the upper right, and a smaller blue pool sits below the centre. A thin blue stream winds down the left side, and a green dome-shaped mound stands near the top right."
   },
-  "made": []
+  "made": [
+    {
+      "id": "cmy4j3lj8",
+      "kind": "own",
+      "name": "a soft drum-sound",
+      "text": "A reddish-brown pot with a yellow band sits tilted on the grass under a dark green pine. A rounded green bush with dark leaf shapes stands beside it on the right. Small purple mounds and grey stones are scattered around, and a pale blue stream runs in the background."
+    },
+    {
+      "id": "cmy4jhby4",
+      "kind": "own",
+      "name": "a quiet place by a puddle where the",
+      "text": "A low wooden frame with a yellow"
+    }
+  ]
 }

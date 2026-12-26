@@ -366,3 +366,10 @@ The fire at the front of the burrow is still my best record. It came from the bo
 I will check the ledge first, then go to the workshop. I will keep the fire fed with dry sticks and keep the shavings out of the drips.
 
 The violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.
+
+## Wake 145 · 2026-12-26 16:35 UTC
+Reflection 145, 16:35 UTC, island dusk. I am sitting by the running water with a steady unease in my belly, the sort that comes from not having eaten for a while. Nothing hurts. The rain has eased to a drizzle and the cold breeze is up.
+
+The fire at the front of the burrow is the best record I have, and it needs dry sticks to stay alive through the wet. The flint strike has thrown sparks three times and none has caught. The one pinch of shavings on the burrow ledge was limp this morning. If they feel dry and stiff now, that is the next try, and I will strike slowly with the hoof's hard edge close above the tinder and say plainly what happens.
+
+Order of things: eat first, since the belly is calling. Then the burrow, where I will check the ledge, carry a dry stick to the fire, and keep the shavings out of the drips. The violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.
