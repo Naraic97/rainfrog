@@ -6119,3 +6119,11 @@ test('what he says he stays in to try is tried, with the things he names, and re
   assert.equal(T.meantTry(m, [{ a: 'stay', said: 'reading about hoofs and twigs' }], now), null);
   assert.equal(T.meantTry({ ...m, tryAt: now }, [{ a: 'stay', said: 'rubbing the twig' }], now), null);
 });
+
+test('a go he said he would stay in for, and never started, is taken up once, with one stick in the other wood', async () => {
+  const S = await import('./src/scenes.js'), now = Date.parse('2026-12-28T09:00:00Z'), sim = life.initialState(now, 7);
+  const pack = [{ id: 'p43', name: 'a hard grey hoof off a dead tree' }, { id: 'p68', name: 'a sharp flint flake' }, { id: 'p69', name: 'some sticks and twigs' }], said = 'scraping a shallow hollow in the hoof with the flint flake, then rubbing the dry twig hard and quick in it, watching for smoke';
+  const m = { ...brain.emptyMind(now - 3600_000), pack, thoughts: [{ at: now - 60_000, text: 'x', plan: [`stay in: ${said}`, 'think'] }] };
+  const a = await brain.tryStep(sim, m, now, {}); assert.equal(a.m.meantAt, now - 60_000); assert.ok(a.m.pendingTry || a.m.tries.length, 'it is under way');
+  const h = S.handsOf(said, pack.slice().reverse(), null, 'drill'); assert.equal(h.work.id, 'p43'); assert.equal(h.tool.name, 'a thin stick'); assert.equal(S.actOf(said), 'drill');
+});

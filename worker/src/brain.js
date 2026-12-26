@@ -1767,6 +1767,8 @@ function atItNow(sim, m, done, p, here, now) {
 // a try he set out for: it happens once he has got there. If he never gets there, he lets it go.
 export async function tryStep(sim, m, now, env, fetchFn = fetch) {
   const p = m.pendingTry; if (life.atSail(sim)) return { sim, m }; if (p && crossing.overThere(sim, m, trial.byName(m, p.req), now)) return { sim, m: { ...m, pendingTry: null } };
+  // something he said he would stay in and try, a little while ago, and it was never started: it is taken up now
+  { const last = (m.thoughts || []).at(-1); if (!p && !(m.tryNext || []).length && last && m.meantAt !== last.at && now - last.at < 45 * 60_000 && (m.tryAt || 0) < last.at) { const req = trial.meantTry(m, (last.plan || []).map((s) => ({ a: 'stay', said: (/^stay in: (.*)/.exec(s) || [])[1] })), now); if (req) m = { ...m, meantAt: last.at, tryNext: [req], tryNextAt: now }; } }
   // the next go he had in mind, once he has seen how the last one came out
   if (!p && (m.tryNext || []).length) {
     if (now - (m.tryNextAt || 0) > 40 * 60_000) return { sim, m: { ...m, tryNext: [] } };

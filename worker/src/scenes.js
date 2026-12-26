@@ -55,11 +55,13 @@ export const saysAfter = (what) => { const l = String(what || '').split(/(?<=[.!
 // a thing as it was at that moment, with its own drawing if that is not too much to keep
 export function asWas(i0) { if (!i0) return null; const i = i0.done && !Array.isArray(i0.done) ? i0 : look(i0), o = { id: i.id, name: i.name }; for (const k of ['model', 'state', 'kind', 'wood', 'woods', 'art', 'tip', 'fletch', 'traits']) if (i[k] !== undefined && i[k] !== null) o[k] = i[k]; if (!o.model && !o.art) { const p = handParts(i.name, i.note || '', woodOf(i), i); if (p) o.model = sized(i, { v: 3, parts: p }); } if (JSON.stringify(o).length > BIG) delete o.model; return o; }
 // which of them is worked, and which he works it with
+// out of a lot of sticks he works one
+const oneStick = (i) => ({ id: i.id, name: 'a thin stick', model: { v: 3, parts: [{ shape: 'cylinder', size: [0.07, 0.9, 0.07], pos: [0, 0.035, 0], rot: [0, 0, 1.5708], color: '#a98a5f', metal: 0, glow: false, seg: 8 }, { shape: 'cylinder', size: [0.04, 0.09, 0.04], pos: [0.2, 0.08, 0], rot: [0, 0, 0.6], color: '#8f7049', metal: 0, glow: false, seg: 6 }] } });
 export function handsOf(intent, items, on, act = '', other = false) {
   const bow = items.find((x) => /\bbow\b/i.test(x.name || '')), rest = items.filter((x) => x !== bow);
   if (bow && act === 'shoot') return { work: bow, tool: rest.find((x) => /\b(arrow|shaft|spear|stick|dart)\b/i.test(x.name || '')) || rest[0] || null };
   if (act === 'throw') return { work: null, tool: items.find((x) => /\b(spear|javelin|dart|arrow)\b/i.test(x.name || '')) || items[0] || null };
-  if (act === 'drill') { const up = rest.find((x) => /\b(stick|spindle|drill|stem|shaft|rod|twig)\b/i.test(x.name || '')) || rest[0] || null; return { work: rest.find((x) => x !== up) || null, tool: up, ...(bow ? { bow } : {}) }; }
+  if (act === 'drill') { const up = rest.find((x) => /\b(stick|spindle|drill|stem|shaft|rod|twig)\b/i.test(x.name || '')) || rest[0] || null; const others = rest.filter((x) => x !== up), wood = others.find((x) => !/\b(flint|flake|stone|rock|knife|axe|blade)\b/i.test(x.name || '')); return { work: wood || others[0] || null, tool: up && /\b(sticks|twigs|rods)\b/i.test(up.name || '') ? oneStick(up) : up, ...(bow ? { bow } : {}) }; } // one of them stands in the other wood, not the whole lot
   const last = (x) => String(x.name || '').toLowerCase().replace(/[^a-z ]+/g, ' ').trim().split(/\s+/).at(-1), tool = (String(intent || '').toLowerCase().match(/\b(?:with|using|against|on|by) (.*)$/) || [])[1] || '';
   if (on || (other && items.length === 1 && ['hit', 'chop', 'tap', 'scrape', 'rub'].includes(act))) return { work: null, tool: items[0] || null }; // what he works at stands on the island: a tree, a rock, something he made
   if (items.length < 2) return { work: items[0] || null, tool: null };
