@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { makeFace } from './face.js?v=20261221zzzzzzzzzzt';
-import { openOf } from './readfx.js?v=20261221zzzzzzzzzzt';
-import { makeOpenBook } from './openbook.js?v=20261221zzzzzzzzzzt';
-import { makeHurts } from './hurts.js?v=20261221zzzzzzzzzzt';
+import { makeFace } from './face.js?v=20261221zzzzzzzzzzu';
+import { openOf } from './readfx.js?v=20261221zzzzzzzzzzu';
+import { makeOpenBook } from './openbook.js?v=20261221zzzzzzzzzzu';
+import { makeHurts } from './hurts.js?v=20261221zzzzzzzzzzu';
 
 const std = (opts) => new THREE.MeshStandardMaterial({ roughness: 0.85, ...opts });
 
