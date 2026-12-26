@@ -1,27 +1,40 @@
 {
- "t": 1798245063856,
+ "t": 1798249540410,
  "pos": {
-  "x": 5.5,
-  "z": -4.5
+  "name": "the internet cafe",
+  "x": -9.1,
+  "z": -2.55,
+  "uses": {
+   "browse": {
+    "doing": "at the cafe, looking things up",
+    "minutes": 5,
+    "cooldown": 5,
+    "restores": {
+     "curiosity": 35,
+     "social": 10
+    },
+    "requires": "cafe"
+   }
+  }
  },
- "yaw": 2.256525837701183,
+ "yaw": -2.0019350675136787,
  "needs": {
-  "belly": 44.523459009886885,
-  "rest": 90.58329680114367,
-  "social": 82.88511123589412,
-  "curiosity": 97.36387139621309,
+  "belly": 43.653714565442456,
+  "rest": 83.45851155798633,
+  "social": 81.27899803285952,
+  "curiosity": 100,
   "comfort": 100
  },
  "cooldowns": {
   "berrybush:pick": 1798246415341.2346,
   "greet:v332983": 1798120027069.617,
   "greet:v332984": 1798128555292.6953,
-  "shallows:forage": 1798240330688.8135,
+  "shallows:forage": 1798250915844.4397,
   "wander": 1798237819130.0935,
-  "think": 1798242635833.0452,
+  "think": 1798247390899.3333,
   "workshop:workbench": 1798229866428.5198,
   "bugpatch:feed": 1798238748513.2917,
-  "cafe:browse": 1798240742836.0337,
+  "cafe:browse": 1798249083143.4026,
   "greet:v332985": 1798130866265.7139,
   "greet:quill": 1798165328937.4507,
   "greet:v332987": 1798141772984.723,
@@ -44,80 +57,129 @@
   "nook:readbook": 1798238916616.2256,
   "stray:southwest": 1798710586454.0747,
   "shore:comb": 1798224939942.2556,
-  "burrow:in": 1798246185814.9937
+  "burrow:in": 1798249814221.0674
  },
  "queue": [
+  {
+   "a": "go",
+   "place": "burrow"
+  },
   {
    "a": "use",
    "place": "burrow"
   },
   {
    "a": "think",
-   "text": "looking along the roof edges of the burrow for where the rain gets in"
-  },
-  {
-   "a": "use",
-   "place": "burrow"
+   "text": "I will scrape a shallow hollow in the hard grey outside of the hoof with the flint, then rub the dry twig in it hard and quick and watch for smoke."
   }
  ],
  "recent": [
-  "think",
   "go",
   "go",
-  "use:berrybush",
+  "use:shallows",
   "go",
   "go",
-  "think",
-  "go"
+  "go",
+  "go",
+  "use:nook"
  ],
  "act": {
-  "kind": "stay",
-  "place": "burrow",
+  "kind": "use",
+  "place": "nook",
   "segs": [
    {
     "k": "walk",
-    "start": 1798244749691,
-    "end": 1798244750899.3333,
+    "start": 1798248783143.4026,
+    "end": 1798248785120.5288,
     "from": {
-     "x": 5.5,
-     "z": -4.5
+     "name": "the internet cafe",
+     "x": -9.1,
+     "z": -2.55,
+     "uses": {
+      "browse": {
+       "doing": "at the cafe, looking things up",
+       "minutes": 5,
+       "cooldown": 5,
+       "restores": {
+        "curiosity": 35,
+        "social": 10
+       },
+       "requires": "cafe"
+      }
+     }
     },
     "to": {
-     "x": 4.377761916155185,
-     "z": -3.5818052041269692
+     "x": -7.59,
+     "z": -4.38
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798248785120.5288,
+    "end": 1798248786120.5288,
+    "from": {
+     "x": -7.59,
+     "z": -4.38
+    },
+    "to": {
+     "name": "the reading nook",
+     "x": -7.17,
+     "z": -5.29,
+     "uses": {
+      "readbook": {
+       "doing": "reading a book in the cafe",
+       "minutes": 8,
+       "cooldown": 10,
+       "restores": {
+        "curiosity": 30,
+        "comfort": 12,
+        "social": 4
+       },
+       "requires": "library"
+      }
+     }
     }
    },
    {
     "k": "do",
-    "start": 1798244750899.3333,
-    "end": 1798245230899.3333,
+    "start": 1798248786120.5288,
+    "end": 1798249746120.5288,
     "at": {
-     "x": 4.377761916155185,
-     "z": -3.5818052041269692
+     "name": "the reading nook",
+     "x": -7.17,
+     "z": -5.29,
+     "uses": {
+      "readbook": {
+       "doing": "reading a book in the cafe",
+       "minutes": 8,
+       "cooldown": 10,
+       "restores": {
+        "curiosity": 30,
+        "comfort": 12,
+        "social": 4
+       },
+       "requires": "library"
+      }
+     }
     },
-    "planned": 480000,
-    "use": "stay",
-    "what": "door",
-    "place": "burrow",
-    "doing": "sitting in the mouth of the burrow, looking out at the dark",
-    "face": {
-     "x": -0.6916583936265681,
-     "z": 0.5659023220581005
-    },
+    "planned": 960000,
+    "use": "readbook",
+    "place": "nook",
+    "doing": "reading a book in the cafe",
     "restores": {
-     "comfort": 10,
-     "curiosity": 5
+     "curiosity": 30,
+     "comfort": 12,
+     "social": 4
     },
-    "cooldownKey": "burrow:in",
-    "cooldownMs": 1500000
+    "cooldownKey": "nook:readbook",
+    "cooldownMs": 600000
    }
   ],
-  "start": 1798244749691,
-  "end": 1798245230899.3333,
+  "start": 1798248783143.4026,
+  "end": 1798249746120.5288,
   "intent": {
-   "a": "stay",
-   "what": "door",
-   "said": "scraping a shallow hollow in the hard grey outside of the hoof with the sharp flint flake, then rubbing the dry twig hard and quick in it, watching for smoke"
+   "a": "use",
+   "place": "nook"
   }
  },
  "seed": 1337,
@@ -131,16 +193,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798244816616,
+  "at": 1798249155318,
   "kind": "partly",
   "code": 2,
-  "tempC": 0.6,
+  "tempC": 2.7,
   "rainMm": 0,
-  "windKmh": 24,
-  "windFrom": 245,
+  "windKmh": 16,
+  "windFrom": 232,
   "cloud": 37,
-  "day": false,
-  "humidity": 75,
+  "day": true,
+  "humidity": 66,
   "own": true
  },
  "things": [
@@ -174,7 +236,7 @@
    "z": -9.64,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798244999204,
+   "watered": 1798249475977,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -569,14 +631,14 @@
    "z": 4.12,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798244999204,
+   "watered": 1798249475977,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 79.3559777924863,
+   "grown": 80.07266510168614,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798244999204,
+   "grownAt": 1798249475977,
    "sawLook": "a twig with a few soft green shoots coming from its buds"
   },
   {
@@ -1804,6 +1866,10 @@
    "name": "hedgehogs"
   },
   {
+   "key": "tall grey bird",
+   "name": "tall grey bird"
+  },
+  {
    "key": "charcoal",
    "name": "charcoal"
   },
@@ -1820,20 +1886,16 @@
    "name": "squeakers"
   },
   {
+   "key": "tortoise under water",
+   "name": "tortoise under water"
+  },
+  {
    "key": "warmth in the burrow",
    "name": "warmth in the burrow"
   },
   {
    "key": "shelters",
    "name": "Shelters"
-  },
-  {
-   "key": "tall grey bird",
-   "name": "tall grey bird"
-  },
-  {
-   "key": "tortoise under water",
-   "name": "tortoise under water"
   },
   {
    "key": "knots and lashing",
@@ -1854,6 +1916,14 @@
   {
    "key": "sod houses",
    "name": "sod houses"
+  },
+  {
+   "key": "friction fire",
+   "name": "friction fire"
+  },
+  {
+   "key": "roof leak",
+   "name": "roof leak"
   }
  ],
  "tended": {
@@ -1878,7 +1948,7 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 0.9566339112617568,
+ "flow": 0.9278554192028594,
  "qctx": {
   "home": null,
   "doing": {
@@ -1893,15 +1963,15 @@
   }
  },
  "ate": [
-  "bugpatch",
   "shore",
   "bugpatch",
   "bugpatch",
   "shallows",
-  "berrybush"
+  "berrybush",
+  "shallows"
  ],
  "fireAt": null,
- "chill": 74,
+ "chill": 47,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -1910,7 +1980,7 @@
   "marsh",
   "wood"
  ],
- "strain": 6,
+ "strain": 5,
  "walls": [
   {
    "x": -3.18,
@@ -1961,7 +2031,7 @@
  "rainAt": 1798238511948,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798244749691,
+  "at": 1798249215898,
   "words": [
    "curious"
   ]
@@ -1969,26 +2039,28 @@
  "bookRest": 0,
  "indoors": {
   "pack": [
-   "p43",
    "p68",
-   "p69"
+   "p71",
+   "p43",
+   "p69",
+   "p70"
   ],
   "bed": "the flat mat of crisp oak leaves pressed",
   "damp": false,
   "read": "The Book of Camp-Lore and Woodcraft"
  },
- "stayed": "door",
+ "stayed": "sit",
  "skills": [
   {
    "key": "rain frogs",
    "name": "rain frogs",
-   "xp": 683.62,
+   "xp": 686.62,
    "level": 5
   },
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 662.02,
+   "xp": 668.02,
    "level": 5
   },
   {
@@ -2000,13 +2072,13 @@
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 466.02,
+   "xp": 469.02,
    "level": 5
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 453.62,
+   "xp": 456.62,
    "level": 5
   },
   {
@@ -2018,7 +2090,7 @@
   {
    "key": "flint and rawhide",
    "name": "flint and rawhide",
-   "xp": 351.6,
+   "xp": 363.6,
    "level": 5
   },
   {
@@ -2100,6 +2172,12 @@
    "level": 2
   },
   {
+   "key": "tall grey bird",
+   "name": "tall grey bird",
+   "xp": 31,
+   "level": 2
+  },
+  {
    "key": "charcoal",
    "name": "charcoal",
    "xp": 28,
@@ -2124,6 +2202,12 @@
    "level": 2
   },
   {
+   "key": "tortoise under water",
+   "name": "tortoise under water",
+   "xp": 21,
+   "level": 1
+  },
+  {
    "key": "warmth in the burrow",
    "name": "warmth in the burrow",
    "xp": 16,
@@ -2133,18 +2217,6 @@
    "key": "shelters",
    "name": "Shelters",
    "xp": 15,
-   "level": 1
-  },
-  {
-   "key": "tall grey bird",
-   "name": "tall grey bird",
-   "xp": 15,
-   "level": 1
-  },
-  {
-   "key": "tortoise under water",
-   "name": "tortoise under water",
-   "xp": 13,
    "level": 1
   },
   {
@@ -2176,7 +2248,19 @@
    "name": "sod houses",
    "xp": 0,
    "level": 0
+  },
+  {
+   "key": "friction fire",
+   "name": "friction fire",
+   "xp": 0,
+   "level": 0
+  },
+  {
+   "key": "roof leak",
+   "name": "roof leak",
+   "xp": 0,
+   "level": 0
   }
  ],
- "plannedAt": 1798245075192
+ "plannedAt": 1798249549738
 }

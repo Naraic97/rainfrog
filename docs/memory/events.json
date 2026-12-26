@@ -1,237 +1,6 @@
 {
  "events": [
   {
-   "t": 1798229635014.013,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798229995014.013,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"If the tail is tucked under the last turns and pulled hard, the lashing might hold.\""
-  },
-  {
-   "t": 1798230031527,
-   "kind": "feeling",
-   "label": "stopped shivering",
-   "text": null
-  },
-  {
-   "t": 1798230355014.013,
-   "kind": "use",
-   "place": "nook",
-   "label": "reading a book in the cafe",
-   "text": null
-  },
-  {
-   "t": 1798230395961,
-   "kind": "browse",
-   "label": "read some more of Shelters, Shacks and Shanties (12% through) in the cafe reading nook (looked up “library: Shelters, Shacks and Shanties”)",
-   "text": "Picking up where it left off: Then lash a duplicate frame over the browse-padded frame and the side is complete (_B_, Fig. 22). Make the other side or sides and the roof (_C_, Fig. 22) in the same manner, after which it is a simple matter to erect your shack (Fig. 22, and _E_, Fig. 22). Fig. 22. Fig. 23. Fig. 24.…"
-  },
-  {
-   "t": 1798230774441,
-   "kind": "learned",
-   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
-   "text": "Tie twigs into bundles of the same size, lay them so the joints do not line up, and push leafy browse into the gaps to level them instead of mud / Cut the lower branches close to the trunk, so the trees are not hurt and can still stand / A dome frame is made by sinking the ends of bent saplings into a ring in the ground and binding their tips together, then the sides are thatched in overlapping rows / Wants to know: What is adobe, the word for a hut made by plastering mud on the outside and inside, and would the mud stay on in rain the way leaves do?"
-  },
-  {
-   "t": 1798230841731,
-   "kind": "browse",
-   "label": "read some more of Shelters, Shacks and Shanties (14% through) in the cafe reading nook (looked up “library: Shelters, Shacks and Shanties”)",
-   "text": "Picking up where it left off: Pima Lodge The Pima Indians make a flat-roofed lodge with slanting walls (Fig. 33) which may be adapted for our use in almost any section of the country. It can be made warm and tight for the far North and cool and airy for the arid regions of the Southwest. The framework, as you may…"
-  },
-  {
-   "t": 1798231274696,
-   "kind": "learned",
-   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
-   "text": "Lean the walls outward instead of standing them straight up, so that thatch and dirt can stay on them / Cut a strip of bark round at the top and bottom, join the cuts with a slit, then lift the bark off with a blunt stick slid under its edge / Set three forked sticks together so they interlock, then lean poles against the forks so their ends make a ring on the ground / Wants to know: What is the \"arrow brush\" the Pima use for thatch, and does it grow on this island?"
-  },
-  {
-   "t": 1798231340694,
-   "kind": "browse",
-   "label": "read some more of Shelters, Shacks and Shanties (16% through) in the cafe reading nook (looked up “library: Shelters, Shacks and Shanties”)",
-   "text": "Picking up where it left off: When you have the two sides covered, put bark over the ridge as shown in Fig. 36. This will make a beautiful and comfortable little camp. Fig. 36. Fig. 37. Fig. 38. Fig. 39. [Illustration: The Pontiac of birch bark.] To Keep Out Cold Built as here described, the cold wind might come…"
-  },
-  {
-   "t": 1798231653377,
-   "kind": "weathered",
-   "label": "noticed that crude clay pot in my pack is now dry right through: pale, light and hard to the touch, and it leaves dust on the hands",
-   "text": null
-  },
-  {
-   "t": 1798231774829,
-   "kind": "learned",
-   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
-   "text": "Plant two rows of long bendy saplings, bend their tops over until they cross in arches, and tie them with twine, wire, or rope of bark fibre or roots / Cover the roof with swamp moss, then put bark over it, so the cold wind cannot get through / Leave a hole in the roof for the smoke, and tie a bark flap on with twine so it can be moved when the wind changes / Wants to know: How many frogs could fit under one of those long Iroquois arches, and would the bark keep out the rain as well as it keeps out the wind?"
-  },
-  {
-   "t": 1798231843238,
-   "kind": "browse",
-   "label": "read some more of Shelters, Shacks and Shanties (18% through) in the cafe reading nook (looked up “library: Shelters, Shacks and Shanties”)",
-   "text": "Picking up where it left off: The proper entrance to a kolshian or rancheree, as Elliot calls it, is through a doorway made in the huge totem-pole at the front of the building. The roof is covered with splits or shakes held in place by poles laid across them, the sides are made of hewn planks set upright, and the…"
-  },
-  {
-   "t": 1798231905395,
-   "kind": "skill",
-   "label": "got better at Shelters (level 1)",
-   "text": null
-  },
-  {
-   "t": 1798232219836,
-   "kind": "learned",
-   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
-   "text": "To check that a corner is square, measure six feet one way and eight feet the other from the corner, then reach a ten-foot pole across from end to end. / Dig post holes deep, below where the ground freezes, or the house will lean. / Make the dirt slope away from the house on every side so the water runs off. / Wants to know: What is a two-by-four, and why does the book say it is two inches thick and four wide when it looks like a hand-width of wood?"
-  },
-  {
-   "t": 1798232288263.25,
-   "kind": "use",
-   "place": "burrow",
-   "label": "settled in the burrow, out of the rain",
-   "text": null
-  },
-  {
-   "t": 1798232291850,
-   "kind": "make",
-   "label": "tried to bind the three loose sticks at their crossing with the dry grass stems, wind them round several times and pull hard, to see whether the tail holds where the bark cord slipped",
-   "text": "He winds the dry grass stems round the three sticks at their crossing and pulls hard, but the brittle stems snap and crumble under the strain. The wrap comes loose and the sticks slide apart in his hands, so no bound bundle holds.",
-   "ids": [
-    "p59",
-    "p20"
-   ]
-  },
-  {
-   "t": 1798232489473,
-   "kind": "wildfrog",
-   "label": "from the reeds comes a low, soft croak, three times in a row, a little rattly, like a wet stick drawn across a rough stone",
-   "text": null
-  },
-  {
-   "t": 1798232661090.6555,
-   "kind": "work",
-   "place": null,
-   "label": "working with the three loose sticks and the loop of dry",
-   "text": null
-  },
-  {
-   "t": 1798232742321.3242,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch, crunching small beetles",
-   "text": null
-  },
-  {
-   "t": 1798232799404,
-   "kind": "folk",
-   "label": "the toad with the yellow stripe came up out of the wet leaves, not far off",
-   "text": null
-  },
-  {
-   "t": 1798233231518,
-   "kind": "weathered",
-   "label": "noticed that crude clay pot in my pack is now firm and cool. It does not bend any more, but a claw still scratches it",
-   "text": null
-  },
-  {
-   "t": 1798233348513.2917,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1798233352928,
-   "kind": "feeling",
-   "label": "began to shiver",
-   "text": "It is in his feet and working upward."
-  },
-  {
-   "t": 1798233352928,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798233381766.8293,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798233729768,
-   "kind": "feeling",
-   "label": "stopped shivering",
-   "text": null
-  },
-  {
-   "t": 1798233741766.8293,
-   "kind": "refused",
-   "text": "you ate at the bug patch not long ago, and there is little left there until more comes"
-  },
-  {
-   "t": 1798233741766.8293,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "text": null
-  },
-  {
-   "t": 1798233790811,
-   "kind": "browse",
-   "label": "read about Desert rain frog at the cafe (looked up “rain frogs”)",
-   "text": "The desert rain frog, web-footed rain frog, or Boulenger's short-headed frog (Breviceps macrops) is a species of frog in the family Brevicipitidae. It is found in Namibia and South Africa. Its natural habitat is the narrow strip of sandy shore between the sea and the sand dunes. This habitat is characterised by…"
-  },
-  {
-   "t": 1798233851891,
-   "kind": "weather",
-   "label": "the last of the white was gone from the ground",
-   "text": null
-  },
-  {
-   "t": 1798233851891,
-   "kind": "weathered",
-   "label": "noticed that crude clay pot in my pack is now dry right through: pale, light and hard to the touch, and it leaves dust on the hands",
-   "text": null
-  },
-  {
-   "t": 1798234055159.232,
-   "kind": "use",
-   "place": "nook",
-   "label": "reading a book in the cafe",
-   "text": null
-  },
-  {
-   "t": 1798234101688,
-   "kind": "browse",
-   "label": "read some more of Shelters, Shacks and Shanties (20% through) in the cafe reading nook (looked up “library: Shelters, Shacks and Shanties”)",
-   "text": "Picking up where it left off: First lay the foundation, eight by fifteen feet, and then you may proceed to dig your post-holes. The outside of the posts should be flush or even with the outside edges of the sills and end beams of the house as shown in the diagram. If there are four posts on each of the long sides…"
-  },
-  {
-   "t": 1798234162735,
-   "kind": "learned",
-   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
-   "text": "Shelters, Shacks and Shanties tells you to level the sill with a string between two stakes, and to pack the dirt firmly round each post. I understand the digging and the water. The boards and nails are still only sounds to me."
-  },
-  {
-   "t": 1798234472382,
-   "kind": "learned",
-   "label": "took from “Shelters, Shacks and Shanties, by D. C. Beard”",
-   "text": "Dig the post holes three feet deep and leave six inches of each post sticking out above the ground / To find a level line, stretch a string between two stakes and move it until it sits flat, then set the posts to match the string / A \"sill\" seems to be the long bottom piece the walls sit on, and the upright pieces stand on it. / Wants to know: How does a string get so exactly flat, when the ground under it is never still, and what is a \"plumb\" that the end posts must be made?"
-  },
-  {
-   "t": 1798234538136.3582,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"I will read on from the foundation and the string-level part, and go slowly over the bits about boards so I can see what the book is really asking for.\""
-  },
-  {
    "t": 1798234791918,
    "kind": "weather",
    "label": "it started to drizzle",
@@ -784,6 +553,262 @@
    "place": "burrow",
    "label": "sitting in the mouth of the burrow, looking out at the dark",
    "text": null
+  },
+  {
+   "t": 1798245230899.3333,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"If there is smoke, the hard outside is the wood. If not, try another flat piece.\""
+  },
+  {
+   "t": 1798245590899.3333,
+   "kind": "use",
+   "place": "burrow",
+   "label": "going through what is in his pack",
+   "text": null
+  },
+  {
+   "t": 1798246072107.6665,
+   "kind": "refused",
+   "text": "you have only just been sitting and thinking"
+  },
+  {
+   "t": 1798246072107.6665,
+   "kind": "use",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, looking out at the dark",
+   "text": null
+  },
+  {
+   "t": 1798246106207,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, looking out at the dark",
+   "text": null
+  },
+  {
+   "t": 1798246586207,
+   "kind": "go",
+   "place": "pond",
+   "label": "having a look around at the pond",
+   "text": null
+  },
+  {
+   "t": 1798246608006.6802,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798246724584,
+   "kind": "weathered",
+   "label": "noticed that a hard grey hoof off a dead tree in my pack is now dry and light",
+   "text": null
+  },
+  {
+   "t": 1798246788006.6802,
+   "kind": "go",
+   "place": "bugpatch",
+   "label": "having a look around at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1798246819406.3618,
+   "kind": "use",
+   "place": "shallows",
+   "label": "hunting tadpoles and water beetles in the shallows",
+   "text": null
+  },
+  {
+   "t": 1798246846397,
+   "kind": "weathered",
+   "label": "went back to rain stone shelter, left by the pond, where the drips can be heard: it is dry",
+   "text": null
+  },
+  {
+   "t": 1798246846397,
+   "kind": "make",
+   "label": "tried scraping a shallow hollow in the hard grey outside of the hoof with the sharp flint, then rubbing the dry twig hard and quick in the dip to see whether it smoke",
+   "text": "The wood grew warm where it rubbed, and smooth. That was all.",
+   "ids": [
+    "p69",
+    "p68",
+    "p43"
+   ]
+  },
+  {
+   "t": 1798247286579,
+   "kind": "make",
+   "label": "chased tadpoles and beetles round the shallows and caught 11 of 20",
+   "text": null
+  },
+  {
+   "t": 1798247315844.4397,
+   "kind": "work",
+   "place": null,
+   "label": "working with the two sticks and the sharp flint flake",
+   "text": null
+  },
+  {
+   "t": 1798247413666.7742,
+   "kind": "refused",
+   "text": "you ate at the pond shallows not long ago, and there is little left there until more comes"
+  },
+  {
+   "t": 1798247413666.7742,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798247446025.9773,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "turning over the flat mat of crisp oak leaves pressed where he sleeps",
+   "text": null
+  },
+  {
+   "t": 1798247595452,
+   "kind": "make",
+   "label": "tried cut a narrow notch in the edge of the hard grey hoof with the sharp flint, then spin the dry twig in the notch between my palms, quick and hard, and watch the dust",
+   "text": "He cut a narrow notch in the hoof's edge with the flint and spun the dry twig in it between his palms. The wood grew warm where it rubbed, and smooth. That was all.",
+   "ids": [
+    "p43",
+    "p68",
+    "p69"
+   ]
+  },
+  {
+   "t": 1798247595452,
+   "kind": "work",
+   "place": null,
+   "label": "working with the hard grey hoof off a dead tree and the",
+   "text": null
+  },
+  {
+   "t": 1798247666214,
+   "kind": "learned",
+   "label": "had a proper go at something out of “The Book of Camp-Lore and Woodcraft”",
+   "text": "Rub a dry twig hard and quick in a small hollow scooped in a flat piece of old wood, to see whether it smokes."
+  },
+  {
+   "t": 1798247667452,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, looking out at the dark",
+   "text": null
+  },
+  {
+   "t": 1798247787720,
+   "kind": "make",
+   "label": "took some thin wood shavings and a smooth flat stone back from the workshop into my pack",
+   "text": null
+  },
+  {
+   "t": 1798247787720,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798247820390.0544,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798248314221.0674,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798248346191,
+   "kind": "make",
+   "label": "tried sitting at the bench with the hoof and the twig, cutting a notch in the soft brown inside and spinning the dry twig in it, with the shavings laid under the notc",
+   "text": "He cuts a notch into the soft brown inside of the hoof, lays the shavings beneath it, and spins the dry twig between his palms. The twig grows warm where it rubbed, and smooth. That was all.",
+   "ids": [
+    "p70",
+    "p69",
+    "p43",
+    "o2"
+   ]
+  },
+  {
+   "t": 1798248346191,
+   "kind": "work",
+   "place": null,
+   "label": "working with the thin wood shavings and the three sticks",
+   "text": null
+  },
+  {
+   "t": 1798248409326,
+   "kind": "skill",
+   "label": "got better at tall grey bird (level 2)",
+   "text": null
+  },
+  {
+   "t": 1798248418191,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798248469751,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798248536826,
+   "kind": "browse",
+   "label": "read about Desert rain frog at the cafe (looked up “rain frogs”)",
+   "text": "Reproduction During the breeding season, which occurs between June and October, male desert rain frogs emerge from their burrows at night and call out to females using a distinctive squeaking sound. When a female hears a male's call and is interested in mating, she will approach him and the two will mate…"
+  },
+  {
+   "t": 1798248783143.4026,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798248786295,
+   "kind": "browse",
+   "label": "read some more of The Book of Camp-Lore and Woodcraft (8% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
+   "text": "Picking up where it left off: In order to make his fire it was necessary for our Scout to have some tinder, and this he secured from the bark of cedar trees, also within a few yards of our camp. This indeed was a novel experience, for seldom is material so convenient. The fire was built in a few seconds, much to…"
+  },
+  {
+   "t": 1798249215898,
+   "kind": "make",
+   "label": "tried cut a notch with the flint in the soft brown inside of the hoof, lay the thin shavings under it, and spin the dry twig in it to see whether the dust collects and smokes",
+   "text": "The dry twig grew warm and smooth where he spun it in the notch, and nothing more came of it.",
+   "ids": [
+    "p43",
+    "p68",
+    "p69",
+    "p70"
+   ]
+  },
+  {
+   "t": 1798249215898,
+   "kind": "learned",
+   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+   "text": "The fire-kit in the book had a board, a spindle and a pan under the board to catch the dust. The soft wood was the part that made the fire, not the hard. I want to see whether my soft hoof and the shavings do the same job."
+  },
+  {
+   "t": 1798249292405,
+   "kind": "browse",
+   "label": "read some more of The Book of Camp-Lore and Woodcraft (9% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
+   "text": "Picking up where it left off: THE BOW STRING The objection to whang string or belt lacing is that it is apt to be too greasy, so if one can secure a strip of buckskin, a buckskin thong about two inches wide, and twist it into a string, it will probably best serve the purpose (Fig. 6). THE SPINDLE The spindle is the…"
   }
  ]
 }

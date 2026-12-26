@@ -1,23 +1,29 @@
 {
-  "at": 1798244951647,
-  "x": 4.38,
-  "z": -3.58,
-  "yaw": -0.89,
-  "near": "the burrow",
-  "inCafe": false,
+  "at": 1798249400654,
+  "x": -7.17,
+  "z": -5.29,
+  "yaw": 2.71,
+  "near": "the reading nook",
+  "inCafe": true,
   "views": {
-    "ahead": "Dusky blue sky sits above a wide, flat grassy area with a small shallow pond in the middle. Two dark tree trunks frame the left and right edges of the view, and a grey stacked-rock pile with pine trees stands on the left. On the right, a building with a lit sign reading \"NET CAFE\" has a small potted plant in front of it.",
-    "to your right": "Mostly dark brown trunk and bark fill the view, with a flat grey-brown block sitting low on the right. A sliver of the cafe building with lit windows shows at the far left edge, and a small orange shape stands near the middle left. Dark night sky shows in the top left corner.",
-    "behind you": "This view is mostly a dark brown wall and a flat brown floor, with dark leaves scattered on the ground. A round glass dome sits on the left, holding a small green-white shape on a brown base. Further right on the ledge are a thin pale grey bar and a dark cylinder, and in front lies a large pile of orange-brown leaves.",
-    "to your left": "A dark brown wall fills most of the view, with a flat brown ledge at the left edge. Through an opening on the right you can see grey stacked stones, green leaves, a pink flower at the bottom right, and a patch of dark blue sky.",
-    "above": "This is a top-down view of the whole island, which is round with a rough edge. A fenced plot with rows of green plants lies on the left, and a dark blue winding stream runs down the left edge. Two ponds sit in the upper right and lower middle, a green swirl-shaped mound is in the upper middle, and a sandy strip runs along the far right. Many small dots of trees and bushes are scattered across the grass."
+    "ahead": "A tall wall of bookshelves fills the view ahead, with rows of coloured books in red, blue, green, purple, and cream. The shelves are dim, and a bit of red rug shows at the bottom edge.",
+    "to your right": "On the left, a shelf of books stands close, and a tall dark pole holds a yellow lamp shade. In the middle sits a round blue stool on the tan floor. Through the window, pine trees, bare trees, and small orange flowers sit on green grass under a pale sky.",
+    "behind you": "Behind you, a dark wooden roof with beams stretches overhead, with glass walls on both sides. A desk holds a monitor, and a small blue stool sits beside it. A round green bush grows in a clay pot in the middle of the room, and tall pine trees stand outside.",
+    "to your left": "To your left, a small round wooden table stands on the tan floor with a white cup on top. Behind it, a window shows pine trees, bare branches, and a grey-green hill under a pale sky. Books line a shelf on the right edge.",
+    "above": "This is a view from high above the island. A building with a red and white striped awning sits on the left, and a round blue pond lies at the top right. A large round green mound stands near the middle-right, and a thin stream winds down the left side. Sandy edges show at the corners, and many small trees and grey stones are scattered across the green."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "A close view of a flat gr"
+      "text": "Close to the ground, a flat grey stone lies on the grass in the middle, with a smaller dark stone beside it. A thin wooden stick rests on a forked post at the right, and yellow flowers grow near it. Green bushes and pale birch trunks stand behind, with a slope of dry brown leaves above."
+    },
+    {
+      "id": "cmy33uhvr",
+      "kind": "own",
+      "name": "little ring",
+      "text": "A golden ring lies flat on the grass, with a few small grey stones and a little white puff beside it. A grey stone slab sits at the left, and a bigger grey rock leans on the slope behind. A red box fills the right edge, and dry brown leaves cover the hill in the background."
     }
   ]
 }

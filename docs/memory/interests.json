@@ -4,11 +4,11 @@
    "key": "warmth in the burrow",
    "name": "warmth in the burrow",
    "strength": 3,
-   "why": "The fur, grass loop and oak mat seem to take a little chill off. I want to see whether they hold through a full rest.",
+   "why": "The fur, grass loop and oak mat seem to take a little chill off. I still want to see whether they hold through a full rest.",
    "first": 131,
    "firstAt": "2026-12-25 18:31 UTC",
-   "last": 134,
-   "mentions": 4,
+   "last": 135,
+   "mentions": 5,
    "history": [
     [
      131,
@@ -24,6 +24,10 @@
     ],
     [
      134,
+     3
+    ],
+    [
+     135,
      3
     ]
    ]
@@ -123,8 +127,8 @@
    "why": "Looked at from every side. Waiting for Quill to say which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 134,
-   "mentions": 18,
+   "last": 135,
+   "mentions": 19,
    "history": [
     [
      117,
@@ -197,6 +201,10 @@
     [
      134,
      2
+    ],
+    [
+     135,
+     2
     ]
    ]
   },
@@ -207,8 +215,8 @@
    "why": "It comes to the water and watches me. I stay out of its way.",
    "first": 119,
    "firstAt": "2026-12-25 00:24 UTC",
-   "last": 134,
-   "mentions": 14,
+   "last": 135,
+   "mentions": 15,
    "history": [
     [
      119,
@@ -265,6 +273,10 @@
     [
      134,
      2
+    ],
+    [
+     135,
+     2
     ]
    ]
   },
@@ -272,11 +284,11 @@
    "key": "sod houses",
    "name": "sod houses",
    "strength": 2,
-   "why": "Living grass on the ground. I want to know how the turf is held at the eaves. I made a small mound as a guess.",
+   "why": "I want to know how the turf is held at the eaves. My small mound is only a guess.",
    "first": 133,
    "firstAt": "2026-12-25 22:30 UTC",
-   "last": 134,
-   "mentions": 2,
+   "last": 135,
+   "mentions": 3,
    "history": [
     [
      133,
@@ -284,6 +296,10 @@
     ],
     [
      134,
+     2
+    ],
+    [
+     135,
      2
     ]
    ]
@@ -295,13 +311,9 @@
    "why": "Quill lives near. I want to ask him about the tall ones' coverings when he is close.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 134,
-   "mentions": 73,
+   "last": 135,
+   "mentions": 74,
    "history": [
-    [
-     89,
-     2
-    ],
     [
      90,
      2
@@ -457,6 +469,50 @@
     [
      134,
      2
+    ],
+    [
+     135,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "friction fire",
+   "name": "friction fire",
+   "strength": 2,
+   "why": "The soft inside only warmed the twig. The hard grey outside has not been tried yet, and that is the next test.",
+   "first": 134,
+   "firstAt": "2026-12-26 00:31 UTC",
+   "last": 135,
+   "mentions": 2,
+   "history": [
+    [
+     134,
+     2
+    ],
+    [
+     135,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "roof leak",
+   "name": "roof leak",
+   "strength": 2,
+   "why": "The rain is ticking on the roof and most stays out. I still have to look along the edges with my own eyes.",
+   "first": 134,
+   "firstAt": "2026-12-26 00:31 UTC",
+   "last": 135,
+   "mentions": 2,
+   "history": [
+    [
+     134,
+     2
+    ],
+    [
+     135,
+     2
     ]
    ]
   },
@@ -494,38 +550,6 @@
      132,
      2
     ],
-    [
-     134,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "friction fire",
-   "name": "friction fire",
-   "strength": 2,
-   "why": "The twig only warmed in the soft hoof. I want to try the hard grey outside with a hollow scraped by the flint.",
-   "first": 134,
-   "firstAt": "2026-12-26 00:31 UTC",
-   "last": 134,
-   "mentions": 1,
-   "history": [
-    [
-     134,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "roof leak",
-   "name": "roof leak",
-   "strength": 2,
-   "why": "The rain is ticking on the roof and most stays out. I want to find the gap at the edges before I decide on a patch.",
-   "first": 134,
-   "firstAt": "2026-12-26 00:31 UTC",
-   "last": 134,
-   "mentions": 1,
-   "history": [
     [
      134,
      2
@@ -4127,27 +4151,17 @@
  ],
  "wants": [
   {
-   "text": "to find where the rain gets in at the burrow roof edges",
-   "first": 133,
-   "last": 134
-  },
-  {
    "text": "to try the hard grey outside of the hoof for fire",
    "first": 134,
-   "last": 134
+   "last": 135
   },
   {
-   "text": "to find out how a tortoise stays under water",
-   "first": 126,
-   "last": 134
+   "text": "to find where the rain gets in at the burrow roof edges",
+   "first": 133,
+   "last": 135
   }
  ],
  "pastWants": [
-  {
-   "text": "to know how flint is struck into a sharp edge, from something I have seen or been told by a visitor",
-   "first": 52,
-   "last": 57
-  },
   {
    "text": "to know how rawhide is scraped and dried into a skin, from something I have seen or been told by a visitor",
    "first": 52,
@@ -4242,6 +4256,11 @@
    "text": "to ask Quill which of the violet mushrooms are safe, when he is near",
    "first": 126,
    "last": 132
+  },
+  {
+   "text": "to find out how a tortoise stays under water",
+   "first": 126,
+   "last": 134
   }
  ]
 }
