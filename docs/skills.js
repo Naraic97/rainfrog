@@ -1,7 +1,7 @@
 // The Skills page: what he can really do, told by what he has made and done, and apart from that what he has read, heard and thought most about. The frog cannot change this file.
-import { share } from './journey.js?v=20261221zzzzzzzzzzm';
-import { thingTag } from './thingcards.js?v=20261221zzzzzzzzzzm';
-import { openRows } from './pages.js?v=20261221zzzzzzzzzzm';
+import { share } from './journey.js?v=20261221zzzzzzzzzzn';
+import { thingTag } from './thingcards.js?v=20261221zzzzzzzzzzn';
+import { openRows } from './pages.js?v=20261221zzzzzzzzzzn';
 const cap = (t) => { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); };
 export function renderSkills(view, L, el, sounds) {
   view.replaceChildren(); const J = L.journey, P = (J && J.paths) || [], skills = L.skills || [];
