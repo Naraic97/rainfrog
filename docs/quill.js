@@ -2,11 +2,11 @@
 // He has a life of his own (life.quillAt says where he is and what he is doing from the clock). Here he walks there,
 // looks at the frog when they are together, nods while he talks, and curls up in his den at night.
 // Cannot be changed by the frog.
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzp';
-import { standAt } from './stance.js?v=20261221zzzzzzzzzzp';
-import { roomBy, goRound, pushOut, walled } from './solid.js?v=20261221zzzzzzzzzzp';
-import { makeDen } from './den.js?v=20261221zzzzzzzzzzp';
-import { jobOf, roam, pose, feelOf, waking, mouthfuls } from './quillmoves.js?v=20261221zzzzzzzzzzp';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzq';
+import { standAt } from './stance.js?v=20261221zzzzzzzzzzq';
+import { roomBy, goRound, pushOut, walled } from './solid.js?v=20261221zzzzzzzzzzq';
+import { makeDen } from './den.js?v=20261221zzzzzzzzzzq';
+import { jobOf, roam, pose, feelOf, waking, mouthfuls } from './quillmoves.js?v=20261221zzzzzzzzzzq';
 
 const SPEED = 1.5, BODY = 0.34; // his pace, and how near a wall his middle can come
 
