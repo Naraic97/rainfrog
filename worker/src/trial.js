@@ -210,7 +210,7 @@ export function softenClay(it, usedItems, text) {
 }
 
 // apply the verdict to his pack. Used-up things go first so the new ones have room.
-const HIT = /\b(strik\w*|struck|hit\w*|knock\w*|press\w*|chip\w*|flak\w+|knap\w*|blow|cut\w*|scrap\w*|saw\w*|carv\w*)\b/i, KEPT = /\b(cup|bowl|pot|drum|tabor|whistle|flute|basket|knife|axe|adze|hammer|needle|hook|net|bead|mat|rope ladder|music|button|seeds?|cutting|metal|fired|glass)\b/i;
+const HIT = /\b(strik\w*|struck|hit\w*|knock\w*|press\w*|chip\w*|flak\w+|knap\w*|(?:a|one|hard|heavy|sharp) blow|cut\w*|scrap\w*|saw\w*|carv\w*)\b/i, KEPT = /\b(bow|cup|bowl|pot|drum|tabor|whistle|flute|basket|knife|axe|adze|hammer|needle|hook|net|bead|mat|rope ladder|music|button|seeds?|cutting|metal|fired|glass)\b/i;
 // how much of it there is to use, and what is left at the end
 const LIVES = [
   { re: /\b(flint|stone|obsidian|quartz)\b.*\b(flakes?|blades?|slivers?)\b|\bflakes?\b/i, n: 5, hit: true, tired: 'It is a good deal smaller than it was, and the edge is crushed in places.', end: 'That was the last of it. It went to bits in his hand, too small to hold.', left: { name: 'a pinch of flint chips', note: '3 thin chips knocked off flint. Too small to hold as a blade, but each has an edge', chips: 3, traits: ['sharp', 'small', 'hard'] } },

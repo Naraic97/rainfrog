@@ -6518,10 +6518,42 @@ test('what he set out to do reads as a sentence wherever it is told', async () =
   assert.equal(old.story[0].text, 'Tried to see whether the dust would catch. No glow.'); assert.equal(old.nerves.why[0], 'trying to set it'); assert.equal(old.nerves.jolts[0].w, 4); assert.match(old.pack[0].chose, /the peg holds/);
 });
 
+<<<<<<< HEAD
 test('when the page guessed wrong where he went he runs over there, and is never suddenly somewhere else', async () => {
   const { makeFollow, hurry } = await import('../docs/solid.js'); life.setWalls([]);
   for (const [a, b] of [['workshop', 'burrow'], ['burrow', 'workshop'], ['burrow', 'pond'], ['heath', 'burrow'], ['cafe', 'burrow']]) {
     const to = life.standAt(b), go = makeFollow(70); let at = life.standAt(a), n = 0; for (; n < 60 * 40 && Math.hypot(at.x - to.x, at.z - to.z) > 0.05; n++) { const q = go(at, to, hurry(Math.hypot(at.x - to.x, at.z - to.z)) / 60); assert.ok(Math.hypot(q.x - at.x, q.z - at.z) <= 0.11, `${a} to ${b} jumped`); at = { x: q.x, z: q.z }; }
     assert.ok(n < 60 * 20, `${a} to ${b} took ${n / 60} s`);
   }
+=======
+// ---- an empty belly growls ----
+const Be = await import('../docs/belly.js'), Gw = await import('./src/growl.js');
+test('his belly is quiet when there is enough in it, and growls oftener and louder the emptier it is', () => {
+  const run = (belly) => { const ids = new Map(); for (let t = T0; t < T0 + 6 * 3600_000; t += 500) { const g = Be.growlAt(1337, belly, t); if (g) ids.set(g.id, g.k); } return { n: ids.size / 6, k: [...ids.values()].reduce((a, v) => a + v, 0) / (ids.size || 1) }; };
+  assert.equal(run(46).n, 0); assert.equal(run(90).n, 0); const a = run(40), b = run(25), c = run(6);
+  assert.ok(a.n > 2 && a.n < 14, `peckish ${a.n} an hour`); assert.ok(b.n > a.n * 1.5 && b.n < 40, `hungry ${b.n}`); assert.ok(c.n > b.n && c.n < 80, `empty ${c.n}`); assert.ok(a.k < b.k && b.k < c.k);
+});
+test('eating, in the water or out at sea there is no growl to hear, and asleep it is only a murmur', () => {
+  let t = T0; while (!Be.growlAt(1337, 10, t)) t += 200; const sim = (seg) => ({ seed: 1337, needs: { belly: 10 }, act: { segs: [{ start: t - 1000, end: t + 9000, ...seg }] } });
+  const loud = Be.growlOf(sim({}), { mode: 'sit' }, t); assert.ok(loud.k > 0.5); assert.ok(Be.growlOf(sim({}), { mode: 'sleep', sleeping: true }, t).k < loud.k / 2);
+  assert.equal(Be.growlOf(sim({ restores: { belly: 45 } }), { mode: 'catch' }, t), null); assert.equal(Be.growlOf(sim({}), { mode: 'swim' }, t), null); assert.equal(Be.growlOf(sim({}), { mode: 'sit', sail: 'raft' }, t), null);
+});
+test('he is told of a growl only when there was one, never as a number, and not again once he has written of it', () => {
+  const sim = { ...life.initialState(T0, 1337) }; let told = 0;
+  for (let i = 0; i < 60; i++) { const now = T0 + i * 60_000, s = { ...sim, needs: { ...sim.needs, belly: 12 } }, l = Gw.growlLines(s, {}, now); if (l.length) { told++; assert.ok(Be.lastGrowl(s, now)); assert.doesNotMatch(l[0], /\d|eat|food/); assert.deepEqual(Gw.growlLines(s, { thoughts: [{ text: 'My belly growled at me.' }] }, now), []); } assert.deepEqual(Gw.growlLines({ ...sim, needs: { ...sim.needs, belly: 80 } }, {}, now), []); }
+  assert.ok(told > 10);
+});
+test('the growl has a sound that starts and ends in silence and never goes over the top, and its ripple stays small', () => {
+  const g = { k: 0.9, ms: 2400, u: 0 }, d = Be.growlSound(g, 22050); assert.equal(d.length, 52920); assert.ok(d.every((v) => Number.isFinite(v) && Math.abs(v) <= 1)); assert.ok(Math.abs(d[0]) < 0.01 && Math.abs(d.at(-1)) < 0.01); assert.ok(Math.sqrt(d.reduce((a, v) => a + v * v, 0) / d.length) > 0.05);
+  for (let u = 0; u < 1; u += 0.01) for (const v of Be.ripple({ ...g, u })) assert.ok(Math.abs(v) < 1.4); assert.deepEqual(Be.ripple(null), [0, 0]);
+});
+test('blowing on a glow wears nothing out, and the bow that was taken for a struck stick is his again', async () => {
+  const T = await import('./src/trial.js'), { bowBack } = await import('./src/bowback.js'), AT = 1798329236297;
+  const bow = { id: 'p1', name: 'lashed bow stick', worn: 6, note: '' }, cord = { id: 'p2', name: 'a length of reed cord', worn: 9, note: '' }, stick = { id: 'p3', name: 'a straight smooth stick', worn: 6, note: '' }, v = { what: 'It smoked.', usedUp: [], worn: [], items: [] };
+  const go = (intent) => T.applyTry({ pack: [bow, cord, stick] }, { intent }, [bow, cord, stick], v, T0).pack.map((p) => p.name);
+  assert.deepEqual(go('spin the stick with the bow, and blow gently on the red point'), [bow.name, cord.name, stick.name]); const hit = go('strike the stone with the stick as hard as he can'); assert.equal(hit[0], bow.name, 'a bow is no loose stick'); assert.equal(hit[2], 'two short pieces of stick');
+  const what = 'The loop went round nothing. It did not grow warm. It cracked right through.', m = { packNext: 9, tries: [{ t: AT, intent: 'spin the lashed bow', what, sc: { end: 'broke' } }, { t: 1798330984888, intent: 'spin it with a bow (there is none made yet), watching', what: 'He had nothing bent in his hands.' }], events: [{ t: AT, kind: 'make', label: 'tried it', text: what }], lessons: [{ at: AT, by: 'hands', text: `spin it: ${what}` }], projects: { list: [{ id: 'k2', steps: [{ at: AT, did: 'spin', came: what }] }] }, pack: [{ id: 'p69', at: 5, name: 'two short pieces of stick' }, { id: 'p85', at: AT, wet: 12, name: 'two short pieces of stick' }] };
+  const r = bowBack(m); assert.deepEqual(r.pack.map((p) => [p.id, p.name]), [['p69', 'two short pieces of stick'], ['p85', 'lashed bow stick']]); assert.ok(!/cracked right|none made|nothing bent/.test(JSON.stringify(r)), JSON.stringify(r)); assert.equal(bowBack(r), r, 'once');
+  assert.equal(bowBack({ ...m, pack: [] }).pack[0].name, 'lashed bow stick', 'burnt since: he has it all the same'); assert.equal(bowBack({ ...m, pack: [{ id: 'p95', name: 'a small strung bow' }] }).pack.length, 1, 'he has made another'); assert.equal(bowBack({ tries: [], pack: [] }).pack.length, 0);
+>>>>>>> origin/main
 });

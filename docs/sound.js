@@ -1,6 +1,7 @@
 // The frog's voice. docs/sounds.json holds sound recipes that the frog writes for itself once it has got good at something to do with sound.
 // This file turns the recipes into sound, safely: every number is clamped, it is quiet, and it only plays after a visitor switches sound on.
 // It cannot be changed by the frog. Pure apart from makeSound(), so the wake can use check() to tell the frog what is wrong with a recipe.
+import { growlSound } from './belly.js?v=20261221zzzzzzzzzzzf';
 export const LIMITS = { sounds: 16, notes: 12, dur: 3, at: 4, fmin: 20, fmax: 6000 };
 export const WAVES = ['sine', 'triangle', 'square', 'sawtooth', 'noise'];
 // what a sound can be made of grows with how good it is at sound (level 1 to 5)
@@ -223,6 +224,11 @@ export function makeSound() {
       const T = ac.currentTime, b = this.b, near = Math.max(0, Math.min(1, g)); b.used += ((near > 0.05 ? 1 : 0) - b.used) * (near > 0.05 ? 0.01 : 0.03);
       const loud = Math.pow(near, 1.5) * (1 - 0.45 * b.used); b.out.gain.setTargetAtTime(0.35 * loud, T, 0.9); if (loud < 0.02) return;
       for (let i = 0, n = Math.random() < 0.55 ? 1 + Math.floor(Math.random() * 2.4) : 0; i < n; i++) { const at = T + Math.random() * 0.4, f = 330 + Math.random() * Math.random() * 900, len = 0.03 + 22 / f + Math.random() * 0.03, o = ac.createOscillator(), e = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f, at); o.frequency.exponentialRampToValueAtTime(f * (1.15 + Math.random() * 0.5), at + len); e.gain.setValueAtTime(0.0001, at); e.gain.exponentialRampToValueAtTime(0.06 * loud * (0.3 + Math.random() * 0.7) + 0.0002, at + 0.008); e.gain.exponentialRampToValueAtTime(0.0001, at + len); o.connect(e); e.connect(master); o.start(at); o.stop(at + len + 0.02); }
+    },
+    // his empty belly (docs/belly.js), quieter the further off the view is
+    growl(g) {
+      if (!ac || !enabled || !g || !(g.near > 0.03)) return; const d = growlSound(g, ac.sampleRate), buf = ac.createBuffer(1, d.length, ac.sampleRate), src = ac.createBufferSource(), v = ac.createGain();
+      buf.getChannelData(0).set(d); src.buffer = buf; v.gain.value = (0.2 + 0.6 * g.k) * g.near; src.connect(v); v.connect(master); src.start();
     },
     get names() { return Object.keys(recipes.sounds); },
     // what it has written, on top of the little call it already has

@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import { makeFace } from './face.js?v=20261221zzzzzzzzzzzd';
-import { openOf } from './readfx.js?v=20261221zzzzzzzzzzzd';
-import { makeOpenBook } from './openbook.js?v=20261221zzzzzzzzzzzd';
-import { makeHurts } from './hurts.js?v=20261221zzzzzzzzzzzd';
+import { ripple } from './belly.js?v=20261221zzzzzzzzzzzf';
+import { makeFace } from './face.js?v=20261221zzzzzzzzzzzf';
+import { openOf } from './readfx.js?v=20261221zzzzzzzzzzzf';
+import { makeOpenBook } from './openbook.js?v=20261221zzzzzzzzzzzf';
+import { makeHurts } from './hurts.js?v=20261221zzzzzzzzzzzf';
 
 const std = (opts) => new THREE.MeshStandardMaterial({ roughness: 0.85, ...opts });
 
@@ -69,6 +70,11 @@ function paintedBody() {
     col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
   }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  // an empty belly growls: two soft bulges low on the front of him, one to each side, that docs/belly.js moves
+  geo.morphTargetsRelative = true;
+  geo.morphAttributes.position = [-1, 1].map((sd) => { const d = new Float32Array(pos.count * 3); for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), w = z > 0 ? 0.17 * Math.exp(-((x - sd * 0.32) ** 2 + (y + 0.6) ** 2) / 0.07) * ss(-0.2, -0.45, y) : 0; d[i * 3] = x * w; d[i * 3 + 1] = y * w; d[i * 3 + 2] = z * w; } return new THREE.BufferAttribute(d, 3); });
+  { const flat = geo.clone(); flat.morphAttributes = {}; flat.computeVertexNormals(); const n0 = flat.attributes.normal.array.slice(); // and the light falls on the bulge as it does on the rest of him
+    geo.morphAttributes.normal = geo.morphAttributes.position.map((m) => { const p = flat.attributes.position; for (let i = 0; i < p.array.length; i++) p.array[i] = pos.array[i] + m.array[i]; flat.computeVertexNormals(); return new THREE.BufferAttribute(flat.attributes.normal.array.map((v, i) => v - n0[i]), 3); }); flat.dispose(); }
   // a little gloss, like damp skin
   const mesh = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.62, clearcoat: 0.35, clearcoatRoughness: 0.4 }));
   mesh.scale.set(A, B, C);
@@ -247,6 +253,7 @@ export function makeFrog() {
   // smoothed pose values, so changing activity blends instead of snapping
   let swimming = 0;
   let holdCur = 0, stoopCur = 0, highCur = 0;
+  let growlK = 0;
   const cur = { mirror: 0, slump: 0, crouch: 0, nod: 0, tilt: 0, lean: 0, up: 0, scan: 0, sleep: 0, walk: 0, eat: 0, type: 0, think: 0, talk: 0, soak: 0, reach: 0, swim: 0, smell: 0, dig: 0, turn: 0, tinker: 0, read: 0, book: 0, bench: 0, hunt: 0, craft: 0 };
   const TARGETS = {
     walk: { walk: 1, lean: 0.06 },
@@ -554,6 +561,11 @@ export function makeFrog() {
     const redden = clamp(hi.red, 0, 1);
     eyeWhite.color.setRGB(1, 1 - 0.38 * redden, 1 - 0.42 * redden);
     for (const ey of eyes) { ey.veins.visible = redden > 0.12; ey.veins.scale.setScalar(0.6 + 0.4 * redden); ey.pupil.scale.setScalar(1 + 0.22 * redden + 0.12 * hm + 0.62 * hi.wide + 0.05 * hi.peak * Math.sin(t * 1.1 + ey.pupil.id)); }
+    { // his belly growls: it ripples from side to side and all of him quivers with it, and at a loud one he looks down at himself
+      const g = motion.growl || null, r = ripple(g); for (const m of [painted, ...painted.children]) if (m.morphTargetInfluences) { m.morphTargetInfluences[0] = r[0]; m.morphTargetInfluences[1] = r[1]; }
+      growlK += ((g && g.k > 0.45 ? 1 : 0) - growlK) * (1 - Math.exp(-dt * (g ? 7 : 2.5)));
+      pitchBody += 0.12 * growlK * (1 - cur.walk) * (1 - cur.sleep); if (g) { squash += 0.022 * (r[0] - r[1]) * g.k; rollBody += 0.02 * (r[0] - r[1]) * g.k; }
+    }
     // dreaming: twitches of the feet and hands, a small mouth, a soft croak now and then
     const dreamy = motion.sleepPhase === 'dreaming' ? cur.sleep : 0;
     const twitch = Math.pow(Math.max(0, Math.sin(t * 1.7) * Math.sin(t * 0.53 + 1)), 2) * dreamy;
