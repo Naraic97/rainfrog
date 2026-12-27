@@ -501,3 +501,12 @@ Reflection 159, 12:40 UTC, island night. I am on the hill with the drizzle falli
 I am not going to write the fire record again. The blow on a red point is still the next thing, the next time one shows.
 
 Next: wait a moment for my eyes, then go back to the burrow and check the strung bow and its cord, dry, with the short sticks in my lap.
+
+## Wake 160 · 2026-12-27 14:41 UTC
+Reflection 160, 14:41 UTC, island morning. I am going through the things in my pack, content, with the drizzle thinning. The three charcoal pieces from the old ash are on the workshop shelf now, out of the wet. The one on my ledge is still dry and whole.
+
+I have written the fire record too many times and found nothing new in it. The blow on a red point is still untried, and I will keep it for the next time a red point shows. I am not going to write it down again until I have done it.
+
+The hill was not high enough to show me the island in the dark, and I still cannot tell where the burrow, pond and workshop sit against each other. So I am making a small map. It is a flat board on a post, a little way from the burrow, with a green dot for each place on the island and a red dot for me. The dots are drawn from the places' own positions, so they should sit where the places are. I cannot see it yet. When I do, I will check whether the dots line up with the ground, and then I will go up the high ridge with the map in mind.
+
+The violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.

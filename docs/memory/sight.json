@@ -1,28 +1,28 @@
 {
-  "at": 1798375081932,
-  "x": 12.8,
-  "z": 2.2,
-  "yaw": 0.95,
-  "near": null,
+  "at": 1798382348139,
+  "x": 6.97,
+  "z": -5.81,
+  "yaw": 2.27,
+  "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "The sky is dark blue and mostly empty, with thin white streaks of rain falling. A bare, twiggy tree stands close on the left, and a rounded green bush sits at the right edge. Grey boulders lie on the grassy slope, and a dark blue strip of water shows past a rocky shore on the left.",
-    "to your right": "Dark blue sky with many thin rain streaks fills the top of the picture. A crowd of trees stands on the hill: white birch trunks, dark evergreens, and bare branched trees. In the foreground are a bush with red berries, a small pond, and clusters of orange and blue flowers.",
-    "behind you": "Rain streaks cross the dark sky. In the distance a low wooden building with glowing windows sits among trees. A large rounded green mound fills the center-right, with grey stones in front of it and white daisies in the bottom corners.",
-    "to your left": "The sky is dim and mostly empty apart from rain streaks. A dark strip of sea shows at the horizon. A fallen brown log lies on the sand near a few small grey stones, with white daisies in the foreground and a bare tree at the right edge."
+    "ahead": "A large pale grey-white oval sits in front of a low brown ledge, with a wooden log and a pale wooden piece with a ring-like end set further back. Orange-brown leaves cover the ground in the foreground, and a dark brown wall with faint drawn shapes fills the background.",
+    "to your right": "A low curved brown ledge runs to the right, with orange-brown leaves at the bottom left corner. Behind it is a dark brown wall with no clear objects.",
+    "behind you": "An arched opening in the brown rock shows a bright outdoor scene beyond. Inside are green grass, grey rocks, small bushes, a few bare and green trees, and a light sky above.",
+    "to your left": "A round clear glass globe sits on a dark brown base at the right, holding a small green cone-shaped tree and a blue-tinted bottom. Orange-brown leaves cover the ground in the lower part of the picture, and faint branch lines are drawn on the dark wall behind."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "This close view shows one flat grey oval stone in the middle of the grass, with a green bush behind it. Yellow flowers, small grey rocks, and scattered brown leaves are around it. Pale birch trunks stand at the top of the picture."
+      "text": "A flat grey oval stone lies on green grass in the middle of the picture. Around it are dark grey rocks, round green bushes, yellow flowers, a few blue-purple stems, and a brown mound with sticks at the right edge. Tall pale-trunked trees stand in the background."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A golden-brown ring lies on the grass, with a small cluster of dark grey stones beside it. A grey stone block with a wooden frame and a small glowing light stands at the left. Green bushes and tall grey trunks fill the background."
+      "text": "A golden ring lies on the green grass, with a small cluster of grey and brown pebbles beside it and a small pale lump above. To the left is a grey stone block under a wooden frame with a small light, and to the right are large grey rocks and green bushes. Tall tree trunks stand in the background."
     }
   ]
 }
