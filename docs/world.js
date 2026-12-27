@@ -23,7 +23,7 @@ import './voice.js?v=20261221zzzzzzzzzzzd';
 import './inspect.js?v=20261221zzzzzzzzzzzd';
 import * as solidMod from './solid.js?v=20261221zzzzzzzzzzzd';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
-const { addSolids, pushOut, roomBy } = solidMod; const follow = solidMod.makeFollow();
+const { addSolids, pushOut, roomBy } = solidMod; const follow = solidMod.makeFollow(70);
 // looked up by name so a browser holding an older cached solid.js still loads the world
 const setMadeSolids = (list) => { if (solidMod.setMadeSolids) solidMod.setMadeSolids(list); };
 import { heightAt, inWater, streamAt } from './terrain.js?v=20261221zzzzzzzzzzzd';
@@ -160,7 +160,7 @@ resize();
 // ---------- the island's rules, running live ----------
 let sim = life.initialState(nowMs(), 1337, []);
 let lastPose = life.pose(sim, nowMs());
-let lastAdvance = 0;
+let lastAdvance = 0, heardAt = 0; // heardAt: when the always-on body last said where he is
 
 let mindUrl = null;
 let lastThoughtShown = 0;
@@ -184,6 +184,7 @@ async function loadSnapshot() {
       const d = await readState(mindUrl);
       if (d) {
         if (d && good(d.sim)) {
+          if (nowMs() - heardAt > 45_000) shownAt = null; heardAt = nowMs(); // the first word of him, or the first after the page was put away: he is simply where he is
           sim = d.sim; lastAdvance = 0; life.applyNames(sim); stream.set(d.stream ? d.stream.level : 0, d.stream ? d.stream.channels : []);
           snow.sync(viewSnow || d.snow, d.marks); creations.sync(d.creations); brood = d.brood || []; pondFx.standing(d.reeds); if (Number.isFinite(d.nettles)) flora.cut(d.nettles); setStock(d.stock); hands = d.hands || null; hearth = d; forest.set(d.trees, nowMs()); litter.sync(d.litter);
           flora.clear([...(d.creations || []), ...(d.out || [])].filter((c) => c && Number.isFinite(c.x) && c.kind !== 'plant' && c.kind !== 'flower'));
@@ -222,6 +223,7 @@ async function loadSnapshot() {
 }
 loadConfig().then(loadSnapshot);
 setInterval(loadSnapshot, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && nowMs() - heardAt > 5000) loadSnapshot(); }); // looked at again: what the page has made up in the meantime does not count
 window.addEventListener('frog-refresh', loadSnapshot);
 
 const frameFns = [];
@@ -312,7 +314,8 @@ renderer.setAnimationLoop(() => {
   // buildings, the radio, trees and boulders are solid: it slides round them
   if (!p.sleeping && !p.sail) { const sp = pushOut(p.x, p.z, 0.6); p.x = sp.x; p.z = sp.z; }
   // whatever nudges him aside, he slides there at a walking pace: he never jumps from one side of a thing to the other
-  if (shownAt && !viewAid.pos && !p.sail) { const n = follow(shownAt, p, Math.max(2.4, (p.speed || 0) * 1.8) * Math.min(dt, 0.1)); p.x = n.x; p.z = n.z; if (n.behind > 0.8 && !p.sleeping) { p.yaw = n.yaw; p.mode = 'walk'; p.speed = 1.2; p.fidget = null; } }
+  // (the page only guesses what he does next, and when it hears that he went another way he hurries over there on his own feet)
+  if (shownAt && !viewAid.pos && !p.sail && life.ashore(shownAt) === life.ashore(p)) { const n = follow(shownAt, p, solidMod.hurry(Math.hypot(p.x - shownAt.x, p.z - shownAt.z), p.speed) * Math.min(dt, 0.1)); p.x = n.x; p.z = n.z; if (n.behind > 0.8 && !p.sleeping) { p.yaw = n.yaw; p.mode = 'walk'; p.speed = 1.2; p.fidget = null; if (n.behind > 2) { p.use = null; p.hold = null; } } }
   shownAt = { x: p.x, z: p.z };
   // if Quill is in the way and has nowhere to go, he is the one who leans out of the way
   if (!viewAid.pos) { const q = quillChar.group.position, dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz) || 1, on = quillChar.group.visible && !p.sleeping && !life.inCafe(p) && !life.inHome(p) && d < 1.62 && !(solidMod.walled && solidMod.walled(p, q)), k = Math.min(1, dt * 6); aside.x += ((on ? dx / d * (1.62 - d) : 0) - aside.x) * k; aside.z += ((on ? dz / d * (1.62 - d) : 0) - aside.z) * k; p.x += aside.x; p.z += aside.z; }

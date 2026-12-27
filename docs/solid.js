@@ -83,6 +83,8 @@ export function pushOut(x, z, r0 = 0.4) {
 }
 // Where he is drawn when the island says he is somewhere else than he was a moment ago (a new plan has come in, or a tree has nudged him aside): he makes up the
 // difference on foot, and round what is in between, by the door of the burrow and not through its wall. If that is further than `lost`, he is simply there
+// how fast he goes to be where he should be, by how far off that is: a walk when it is near, a run when it is far
+export const hurry = (off, speed = 0) => Math.max(2.4, (speed || 0) * 1.8, Math.min(6, off / 3));
 export function makeFollow(lost = 5) {
   let way = [], goal = null;
   return (at, to, most) => {

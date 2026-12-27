@@ -6517,3 +6517,11 @@ test('what he set out to do reads as a sentence wherever it is told', async () =
   const old = saidRight({ story: [{ text: 'Tried to because holds the dust that I think will catch. No glow.' }], nerves: { why: ['trying to I will set it'], jolts: [{ what: 'trying to I will set it', w: 4 }] }, pack: [{ chose: 'Because p80 holds the dust that I think will catch.' }] });
   assert.equal(old.story[0].text, 'Tried to see whether the dust would catch. No glow.'); assert.equal(old.nerves.why[0], 'trying to set it'); assert.equal(old.nerves.jolts[0].w, 4); assert.match(old.pack[0].chose, /the peg holds/);
 });
+
+test('when the page guessed wrong where he went he runs over there, and is never suddenly somewhere else', async () => {
+  const { makeFollow, hurry } = await import('../docs/solid.js'); life.setWalls([]);
+  for (const [a, b] of [['workshop', 'burrow'], ['burrow', 'workshop'], ['burrow', 'pond'], ['heath', 'burrow'], ['cafe', 'burrow']]) {
+    const to = life.standAt(b), go = makeFollow(70); let at = life.standAt(a), n = 0; for (; n < 60 * 40 && Math.hypot(at.x - to.x, at.z - to.z) > 0.05; n++) { const q = go(at, to, hurry(Math.hypot(at.x - to.x, at.z - to.z)) / 60); assert.ok(Math.hypot(q.x - at.x, q.z - at.z) <= 0.11, `${a} to ${b} jumped`); at = { x: q.x, z: q.z }; }
+    assert.ok(n < 60 * 20, `${a} to ${b} took ${n / 60} s`);
+  }
+});
