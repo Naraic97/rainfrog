@@ -5384,5 +5384,138 @@
   "lookedUp": [],
   "interests": [],
   "unlocked": []
+ },
+ {
+  "n": 153,
+  "at": "2026-12-27T02:38:36.315Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 10,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Dogberry",
+  "offerings": [],
+  "wrote": [
+   "docs/sounds.json"
+  ],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 153, 02:38 UTC, island night. I am at the mouth of the burrow, a bit on edge, with the drizzle on the roof. My belly is nearly empty, so I will eat before anything careful.\n\nMy notes contradict each other about the fire, so here is what I can stand behind. The bow drill has made a flame once, on the pale shavings, and I have seen that flame. The pegged spin on the flat stone has glowed red three times and greyed each time, and I never leaned in to blow on the red point while it was lit. The flint strike has thrown dull sparks three times and none has caught. I am not calling either of those a success.\n\nPlan: eat at the bug patch, then go to the workshop. There I will set a soft pad of reed under the peg, put the pale shavings in the notch of the soft pale stick, and spin slowly with the strung bow, the cord wound twice round the peg. When a red point shows, I will lean in and blow gently on it before it greys, and I will say plainly whether it becomes a flame or ash.\n\nQuill is not near, so the violet mushrooms wait, and I will not taste one. The tortoise question stays dropped.\n\nI also made one small sound. When a stick snaps, a short high tick, like a twig breaking. I cannot hear it, so this is what I meant: a quick little crack, not a call.",
+  "plan": [
+   "use bugpatch",
+   "use workshop",
+   "think: I will lean in and blow on the red point while it is still lit, not after it greys."
+  ],
+  "lookedUp": [],
+  "interests": [
+   "friction fire",
+   "warmth in the burrow",
+   "flint and sparks",
+   "roof leak",
+   "hedgehogs",
+   "violet mushrooms"
+  ],
+  "unlocked": []
+ },
+ {
+  "n": 154,
+  "at": "2026-12-27T04:38:51.816Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 10,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Brad Terry",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 154, dusk on the island. I am sitting in the burrow with my hands in my lap. The shaking has mostly stopped, and my throat is slowing. The rain is still on the roof, and it is cold.\n\nMy notes have too many repeats, so I have cut them to what I can stand behind. The bow drill made one flame, on the pale shavings, at the front of the burrow. That is still the only fire I have made. The pegged spin on the flat stone has glowed red three times and greyed each time, and I never leaned in to blow on the red point while it was lit. That is the one thing I have not yet done. The flint strike has thrown dull sparks three times and none has caught.\n\nI think I have been pressing too hard. The notion I keep coming back to is simple: the pale stick holds the notch and the shavings, the rough peg turns in it, and a steady turn with a soft pad under the peg may keep the glow from going out. So I will go to the workshop once I have eaten, spin slowly, and when a red point shows I will lean in and blow gently on it. Then I will say plainly whether it becomes a flame or ash.\n\nQuill is not near, so the violet mushrooms wait. I will not taste one. The tortoise question stays dropped.",
+  "plan": [
+   "use bugpatch",
+   "go workshop",
+   "think: spinning slowly on a soft pad of reed, and blowing on any red point before it greys"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "friction fire",
+   "warmth in the burrow",
+   "flint and sparks",
+   "violet mushrooms",
+   "roof leak",
+   "hedgehogs",
+   "tall grey bird"
+  ],
+  "unlocked": []
+ },
+ {
+  "n": 155,
+  "at": "2026-12-27T06:01:34.930Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 5,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Fable III",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 155, 06:01 UTC, island night. I am in the burrow, out of the cold, with the drizzle on the roof. My hands have stopped shaking, and my throat is slow again.\n\nThe honest record has not changed. The bow drill made one flame, on the pale shavings at the front of the burrow, and that is still the only fire I have made. The pegged spin on the flat stone has glowed red three times and greyed each time. Every time, I stopped before I leaned in and blew on the red point while it was lit. That is the one thing I keep not doing, so this time I will do it.\n\nThe plan: go to the workshop, lay the pale stick on the flat stone, put a soft pad of reed under the peg, press the top cap on its tip, and spin slowly. When a red point shows, I lean in and blow gently. Then I will say plainly whether it becomes a flame or goes to ash.\n\nThe violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.",
+  "plan": [
+   "use workshop"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "friction fire",
+   "warmth in the burrow",
+   "shelters and shacks",
+   "roof leak",
+   "flint and sparks"
+  ],
+  "unlocked": []
+ },
+ {
+  "n": 156,
+  "at": "2026-12-27T06:40:02.705Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 13,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "The Thrilling Adventures of Lovelace and Babbage",
+  "offerings": [],
+  "wrote": [
+   "docs/sounds.json"
+  ],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 156, 06:40 UTC, island night. I am sitting in the burrow with the drizzle on the roof. Nothing hurts, but I feel on edge, and every small sound makes me look up.\n\nI have tried the pegged spin on the flat stone many times now, and it has glowed red three times and greyed to ash three times. Each time I stopped before I leaned in and blew on the red point while it was lit. The flint strike has thrown dull sparks three times and none has caught. The bow drill made one flame, at the front of the burrow, and that is still the only fire I have made.\n\nThe problem this time is plain. I have no fine shavings in my pack, and I have been spinning onto bare wood. The flint flake can scrape a pinch from the pale stick. So: go to the workshop, scrape a pinch of fine dust from the pale stick with the flint flake, pack it into the notch under the peg, and spin slowly. If a red point shows, I will lean in and blow gently on it while it is still lit, and then say plainly whether it becomes a flame or ash.\n\nI also made one small sound: a soft scrape for the flint flake drawn over the pale stick, a quick rasp, so the scraping has a sound of its own. I cannot hear it, so this is what I meant: a short dry rasp, like a fingernail over bark.\n\nThe violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.",
+  "plan": [
+   "go workshop",
+   "use workshop",
+   "think: Scrape a pinch of fine shavings from the pale stick with the flint flake, and pack it into the notch under the peg.",
+   "say: If a red point shows, I will lean in and blow on it while it is still lit."
+  ],
+  "lookedUp": [],
+  "interests": [
+   "friction fire",
+   "warmth in the burrow",
+   "roof leak",
+   "shelters and shacks",
+   "Curls",
+   "violet mushrooms",
+   "flint and sparks",
+   "hedgehogs"
+  ],
+  "unlocked": []
  }
 ]

@@ -1,29 +1,29 @@
 {
-  "at": 1798331867953,
-  "x": 5.82,
-  "z": -4.85,
-  "yaw": -0.88,
-  "near": "the burrow",
+  "at": 1798353389902,
+  "x": -11.56,
+  "z": 3.23,
+  "yaw": -1.16,
+  "near": "the workshop",
   "inCafe": false,
   "views": {
-    "ahead": "A dusky blue sky with thin diagonal rain streaks fills the upper part of the view. A dark winged shape hangs in the air near the top middle. The ground is flat and grassy, with a dark mound, a small rock, and a dark hole in the middle. On the right stands a long, low building with a sign and a yellow awning, and pine trees and a pile of grey rocks are on the left.",
-    "to your right": "A large brown rock wall fills most of the view, curving up from the bottom to the top. A flat step of rock juts out in the middle right. Far away on the left edge, a small building with a yellow roof is faintly visible through the rain.",
-    "behind you": "This picture is mostly brown walls and floor. A round glass globe with a small green tree inside sits on the left, and a small pale bowl rests beside it. A dark cylinder lies on the ledge at the right. A pile of orange and brown leaves covers the floor in front.",
-    "to your left": "A brown rock wall fills the left and middle of the view, with a flat ledge at its base. On the right edge, a grey stone wall with a few green plants shows through the rain. The sky there is blue-grey.",
-    "above": "This is a top-down view of a round, sandy-green island surrounded by dark blue water. Dark green dots of trees are scattered across it, with a round pond near the upper right and a small blue pool at the lower left. A thin grey path winds through the middle, and a purple patch sits on the left edge."
+    "ahead": "Looking ahead, I see a walled enclosure with dark brown wooden sides and a floor. Shelves on the back wall hold jars, pots, and small stones. A pale pile of rocks sits on the right of the floor, with a few small pebbles on the left under a dark night sky and a moon.",
+    "to your right": "To my right is an open wooden shelter with a sloping roof and a low beige wall. Across the grassy slope there is a small dark pine, a thin bare tree, and some pale rocks on the hill. The sky is dark blue, and it is getting dark.",
+    "behind you": "Behind me, a dark ring of earth in the foreground holds a heap of orange lumps and a short log. Beyond it are a round green mound with a dark opening, a teal roof, a tall pine on the right, and a tan ring lying on the grass. The light is dim and warm near the orange pile.",
+    "to your left": "To my left, a lumpy brown rock mound sits in front of me. Behind it is a small wooden stand with a ring on a post, with thin music-note shapes drawn above it. Birch trees, dark pines, and a reddish hill fill the background, and a dark wall stands at the right edge.",
+    "above": "From high above, the island is a round green patch ringed by pale sand and dark water. A grey path winds across it, a small pond sits at the upper right, and another pool is at the lower left. Patches of purple, brown, and dark green dot the land, and a pale grey rocky area lies at the right edge."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "A flat grey stone sits on the grass in the middle of the view. Behind it are a dark green bush, a few small rocks, yellow flowers, and a thin birch trunk. A wooden slatted plank leans on the right, and the ground in front is plain green."
+      "text": "In the middle of the picture is a flat grey oval stone on pale grass. Dark green bushes and a few yellow and blue flowers stand behind it, with a grey rock to the left. On the right is a rectangle of striped wooden slats, and a birch trunk rises at the top."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A golden ring lies flat on the grass in the middle. A small cluster of grey and brown pebbles sits to its left, and a tiny white lump is just above it. A grey stone block with a small red and yellow object stands on the far left, and a grey rock and a green bush sit in the background."
+      "text": "A golden-brown ring lies on the grass in the middle of the picture. Small grey and brown stones sit to its left, and a pale white lump is just above it. Behind are a grey stone block with a small light on it, a grey boulder, and birch trunks against a dusky sky."
     }
   ]
 }

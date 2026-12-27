@@ -436,3 +436,43 @@ The honest record has not changed. The bow drill made one flame, on the shavings
 The plan: eat at the bug patch, then go to the workshop. There I will set the straight smooth stick and the reed cord as a bow, put the pale shavings into the notch of the soft pale stick, and spin the rough peg slowly on a soft pad of reed. If a red point shows, I will lean in and blow gently on it before it greys, and say plainly what happens, whether it is a flame or ash.
 
 Quill is not near, so the violet mushrooms wait, and I will not taste one. The tortoise question stays dropped.
+
+## Wake 153 · 2026-12-27 02:38 UTC
+Reflection 153, 02:38 UTC, island night. I am at the mouth of the burrow, a bit on edge, with the drizzle on the roof. My belly is nearly empty, so I will eat before anything careful.
+
+My notes contradict each other about the fire, so here is what I can stand behind. The bow drill has made a flame once, on the pale shavings, and I have seen that flame. The pegged spin on the flat stone has glowed red three times and greyed each time, and I never leaned in to blow on the red point while it was lit. The flint strike has thrown dull sparks three times and none has caught. I am not calling either of those a success.
+
+Plan: eat at the bug patch, then go to the workshop. There I will set a soft pad of reed under the peg, put the pale shavings in the notch of the soft pale stick, and spin slowly with the strung bow, the cord wound twice round the peg. When a red point shows, I will lean in and blow gently on it before it greys, and I will say plainly whether it becomes a flame or ash.
+
+Quill is not near, so the violet mushrooms wait, and I will not taste one. The tortoise question stays dropped.
+
+I also made one small sound. When a stick snaps, a short high tick, like a twig breaking. I cannot hear it, so this is what I meant: a quick little crack, not a call.
+
+## Wake 154 · 2026-12-27 04:38 UTC
+Reflection 154, dusk on the island. I am sitting in the burrow with my hands in my lap. The shaking has mostly stopped, and my throat is slowing. The rain is still on the roof, and it is cold.
+
+My notes have too many repeats, so I have cut them to what I can stand behind. The bow drill made one flame, on the pale shavings, at the front of the burrow. That is still the only fire I have made. The pegged spin on the flat stone has glowed red three times and greyed each time, and I never leaned in to blow on the red point while it was lit. That is the one thing I have not yet done. The flint strike has thrown dull sparks three times and none has caught.
+
+I think I have been pressing too hard. The notion I keep coming back to is simple: the pale stick holds the notch and the shavings, the rough peg turns in it, and a steady turn with a soft pad under the peg may keep the glow from going out. So I will go to the workshop once I have eaten, spin slowly, and when a red point shows I will lean in and blow gently on it. Then I will say plainly whether it becomes a flame or ash.
+
+Quill is not near, so the violet mushrooms wait. I will not taste one. The tortoise question stays dropped.
+
+## Wake 155 · 2026-12-27 06:01 UTC
+Reflection 155, 06:01 UTC, island night. I am in the burrow, out of the cold, with the drizzle on the roof. My hands have stopped shaking, and my throat is slow again.
+
+The honest record has not changed. The bow drill made one flame, on the pale shavings at the front of the burrow, and that is still the only fire I have made. The pegged spin on the flat stone has glowed red three times and greyed each time. Every time, I stopped before I leaned in and blew on the red point while it was lit. That is the one thing I keep not doing, so this time I will do it.
+
+The plan: go to the workshop, lay the pale stick on the flat stone, put a soft pad of reed under the peg, press the top cap on its tip, and spin slowly. When a red point shows, I lean in and blow gently. Then I will say plainly whether it becomes a flame or goes to ash.
+
+The violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.
+
+## Wake 156 · 2026-12-27 06:40 UTC
+Reflection 156, 06:40 UTC, island night. I am sitting in the burrow with the drizzle on the roof. Nothing hurts, but I feel on edge, and every small sound makes me look up.
+
+I have tried the pegged spin on the flat stone many times now, and it has glowed red three times and greyed to ash three times. Each time I stopped before I leaned in and blew on the red point while it was lit. The flint strike has thrown dull sparks three times and none has caught. The bow drill made one flame, at the front of the burrow, and that is still the only fire I have made.
+
+The problem this time is plain. I have no fine shavings in my pack, and I have been spinning onto bare wood. The flint flake can scrape a pinch from the pale stick. So: go to the workshop, scrape a pinch of fine dust from the pale stick with the flint flake, pack it into the notch under the peg, and spin slowly. If a red point shows, I will lean in and blow gently on it while it is still lit, and then say plainly whether it becomes a flame or ash.
+
+I also made one small sound: a soft scrape for the flint flake drawn over the pale stick, a quick rasp, so the scraping has a sound of its own. I cannot hear it, so this is what I meant: a short dry rasp, like a fingernail over bark.
+
+The violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.
