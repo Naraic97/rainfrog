@@ -195,7 +195,7 @@ export function makeProps(THREE, scene, build) {
 // what he is told to do with himself for it (frog.js)
 export const motionOf = (S, k = 1) => ({ play: { k, hands: [S.L, S.R], bend: S.bend, nod: S.nod, sway: S.sway, puff: S.puff, foot: 0, mouth: S.mouth }, gaze: S.look, feel: S.feel });
 // his face while he is at it
-export const faceFor = (feel, base) => (feel === 'down' ? { ...base, sad: Math.max(base.sad, 0.75) } : feel === 'ouch' ? { ...base, fright: Math.max(base.fright, 0.35), worry: Math.max(base.worry, 0.6) } : base);
+export const faceFor = (feel, base) => (feel === 'down' ? { ...base, sad: Math.max(base.sad, 0.75), words: [] } : feel === 'ouch' ? { ...base, fright: Math.max(base.fright, 0.35), worry: Math.max(base.worry, 0.6), words: [] } : base);
 // what of it is to be seen now: the piece of work he is at, if the try it belongs to is known
 export function sceneNow(p, sim, L, now) {
   const w = L && L.work, seg = p.use === 'work' && !p.hold && !p.sleeping && sim.act && sim.act.segs && sim.act.segs.find((g) => g.use === 'work' && now >= g.start && now < g.end); if (!seg || !w || !w.scene || !(w.scene > seg.start - 15 * 60_000 && w.scene < seg.end)) return null;
