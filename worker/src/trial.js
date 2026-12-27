@@ -105,7 +105,7 @@ export function canTry(m, req, now) {
   const items = req.ids.map((id) => (m.pack || []).find((p) => p.id === id) || onShelf(m, id) || lying(m, id));
   if (items.some((x) => !x)) return { error: `TRY: there is nothing in your pack or your workshop, or lying about, with the id ${req.ids[items.findIndex((x) => !x)]}` };
   if (!req.intent || req.intent.length < 6) return { error: 'TRY: say what you hope to make or find out' };
-  { const a = already(m, req, now, (i) => weathering.conditionOf(i).text); if (a) return { error: `TRY: ${a}` }; }
+  { const a = items.some((i) => i.wv && i.wv.as === 'hat') ? null : already(m, req, now, (i) => weathering.conditionOf(i).text); if (a) return { error: `TRY: ${a}` }; }
   if (now - (m.tryAt || 0) < TRY_EVERY_MS) return { error: 'TRY: you are still taking in how the last thing you tried came out, so you did not start another yet.' };
   return { items };
 }

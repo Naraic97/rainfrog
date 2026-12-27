@@ -1,10 +1,10 @@
 // The Journey tab: what he is at now, his paths and his story, all in one place. It draws what the always-on part has worked out and adds nothing of its own.
 // The frog cannot change this file.
-import { K } from './widen.js?v=20261221zzzzzzzzzzzzb';
-import { PLACES, applyNames, LAND, farOut } from './life.js?v=20261221zzzzzzzzzzzzb';
-import { HEATH, LAKE, ISLET, BROOKS } from './terrain.js?v=20261221zzzzzzzzzzzzb';
-import { planWords } from './planwords.js?v=20261221zzzzzzzzzzzzb';
-import { aim, ofHim, planned, hisNames } from './matter.js?v=20261221zzzzzzzzzzzzb';
+import { K } from './widen.js?v=20261221zzzzzzzzzzzzc';
+import { PLACES, applyNames, LAND, farOut } from './life.js?v=20261221zzzzzzzzzzzzc';
+import { HEATH, LAKE, ISLET, BROOKS } from './terrain.js?v=20261221zzzzzzzzzzzzc';
+import { planWords } from './planwords.js?v=20261221zzzzzzzzzzzzc';
+import { aim, ofHim, planned, hisNames } from './matter.js?v=20261221zzzzzzzzzzzzc';
 const CSS = `
 .jy { color: #26302a; font-size: 15.5px; line-height: 1.5; margin: 0 -18px -20px; container-type: inline-size; } .jy p, .jy h2, .jy h3 { margin: 0; } .jy h2 { font-weight: normal; font-size: clamp(22px, 3.6cqw, 30px); line-height: 1.15; } .jy h3 { font-size: 16px; font-weight: bold; }
 .jy section { padding: 26px 24px 28px; } .jy .now { background: #24392e; color: #f2f5ec; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 18px 32px; align-items: center; } .jy .now svg { display: block; width: 100%; max-height: 400px; }
@@ -74,7 +74,7 @@ export function renderJourney(view, L, data, status, el, ago, close) {
   for (const i of mem.interests || []) if (!wake || !i.last || i.last >= wake - 12) add(i); for (const i of L.interests || []) if (!(mem.interests || []).some((x) => String(x.name).toLowerCase() === String(i.name).toLowerCase())) add(i);
   const P = J.paths, [into] = share(P, [...ints.values()].sort((a, b) => (b.strength || 0) - (a.strength || 0) || (b.last || 0) - (a.last || 0))), skills = L.skills || [], [good, company] = share(P, skills);
   if (open === null) open = (P.find((p) => J.key && p.steps.some((s) => s.is === 'next' && s.label === J.key.label)) || P.find((p) => p.tone === 'busy') || P[0]).id;
-  const key = cache([L.projects || 0, steps, J.paths, J.key, J.stuck, J.story.length, J.count, [...ints.keys()], skills.map((k) => [k.name, k.level]), (L.sim && L.sim.found) || [], J.places && J.places.count, open, pick, land, tree, L.woods || 0]);
+  const key = cache([L.projects || 0, steps, J.paths, J.key, J.stuck, J.story.length, (J.story.at(-1) || {}).at, J.count, [...ints.keys()], skills.map((k) => [k.name, k.level]), (L.sim && L.sim.found) || [], J.places && J.places.count, open, pick, land, tree, L.woods || 0]);
   if (key === drawn && host && host.isConnected) { journeyNow(L, status, ago); return; }
   const focus = document.activeElement && document.activeElement.id, top = view.parentElement ? view.parentElement.scrollTop : 0; drawn = key;
   const again = () => renderJourney(view, L, data, status, el, ago, close), btn = (id, f) => { const b = el('button'); b.type = 'button'; b.id = id; b.addEventListener('click', f); return b; }, root = el('div', 'jy');
@@ -125,8 +125,8 @@ export function renderJourney(view, L, data, status, el, ago, close) {
     const u = el('div', 'spots'); for (const p of sets[land][1]) { const d = el('div', 'spot'); d.append(el('h3', '', cap(p.his || p.name)), el('small', '', p.been ? [p.his ? p.name : '', p.way, p.wild ? 'he has been there' : ''].filter(Boolean).join(', ') : 'he has not been there')); if (p.has.length) d.append(el('p', '', cap(list(p.has)) + '.')); if (p.serves.length) d.append(el('small', '', `Good for: ${p.serves.join(' · ')}`)); u.append(d); }
     right.append(row, u); g.append(map(L, W.list), right); s.append(g); root.append(s); }
   // his story, newest first
-  { const s = el('section', 'story'), row = el('div', 'pick'), names = { first: 'First', made: 'Made', failed: 'Failed', found: 'Found out', read: 'Read' }; s.append(el('h2', '', 'His story so far'));
-    for (const [k, t] of [['all', 'Everything'], ['first', 'Firsts'], ['made', 'Made'], ['failed', 'Failures'], ['found', 'Discoveries'], ['read', 'From books']]) { const b = btn(`jf-${k}`, () => { pick = k; again(); }); b.textContent = t; b.setAttribute('aria-pressed', String(pick === k)); row.append(b); } s.append(row);
+  { const s = el('section', 'story'), row = el('div', 'pick'), names = { first: 'First', made: 'Made', failed: 'Failed', found: 'Found out', told: 'Heard', read: 'Read' }; s.append(el('h2', '', 'His story so far'));
+    for (const [k, t] of [['all', 'Everything'], ['first', 'Firsts'], ['made', 'Made'], ['failed', 'Failures'], ['found', 'Discoveries'], ['told', 'From friends'], ['read', 'From books']]) { const b = btn(`jf-${k}`, () => { pick = k; again(); }); b.textContent = t; b.setAttribute('aria-pressed', String(pick === k)); row.append(b); } s.append(row);
     let day = null, box = null; const evs = J.story.filter((e) => pick === 'all' || e.kind === pick).slice().reverse(); if (!evs.length) s.append(el('p', '', 'Nothing of that kind yet.'));
     for (const e of evs) { const t = new Date(e.at), k = t.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }); if (k !== day) { day = k; box = el('div', 'day'); box.append(el('h3', '', k)); s.append(box); } const r = el('div', 'ev'); r.append(el('time', '', t.toISOString().slice(11, 16)), el('b', e.kind, names[e.kind] || cap(e.kind)), el('p', '', e.text)); box.append(r); }
     root.append(s); }

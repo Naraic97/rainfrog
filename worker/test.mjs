@@ -4809,7 +4809,7 @@ test('his journey: every craft is on a path, what is next and missing is worked 
   assert.match(J.stuck({ ...m, tries }, now)[0].title, /3 times/); assert.equal(J.stuck({ ...m, tries: tries.slice(0, 1) }, now).length, 0); assert.ok(!J.failed({ what: 'They curve in a wide arc without a crack, though the old split places still whiten.', made: [] }));
   const s = J.storyStep({}, { ...m, tries, crafted: { flake: T1 + 5000 } }, now); assert.equal(s.story.filter((x) => x.kind === 'failed').length, 1, 'the same failure is told once'); assert.ok(s.story.some((x) => x.kind === 'first' && /sharp flake/.test(x.text)));
   assert.equal(J.storyStep({}, s, now + 60_000), s, 'nothing new, nothing written'); assert.equal(J.storyStep({}, s, now + 20 * 60_000).story.length, s.story.length);
-  const first = Date.parse('2026-12-18T12:00:00Z'), old = J.storyStep({}, { ...brain.emptyMind(first), started: first }, Date.parse('2026-12-24T16:00:00Z')); assert.equal(old.story.length, J.PAST.length);
+  const first = Date.parse('2026-12-18T12:00:00Z'), old = J.storyStep({}, { ...brain.emptyMind(first), started: first }, Date.parse('2026-12-24T16:00:00Z')); assert.equal(old.story.length, J.PAST.length + (await import('./src/storysince.js')).SINCE.length);
   const sim = life.initialState(T1, 1337), full = { ...s, story: [{ at: T1, kind: 'first', text: 'ZZSTORY' }] }; assert.ok(JSON.stringify(J.journeyPublic(sim, full, now, [])).includes('ZZSTORY'));
   const pr = JSON.stringify(brain.buildPrompt(sim, full, now, 3, {})); assert.ok(!pr.includes('ZZSTORY') && !pr.includes('binding a flake')); assert.ok(!fs.readFileSync(new URL('../docs/journey.js', import.meta.url), 'utf8').match(/twist|bow drill|binding a flake/), 'his own files do not tell him either');
 });
@@ -7035,7 +7035,14 @@ test('the reed hat somebody left becomes one he can wear, plain at first, and be
   // at the bench it is not turned into something else
   const bench = shop([{ ...h0, where: 'bench' }, { ...reeds, id: 'o2', where: 'bench' }]), c = SH.applyDecision(bench, { action: 'combine', item: 'o2', with: 'o1', names: ['a magic hat'], result: 'It shines.' }, T0); assert.equal(c.w.items.length, 1); assert.equal(c.w.items[0].name, h0.name); assert.equal(c.w.items[0].wv.close, 1); assert.ok(SH.applyDecision(bench, { action: 'give away', item: 'o1', names: [] }, T0).error);
   // saying it is doing it
-  const say = (thought, x = {}, pack = [hat]) => HT.wearing({ thought, ...x }, { pack }).try; assert.match(say('It is raining. I put the hat on.').intent, /put on/); for (const s of ['I might put the hat on later.', 'If it rains I put the hat on.', 'The hat is on the ground.']) assert.equal(say(s), undefined, s); assert.match(say('I take the hat off now.', {}, on.pack).intent, /take off/); assert.equal(HT.wearing({ use: { item: hat.id, name: 'x' } }, { pack: [hat] }).use, null);
+  const say = (thought, x = {}, pack = [hat]) => HT.wearing({ thought, ...x }, { ...brain.emptyMind(T0), pack }, T0), worn = (x) => !!HT.hatOn(x.m); assert.ok(worn(say('It is raining. I put the hat on.'))); for (const s of ['I might put the hat on later.', 'If it rains I put the hat on.', 'The hat is on the ground.']) assert.ok(!worn(say(s)), s); assert.ok(!worn(say('I take the hat off now.', {}, on.pack))); const us = say('', { use: { item: hat.id, name: 'x' } }); assert.equal(us.r.use, null); assert.ok(worn(us));
+  // he can put it on again as often as he likes, however lately he tried something
+  let again = { ...on }; for (let k = 0; k < 4; k++) { const t = HT.wearing({ thought: '', try: { ids: [hat.id], intent: k % 2 ? 'to put it on my head' : 'to take it off' } }, again, T0 + k); assert.equal(t.r.try, null); again = t.m; assert.equal(worn(t), k % 2 === 1); assert.match(again.events.at(-1).label, k % 2 ? /^put on/ : /^took off/); }
+  net({ model: () => ({ status: 200, body: okBody(`=== THOUGHT ===\nIt will keep my head dry.\n=== PLAN ===\nwander\n=== TRY ===\n${hat.id} | to put it on my head\n=== END ===`) }) }); const th = await brain.think(at, { ...brain.emptyMind(T0), started: 1, pack: [hat], tryAt: T0 - 1000 }, T0, 3, {}, env()); assert.ok(HT.hatOn(th.m), JSON.stringify(th.problems)); assert.ok(!(th.m.lastProblems || []).some((p) => /TRY/.test(p)));
+  // once it has kept rain off him he reaches for it by himself, and not before
+  const hab = (m, x = {}) => HT.habitStep({ ...at, ...x }, m, T0), fresh = { ...brain.emptyMind(T0), pack: [hat] }; assert.equal(hab(fresh), fresh, 'he does not know it yet'); const known = hab(on); assert.equal(known.pack[0].wv.knows, 1); const bared = { ...known, pack: known.pack.map((i) => ({ ...i, wv: { ...i.wv, on: 0 } })) };
+  assert.ok(!worn({ m: hab(HT.wearing({ thought: 'I take the hat off.' }, known, T0).m) }), 'and leaves it off if he took it off himself');
+  assert.equal(hab(bared, { weather: { kind: 'clear' } }), bared); const by = hab(bared); assert.ok(HT.hatOn(by)); assert.match(by.events.at(-1).text, /before he had thought/); assert.equal(hab(by), by, 'told once'); const inside = { pos: { x: life.HOME.x, z: life.HOME.z } }; assert.ok(life.inHome(life.pose({ ...at, ...inside }, T0))); assert.ok(!HT.hatOn(hab(by, inside))); assert.ok(HT.hatOn(hab(known, inside)), 'what he put on himself stays on');
   const wet = W.weatherAll({ ...on, weatheredAt: T0 - 3600_000 }, at.weather, T0, null), dry = W.weatherAll({ ...on, pack: [hat], weatheredAt: T0 - 3600_000 }, at.weather, T0, null); assert.ok(wet.pack[0].wet > dry.pack[0].wet + 20, 'the rain falls on what is on his head');
   const step = WS.worldStep(at, { ...brain.emptyMind(T0), pack: [{ ...left, where: undefined }] }, T0); assert.ok(HT.isHat(step.m.pack[0])); assert.deepEqual(Object.keys(step.m.faults || {}), []);
   for (const t of [h0.note, ...HT.hatLines(at, on, T0), last(on)]) assert.doesNotMatch(t, /\b(could be better|improve|needs? (?:more|leaves|bark|tar))\b/i);
@@ -7050,4 +7057,28 @@ test('what he has put down is not still in his pack in his own mind', async () =
   const T = [said('The charcoal in my pack is still wet. The ridge can wait for morning.', 2), said('The charcoal I carry keeps going wet and black. I will walk out to the burnt tree.')], p = brain.buildPrompt(life.initialState(T0), { ...m, thoughts: T }, T0, 9, {}, env()).user;
   assert.match(p, /none on you now\. Where it is: in the workshop\./); assert.doesNotMatch(p, /charcoal in my pack|charcoal I carry/); assert.match(p, /The ridge can wait for morning/); assert.match(p, /walk out to the burnt tree/);
   assert.deepEqual(packLines({ ...m, pack: [...m.pack, { id: 'p3', name: 'a small piece of charcoal' }], thoughts: T }), [], 'he does have some'); assert.deepEqual(packLines({ ...m, thoughts: [said('The pond is quiet.')] }), []);
+});
+
+test('his story is fed by what he makes, finds, hears and fails at, says it plainly, and keeps his firsts', async () => {
+  const S = await import('./src/story.js'), C = await import('./src/crafts.js'), T1 = Date.parse('2026-12-28T09:00:00Z'), at = (n) => T1 + n * 60_000, end = at(60);
+  for (const [id, label] of Object.values(C.CRAFTS).flat()) assert.ok(S.saidOf({ id }), `${id} (${label}) needs its own words in story.js`);
+  const m = { ...brain.emptyMind(T1), started: T1, tries: [
+    { t: at(1), intent: 'I mean to twist the reeds into a cord', what: 'He rolls the reeds between his palms. It held. Now holding: reed cord.', made: ['reed cord'] },
+    { t: at(2), intent: 'warming my hands by the stones', what: 'It is a little warmer.', made: [] },
+    { t: at(3), intent: 'Once my hands are dry, I will bend the dry stick into a hoop. If a crack shows, I will stop', what: 'He bends the dry stick. It cracked right through.', made: [] } ],
+  lessons: [{ by: 'friend', at: at(4), text: 'the mouse with the nicked ear says a fair swap is a good swap' }],
+  events: [{ t: at(5), kind: 'found', label: 'came across a big curled sea shell lying by the pale sand', text: 'Heavy and pink inside.' }, { t: at(9), kind: 'found', label: 'came across a big curled sea shell lying by the burrow', text: 'Heavy and pink inside.' },
+    { t: at(6), kind: 'workshop', label: 'Put flat stone together with cap and made peg press. I hold them.', text: null }, { t: at(7), kind: 'talk', label: 'talked with the mouse with the nicked ear about swaps', text: null }, { t: at(8), kind: 'talk', label: 'talked with the mouse with the nicked ear about rain', text: null }] };
+  const o = S.storyStep({}, m, end), of = (k) => o.story.filter((s) => s.kind === k).map((s) => s.text);
+  assert.deepEqual(of('made'), ['Made a reed cord. He rolls the reeds between his palms. It held.', 'Made a peg press, out of the flat stone.']);
+  assert.equal(of('failed').length, 1); assert.match(of('failed')[0], /^Tried to bend the dry stick into a hoop\. It cracked right through\.$/);
+  assert.deepEqual(of('told'), ['The mouse with the nicked ear says a fair swap is a good swap.']); assert.equal(of('found').length, 1, 'the same find is told once'); assert.equal(of('first').filter((t) => /^Talked with the mouse/.test(t)).length, 1);
+  assert.equal(S.storyStep({}, o, end + 60_000), o, 'nothing new, nothing written');
+  // a flood of failures never pushes out a first
+  const many = { ...o, story: [{ at: T1 - 1, kind: 'first', text: 'ZZFIRST' }, ...Array.from({ length: 300 }, (_, i) => ({ at: T1 + i, kind: 'failed', text: `f${i}` }))], tries: [{ t: end + 1000, intent: 'peel the wet bark', what: 'It tore to bits.', made: [] }] }, k = S.storyStep({}, many, end + 60_000).story;
+  assert.ok(k.some((s) => s.text === 'ZZFIRST')); assert.equal(k.filter((s) => s.kind === 'failed').length, S.KEEP_STORY.failed);
+  // the days that were missing go in once, and his old clumsy lines are put right
+  const L = S.SINCE_TO + 3600_000, before = { ...brain.emptyMind(T1), started: Date.parse('2026-12-18T12:00:00Z'), storyAt: S.SINCE_TO, story: [{ at: S.PAST_TO - 5000, kind: 'failed', text: 'Tried to I mean to set the stone. It fell.' }, { at: S.PAST_TO - 4000, kind: 'failed', text: 'Tried to warming his hands. It was cold.' }] }, back = S.storyStep({}, before, L);
+  assert.ok(back.story.some((s) => s.text === 'Tried to set the stone. It fell.')); assert.ok(!back.story.some((s) => /warming his hands/.test(s.text))); assert.ok(back.story.some((s) => /^Got a fire going/.test(s.text))); assert.equal(S.storyStep({}, back, L + 60_000), back);
+  for (const s of back.story) if (!['read', 'told'].includes(s.kind)) assert.doesNotMatch(s.text, /Tried to (?:I|once|trying)\b|\bI (?:mean|will)\b|Found out/);
 });
