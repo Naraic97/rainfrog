@@ -5,6 +5,7 @@ import { whisperLines, WHISPER_MS } from './whisper.js';
 import { quillSees } from './toadskin.js';
 import { quillLine as quillTrip, phaseOf as tripPhase } from './trip.js';
 import { DEEDS, choices, begin, didLines, coldNose, longWalk } from './quillife.js';
+import { habit, settled } from './quillhabit.js';
 import { readIdea, homeLine } from './quillhome.js';
 import { countedLine } from './counts.js';
 import { ownLine, doText, sleepText, moveText, talkLines, TOLD, heardOf, meeting, campPublic } from './quillcamp.js';
@@ -142,6 +143,9 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
   if (!hasModel(env) || now < q.thinkTryAt || now - q.lastThinkAt < THINK_EVERY_MS) return m;
   const hour = new Date(now).getUTCHours();
   if (qat(m, now, sim).asleep) return { ...m, quill: { ...q, thinkTryAt: q.doing && q.doing.end > now ? q.doing.end : now + 30 * 60_000 } }; // asleep in his den: the same body clock the page draws (01:00 to 05:00 UTC)
+  const could = choices(sim, m, q, now), at = qat(m, now, sim), free = !at.visiting && !(q.doing && now < q.doing.end);
+  if (!free && settled(q, now)) return { ...m, quill: { ...q, lastThinkAt: now } }; // in the middle of something, or in company, and nothing new to think about
+  { const k = free ? habit(q, could, DEEDS, now) : null; if (k) return { ...m, quill: begin({ ...q, lastThinkAt: now, thinkTryAt: 0 }, k, sim, now, Math.random, m) }; }
   const system = [
     `You are ${q.name}, a small hedgehog who lives in the hedgerow beyond a little island, with a life of your own: you forage, wander, collect, notice things and get curious. You are a bit gruff and shy, warm underneath.`,
     HEDGEHOG, knowsHow(q), `How you sound (said of you by others): ${QUILL_VOICE}.`,
@@ -163,14 +167,13 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
     '=== FOUND ===  (optional: one small thing you have just come across where you are now, that you could show someone: name | one plain sentence. Only a real find, not the same sort of thing as before. Leave it empty most of the time.)',
     '=== END ===',
   ].join('\n');
-  const could = choices(sim, m, q, now);
   const user = [...whisperLines(m.quill, now), 
     `It is ${life.partOfDay(now)}. ${weatherLine(sim)}`,
     `Right now you are ${qat(m, now, sim).label}. It is ${seasonOf(now)}.`,
     broughtBy(m, q).length ? `Things you have already found or given away, so they are old news: ${[...broughtBy(m, q), ...(q.finds || []).map((f) => f.name)].slice(-10).join(', ')}.` : '',
     frogNews(m) ? `What the frog has been trying with its hands lately, as far as you know: ${frogNews(m)}` : '',
     quillTrip(q, now), merryLine(q, now),
-    (q.did || []).length ? `What you have really been doing, newest last:\n${didLines(q).map((x) => `- ${x}`).join('\n')}` : `What has happened on your rounds since you last stopped to think: ${whatHappened(sim, now).join('; ')}.`,
+    (q.did || []).length ? `What you have really been doing, newest last:\n${didLines(q, Math.max(3, Math.min(6, q.did.filter((d) => d.at > (q.mulledAt || 0)).length))).map((x) => `- ${x}`).join('\n')}` : `What has happened on your rounds since you last stopped to think: ${whatHappened(sim, now).join('; ')}.`,
     coldNose(m, now),
     q.camp && q.camp.home ? '' : homeLine(q),
     ownLine(q),
@@ -213,7 +216,7 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
   const finds = [...(q.finds || [])];
   if (fl[0] && !mind.isEmptyAnswer(fl[0]) && !STRAY.test(fl[0]) && !handmade(fl[0], fl[1]) && now - ((finds.at(-1) || {}).at || 0) > 3 * 3600_000 && freshFind(m, q, fl[0])) finds.push({ at: now, name: wholeName(fl[0]), note: fl[1] || '' });
   const own = clean(section(res.text, 'OWN').split('\n')[0], 180), ownOk = own && !mind.isEmptyAnswer(own) && !STRAY.test(own) ? own : null;
-  const nq = { ...q, own: choice === 'own' ? ownOk : null, interests: oneEach(interests).slice(0, 8), thoughts: same ? q.thoughts : [...q.thoughts, { at: now, text: thought }].slice(-12), finds: finds.slice(-6), lastThinkAt: now, thinkTryAt: 0, idea: ['home', 'camp'].includes(choice) ? readIdea(section(res.text, 'HOME')) : null };
+  const nq = { ...q, own: choice === 'own' ? ownOk : null, interests: oneEach(interests).slice(0, 8), thoughts: same ? q.thoughts : [...q.thoughts, { at: now, text: thought }].slice(-12), finds: finds.slice(-6), lastThinkAt: now, mulledAt: now, thinkTryAt: 0, idea: ['home', 'camp'].includes(choice) ? readIdea(section(res.text, 'HOME')) : null };
   return { ...m, quill: choice && !qat(m, now, sim).visiting && !qat(m, now, sim).asleep && !(q.doing && now < q.doing.end) ? begin(nq, choice === 'own' && !ownOk ? could.find((k) => !['own', 'doze', 'home'].includes(k)) || 'watch' : choice, sim, now, Math.random, m) : nq };
 }
 

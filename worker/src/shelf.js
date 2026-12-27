@@ -210,6 +210,8 @@ export const isMaterial = (it) => MATERIAL.test(`${it.name || ''}`);
 // an item with no count yet (one handed over before portions existed) gets what is left of a lump after its past uses, at least one
 export const portionsLeft = (it) => (isLot(it) ? Math.ceil(countOf(it) / 3) : !isMaterial(it) ? null : Number.isFinite(it.left) ? it.left : Math.max(1, START_PORTIONS - (it.uses || 0)));
 
+// things of which the very same would be said are said once, with the id of each
+const alike = (l) => { const by = new Map(); for (const [id, t] of l) by.set(t, [...(by.get(t) || []), `[${id}]`]); return [...by].map(([t, ids]) => `${ids.join(' ')} ${ids.length > 1 ? `${ids.length} of them: ` : ''}${t}`); };
 export function promptLines(m, now) {
   const out = [];
   const w = m.workshop;
@@ -224,7 +226,7 @@ export function promptLines(m, now) {
     if (b.offered.length) out.push(`Waiting at the offering shrine, and not in your pack yet (use shrine), ${b.offered.length > 1 ? `${b.offered.length} things have` : 'a thing has'} appeared: ${b.offered.join('; ')}. Someone left ${b.offered.length > 1 ? 'them' : 'it'} for you. Walk over and look, then you can carry it to the workshop, keep it in your pack, plant it, use it, or leave it.`);
   }
   if ((m.pack || []).length) out.push(`In your pack. You are carrying these right now, wherever you are, and nothing of them is anywhere else (the id is in square brackets):\n${m.pack.map((p) => `[${p.id}] ${p.name}: right now it is ${weathering.conditionOf(p).text}${isLot(p) && tied(p) ? `, ${countOf(p)} of them, already tied together with ${tieOf(p)}` : ''}${p.note ? ` (when you got it: ${String(p.note).slice(0, 160)})` : ''}${p.chose ? ` (you wrote then: ${String(p.chose).slice(0, 180)})` : ''}${portionsLeft(p) !== null ? ` [${portionsLeft(p)} ${portionsLeft(p) === 1 ? 'portion' : 'portions'} left; each thing you make to stand on the island uses one]` : ''}`).join('\n')}`);
-  if ((m.out || []).length) out.push(`Things you left out on the island, and how each was when you last looked at it:\n${m.out.filter((p) => !(p.unseen && p.unseen.of)).map((p) => p.unseen ? `[${p.id}] ${p.unseen.name}, standing where you made it: ${p.unseen.was}` : `[${p.id}] ${p.name}, ${p.wild ? `not yours, only lying ${p.at2} where you came across it` : `left ${atOf(p)} ${weathering.agoIsland(now - p.leftAt)} ago`}: ${p.seen ? p.seen.text : 'you have not looked since'}`).join('\n')}`);
+  if ((m.out || []).length) out.push(`Things you left out on the island, and how each was when you last looked at it:\n${alike(m.out.filter((p) => !(p.unseen && p.unseen.of)).map((p) => p.unseen ? [p.id, `${p.unseen.name}, standing where you made it: ${p.unseen.was}`] : [p.id, `${p.name}, ${p.wild ? `not yours, only lying ${p.at2} where you came across it` : `left ${atOf(p)} ${weathering.agoIsland(now - p.leftAt)} ago`}: ${p.seen ? p.seen.text : 'you have not looked since'}`])).join('\n')}`);
   if ((m.pack || []).length >= roomOf(m)) out.push(`Your pack is full (${m.pack.length} things), so nothing more goes into it until something has been set down or used up. It does not get in the way of anything you do with your hands.`);
   const r = m.radio || emptyRadio();
   const lvl = radioLevel(r.listens);

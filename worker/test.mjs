@@ -1728,7 +1728,7 @@ test('his place in the story of making grows from what he has made, and is shown
   assert.equal(t.era, 'Craft age');
   assert.ok(!t.steps.find((x) => x.id === 'fire').done && !t.steps.find((x) => x.id === 'carve').done);
   assert.ok(brain.techOf({ ...brain.emptyMind(), creations: [mk('reed house', 'a shelter', 'build', { done: true })] }).steps.find((x) => x.id === 'home').done);
-  const p = brain.buildPrompt(sim, brain.emptyMind(), T0, 3, {}, env()).user;
+  const both = brain.buildPrompt(sim, brain.emptyMind(), T0, 3, {}, env()), p = `${both.system}\n${both.user}`; // what never changes is told first, with the rest of what he is told every time
   // he is never told a ladder of crafts, what usually comes next, or which door opens which
   assert.doesNotMatch(p, /Where you are in that|learned next|great door|hearth first|one craft learned from the last|tanning \(read about it/);
   assert.match(p, /Nobody tells you what to make or learn next/);
@@ -6796,4 +6796,36 @@ test('what he joins at the bench is made of the two things that were there, and 
   assert.equal(R.look({ name: 'two short pieces of stick' }).model, undefined); assert.match(F.underPress({ intent: 'spin the peg press with the bow' }, [{ name: names[0] }, { name: 'two short pieces of stick' }]), /he stood one of the two short pieces of stick under it/);
   assert.match(B.benchTrue({ benchTrue1: 1, tries: [{ t: 1, what: 'The press turned nothing, so he stood the two short pieces of stick under it.' }] }).tries[0].what, /stood one of the two short/);
   assert.equal(R.look({ name: 'two short pieces of stick', model: { v: 3, rope: { n: 1 }, parts: [] } }).model, undefined);
+});
+
+test('what he is told every time is sent first and marked to be remembered, and is asked plainly if that is refused', async () => {
+  const brain = await import('./src/brain.js'), { keptFor, noteTokens } = await import('./src/tokens.js'), sim = life.initialState(1337, T0), m = brain.emptyMind();
+  const a = brain.buildPrompt(sim, m, T0, 3, {}, {}), b = brain.buildPrompt({ ...sim, weather: { kind: 'rain', tempC: 9 } }, { ...m, name: 'Mizzle', tryAt: T0 + 7 * 3600_000 }, T0 + 7 * 3600_000 + 1000, 3, {}, {});
+  assert.ok(a.steady.length > 4000 && a.system.startsWith(a.steady)); assert.equal(a.steady, b.steady); assert.notEqual(a.system, b.system);
+  for (const h of ['THOUGHT', 'FEELING', 'PLAN', 'WISH', 'INTERESTS', 'END']) assert.equal(a.system.split(`=== ${h} ===`).length, 2, h);
+  const k = keptFor(a.system, a.steady); assert.equal(k.map((x) => x.text).join(''), a.system); assert.deepEqual(k[0].cache_control, { type: 'ephemeral', ttl: '1h' }); assert.equal(k[1].cache_control, undefined);
+  assert.equal(keptFor('other', a.steady), 'other'); assert.equal(keptFor('plain', undefined), 'plain');
+  const seen = [], f = async (u, o) => { const s = JSON.parse(o.body).system; seen.push(typeof s); return typeof s === 'string' ? new Response(JSON.stringify({ content: [{ type: 'text', text: 'yes' }], usage: {} })) : new Response('{}', { status: 400 }); };
+  assert.equal((await brain.ask(a.system, 'u', { ANTHROPIC_API_KEY: 'x' }, f, { steady: a.steady })).text, 'yes'); assert.deepEqual(seen, ['object', 'string']);
+  const h = {}; noteTokens(h, 'thought', 'x', { input_tokens: 10, cache_read_input_tokens: 90, output_tokens: 5 }, null, 'd'); assert.deepEqual(h.tokens.d['thought|x'], { n: 1, i: 100, o: 5, c: 0, r: 90 });
+});
+
+test('Quill does everyday things out of habit, and thinks when there is something to think about', async () => {
+  const Hb = await import('./src/quillhabit.js'), { DEEDS } = await import('./src/quillife.js'), q = { thoughts: [{ at: T0, text: 'x' }], mulledAt: T0, interests: [{ name: 'digging' }], did: [], talks: [] }, now = T0 + 10 * 60_000;
+  assert.ok(['dig', 'watch'].includes(Hb.habit(q, ['dig', 'watch', 'own'], DEEDS, now))); assert.equal(Hb.habit(q, ['dig', 'watch'], DEEDS, now, () => 0.7), 'dig', 'what he is taken up with draws him');
+  assert.equal(Hb.habit(q, ['trip', 'dig'], DEEDS, now), null, 'a long walk is for him to settle'); assert.equal(Hb.habit(q, ['own', 'home'], DEEDS, now), null); assert.equal(Hb.habit(q, ['errand', 'dig'], DEEDS, now), 'errand');
+  assert.equal(Hb.habit(q, ['dig'], DEEDS, T0 + Hb.MULL_EVERY_MS), null, 'and he thinks every so often anyway');
+  for (const x of [{ talks: [{ at: now }] }, { whispers: [{ at: now }] }, { did: [{ at: now, kind: 'errand' }] }, { did: [{ at: now, kind: 'search', sc: { end: 'got' } }] }]) assert.equal(Hb.settled({ ...q, ...x }, now), false);
+  assert.equal(Hb.settled({ ...q, did: [{ at: now, kind: 'hunt' }] }, now), true);
+  let n = 0; const f = async () => { n += 1; return new Response(JSON.stringify({ content: [{ type: 'text', text: '=== THOUGHT ===\nA beetle.\n=== DO ===\n1\n=== END ===' }], usage: {} })); }, at = Date.UTC(2026, 11, 19, 14, 0, 0), sim = life.initialState(1337, at);
+  const m = { ...brain.emptyMind(), quill: { ...quill.emptyQuill(at), thoughts: [{ at, text: 'old' }], mulledAt: at, farAt: at, fat: 50, lastTalkAt: at } }, r = await quill.quillThink(sim, m, at + 9 * 60_000, { ANTHROPIC_API_KEY: 'x' }, f);
+  assert.equal(n, 0); assert.ok(r.quill.doing || life.quillAt(at + 9 * 60_000, sim.seed, {}).visiting); assert.equal(r.quill.thoughts.length, 1);
+});
+
+test('a drawing that only hung a little is let down and not drawn a second time; things alike lying about are told once', async () => {
+  const D = await import('./src/designer.js'), S = await import('./src/shelf.js'), part = (is, size, pos) => ({ is, shape: 'box', size, pos, rot: [0, 0, 0], color: '#887766', mat: 'planks' });
+  const c = net({ model: () => ({ status: 200, body: okBody(JSON.stringify({ parts: [part('foot', [0.4, 0.2, 0.4], [0, 0.1, 0]), part('top', [0.3, 0.1, 0.3], [0, 0.31, 0])] })) }) });
+  const m = await D.draw('s', 'Design: a stool.', 'a stool', null, env(), fetch); assert.equal(c.model.length, 1); assert.equal(m.stood, 1); assert.ok(m.parts[1].pos[1] < 0.27);
+  const o = (id, x = {}) => ({ id, name: 'a heap of ash', wild: true, place: 'pond', x: 1, z: 1, seen: { text: 'it is dry' }, ...x }), t = S.promptLines({ ...brain.emptyMind(), out: [o('w1'), o('w2'), o('w3', { seen: { text: 'it is wet' } })] }, T0).join('\n');
+  assert.match(t, /\[w1\] \[w2\] 2 of them: a heap of ash/); assert.match(t, /\n\[w3\] a heap of ash.*it is wet/);
 });
