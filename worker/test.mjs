@@ -4837,7 +4837,7 @@ test('sound and music has steps of its own, each shown by something he has reall
   assert.ok(done({ ...base, music: { tunes: [{ id: 't1', name: 'Rain', plays: 1 }] } }).has('tune')); assert.ok(!done({ ...base, music: { tunes: [{ id: 't1', name: 'Rain', plays: 1 }] } }).has('heart')); assert.ok(done({ ...base, music: { tunes: [{ id: 't1', name: 'Rain', plays: 6 }] } }).has('heart'));
   assert.ok(done({ ...base, mudBeds: [{ x: 1, z: 1, until: T1 }] }).has('blackmud')); assert.ok(has({ id: 'p9', name: 'a reed basket', tarred: 1 }).has('tarred'));
   const sim = { ...life.initialState(T1, 1337), found: ['stream'] }, W = J.places(sim, base, T1); assert.deepEqual(W.count, [1, 8]); assert.deepEqual(W.isle, [0, 5]); assert.equal(W.list.find((p) => p.id === 'stream').been, true); assert.equal(W.list.find((p) => p.id === 'marsh').way, 'south'); assert.match(W.sea, /does not know/);
-  for (const id of life.WILDS.filter((k) => !life.PLACES[k].thing)) assert.ok(W.list.some((p) => p.id === id && p.has.length), id);
+  for (const id of life.WILDS.filter((k) => !life.PLACES[k].thing)) assert.ok(J.places({ ...sim, found: life.WILDS }, base, T1).list.some((p) => p.id === id && p.has.length), id);
   const P = J.paths(base, T1, sim); for (const p of P) { assert.ok(p.use.length, p.id); for (const u of p.use) for (const n of u.where) assert.ok(n, u.what); } const stone = P.find((p) => p.id === 'stone'); assert.ok(P.find((p) => p.id === 'wood').helps.some((h) => h.path === 'Stone'), 'glue and tar hold an edge on'); assert.equal(stone.use.find((u) => u.what === 'slate').known, false);
 });
 
