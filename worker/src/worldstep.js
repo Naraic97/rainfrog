@@ -57,6 +57,7 @@ import { bookTryStep } from './frombook.js';
 import { letGo, letGoNone } from './settled.js';
 import { saltStep } from './salt.js';
 import { setRight } from './bark.js';
+import { roofDown } from './quilldoes.js';
 import * as woods from './woods.js';
 import { nettleStep } from './nettles.js';
 import { coneStep } from './pines.js';
@@ -127,7 +128,7 @@ export const SYSTEMS = [
   ['sickness', (sim, m, now) => withNeeds(sim, sickNeeds(sim.needs, m, now))],
   ['butterflies', (sim, m, now, o) => broodStep(sim, m, now, o.rnd)],
   ['beds', (sim, m, now) => bedsStep(m, now, cropAt)],
-  ['quill', (sim, m, now, o) => deedStep(sim, setRight(unstick(mendWhispers(m, now), now), now), now, (mm, t) => giveFrom(mm, t, now), o.rnd)],
+  ['quill', (sim, m, now, o) => deedStep(sim, roofDown(setRight(unstick(mendWhispers(m, now), now), now), now), now, (mm, t) => giveFrom(mm, t, now), o.rnd)],
   ['quill camp', (sim, m, now) => campStep(sim, m, now)],
   ['old nest', (sim, m, now) => ({ sim, m: nestStep(m, now) })],
   ['quill trip', (sim, m, now, o) => tripQuill(sim, m, now, o.rnd)],

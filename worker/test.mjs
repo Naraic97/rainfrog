@@ -5972,6 +5972,12 @@ test('Quill learns one way of making things after another, by accident and then 
   assert.equal(D.dug(s, 'wood', 'dig with the stick', { m: knows, now: T, rnd: () => 0, frost: true }).q, s, 'nothing is learned from ground that is shut'); assert.match(P.knowsHow(up.q), /come off once or twice/); assert.match(P.knowsHow(up.q, 'Quill'), /he has come upon for himself/);
   const p = quill.quillPublic({ ...brain.emptyMind(T), quill: { ...up.q, plan: { text: 'see whether the stick digs deeper', at: T } } }, T).quill; assert.equal(p.learning[0].way, 'stick'); assert.ok(p.plan, 'and he may mean to go on with it');
 });
+test("Quill's old roof has come down into loose bracken, and he finds it so when he is next at home", async () => {
+  const L = await import('./src/quillife.js'), D = await import('./src/quilldoes.js'), T = T0, sim = life.initialState(T, 1337), roof = { name: 'a roof of bracken fronds', note: 'Long, brown-green fronds, dried and crackly at the edges, bound together with a bramble thread so they lie flat and shed the rain.', at: T - 40 * 3600_000, from: 'made', made: true, model: { v: 1, parts: [] } }, pad = { name: 'a flat pad of beech leaves', note: 'pressed flat, bound with grass', at: 1, from: 'made' };
+  const m = D.roofDown({ ...brain.emptyMind(T), quill: { ...quill.emptyQuill(T), things: [pad, roof], did: [], farAt: T } }, T), [p, h] = m.quill.things; assert.deepEqual(p, pad); assert.equal(h.name, 'a heap of loose bracken'); assert.ok(!h.model && !/roof/.test(h.note)); assert.equal(D.roofDown(m, T), m, 'only once');
+  assert.equal(D.roofDown({ quill: { things: [{ ...roof, at: T }] } }, T).quill.things[0].name, roof.name, 'fresh bramble holds');
+  const go = (q, kind) => { const b = L.begin(q, kind, sim, T, () => 0.5, { ...m, quill: q }); return L.deedStep(sim, { ...m, quill: b }, b.doing.end + 1, () => null, () => 0.5).quill; }; const away = go(m.quill, 'swim'); assert.ok(away.roofFell && !away.did.some((d) => d.kind === 'apart'), 'he has not seen it from there'); const home = go(away, 'doze'); assert.equal(home.did.filter((d) => /come down in a heap/.test(d.came)).length, 1); assert.ok(!home.roofFell);
+});
 test('Quill at something with a thing in it is played smoothly to the end that was written down', async () => {
   const Q = await import('../docs/quillscene.js'), part = [{ name: 'moss', kind: 'moss' }, { name: 'leaves', kind: 'leaves' }], ends = { fetch: ['got', 'none'], press: ['made', 'fell'], build: ['held', 'fell', 'none'], dig: ['dug', 'none'], bring: ['left'], apart: ['apart'] };
   for (const act of Q.ACTS) for (const end of ends[act]) for (const n of [0, 1, 2]) {
@@ -6747,6 +6753,20 @@ test('what lies over the sea is kept from the people who watch as well, until he
   // one place at a time: what he has stood in is told, and the rest stays shut
   const there = { ...home, found: ['vents'] }; assert.deepEqual(isle(there).filter((p) => p.has.length).map((p) => p.id), ['vents']); assert.match(uses(there), /sulphur/); assert.doesNotMatch(uses(there), /saltpetre|canes/);
   assert.ok(!F.folkPublic(home, m, T0).some((f) => f.kind === 'stranger')); assert.ok(F.folkPublic(home, { ...m, folk: { stranger: { visits: 1, bond: 0, quill: 0, moments: [], acts: 0 } } }, T0).some((f) => f.kind === 'stranger'));
+});
+
+test('what he is shown of the island is what his own eyes have seen: nothing from above, and from the hill by day the ridge is the higher', async () => {
+  const S = await import('../engine/sight.mjs'), day = Date.parse('2026-12-27T03:00:00Z'), file = { at: day, near: 'the hill', views: { ahead: 'Grass.', above: 'A purple patch on the left.' } };
+  assert.ok(!/purple|above/.test(S.seenText(file, day + 1000)));
+  assert.match(S.lookAround({ ...life.initialState(day, 7), pos: life.standAt('hill'), found: ['ridge'] }, null, day), /the high ridge to the west stands much higher than you do here/);
+});
+
+test('saying hello to the mouse does not bring Quill over: he only comes when it is Quill who is greeted', async () => {
+  const fs = await import('node:fs'), at = { x: 5, z: 5 }, seg = (o) => ({ k: 'do', use: 'greet', start: T0 - 1000, end: T0 + 60_000, planned: 61_000, at, ...o }), pose = (o) => life.pose({ ...life.initialState(T0, 1337), t: T0, pos: at, act: { kind: 'greet', segs: [seg(o)], start: T0 - 1000, end: T0 + 60_000, intent: { a: 'greet' } } }, T0);
+  assert.equal(pose({ doing: 'with a mouse that has come by', visitor: 'm1' }).use, 'greet'); assert.ok(!pose({ doing: 'with a mouse that has come by', visitor: 'm1' }).withQuill);
+  assert.ok(pose({ doing: 'chatting with the hedgehog' }).withQuill); assert.ok(pose({ doing: 'saying hello to Quill', hail: true }).withQuill);
+  // the island and the map ask the same thing
+  for (const f of ['world', 'whoshere']) assert.doesNotMatch(fs.readFileSync(new URL(`../docs/${f}.js`, import.meta.url), 'utf8'), /meet(?:ing)?: p\.use === 'greet'/, f);
 });
 
 test('what he joins at the bench is made of the two things that were there, and the fire drill that never was is undone', async () => {

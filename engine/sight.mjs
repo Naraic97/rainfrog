@@ -45,6 +45,19 @@ export function far(d) {
   return 'a long way off';
 }
 
+// from up high the land lies open: which way his places are, and which ground stands higher than he does. Heights are the ones of the ground itself
+const HIGH = 1.2, LANDMARKS = ['burrow', 'pond', 'workshop', 'cafe', 'log', 'berrybush'], ways = (d) => d.replace(/(north|south)(east|west)/, '$1-$2');
+export function fromUpHigh(sim, m, pos, dark) {
+  const h = heightAt(pos.x, pos.z); if (h < HIGH || life.ashore(pos)) return null;
+  if (dark) return 'You are up high, but it is dark, and you cannot make out how the land lies from here.';
+  if (((m && m.weather) || sim.weather || {}).kind === 'fog') return 'You are up high, but there is nothing to see from here except fog.';
+  const to = (id) => { const p = life.PLACES[id], x = p.x - pos.x, z = p.z - pos.z; return { id, d: Math.hypot(x, z), way: ways(life.octant(x, z)), up: heightAt(p.x, p.z) - h }; };
+  const known = [...LANDMARKS, ...life.WILDS.filter((id) => !life.PLACES[id].isle && life.knows(sim, id))].map(to).filter((q) => q.d > 5).sort((a, b) => a.d - b.d);
+  const lie = known.map((q) => `${life.PLACES[q.id].name} to the ${q.way}${q.d < 12 ? ', close by' : q.d > 25 ? ', far off' : ''}`), over = life.WILDS.filter((id) => !life.PLACES[id].isle).map(to).filter((q) => q.up > 0.15);
+  const top = over.length ? over.map((q) => `${life.knows(sim, q.id) ? life.PLACES[q.id].name : life.PLACES[q.id].look} to the ${q.way} stands ${q.up > 0.8 ? 'much ' : ''}higher than you do here`).join(', and ') : 'no ground anywhere round you stands higher than this';
+  return `You are up high and can see over the grass. You can make out ${lie.join('; ')}. And ${top}.`;
+}
+
 export function lookAround(sim, m, now, opts = {}) {
   const p = life.pose(sim, now);
   if (!p || !Number.isFinite(p.x)) return null;
@@ -101,6 +114,7 @@ export function lookAround(sim, m, now, opts = {}) {
   if (!inside && aheadH - hereH > 0.35) lines.push('The ground rises ahead of you.');
   else if (!inside && hereH - aheadH > 0.35) lines.push('The ground slopes away ahead of you.');
   if (dark) lines.push('It is dark; you can only make out what is close.');
+  { const high = inside ? null : fromUpHigh(sim, m, pos, dark); if (high) lines.push(high); }
   const seen = out.slice(0, opts.max || 7).map((o) => o.text);
   if (seen.length) lines.push(`Around you: ${seen.join('; ')}.`);
   else lines.push('Nothing but open ground and grass around you.');
@@ -113,8 +127,8 @@ export function seenText(file, now) {
   const mins = Math.max(1, Math.round((now - file.at) / 60000));
   const ago = mins < 90 ? `${mins} minutes ago` : `${Math.round(mins / 60)} hours ago`;
   const where = file.inCafe ? 'inside the cafe' : file.near ? `near ${file.near}` : 'out on the island';
-  const order = ['ahead', 'to your right', 'behind you', 'to your left', 'above'];
-  const lines = order.filter((k) => file.views[k]).map((k) => `- ${k === 'above' ? 'the whole island from high above' : k}: ${file.views[k]}`);
+  const order = ['ahead', 'to your right', 'behind you', 'to your left']; // (nothing seen from above: his eyes have never been up there)
+  const lines = order.filter((k) => file.views[k]).map((k) => `- ${k}: ${file.views[k]}`);
   for (const mk of file.made || []) lines.push(`- your ${mk.kind}${mk.name ? ` "${mk.name}"` : ''}, close up: ${mk.text}`);
   if (!lines.length) return '';
   return `What you really saw when you last looked about you (${ago}, ${where}; you may have moved since). This is seeing, not being told:\n${lines.join('\n')}`;

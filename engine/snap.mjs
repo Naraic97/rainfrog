@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Takes pictures of the island from where Mizzle is standing (four ways round, and the whole island from above),
+// Takes pictures of the island from where Mizzle is standing (four ways round),
 // plus close looks at what he made lately, has a vision model say plainly what is in each, and keeps the words
 // in docs/memory/sight.json so he can read what he saw. Never fails the wake: with no browser or no key it just leaves the old file.
 import fs from 'node:fs';
@@ -17,7 +17,6 @@ export const viewList = (pose, creations, now) => {
   const eye = (name, a) => ({ id: name, label: name, q: `shot=eye&x=${x.toFixed(2)}&z=${z.toFixed(2)}&yaw=${a.toFixed(3)}` });
   const views = [
     eye('ahead', yaw), eye('to your right', yaw - Math.PI / 2), eye('behind you', yaw + Math.PI), eye('to your left', yaw + Math.PI / 2),
-    { id: 'above', label: 'the whole island from high above (you are the small frog; the water is the pond)', q: 'shot=top' },
   ];
   const made = (creations || []).filter((c) => c && Number.isFinite(c.x) && Number.isFinite(c.z) && !(c.at && c.at > now)).slice(-2);
   for (const c of made) views.push({ id: `made:${c.name || c.kind}`, label: `something you made: your ${c.kind}${c.name ? ` "${c.name}"` : ''}, close up`, q: `shot=focus&x=${c.x.toFixed(2)}&z=${c.z.toFixed(2)}&yaw=${Math.atan2(-c.x, -c.z).toFixed(3)}`, made: c });

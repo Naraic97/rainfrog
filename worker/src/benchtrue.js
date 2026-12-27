@@ -8,24 +8,27 @@ const LIT = (i) => !!(i.ember || i.flame || i.lit || i.magic) || /\b(ember|lamp|
 const NOT_ITS_OWN = new Set(['with', 'from', 'that', 'some', 'very', 'small', 'little', 'piece', 'pieces', 'short', 'long', 'hard', 'soft', 'heavy', 'light', 'made', 'smooth', 'round', 'flat']);
 const wordsOf = (n) => String(n || '').toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2 && !NOT_ITS_OWN.has(w)).map((w) => w.replace(/s$/, ''));
 const speaksOf = (text, i) => { const t = String(text).toLowerCase(); return wordsOf(i.name).some((w) => new RegExp(`\\b${w}`).test(t)); };
+// things that he might have had in his hands, and that one of the two would have to be
+const OTHER = /\b(sticks?|twigs?|pegs?|bow|bowstring|notch|shavings|stones?|pebbles?|flint|flakes?|cup|bowl|clay|reeds?|grass|leaves|bark|feathers?|bones?|drum|cap|spindle|hoof)\b/g;
 const sentences = (s) => (String(s || '').match(/[^.!?]+(?:[.!?]+["”')]*|$)\s*/g) || []).map((x) => x.trim()).filter(Boolean);
 // nothing glows, smokes or burns in what he sees at the bench, unless the thing itself is alight
 export const cold = (text, ...things) => (things.some(LIT) ? text : sentences(text).filter((s) => !HOT.test(s)).join(' '));
 // what he says he put together, held to the two things that were there. { error } when it is not about them at all
 export function joinTold(item, other, name, result) {
-  const said = `${name} ${result}`; if (!speaksOf(said, item) || !speaksOf(said, other)) return { error: `what you told was not about ${item.name} and ${other.name}. Only those two were in your hands` };
+  const said = `${name} ${result}`, had = [item, other].map((i) => `${i.name} ${i.note || ''} ${(i.parts || []).map((p) => p.name).join(' ')}`).join(' ').toLowerCase(), else2 = (said.toLowerCase().match(OTHER) || []).some((w) => !had.includes(w.replace(/s$/, '')));
+  if (else2 && !speaksOf(said, item) && !speaksOf(said, other)) return { error: `what you told was not about ${item.name} and ${other.name}. Only those two were in your hands` };
   let note = cold(result, item, other); const ties = [item, other].some((i) => BINDER.test(i.name || ''));
   if (!ties && note.search(TIED) >= 0) note = `${sentences(note.replace(TIED, '')).map((s) => s.replace(/\s+([.,;!?])/g, '$1')).filter((s) => /[a-z]{2}/i.test(s)).join(' ')} Nothing ties the two together: the one rests on the other.`.trim();
   return { note };
 }
 
 // ---- one time: the things on his shelf that this got wrong ----
-const DRILL = 1798352018308, PRESS = 1798349406324, STICK = '#9a7a52', VINE = '#7f8a45', P = (shape, size, pos, rot, color) => ({ shape, size, pos, rot, color, metal: 0, glow: false, seg: 0 });
+const DRILL = 1798352018308, PRESS = 1798349406324, STICK = '#9a7a52', VINE = '#7f8a45', P = (shape, size, pos, rot, color, seg = 0) => ({ shape, size, pos, rot, color, metal: 0, glow: false, seg });
 // two sticks across each other with vine round the middle, and on the crossing the round top of the old sound button, hollow side down
 export const PRESS_MODEL = { v: 3, parts: [
   P('cylinder', [0.075, 1.0, 0.075], [0, 0.04, 0], [0, 0.42, 1.5708], STICK), P('cylinder', [0.07, 0.94, 0.07], [0, 0.105, 0], [0, -0.62, 1.5708], '#866544'),
-  P('torus', [0.2, 0.16, 0.2], [0, 0.075, 0], [0, 0.42, 0], VINE), P('torus', [0.2, 0.16, 0.2], [0, 0.075, 0], [0, 2.2, 0], VINE), P('capsule', [0.022, 0.2, 0.022], [0.16, 0.035, 0.12], [1.5708, 0, 0.8], VINE),
-  P('cylinder', [0.27, 0.07, 0.27], [0, 0.18, 0], [0, 0, 0], '#c8473c'), P('dome', [0.25, 0.09, 0.25], [0, 0.235, 0], [0, 0, 0], '#d65a4c'),
+  ...[[0.98, -0.022], [0.98, 0.022], [2.62, -0.022], [2.62, 0.022]].map(([a, k]) => P('torus', [0.17, 0.13, 0.17], [Math.round(Math.sin(a) * k * 1000) / 1000, 0.077, Math.round(Math.cos(a) * k * 1000) / 1000], [0, a, 0], VINE)), P('capsule', [0.016, 0.2, 0.016], [0.13, 0.012, 0.12], [1.5708, 0, 0.8], VINE),
+  P('cylinder', [0.3, 0.06, 0.3], [0, 0.195, 0], [0, 0, 0], '#a83c30', 28), P('dome', [0.27, 0.05, 0.27], [0, 0.224, 0], [0, 0, 0], '#b5483b'),
 ] };
 const PRESS_NOTE = 'I set the top cap down over the crossing of the two sticks, and it sits there. Nothing ties it on. When I pushed on the cross, the cap took the weight and the peg stayed in its notch, so my shaking arms did not have to do all the pushing.';
 const MIX = [{ n: 'two sticks lashed in a cross with vine', was: 'it was what he had come to call his peg press', stuff: ['wood', 'vine'] }, { n: 'top cap', was: 'it was the round plastic top of the old rain frog sound button', stuff: ['plastic'] }];
