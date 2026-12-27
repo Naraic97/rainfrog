@@ -8,10 +8,10 @@ const SPUN = /\b(rub\w*|drill\w*|spin\w*|twirl\w*|bow)\b/i, WANTS = /\b(smok\w*|
 export const forFire = (req) => { const s = String((req && req.intent) || ''); return (SPUN.test(s) || twirls(s)) && WANTS.test(s) && !CORDS.test(s); };
 // ---- what he speaks of ----
 const PARTS = [
-  ['shavings', /\b(shavings?|curls)\b/i], ['grass', /\b(grass|hay|straw)\b/i], ['moss', /\bmoss\b/i], ['fluff', /\b(fluff|thistledown)\b/i], ['bark', /\bbark\b/i], ['leaves', /\b(leaf|leaves)\b/i],
+  ['shavings', /\b(shavings?|curls)\b/i], ['grass', /\b(grass|hay|straw)\b/i], ['moss', /\bmoss\b/i], ['fluff', /\b(fluff|thistledown)\b/i], ['bark', /\bbark\b/i], ['leaves', /\b(leaf|leaves)\b/i], ['fibres', /\bfib(?:re|er)s?\b/i],
   ['hoof', /\bhoof\b/i], ['peg', /\bpegs?\b(?! (?:press|holder))/i], ['short stick', /\bshort (?:[\w-]+ )?(?:sticks?|pieces? of stick)\b/i, /\bshort\b.*\bsticks?\b/i], ['bow', /\bbow\b/i],
 ];
-const LOOSE = new Set(['shavings', 'grass', 'moss', 'fluff', 'bark', 'leaves']), GETS = /\b(scrap\w*|shav(?:e|ing) (?!s)|whittl\w*|peel\w*|cut\w*|gather\w*|fetch\w*|find\w*|without|no more|instead of)\b/i;
+const LOOSE = new Set(['shavings', 'grass', 'moss', 'fluff', 'bark', 'leaves', 'fibres']), GETS = /\b(scrap\w*|shav(?:e|ing) (?!s)|whittl\w*|peel\w*|cut\w*|gather\w*|fetch\w*|find\w*|without|no more|instead of)\b/i;
 // what is on him and named in what he means to do is in his hands with the rest
 export function withNamed(m, req, items) {
   if (!forFire(req)) return items; const out = [...items];
@@ -53,7 +53,7 @@ export const PLAIN_END = 'He kept at it until his arms ached. What he had in his
 // told: how it was put into words. so: the plain facts, when they were worked out. A telling that goes further than they do is not used
 export const truly = (told, so) => (howFar(told) > (so ? howFar(so) : 1) ? so || PLAIN_END : told);
 // ---- the goes that ended in a flame ----
-const STOOD = /\ba small flame stood up\b/i, KEEP = 3, tidy = (s) => clip(String(s || '').replace(/^(?:tried |I(?:'ll| will| mean to) )?(?:to )?/i, '').replace(/,? (?:to see|and (?:watch|see))\b.*$/i, '').replace(/[….\s]+$/, ''), 170);
+const STOOD = /\ba small flame stood up\b/i, KEEP = 6, tidy = (s) => clip(String(s || '').replace(/^(?:tried |I(?:'ll| will| mean to) )?(?:to )?/i, '').replace(/,? (?:to see|and (?:watch|see))\b.*$/i, '').replace(/[….\s]+$/, ''), 170);
 const took = (s) => { const x = /\bspread into the ([^,.]+),/i.exec(s || ''); return x ? x[1].trim() : null; };
 export const keepFlame = (m, now, intent, fact) => ({ ...m, flames: [...(m.flames || []), { at: now, did: tidy(intent), ...(took(fact) ? { took: took(fact) } : {}) }].slice(-KEEP) });
 // one time: the flames he had before they were kept. They are still in his record, in his tries, his days and his long work

@@ -64,7 +64,12 @@ const keyOf = (at, id) => `${at}/${id}`;
 export function leftOf(m, at, id) { const S = storeOf(at, id); if (!S) return null; const e = (m.stock || {})[keyOf(at, id)]; return { ...S, left: e ? e.left : S.n, share: e ? clamp(e.left / S.n) : 1 }; }
 export const bare = (m, at, id) => { const s = leftOf(m, at, id); return !!s && s.left < 1; };
 // one of a thing, or as many as he can carry
-export const amountIn = (name) => (/\b(some|a few|few|several|many|handfuls?|armfuls?|bundles?|bunch(?:es)?|piles?|heaps?|lots?|two|three|four|five|six|loads?)\b|\b(?!(?:\w*grass|moss|cress|glass)\b)\w{3,}s\b|\b(?:leaves|pebbles)\b/i.test(String(name || '')) ? 3 : 1);
+// as many sticks as his arms go round
+const ARMFUL = /\b(armfuls?|bundles?|loads?|heaps?|piles?)\b/i, ARMS = 8;
+export const counted = (name, got) => (kindOf(name) === 'sticks' && ARMFUL.test(name) && got > 1 ? { n: got, loose: true } : {});
+// what lies under the trees where he stands, for as long as there is plenty of it
+export const fallen = (m, at) => { const s = leftOf(m, at, 'sticks'); return s && s.left >= ARMS ? ['Fallen sticks lie about under the trees here.'] : []; };
+export const amountIn = (name) => (kindOf(name) === 'sticks' && ARMFUL.test(name) ? ARMS : /\b(some|a few|few|several|many|handfuls?|armfuls?|bundles?|bunch(?:es)?|piles?|heaps?|lots?|two|three|four|five|six|loads?)\b|\b(?!(?:\w*grass|moss|cress|glass)\b)\w{3,}s\b|\b(?:leaves|pebbles)\b/i.test(String(name || '')) ? 3 : 1);
 const put = (m, key, e) => ({ ...m, stock: { ...(m.stock || {}), [key]: e } });
 // takes it. He gets what there is, if that is less than he came for
 export function take(m, at, id, n, now) {

@@ -2,7 +2,7 @@
 // by adding a line to KINDS. Only drawing and a little noise; it changes nothing on the island. The frog cannot change this file.
 // n: how many bits a stroke, hz: strokes a second, up/out: how they fly, g: how fast they fall, size, col: colours, life: seconds
 // shape: bit (a chip), curl (a shaving), dust, drop, spark, thread. glow: light at the work. smoke: how much. pose: how his hands go. sound: noise it makes
-import { struckPair, sparksOf } from './matter.js?v=20261221zzzzzzzzzzzk';
+import { struckPair, sparksOf } from './matter.js?v=20261221zzzzzzzzzzzl';
 export const KINDS = {
   forge: { n: 26, hz: 1.3, up: 2.1, out: 2.0, g: 5.5, size: 0.034, col: [0xffe9a0, 0xffa63c, 0xff6a1a], life: 0.75, shape: 'spark', glow: 0xff7a26, smoke: 0.2, sound: 'clang' },
   melt: { n: 4, hz: 2, up: 0.9, out: 0.3, g: 3, size: 0.05, col: [0xffc04a, 0xff7a1a], life: 0.6, shape: 'spark', glow: 0xff8a30, smoke: 0.6, sound: 'hiss' },
@@ -11,6 +11,7 @@ export const KINDS = {
   knap: { n: 6, hz: 1.1, up: 1.1, out: 1.1, g: 7, size: 0.036, col: [0x3c4046, 0x6d7278, 0xb9bcbf], life: 0.8, shape: 'bit', sound: 'clack' },
   chop: { n: 8, hz: 1.2, up: 1.5, out: 1.2, g: 6, size: 0.05, col: [0xd9b27c, 0xc39560, 0x8a6744], life: 1.0, shape: 'bit', sound: 'thock' },
   carve: { n: 3, hz: 1.7, up: 0.6, out: 0.6, g: 2.6, size: 0.085, col: [0xe6c795, 0xd2a86e], life: 1.2, shape: 'curl', sound: 'scrape' },
+  shave: { n: 2, hz: 1.7, up: 0.35, out: 0.3, g: 2.6, size: 0.042, col: [0xe6c795, 0xd2a86e], life: 1.0, shape: 'curl', sound: 'scrape' }, // off a small stick
   peel: { n: 2, hz: 1, up: 0.5, out: 0.7, g: 2.4, size: 0.12, col: [0xa88a68, 0xe9e2d2, 0x6f5a41], life: 1.4, shape: 'curl', sound: 'scrape' },
   rub: { n: 4, hz: 3, up: 0.25, out: 0.35, g: 1.5, size: 0.02, col: [0x4a3627, 0x7a5a3c], life: 0.7, shape: 'dust', smoke: 1.5, sound: 'rub' },
   rubdry: { n: 3, hz: 3, up: 0.25, out: 0.35, g: 1.5, size: 0.02, col: [0x8a6a48, 0xa98a62], life: 0.7, shape: 'dust', sound: 'rub' }, // it only grows warm
