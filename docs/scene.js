@@ -1,7 +1,7 @@
 // Something he tried, played from beginning to end: he takes it up and looks, does what he did as often and as hard as he did it, sees what came of it, and says so.
 // The same steps are used on the island while it happens and for looking at it again later (watch.js). Only drawing: it decides nothing. The frog cannot change this file.
-import { bent, makeBendy, makeStrand } from './bendy.js?v=20261221zzzzzzzzzzzq';
-import { posed, thingsOf, measured } from './turns.js?v=20261221zzzzzzzzzzzq';
+import { bent, makeBendy, makeStrand } from './bendy.js?v=20261221zzzzzzzzzzzr';
+import { posed, thingsOf, measured } from './turns.js?v=20261221zzzzzzzzzzzr';
 const smooth = (u) => { const k = Math.max(0, Math.min(1, u)); return k * k * (3 - 2 * k); }, mix = (a, b, u) => a + (b - a) * u;
 // how long one go of each takes, how often it is done when he did not say, what is heard when it lands, and what flies off it
 export const ACT = {
