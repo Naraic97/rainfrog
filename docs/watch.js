@@ -1,12 +1,12 @@
 // Looking at something he tried again: a small window with him, the very things he had, and what he did with them, played from beginning to end. It is a picture of what
 // has been, on a stage of its own, and it changes nothing on the island. The frog cannot change this file.
 import * as THREE from 'three';
-import { makeFrog } from './frog.js?v=20261221zzzzzzzzzzzk';
-import { NONE } from './face.js?v=20261221zzzzzzzzzzzk';
-import { bodyOf } from './creations.js?v=20261221zzzzzzzzzzzk';
-import { makeWorkFx, KINDS } from './workfx.js?v=20261221zzzzzzzzzzzk';
-import { openStage, turnable, fit, showIn } from './stage.js?v=20261221zzzzzzzzzzzk';
-import { clock, stand, landed, noiseOf, makeProps, motionOf, lengthOf, faceFor, heatNow } from './scene.js?v=20261221zzzzzzzzzzzk';
+import { makeFrog } from './frog.js?v=20261221zzzzzzzzzzzm';
+import { NONE } from './face.js?v=20261221zzzzzzzzzzzm';
+import { bodyOf } from './creations.js?v=20261221zzzzzzzzzzzm';
+import { makeWorkFx, KINDS } from './workfx.js?v=20261221zzzzzzzzzzzm';
+import { openStage, turnable, fit, showIn } from './stage.js?v=20261221zzzzzzzzzzzm';
+import { clock, stand, landed, noiseOf, makeProps, motionOf, lengthOf, faceFor, heatNow } from './scene.js?v=20261221zzzzzzzzzzzm';
 let R = null, S = null, canvas = null;
 export const drawn = (o) => { const f = window.rfThing; if (!o.model && o.kind) { const b = bodyOf({ ...o, madeAt: 1 }); if (b) return b; } return f(o); };
 function begin() {
