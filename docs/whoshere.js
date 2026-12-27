@@ -14,7 +14,7 @@ export function whereabouts(p) {
 export function whoIsHere(live, now) {
   if (!live || !live.sim || !live.sim.needs) return []; const sim = now - live.sim.t > 1000 && now - live.sim.t < 6 * 3600_000 ? life.advance(live.sim, now).state : live.sim; const out = [], seed = sim.seed || 1337, p = life.pose(sim, now), Q = live.quill, folk = (k) => (live.folk || []).find((f) => f.kind === k), called = (k) => { const f = folk(k); return f && f.visits ? `The ${f.name.replace(/^the /i, '')}` : `A ${k}`; };
   out.push({ who: 'frog', name: live.name || 'Mizzle', doing: p.sleeping && !p.away ? 'asleep in his burrow' : p.label || 'about', at: p });
-  if (Q) { const q = life.quillAt(now, seed, { home: Q.home, doing: Q.doing, frog: p, frogListens: p.use === 'listen', meeting: p.use === 'greet' }); out.push({ who: 'quill', name: Q.name || 'Quill', doing: q.label, where: whereabouts(q), at: q }); }
+  if (Q) { const q = life.quillAt(now, seed, { home: Q.home, doing: Q.doing, frog: p, frogListens: p.use === 'listen', meeting: !!p.withQuill }); out.push({ who: 'quill', name: Q.name || 'Quill', doing: q.label, where: whereabouts(q), at: q }); }
   const into = (k) => { const f = folk(k); return f && f.into && f.into[0] ? `taken up with ${f.into[0].name}` : k === 'beetle' ? 'dinner, if he is quick' : 'visiting'; };
   const v = life.visitorAt(now, seed); if (v && v.kind !== 'hedgehog') out.push({ who: `visitor:${v.kind}`, name: called(v.kind), doing: into(v.kind), where: whereabouts(v), left: v.end - now, at: v });
   const w = life.strayAt(sim, now); if (w) out.push({ who: `visitor:${w.kind}`, name: called(w.kind), doing: into(w.kind), where: whereabouts(w), left: w.end - now, at: w });
