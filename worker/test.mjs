@@ -4836,7 +4836,7 @@ test('sound and music has steps of its own, each shown by something he has reall
   assert.ok(!has({ id: 'p9', name: 'a bone flute with three holes', note: 'He blows across the end.', src: { by: 'you' } }).has('blown'), 'a thing he was given is not his making');
   assert.ok(done({ ...base, music: { tunes: [{ id: 't1', name: 'Rain', plays: 1 }] } }).has('tune')); assert.ok(!done({ ...base, music: { tunes: [{ id: 't1', name: 'Rain', plays: 1 }] } }).has('heart')); assert.ok(done({ ...base, music: { tunes: [{ id: 't1', name: 'Rain', plays: 6 }] } }).has('heart'));
   assert.ok(done({ ...base, mudBeds: [{ x: 1, z: 1, until: T1 }] }).has('blackmud')); assert.ok(has({ id: 'p9', name: 'a reed basket', tarred: 1 }).has('tarred'));
-  const sim = { ...life.initialState(T1, 1337), found: ['stream'] }, W = J.places(sim, base, T1); assert.deepEqual(W.count, [1, 8]); assert.deepEqual(W.isle, [0, 5]); assert.equal(W.list.find((p) => p.id === 'stream').been, true); assert.equal(W.list.find((p) => p.id === 'marsh').way, 'south'); assert.match(W.sea, /does not know/);
+  const sim = { ...life.initialState(T1, 1337), found: ['stream'] }, W = J.places(sim, base, T1); assert.deepEqual(W.count, [1, 13]); assert.equal(W.list.find((p) => p.id === 'stream').been, true); assert.equal(J.places({ ...sim, found: ['marsh'] }, base, T1).list.find((p) => p.id === 'marsh').way, 'south of the middle');
   for (const id of life.WILDS.filter((k) => !life.PLACES[k].thing)) assert.ok(J.places({ ...sim, found: life.WILDS }, base, T1).list.some((p) => p.id === id && p.has.length), id);
   const P = J.paths(base, T1, sim); for (const p of P) { assert.ok(p.use.length, p.id); for (const u of p.use) for (const n of u.where) assert.ok(n, u.what); } const stone = P.find((p) => p.id === 'stone'); assert.ok(P.find((p) => p.id === 'wood').helps.some((h) => h.path === 'Stone'), 'glue and tar hold an edge on'); assert.equal(stone.use.find((u) => u.what === 'slate').known, false);
 });
@@ -6651,8 +6651,11 @@ test('shavings scraped first are there for the glow, a stone cup only warms, and
 });
 
 test('what lies over the sea is kept from the people who watch as well, until he has been there', async () => {
-  const J = await import('./src/journey.js'), F = await import('./src/folk.js'), m = { ...brain.emptyMind(T0), started: T0 }, home = life.initialState(T0, 1337), isle = (sim) => J.places(sim, m, T0).list.filter((p) => p.isle);
+  const J = await import('./src/journey.js'), F = await import('./src/folk.js'), m = { ...brain.emptyMind(T0), started: T0 }, home = life.initialState(T0, 1337), isle = (sim) => J.places(sim, m, T0).list.filter((p) => life.PLACES[p.id].isle);
   assert.equal(isle(home).length, 5); for (const p of isle(home)) { assert.ok(p.name); assert.deepEqual([p.has, p.serves, p.been], [[], [], false]); }
+  // the heath, the lake and the rest are kept the same way, and nothing says which of them lie over the water
+  { const W = J.places(home, m, T0), not = W.list.filter((p) => !p.been); assert.equal(not.length, W.count[1]); for (const p of not) assert.deepEqual(Object.keys(p).sort(), ['been', 'has', 'his', 'id', 'name', 'serves', 'wild']); assert.doesNotMatch(JSON.stringify(W), /over the sea|another island|heather|silver fish.*tubes/); }
+  { const Wo = await import('./src/woods.js'), near = (sim) => Wo.woodsPublic(m, sim).find((w) => w.id === 'willow').near; assert.ok(!near(home).includes('the wide water')); assert.ok(near({ ...home, found: ['lake'] }).includes('the wide water')); }
   const GIVEN = /black glass|canes|gourds|termite|sulphur|saltpetre|copper|red towers|black beach|steaming pools|smoking hill|black hollow|yellow, red and white mud/, uses = (sim, mind = m) => JSON.stringify(J.paths(mind, T0, sim).map((p) => p.use));
   assert.doesNotMatch(uses(home), GIVEN); assert.match(uses(home), /ringing slate/);
   // a gourd that the sea has brought him is his, and still nothing is said of where it grew

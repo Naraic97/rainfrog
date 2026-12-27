@@ -1,10 +1,10 @@
 // The Journey tab: what he is at now, his paths and his story, all in one place. It draws what the always-on part has worked out and adds nothing of its own.
 // The frog cannot change this file.
-import { K } from './widen.js?v=20261221zzzzzzzzzzzl';
-import { PLACES, applyNames, LAND, farOut } from './life.js?v=20261221zzzzzzzzzzzl';
-import { HEATH, LAKE, ISLET, BROOKS } from './terrain.js?v=20261221zzzzzzzzzzzl';
-import { planWords } from './planwords.js?v=20261221zzzzzzzzzzzl';
-import { aim, ofHim, planned, hisNames } from './matter.js?v=20261221zzzzzzzzzzzl';
+import { K } from './widen.js?v=20261221zzzzzzzzzzzm';
+import { PLACES, applyNames, LAND, farOut } from './life.js?v=20261221zzzzzzzzzzzm';
+import { HEATH, LAKE, ISLET, BROOKS } from './terrain.js?v=20261221zzzzzzzzzzzm';
+import { planWords } from './planwords.js?v=20261221zzzzzzzzzzzm';
+import { aim, ofHim, planned, hisNames } from './matter.js?v=20261221zzzzzzzzzzzm';
 const CSS = `
 .jy { color: #26302a; font-size: 15.5px; line-height: 1.5; margin: 0 -18px -20px; container-type: inline-size; } .jy p, .jy h2, .jy h3 { margin: 0; } .jy h2 { font-weight: normal; font-size: clamp(22px, 3.6cqw, 30px); line-height: 1.15; } .jy h3 { font-size: 16px; font-weight: bold; }
 .jy section { padding: 26px 24px 28px; } .jy .now { background: #24392e; color: #f2f5ec; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 18px 32px; align-items: center; } .jy .now svg { display: block; width: 100%; max-height: 400px; }
@@ -45,11 +45,10 @@ export function map(L, all = null) {
   // the ground he has walked is light, and what he has not come to yet stays dark
   const cut = svg('clipPath', { id: 'jland' }), walked = svg('g', { 'clip-path': 'url(#jland)' }); cut.append(svg('circle', { cx: LAND.x, cy: LAND.z, r: LAND.r })); s.append(cut, walked);
   if (!all) { walked.append(svg('circle', { r: 23.4 * K, fill: '#7f9f6d' })); for (const k of Object.keys(sim.trod || {})) { const [x, z] = k.split(',').map((v) => Number(v) * 8 + 4); if (farOut({ x, z })) walked.append(svg('circle', { cx: x, cy: z, r: 6.4, fill: '#7f9f6d' })); } for (const id of sim.found || []) if (PLACES[id] && PLACES[id].west) walked.append(svg('circle', { cx: PLACES[id].x, cy: PLACES[id].z, r: 9, fill: '#7f9f6d' })); }
-  for (const [id, ground] of Object.entries(GROUND)) if (all || (sim.found || []).includes(id)) for (const [t, o] of ground) walked.append(svg(t, o));
+  for (const [id, ground] of Object.entries(GROUND)) if ((sim.found || []).includes(id)) for (const [t, o] of ground) walked.append(svg(t, o));
   s.append(svg('circle', { r: 14.4 * K, fill: '#a3c08d' }));
   const seen = [...Object.keys(SHAPE).filter((id) => !PLACES[id].wild), ...(sim.found || [])].filter((id) => PLACES[id] && !PLACES[id].isle && !PLACES[id].thing), drop = { pond: 0.6, burrow: 2.6, cafe: -3, workshop: 3.4, puddle: 2.8, stream: -2.2 }, side = { puddle: -1.4, berrybush: 1.6, stream: -3.5 }, words = [];
   for (const id of seen) { const q = PLACES[id], g = svg('g', { transform: `translate(${q.x} ${q.z})` }); for (const [t, o] of SHAPE[id] || [['circle', { r: 0.6, fill: '#e2decf' }]]) g.append(svg(t, o)); words.push(svg('text', { x: q.x + (side[id] || 0), y: q.z + (drop[id] === undefined ? 3 : drop[id]), 'text-anchor': 'middle', fill: '#16211a' }, (sim.names || {})[id] || q.name.replace(/^the (?:internet |offering |pond )?/, ''))); s.append(g); }
-  if (all) for (const p of all.filter((x) => x.wild && !x.isle && !x.been)) { s.append(svg('circle', { cx: p.x, cy: p.z, r: 1.7, fill: '#24392e', 'fill-opacity': 0.25, stroke: '#24392e', 'stroke-width': 0.3, 'stroke-dasharray': '0.8 0.6' })); words.push(svg('text', { x: Math.max(-30, Math.min(20, p.x)), y: p.z > 18 || p.x > 18 ? p.z - 2.5 : p.z + 3.4, 'text-anchor': 'middle', fill: '#16211a', 'font-style': 'italic' }, p.name.replace(/^the /, ''))); }
   if (all) { s.append(...words); return s; }
   const me = svg('g', { id: 'jme' }); for (const [t, o] of [['circle', { r: 2.4, fill: 'none', stroke: '#fff6dc', 'stroke-width': 0.32 }], ['ellipse', { rx: 1.5, ry: 1.25, fill: '#b98a55' }], ['ellipse', { cy: 0.45, rx: 1, ry: 0.7, fill: '#ead2a6' }], ['circle', { cx: -0.55, cy: -0.8, r: 0.34, fill: '#1c1712' }], ['circle', { cx: 0.55, cy: -0.8, r: 0.34, fill: '#1c1712' }]]) me.append(svg(t, o));
   s.append(me, ...words); return s;
@@ -75,7 +74,7 @@ export function renderJourney(view, L, data, status, el, ago, close) {
   for (const i of mem.interests || []) if (!wake || !i.last || i.last >= wake - 12) add(i); for (const i of L.interests || []) if (!(mem.interests || []).some((x) => String(x.name).toLowerCase() === String(i.name).toLowerCase())) add(i);
   const P = J.paths, [into] = share(P, [...ints.values()].sort((a, b) => (b.strength || 0) - (a.strength || 0) || (b.last || 0) - (a.last || 0))), skills = L.skills || [], [good, company] = share(P, skills);
   if (open === null) open = (P.find((p) => J.key && p.steps.some((s) => s.is === 'next' && s.label === J.key.label)) || P.find((p) => p.tone === 'busy') || P[0]).id;
-  const key = cache([L.projects || 0, steps, J.paths, J.key, J.stuck, J.story.length, J.count, [...ints.keys()], skills.map((k) => [k.name, k.level]), (L.sim && L.sim.found) || [], J.places && [J.places.count, J.places.isle, J.places.sea], open, pick, land, tree, L.woods || 0]);
+  const key = cache([L.projects || 0, steps, J.paths, J.key, J.stuck, J.story.length, J.count, [...ints.keys()], skills.map((k) => [k.name, k.level]), (L.sim && L.sim.found) || [], J.places && J.places.count, open, pick, land, tree, L.woods || 0]);
   if (key === drawn && host && host.isConnected) { journeyNow(L, status, ago); return; }
   const focus = document.activeElement && document.activeElement.id, top = view.parentElement ? view.parentElement.scrollTop : 0; drawn = key;
   const again = () => renderJourney(view, L, data, status, el, ago, close), btn = (id, f) => { const b = el('button'); b.type = 'button'; b.id = id; b.addEventListener('click', f); return b; }, root = el('div', 'jy');
@@ -120,10 +119,10 @@ export function renderJourney(view, L, data, status, el, ago, close) {
     const x = W.find((q) => q.id === tree), d = el('div', 'box'), top2 = el('div', 'wtop'), words = el('div'), c = el('div', 'cols'); if (pic) top2.append(pic({ id: `wood-${x.id}`, name: `${x.id} stick`, model: { rope: { k: 'cord', as: 'pile', n: 1, dry: 1, kinds: [x.id] } } })); words.append(el('h3', '', x.name), el('p', '', x.about), el('small', '', `${x.trees} on the island${x.near.length ? `, mostly by ${x.near.join(' and ')}` : ''}`)); top2.append(words); d.append(top2);
     for (const [good, t] of [[true, 'Strengths'], [false, 'Drawbacks']]) { const q = el('div'), u = el('ul', 'use one'); q.append(el('h3', '', t)); for (const p of x.props.filter((y) => y.good === good)) { const li = el('li', p.at ? 'got' : ''); li.append(el('b', '', p.text), el('span', '', p.at ? `He found out ${ago(p.at)}` : 'He has not found out yet')); if (p.at && p.how) li.append(el('small', '', `“${p.how}”`)); u.append(li); } q.append(u); c.append(q); } d.append(c); s.append(d); root.append(s); }
   // where he has been, and what is still out there
-  if (J.places) { const W = J.places, s = el('section', 'explore'), g = el('div', 'ex'), right = el('div'), row = el('div', 'pick'), sets = { new: ['Not found yet', W.list.filter((p) => p.wild && !p.isle && !p.been)], been: ['Been there', W.list.filter((p) => p.wild && p.been)], home: ['Near home', W.list.filter((p) => !p.wild)], sea: ['Over the sea', W.list.filter((p) => p.isle)] };
-    if (!sets[land][1].length) land = sets.new[1].length ? 'new' : 'been'; s.append(el('h2', '', `He has found ${W.count[0]} of the ${W.count[1]} wild places`), el('p', '', `There is another island over the sea with ${W.isle[1]} more. ${W.sea}`));
+  if (J.places) { const W = J.places, s = el('section', 'explore'), g = el('div', 'ex'), right = el('div'), row = el('div', 'pick'), sets = { new: ['Not found yet', W.list.filter((p) => p.wild && !p.been)], been: ['Been there', W.list.filter((p) => p.wild && p.been)], home: ['Near home', W.list.filter((p) => !p.wild)] };
+    if (!sets[land] || !sets[land][1].length) land = sets.new[1].length ? 'new' : 'been'; s.append(el('h2', '', `He has found ${W.count[0]} of the ${W.count[1]} wild places`));
     for (const [k, [t, l]] of Object.entries(sets)) { if (!l.length) continue; const b = btn(`jw-${k}`, () => { land = k; again(); }); b.textContent = `${t} (${l.length})`; b.setAttribute('aria-pressed', String(land === k)); row.append(b); }
-    const u = el('div', 'spots'); for (const p of sets[land][1]) { const d = el('div', 'spot'); d.append(el('h3', '', cap(p.his || p.name)), el('small', '', [p.his ? p.name : '', p.isle ? '' : `${p.way} of the middle`, p.wild ? (p.been ? 'he has been there' : 'he has not been there') : ''].filter(Boolean).join(', ')), p.has.length ? el('p', '', cap(list(p.has)) + '.') : el('p', 'quiet', 'What is there, nobody knows yet.')); if (p.serves.length) d.append(el('small', '', `Good for: ${p.serves.join(' · ')}`)); u.append(d); }
+    const u = el('div', 'spots'); for (const p of sets[land][1]) { const d = el('div', 'spot'); d.append(el('h3', '', cap(p.his || p.name)), el('small', '', p.been ? [p.his ? p.name : '', p.way, p.wild ? 'he has been there' : ''].filter(Boolean).join(', ') : 'he has not been there')); if (p.has.length) d.append(el('p', '', cap(list(p.has)) + '.')); if (p.serves.length) d.append(el('small', '', `Good for: ${p.serves.join(' · ')}`)); u.append(d); }
     right.append(row, u); g.append(map(L, W.list), right); s.append(g); root.append(s); }
   // his story, newest first
   { const s = el('section', 'story'), row = el('div', 'pick'), names = { first: 'First', made: 'Made', failed: 'Failed', found: 'Found out', read: 'Read' }; s.append(el('h2', '', 'His story so far'));
