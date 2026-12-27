@@ -4,11 +4,11 @@
    "key": "friction fire",
    "name": "friction fire",
    "strength": 4,
-   "why": "one flame so far, from the bow drill; the pegged spin keeps greying before I blow on the red point, and this time I have shavings to try",
+   "why": "one flame so far; the pegged red points keep greying before I have blown on one",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 156,
-   "mentions": 23,
+   "last": 157,
+   "mentions": 24,
    "history": [
     [
      134,
@@ -101,6 +101,10 @@
     [
      156,
      4
+    ],
+    [
+     157,
+     4
     ]
    ]
   },
@@ -111,8 +115,8 @@
    "why": "the fire at the front needs dry sticks through the wet",
    "first": 131,
    "firstAt": "2026-12-25 18:31 UTC",
-   "last": 156,
-   "mentions": 24,
+   "last": 157,
+   "mentions": 25,
    "history": [
     [
      131,
@@ -209,6 +213,10 @@
     [
      156,
      3
+    ],
+    [
+     157,
+     3
     ]
    ]
   },
@@ -304,11 +312,11 @@
    "key": "roof leak",
    "name": "roof leak",
    "strength": 2,
-   "why": "the rain gets in along the middle seam; I keep fire and shavings away from it",
+   "why": "rain gets in along the middle seam; I keep fire and shavings away from it",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 156,
-   "mentions": 20,
+   "last": 157,
+   "mentions": 21,
    "history": [
     [
      134,
@@ -389,57 +397,9 @@
     [
      156,
      2
-    ]
-   ]
-  },
-  {
-   "key": "shelters and shacks",
-   "name": "shelters and shacks",
-   "strength": 2,
-   "why": "the practical bits about posts, floors and ties",
-   "first": 144,
-   "firstAt": "2026-12-26 15:56 UTC",
-   "last": 156,
-   "mentions": 10,
-   "history": [
-    [
-     144,
-     2
     ],
     [
-     145,
-     2
-    ],
-    [
-     146,
-     2
-    ],
-    [
-     147,
-     2
-    ],
-    [
-     148,
-     2
-    ],
-    [
-     149,
-     2
-    ],
-    [
-     150,
-     2
-    ],
-    [
-     151,
-     2
-    ],
-    [
-     155,
-     2
-    ],
-    [
-     156,
+     157,
      2
     ]
    ]
@@ -448,11 +408,11 @@
    "key": "curls",
    "name": "Curls",
    "strength": 2,
-   "why": "the snail with the chipped shell talked about it",
+   "why": "the snail with the chipped shell; a straight line crossed the stone before the dew",
    "first": 155,
    "firstAt": "2026-12-27 06:40 UTC",
-   "last": 156,
-   "mentions": 2,
+   "last": 157,
+   "mentions": 3,
    "history": [
     [
      155,
@@ -460,6 +420,10 @@
     ],
     [
      156,
+     2
+    ],
+    [
+     157,
      2
     ]
    ]
@@ -471,8 +435,8 @@
    "why": "waiting for Quill to say which are safe",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 156,
-   "mentions": 37,
+   "last": 157,
+   "mentions": 38,
    "history": [
     [
      117,
@@ -620,6 +584,10 @@
     ],
     [
      156,
+     2
+    ],
+    [
+     157,
      2
     ]
    ]
@@ -2933,34 +2901,30 @@
    ]
   },
   {
-   "key": "flint and sparks",
-   "name": "flint and sparks",
+   "key": "shelters and shacks",
+   "name": "shelters and shacks",
    "strength": 1,
-   "why": "three strikes, none caught; the flint flake may scrape the shavings I need",
-   "first": 143,
-   "firstAt": "2026-12-26 14:35 UTC",
-   "last": 156,
-   "mentions": 13,
+   "why": "the practical bits about posts, floors and ties; resting for now",
+   "first": 144,
+   "firstAt": "2026-12-26 15:56 UTC",
+   "last": 157,
+   "mentions": 11,
    "history": [
     [
-     143,
-     3
-    ],
-    [
      144,
-     3
+     2
     ],
     [
      145,
-     3
+     2
     ],
     [
      146,
-     3
+     2
     ],
     [
      147,
-     3
+     2
     ],
     [
      148,
@@ -2979,19 +2943,15 @@
      2
     ],
     [
-     153,
+     155,
      2
     ],
     [
-     154,
-     1
-    ],
-    [
-     155,
-     1
-    ],
-    [
      156,
+     2
+    ],
+    [
+     157,
      1
     ]
    ]
@@ -3003,13 +2963,9 @@
    "why": "Quill lives near; I want to ask him about the tall ones' coverings",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 156,
-   "mentions": 91,
+   "last": 157,
+   "mentions": 92,
    "history": [
-    [
-     107,
-     2
-    ],
     [
      108,
      2
@@ -3165,6 +3121,10 @@
     [
      156,
      1
+    ],
+    [
+     157,
+     1
     ]
    ]
   },
@@ -3175,8 +3135,8 @@
    "why": "it comes to the water; I stay out of its way",
    "first": 119,
    "firstAt": "2026-12-25 00:24 UTC",
-   "last": 154,
-   "mentions": 30,
+   "last": 157,
+   "mentions": 31,
    "history": [
     [
      119,
@@ -3296,6 +3256,74 @@
     ],
     [
      154,
+     1
+    ],
+    [
+     157,
+     1
+    ]
+   ]
+  },
+  {
+   "key": "flint and sparks",
+   "name": "flint and sparks",
+   "strength": 1,
+   "why": "three strikes, none caught; the flint flake may scrape the shavings I need",
+   "first": 143,
+   "firstAt": "2026-12-26 14:35 UTC",
+   "last": 156,
+   "mentions": 13,
+   "history": [
+    [
+     143,
+     3
+    ],
+    [
+     144,
+     3
+    ],
+    [
+     145,
+     3
+    ],
+    [
+     146,
+     3
+    ],
+    [
+     147,
+     3
+    ],
+    [
+     148,
+     2
+    ],
+    [
+     149,
+     2
+    ],
+    [
+     150,
+     2
+    ],
+    [
+     151,
+     2
+    ],
+    [
+     153,
+     2
+    ],
+    [
+     154,
+     1
+    ],
+    [
+     155,
+     1
+    ],
+    [
+     156,
      1
     ]
    ]
@@ -4747,27 +4775,17 @@
  ],
  "wants": [
   {
-   "text": "to scrape a pinch of fine shavings from the pale stick with the flint flake, and pack it under the peg for the spin",
-   "first": 156,
-   "last": 156
-  },
-  {
    "text": "to lean in and blow gently on a red point of the pegged dust while it is still lit",
    "first": 148,
-   "last": 156
+   "last": 157
   },
   {
    "text": "to keep the fire fed with dry sticks through the wet",
    "first": 142,
-   "last": 156
+   "last": 157
   }
  ],
  "pastWants": [
-  {
-   "text": "to see how strong the shrine vines are, by looking at them closely and pulling them slowly",
-   "first": 62,
-   "last": 62
-  },
   {
    "text": "to see how far the shrine vines bend, by looking at them where they hang",
    "first": 63,
@@ -4862,6 +4880,11 @@
    "text": "to strike the flint once more, over one pinch of dry shavings",
    "first": 134,
    "last": 154
+  },
+  {
+   "text": "to scrape a pinch of fine shavings from the pale stick with the flint flake, and pack it under the peg for the spin",
+   "first": 156,
+   "last": 156
   }
  ]
 }

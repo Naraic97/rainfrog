@@ -1,29 +1,23 @@
 {
-  "at": 1798353389902,
-  "x": -11.56,
-  "z": 3.23,
-  "yaw": -1.16,
-  "near": "the workshop",
+  "at": 1798360590329,
+  "x": -15.01,
+  "z": 6.57,
+  "yaw": 0.93,
+  "near": "the running water",
   "inCafe": false,
   "views": {
-    "ahead": "Looking ahead, I see a walled enclosure with dark brown wooden sides and a floor. Shelves on the back wall hold jars, pots, and small stones. A pale pile of rocks sits on the right of the floor, with a few small pebbles on the left under a dark night sky and a moon.",
-    "to your right": "To my right is an open wooden shelter with a sloping roof and a low beige wall. Across the grassy slope there is a small dark pine, a thin bare tree, and some pale rocks on the hill. The sky is dark blue, and it is getting dark.",
-    "behind you": "Behind me, a dark ring of earth in the foreground holds a heap of orange lumps and a short log. Beyond it are a round green mound with a dark opening, a teal roof, a tall pine on the right, and a tan ring lying on the grass. The light is dim and warm near the orange pile.",
-    "to your left": "To my left, a lumpy brown rock mound sits in front of me. Behind it is a small wooden stand with a ring on a post, with thin music-note shapes drawn above it. Birch trees, dark pines, and a reddish hill fill the background, and a dark wall stands at the right edge.",
-    "above": "From high above, the island is a round green patch ringed by pale sand and dark water. A grey path winds across it, a small pond sits at the upper right, and another pool is at the lower left. Patches of purple, brown, and dark green dot the land, and a pale grey rocky area lies at the right edge."
+    "ahead": "A large rounded brown rock fills the lower right. A thin wooden stick lies across the grassy slope in the middle, and a few dark shapes hover over the bushes ahead. On the left, a brown box holds a tall post with an orange block on top, and a small pale crab-like shape sits near a grey stone. Green pine trees and bare white-trunked trees stand in the distance under a pale sky.",
+    "to your right": "A big brown rock mound sits on the left, with a tall dark tree trunk at the top left corner. A blue stream curves along the lower right, with grey stones along its edge. Green pine trees, bare branched trees, and yellow-green willow-like trees stand farther off under a pale, empty sky.",
+    "behind you": "A blue stream winds from the bottom left toward the middle, with grey stones lining its banks. Green pine trees and bare brown trees stand along both sides. In the middle distance, a small reddish-orange shape and some purple-tinted stones sit on a grassy hill, under a pale sky.",
+    "to your left": "A tall brown wall in the foreground blocks much of the view, with a flat top edge. Beyond it, a wooden pavilion with a dark brown roof stands among green trees, and a blue-grey umbrella sits nearby. On the right, a green mound, some flowers, a brown rock, and a thin golden ring lie on the grass, with a lot of pale sky above.",
+    "above": "This is a view from high above: a round sandy island floats in blue water. A small round blue pond sits on the right side, and another pond is at the lower left, joined to a thin blue stream that winds down the island. Purple patches are on the left, brown rectangular shapes sit in the middle, and dark green dots of trees are scattered across the island."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "In the middle of the picture is a flat grey oval stone on pale grass. Dark green bushes and a few yellow and blue flowers stand behind it, with a grey rock to the left. On the right is a rectangle of striped wooden slats, and a birch trunk rises at the top."
-    },
-    {
-      "id": "cmy33uhvr",
-      "kind": "own",
-      "name": "little ring",
-      "text": "A golden-brown ring lies on the grass in the middle of the picture. Small grey and brown stones sit to its left, and a pale white lump is just above it. Behind are a grey stone block with a small light on it, a grey boulder, and birch trunks against a dusky sky."
+      "text": "A flat grey oval stone lies on the green grass in"
     }
   ]
 }
