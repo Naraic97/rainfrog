@@ -3,12 +3,12 @@
   {
    "key": "friction fire",
    "name": "friction fire",
-   "strength": 4,
-   "why": "one flame so far; the pegged red points keep greying before I have blown on one",
+   "strength": 3,
+   "why": "one flame so far, and the blow is still untried; I have said it too often, so it rests until I do it",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 157,
-   "mentions": 24,
+   "last": 158,
+   "mentions": 25,
    "history": [
     [
      134,
@@ -105,18 +105,110 @@
     [
      157,
      4
+    ],
+    [
+     158,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "strawberry rain frog calls",
+   "name": "Strawberry rain frog calls",
+   "strength": 3,
+   "why": "I have only words about them, and I want to compare them with my croak.",
+   "first": 34,
+   "firstAt": "2026-12-20 05:16 UTC",
+   "last": 39,
+   "mentions": 6,
+   "history": [
+    [
+     34,
+     4
+    ],
+    [
+     35,
+     4
+    ],
+    [
+     36,
+     4
+    ],
+    [
+     37,
+     3
+    ],
+    [
+     38,
+     3
+    ],
+    [
+     39,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "sounds rain frog call",
+   "name": "sounds: rain frog call",
+   "strength": 3,
+   "why": "I want to match my own call to a real one.",
+   "first": 10,
+   "firstAt": "2026-12-18 23:49 UTC",
+   "last": 39,
+   "mentions": 10,
+   "history": [
+    [
+     10,
+     3
+    ],
+    [
+     17,
+     3
+    ],
+    [
+     33,
+     4
+    ],
+    [
+     34,
+     4
+    ],
+    [
+     35,
+     4
+    ],
+    [
+     36,
+     4
+    ],
+    [
+     36,
+     3
+    ],
+    [
+     37,
+     3
+    ],
+    [
+     38,
+     3
+    ],
+    [
+     39,
+     3
     ]
    ]
   },
   {
    "key": "warmth in the burrow",
    "name": "warmth in the burrow",
-   "strength": 3,
+   "strength": 2,
    "why": "the fire at the front needs dry sticks through the wet",
    "first": 131,
    "firstAt": "2026-12-25 18:31 UTC",
-   "last": 157,
-   "mentions": 25,
+   "last": 158,
+   "mentions": 26,
    "history": [
     [
      131,
@@ -217,213 +309,9 @@
     [
      157,
      3
-    ]
-   ]
-  },
-  {
-   "key": "strawberry rain frog calls",
-   "name": "Strawberry rain frog calls",
-   "strength": 3,
-   "why": "I have only words about them, and I want to compare them with my croak.",
-   "first": 34,
-   "firstAt": "2026-12-20 05:16 UTC",
-   "last": 39,
-   "mentions": 6,
-   "history": [
-    [
-     34,
-     4
     ],
     [
-     35,
-     4
-    ],
-    [
-     36,
-     4
-    ],
-    [
-     37,
-     3
-    ],
-    [
-     38,
-     3
-    ],
-    [
-     39,
-     3
-    ]
-   ]
-  },
-  {
-   "key": "sounds rain frog call",
-   "name": "sounds: rain frog call",
-   "strength": 3,
-   "why": "I want to match my own call to a real one.",
-   "first": 10,
-   "firstAt": "2026-12-18 23:49 UTC",
-   "last": 39,
-   "mentions": 10,
-   "history": [
-    [
-     10,
-     3
-    ],
-    [
-     17,
-     3
-    ],
-    [
-     33,
-     4
-    ],
-    [
-     34,
-     4
-    ],
-    [
-     35,
-     4
-    ],
-    [
-     36,
-     4
-    ],
-    [
-     36,
-     3
-    ],
-    [
-     37,
-     3
-    ],
-    [
-     38,
-     3
-    ],
-    [
-     39,
-     3
-    ]
-   ]
-  },
-  {
-   "key": "roof leak",
-   "name": "roof leak",
-   "strength": 2,
-   "why": "rain gets in along the middle seam; I keep fire and shavings away from it",
-   "first": 134,
-   "firstAt": "2026-12-26 00:31 UTC",
-   "last": 157,
-   "mentions": 21,
-   "history": [
-    [
-     134,
-     2
-    ],
-    [
-     135,
-     2
-    ],
-    [
-     136,
-     2
-    ],
-    [
-     137,
-     2
-    ],
-    [
-     138,
-     2
-    ],
-    [
-     139,
-     2
-    ],
-    [
-     140,
-     2
-    ],
-    [
-     141,
-     2
-    ],
-    [
-     142,
-     2
-    ],
-    [
-     145,
-     2
-    ],
-    [
-     146,
-     2
-    ],
-    [
-     147,
-     2
-    ],
-    [
-     148,
-     2
-    ],
-    [
-     149,
-     2
-    ],
-    [
-     150,
-     2
-    ],
-    [
-     151,
-     2
-    ],
-    [
-     153,
-     2
-    ],
-    [
-     154,
-     2
-    ],
-    [
-     155,
-     2
-    ],
-    [
-     156,
-     2
-    ],
-    [
-     157,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "curls",
-   "name": "Curls",
-   "strength": 2,
-   "why": "the snail with the chipped shell; a straight line crossed the stone before the dew",
-   "first": 155,
-   "firstAt": "2026-12-27 06:40 UTC",
-   "last": 157,
-   "mentions": 3,
-   "history": [
-    [
-     155,
-     2
-    ],
-    [
-     156,
-     2
-    ],
-    [
-     157,
+     158,
      2
     ]
    ]
@@ -435,8 +323,8 @@
    "why": "waiting for Quill to say which are safe",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 157,
-   "mentions": 38,
+   "last": 158,
+   "mentions": 39,
    "history": [
     [
      117,
@@ -580,6 +468,50 @@
     ],
     [
      154,
+     2
+    ],
+    [
+     156,
+     2
+    ],
+    [
+     157,
+     2
+    ],
+    [
+     158,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "maps",
+   "name": "maps",
+   "strength": 2,
+   "why": "a page said maps were made by many peoples; I want to see my island from above",
+   "first": 158,
+   "firstAt": "2026-12-27 10:40 UTC",
+   "last": 158,
+   "mentions": 1,
+   "history": [
+    [
+     158,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "curls",
+   "name": "Curls",
+   "strength": 2,
+   "why": "the snail with the chipped shell; a straight line crossed the stone before the dew",
+   "first": 155,
+   "firstAt": "2026-12-27 06:40 UTC",
+   "last": 157,
+   "mentions": 3,
+   "history": [
+    [
+     155,
      2
     ],
     [
@@ -2901,14 +2833,114 @@
    ]
   },
   {
+   "key": "roof leak",
+   "name": "roof leak",
+   "strength": 1,
+   "why": "rain gets in along the middle seam; I keep fire and shavings away from it",
+   "first": 134,
+   "firstAt": "2026-12-26 00:31 UTC",
+   "last": 158,
+   "mentions": 22,
+   "history": [
+    [
+     134,
+     2
+    ],
+    [
+     135,
+     2
+    ],
+    [
+     136,
+     2
+    ],
+    [
+     137,
+     2
+    ],
+    [
+     138,
+     2
+    ],
+    [
+     139,
+     2
+    ],
+    [
+     140,
+     2
+    ],
+    [
+     141,
+     2
+    ],
+    [
+     142,
+     2
+    ],
+    [
+     145,
+     2
+    ],
+    [
+     146,
+     2
+    ],
+    [
+     147,
+     2
+    ],
+    [
+     148,
+     2
+    ],
+    [
+     149,
+     2
+    ],
+    [
+     150,
+     2
+    ],
+    [
+     151,
+     2
+    ],
+    [
+     153,
+     2
+    ],
+    [
+     154,
+     2
+    ],
+    [
+     155,
+     2
+    ],
+    [
+     156,
+     2
+    ],
+    [
+     157,
+     2
+    ],
+    [
+     158,
+     1
+    ]
+   ]
+  },
+  {
    "key": "shelters and shacks",
    "name": "shelters and shacks",
    "strength": 1,
    "why": "the practical bits about posts, floors and ties; resting for now",
    "first": 144,
    "firstAt": "2026-12-26 15:56 UTC",
-   "last": 157,
-   "mentions": 11,
+   "last": 158,
+   "mentions": 12,
    "history": [
     [
      144,
@@ -2953,6 +2985,10 @@
     [
      157,
      1
+    ],
+    [
+     158,
+     1
     ]
    ]
   },
@@ -2963,13 +2999,9 @@
    "why": "Quill lives near; I want to ask him about the tall ones' coverings",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 157,
-   "mentions": 92,
+   "last": 158,
+   "mentions": 93,
    "history": [
-    [
-     108,
-     2
-    ],
     [
      109,
      2
@@ -3124,6 +3156,10 @@
     ],
     [
      157,
+     1
+    ],
+    [
+     158,
      1
     ]
    ]
@@ -4775,22 +4811,17 @@
  ],
  "wants": [
   {
-   "text": "to lean in and blow gently on a red point of the pegged dust while it is still lit",
-   "first": 148,
-   "last": 157
+   "text": "to see my island from the hill and work out where the places sit against each other",
+   "first": 158,
+   "last": 158
   },
   {
-   "text": "to keep the fire fed with dry sticks through the wet",
-   "first": 142,
-   "last": 157
+   "text": "to lean in and blow gently on a red point of the pegged dust while it is still lit",
+   "first": 148,
+   "last": 158
   }
  ],
  "pastWants": [
-  {
-   "text": "to see how far the shrine vines bend, by looking at them where they hang",
-   "first": 63,
-   "last": 65
-  },
   {
    "text": "to strike the flint against one of the harder pebbles on the workshop shelf, once it is back in my pack",
    "first": 81,
@@ -4885,6 +4916,11 @@
    "text": "to scrape a pinch of fine shavings from the pale stick with the flint flake, and pack it under the peg for the spin",
    "first": 156,
    "last": 156
+  },
+  {
+   "text": "to keep the fire fed with dry sticks through the wet",
+   "first": 142,
+   "last": 157
   }
  ]
 }
