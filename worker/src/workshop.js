@@ -255,6 +255,7 @@ export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
     'For ONE thing, choose one of: investigate, take apart, repair, modify, combine (needs a second thing), use (only for something that leaves marks, such as paints or a pencil: what you paint or draw with it; the thing is kept), set out (carry the thing itself outside and leave it by the workshop; it stays just what it is), nothing (leave the bench as it is), collect (keep it on a shelf), give away, ignore. For a thing someone has offered you that is not yours yet: accept, decline, or ignore.',
     'What is on your mind comes first. If nothing here has to do with it, and nothing here draws you, choose nothing: that is quite all right, and better than doing something for the sake of it.',
     'Never invent facts about the real world. Make small, believable, slightly wondrous discoveries about the object itself. Plain words, first person.',
+    'Only what is on the bench is there. When you combine, only those two things go into it, so nothing gets tied or stuck unless one of the two can do that. The new name and what you tell are about those two things. Nothing here is alight unless it says so.',
     'Reply in exactly this form, nothing else:',
     'ACTION: <one choice>',
     'ITEM: <the id in square brackets>',
@@ -271,6 +272,7 @@ export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
     b.bench.length ? `On the bench:\n${b.bench.join('\n')}` : '',
     b.shelf.length ? `Already kept on your shelves: ${b.shelf.join(', ')}.` : '',
     skyNow(sim.weather || m.weather),
+    mine && mine.said ? `Just now it came to nothing: ${mine.said}.` : '',
     'What do you do?',
   ].filter(Boolean).join('\n');
   const res = await ask(system, user, env, fetchFn, { job: 'bench', effort: 'low' });
@@ -281,7 +283,7 @@ export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
   // he had a look and left it all alone. Nothing happened, so nothing is told
   if (d.action === 'nothing') return { ...m, workshop: w, workshopNow: { actStart: at.act.start, done: true } };
   const r = applyDecision(w, d, now);
-  if (r.error) return retry;
+  if (r.error) return { ...retry, workshopNow: { ...retry.workshopNow, said: r.error } };
   if (r.setOut) { const o = layOut({ ...m, workshop: r.w }, r.setOut, now); if (!o) return { ...m, workshop: w, workshopNow: { actStart: at.act.start, done: true } };
     return addEvent({ ...o, workshopNow: { actStart: at.act.start, done: true } }, { t: now, kind: 'workshop', label: r.sentence.charAt(0).toUpperCase() + r.sentence.slice(1), text: d.thought || null }); }
   let creations = m.creations || [];

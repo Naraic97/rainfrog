@@ -28,7 +28,11 @@ const LAST = (s) => (String(s || '').toLowerCase().replace(/[^a-z ]+/g, ' ').tri
 export const spokenOf = (intent, i) => [LAST(name(i)), LAST(name(i).split(/\b(?:with|of|on|in|from|tied|bound)\b/i)[0])].some((w) => w.length > 2 && new RegExp(`\\b${w}s?\\b`, 'i').test(String(intent || '')));
 // the peg he speaks of is not with him, so it is a stick that he stands up and spins, and it is told so
 const PEG = /\bpegs?\b(?! (?:press|holder))/i, NO_PEG = /\b(?:carv\w*|whittl\w*|cut\w*|mak\w*|shap\w*|sharpen\w*)\b[^.;,]{0,30}\bpegs?\b/i;
+// a press is only what he pushes down with. It is a stick under it that goes round, or a peg if he has one there
+const PRESSED = /\b(?:spin\w*|spun|twirl\w*|turn\w*|drill\w*)\b[^,;.]{0,40}\bpeg (?:press|holder)\b/i;
+export const underPress = (req, items) => { const up = PRESSED.test(req.intent) && items.some((i) => /\bpeg (?:press|holder)\b/i.test(name(i))) && (items.find((i) => PEG.test(name(i))) || items.find((i) => /\bshort\b.*\bsticks?\b/i.test(name(i))) || items.find((i) => /\bsticks?\b/i.test(name(i)) && !/\bbow\b/i.test(name(i)))); return up ? `The press has nothing in it that goes round, so he stood ${PEG.test(name(up)) ? 'a peg' : `the ${name(up).replace(/^(?:an?|the|his) /i, '')}`} under it and spun that. ` : ''; };
 export function withoutPeg(req, items, what) {
+  { const u = forFire(req) ? underPress(req, items) : ''; if (u && !String(what || '').startsWith(u)) return u + (what || ''); }
   if (!forFire(req) || !PEG.test(req.intent) || NO_PEG.test(req.intent) || items.some((i) => PEG.test(name(i))) || !items.some((i) => /\bsticks?\b/i.test(name(i)) && !/\bbow\b/i.test(name(i)))) return what;
   return `There was no peg with him, so he stood a stick up in its place. ${String(what || '').replace(/\b(?:(?:rough|small|short|hard|wooden|soft) )*pegs?\b(?! (?:press|holder))/gi, 'stick')}`;
 }

@@ -1,4 +1,5 @@
 import { roomOf } from './sewing.js';
+import { joinTold, cold } from './benchtrue.js';
 import { atOf } from './bedding.js';
 import { isLot, countOf, tied, tieOf } from './sticks.js';
 import { frequenciesIn } from './spots.js';
@@ -124,7 +125,7 @@ export function applyDecision(w, d, now) {
   let nextId = w.nextId;
   const make = (name, note, where = 'bench', src = null) => { items = [...items, { id: `n${nextId++}`, name, note: note || '', from: 'made', where, at: now, looked: 0, ignored: 0, ...(src ? { src } : {}) }]; };
   let sentence;
-  const res = d.result;
+  const res = d.action === 'combine' ? d.result : cold(d.result, item);
   if (buttonLocked(item) && !['investigate', 'ignore', 'accept'].includes(d.action)) return { error: 'the button is still working, so it stays as it is' };
   if (!present.benchOk(item, d.action)) return { error: 'that is not a thing to do to this one' };
   if (item.where === 'offered' && !['accept', 'decline', 'ignore'].includes(d.action)) set(item.id, { where: 'bench' }); // it took it in by working on it
@@ -156,7 +157,8 @@ export function applyDecision(w, d, now) {
       const other = findItem(w, d.with);
       if (!other || other.id === item.id) return { error: 'combining needs two different things' };
       const name = d.names[0] || `${item.name} joined with ${other.name}`;
-      drop(item.id); drop(other.id); make(name, res, 'bench', { by: 'made', at: now, how: `by putting ${item.name} together with ${other.name}` }); items = items.map((i, k) => (k === items.length - 1 ? { ...i, parts: [piece(item), piece(other)] } : i));
+      const told = joinTold(item, other, name, res); if (told.error) return told;
+      drop(item.id); drop(other.id); make(name, told.note, 'bench', { by: 'made', at: now, how: `by putting ${item.name} together with ${other.name}` }); items = items.map((i, k) => (k === items.length - 1 ? { ...i, parts: [piece(item), piece(other)] } : i));
       sentence = `put ${item.name} together with ${other.name} and made ${name}`;
       break;
     }

@@ -26,7 +26,7 @@ export const lit = (m) => (m.fires || []).some(alight);
 export const nearest = (m, p, within = NEAR, live = false) => (m.fires || []).filter((f) => near(f, p) < within && (!live || alight(f))).sort((a, b) => near(a, p) - near(b, p))[0] || null;
 // ---- what burns ----
 export const WOOD = { oak: 1.9, ash: 1.5, yew: 1.6, hazel: 1, birch: 0.9, pine: 1, willow: 0.6, beech: 1.7, lime: 0.6 };
-export const isWood = (i) => /\b(sticks?|twigs?|branch\w*|logs?|wood|deadwood|driftwood|rods?|poles?|kindling|planks?|shaft|stump|roots?|pegs?|spindle)\b/i.test(i.name || '') && !/\b(cup|bowl|drum|button|stone|shavings?|curls|strings of wood|bow|dust)\b/i.test(i.name || '');
+export const isWood = (i) => /\b(sticks?|twigs?|branch\w*|logs?|wood|deadwood|driftwood|rods?|poles?|kindling|planks?|shaft|stump|roots?|pegs?|spindle)\b/i.test(i.name || '') && !/\b(cup|bowl|drum|button|press|holder|stone|shavings?|curls|strings of wood|bow|dust)\b/i.test(i.name || '');
 const STICK = 0.35, ONE = /\b(stick|twig|spindle|peg|rod|pieces of stick)\b/i, NOT_ONE = /\b(length|big|thick|heavy|lashed|crossed|tied|tangle|bundle)\b/i;
 const isFelt = (i) => i.fungus === 'hoof' || /\b(hoof|felt|touchwood|amadou)\b/i.test(txt(i));
 export function fuelOf(i) { // hours it gives when it is dry
