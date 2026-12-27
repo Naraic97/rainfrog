@@ -170,19 +170,25 @@ export function falseSparks(m) {
   return { ...m, falseSparks1: 1, tries, lessons, events, ...(woodKnow ? { woodKnow } : {}) };
 }
 const plain = (n) => String(n || '').replace(/^(a|an|some|the|three|a few)\s+/i, '');
+// how fast it eats, and how much rain comes to it. Under a roof, a thatch or in an oven there is less of that
+export function eats(sim, m, f) {
+  const w = sim.weather || {}, rain = Math.max({ drizzle: 0.3, rain: 1.4, storm: 4, snow: 0.2 }[w.kind] || 0, Number(w.rainMm) || 0), wind = Number(w.windKmh) || 0, covered = f.x !== undefined && life.inShed({ x: f.x, z: f.z });
+  const wet = covered ? 0 : rain * (!f.tree && ovenNear(m, f, 1.4) ? 0.2 : 1) * (f.tree ? 1 : 1 - keptOff(m, f)); return { wind, wet, rate: 1 + wind / 60 + wet * 0.35 };
+}
+export const glowHours = (f) => EMBERS_H * (f.wood === 'oak' ? 2.2 : f.wood === 'ash' ? 1.5 : 1);
 // ---- its own life: it eats what it has, hates rain, and goes from flame to glow to ash ----
 export function fireStep(sim, m, now, rnd = Math.random, keep = 400) {
-  let fires = m.fires || []; const w = sim.weather || {}, rain = Math.max({ drizzle: 0.3, rain: 1.4, storm: 4, snow: 0.2 }[w.kind] || 0, Number(w.rainMm) || 0), wind = Number(w.windKmh) || 0; let events = m.events || [], out = m.out || [], hap = m.hap;
+  let fires = m.fires || [], events = m.events || [], out = m.out || [], hap = m.hap;
   const p = life.pose(sim, now), say = (label, text = null) => { events = [...events, { t: now, kind: 'fire', label, text }].slice(-keep); };
   let baking = m.baking || [], pack = m.pack || [], firings = m.firings || 0, lying = m.lying || [];
   if (!fires.length && !baking.length) return m;
   fires = fires.flatMap((f) => {
-    const dt = Math.min(1, (now - (f.last || now)) / H), covered = f.x !== undefined && life.inShed({ x: f.x, z: f.z }), wet = covered ? 0 : rain * (!f.tree && ovenNear(m, f, 1.4) ? 0.2 : 1) * (f.tree ? 1 : 1 - keptOff(m, f)), seen = !p.sleeping && near(f, p) < 6;
+    const dt = Math.min(1, (now - (f.last || now)) / H), { wind, wet, rate } = eats(sim, m, f), seen = !p.sleeping && near(f, p) < 6;
     if (f.state === 'flames') {
       const kiln = Math.max(0, ...(m.creations || []).filter((c) => OVEN.test(c.name || '') && near(c, f) < 2.2).map(ovenHot)), ring = f.ring || ((m.creations || []).some((c) => /\b(hearth|fire ?pit|ring|circle)\b/i.test(c.name || '') && near(c, f) < 1.8) ? 3 : 0);
-      const fuel = f.fuel - dt * (1 + wind / 60 + wet * 0.35), hot = Math.round(310 + Math.min(7, Math.max(0, fuel)) * 62 + ({ oak: 80, ash: 70, yew: 60, pine: 60, birch: 50, hazel: 30, beech: 90 }[f.wood] || 0) + ring * 17 + kiln + (f.coal ? 150 : 0) + (f.blown > now ? 110 : 0) + (f.flare > now ? 140 : 0) + Math.min(60, wind * 2) - wet * 60);
+      const fuel = f.fuel - dt * rate, hot = Math.round(310 + Math.min(7, Math.max(0, fuel)) * 62 + ({ oak: 80, ash: 70, yew: 60, pine: 60, birch: 50, hazel: 30, beech: 90 }[f.wood] || 0) + ring * 17 + kiln + (f.coal ? 150 : 0) + (f.blown > now ? 110 : 0) + (f.flare > now ? 140 : 0) + Math.min(60, wind * 2) - wet * 60);
       if (wet >= 1 && fuel < 1.2 && rnd() < dt * wet * 0.8) { if (seen) say('watched the rain put the fire out', 'It hissed and shrank, and then there was only steam and black ends.'); return [{ ...f, state: 'out', outAt: now, fuel: 0, unburnt: r2(Math.max(0, fuel) * 0.6), last: now }]; }
-      if (fuel <= 0) { if (seen) say('saw the flames go down to a red glow'); return [{ ...f, state: 'embers', fuel: 0, emberUntil: now + EMBERS_H * H * (f.wood === 'oak' ? 2.2 : f.wood === 'ash' ? 1.5 : 1), hot: 300, last: now }]; }
+      if (fuel <= 0) { if (seen) say('saw the flames go down to a red glow'); return [{ ...f, state: 'embers', fuel: 0, emberUntil: now + glowHours(f) * H, hot: 300, last: now }]; }
       return [{ ...f, fuel: Math.round(fuel * 1000) / 1000, hot, last: now }];
     }
     if (f.state === 'embers') { if (now > f.emberUntil || (wet >= 1 && rnd() < dt * 1.5)) { if (seen) say('found the last of the fire gone grey and cold'); if (hap && !f.tree) { lying = [...lying, { id: `w${hap.n}`, of: 'charcoal', name: 'some pieces of charcoal', note: 'Black, very light, and shaped like the wood it was. It squeaks, and comes off on everything.', x: r2(f.x + 0.5), z: r2(f.z + 0.3), place: 'fire', at: now, uses: 0, goneAt: now + 300 * H, wet: 6 }]; lying = [...lying, { id: `w${hap.n + 1}`, of: 'ash', name: 'a heap of soft grey ash', note: 'Finer than any dust. It is what was left when the wood was gone, and it feels slippery between wet fingers.', x: r2(f.x - 0.4), z: r2(f.z + 0.4), place: 'fire', at: now, uses: 0, goneAt: now + 120 * H, wet: 6 }]; hap = { ...hap, n: hap.n + 2 }; }
