@@ -17,15 +17,17 @@ const oneOf = (i) => (isPeg(i) ? { id: i.id, name: 'a wooden peg', model: { v: 3
   : many(i) ? { id: i.id, name: 'a short piece of stick', model: { v: 3, parts: [P('cylinder', [0.075, 0.6, 0.075], [0, 0.04, 0], [0, 0, 1.5708], hue(i, BARK, '#a98a5f')), P('cylinder', [0.066, 0.02, 0.066], [0.305, 0.04, 0], [0, 0, 1.5708], hue(i, PALE, '#dfc79b'))] } } : bareStick(i));
 const curlsOf = (i) => ({ id: 'curls', name: 'thin wood shavings', model: { v: 1, parts: Array.from({ length: 9 }, (_, k) => { const a = k * 2.4, d = 0.05 * Math.sqrt(k), z = 0.11 - (k % 4) * 0.014, r = (v) => Math.round(v * 100) / 100; return { shape: 'torus', size: [r(z), 0.036, r(z)], pos: [r(Math.cos(a) * d), r(0.1 - d * 0.35), r(Math.sin(a) * d)], rot: [r(0.4 + k * 0.9), r(k * 1.3), r(k * 0.6)], color: hue(i || {}, PALE, k % 2 ? '#dfc79b' : '#cdb182') }; }) } });
 // what he does in this go, one piece after another. Null: there is nothing in it but what is seen already
-export function legsOf(intent, items) {
+export function legsOf(intent, items, what = '') {
+  if (/\bThat was as far as he got\b/i.test(what)) return null; // he never came to the spinning
   const said = String(intent || '').replace(UNSPUN, ' '), spin = SPIN.exec(said), all = (items || []).filter(Boolean); if (!spin) return null;
   const bow = all.find(isBow), pegs = all.find(isPeg), sticks = all.filter(isStick), wantsPeg = /\bpegs?\b(?! press)/i.test(said); if (!sticks.length && !pegs) return null;
   const s = SHAVE.exec(said), edge = all.find(EDGED), wood = sticks[0] || pegs, scrapes = !!s && s.index < spin.index && CURLS.test(said) && !!edge, packs = PACK.exec(said);
   if (!scrapes && !(wantsPeg && pegs)) return null; // an ordinary go at spinning a stick is seen well enough
   const up = wantsPeg && pegs ? pegs : sticks.find((i) => /\bshort\b/i.test(nameOf(i))) || wood, others = sticks.filter((i) => i !== up), cup = all.find((i) => HOLDS.test(head(i)) && HOLDS.test(said)), flat = all.find((i) => i !== edge && ['glint', 'crumbly'].includes((matterOf(i) || {}).kind) && !isBow(i)), soft = all.find((i) => (matterOf(i) || {}).id === 'fungus');
   const under = (/\bnotch\b/i.test(said) ? others[0] : null) || cup || (/\bhoof\b/i.test(said) ? soft : null) || others[0] || soft || (up === wood && !isPeg(up) && many(up) ? up : null) || flat || null;
-  const loose = scrapes ? curlsOf(wood) : all.find((i) => (matterOf(i) || {}).kind === 'loose' && LOOSE.some((re) => re.test(nameOf(i)) && re.test(said))) || null, line = bow ? null : all.find((i) => /\b(?:cord|string|twine|thong|ribbon|vine)\b/i.test(head(i)));
-  return [...(scrapes ? [{ act: 'scrape', n: 5, work: wood, tool: edge }] : []), ...(loose && packs && packs.index < spin.index && under ? [{ act: 'pack', n: 3, work: under, tool: loose }] : []), { act: 'drill', n: 12, work: under && bareStick(under), tool: oneOf(up), ...(bow ? { bow } : line ? { cord: line } : {}), ...(loose ? { heap: loose } : {}) }];
+  const found = scrapes ? null : all.find((i) => (matterOf(i) || {}).kind === 'loose' && LOOSE.some((re) => re.test(nameOf(i)) && re.test(said))) || null, loose = scrapes ? curlsOf(wood) : found && CURLS.test(nameOf(found)) ? { ...curlsOf(found), id: found.id } : found, line = bow ? null : all.find((i) => /\b(?:cord|string|twine|thong|ribbon|vine)\b/i.test(head(i)));
+  const cap = all.find((i) => /\bpeg (?:press|holder)\b|\bcap\b/i.test(nameOf(i)) && i !== up);
+  return [...(scrapes ? [{ act: 'scrape', n: 5, work: oneOf(wood), tool: edge }] : []), ...(loose && packs && under ? [{ act: 'pack', n: 3, work: under, tool: loose }] : []), { act: 'drill', n: 12, work: under && bareStick(under), tool: oneOf(up), ...(bow ? { bow } : line ? { cord: line } : {}), ...(loose ? { heap: loose } : {}), ...(bow && cap ? { cap } : {}) }];
 }
 // what is to be seen of the heat: dust that smokes, a red point in it, a flame. A smell of smoke is none
 export function heatOf(plain) {

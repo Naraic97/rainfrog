@@ -1,5 +1,6 @@
 // His whole way so far, joined up for the people who watch: what he is into, what he is good at, what he has made, what comes after it and what is missing.
 // He is never shown any of it. That is why it is worked out here and not in docs/, whose files he can read: what is still open to him is not to reach him that way.
+import { wayOf } from './spinning.js';
 import { deed } from './deed.js';
 import { craftsPublic, madeByHim } from './crafts.js';
 import { stems } from './remember.js';
@@ -81,19 +82,22 @@ export function missing(id, done, held) {
   return { ready: !wait.length && !lack.length, wait, lack, ease, idea: n.idea };
 }
 // ---- how a try came out. The words are the island's own, so only what plainly says that it did not work counts
-const WRONG = /\b(?:would not|will not|did not (?:even )?(?:grow|hold|work|catch|ring|stay|take)|does not (?:hold|ring|stand|catch|stay)|no ring|only (?:gives )?a dull|gives only a dull|(?:skin|stems?|wood|sticks?|vines?|it|they) splits?|snapp?(?:s|ed)|broke|breaks|crumbl\w+|slipp?(?:s|ed)|falls? apart|fell apart|came apart|comes away|collaps\w+|nothing (?:happens|caught)|went out)\b/i;
+const WRONG = /\b(?:would not|will not|did not (?:even )?(?:grow|hold|work|catch|ring|stay|take)|does not (?:hold|ring|stand|catch|stay)|no ring|only (?:gives )?a dull|gives only a dull|(?:skin|stems?|wood|sticks?|vines?|it|they) splits?|snapp?(?:s|ed)|broke|breaks|crumbl\w+|slipp?(?:s|ed)|falls? apart|fell apart|came apart|comes away|collaps\w+|nothing (?:happens|caught)|went out|(?:went|turned|was) grey|no smoke came)\b/i;
 // every try that did not get him what he was after. Whoever settled it says so (got). For the ones kept from before that was said, it is read from the words: something went wrong, or he was after heat or fire and got none
-const HEATWARD = /\b(?:rub\w*|drill\w*|spin\w*|twirl\w*|rotat\w*|spark\w*)\b[^.]*\b(?:stick|twig|spindle|wood|hoof|hollow|notch|flint|cube)\w*|\b(?:fire|alight|ember|smoke)\b/i, CAUGHT = /\b(?:flame stood|caught|alight|took hold|smoked by itself|red point|burst)\b/i;
-export const failed = (t) => { if (!t || (t.made || []).length) return false; if (typeof t.got === 'boolean') return !t.got; return WRONG.test(t.what || '') || (HEATWARD.test(t.intent || '') && /\bwarm\w*|\bhot\b|\bnothing\b/i.test(t.what || '') && !CAUGHT.test(t.what || '')); };
+const HEATWARD = /\b(?:rub\w*|drill\w*|spin\w*|twirl\w*|rotat\w*|spark\w*)\b[^.]*\b(?:stick|twig|peg|spindle|wood|hoof|hollow|notch|flint|cube)\w*|\b(?:fire|alight|ember|smoke)\b/i, CAUGHT = /\b(?:flame stood|caught|alight|took hold|smoked by itself|red point|burst)\b/i;
+// sitting with a thing in his lap to get warm is no go at anything
+const RESTS = /^(?:to |i will |try )*(?:warm\w* (?:my|his|up)|rest\w*|sit\w*)\b/i;
+export const failed = (t) => { if (!t || (t.made || []).length || RESTS.test(t.intent || '')) return false; if (typeof t.got === 'boolean') return !t.got; return WRONG.test(t.what || '') || (HEATWARD.test(t.intent || '') && /\bwarm\w*|\bhot\b|\bnothing\b/i.test(t.what || '') && !CAUGHT.test(t.what || '')); };
 const alike = (a, b) => { const x = stems(a), y = stems(b); let n = 0; for (const s of x) if (y.has(s)) n += 1; return n >= Math.max(3, Math.ceil(Math.min(x.size, y.size) * 0.55)); };
 const tail = (s) => s.replace(/(?:[,;]?\s+(?:to|then|and|so|for|with|in|on|the|a|his))+(?=…?$)/i, '').replace(/[,;.\s]+(?=…?$)/, '');
 const wanted = (t) => tail(clip(deed(t.intent).replace(/^(?:to|then|i will|i hope to)\s+/i, '').split(/,?\s*\b(?:to (?:see|hear|find)|and see|and listen|so i know|then pull)\b/i)[0].replace(/\bmy\b/g, 'his').replace(/[.;,]\s*I (?:mean|want|hope)$/, '').replace(/[,;.\s…]+$/, ''), 600));
 const outcome = (t) => { const s = (String(t.what || '').match(/[^.!?]+[.!?]+/g) || [String(t.what || '')]).map((x) => x.trim()); return clip(s.find((x) => WRONG.test(x)) || s[0], 600); };
+const NOUNISH = /^(?!(?:bring|string|swing|fling)\b)(?:the|a|an|his|two|some|\w{2,}ing)\b/i;
 // ---- where he is stuck
 export function stuck(m, now, watch = []) {
   const out = [], T = (m.tries || []).filter((t) => now - triedAt(t) < 12 * H), used = new Set();
-  for (let i = T.length - 1; i >= 0; i -= 1) { if (used.has(i) || !failed(T[i])) continue; const like = T.map((t, k) => k).filter((k) => !used.has(k) && failed(T[k]) && (k === i || alike(T[k].intent, T[i].intent))); if (like.length < 2) continue; for (const k of like) used.add(k);
-    out.push({ title: `Tried ${like.length} times, and it has not worked`, text: `${/^(?:the|a|an|his|two|some|\w{2,}ing)\b/i.test(wanted(T[i])) && !/^(?:bring|string|swing|fling)\b/i.test(wanted(T[i])) ? 'He tried' : 'He wants to'} ${wanted(T[i])}. ${outcome(T[i])}`, at: triedAt(T[i]) }); }
+  for (let i = T.length - 1; i >= 0; i -= 1) { if (used.has(i) || !failed(T[i])) continue; const like = T.map((t, k) => k).filter((k) => !used.has(k) && failed(T[k]) && (k === i || (alike(T[k].intent, T[i].intent) && wayOf(T[k].intent) === wayOf(T[i].intent)))); if (like.length < 2) continue; for (const k of like) used.add(k);
+    out.push({ title: `Tried ${like.length} times, and it has not worked`, text: `${NOUNISH.test(wanted(T[i])) ? 'He tried' : 'He wants to'} ${wanted(T[i])}. ${outcome(T[i])}`, at: triedAt(T[i]) }); }
   const words = [[/^stuck:/, 'Keeps saying it, has not done it'], [/^refused:/, 'Keeps being turned away'], [/^idle$/, 'Has not used his hands'], [/^place:/, 'Keeps going back to one place'], [/^pack$/, 'His pack is full'], [/^hungry$/, 'He is starving']];
   for (const x of watch) { const t = words.find(([re]) => re.test(x.key || '')); if (t) out.push({ title: t[1], text: x.text }); }
   return out.slice(0, 4);
@@ -153,7 +157,7 @@ export function storyStep(sim, m, now) {
   const cr = m.crafted || {}; for (const i of craftsPublic(m).flatMap((g) => g.items)) if (i.done && cr[i.id] > from && (m.storyAt || cr[i.id] < now)) add(cr[i.id], 'first', `Found out ${i.label}${i.by ? `: ${plain(i.by)}` : ''}.`);
   // what failed, the same failure told once. Once, the tries still kept from before are gone through again, for those that were passed over
   const since = m.storyAll ? from : mine ? PAST_TO : m.started || 0;
-  for (const t of m.tries || []) { const at = triedAt(t), text = clip(`Tried to ${wanted(t)}. ${outcome(t)}`, 900); if (at > since && at <= now && failed(t) && ![...old, ...fresh].some((s) => s.kind === 'failed' && Math.abs(at - s.at) < 12 * H && alike(s.text, `${wanted(t)} ${outcome(t)}`))) fresh.push({ at, kind: 'failed', text }); }
+  for (const t of m.tries || []) { const at = triedAt(t), text = clip(`${NOUNISH.test(wanted(t)) ? 'Tried' : 'Tried to'} ${wanted(t)}. ${outcome(t)}`, 900); if (at > since && at <= now && failed(t) && ![...old, ...fresh].some((s) => s.kind === 'failed' && Math.abs(at - s.at) < 12 * H && alike(s.text, `${wanted(t)} ${outcome(t)}`))) fresh.push({ at, kind: 'failed', text }); }
   for (const e of m.events || []) if (e.t > from) { if (e.kind === 'learned') add(e.t, /^took from /.test(e.label || '') ? 'read' : 'found', `${cap(e.label)}${e.text ? `: ${e.text}` : ''}`); else if (e.kind === 'found' && /^came to a place/.test(e.label || '')) add(e.t, 'first', `Came to a place he had never been before: ${e.text || ''}`); else if (e.kind === 'fire' && /^made fire/.test(e.label || '')) add(e.t, 'first', cap(e.label)); }
   for (const c of m.creations || []) if ((c.madeAt || 0) > from && c.kind !== 'plant') add(c.madeAt, 'made', `Made ${/^(?:a|an|the|his)\b/i.test(c.name || '') ? '' : 'the '}${c.name || c.kind}.`);
   for (const a of m.art || []) if ((a.at || 0) > from) add(a.at, 'made', `Drew “${a.title}”.`);

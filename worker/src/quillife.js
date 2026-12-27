@@ -11,7 +11,7 @@ import * as life from '../../docs/life.js';
 import { quillTakes } from './leaves.js';
 import { canGather, canMake, gatherAt, gathered, attempt, makeStale, fetchStuff, meansToTie, giftOf } from './quillmake.js';
 import { raises } from './quilllearn.js';
-import { atIt, builtShown, meansToDig, digWhere, dug, cameApart, shown } from './quilldoes.js';
+import { atIt, builtShown, meansToDig, digWhere, dug, cameApart, roofFound, shown } from './quilldoes.js';
 const MIN = 60_000, H = 3600_000;
 const pick = (l, r) => l[Math.floor(r() * l.length)];
 // where his rounds take him. He knows all of it: he was walking it before there was a frog here
@@ -168,6 +168,7 @@ export function deedStep(sim, m, now, give, rnd = Math.random) {
   }
   if (d.give && (q.things || []).length) { const t = giftOf(q), r = t && give({ ...out, quill: q }, t); if (r) { out = r; sc = { act: 'bring', parts: [shown(t)], end: 'left' }; q = { ...r.quill, things: (q.things || []).filter((x) => x !== t), gaveAt: now, doing: null }; came = `Left ${t.name} for the frog and went before anybody could make a thing of it.`; } else came = 'Got there and thought better of it. Brought it home again.'; }
   const A = d.mode !== 'sleep' && (['den', 'hedge', 'camp'].includes(o.where) || TIPPED.test(o.text || '') || o.kind === 'fetch') ? cameApart(q, now) : null; if (A) q = { ...A.q, did: [...(q.did || []), A.did] }; // when he next has it in his mouth
+  const F = ['den', 'hedge'].includes(o.where) && !livesOut(q) ? roofFound(q, now) : null; if (F) q = { ...F.q, did: [...(q.did || []), F.did] };
   q = { ...q, did: [...(q.did || []), { at: now, kind: o.kind, where: o.where, what: `${o.text ? `went to do what he had in mind (${inShort(o.text)})` : o.name ? `had a nose round the frog's ${String(o.name).replace(/^(a|an|the)\s+/i, '')}` : ['gather', 'make', 'camp', 'campsleep'].includes(o.kind) && o.label ? o.label : d.say}${ROUNDS[o.where] ? ` by ${ROUNDS[o.where]}` : o.where === 'hedge' ? ' along the hedge' : ''}`, came, ...(sc ? { sc } : {}) }].slice(-10), lastThinkAt: 0, thinkTryAt: 0 }; // done, or awake again: he makes up his mind what is next there and then
   if (q.plan && now - q.plan.at > 8 * H) q = { ...q, plan: null };
   return { ...out, quill: q };

@@ -2,6 +2,7 @@
 // Each finding has a key, so that the same one is not reported over and over (.github/workflows/watch.yml).
 import * as life from '../../docs/life.js';
 import { stems } from './remember.js';
+import { roomOf } from './sewing.js';
 const H = 3600_000, share = (a, b) => { let n = 0; for (const x of a) if (b.has(x)) n += 1; return n; }, hrs = (ms) => (ms < 1.5 * H ? `${Math.round(ms / 60_000)} minutes` : `${Math.round(ms / H)} hours`), clip = (t, n) => (t.length > n ? `${t.slice(0, n).replace(/\s+\S*$/, '')}…` : t);
 const MEANS = /\b(?:i(?:'ll| will| am going to| mean to| want to| should)|i can)\b(?! (?:not|never|wait|stop|rest|sleep)\b)/i;
 const HANDS = (e) => e.kind === 'make' && /^(?:tried|set about|made|pushed|put|took|finished|built|tied|twisted|played|wrote)\b/i.test(e.label || '');
@@ -20,7 +21,7 @@ export function lookOver(sim, m, now) {
   { const S = ev.filter((e) => ['use', 'radio', 'go'].includes(e.kind) && e.kind === 'use' && e.place), by = {}; for (const e of S) by[e.place] = (by[e.place] || 0) + 1; const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0]; if (top && S.length >= 9 && top[1] / S.length > 0.6 && top[0] !== 'burrow') add(`place:${top[0]}`, `He keeps going back to one place: ${(life.PLACES[top[0]] || {}).name || top[0]}, ${top[1]} of his last ${S.length} outings.`); }
   // told no for the same reason, over and over
   { const by = {}; for (const e of ev) if (e.kind === 'refused' && e.text) { const k = e.text.replace(/\b[a-z]\d+\b/g, '#').slice(0, 60); (by[k] = by[k] || []).push(e); } const top = Object.values(by).sort((a, b) => b.length - a.length)[0]; if (top && top.length >= 4) add(`refused:${top[0].text.slice(0, 30)}`, `Turned away ${top.length} times for the same reason: “${clip(top[0].text, 140)}”`); }
-  { const said = T.slice(-5); if ((m.pack || []).length >= 8 && said.length >= 4 && said.filter((t) => /\bpack\b[^.]*\b(?:full|heavy|too much)\b|\bfull pack\b/i.test(t.text)).length >= 3) add('pack', 'His pack is full and it keeps getting in his way.'); }
+  { const said = T.slice(-5); if ((m.pack || []).length >= roomOf(m) && said.length >= 4 && said.filter((t) => /\bpack\b[^.]*\b(?:full|heavy|too much)\b|\bfull pack\b/i.test(t.text)).length >= 3) add('pack', 'His pack is full and it keeps getting in his way.'); }
   // the machinery
   { const last = ((m.thoughts || []).at(-1) || {}).at || 0, p = life.pose(sim, now); if (last && now - last > 3 * H && !p.sleeping) add('silent', `He is awake and has not had a thought for ${hrs(now - last)}.`);
     if (m.lastError && now - m.lastError.at < 3 * H) add('model', 'The model behind his thoughts is not answering.');

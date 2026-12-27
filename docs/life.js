@@ -3,8 +3,8 @@
 // Nothing here knows what the clock says: time is always passed in. Chance comes from a seeded hash.
 // This file is read-only for the frog (it is the rules of the world, not part of the world).
 
-import { STANDING } from './standing.js?v=20261221zzzzzzzzzzzn';
-import { wide, narrow, K, LAND, inland, seaward } from './widen.js?v=20261221zzzzzzzzzzzn';
+import { STANDING } from './standing.js?v=20261221zzzzzzzzzzzq';
+import { wide, narrow, K, LAND, inland, seaward } from './widen.js?v=20261221zzzzzzzzzzzq';
 export { LAND, inland, seaward };
 export const MIN = 60000;
 export const HOUR = 3600000;
@@ -1577,7 +1577,8 @@ export function pose(state, now) {
     sleeping: seg.use === 'sleep',
     use: seg.use,
     thing: seg.thing || null, ...(seg.play ? { play: { ...seg.play, start: seg.start } } : {}),
-    pattern: seg.pattern || null, ...(seg.hail ? { hail: true } : {}),
+    pattern: seg.pattern || null, ...(seg.hail ? { hail: true } : {}), ...(seg.use === 'greet' && (seg.hail || seg.doing === 'chatting with the hedgehog') ? { withQuill: true } : {}), // it is Quill he is saying hello to, and not one of the others
+   
   };
   if (seg.use === 'feed') { out.hunt = huntAt(seg, now, state.seed); if (seg.bugs) out.bugs = seg.bugs; if (seg.roam) out.roam = seg.roam; }
   if (out.sleeping) {

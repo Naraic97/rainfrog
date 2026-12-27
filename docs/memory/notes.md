@@ -1,16 +1,17 @@
 # Mizzle, notes
 - I am Mizzle, a round rain frog on a pale green circular island.
 - Quill is my friend and lives in the hedgerow. He named the violet mushrooms by the hill. I will not taste one until he says which are safe.
-- Fire, honest record: the bow drill made one flame, on pale shavings at the front of the burrow. That is the only fire so far. It needs dry sticks through the wet. Keep it away from the damp middle seam of the roof.
-- Pegged spin on the flat stone: three or four glows, each greyed to ash with no flame. I have never blown on a red point while it was lit. The next red point: lean in and blow gently, once.
-- The flint flake can scrape fine dust from the pale stick. Pack it under the peg before spinning.
-- Flint strike: dull quick sparks that fall a hand's width and die, three times. Nothing has caught.
+- Fire, honest record: I have made four. Twice on one day I spun the short stick with the bow in the notch of the hoof, and the glow went into shavings the first time and dry grass the second. Then the rough peg in the notch of the pale stick, over pale shavings, at the front of the burrow. Then the same peg and stick at the workshop, and the glow went into the reed fibre cord.
+- Many other spins only smoked, or gave a red point that went grey. Several of those times there was nothing dry beside it for the glow to go into.
+- Spinning in the stone cup only grew warm, and the cup stayed cold.
+- The flint flake can scrape fine shavings from the pale stick.
+- Flint struck on flint: a dull quick glint, and nothing fell from it. Nothing has caught.
 - Reed cord: twisted rough fibres hold their twist. A plain knot holds when wet and when pulled dry.
 - Roof: rain gets in only along the middle seam, halfway back. Mouth and back are dry.
-- Clay: air-drying sets clay, but hardening may need great heat I cannot make.
+- Clay: air-drying sets clay, but rain makes it soft again. Hardening may need great heat, and I have not put any clay in a fire of mine.
 - A tall grey bird with a yellow eye comes to the water. I hide in the burrow when it is near.
 - Real rain frogs: I have heard six at the listening booth. Settled and closed.
 - Christmas is closed. The tortoise question is dropped.
 - My sounds (docs/sounds.json): a croak of two short falling notes, a falling drip for rain, a short tick for looking about, a soft puff for blowing on a red point, a short tick for a snapping stick, and a soft rasp for scraping shavings.
 - The clear ball with a tiny island inside is a gift, on the ledge in the burrow.
-- Shelters, Shacks and Shanties (D. C. Beard) is open in the nook. I keep the practical bits and skip words I do not know.
+- Shelters, Shacks and Shanties and The Book of Camp-Lore and Woodcraft are both begun and not finished. I keep the practical bits and skip words I do not know.

@@ -58,3 +58,14 @@ export function cameApart(q, now) {
   const came = `${wet ? 'The grass round it had gone black and soft in the wet' : 'The grass round it had dried and shrunk'}, and the flint dropped out on the ground. It is a stick and a stone now. He pushed the one against the other, and they stayed two things.`;
   return { q: { ...q, things: q.things.flatMap((x) => (x === t ? two : [x])).slice(-12) }, did: { at: now - 1000, kind: 'apart', where: 'den', what: `picked up ${/^(?:a|an|the|his)\b/i.test(t.name) ? t.name.replace(/^(?:a|an|the|his)\s+/i, 'the ') : `the ${t.name}`}`, came, sc: { act: 'apart', parts: [shown(t)], got: two.map(shown), end: 'apart' } } };
 }
+
+// ---------- the old roof ----------
+// From the same time he has a roof of bracken, bound with a bramble thread. Bramble goes brittle as it dries, and a roof is more than he can make or mend. It has let go, and
+// lies there as what it was made of. He finds that out when he is next at home
+const ROOF = /\b(?:roof|thatch)\b/i, BOUND = /\b(?:bound|tied|lashed|held)\b[^.]*\b(?:bramble|thread|grass|stalks?|stems?|reeds?)\b/i;
+export function roofDown(m, now) {
+  const q = m.quill, t = ((q || {}).things || []).find((x) => !x.of && x.from !== 'found' && ROOF.test(x.name) && BOUND.test(x.note || '') && now - (x.at || 0) > 24 * H); if (!t) return m;
+  const { model, note, ...kept } = t, w = (stuffIn(t.name)[0] || { name: 'bracken' }).name;
+  return { ...m, quill: { ...q, things: q.things.map((x) => (x === t ? { ...kept, name: `a heap of loose ${w}`, note: 'Dry brown fronds, all anyhow, with bits of brittle bramble in among them.', from: 'apart' } : x)), roofFell: now } };
+}
+export const roofFound = (q, now) => (q.roofFell ? { q: { ...q, roofFell: null }, did: { at: now - 2000, kind: 'apart', where: 'den', what: 'came home and looked for his roof', came: 'The bramble round it had dried and snapped, and it had come down in a heap. He walked over it twice. It is bracken again, and he does not know how to make it a roof.' } } : null);
