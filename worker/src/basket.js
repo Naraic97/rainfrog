@@ -43,6 +43,7 @@ const spend = (o, i) => { const n = Number.isFinite(i.left) ? i.left : 1; if (n 
 const colorOf = (i) => (STUFF[srcOf(i)] || { color: '#8d8a4c' }).color;
 const triesAt = (m, re) => (m.tries || []).filter((t) => t && re.test(String(t.intent || ''))).length;
 const inIt = (m, items) => { const l = (m.pack || []).filter((i) => !items.some((x) => x.id === i.id) && !i.wv && !i.sewn).slice(0, 2).map((i) => `the ${bare(nm(i))}`); return l.length ? `He put ${l.join(' and ')} in it and lifted, and ${l.length > 1 ? 'they' : 'it'} came up with it.` : 'He put a stone in it and lifted, and the stone came up with it.'; };
+const plainly = (i) => bare(nm(i)).replace(/^(?:length|piece|bit|strand)s? of /i, '');
 const slung = 'He put his arms through the loops, and it hung at his back, and both his hands were empty.';
 const loopSays = 'He put his arms through, and it sat on his back, and both his hands were empty.';
 function noteFor(w, by) {
@@ -64,7 +65,7 @@ export function work(m, req, items, rnd = Math.random) {
   const said = String(req.intent || ''), R = (o) => ({ used: [], edit: {}, made: [], ...o }), it = items.find((i) => i.wv);
   // something he has woven or tied already
   if (it) {
-    const w = it.wv, bind = items.find((i) => i !== it && isBind(i)), re = (nw, extra = {}) => ({ [it.id]: { wv: nw, note: noteFor(nw, bind ? bare(nm(bind)) : ''), base: undefined, done: [], model: lookOf(nw), modelRev: undefined, ...extra } });
+    const w = it.wv, bind = items.find((i) => i !== it && isBind(i)), re = (nw, extra = {}) => ({ [it.id]: { wv: nw, note: noteFor(nw, bind ? plainly(bind) : ''), base: undefined, done: [], model: lookOf(nw), modelRev: undefined, ...extra } });
     if (slackNow(it) && TIGHTEN.test(said) && !/\bbreak|burn\b/i.test(said)) return R({ got: true, edit: re({ ...w, green: 0 }), fact: w.as === 'frame' ? 'He undid each corner, pulled it hard, and tied it again. It has stopped shrinking now, and nothing moved when he shook it.' : 'He pushed the rows down on one another, all the way round, and they went down a long way. There was room at the top for the ends to go in again. Nothing moved after that.' });
     if (LOOPS.test(said) && bind && !w.loop) { const o = R({ got: true }); spend(o, bind); const nw = { ...w, loop: 1, ...(w.as === 'basket' ? { sling: 1 } : {}), t: colorOf(bind) }; return { ...o, edit: { ...o.edit, ...re(nw, w.as === 'frame' ? { name: 'a stick frame with two shoulder loops' } : {}) }, fact: w.as === 'frame' ? `He tied the ${bare(nm(bind))} on in two loops. ${loopSays}` : `He tied the ${bare(nm(bind))} on at the rim, in two loops. ${slung}` }; }
     return null;
@@ -82,7 +83,7 @@ export function work(m, req, items, rnd = Math.random) {
   for (const x of all) o.used.push(x.i.id); if (loop && ties) spend(o, ties);
   const green = !all.every((x) => onceDry(x.i) || has(x.i, 'dead')), w = { as: 'basket', of: main.k, small: small ? 1 : 0, deep: /\b(deep|tall|high)\b/i.test(said) ? 1 : 0, loop: loop ? 1 : 0, ...(loop && ties ? { sling: 1 } : {}), rough: r2(Math.max(0.08, 0.85 - 0.18 * before)), c: K.color, c2: other ? WEAVES[other.k].color : K.c2, t: loop && ties ? colorOf(ties) : K.color, s: hash(all.map((x) => x.i.id).join() + said), ...(green ? { green: 1 } : {}) };
   const wet = r2(all.reduce((a, x) => a + wetOf(x.i), 0) / all.length);
-  return { ...o, got: true, made: [{ name: `a ${small ? 'small ' : ''}woven ${K.word} basket`, note: noteFor(w, loop && ties ? bare(nm(ties)) : ''), traits: ['hollow', 'light', ...(K.room > 4 ? ['tough'] : [])], model: lookOf(w), wet, kept: { wv: w, wood: undefined } }],
+  return { ...o, got: true, made: [{ name: `a ${small ? 'small ' : ''}woven ${K.word} basket`, note: noteFor(w, loop && ties ? plainly(ties) : ''), traits: ['hollow', 'light', ...(K.room > 4 ? ['tough'] : [])], model: lookOf(w), wet, kept: { wv: w, wood: undefined } }],
     fact: `He laid some across the others and went round and round them, in and out, and then bent the ends up and went on. It took a long time and it leaned to one side, but it stayed. ${inIt(m, items)}${loop && ties ? ` ${slung}` : loop ? ' It hung from his arm by the handle.' : ''}` };
 }
 // what can be seen of one, when he looks at what he has
