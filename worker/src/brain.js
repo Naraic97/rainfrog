@@ -1875,8 +1875,8 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     return { sim, m: { ...m, day, thinksToday: used, lastError: { at: now, errors: res.errors }, nextThinkAt: now + (limited ? 45 : 20) * 60_000, nextGiftThinkAt: now + (limited ? 4 : 3) * 60_000 } };
   }
   const maxSteps = sim.abilities.includes('longer_plans') ? 8 : 5;
-  const r = readReply(res.text, maxSteps);
-  Object.assign(r, quiet.handwork(r, m)); Object.assign(r, putAway(r, m)); Object.assign(r, hat.wearing(r, m));
+  let r = readReply(res.text, maxSteps);
+  Object.assign(r, quiet.handwork(r, m)); Object.assign(r, putAway(r, m)); ({ r, m } = hat.wearing(r, m, now));
   const next = { ...sim }, over = life.ashore(sim.pos);
   m = feelFor(m, r.dear);
   if (life.atSail(sim)) { for (const k of ['make', 'use', 'takeApart', 'gather', 'strike', 'twist', 'try', 'draw']) r[k] = null; r.tries = []; r.puts = []; r.picks = []; } // out on the water his hands are full
