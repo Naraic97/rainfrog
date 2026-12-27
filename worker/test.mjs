@@ -6761,7 +6761,6 @@ test('what he is shown of the island is what his own eyes have seen: nothing fro
   assert.match(S.lookAround({ ...life.initialState(day, 7), pos: life.standAt('hill'), found: ['ridge'] }, null, day), /the high ridge to the west stands much higher than you do here/);
 });
 
-<<<<<<< HEAD
 test('what he takes apart stays to be seen: the pieces keep their own look, what he joins from them shows and names them, and there is a place on the shelves for each thing', async () => {
   const SH = await import('./src/shelf.js'), J = await import('./src/joined.js'), M = await import('./src/madeof.js'), W = await import('./src/weathering.js'), D = await import('../docs/drawn.js'), H = await import('./src/designer.js'), fs = await import('node:fs');
   assert.deepEqual(['small click spring', 'flat base disc', 'top cap', 'speaker', 'label', 'a little rain click drum', 'a small clay drum'].map(D.kindOf).slice(0, 6), ['spring', 'basedisc', 'topcap', 'speaker', 'label', 'clickdrum']);
@@ -6776,12 +6775,12 @@ test('what he takes apart stays to be seen: the pieces keep their own look, what
   assert.deepEqual(o.workshop.items.map((i) => [i.id, i.name, i.where]), [['n9', 'speaker', 'shelf'], ['n10', 'label', 'shelf'], ['n6', 'fire drill', 'bench']]); assert.equal(o.workshop.nextId, 11); assert.equal(J.undrill(o, 8), o);
   // every place is drawn, and there are as many as he may fill
   const src = fs.readFileSync(new URL('../docs/workshop.js', import.meta.url), 'utf8'), row = src.slice(src.indexOf('    shelf: ['), src.indexOf('    offered: Array')); assert.equal([...row.matchAll(/length: (\d+)/g)].reduce((n, x) => n + +x[1], 0), SH.MAX_SHELF);
-=======
+});
+
 test('saying hello to the mouse does not bring Quill over: he only comes when it is Quill who is greeted', async () => {
   const fs = await import('node:fs'), at = { x: 5, z: 5 }, seg = (o) => ({ k: 'do', use: 'greet', start: T0 - 1000, end: T0 + 60_000, planned: 61_000, at, ...o }), pose = (o) => life.pose({ ...life.initialState(T0, 1337), t: T0, pos: at, act: { kind: 'greet', segs: [seg(o)], start: T0 - 1000, end: T0 + 60_000, intent: { a: 'greet' } } }, T0);
   assert.equal(pose({ doing: 'with a mouse that has come by', visitor: 'm1' }).use, 'greet'); assert.ok(!pose({ doing: 'with a mouse that has come by', visitor: 'm1' }).withQuill);
   assert.ok(pose({ doing: 'chatting with the hedgehog' }).withQuill); assert.ok(pose({ doing: 'saying hello to Quill', hail: true }).withQuill);
   // the island and the map ask the same thing
   for (const f of ['world', 'whoshere']) assert.doesNotMatch(fs.readFileSync(new URL(`../docs/${f}.js`, import.meta.url), 'utf8'), /meet(?:ing)?: p\.use === 'greet'/, f);
->>>>>>> origin/main
 });
