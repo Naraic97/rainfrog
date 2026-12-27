@@ -26,6 +26,8 @@ const FRAME = /\b(frames?|rack|ladder|back ?pack|pack ?board)\b/i, LOAD = /\b(ca
 const LOOPS = /\b(straps?|loops?|handles?|sling|shoulders?|arms? through|on (?:my|his) back|hang\w*|carry by)\b/i, TIGHTEN = /\b(tighten\w*|push\w*|press\w*|beat\w*|tap\w*|pack\w*|squeez\w*|mend\w*|re-?weav\w*|work\w*|close up|firm\w*)\b/i;
 const hash = (t) => { let h = 7; for (const c of String(t)) h = (h * 31 + c.charCodeAt(0)) % 99991; return h % 997; };
 export const slackNow = (i) => !!(i && i.wv && i.wv.green && wetOf(i) < 30);
+// what a woven thing that he did not make here looks to be made of, from its own words
+export const clothOf = (i) => { const t = `${nm(i)} ${i.note || ''}`, of = Object.keys(WEAVES).find((k) => WEAVES[k].re.test(nm(i))) || Object.keys(WEAVES).find((k) => WEAVES[k].re.test(t)) || (/\b(sticks?|twigs?|hazel|rods?)\b/i.test(t) ? 'rod' : 'willow'); return { of, rough: 0.6, c: WEAVES[of].color, c2: WEAVES[of].c2, t: WEAVES[of].color, s: hash(`${i.id || ''}${nm(i)}`) }; };
 export const lookOf = (w) => ({ v: 3, parts: [], bit: { k: 'woven', ...w } });
 // ---------- how much more he can have with him ----------
 // a basket somebody gave him is a basket as well. One that has other things put by in it, or has gone rotten, is no use for this
