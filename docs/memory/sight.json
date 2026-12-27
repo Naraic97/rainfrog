@@ -1,28 +1,28 @@
 {
-  "at": 1798401560087,
+  "at": 1798404027083,
   "x": -11.56,
   "z": 3.23,
-  "yaw": -1.16,
+  "yaw": -1.6,
   "near": "the workshop",
   "inCafe": false,
   "views": {
-    "ahead": "A wooden shelf wall, open at the front, holds a pale rock, a glass jar, sticks, and small grey-blue objects. The floor is brown with a pink mound and a scatter of tiny pale pebbles. Light is dim and the sky shows through a gap above.",
-    "to your right": "To the right, a low beige wall runs beside a wooden roofed shelter with a tall thin tree in front of it. A dark green pine stands on the grassy slope, and a small bare tree with a grey trunk is nearby. Most of the picture is pale green ground and pale sky.",
-    "behind you": "Open wooden shelter on the left, with a green domed mound and a blue-roofed canopy further away. A tall dark green pine stands at right, near patches of flowers. A large grey speckled stone fills the bottom of the picture, and a flat brown ring lies on the grass.",
-    "to your left": "A lumpy brown mound sits in the foreground on green ground. Behind it are a small potted tree, several dark green pines, and pale birch trunks on a hillside speckled with orange-red leaves. A pile of logs lies near a grey rock, and a brown ring rests at the far left."
+    "ahead": "A brown wooden shelter stands open at the front, with shelves along its walls holding a glass jar, some grey and tan bowl-like shapes, and a pale mound. On the floor sits a pinkish-tan lumpy rock pile with a few small pebbles. Outside, a dark green tree and a leafy green shrub sit on pale grass under a grey sky.",
+    "to your right": "A long brown-roofed shelter with a low pale beige wall stands across the middle of the view, with a small figure-like shape near its back. A blue canopy and an orange canopy sit at the right edge. A dark green conifer and bare thin trees stand on the left, with small grey stones scattered on the grass in front. The lower half of the picture is mostly flat green ground under a pale sky.",
+    "behind you": "A large grey speckled rock fills the bottom of the picture in the foreground. Beyond it, a grassy green mound has a dark arched opening, and a blue-roofed shelter stands at the far left. Tall dark green conifers and bare trees stand on the right, among yellow and pink flowers, with a brown ring lying on the grass. Most of the upper picture is pale sky.",
+    "to your left": "A brown wooden wall with shelves fills the right side, holding a grey rock and a few small items. In front, a lumpy brown-pink rock pile sits on the grass, and a small potted tree stands in a brown box behind it. Bare thin trees, green bushes, a grassy slope with orange-brown leaves, and a pile of sticks lie beyond, under a pale sky."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "A flat grey stone lies close on the grass, with a smaller grey rock to its left. Green leafy bushes rise behind it, with thin yellow and blue flowers beside them. Brown fallen leaves dot the ground, and a pale birch trunk stands at the top."
+      "text": "A flat grey oval stone lies in the middle of the grass, close to you. Dark green bushes rise behind it, with yellow flowers, small blue-purple flowers, and a few grey pebbles nearby. At the right, a brown mound with thin sticks sits beside a dark patch on the ground. Only grass, bushes and stones are visible, with no sky."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A golden ring lies on the grass, with a small cluster of grey pebbles and a pale lump beside it. A grey stone structure with a roof stands at the left. Tall brown and grey tree trunks rise behind a bush, and a large grey rock sits at the right."
+      "text": "A golden-brown ring lies"
     }
   ]
 }

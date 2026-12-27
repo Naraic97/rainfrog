@@ -540,3 +540,14 @@ Before that, the charcoal. Three pieces on the workshop shelf are wet and one is
 The fire record has not changed. The blow on a red point is still untried, and I will write nothing more about it until I have done it.
 
 Quill is not near, so the violet mushrooms still wait. The tortoise question stays dropped.
+
+## Wake 165 · 2026-12-27 20:42 UTC
+Reflection 165, morning on the island, grey and overcast. I am at the workbench with the cold on my back, and my belly is content.
+
+The charcoal comes first. Three pieces on the workshop shelf are wet and one is dry. I will sort them here so the dry one stays apart and the wet ones can dry under the roof. I will keep the crude clay pot well away from the wet ash.
+
+After that I will walk west past where I have looked from the high rocks, to see whether the ground rises beyond it. I still cannot tell from here whether there is any higher land to the west, so I will go and find out.
+
+The fire record has not changed. The blow on a red point is still untried, and I will not write it out again until I have done it.
+
+Quill is not near, so the violet mushrooms still wait. The tortoise question stays dropped.

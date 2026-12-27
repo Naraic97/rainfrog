@@ -4,11 +4,11 @@
    "key": "charcoal",
    "name": "charcoal",
    "strength": 3,
-   "why": "Dry pieces burn clean and wet ones smear. I am keeping the dry one apart from the wet ones on the shelf.",
+   "why": "Dry pieces burn clean and wet ones smear. The dry piece must stay apart from the wet ones on the shelf.",
    "first": 113,
    "firstAt": "2026-12-24 14:03 UTC",
-   "last": 164,
-   "mentions": 25,
+   "last": 165,
+   "mentions": 26,
    "history": [
     [
      113,
@@ -109,6 +109,10 @@
     [
      164,
      3
+    ],
+    [
+     165,
+     3
     ]
    ]
   },
@@ -204,11 +208,11 @@
    "key": "maps",
    "name": "maps",
    "strength": 2,
-   "why": "I can only draw the island from places I have walked to. I want to see it from the ridge and then work out where the places sit.",
+   "why": "I can only draw the island from places I have walked to. I want to see from higher ground, then work out where the places sit.",
    "first": 158,
    "firstAt": "2026-12-27 10:40 UTC",
-   "last": 164,
-   "mentions": 7,
+   "last": 165,
+   "mentions": 8,
    "history": [
     [
      158,
@@ -237,6 +241,10 @@
     [
      164,
      2
+    ],
+    [
+     165,
+     2
     ]
    ]
   },
@@ -247,8 +255,8 @@
    "why": "Four flames so far, all from the notch. The blow on a red point is still untried.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 164,
-   "mentions": 30,
+   "last": 165,
+   "mentions": 31,
    "history": [
     [
      134,
@@ -369,6 +377,10 @@
     [
      164,
      2
+    ],
+    [
+     165,
+     2
     ]
    ]
   },
@@ -379,13 +391,9 @@
    "why": "Waiting for Quill to say which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 164,
-   "mentions": 44,
+   "last": 165,
+   "mentions": 45,
    "history": [
-    [
-     121,
-     2
-    ],
     [
      122,
      2
@@ -541,6 +549,10 @@
     [
      164,
      2
+    ],
+    [
+     165,
+     2
     ]
    ]
   },
@@ -551,8 +563,8 @@
    "why": "Its minerals may be worth keeping. Wet ash soaks into clay, so it stays away from the pot.",
    "first": 160,
    "firstAt": "2026-12-27 16:42 UTC",
-   "last": 164,
-   "mentions": 4,
+   "last": 165,
+   "mentions": 5,
    "history": [
     [
      160,
@@ -568,6 +580,10 @@
     ],
     [
      164,
+     2
+    ],
+    [
+     165,
      2
     ]
    ]
@@ -2979,13 +2995,9 @@
    "why": "Quill lives near. I want to ask him about their coverings.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 164,
-   "mentions": 96,
+   "last": 165,
+   "mentions": 97,
    "history": [
-    [
-     112,
-     2
-    ],
     [
      113,
      3
@@ -3140,6 +3152,10 @@
     ],
     [
      164,
+     1
+    ],
+    [
+     165,
      1
     ]
    ]
@@ -4963,27 +4979,17 @@
  ],
  "wants": [
   {
-   "text": "climb the high ridge in daylight and look out over the island",
-   "first": 161,
-   "last": 164
+   "text": "find out whether there is higher ground to the west, and look out from it",
+   "first": 165,
+   "last": 165
   },
   {
-   "text": "a dry pot for ash, kept away from the wet clay wall",
-   "first": 162,
-   "last": 164
+   "text": "dry the wet charcoal on the workshop shelf, apart from the dry piece",
+   "first": 165,
+   "last": 165
   }
  ],
  "pastWants": [
-  {
-   "text": "to soak the leather scrap in the puddle and rub it soft",
-   "first": 92,
-   "last": 94
-  },
-  {
-   "text": "to see whether the wet vine knot still holds now that the vine has dried",
-   "first": 89,
-   "last": 95
-  },
   {
    "text": "to see how the soft leather keeps its feel as it dries",
    "first": 95,
@@ -5073,6 +5079,16 @@
    "text": "to check whether the dots on my table map line up with the places on the ground, and then to climb the high ridge and see the island from th",
    "first": 160,
    "last": 160
+  },
+  {
+   "text": "climb the high ridge in daylight and look out over the island",
+   "first": 161,
+   "last": 164
+  },
+  {
+   "text": "a dry pot for ash, kept away from the wet clay wall",
+   "first": 162,
+   "last": 164
   }
  ]
 }

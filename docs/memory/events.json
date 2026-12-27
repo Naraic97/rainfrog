@@ -1,89 +1,6 @@
 {
  "events": [
   {
-   "t": 1798386287474,
-   "kind": "dream",
-   "label": "dreamed",
-   "text": "I am carrying charcoal in my arms, but the pieces are soft and keep turning into small wet stones, and each one drums when I set it on the shelf. The shelf is very long and goes up into the reeds. Something in the reeds is croaking slow and deep, and then it croaks again, answering itself, so I answer it too, and the workshop roof drips in time with us. The map board is on the wall, but the dots have come loose. The green ones and the red ones float off like raindrops and sit down in the wrong places, one on the burrow, one in the middle of the ash. I try to push them back with a sprout, but the sprout is cold and wants to be a stone. I think it is all right. The dots like to wander when the drizzle is soft. The pale wood bends round, round and round, until it is a bow with no string. I pull the string and it is rawhide, warm and stretched like a drum skin. When I strike it with a flint, a spark jumps out and lands in the ash, and the ash does not go out. It just hums, and the hum goes down into the burrow and sleeps there with me."
-  },
-  {
-   "t": 1798386792417.031,
-   "kind": "work",
-   "place": null,
-   "label": "sitting where he slept, waking up",
-   "text": null
-  },
-  {
-   "t": 1798386841962,
-   "kind": "refused",
-   "text": "GATHER: you cannot find that lying about on the island."
-  },
-  {
-   "t": 1798386841962,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798386861962,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798386910827,
-   "kind": "workshop",
-   "label": "tidied the bench, with nothing new to work on",
-   "text": null
-  },
-  {
-   "t": 1798387359234.2102,
-   "kind": "explore",
-   "place": null,
-   "label": "stopping to look at the ground ahead",
-   "text": null
-  },
-  {
-   "t": 1798387402520,
-   "kind": "refused",
-   "text": "GATHER: you cannot find that lying about on the island."
-  },
-  {
-   "t": 1798387472993,
-   "kind": "weathered",
-   "label": "went back to a piece of driftwood, lying by the stony shore: it is heavy and damp all through, and it bends before it breaks",
-   "text": null
-  },
-  {
-   "t": 1798387723615.7244,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798387775348.8677,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798387812621.078,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798387837184,
-   "kind": "make",
-   "label": "went to where some pieces of charcoal lay in the ash and gathered all of it up",
-   "text": "Some pieces of charcoal: wet and black, coming off on everything."
-  },
-  {
    "t": 1798388029426,
    "kind": "weather",
    "label": "it turned grey and overcast",
@@ -796,6 +713,93 @@
    "kind": "use",
    "place": "hill",
    "label": "looking out from the hill",
+   "text": null
+  },
+  {
+   "t": 1798401985893.5095,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798402043835,
+   "kind": "workshop",
+   "label": "tidied the bench, with nothing new to work on",
+   "text": null
+  },
+  {
+   "t": 1798402486395.8088,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798402506395.8088,
+   "kind": "work",
+   "place": null,
+   "label": "laying his things out side by side",
+   "text": null
+  },
+  {
+   "t": 1798402597729,
+   "kind": "found",
+   "label": "laid out the odd things off his shelves, and went over them one at a time",
+   "text": "The box is cold, and heavier than a stone that size, and something inside it ticks once when it is tipped. There is a small square hole in the side. The round thing with the crack in it has a thin needle inside that shivers and swings, and always comes to rest the same way round however he turns it. The round shut thing on the shelf is cold and smooth, and opens like a mussel, and is full of tiny toothed wheels that fit into each other. The buttons are all flat and round, and every one has little holes through the middle. Some are shell and cold, and some are wood and not cold. The snail shell weighs nothing, and the sea is not in it, but a sort of breath is. The acorn-cup stone has a dip in it that the tip of a toe fits. The stiff cap keeps its shape when he presses it, and booms a little. The seeds are hard and round and run away when he lets go of them. The black piece is so light that it might be a dry leaf, and it leaves itself on everything."
+  },
+  {
+   "t": 1798402806395.8088,
+   "kind": "use",
+   "place": "ridge",
+   "label": "looking out from the high rocks",
+   "text": null
+  },
+  {
+   "t": 1798403247244.8284,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798403287229.542,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "looking over what he is carrying",
+   "text": null
+  },
+  {
+   "t": 1798403512270,
+   "kind": "weather",
+   "label": "it turned grey and overcast",
+   "text": null
+  },
+  {
+   "t": 1798403784501.7522,
+   "kind": "go",
+   "place": "berrybush",
+   "label": "having a look around at the berry bush",
+   "text": null
+  },
+  {
+   "t": 1798403817489.7024,
+   "kind": "explore",
+   "place": null,
+   "label": "stopping to look at the ground ahead",
+   "text": null
+  },
+  {
+   "t": 1798403825561,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798403892918,
+   "kind": "workshop",
+   "label": "tidied the bench, with nothing new to work on",
    "text": null
   }
  ]
