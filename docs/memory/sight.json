@@ -1,28 +1,28 @@
 {
-  "at": 1798404027083,
-  "x": -11.56,
-  "z": 3.23,
-  "yaw": -1.6,
-  "near": "the workshop",
+  "at": 1798409517198,
+  "x": -28.44,
+  "z": -10.07,
+  "yaw": -0.72,
+  "near": null,
   "inCafe": false,
   "views": {
-    "ahead": "A brown wooden shelter stands open at the front, with shelves along its walls holding a glass jar, some grey and tan bowl-like shapes, and a pale mound. On the floor sits a pinkish-tan lumpy rock pile with a few small pebbles. Outside, a dark green tree and a leafy green shrub sit on pale grass under a grey sky.",
-    "to your right": "A long brown-roofed shelter with a low pale beige wall stands across the middle of the view, with a small figure-like shape near its back. A blue canopy and an orange canopy sit at the right edge. A dark green conifer and bare thin trees stand on the left, with small grey stones scattered on the grass in front. The lower half of the picture is mostly flat green ground under a pale sky.",
-    "behind you": "A large grey speckled rock fills the bottom of the picture in the foreground. Beyond it, a grassy green mound has a dark arched opening, and a blue-roofed shelter stands at the far left. Tall dark green conifers and bare trees stand on the right, among yellow and pink flowers, with a brown ring lying on the grass. Most of the upper picture is pale sky.",
-    "to your left": "A brown wooden wall with shelves fills the right side, holding a grey rock and a few small items. In front, a lumpy brown-pink rock pile sits on the grass, and a small potted tree stands in a brown box behind it. Bare thin trees, green bushes, a grassy slope with orange-brown leaves, and a pile of sticks lie beyond, under a pale sky."
+    "ahead": "Ahead, the ground is covered in rounded purple and olive-green mounds with dark blue dots, and many pale purple spikes stand up among them. A grey stone arch leans over a short grey block on the right, with a grey-blue sea behind it. The top of the picture is mostly pale sky.",
+    "to your right": "To the right, a tall white birch with black bands stands near a bare brown tree with thin branches. A dark green pine is on the left, and the grey-blue sea lies in the distance. Brown and purple mounds fill the foreground.",
+    "behind you": "Behind you, bare grey and brown trees stand on a grassy slope, with a cluster of dark green pines in the middle. On the left, the sea shows as a grey-blue strip beyond a few grey stones. Purple and brown mounds with spikes sit in the lower foreground.",
+    "to your left": "To the left, a rise of grassy ground holds a small round-topped green tree with a brown trunk and a pile of dark grey rocks at the crest. A dark green pine stands further left, and a reddish-orange mound lies low in the middle. Purple mounds with pale spikes cover the near ground, and the sky is pale and empty above."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "A flat grey oval stone lies in the middle of the grass, close to you. Dark green bushes rise behind it, with yellow flowers, small blue-purple flowers, and a few grey pebbles nearby. At the right, a brown mound with thin sticks sits beside a dark patch on the ground. Only grass, bushes and stones are visible, with no sky."
+      "text": "This close-up shows a flat grey stone, an oval shape lying on the grass. Behind it are round leafy green bushes, small yellow and blue flowers, and a few small grey rocks. A pale tree trunk and a patch of orange-brown leaves are at the edges."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A golden-brown ring lies"
+      "text": "This close-up shows a golden ring lying on the grass, with a few small grey stones and a small white cluster beside it. A grey stone structure with a flat top stands on the left, and grey boulders sit to the right. Tall grey and reddish tree trunks stand in the background."
     }
   ]
 }
