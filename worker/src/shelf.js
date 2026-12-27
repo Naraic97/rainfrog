@@ -1,3 +1,4 @@
+import { roomOf } from './sewing.js';
 import { atOf } from './bedding.js';
 import { isLot, countOf, tied, tieOf } from './sticks.js';
 import { frequenciesIn } from './spots.js';
@@ -222,7 +223,7 @@ export function promptLines(m, now) {
   }
   if ((m.pack || []).length) out.push(`In your pack. You are carrying these right now, wherever you are, and nothing of them is anywhere else (the id is in square brackets):\n${m.pack.map((p) => `[${p.id}] ${p.name}: right now it is ${weathering.conditionOf(p).text}${isLot(p) && tied(p) ? `, ${countOf(p)} of them, already tied together with ${tieOf(p)}` : ''}${p.note ? ` (when you got it: ${String(p.note).slice(0, 160)})` : ''}${p.chose ? ` (you wrote then: ${String(p.chose).slice(0, 180)})` : ''}${portionsLeft(p) !== null ? ` [${portionsLeft(p)} ${portionsLeft(p) === 1 ? 'portion' : 'portions'} left; each thing you make to stand on the island uses one]` : ''}`).join('\n')}`);
   if ((m.out || []).length) out.push(`Things you left out on the island, and how each was when you last looked at it:\n${m.out.filter((p) => !(p.unseen && p.unseen.of)).map((p) => p.unseen ? `[${p.id}] ${p.unseen.name}, standing where you made it: ${p.unseen.was}` : `[${p.id}] ${p.name}, ${p.wild ? `not yours, only lying ${p.at2} where you came across it` : `left ${atOf(p)} ${weathering.agoIsland(now - p.leftAt)} ago`}: ${p.seen ? p.seen.text : 'you have not looked since'}`).join('\n')}`);
-  if ((m.pack || []).length >= 8) out.push(`Your pack is full (8 things), so nothing more goes into it until something has been set down or used up. It does not get in the way of anything you do with your hands.`);
+  if ((m.pack || []).length >= roomOf(m)) out.push(`Your pack is full (${m.pack.length} things), so nothing more goes into it until something has been set down or used up. It does not get in the way of anything you do with your hands.`);
   const r = m.radio || emptyRadio();
   const lvl = radioLevel(r.listens);
   const fav = favouritesOf(r).map((b) => BANDS[b].name);
