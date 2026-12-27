@@ -1,11 +1,11 @@
 // Grass and bushes to fill out the island. Plain scenery: nothing here decides anything.
-import { blades, leafy } from '../handmade.js?v=20261221zzzzzzzzzzzv';
-import { DRAWN as PLACES, CAFE_DRAWN as CAFE } from '../life.js?v=20261221zzzzzzzzzzzv';
-import { wide } from '../widen.js?v=20261221zzzzzzzzzzzv';
-import { drawn, heightAt as groundAt } from '../terrain.js?v=20261221zzzzzzzzzzzv';
-import { addSolids } from '../solid.js?v=20261221zzzzzzzzzzzv';
-import { windy } from '../breeze.js?v=20261221zzzzzzzzzzzv';
-import { lieOn } from '../resting.js?v=20261221zzzzzzzzzzzv';
+import { blades, leafy } from '../handmade.js?v=20261221zzzzzzzzzzzw';
+import { DRAWN as PLACES, CAFE_DRAWN as CAFE } from '../life.js?v=20261221zzzzzzzzzzzw';
+import { wide } from '../widen.js?v=20261221zzzzzzzzzzzw';
+import { drawn, heightAt as groundAt } from '../terrain.js?v=20261221zzzzzzzzzzzw';
+import { addSolids } from '../solid.js?v=20261221zzzzzzzzzzzw';
+import { windy } from '../breeze.js?v=20261221zzzzzzzzzzzw';
+import { lieOn } from '../resting.js?v=20261221zzzzzzzzzzzw';
 
 const { heightAt, nearWater, underBuilding } = drawn; // the dice are thrown on the first drawing of the island, and what they place is moved to where it is now
 export default function (ctx) {
