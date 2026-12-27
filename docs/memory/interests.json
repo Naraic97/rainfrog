@@ -3,12 +3,12 @@
   {
    "key": "friction fire",
    "name": "friction fire",
-   "strength": 4,
-   "why": "The bow drill made a flame once. The pegged glow has greyed three times; blowing on a red point is the next thing to try.",
+   "strength": 5,
+   "why": "the soft inside of the stick may hold the spark the hard peg cannot",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
    "last": 151,
-   "mentions": 18,
+   "mentions": 19,
    "history": [
     [
      134,
@@ -81,6 +81,10 @@
     [
      151,
      4
+    ],
+    [
+     151,
+     5
     ]
    ]
   },
@@ -172,26 +176,6 @@
     ],
     [
      151,
-     3
-    ]
-   ]
-  },
-  {
-   "key": "leave empty",
-   "name": "(leave empty)",
-   "strength": 3,
-   "why": "",
-   "first": 140,
-   "firstAt": "2026-12-26 10:33 UTC",
-   "last": 148,
-   "mentions": 2,
-   "history": [
-    [
-     140,
-     3
-    ],
-    [
-     148,
      3
     ]
    ]
@@ -4657,17 +4641,17 @@
   {
    "text": "to blow gently on the red point in the pegged dust, before it greys, to see whether it becomes a flame",
    "first": 148,
-   "last": 151
+   "last": 152
   },
   {
    "text": "to strike the flint once more, over one pinch of dry shavings",
    "first": 134,
-   "last": 151
+   "last": 152
   },
   {
    "text": "to keep the fire fed with dry sticks through the wet",
    "first": 142,
-   "last": 151
+   "last": 152
   }
  ],
  "pastWants": [

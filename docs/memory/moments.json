@@ -1,1 +1,80 @@
-[]
+[
+ {
+  "t": 1798324861565,
+  "kind": "feeling",
+  "label": "began to shiver",
+  "text": "It is in his feet and working upward."
+ },
+ {
+  "t": 1798324861565,
+  "kind": "feeling",
+  "label": "got out of the water",
+  "text": "It had gone from cool to cold, and his skin was tight with it."
+ },
+ {
+  "t": 1798325292238,
+  "kind": "workshop",
+  "label": "Put small click spring together with flat base disc and made a little rain click drum",
+  "text": "The little tick sounds like rain, so now I can make rain sound on my own bench."
+ },
+ {
+  "t": 1798325868133,
+  "kind": "make",
+  "label": "tried to spin the rough peg on the smooth flat stone over a soft pad of shredded reed, and blow gently on the red point before it greys",
+  "text": "He sets the rough peg into the notch of the flat stone, pulls loose fibres from the end of the reed cord and packs them over it, then spins the peg between his palms. The peg grinds a little more grey dust off its tip and the stone's face, and the tip grows warm under his fingers, but no smoke rises and no red point shows. When he blows gently the loose fibres just scatter across the floor."
+ },
+ {
+  "t": 1798327556160,
+  "kind": "make",
+  "label": "tried to scrape fine soft shavings from the pale light stick with the flint flake, pack them into the notch of the rough peg, and keep them there for the spin",
+  "text": "He scrapes the pale stick with the flint flake, and the edge lifts fine, soft, pale curls of wood that he packs into the notch of the rough peg. He then spins the peg between his palms, but there is no bow, so it only grinds a little warm and grey, with no smoke and no glow. The shavings stay loose and cold in the notch. Now holding: pale wood shavings."
+ },
+ {
+  "t": 1798327743105,
+  "kind": "make",
+  "label": "tried to spin the lashed bow with the reed cord loop tight over the peg and its pale shavings, and watch for a red point",
+  "text": "He loops the reed cord round the rough peg and the lashed bow, and saws the bow back and forth. The cord keeps slipping off the peg's uneven shoulder, so the peg turns in short jerks and grinds a grey dust into the stone's notch, with the tip growing warm under his fingers. No smoke rises and no red point shows, and the pale shavings in the notch stay cold and loose."
+ },
+ {
+  "t": 1798327871824,
+  "kind": "make",
+  "label": "tried to see whether the dust would catch",
+  "text": "He gathers the fine pale dust from the bench and packs it into the notch of the rough peg, then rubs the peg between his palms. With no bow and nothing to rub it against, the peg only grinds a little warm and grey, and the dust stays cold and loose. No smoke rises and no glow shows, because there is no fire here for the dust to catch from."
+ },
+ {
+  "t": 1798329236297,
+  "kind": "make",
+  "label": "tried to set the rough peg on the flat stone, pack the pale shavings into its notch, and spin the lashed bow with the reed cord loop, watching for a red point to blow on before it greys",
+  "text": "He drew the bow back and forth, and the loop went round nothing. The peg lay there with its notch open, and there was nothing standing in it to turn. It did not grow warm. It cracked right through."
+ },
+ {
+  "t": 1798330036161,
+  "kind": "farcall",
+  "label": "heard when everything else had gone quiet, very faint, from the side where the sun comes up, a short bright chirp, in a little group of three",
+  "text": "It was the same sound that comes out of him when he calls. He had not called. He listened for a long time and it did not come again."
+ },
+ {
+  "t": 1798330110482,
+  "kind": "make",
+  "label": "tried Walk to the workshop and set the rough pegs on the flat stone with a pinch of pale shavings packed into the notch.",
+  "text": "He wound it once round the stick and pulled one end and then the other. The stick turned half round and fell over, each time, for he had no hand left to keep it standing, and nothing bent to hold the two ends apart. It did not even grow warm."
+ },
+ {
+  "t": 1798330232410,
+  "kind": "feeling",
+  "label": "heard a great wind get up over the sea",
+  "text": "He felt it in the ground before he heard it."
+ },
+ {
+  "t": 1798330984888,
+  "kind": "make",
+  "label": "tried notch the soft pale stick, pack the shavings in the notch, and spin the rough peg into it with a bow (there is none made yet), watching for a red point to blow on",
+  "text": "He stood the stick up and held it there. He had nothing bent in his hands, and nothing long to go round the stick, so there was nothing to turn it with. It did not grow warm."
+ },
+ {
+  "t": 1798331111564,
+  "kind": "make",
+  "label": "tried to feed the glow with dry sticks if a red point holds",
+  "text": "He holds the two dry sticks over the burrow floor, but there is no glow, no red point and no fire anywhere near them, so there is nothing for them to catch from. The ash on the floor is cold and grey, and the sticks stay dry, stiff and unchanged in his hands."
+ }
+]

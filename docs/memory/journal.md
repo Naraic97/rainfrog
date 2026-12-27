@@ -427,3 +427,12 @@ The honest record hasn't changed. The bow drill made one flame, at the front of 
 Quill is not near, so the violet mushrooms wait. The tortoise question stays dropped.
 
 Next: finish the drink here, then go to the workshop, keep my back to the wind, and spin slowly with a soft pad of reed under the peg. When a red point shows, I will blow gently on it before it greys.
+
+## Wake 152 · 2026-12-27 00:40 UTC
+Reflection 152, 00:40 UTC, island night. I am sitting in the mouth of the burrow, looking at the dark. My belly is nearly empty and I feel flat, so I will eat first. The fire at the front of the burrow is out of reach of the wind here, but it needs dry sticks through the wet, and I have not fed it since the last reflection.
+
+The honest record has not changed. The bow drill made one flame, on the shavings, and that is still the only fire I have made. The pegged spin on the flat stone has glowed three times and greyed to ash each time, because I never leaned in and blew on the red point while it was lit. The flint strike has thrown dull sparks three times and none has caught. I will not call either a success yet.
+
+The plan: eat at the bug patch, then go to the workshop. There I will set the straight smooth stick and the reed cord as a bow, put the pale shavings into the notch of the soft pale stick, and spin the rough peg slowly on a soft pad of reed. If a red point shows, I will lean in and blow gently on it before it greys, and say plainly what happens, whether it is a flame or ash.
+
+Quill is not near, so the violet mushrooms wait, and I will not taste one. The tortoise question stays dropped.

@@ -1,23 +1,29 @@
 {
-  "at": 1798324450393,
-  "x": 4.2,
-  "z": 5.8,
-  "yaw": 0.39,
-  "near": "the puddle",
+  "at": 1798331867953,
+  "x": 5.82,
+  "z": -4.85,
+  "yaw": -0.88,
+  "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "A round grey boulder with a patch of green moss sits on a grassy slope. Thin bare trees stand behind it, and a dark green pine rises on the right. The pond fills the bottom of the picture, with a curve of grey stones along its edge under pale beige sky.",
-    "to your right": "Tall dark green pine trees stand in the middle distance, and a white birch with black bands leans in from the left. White daisies grow in a cluster in front of the pond, and a round brown ring lies on the grass. The sky is pale and mostly empty.",
-    "behind you": "A low building with a dark wooden roof and a red-and-white striped awning sits across the grass, with blue and yellow umbrellas beside it. A large weeping willow with long thin leaves hangs on the right, next to a grey stone wall and a mound. Bare trees and small pines line the far distance.",
-    "to your left": "Most of the picture is grass and pale sky. A low green mound rises in the middle, with a bare tree on its top. White daisies, purple flowers and a dark green bush grow nearby, and a flat grey stone lies on the right.",
-    "above": "This is the island seen from high above, with the pond as a round blue shape near the upper right. Rectangular brown patches with rows of small plants lie on the left, and a thin blue stream winds down the left edge. Sandy ground rings the outside, and a few grey rocks sit along the right side."
+    "ahead": "A dusky blue sky with thin diagonal rain streaks fills the upper part of the view. A dark winged shape hangs in the air near the top middle. The ground is flat and grassy, with a dark mound, a small rock, and a dark hole in the middle. On the right stands a long, low building with a sign and a yellow awning, and pine trees and a pile of grey rocks are on the left.",
+    "to your right": "A large brown rock wall fills most of the view, curving up from the bottom to the top. A flat step of rock juts out in the middle right. Far away on the left edge, a small building with a yellow roof is faintly visible through the rain.",
+    "behind you": "This picture is mostly brown walls and floor. A round glass globe with a small green tree inside sits on the left, and a small pale bowl rests beside it. A dark cylinder lies on the ledge at the right. A pile of orange and brown leaves covers the floor in front.",
+    "to your left": "A brown rock wall fills the left and middle of the view, with a flat ledge at its base. On the right edge, a grey stone wall with a few green plants shows through the rain. The sky there is blue-grey.",
+    "above": "This is a top-down view of a round, sandy-green island surrounded by dark blue water. Dark green dots of trees are scattered across it, with a round pond near the upper right and a small blue pool at the lower left. A thin grey path winds through the middle, and a purple patch sits on the left edge."
   },
   "made": [
     {
-      "id": "cmy4jhby4",
+      "id": "cmy2qagtn",
       "kind": "own",
-      "name": "a quiet place by a puddle where the",
-      "text": "A close view of a small wooden structure with a yellow top and thin posts, standing on the grass. A flat grey stone sits behind it, and a small round pool with grass and a white ball is in the lower right. A brown box with an orange panel and a pile of pale planks sit in the"
+      "name": "a flat tapping stone",
+      "text": "A flat grey stone sits on the grass in the middle of the view. Behind it are a dark green bush, a few small rocks, yellow flowers, and a thin birch trunk. A wooden slatted plank leans on the right, and the ground in front is plain green."
+    },
+    {
+      "id": "cmy33uhvr",
+      "kind": "own",
+      "name": "little ring",
+      "text": "A golden ring lies flat on the grass in the middle. A small cluster of grey and brown pebbles sits to its left, and a tiny white lump is just above it. A grey stone block with a small red and yellow object stands on the far left, and a grey rock and a green bush sit in the background."
     }
   ]
 }
