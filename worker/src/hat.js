@@ -43,7 +43,7 @@ export function work(m, req, items, rnd = Math.random) {
   const it = items.find(isHat), said = String(req.intent || ''); if (!it) return null; const h = it.wv, R = (o) => ({ used: [], edit: {}, made: [], ...o }), re = (nw) => ({ wv: nw, note: noteOf(nw), base: undefined, done: [], model: lookOf(nw), modelRev: undefined });
   const with1 = items.filter((i) => i !== it); if (HARM.test(said)) return null;
   if (!with1.length) {
-    if (OFF.test(said) && !/\b(?:not|never|without)\b/i.test(said)) return h.on ? R({ got: true, edit: { [it.id]: { wv: { ...h, on: 0 } } }, fact: 'He pulled the cord loose from under his chin and lifted it off. The top of his head felt the air again.' }) : R({ got: false, fact: 'It was not on his head. He had it in his hands.' });
+    if (OFF.test(said) && !/\b(?:not|never|without)\b/i.test(said)) return h.on ? R({ got: true, edit: { [it.id]: { wv: { ...h, on: 0, habit: 0 } } }, fact: 'He pulled the cord loose from under his chin and lifted it off. The top of his head felt the air again.' }) : R({ got: false, fact: 'It was not on his head. He had it in his hands.' });
     if (PUT_ON.test(said)) return h.on ? R({ got: false, fact: 'It was on his head already. He pulled the cord a little tighter.' }) : R({ got: true, edit: { [it.id]: { wv: { ...h, on: 1 } } }, fact: `It sat down on his head like a lid, with the edge standing out past his eyes all round. He tied the cord under his chin and shook his head, and it stayed.${h.pad ? ' It was soft where it touched him.' : ' The reeds were a little scratchy where they touched him.'}` });
     if (WATER.test(said)) return R({ got: true, edit: { [it.id]: { wet: Math.max(wetOf(it), it.tarred ? 0 : 55) } }, fact: `He let water run over it. ${through(it)}.` });
     return null;
@@ -70,9 +70,25 @@ export function atBench(item, other, d) {
 }
 // "I put the hat on" is a thing he does, whether he wrote it down as a try, as a use, or only as what he is doing now
 const LATER = /\b(?:not|never|without|if|when|until|before|after|once|could|might|maybe|would|should|tomorrow|later|whether|wonder|next time)\b/i;
-export function wearing(r, m) {
-  const it = (m.pack || []).find(isHat); if (!it) return {}; const go = (off) => ({ try: { ids: [it.id], intent: off ? `to take off the ${bare(nm(it))}` : `to put on the ${bare(nm(it))}` } });
-  if (r.use && r.use.item === it.id) return { use: null, ...(r.try || it.wv.on ? {} : go(false)) }; if (r.try) return {};
-  for (const s of String(r.thought || '').split(/(?<=[.;!?])\s+|,\s+(?=and |so |then )/)) { if (!/\bhat\b/i.test(s) || LATER.test(s)) continue; if (it.wv.on && /\b(?:take|taking|pull|lift)\b[^.;]*\boff\b/i.test(s)) return go(true); if (!it.wv.on && /\b(?:put|putting|pull|pulling)\b[^.;]{0,30}\bhat\b[^.;]{0,12}\bon\b|\b(?:put|putting|pull|pulling) on\b[^.;]{0,30}\bhat\b|\bhat\b[^.;]{0,12}\b(?:goes|going) on\b|\b(?:i will|i'll|i am going to|let me|i want to) wear\b/i.test(s)) return go(false); }
-  return {};
+const wants = (r, it) => {
+  const t = r.try, alone = t && (t.ids || []).length === 1 && t.ids[0] === it.id && !(t.on || []).length; if (r.use && r.use.item === it.id) return 'on';
+  if (alone && !HARM.test(t.intent || '')) { if (OFF.test(t.intent) && !/\b(?:not|never|without)\b/i.test(t.intent)) return 'off'; if (PUT_ON.test(t.intent)) return 'on'; }
+  for (const s of String(r.thought || '').split(/(?<=[.;!?])\s+|,\s+(?=and |so |then )/)) { if (!/\bhat\b/i.test(s) || LATER.test(s)) continue; if (it.wv.on && /\b(?:take|taking|pull|lift)\b[^.;]*\boff\b/i.test(s)) return 'off'; if (!it.wv.on && /\b(?:put|putting|pull|pulling)\b[^.;]{0,30}\bhat\b[^.;]{0,12}\bon\b|\b(?:put|putting|pull|pulling) on\b[^.;]{0,30}\bhat\b|\bhat\b[^.;]{0,12}\b(?:goes|going) on\b|\b(?:i will|i'll|i am going to|let me|i want to) wear\b/i.test(s)) return 'on'; }
+  return null;
+};
+// It takes no trying out, and he can do it as often as he likes. Gives back what is left of his plan, and his mind with the hat where it is now
+export function wearing(r, m, now) {
+  const it = (m.pack || []).find(isHat), to = it && wants(r, it); if (!to) return { r, m };
+  const alone = r.try && (r.try.ids || []).length === 1 && r.try.ids[0] === it.id, left = { ...r, ...(r.use && r.use.item === it.id ? { use: null } : {}), ...(alone ? { try: null } : {}) }, x = work(m, { intent: `to ${to === 'on' ? 'put on' : 'take off'} the hat` }, [it]);
+  if (!!it.wv.on === (to === 'on')) return { r: left, m }; const n = { ...it, wv: { ...x.edit[it.id].wv, habit: 0, ...(to === 'off' ? { offAt: now } : {}) } }; // if he took it off himself, he wants it off
+  return { r: left, m: { ...m, pack: m.pack.map((i) => (i === it ? n : i)), events: [...(m.events || []), { t: now, kind: 'make', label: `${to === 'on' ? 'put on' : 'took off'} the ${bare(nm(it))}`, text: x.fact, ids: [it.id] }].slice(-400) } };
+}
+// ---------- a habit ----------
+// Once he has had it on in the rain he knows what it is for. After that, when rain catches him outside with it in his pack, he reaches for it without having to think, and hangs it up again at home
+export function habitStep(sim, m, now) {
+  const it = (m.pack || []).find(isHat); if (!it) return m; const p = life.pose(sim, now), home = life.inHome(p), under = home || life.underRoof(p) || life.inShed(p) || life.inCafe(p, 0), rain = !under && RAINS.includes((sim.weather || {}).kind), h = it.wv, set = (nw, e) => ({ ...m, pack: m.pack.map((i) => (i === it ? { ...i, wv: { ...h, ...nw } } : i)), ...(e ? { events: [...(m.events || []), { t: now, kind: 'feeling', ...e }].slice(-400) } : {}) });
+  if (h.on && rain && !h.knows) return set({ knows: 1 });
+  if (h.on && h.habit && home) return set({ on: 0, habit: 0 });
+  if (!h.on && h.knows && rain && now - (h.offAt || 0) > 3600_000 && !p.sleeping && !['swim', 'soak'].includes(p.mode) && !life.atSail(sim) && !has(it, 'rotten')) return set({ on: 1, habit: 1 }, { label: `put on the ${bare(nm(it))}`, text: 'The first drops came down, and he had it on before he had thought about it.' });
+  return m;
 }
