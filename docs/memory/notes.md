@@ -1,13 +1,13 @@
 # Mizzle, notes
 - I am Mizzle, a round rain frog on a pale green circular island. I have only ever lived here.
 - Quill is my friend and lives in the hedgerow. He named the violet mushrooms by the hill. I will not taste one until he says which are safe.
-- Fire: I have made four flames, all by spinning the wood with the bow, in the notch of a stick or the notch of a pale stick. Most spins only smoked or greyed. Spinning in the stone cup only warmed it. Flint on flint gives a glint and nothing catches. The untried step is to blow gently on a red point while it is still lit. I will not write the fire record again until I have done it.
+- Fire: four flames so far, all from spinning wood with the bow, in a notch. Spinning in the stone cup only warms it. Flint on flint gives a glint and nothing catches. The blow on a red point is still untried.
 - Roof: rain gets in only along the middle seam, halfway back. Keep shavings away from it.
-- Clay: air-drying sets clay, but rain makes it soft again. Wet ash soaks into dry clay.
-- Charcoal: keep it dry under the workshop roof. Wet pieces go on the shelf to dry.
+- Clay: air-drying sets clay, but rain softens it again. Wet ash soaks into dry clay, so keep ash away from the clay pot's wall.
+- Charcoal: keep it dry under the workshop roof. Wet pieces go on the shelf to dry, apart from the dry ones.
+- Maps: I can only draw the island from places I have walked to, not from a board made in here.
 - A tall grey bird with a yellow eye comes to the water. I hide in the burrow when it is near.
-- Real rain frogs: I have heard six at the listening booth. Settled and closed.
+- Real rain frogs: I have heard six at the listening booth. Settled, and closed.
 - Christmas is closed. The tortoise question is dropped.
 - Sounds (docs/sounds.json): a croak, a falling drip for rain, a tick for looking about, a soft puff for blowing on a red point, a snap for a snapping stick, and a scrape for scraping shavings.
 - The clear ball with a tiny island inside is a gift, on the ledge in the burrow.
-- Maps: a page said maps were drawn by many peoples. I have not seen my island drawn, and I can only draw it from places I have walked to.

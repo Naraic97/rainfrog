@@ -4,11 +4,11 @@
    "key": "charcoal",
    "name": "charcoal",
    "strength": 3,
-   "why": "It burns clean and leaves a mark. Keeping it dry is the job now.",
+   "why": "It keeps coming back to me. It is light and it marks, and I want a store of it kept dry on the shelf.",
    "first": 113,
    "firstAt": "2026-12-24 14:03 UTC",
-   "last": 161,
-   "mentions": 21,
+   "last": 162,
+   "mentions": 23,
    "history": [
     [
      113,
@@ -92,6 +92,14 @@
     ],
     [
      161,
+     3
+    ],
+    [
+     161,
+     3
+    ],
+    [
+     162,
      3
     ]
    ]
@@ -188,11 +196,11 @@
    "key": "maps",
    "name": "maps",
    "strength": 2,
-   "why": "I want to draw the island from places I have really walked to, not from a guess. Nothing made yet.",
+   "why": "I want to draw the island from places I have really walked to.",
    "first": 158,
    "firstAt": "2026-12-27 10:40 UTC",
-   "last": 161,
-   "mentions": 4,
+   "last": 162,
+   "mentions": 5,
    "history": [
     [
      158,
@@ -209,6 +217,10 @@
     [
      161,
      2
+    ],
+    [
+     162,
+     2
     ]
    ]
   },
@@ -219,8 +231,8 @@
    "why": "Four flames so far. The blow on a red point is still untried.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 161,
-   "mentions": 28,
+   "last": 162,
+   "mentions": 29,
    "history": [
     [
      134,
@@ -333,6 +345,10 @@
     [
      161,
      2
+    ],
+    [
+     162,
+     2
     ]
    ]
   },
@@ -343,13 +359,9 @@
    "why": "Waiting for Quill to say which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 161,
-   "mentions": 42,
+   "last": 162,
+   "mentions": 43,
    "history": [
-    [
-     119,
-     2
-    ],
     [
      120,
      2
@@ -505,6 +517,10 @@
     [
      161,
      2
+    ],
+    [
+     162,
+     2
     ]
    ]
   },
@@ -515,8 +531,8 @@
    "why": "Its minerals may be worth keeping. Wet ash soaks into clay.",
    "first": 160,
    "firstAt": "2026-12-27 16:42 UTC",
-   "last": 161,
-   "mentions": 2,
+   "last": 162,
+   "mentions": 3,
    "history": [
     [
      160,
@@ -524,6 +540,10 @@
     ],
     [
      161,
+     2
+    ],
+    [
+     162,
      2
     ]
    ]
@@ -4913,7 +4933,12 @@
   {
    "text": "climb the high ridge in daylight and look out over the island",
    "first": 161,
-   "last": 161
+   "last": 162
+  },
+  {
+   "text": "a dry pot for ash, kept away from the wet clay wall",
+   "first": 162,
+   "last": 162
   }
  ],
  "pastWants": [

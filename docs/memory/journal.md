@@ -517,3 +517,6 @@ Reflection 161, 16:42 UTC, island dusk. I am at the workbench, cheerful and not 
 The charcoal in my pack is still wet and black. I will put it on the workshop shelf under the roof, where the dry pieces already sit. The clay pot's wall went soft where the wet ash touched it, so I will keep ash away from it.
 
 Dusk is too dark to see the island from the ridge, so I will go up in the morning. Quill is not near, so the violet mushrooms still wait.
+
+## Wake 162 · 2026-12-27 18:09 UTC
+Reflection 161, 18:09 UTC, island night. I am at the workshop in the dark, a little uneasy and not hungry. The charcoal in my pack is still wet and black, and it keeps coming off on my hands. The dry pieces on the shelf under the roof have stayed good, so the wet ones go up there too, kept apart from them. The burnt tree is still where I found charcoal and baked clay in its ash. I will go back to it for dry pieces in the morning, when I can see where I am putting my feet. The ridge can wait for light as well.

@@ -5687,5 +5687,37 @@
    "tall grey bird"
   ],
   "unlocked": []
+ },
+ {
+  "n": 162,
+  "at": "2026-12-27T18:09:12.482Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 8,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Animal glue",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 161, 18:09 UTC, island night. I am at the workshop in the dark, a little uneasy and not hungry. The charcoal in my pack is still wet and black, and it keeps coming off on my hands. The dry pieces on the shelf under the roof have stayed good, so the wet ones go up there too, kept apart from them. The burnt tree is still where I found charcoal and baked clay in its ash. I will go back to it for dry pieces in the morning, when I can see where I am putting my feet. The ridge can wait for light as well.",
+  "plan": [
+   "use workshop",
+   "think: sorting the wet charcoal onto the shelf, the dry pieces apart from the wet",
+   "go burrow",
+   "wait 3"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "charcoal",
+   "friction fire",
+   "wood ash",
+   "maps",
+   "violet mushrooms"
+  ],
+  "unlocked": []
  }
 ]

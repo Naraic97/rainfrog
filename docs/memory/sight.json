@@ -1,28 +1,28 @@
 {
-  "at": 1798389657220,
-  "x": -11.56,
-  "z": 3.23,
-  "yaw": -1.21,
-  "near": "the workshop",
+  "at": 1798394825798,
+  "x": 6.97,
+  "z": -5.81,
+  "yaw": 2.27,
+  "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "A narrow dug-out space with brown walls and wooden shelves on both sides, some holding a jar, a pale lump, and small items. A pale rock pile sits on the dark floor at right, with small pale stones scattered in front. The sky above is dull brownish-pink, with a small glowing disc in the distance.",
-    "to your right": "To the right, an open-sided wooden shelter with a sloping roof stands beside a low tan wall. Out on the grass are a dark green pointed tree, a bare thin grey tree, and a round-topped tree at the left edge. The ground is grey-green and the sky is pinkish-brown.",
-    "behind you": "On the left is an open-sided wooden shelter, and further off a green domed mound with a dark opening sits in the grass. A tall dark green pointed tree stands at the right, and a tan ring lies flat on the grass nearby. A large grey speckled stone fills the bottom of the picture, and the sky is pale pink with no clouds.",
-    "to your left": "A brown mound with pale spots sits on the grass in front, with a small wooden frame beside it. Green pointed trees and bare trees with white trunks stand across the middle. On the right, a hill is covered in orange-brown leaves, and the sky is dark and dull."
+    "ahead": "Ahead, a dim brown cave wall has faint scratched drawings on it. In the middle, a pale grey egg-shaped stone sits under a long brown stick with a white band and a thin blue line on it. A curled brown piece lies at the left, and orange-brown leaves fill the bottom of the picture.",
+    "to your right": "To the right, a long curved stone ledge runs across the picture, with dark brown cave wall behind it. Orange-brown leaves are piled in the bottom corner. Most of the picture is plain stone and shadow.",
+    "behind you": "Behind you, an arched opening in the rock shows a view outside. The sky is dark blue, and beyond the opening there is green grass, several trees, bushes, and a few small huts or structures. It all looks small and far away.",
+    "to your left": "To the left, a glass snow globe sits on a brown wooden base on the ledge. Inside it are a small green tree with a yellow star on top, white specks, and a band of blue water. Faint lines are drawn on the wall behind, and orange-brown leaves cover the bottom."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "A close view of a flat grey oval stone on green grass, with a smaller grey stone to its left. Dark green bushes sit behind it, with a few yellow flowers and brown leaves on the slope beyond. A white-trunked tree is at the top edge."
+      "text": "Close up, a flat dark grey stone lies in the middle of green grass. Around it are small dark rocks, round green bushes, and yellow flowers on thin stems. Birch trunks, a tree trunk, and a rust-coloured rock stand at the back."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A golden ring lies on the grass, with a small reddish bead on its top edge. Grey and brown stones sit to its left, and a small pale lump is just above it. A grey stone slab with a wooden roof stands at the far left, and grey boulders and orange-brown leaves lie on the slope at the right."
+      "text": "A golden-yellow ring lies on the grass, with a few small grey stones and a pale white lump beside it. At the left, a grey stone block holds a golden coil on top and a small lit lamp hangs nearby. Grey boulders, green bushes, and thin birch trunks fill the background."
     }
   ]
 }
