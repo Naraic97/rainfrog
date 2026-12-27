@@ -21,7 +21,7 @@ export function quillPrompt(m) {
   if ((q.finds || []).length) bits.push(`${q.name} lately found: ${q.finds.slice(-2).map((f) => f.name).join(', ')}.`);
   return [bits.join(' ')];
 }
-export const MAX_BENCH = 6, MAX_SHELF = 36, MAX_NAME = 60, MAX_NOTE = 700, KEEP_HISTORY = 25;
+export const MAX_BENCH = 6, MAX_SHELF = 57, MAX_NAME = 60, MAX_NOTE = 700, KEEP_HISTORY = 25;
 export const ACTIONS = ['investigate', 'take apart', 'repair', 'modify', 'combine', 'collect', 'give away', 'ignore', 'accept', 'decline', 'use', 'set out'];
 
 const START = [
@@ -75,7 +75,7 @@ export function addOffer(w, name, note, now) {
   const item = { id, name: nm, note: nt, from: 'visitor', where: 'offered', at: now, looked: 0, ignored: 0 };
   // things long since put away on the shelf make way for new ones, oldest first, so the table never stays closed for good
   let items = [...w.items, item];
-  while (items.length > 60) { const i = items.findIndex((x) => x.where === 'shelf'); if (i < 0) break; items = items.filter((_, j) => j !== i); }
+  while (items.length > MAX_SHELF + 24) { const i = items.findIndex((x) => x.where === 'shelf'); if (i < 0) break; items = items.filter((_, j) => j !== i); }
   return { w: { ...w, nextId: w.nextId + 1, items }, item };
 }
 
@@ -112,6 +112,9 @@ export function joinedOf(i) {
 export const MARKS = /\b(paints?|pencils?|chalk|crayons?|ink|charcoal|dyes?|brush(?:es)?)\b/i;
 const lastWord = (n) => (String(n).toLowerCase().trim().split(/\s+/).at(-1) || '').replace(/[^a-z]/g, '');
 export const madeOfItself = (item, made) => { const w = lastWord(item.name); return w.length > 2 && !item.button && new RegExp(`\\b${w}\\b`, 'i').test(String(made).split(/\b(?:where|when|by|for|that|which|so|to|in|on|under|near|beside|with)\b/i)[0]) && !/\b(paints?|pencil|chalk|crayon|ink|charcoal|tools?|knife|flake|needle)\b/i.test(w); };
+// what comes of putting two things together is made of those two. When he names neither of them and tells of sticks and cord and fire instead, it did not happen: a speaker and a paper label are no fire drill
+const ELSE = /\b(sticks?|twigs?|drill|spindle|notch|bow|cord|string|vines?|reeds?|shavings|tinder|fire|flames?|embers?|glow\w*|flint|stones?|pebbles?|clay|hide|skin|leather|bark|feathers?|wood\w*)\b/i;
+export const toldOf = (two, said) => { const own = two.map((i) => `${i.name} ${i.note || ''}`).join(' ').toLowerCase(), other = String(said).toLowerCase().split(/[^a-z]+/).some((x) => ELSE.test(x) && !own.includes(x.replace(/s$/, ''))); return !other || two.some((i) => { const w = lastWord(String(i.name).replace(/\s+(?:of|with|in|from|that|which)\b.*$/i, '')).replace(/s$/, ''); return w.length < 3 || new RegExp(`\\b${w}`, 'i').test(said); }); };
 // do what it chose. Returns the new workshop and a short sentence for the day log, or an error.
 export function applyDecision(w, d, now) {
   const item = findItem(w, d.item);
@@ -154,7 +157,7 @@ export function applyDecision(w, d, now) {
     case 'combine': {
       const other = findItem(w, d.with);
       if (!other || other.id === item.id) return { error: 'combining needs two different things' };
-      const name = d.names[0] || `${item.name} joined with ${other.name}`;
+      const name = d.names[0] || `${item.name} joined with ${other.name}`; if (d.names[0] && !toldOf([item, other], `${name} ${res}`)) return { error: `what you told of has neither ${item.name} nor ${other.name} in it, and those are the two you put together` };
       drop(item.id); drop(other.id); make(name, res, 'bench', { by: 'made', at: now, how: `by putting ${item.name} together with ${other.name}` }); items = items.map((i, k) => (k === items.length - 1 ? { ...i, parts: [piece(item), piece(other)] } : i));
       sentence = `put ${item.name} together with ${other.name} and made ${name}`;
       break;

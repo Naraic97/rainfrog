@@ -85,7 +85,7 @@ export const KINDS = [
   K('pot', /\b(fired|baked|pottery|ceramic|earthenware|stoneware)\b/i, { start: 5, rain: 6, soak: 3, dry: 6 }),
   K('clay', /\bclay\b/i, { start: 60, rain: 10, soak: 6, dry: 26 }),
   K('mud', /\bmud\b/i, { start: 75, rain: 5, soak: 2, dry: 12 }), // bricks too, till they have been through a fire
-  K('drum', /\bdrums?\b/i, { start: 14, rain: 10, soak: 5, dry: 12, rot: 160 }),
+  K('drum', /(?<!\bclick )\bdrums?\b/i, { start: 14, rain: 10, soak: 5, dry: 12, rot: 160 }),
   K('leather', /\bleather\b/i, { start: 14, rain: 16, soak: 8, dry: 16, rot: 260 }),
   K('hide', /\b(rawhide|hides?|pelts?|skins?)\b/i, { start: 14, rain: 14, soak: 5, dry: 12, rot: 80 }),
   K('cord', /\b(cord|cordage|ribbon|rope|string|twine|thong|thread|yarn|sinew|gut)\b/i, { start: 14, rain: 6, soak: 1.5, dry: 6, rot: 220 }),
@@ -100,7 +100,7 @@ export const KINDS = [
   K('coal', /\b(charcoal|ash(?:es)?|soot|tinder)\b/i, { start: 6, rain: 3, soak: 0.5, dry: 10 }),
   K('resin', /\b(resin|sap|pitch|gum|wax|tar|clear oil)\b/i, { start: 5, rain: 50, soak: 50, dry: 2 }),
   K('paper', /\b(paper|books?|pages?|letters?|maps?)\b/i, { start: 8, rain: 2, soak: 0.3, dry: 5, rot: 90 }),
-  K('iron', /\b(iron|steel|nails?|(?<!bone |pine |thorn |wooden |a pine )needles?|knife|saw|hammer|compass|pocket watch|springs?|screws?)\b/i, { start: 3, rain: 1, soak: 0.3, dry: 2 }),
+  K('iron', /\b(iron|steel|nails?|(?<!bone |pine |thorn |wooden |a pine )needles?|knife|saw|hammer|compass|pocket watch|springs?|screws?|click drum)\b/i, { start: 3, rain: 1, soak: 0.3, dry: 2 }),
   K('stone', /\b(stones?|pebbles?|rocks?|shells?|bones?|antlers?|teeth|tooth|sand|gravel|glass)\b/i, { start: 5, rain: 1, soak: 0.3, dry: 1.5 }),
   K('other', /./, { start: 10, rain: 6, soak: 3, dry: 6 }),
 ];

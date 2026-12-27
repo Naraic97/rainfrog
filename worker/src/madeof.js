@@ -28,10 +28,16 @@ export function noteMix(pack, made, used, items) {
 const an = (n) => (/^(an?|the|some|his|my|one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s/i.test(n) || (/s$/i.test(n) && !/ss$/i.test(n)) ? n : `${/^[aeiou]/i.test(n) ? 'an' : 'a'} ${n}`);
 // "it was a flat cushion" is said of the piece by its name, and of more than one of them as more than one
 const told = (p) => { const name = `the ${bare(p.n)}`, many = /\b(sticks|fibres|strips|vines|stems|leaves|reeds|pegs|strands)$/i.test(p.n); return `${cap(p.was.replace(/^it (was|had)\b/, (x, v) => `${name} ${many && v === 'was' ? 'were' : v}`).replace(/\b(made|soaked) (?:it|them)\b/, `$1 ${name}`))}.`; };
+// what he put together at his bench is still those pieces, and the card says which they are and what each came out of
+function joinedHow(parts) {
+  const from = new Map(); for (const p of parts) if (p.src && p.src.by === 'apart' && p.src.how) { const w = /\bbutton$/i.test(p.src.how) ? 'the rain frog sound button' : `the ${bare(p.src.how)}`; from.set(w, [...(from.get(w) || []), p]); }
+  return [`He made it by putting together ${list(parts.map((p) => an(p.name)))}.`, ...[...from].map(([w, l]) => `${l.length === parts.length && l.length === 2 ? 'Both' : cap(list(l.map((p) => `the ${bare(p.name)}`)))} came out of ${w} he took apart.`)].join(' ');
+}
 // for the card: what it is all made of, and how it was put together
 export function madeOf(i) {
   const by = i.src && i.src.by; if (!(by === 'made' || i.made || i.mix || /^q\d+-/.test(i.id || '') || /\bmade by quill\b/i.test(i.note || ''))) return null; const stuff = stuffOf(i), out = {}; if (stuff.length) out.what = cap(list(stuff));
   if (i.mixHow) out.how = i.mixHow; else if (i.mix && i.mix.length) out.how = [`He made it from ${list(i.mix.map((p) => an(p.n)))}.`, ...(i.asm ? [] : i.mix.filter((p) => p.was).map(told))].join(' ');
+  else if (i.src && /^by putting /.test(i.src.how || '') && Array.isArray(i.parts) && i.parts.length) out.how = joinedHow(i.parts);
   return out.what || out.how ? out : null;
 }
 // A thing nobody made is made of something too. Its name says so, or it is one of these; nothing is said that its own words do not already say

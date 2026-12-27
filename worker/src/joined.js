@@ -36,6 +36,13 @@ function unskin(m, now) {
   const items = [...W.items.filter((i) => i !== drum && !(i.name === 'small bright wire' && i.src && i.src.how === 'stone-footed speaker')), back('flat stone', { by: 'apart', how: 'the stone-footed speaker' }), back('speaker', { by: 'apart', how: APART })]; // the wire was the speaker's own
   return { ...m, workshop: { ...W, nextId: n, items }, events: [...(m.events || []), { t: now, kind: 'workshop', label: `${drum.name} came apart on the bench, back into flat stone and speaker`, text: null }], lessons: [...(m.lessons || []), { at: now, by: 'hands', times: 1, text: 'what was over the stone in the rain drum was only the thin front of the speaker, and it was not hide' }].slice(-200) };
 }
+// at the bench he put the speaker and its paper label together and told of a fire drill that glowed. There was no drill in either of them: they are the two pieces they were
+export const NO_DRILL = 'by putting speaker together with label';
+export function undrill(m, now) {
+  const is = (i) => i.src && i.src.how === NO_DRILL && Array.isArray(i.parts) && i.parts.length, W = m.workshop, here = W && W.items.find(is); if (!here) return m; let n = W.nextId;
+  const back = here.parts.map((p) => ({ ...p, id: `n${n++}`, where: here.where, at: now, looked: 0, ignored: 0 }));
+  return { ...m, workshop: { ...W, nextId: n, items: W.items.flatMap((i) => (i === here ? back : [i])) }, events: [...(m.events || []), { t: now, kind: 'workshop', label: `${here.name} came apart again, back into ${here.parts.map((p) => p.name).join(' and ')}. There was never a drill in it`, text: null }] };
+}
 const APART = 'the worn-out rain frog sound button';
 export function joinStep(m, now) {
   let o = m; const pack = o.pack || [], lot = pack.find((i) => sticks.isLot(i) && (i.done || []).some((d) => /\blashed\b.*\b(x|cross\w*)\b/i.test(d.now)));
@@ -44,7 +51,7 @@ export function joinStep(m, now) {
     const rest = pack.flatMap((i) => (i === lot ? [sticks.fewer(apart(lot), 2, left ? { woods: left } : {})].filter(Boolean) : i === tie ? [{ ...apart(tie), ...(less ? { name: less.name } : {}) }] : [i]));
     o = room ? { ...o, pack: [...rest, { id: `p${o.packNext || 1}`, ...made }], packNext: (o.packNext || 1) + 1 } : { ...o, pack: rest, workshop: o.workshop ? { ...o.workshop, nextId: o.workshop.nextId + 1, items: [...o.workshop.items, { id: `o${o.workshop.nextId}`, ...made, from: 'pack', where: 'bench', looked: 0, ignored: 0 }] } : o.workshop };
   }
-  o = unskin(o, now);
+  o = undrill(unskin(o, now), now);
   o = unlooped(o);
   const W = o.workshop; if (W && W.items.some((i) => (i.done || []).some((d) => ON.test(d.now)) || (i.from === 'made' && (!i.src || i.src.by === 'unknown') && /^(button|speaker|label)$/i.test(i.name)))) o = { ...o, workshop: { ...W, items: W.items.map((i) => (i.from === 'made' && (!i.src || i.src.by === 'unknown') && /^(button|speaker|label)$/i.test(i.name) ? { ...i, src: { by: 'apart', how: APART }, note: i.note || { button: 'A round push button. It goes down and does not come up again by itself.', speaker: '', label: 'A bit of stuck-on paper. The print on it says: THIS IS A RAIN FROG IN THE WILD.' }[i.name.toLowerCase()] } : apart(i))) } };
   return setOutside(o, now);

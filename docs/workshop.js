@@ -43,6 +43,9 @@ export function makeWorkshop(THREE, scene) {
   const plank = std(0xa07c54); for (const y of [1.2, 1.55]) box(hut, 2.5, 0.05, 0.34, plank, 0, y, -0.86);
   // and one down each side, for when those are full
   for (const sx of [-1, 1]) for (const y of [0.86, 1.3]) box(hut, 0.3, 0.05, 1.3, plank, sx * 1.16, y, 0.1);
+  // and lower down: a third one down each side, and two boards under the bench, the bottom one standing further out so that what is on it can be seen
+  for (const sx of [-1, 1]) box(hut, 0.3, 0.05, 1.3, plank, sx * 1.16, 0.46, 0.1);
+  for (const [y, d] of [[0.44, 0.5], [0.12, 0.84]]) box(hut, 1.98, 0.05, d, plank, 0, y, -0.67 + d / 2);
   // a few tools hung on the back wall, so it looks lived in
   box(hut, 0.06, 0.4, 0.04, tin, -0.9, 1.0, -0.98);
   box(hut, 0.24, 0.06, 0.04, tin, -0.9, 1.22, -0.98);
@@ -68,7 +71,8 @@ export function makeWorkshop(THREE, scene) {
 
   const spots = {
     bench: Array.from({ length: 12 }, (_, i) => ({ g: hut, x: -0.9 + (i % 6) * 0.36, y: 0.87, z: i < 6 ? -0.4 : -0.8 })),
-    shelf: [...Array.from({ length: 16 }, (_, i) => ({ g: hut, x: -1.05 + (i % 8) * 0.3, y: i < 8 ? 1.225 : 1.575, z: -0.84 })), ...Array.from({ length: 20 }, (_, i) => ({ g: hut, x: (i % 2 ? 1 : -1) * 1.15, y: i < 10 ? 0.885 : 1.325, z: -0.4 + (Math.floor(i / 2) % 5) * 0.27 }))],
+    shelf: [...Array.from({ length: 16 }, (_, i) => ({ g: hut, x: -1.05 + (i % 8) * 0.3, y: i < 8 ? 1.225 : 1.575, z: -0.84 })), ...Array.from({ length: 20 }, (_, i) => ({ g: hut, x: (i % 2 ? 1 : -1) * 1.15, y: i < 10 ? 0.885 : 1.325, z: -0.4 + (Math.floor(i / 2) % 5) * 0.27 })),
+      ...Array.from({ length: 10 }, (_, i) => ({ g: hut, x: (i % 2 ? 1 : -1) * 1.15, y: 0.485, z: -0.4 + Math.floor(i / 2) * 0.27 })), ...Array.from({ length: 11 }, (_, i) => ({ g: hut, x: -0.78 + (i % 6) * 0.31, y: i < 6 ? 0.465 : 0.145, z: i < 6 ? -0.32 : 0.02 }))], // one place for each thing there is room for (MAX_SHELF in worker/src/shelf.js)
     offered: Array.from({ length: 4 }, (_, i) => ({ g: tableG, x: -0.48 + i * 0.32, y: 0.78, z: 0.02 })),
   };
   const shown = new THREE.Group(); scene.add(shown);

@@ -7,6 +7,7 @@ const TAU = Math.PI * 2, rnd = (s) => { const v = Math.sin(s * 91.7 + 47.3) * 43
 export const shaken = { at: 0 };
 const plainShape = (n) => { const s = shapeOf(n); return s ? `shaped:${s.form}` : null; };
 const kindIn = (n0) => { const n = String(n0 || '').toLowerCase().trim(); const is = (re) => re.test(n); const f = foundKind(n); if (f) return 'found:' + f;
+  if (is(/\bclick drum$/)) return 'clickdrum'; // no skin on it: the spring and the disc out of the sound button
   if (is(/\bbright red parcel\b/)) return 'parcel';
   if (is(/\bclear ball with a tiny island\b/)) return 'snowball';
   if (is(/^(an? )?(long )?green ribbon$/)) return 'ribbon';
@@ -72,6 +73,8 @@ const kindIn = (n0) => { const n = String(n0 || '').toLowerCase().trim(); const 
   if (is(/\bpegs$/)) return 'pegs';
   if (is(/\bjar of\b.*\bbuttons\b/)) return 'buttonjar';
   if (is(/^(an? )?(small |round )?button$/)) return 'button';
+  if (is(/^(an? )?(small )?flat base disc$/)) return 'basedisc';
+  if (is(/^(an? )?(small )?top cap$/)) return 'topcap';
   if (is(/^(an? )?(paper |small )?label$/)) return 'label';
   if (is(/^(an? )?(small |tiny )?speaker$/)) return 'speaker';
   if (is(/\bcompass$/)) return 'compass';
@@ -241,6 +244,10 @@ export function drawThing(THREE, name, { lump, shadeIt, smooth, branch }, model 
   const button = (r, h, color, x, y, z, rx = 0, rz = 0, holes = 4, ry = 0) => { const b = new THREE.Group(), p = (geo, m, X = 0, Y = 0, Z = 0) => { const q = new THREE.Mesh(geo, m); q.position.set(X, Y, Z); b.add(q); return q; }; p(lathe([[0.001, 0], [r * 0.9, 0], [r, h * 0.35], [r, h * 0.8], [r * 0.93, h], [r * 0.76, h * 0.92], [r * 0.68, h * 0.62], [0.001, h * 0.6]], 32), M(color, { roughness: 0.42 })); const D = M('#39322b'); for (let i = 0; i < holes; i++) { const a = (i + 0.5) / holes * TAU, d = r * 0.25; p(cyl(r * 0.095, h * 0.06, 12), D, Math.cos(a) * d, h * 0.62, Math.sin(a) * d); } b.position.set(x, y, z); b.rotation.set(rx, ry, rz); g.add(b); return b; };
   if (kind === 'button') { // the kind you press: a round cap that goes down into a collar
     add(lathe([[0.001, 0], [0.48, 0], [0.5, 0.03], [0.5, 0.15], [0.47, 0.19], [0.4, 0.19], [0.39, 0.12]]), M('#3b3d40', { roughness: 0.5 })); add(lathe([[0.385, 0.1], [0.385, 0.24], [0.36, 0.285], [0.28, 0.31], [0.001, 0.325]]), M('#a83c30', { roughness: 0.38 })); return g; }
+  if (kind === 'topcap') { add(lathe([[0.4, 0.02], [0.44, 0], [0.45, 0.03], [0.45, 0.2], [0.42, 0.27], [0.33, 0.31], [0.001, 0.33]]), M('#a83c30', { roughness: 0.38, side: THREE.DoubleSide })); return g; } // the part a finger goes on, off its collar
+  if (kind === 'basedisc' || kind === 'clickdrum') { // the bottom the button stood on: a thin moulded plate with a low rim and three pegs. In the click drum its spring stands in the middle of it
+    const drum = kind === 'clickdrum', grey = M('#4a4d51', { roughness: 0.5 }); add(lathe([[0.001, 0], [0.48, 0], [0.5, 0.02], [0.5, 0.075], [0.485, 0.085], [0.465, 0.075], [0.455, 0.045], [0.001, 0.045]], 56), grey); add(new THREE.TorusGeometry(0.21, 0.012, 8, 44), M('#5d6166', { roughness: 0.5 }), 0, 0.048, 0, Math.PI / 2); for (const a of [0.5, 2.6, 4.7]) { add(cyl(0.034, 0.07, 18), M('#5d6166', { roughness: 0.5 }), Math.cos(a) * 0.35, 0.075, Math.sin(a) * 0.35); add(cyl(0.013, 0.004, 12), dark(), Math.cos(a) * 0.35, 0.111, Math.sin(a) * 0.35); }
+    if (drum) { const pts = [], turns = 6, H = 0.4; for (let i = 0; i <= 220; i++) { const u = i / 220, a = u * TAU * turns, k = Math.min(1, Math.max(0, (u - 0.13) / 0.74)); pts.push(new THREE.Vector3(Math.cos(a) * 0.165, 0.062 + k * H + 0.012 * Math.min(u / 0.13, 1) , Math.sin(a) * 0.165)); } add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 420, 0.0155, 9), M('#aeb5ba', { metalness: 0.55, roughness: 0.28 })); } return g; }
   if (kind === 'buttonjar') { const C = ['#c9b48f', '#8a5f3d', '#e6ddca', '#6f7f8c', '#a5493d', '#4f6b52', '#d0a24a', '#5b4433']; let i = 0; for (let y = 0; y < 5; y++) for (let k = 0; k < 7; k++, i++) { const a = k / 6 * TAU + y * 0.5, d = k === 6 ? 0.02 : 0.2; button(0.075 + rnd(i) * 0.03, 0.035, C[(i * 5 + y) % 8], Math.cos(a) * d, 0.05 + y * 0.095, Math.sin(a) * d, k === 6 ? 0.2 : 0.5 + rnd(i + 3) * 1.0, 0, 2 + (i % 2) * 2, -a + Math.PI / 2); }
     const J = add(lathe([[0.001, 0], [0.3, 0], [0.345, 0.03], [0.35, 0.1], [0.35, 0.58], [0.33, 0.66], [0.28, 0.71], [0.28, 0.78]]), M('#cfe4e6', { transparent: true, opacity: 0.26, roughness: 0.08, side: THREE.DoubleSide, depthWrite: false })); J.renderOrder = 2; add(new THREE.TorusGeometry(0.345, 0.012, 8, 40), M('#dcebec', { transparent: true, opacity: 0.7, roughness: 0.1 }), 0, 0.03, 0, Math.PI / 2); add(cyl(0.305, 0.09), M('#8f8a7e', { metalness: 0.6, roughness: 0.45 }), 0, 0.79, 0); add(cyl(0.27, 0.02), M('#a39d90', { metalness: 0.6, roughness: 0.4 }), 0, 0.84, 0); return g; }
   if (kind === 'label') { // a bit of paper that was stuck to something: one corner lifting, faint lines of print
