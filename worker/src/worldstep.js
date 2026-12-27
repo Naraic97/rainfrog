@@ -1,6 +1,7 @@
 // One round of the island with no thinking in it: every system, in order, each in its own slot (steady.js). To add a system, add a line here.
 // The order matters: weather and his body first, then the land, then living things, then what happens where they meet, last of all his things.
 import { benchTrue } from './benchtrue.js';
+import { keepGoes } from './knowhow.js';
 import { coalThere } from './pickings.js';
 import { stickBack } from './stickback.js';
 import { countGoes, trueReasons } from './spinning.js';
@@ -102,7 +103,7 @@ export const SYSTEMS = [
   ['clayround', (sim, m, now) => roundStep(sim, m, now)],
   ['notice', (sim, m, now) => noticeStep(sim, m, now)],
   ['memory', (sim, m, now) => ({ sim, m: readList(wholeLessons(backfill(unread(dryTests(bowKept(bowMade(unsnapped(falseSparks(burntTree(neverWas(m, now))))))))))) })],
-  ['flames', (sim, m) => { const r = noBlankNames(sim, m); return { sim: r.sim, m: countGoes(coalThere(benchTrue(trueReasons(stickBack(onShavings(bowBack(saidRight(oldFlames(r.m))))))))) }; }],
+  ['flames', (sim, m) => { const r = noBlankNames(sim, m); return { sim: r.sim, m: keepGoes(countGoes(coalThere(benchTrue(trueReasons(stickBack(onShavings(bowBack(saidRight(oldFlames(r.m)))))))))) }; }],
   ['snow', (sim, m, now) => snowStep(sim, m, now)], ['marks', (sim, m, now) => marksStep(sim, m, now)],
   ['body', (sim, m, now, o) => tick(sim, m, now, o.wake || 0)],
   ['new marks', (sim, m, now) => marksStep(sim, m, now)],

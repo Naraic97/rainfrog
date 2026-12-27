@@ -66,7 +66,7 @@ import * as points from './points.js';
 import { toRead, goAndRead, noIdle, answers } from './meant.js';
 import { asFeel } from './feel.js';
 import { asLook, lookLines } from './look.js';
-import { comesBack, readLines, asideLines } from './remember.js';
+import { comesBack, readLines, asideLines, cueOf } from './remember.js';
 import * as woods from './woods.js';
 import { plantsPublic } from './plantcards.js';
 import { sceneryPublic } from './scenerycards.js';
@@ -114,6 +114,7 @@ import * as sewing from './sewing.js';
 import * as pines from './pines.js';
 import { roomOf } from './sewing.js';
 import { goesSoFar } from './spinning.js';
+import { sideBySide, distinct } from './knowhow.js';
 import { lyingThere, together, lifted } from './pickings.js';
 import { nettlesUp } from '../../docs/nettles.js';
 import * as thatch from './thatch.js';
@@ -700,6 +701,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   for (const l of noticeLines(m, now)) parts.push(l);
   for (const l of asideLines(m, now, (i) => weathering.conditionOf(i).text)) parts.push(l);
   for (const l of lessonLines(m)) parts.push(l);
+  if (!(high.foggy(m, now) || brew.foggy(m))) for (const l of sideBySide(m, now, cueOf(sim, { ...m, pack: [], gifts: [] }, projects.openOnes ? projects.openOnes(m).map((p) => p.name) : []))) parts.push(l);
   if (!(high.foggy(m, now) || brew.foggy(m))) for (const l of comesBack(sim, m, memory, now, recent(m))) parts.push(l);
   if (!(high.foggy(m, now) || brew.foggy(m))) for (const l of readLines(sim, m, now, recent(m))) parts.push(l);
   for (const l of dreamLines(m, now)) parts.push(l);
@@ -1472,11 +1474,11 @@ export function untouched(m) {
   const again = over && over.n >= 7 && !tries.slice(-3).some((t) => (t.names || []).includes(over.i.name) && t.made && t.made.length) ? `${over.i.name[0].toUpperCase()}${over.i.name.slice(1)} has been in ${over.n} of your last ${T.length} thoughts, and nothing about it has changed in that time. It is ${weathering.conditionOf(over.i).text}.` : '';
   return [again, same ? `Of the last ${last.length} things you tried, ${c[same]} were with ${same}.` : '', idle.length ? `Things you own and have never tried anything with: ${idle.slice(-14).map((i) => i.name).join(', ')}.` : ''].filter(Boolean).join(' ') || null;
 }
-const recent = (m) => [['hands', 7], ['page', 4], ['friend', 2], ['radio', 3]].flatMap(([by, n]) => (m.lessons || []).filter((l) => l.by === by).slice(-n));
+const recent = (m) => [...(m.lessons || []).filter((l) => l.by === 'hands' && l.at >= Math.min(...distinct((m.lessons || []).filter((x) => x.by === 'hands'), 7).map((x) => x.at))), ...[['page', 4], ['friend', 2], ['radio', 3]].flatMap(([by, n]) => (m.lessons || []).filter((l) => l.by === by).slice(-n))];
 export function lessonLines(m) {
-  const hands = (m.lessons || []).filter((l) => l.by === 'hands').slice(-7), pages = (m.lessons || []).filter((l) => l.by === 'page').slice(-4), told = (m.lessons || []).filter((l) => l.by === 'friend').slice(-2), radio = (m.lessons || []).filter((l) => l.by === 'radio').slice(-3);
+  const hands = distinct((m.lessons || []).filter((l) => l.by === 'hands'), 7), pages = (m.lessons || []).filter((l) => l.by === 'page').slice(-4), told = (m.lessons || []).filter((l) => l.by === 'friend').slice(-2), radio = (m.lessons || []).filter((l) => l.by === 'radio').slice(-3);
   return [
-    ...(hands.length ? ['What your own hands have found out (true, because it happened to you):\n' + hands.map((l) => `- ${l.text}${(l.times || 1) > 1 ? ` (you have done this ${l.times} times)` : ''}`).join('\n')] : []),
+    ...(hands.length ? ['What your own hands have found out (true, because it happened to you):\n' + hands.map((l) => `- ${l.text}${(l.times || 1) > 1 ? ` (you have done this ${l.times} times)` : ''}${l.alike ? ` (${l.alike === 1 ? 'one other go' : `${l.alike} other goes`} of yours ended just the same)` : ''}`).join('\n')] : []),
     ...(pages.length ? ['What you took from pages you read. A page is only words until you have held the thing or done it:\n' + pages.map((l) => `- ${l.text}`).join('\n')] : []),
     ...(radio.length ? ['What you have heard people talk about on your radio, that you wanted to remember:\n' + radio.map((l) => `- ${l.text}`).join('\n')] : []),
     ...(told.length ? ['What a friend told you he found out:\n' + told.map((l) => `- ${l.text}`).join('\n')] : []),

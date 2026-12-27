@@ -6855,3 +6855,14 @@ test('charcoal lying in the ash of an old fire can be gathered up, all of it as 
   r = await go('pond | charcoal', { ...m0, out: [], lying: [] }); assert.equal((r.m.pack || []).length, 0);
   const { coalThere } = await import('./src/pickings.js'), f = coalThere({ events: [{ t: 1, kind: 'make', label: 'looked for some pieces of charcoal by the heap of grey ash and came away with nothing', text: 'Nothing of that kind lay there or grew there.' }] }); assert.match(f.events[0].label, /left it lying/); assert.equal(coalThere(f), f);
 });
+
+test('what worked and what did not is kept, and set side by side when it is on his mind, out of his own goes and nothing else', async () => {
+  const K = await import('./src/knowhow.js'), t = (n, intent, what, more = {}) => ({ t: T0 + n * 60_000, intent, what, names: [], ...more });
+  let m = K.keepGoes({ flames: [{ at: 1, did: 'spin the short stick in the notch of the hoof with the strung bow, with the shavings beneath' }, { at: 2, did: "spin the rough peg in the notch of the pale stick with the strung bow" }], tries: [t(1, 'spin the short stick in the stone cup with the bow, shavings packed in, for a fire', 'It went round. The stone cup stayed cold, and no smoke came.')] });
+  assert.equal(m.goes.length, 1); assert.equal(m.goes[0].ok, false); assert.equal(K.keepGoes(m), m);
+  let l = K.sideBySide(m, T0 + 9e5).join(' '); assert.match(l, /In all 2 that came off there was a stick, a notch and a bow/); assert.match(l, /In the last one there was no notch/); assert.match(l, /there was a cup, and in none/); assert.doesNotMatch(l, /should|try |instead/i);
+  assert.equal(K.sideBySide(m, T0 + 9e5, new Set(['berri'])).length, 0, 'only when it is on his mind');
+  m = K.keepGoes({ tries: [t(1, 'tie the two long poles together with the vines', 'They hold.', { made: [{ name: 'two poles lashed together' }] }), t(5, 'tie the two long poles together with the wet ribbon', 'He pulled. The ribbon slid down to the thin end, and the poles fell apart.')] });
+  l = K.sideBySide(m, T0 + 9e5).join(' '); assert.match(l, /came off when you did this: tie the two long poles together with the vines/); assert.match(l, /slid down to the thin end/); assert.match(l, /there was no vines|there was no ribbon|a ribbon/);
+  const same = Array.from({ length: 5 }, (_, k) => ({ at: k, by: 'hands', times: 1, text: `spin number ${'abcde'[k]} in the cup: The end of the wood went round in the stone cup, wore blunt, and grew a little warm. No smoke came.` })), D = K.distinct([{ at: -1, by: 'hands', text: 'bend the ash stick: It sprang back straight in his hands and hummed.' }, ...same], 3); assert.equal(D.length, 2); assert.equal(D.at(-1).alike, 4); assert.match(D[0].text, /sprang back/);
+});
