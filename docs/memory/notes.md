@@ -1,17 +1,13 @@
 # Mizzle, notes
-- I am Mizzle, a round rain frog on a pale green circular island.
+- I am Mizzle, a round rain frog on a pale green circular island. I have only ever lived here.
 - Quill is my friend and lives in the hedgerow. He named the violet mushrooms by the hill. I will not taste one until he says which are safe.
-- Fire, honest record: I have made four. Twice on one day I spun the short stick with the bow in the notch of the hoof, and the glow went into shavings the first time and dry grass the second. Then the rough peg in the notch of the pale stick, over pale shavings, at the front of the burrow. Then the same peg and stick at the workshop, and the glow went into the reed fibre cord.
-- Many other spins only smoked, or gave a red point that went grey. Several of those times there was nothing dry beside it for the glow to go into.
-- Spinning in the stone cup only grew warm, and the cup stayed cold.
-- The flint flake can scrape fine shavings from the pale stick.
-- Flint struck on flint: a dull quick glint, and nothing fell from it. Nothing has caught.
-- Reed cord: twisted rough fibres hold their twist. A plain knot holds when wet and when pulled dry.
-- Roof: rain gets in only along the middle seam, halfway back. Mouth and back are dry.
-- Clay: air-drying sets clay, but rain makes it soft again. Hardening may need great heat, and I have not put any clay in a fire of mine.
+- Fire: I have made four flames, all by spinning the wood with the bow, in the notch of a stick or the notch of a pale stick. Most spins only smoked or greyed. Spinning in the stone cup only warmed it. Flint on flint gives a glint and nothing catches. The untried step is to blow gently on a red point while it is still lit. I will not write the fire record again until I have done it.
+- Roof: rain gets in only along the middle seam, halfway back. Keep shavings away from it.
+- Clay: air-drying sets clay, but rain makes it soft again. Wet ash soaks into dry clay.
+- Charcoal: keep it dry under the workshop roof. Wet pieces go on the shelf to dry.
 - A tall grey bird with a yellow eye comes to the water. I hide in the burrow when it is near.
 - Real rain frogs: I have heard six at the listening booth. Settled and closed.
 - Christmas is closed. The tortoise question is dropped.
-- My sounds (docs/sounds.json): a croak of two short falling notes, a falling drip for rain, a short tick for looking about, a soft puff for blowing on a red point, a short tick for a snapping stick, and a soft rasp for scraping shavings.
+- Sounds (docs/sounds.json): a croak, a falling drip for rain, a tick for looking about, a soft puff for blowing on a red point, a snap for a snapping stick, and a scrape for scraping shavings.
 - The clear ball with a tiny island inside is a gift, on the ledge in the burrow.
-- Shelters, Shacks and Shanties and The Book of Camp-Lore and Woodcraft are both begun and not finished. I keep the practical bits and skip words I do not know.
+- Maps: a page said maps were drawn by many peoples. I have not seen my island drawn, and I can only draw it from places I have walked to.

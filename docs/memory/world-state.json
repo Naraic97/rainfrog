@@ -1,25 +1,25 @@
 {
- "t": 1798382475207,
+ "t": 1798389774066,
  "pos": {
-  "x": -11.63951400496012,
-  "z": 3.131224962333298
+  "x": 1.53,
+  "z": -1.67
  },
- "yaw": -1.9233494606050734,
+ "yaw": 1.928980830661325,
  "needs": {
-  "belly": 68.36770532497786,
-  "rest": 85.73202690098354,
-  "social": 80.6704471390336,
-  "curiosity": 94.00235256212018,
-  "comfort": 100
+  "belly": 64.4851553249778,
+  "rest": 95.52506057856365,
+  "social": 96.18644342900025,
+  "curiosity": 100,
+  "comfort": 97.27309386834033
  },
  "cooldowns": {
-  "berrybush:pick": 1798322969176.2346,
+  "berrybush:pick": 1798388726776.0027,
   "greet:v332983": 1798120027069.617,
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798384412155.7627,
-  "wander": 1798379334071.1692,
-  "think": 1798373570957.2422,
-  "workshop:workbench": 1798361911340.8352,
+  "wander": 1798389447058.3198,
+  "think": 1798390263345.9143,
+  "workshop:workbench": 1798387659234.2102,
   "bugpatch:feed": 1798381757746.1638,
   "cafe:browse": 1798363176583.126,
   "greet:v332985": 1798130866265.7139,
@@ -28,23 +28,23 @@
   "stream:dip": 1798135757426,
   "log:grub": 1798348223713.2412,
   "burrow:nap": 1798245529443.631,
-  "shrine:offerings": 1798369278474.0713,
+  "shrine:offerings": 1798384787051.2285,
   "touch:cmxudcq9e": 1798146048015.2517,
-  "explore": 1798311868771.2756,
+  "explore": 1798388418615.7244,
   "stray:southeast": 1798663344862.4094,
-  "stray": 1798329173771.2756,
-  "stray:east": 1798665573442.0608,
-  "stray:north": 1798829563771.2756,
+  "stray": 1798405723615.7244,
+  "stray:east": 1798906113615.7244,
+  "stray:north": 1798901478768.6743,
   "puddle:soak": 1798367072083.1902,
   "greet:v332993": 1798174461607.6558,
   "touch:cmy1feug8": 1798177645489.9434,
-  "mailbox:mail": 1798339292591.5693,
+  "mailbox:mail": 1798390544405.7258,
   "wood:rootle": 1798325528079.5095,
   "greet:v332995": 1798185177589.6562,
   "nook:readbook": 1798366431566.6868,
   "stray:southwest": 1798710586454.0747,
   "shore:comb": 1798224939942.2556,
-  "burrow:in": 1798383278346,
+  "burrow:in": 1798387617872.6106,
   "greet:v333011": 1798271519456.5881,
   "stray:northeast": 1798813133516.05,
   "greet:v333018": 1798312469179.4229,
@@ -59,102 +59,94 @@
  },
  "queue": [
   {
-   "a": "go",
-   "place": "burrow"
-  },
-  {
-   "a": "wait",
-   "minutes": 2
+   "a": "use",
+   "place": "workshop"
   },
   {
    "a": "go",
    "place": "ridge"
   },
   {
-   "a": "explore",
-   "dir": "north"
+   "a": "think",
+   "text": "I will look at the island from the high rocks once there is light, and see where the places sit against each other"
   }
  ],
  "recent": [
   "go",
-  "go",
-  "go",
-  "use:shallows",
+  "think",
   "go",
   "go",
   "go",
-  "go"
+  "wander",
+  "go",
+  "use:workshop"
  ],
  "act": {
-  "kind": "stay",
-  "place": "burrow",
+  "kind": "use",
+  "place": "workshop",
   "segs": [
    {
     "k": "walk",
-    "start": 1798382146720,
-    "end": 1798382161353.8274,
+    "start": 1798389386332.3906,
+    "end": 1798389397979.9375,
     "from": {
-     "x": -11.63951400496012,
-     "z": 3.131224962333298
+     "x": 1.53,
+     "z": -1.67
     },
     "to": {
-     "x": 4.511980992842564,
-     "z": -3.7610630657697697
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798382161353.8274,
-    "end": 1798382162770.4941,
-    "from": {
-     "x": 4.511980992842564,
-     "z": -3.7610630657697697
-    },
-    "to": {
-     "x": 5.817803590394952,
-     "z": -4.849560812079579
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798382162770.4941,
-    "end": 1798382164020.4941,
-    "from": {
-     "x": 5.817803590394952,
-     "z": -4.849560812079579
-    },
-    "to": {
-     "x": 6.97,
-     "z": -5.81
+     "name": "the workshop",
+     "x": -11.56,
+     "z": 3.23,
+     "uses": {
+      "workbench": {
+       "doing": "working at the workbench",
+       "minutes": 8,
+       "cooldown": 5,
+       "restores": {
+        "curiosity": 22,
+        "comfort": 4
+       }
+      }
+     }
     }
    },
    {
     "k": "do",
-    "start": 1798382164020.4941,
-    "end": 1798382644020.4941,
+    "start": 1798389397979.9375,
+    "end": 1798389877979.9375,
     "at": {
-     "x": 6.97,
-     "z": -5.81
+     "name": "the workshop",
+     "x": -11.56,
+     "z": 3.23,
+     "uses": {
+      "workbench": {
+       "doing": "working at the workbench",
+       "minutes": 8,
+       "cooldown": 5,
+       "restores": {
+        "curiosity": 22,
+        "comfort": 4
+       }
+      }
+     }
     },
     "planned": 480000,
-    "use": "stay",
-    "what": "pack",
-    "place": "burrow",
-    "doing": "going through what is in his pack",
+    "use": "workbench",
+    "place": "workshop",
+    "doing": "working at the workbench",
     "restores": {
-     "comfort": 10,
-     "curiosity": 5
+     "curiosity": 22,
+     "comfort": 4
     },
-    "cooldownKey": "burrow:in",
-    "cooldownMs": 1500000
+    "cooldownKey": "workshop:workbench",
+    "cooldownMs": 300000
    }
   ],
-  "start": 1798382146720,
-  "end": 1798382644020.4941,
+  "start": 1798389386332.3906,
+  "end": 1798389877979.9375,
   "intent": {
-   "a": "stay",
-   "what": "pack",
-   "said": "sorting the charcoal onto the shelf, under cover"
+   "a": "use",
+   "place": "workshop"
   }
  },
  "seed": 1337,
@@ -168,16 +160,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798382444752,
-  "kind": "drizzle",
-  "code": 51,
-  "tempC": 4.3,
-  "rainMm": 0.16,
-  "windKmh": 6,
-  "windFrom": 161,
-  "cloud": 98,
+  "at": 1798389257340,
+  "kind": "overcast",
+  "code": 3,
+  "tempC": 4,
+  "rainMm": 0,
+  "windKmh": 13,
+  "windFrom": 167,
+  "cloud": 71,
   "day": true,
-  "humidity": 80,
+  "humidity": 78,
   "own": true
  },
  "things": [
@@ -211,7 +203,7 @@
    "z": -11.681,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798382444752,
+   "watered": 1798389750032,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -606,14 +598,14 @@
    "z": 5.26,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798382444752,
+   "watered": 1798389750032,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 116.2534125017754,
+   "grown": 118.30738594074296,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798382444752,
+   "grownAt": 1798389750032,
    "sawLook": "a small bush of thin upright shoots, too young to spare more than one or two",
    "bitten": 1
   },
@@ -1817,12 +1809,12 @@
    "name": "calls"
   },
   {
-   "key": "hide and skin softening",
-   "name": "hide and skin softening"
-  },
-  {
    "key": "tortoise under water",
    "name": "tortoise under water"
+  },
+  {
+   "key": "hide and skin softening",
+   "name": "hide and skin softening"
   },
   {
    "key": "following the split bark smell",
@@ -1849,12 +1841,12 @@
    "name": "charcoal"
   },
   {
-   "key": "shelters",
-   "name": "Shelters"
-  },
-  {
    "key": "what things are worth",
    "name": "What things are worth"
+  },
+  {
+   "key": "shelters",
+   "name": "Shelters"
   },
   {
    "key": "radio bells",
@@ -1889,6 +1881,10 @@
    "name": "violet mushrooms"
   },
   {
+   "key": "wood ash",
+   "name": "wood ash"
+  },
+  {
    "key": "green shining wood in the dark",
    "name": "green shining wood in the dark"
   },
@@ -1920,39 +1916,30 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 0.804366905267407,
+ "flow": 0.8502825389033974,
  "qctx": {
   "home": null,
   "doing": {
-   "kind": "gather",
-   "where": "wood",
-   "x": -8.27,
-   "z": -23.17,
-   "start": 1798381725509,
-   "end": 1798382452810.1511,
-   "mode": "forage",
-   "label": "looking for leaves, for something he means to make",
-   "use": {
-    "act": "fetch",
-    "parts": [
-     {
-      "name": "leaves",
-      "kind": "leaves"
-     }
-    ]
-   }
+   "kind": "froth",
+   "where": "marsh",
+   "x": 4.76,
+   "z": 25.05,
+   "start": 1798389560791,
+   "end": 1798389816009.3357,
+   "mode": "sit",
+   "label": "frothing and licking his own spines"
   }
  },
  "ate": [
-  "log",
   "bugpatch",
   "bugpatch",
   "bugpatch",
   "bugpatch",
-  "shallows"
+  "shallows",
+  "berrybush"
  ],
  "fireAt": null,
- "chill": 82,
+ "chill": 55,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -1963,7 +1950,7 @@
   "sands",
   "antheap"
  ],
- "strain": 21,
+ "strain": 9,
  "walls": [
   {
    "x": -4.16,
@@ -2012,12 +1999,12 @@
   "snail": 14
  },
  "stray": null,
- "rainAt": 1798382384349,
+ "rainAt": 1798387969009,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798382002527,
+  "at": 1798388996998,
   "words": [
-   "content"
+   "curious"
   ]
  },
  "bookRest": 0,
@@ -2029,32 +2016,38 @@
    "p92",
    "p93",
    "p69",
-   "p23"
+   "w41",
+   "p98"
   ],
   "bed": "the flat mat of crisp oak leaves pressed",
   "damp": false,
   "read": "The Book of Camp-Lore and Woodcraft"
  },
- "stayed": "pack",
+ "stayed": "sit",
  "names": {
   "stream": "the running water"
  },
  "spaced": 1,
  "trod": {
-  "0,-1": 1798382040599.7996,
-  "-2,0": 1798382146720,
-  "1,-2": 1798380812155.7627,
+  "0,-1": 1798389386332.3906,
+  "-2,0": 1798389118124.8438,
+  "1,-2": 1798385504661.548,
   "-1,0": 1798376357746.1638,
-  "-1,-2": 1798368978474.0713,
+  "-1,-2": 1798388744405.7258,
   "0,0": 1798377256227.7275,
   "1,-1": 1798382019599.7996,
   "0,1": 1798352795418.867,
   "-2,-2": 1798358495824,
   "-3,0": 1798360562353.9104,
-  "-2,-1": 1798365831566.6868,
+  "-2,-1": 1798388002973.5671,
   "-1,1": 1798378854071.1692,
-  "1,0": 1798380289793.2422,
-  "1,1": 1798381845314.2344
+  "1,0": 1798384226776.0027,
+  "1,1": 1798381845314.2344,
+  "-3,-1": 1798382718826.8784,
+  "-1,-4": 1798383088768.6743,
+  "0,-2": 1798385376625.2314,
+  "3,0": 1798387723615.7244,
+  "-1,-1": 1798388967058.3198
  },
  "skills": [
   {
@@ -2096,7 +2089,7 @@
   {
    "key": "clay setting",
    "name": "clay setting",
-   "xp": 348.6,
+   "xp": 356.6,
    "level": 5
   },
   {
@@ -2136,15 +2129,15 @@
    "level": 4
   },
   {
-   "key": "hide and skin softening",
-   "name": "hide and skin softening",
-   "xp": 125.6,
+   "key": "tortoise under water",
+   "name": "tortoise under water",
+   "xp": 133,
    "level": 4
   },
   {
-   "key": "tortoise under water",
-   "name": "tortoise under water",
-   "xp": 125,
+   "key": "hide and skin softening",
+   "name": "hide and skin softening",
+   "xp": 125.6,
    "level": 4
   },
   {
@@ -2184,15 +2177,15 @@
    "level": 2
   },
   {
-   "key": "shelters",
-   "name": "Shelters",
+   "key": "what things are worth",
+   "name": "What things are worth",
    "xp": 33,
    "level": 2
   },
   {
-   "key": "what things are worth",
-   "name": "What things are worth",
-   "xp": 25,
+   "key": "shelters",
+   "name": "Shelters",
+   "xp": 33,
    "level": 2
   },
   {
@@ -2244,6 +2237,12 @@
    "level": 0
   },
   {
+   "key": "wood ash",
+   "name": "wood ash",
+   "xp": 0,
+   "level": 0
+  },
+  {
    "key": "green shining wood in the dark",
    "name": "green shining wood in the dark",
    "xp": 0,
@@ -2256,5 +2255,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798382497460
+ "plannedAt": 1798389787208
 }

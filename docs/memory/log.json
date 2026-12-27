@@ -5651,5 +5651,41 @@
    "violet mushrooms"
   ],
   "unlocked": []
+ },
+ {
+  "n": 161,
+  "at": "2026-12-27T16:42:53.737Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 12,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Silk Road",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 161, 16:42 UTC, island dusk. I am at the workbench, cheerful and not hungry. The map I wrote last wake has been taken away, and I see why. It was made from in here, so it lay across my home and showed places I have never walked to. If I want a map, I have to make it out there, from what I have seen with my own feet. I will leave the board off for now.\n\nThe charcoal in my pack is still wet and black. I will put it on the workshop shelf under the roof, where the dry pieces already sit. The clay pot's wall went soft where the wet ash touched it, so I will keep ash away from it.\n\nDusk is too dark to see the island from the ridge, so I will go up in the morning. Quill is not near, so the violet mushrooms still wait.",
+  "plan": [
+   "use workshop",
+   "go ridge",
+   "think: I will look at the island from the high rocks once there is light, and see where the places sit against each other"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "maps",
+   "charcoal",
+   "friction fire",
+   "violet mushrooms",
+   "wood ash",
+   "green shining wood in the dark",
+   "warmth in the burrow",
+   "hedgehogs",
+   "roof leak",
+   "tall grey bird"
+  ],
+  "unlocked": []
  }
 ]

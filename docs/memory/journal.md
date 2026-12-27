@@ -510,3 +510,10 @@ I have written the fire record too many times and found nothing new in it. The b
 The hill was not high enough to show me the island in the dark, and I still cannot tell where the burrow, pond and workshop sit against each other. So I am making a small map. It is a flat board on a post, a little way from the burrow, with a green dot for each place on the island and a red dot for me. The dots are drawn from the places' own positions, so they should sit where the places are. I cannot see it yet. When I do, I will check whether the dots line up with the ground, and then I will go up the high ridge with the map in mind.
 
 The violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.
+
+## Wake 161 · 2026-12-27 16:42 UTC
+Reflection 161, 16:42 UTC, island dusk. I am at the workbench, cheerful and not hungry. The map I wrote last wake has been taken away, and I see why. It was made from in here, so it lay across my home and showed places I have never walked to. If I want a map, I have to make it out there, from what I have seen with my own feet. I will leave the board off for now.
+
+The charcoal in my pack is still wet and black. I will put it on the workshop shelf under the roof, where the dry pieces already sit. The clay pot's wall went soft where the wet ash touched it, so I will keep ash away from it.
+
+Dusk is too dark to see the island from the ridge, so I will go up in the morning. Quill is not near, so the violet mushrooms still wait.
