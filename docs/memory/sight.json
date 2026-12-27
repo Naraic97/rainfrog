@@ -1,28 +1,28 @@
 {
-  "at": 1798394825798,
-  "x": 6.97,
-  "z": -5.81,
+  "at": 1798396786219,
+  "x": 6.24,
+  "z": -5.2,
   "yaw": 2.27,
   "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "Ahead, a dim brown cave wall has faint scratched drawings on it. In the middle, a pale grey egg-shaped stone sits under a long brown stick with a white band and a thin blue line on it. A curled brown piece lies at the left, and orange-brown leaves fill the bottom of the picture.",
-    "to your right": "To the right, a long curved stone ledge runs across the picture, with dark brown cave wall behind it. Orange-brown leaves are piled in the bottom corner. Most of the picture is plain stone and shadow.",
-    "behind you": "Behind you, an arched opening in the rock shows a view outside. The sky is dark blue, and beyond the opening there is green grass, several trees, bushes, and a few small huts or structures. It all looks small and far away.",
-    "to your left": "To the left, a glass snow globe sits on a brown wooden base on the ledge. Inside it are a small green tree with a yellow star on top, white specks, and a band of blue water. Faint lines are drawn on the wall behind, and orange-brown leaves cover the bottom."
+    "ahead": "Brown curved walls rise behind a round, pale grey-white dome that sits on the ground near the middle. A snow globe with a small green tree inside stands on a brown base at the left. Orange-brown leaves cover the foreground, and a small brown tray lies on the far ground.",
+    "to your right": "Brown walls fill the upper picture. A low, pale-topped block sits on the left, and a flat grey-brown wall panel stands on the right. Dark brown ground curves across the bottom, with a few orange leaves at the left edge.",
+    "behind you": "You look through a brown arch at a dim, blue-dark sky with pointed green trees, bare brown trees, and pale birch-like trunks. Grass tufts cover the ground, and a stack of grey rocks sits at the left. Small buildings with a few lights glow at the right.",
+    "to your left": "Brown walls curve behind a low, grey-brown ledge in the middle. The snow globe with its small green tree shows at the far right edge. Orange leaves gather in the bottom right corner."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "Close up, a flat dark grey stone lies in the middle of green grass. Around it are small dark rocks, round green bushes, and yellow flowers on thin stems. Birch trunks, a tree trunk, and a rust-coloured rock stand at the back."
+      "text": "A flat, dark grey oval stone lies on the grass in the middle of the picture. Round green bushes, scattered grey rocks, and small yellow flowers surround it. A tall brown trunk and pale birch trunks stand at the top, and a rusty orange rock sits at the right."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A golden-yellow ring lies on the grass, with a few small grey stones and a pale white lump beside it. At the left, a grey stone block holds a golden coil on top and a small lit lamp hangs nearby. Grey boulders, green bushes, and thin birch trunks fill the background."
+      "text": "A round golden-yellow ring lies on the grass, with a cluster of small grey pebbles beside it. A small white fluffy clump sits just above the ring. A grey stone block with a glowing lamp on a post stands at the left, and a spiky brown object is at the far right edge."
     }
   ]
 }

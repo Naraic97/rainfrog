@@ -520,3 +520,14 @@ Dusk is too dark to see the island from the ridge, so I will go up in the mornin
 
 ## Wake 162 · 2026-12-27 18:09 UTC
 Reflection 161, 18:09 UTC, island night. I am at the workshop in the dark, a little uneasy and not hungry. The charcoal in my pack is still wet and black, and it keeps coming off on my hands. The dry pieces on the shelf under the roof have stayed good, so the wet ones go up there too, kept apart from them. The burnt tree is still where I found charcoal and baked clay in its ash. I will go back to it for dry pieces in the morning, when I can see where I am putting my feet. The ridge can wait for light as well.
+
+## Wake 163 · 2026-12-27 18:41 UTC
+Reflection 163, 18:41 UTC, island night. I am lying on the crisp oak leaf mat at the back of the burrow, out of the cold, with the drizzle on the roof. My belly is still uneasy, but I am not hungry enough to go out.
+
+The charcoal on the workshop shelf is still the thing I keep coming back to. The dry pieces have stayed good under the roof, and the wet ones are up there now, kept apart. Tomorrow I will check them, and then go to the burnt tree for more dry pieces in daylight.
+
+The fire record has not changed, and I am not writing it again. The blow on a red point is still untried.
+
+One small change for the sounds. My croak was two short notes that fell in pitch, and it sounded thin to me, so I have let the second note sit a little lower and longer, with a little more gap between the two. I cannot hear it, so this is what I meant: a slightly deeper, drawn-out croak, still two notes, still the same triangle wave. Nothing else in the file has changed.
+
+I will stay in the burrow until morning.

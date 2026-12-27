@@ -1,140 +1,6 @@
 {
  "events": [
   {
-   "t": 1798382824978,
-   "kind": "found",
-   "label": "came across a plain bright red mushroom lying by the deep wood",
-   "text": "Red cap with no marks on it at all, clean white stem that snaps like chalk."
-  },
-  {
-   "t": 1798382824978,
-   "kind": "weathered",
-   "label": "went back to a plain bright red mushroom, lying by the deep wood: it is fresh",
-   "text": null
-  },
-  {
-   "t": 1798383088768.6743,
-   "kind": "work",
-   "place": null,
-   "label": "picking something up",
-   "text": null
-  },
-  {
-   "t": 1798383144303.5007,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798383177517.3008,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798383214789.511,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798383252061.7212,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"the charcoal is on the shelf, out of the wet\""
-  },
-  {
-   "t": 1798383315778,
-   "kind": "play",
-   "place": null,
-   "label": "trying the small strung bow",
-   "text": null
-  },
-  {
-   "t": 1798383436745,
-   "kind": "music",
-   "label": "tapped about on the small strung bow to hear what it does",
-   "text": "Your hands got in each other's way, and it never came out twice alike."
-  },
-  {
-   "t": 1798383416351,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798383625392.413,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798383663406.9856,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798383700679.1958,
-   "kind": "refused",
-   "text": "you are only just back from a wander"
-  },
-  {
-   "t": 1798383700679.1958,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798383717166.9414,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798383748812,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798383785166.4644,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798383822438.6746,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1798383862940.9739,
-   "kind": "use",
-   "place": "berrybush",
-   "label": "picking berries from the bush",
-   "text": null
-  },
-  {
-   "t": 1798383877274,
-   "kind": "weathered",
-   "label": "went back to a flat stone roof propped on two pebbles, left by the berry bush: it is wet on the outside",
-   "text": null
-  },
-  {
    "t": 1798383877274,
    "kind": "weathered",
    "label": "went back to a grey felty lump, lying by the berry bush: it is wet on the outside",
@@ -794,6 +660,139 @@
    "kind": "stay",
    "place": "burrow",
    "label": "looking over what he is carrying",
+   "text": null
+  },
+  {
+   "t": 1798394979283.3286,
+   "kind": "walk",
+   "place": null,
+   "label": "having a look round, by the heap of grey ash",
+   "text": null
+  },
+  {
+   "t": 1798395027327.1519,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1798395220840.3538,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798395275370,
+   "kind": "make",
+   "label": "put crude clay pot away on the workshop shelf, to have room in my pack",
+   "text": null
+  },
+  {
+   "t": 1798395275370,
+   "kind": "workshop",
+   "label": "tidied the bench, with nothing new to work on",
+   "text": null
+  },
+  {
+   "t": 1798395724305.1777,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798395761577.388,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798395765878,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798395803150.2102,
+   "kind": "walk",
+   "place": null,
+   "label": "having a look round, by the heap of grey ash",
+   "text": null
+  },
+  {
+   "t": 1798395858537.419,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798395891924.6277,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow for the night",
+   "text": null
+  },
+  {
+   "t": 1798395999196.838,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, looking out at the dark",
+   "text": null
+  },
+  {
+   "t": 1798396015979,
+   "kind": "refused",
+   "text": "TRY: there is nothing in your pack or your workshop, or lying about, with the id p1"
+  },
+  {
+   "t": 1798396015979,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798396083738,
+   "kind": "workshop",
+   "label": "tidied the bench, with nothing new to work on",
+   "text": null
+  },
+  {
+   "t": 1798396512042.8767,
+   "kind": "walk",
+   "place": null,
+   "label": "having a look round, by the heap of grey ash",
+   "text": null
+  },
+  {
+   "t": 1798396567430.0854,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798396600817.2942,
+   "kind": "refused",
+   "text": "you are not sleepy"
+  },
+  {
+   "t": 1798396600817.2942,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow, out of the cold",
+   "text": null
+  },
+  {
+   "t": 1798396643657,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "turning over the flat mat of crisp oak leaves pressed where he sleeps",
    "text": null
   }
  ]
