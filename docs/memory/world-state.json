@@ -1,26 +1,14 @@
 {
- "t": 1798394952947,
+ "t": 1798396902304,
  "pos": {
-  "name": "the workshop",
-  "x": -11.56,
-  "z": 3.23,
-  "uses": {
-   "workbench": {
-    "doing": "working at the workbench",
-    "minutes": 8,
-    "cooldown": 5,
-    "restores": {
-     "curiosity": 22,
-     "comfort": 4
-    }
-   }
-  }
+  "x": 6.97,
+  "z": -5.81
  },
- "yaw": -1.1746099710507736,
+ "yaw": 2.265675706419477,
  "needs": {
-  "belly": 55.713594213866756,
-  "rest": 87.12256017812503,
-  "social": 77.00540268825942,
+  "belly": 44.88383310275565,
+  "rest": 83.65538169733385,
+  "social": 69.78556194751866,
   "curiosity": 100,
   "comfort": 100
  },
@@ -29,9 +17,9 @@
   "greet:v332983": 1798120027069.617,
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798397397394.857,
-  "wander": 1798389447058.3198,
+  "wander": 1798395700840.3538,
   "think": 1798396008687.3875,
-  "workshop:workbench": 1798391192524.358,
+  "workshop:workbench": 1798396812042.8767,
   "bugpatch:feed": 1798381757746.1638,
   "cafe:browse": 1798363176583.126,
   "greet:v332985": 1798130866265.7139,
@@ -56,7 +44,7 @@
   "nook:readbook": 1798366431566.6868,
   "stray:southwest": 1798710586454.0747,
   "shore:comb": 1798224939942.2556,
-  "burrow:in": 1798394806206.5786,
+  "burrow:in": 1798396479283.3286,
   "greet:v333011": 1798271519456.5881,
   "stray:northeast": 1798813133516.05,
   "greet:v333018": 1798312469179.4229,
@@ -72,29 +60,17 @@
  "queue": [
   {
    "a": "use",
-   "place": "workshop"
-  },
-  {
-   "a": "think",
-   "text": "sorting the wet charcoal onto the shelf, the dry pieces apart from the wet"
-  },
-  {
-   "a": "go",
    "place": "burrow"
-  },
-  {
-   "a": "wait",
-   "minutes": 3
   }
  ],
  "recent": [
   "go",
+  "wander",
+  "use:workshop",
   "go",
   "go",
   "go",
-  "go",
-  "use:shallows",
-  "think",
+  "use:workshop",
   "go"
  ],
  "act": {
@@ -103,68 +79,35 @@
   "segs": [
    {
     "k": "walk",
-    "start": 1798394242011.1184,
-    "end": 1798394256616.6619,
+    "start": 1798396643657,
+    "end": 1798396644657,
     "from": {
-     "name": "the workshop",
-     "x": -11.56,
-     "z": 3.23,
-     "uses": {
-      "workbench": {
-       "doing": "working at the workbench",
-       "minutes": 8,
-       "cooldown": 5,
-       "restores": {
-        "curiosity": 22,
-        "comfort": 4
-       }
-      }
-     }
-    },
-    "to": {
-     "x": 4.511980992842564,
-     "z": -3.7610630657697697
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798394256616.6619,
-    "end": 1798394258033.3286,
-    "from": {
-     "x": 4.511980992842564,
-     "z": -3.7610630657697697
-    },
-    "to": {
-     "x": 5.817803590394952,
-     "z": -4.849560812079579
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798394258033.3286,
-    "end": 1798394259283.3286,
-    "from": {
-     "x": 5.817803590394952,
-     "z": -4.849560812079579
-    },
-    "to": {
      "x": 6.97,
      "z": -5.81
+    },
+    "to": {
+     "x": 6.240275607250136,
+     "z": -5.201721847650401
     }
    },
    {
     "k": "do",
-    "start": 1798394259283.3286,
-    "end": 1798394979283.3286,
+    "start": 1798396644657,
+    "end": 1798397364657,
     "at": {
-     "x": 6.97,
-     "z": -5.81
+     "x": 6.240275607250136,
+     "z": -5.201721847650401
     },
     "planned": 720000,
     "use": "stay",
-    "what": "pack",
+    "what": "bed",
     "place": "burrow",
-    "doing": "looking over what he is carrying",
+    "doing": "turning over the flat mat of crisp oak leaves pressed where he sleeps",
+    "face": {
+     "x": 7.22,
+     "z": -6.02,
+     "y": 0.06
+    },
     "restores": {
      "comfort": 15,
      "curiosity": 7.5
@@ -173,12 +116,12 @@
     "cooldownMs": 1500000
    }
   ],
-  "start": 1798394242011.1184,
-  "end": 1798394979283.3286,
+  "start": 1798396643657,
+  "end": 1798397364657,
   "intent": {
    "a": "stay",
-   "what": "pack",
-   "said": "sorting the dry charcoal onto the shelf, away from the wet pieces"
+   "what": "bed",
+   "said": "lying on the oak leaf mat at the back of the burrow, letting the chill ease and listening to the drips"
   }
  },
  "seed": 1337,
@@ -192,14 +135,14 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798394839037,
+  "at": 1798396712888,
   "kind": "partly",
   "code": 2,
   "tempC": 2.2,
   "rainMm": 0,
-  "windKmh": 13,
+  "windKmh": 14,
   "windFrom": 167,
-  "cloud": 40,
+  "cloud": 41,
   "day": false,
   "humidity": 79,
   "own": true
@@ -235,7 +178,7 @@
    "z": -11.681,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798394900036,
+   "watered": 1798396895826,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -630,14 +573,14 @@
    "z": 5.26,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798394900036,
+   "watered": 1798396895826,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 119.75135669684755,
+   "grown": 120.30979726070038,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798394900036,
+   "grownAt": 1798396895826,
    "sawLook": "a small bush of thin upright shoots, too young to spare more than one or two",
    "bitten": 1
   },
@@ -1901,12 +1844,12 @@
    "name": "maps"
   },
   {
-   "key": "glass bottles",
-   "name": "Glass bottles"
-  },
-  {
    "key": "hemp and cannabis seeds",
    "name": "hemp and cannabis seeds"
+  },
+  {
+   "key": "glass bottles",
+   "name": "Glass bottles"
   },
   {
    "key": "violet mushrooms",
@@ -1948,18 +1891,20 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 0.82,
+ "flow": 0.8120939415349746,
  "qctx": {
   "home": null,
   "doing": {
-   "kind": "search",
-   "where": "marsh",
-   "x": 5.31,
-   "z": 25.01,
-   "start": 1798394214521,
-   "end": 1798394946462.5764,
-   "mode": "forage",
-   "label": "nosing about for something worth having"
+   "kind": "nosey",
+   "where": "pond",
+   "x": -0.48,
+   "z": -10.02,
+   "start": 1798396576282,
+   "end": 1798396961978.4043,
+   "mode": "sniff",
+   "label": "going over the frog's handiwork",
+   "on": "cmy33uhvr",
+   "name": "little ring"
   }
  },
  "ate": [
@@ -1971,7 +1916,7 @@
   "shallows"
  ],
  "fireAt": null,
- "chill": 62,
+ "chill": 50,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -1982,7 +1927,7 @@
   "sands",
   "antheap"
  ],
- "strain": 38,
+ "strain": 33,
  "walls": [
   {
    "x": -4.16,
@@ -2034,9 +1979,10 @@
  "rainAt": 1798387969009,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798394214521,
+  "at": 1798396643657,
   "words": [
-   "uneasy"
+   "uneasy",
+   "cold"
   ]
  },
  "bookRest": 0,
@@ -2047,22 +1993,21 @@
    "p94",
    "p92",
    "p93",
-   "p69",
-   "p98"
+   "p69"
   ],
   "bed": "the flat mat of crisp oak leaves pressed",
   "damp": false,
   "read": null
  },
- "stayed": "pack",
+ "stayed": "bed",
  "names": {
   "stream": "the running water"
  },
  "spaced": 1,
  "trod": {
-  "0,-1": 1798394208687.3875,
-  "-2,0": 1798394242011.1184,
-  "1,-2": 1798393797394.857,
+  "0,-1": 1798396567430.0854,
+  "-2,0": 1798396600817.2942,
+  "1,-2": 1798395220840.3538,
   "-1,0": 1798376357746.1638,
   "-1,-2": 1798388744405.7258,
   "0,0": 1798377256227.7275,
@@ -2252,14 +2197,14 @@
    "level": 1
   },
   {
-   "key": "glass bottles",
-   "name": "Glass bottles",
+   "key": "hemp and cannabis seeds",
+   "name": "hemp and cannabis seeds",
    "xp": 6,
    "level": 0
   },
   {
-   "key": "hemp and cannabis seeds",
-   "name": "hemp and cannabis seeds",
+   "key": "glass bottles",
+   "name": "Glass bottles",
    "xp": 6,
    "level": 0
   },
@@ -2288,5 +2233,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798394962169
+ "plannedAt": 1798396912155
 }
