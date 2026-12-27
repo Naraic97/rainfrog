@@ -6456,3 +6456,9 @@ test('with a full pack too, the stick he speaks of is in his hands, and a judge 
     const b = await go(['p3'], 'rub the stone until it glows red and makes fire'); assert.doesNotMatch(b.events.at(-1).text, /flame/);
   } finally { Math.random = R0; }
 });
+test('his face says what the page says he feels', async () => {
+  const F = await import('../docs/face.js'), T1 = T0 + 3600e3, at = (words, v = 34, warm = 47, o = {}) => F.faceOf({ warm, nerves: { v, kind: 'cross' }, sim: { needs: {}, felt: { at: T1 - 60_000, words } }, ...o }, { sleeping: false }, T1);
+  const h = at(['cold', 'hopeful']); assert.ok(h.hope > 0.9 && h.glad > 0.3 && h.cross === 0 && h.worry === 0); assert.ok(at(['hopeful'], 36, 70).worry > 0.3, 'uneasy beside it, as the page says'); assert.ok(at(['frustrated']).cross > 0.7); assert.ok(at(['lonely'], 5).sad > 0.5); assert.ok(at(['calm'], 5, 70).worry === 0);
+  for (const w of Object.keys(life.FEELINGS)) { const f = at([w], 5, 70); if (w !== 'cold') assert.ok(f.hope + f.glad + f.sad + f.worry + f.cross > 0.1, w); if (life.FEELINGS[w] > 0.1) assert.ok(f.cross + f.sad + f.worry < 0.05, w); else if (w !== 'cold') assert.equal(f.glad, 0, w); }
+  const old = F.faceOf({ warm: 70, nerves: { v: 60, kind: 'cross' }, sim: { needs: {}, felt: { at: T1 - 3 * 3600e3, words: ['happy'] } } }, { sleeping: false }, T1); assert.ok(old.cross > 0.9, 'an old word is over'); assert.ok(F.faceOf({ warm: 70, nerves: { v: 80, kind: 'fright' }, sim: { needs: {}, felt: { at: T1, words: ['happy'] } } }, {}, T1).fright > 0.9);
+});

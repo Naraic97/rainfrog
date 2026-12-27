@@ -653,7 +653,7 @@ export function makeFrog() {
     if (kind === 'sniff') ty -= 0.25 * e;
     if (hu > 0.01) { tx += (Math.sin(t * 3.1) * 0.35 + Math.sin(t * 7.7) * 0.15) * hu; ty += Math.sin(t * 2.3) * 0.15 * hu; }
     if (hg > 0.01) { tx += Math.sin(t * 0.7) * 0.2 * hg; ty += 0.1 * hg; }
-    { const F = face.now, dart = Math.sin(Math.floor(t * 0.8) * 12.9898) ; tx += dart * 0.42 * F.worry * (1 - F.sad * 0.7); ty += -0.22 * F.sad + 0.1 * F.fright; }
+    { const F = face.now, dart = Math.sin(Math.floor(t * 0.8) * 12.9898) ; tx += dart * 0.42 * F.worry * (1 - F.sad * 0.7); ty += -0.22 * F.sad + 0.1 * F.fright + 0.16 * F.hope; }
     tx = tx * (1 - gazeK) + gaze.x * gazeK; ty = ty * (1 - gazeK) + gaze.y * gazeK;
     const kk = 1 - Math.exp(-dt * 6);
     look.x += (tx - look.x) * kk;
@@ -664,7 +664,7 @@ export function makeFrog() {
     if (t > nextBlink) { blinkUntil = t + 0.11; nextBlink = t + 2.5 + ((t * 7.31) % 3.5) * (1 + tired); }
     shutK += ((t < blinkUntil || cur.sleep > 0.6 || droopEyes > 0.85 ? 1 : 0) - shutK) * (1 - Math.exp(-dt * (cur.sleep > 0.3 ? 5 : 26))); // the lids come down and go up again, slowly when he is falling asleep
     const closed = shutK > 0.8, droop = Math.max(droopEyes, tired * 0.55);
-    for (const ey of eyes) { ey.lid.visible = closed; ey.pupil.visible = !closed; const open = (1 - droop * 0.45) * (1 - 0.16 * face.now.cross - 0.1 * face.now.sad + 0.08 * face.now.fright) * (1 - 0.2 * mood.proud - 0.12 * mood.busy - 0.1 * mood.down + 0.04 * mood.curious - 0.2 * mood.fond); ey.eye.scale.y = closed ? 0.25 : open + (0.25 - open) * shutK; if (!closed) { const k = ey.pupil.scale.x * (1 - 0.38 * face.now.fright) * (1 + 0.1 * mood.curious); if (k !== ey.pupil.scale.x) ey.pupil.scale.set(k, k, 1); } }
+    for (const ey of eyes) { ey.lid.visible = closed; ey.pupil.visible = !closed; const open = (1 - droop * 0.45) * (1 - 0.16 * face.now.cross - 0.1 * face.now.sad + 0.08 * face.now.fright + 0.05 * face.now.hope) * (1 - 0.2 * mood.proud - 0.12 * mood.busy - 0.1 * mood.down + 0.04 * mood.curious - 0.2 * mood.fond); ey.eye.scale.y = closed ? 0.25 : open + (0.25 - open) * shutK; if (!closed) { const k = ey.pupil.scale.x * (1 - 0.38 * face.now.fright) * (1 + 0.1 * mood.curious); if (k !== ey.pupil.scale.x) ey.pupil.scale.set(k, k, 1); } }
   }
 
   // where a fly hangs when the tongue is fully out, in the world (the hunt pulls the fly it is after to this spot)
