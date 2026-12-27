@@ -1,29 +1,29 @@
 {
-  "at": 1798351135626,
-  "x": 6.97,
-  "z": -5.81,
-  "yaw": 2.27,
-  "near": "the burrow",
+  "at": 1798353389902,
+  "x": -11.56,
+  "z": 3.23,
+  "yaw": -1.16,
+  "near": "the workshop",
   "inCafe": false,
   "views": {
-    "ahead": "Brown rock walls curve around the scene, with faint pale scribbled outlines drawn on them. A white-rimmed dish hangs on the left, and a bowl sits on top of a thin pole in the middle. A short log with a pointed end lies on a pile of orange-brown leaf shapes in the foreground.",
-    "to your right": "A dark cylinder lies on a pale curved ledge. Behind it the walls are brown and shadowy. Orange-brown leaf shapes fill the bottom edge of the picture.",
-    "behind you": "You are looking back through an arched opening in the brown rock. Through it is a dusk-blue sky with small trees, some green and some bare, plus a dark mound and grey rocks on grass. A few orange and yellow specks sit near the middle, and the rock frame takes up most of the picture.",
-    "to your left": "A glass ball sits on a brown base on a ledge. Inside it is a small green cone-shaped tree, some white specks, and a teal-blue floor. Faint dark branch lines are drawn on the wall behind it, and orange-brown leaf shapes lie in the foreground.",
-    "above": "This is a round, green-tan island surrounded by dark blue water. A small blue pond sits near the centre right and another pool lies lower left. A thin grey-blue stream winds from the upper left down to the bottom edge. Dense dark-green trees cover the top, purple patches are on the left, and a brown square structure sits near the middle."
+    "ahead": "Looking ahead, I see a walled enclosure with dark brown wooden sides and a floor. Shelves on the back wall hold jars, pots, and small stones. A pale pile of rocks sits on the right of the floor, with a few small pebbles on the left under a dark night sky and a moon.",
+    "to your right": "To my right is an open wooden shelter with a sloping roof and a low beige wall. Across the grassy slope there is a small dark pine, a thin bare tree, and some pale rocks on the hill. The sky is dark blue, and it is getting dark.",
+    "behind you": "Behind me, a dark ring of earth in the foreground holds a heap of orange lumps and a short log. Beyond it are a round green mound with a dark opening, a teal roof, a tall pine on the right, and a tan ring lying on the grass. The light is dim and warm near the orange pile.",
+    "to your left": "To my left, a lumpy brown rock mound sits in front of me. Behind it is a small wooden stand with a ring on a post, with thin music-note shapes drawn above it. Birch trees, dark pines, and a reddish hill fill the background, and a dark wall stands at the right edge.",
+    "above": "From high above, the island is a round green patch ringed by pale sand and dark water. A grey path winds across it, a small pond sits at the upper right, and another pool is at the lower left. Patches of purple, brown, and dark green dot the land, and a pale grey rocky area lies at the right edge."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "A flat dark grey stone oval lies in the middle of the grass in the foreground. Behind it are a green bush, grey rocks, and small yellow flowers. A flat slatted wooden board lies on the right, and tall white-trunked birch trees stand in the background."
+      "text": "In the middle of the picture is a flat grey oval stone on pale grass. Dark green bushes and a few yellow and blue flowers stand behind it, with a grey rock to the left. On the right is a rectangle of striped wooden slats, and a birch trunk rises at the top."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A golden-brown ring lies on the grass, with a small red-brown ball on its edge. Beside it is a cluster of grey and brown pebbles and a small pale fluffy shape. Behind are a gr"
+      "text": "A golden-brown ring lies on the grass in the middle of the picture. Small grey and brown stones sit to its left, and a pale white lump is just above it. Behind are a grey stone block with a small light on it, a grey boulder, and birch trunks against a dusky sky."
     }
   ]
 }

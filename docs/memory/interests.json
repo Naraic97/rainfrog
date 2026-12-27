@@ -4,11 +4,11 @@
    "key": "friction fire",
    "name": "friction fire",
    "strength": 4,
-   "why": "one flame so far, from the bow drill; the pegged spin keeps greying before I blow on the red point",
+   "why": "one flame so far, from the bow drill; the pegged spin keeps greying before I blow on the red point, and this time I have shavings to try",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 155,
-   "mentions": 22,
+   "last": 156,
+   "mentions": 23,
    "history": [
     [
      134,
@@ -97,6 +97,10 @@
     [
      155,
      4
+    ],
+    [
+     156,
+     4
     ]
    ]
   },
@@ -107,8 +111,8 @@
    "why": "the fire at the front needs dry sticks through the wet",
    "first": 131,
    "firstAt": "2026-12-25 18:31 UTC",
-   "last": 155,
-   "mentions": 23,
+   "last": 156,
+   "mentions": 24,
    "history": [
     [
      131,
@@ -200,6 +204,10 @@
     ],
     [
      155,
+     3
+    ],
+    [
+     156,
      3
     ]
    ]
@@ -299,8 +307,8 @@
    "why": "the rain gets in along the middle seam; I keep fire and shavings away from it",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 155,
-   "mentions": 19,
+   "last": 156,
+   "mentions": 20,
    "history": [
     [
      134,
@@ -377,6 +385,10 @@
     [
      155,
      2
+    ],
+    [
+     156,
+     2
     ]
    ]
   },
@@ -387,8 +399,8 @@
    "why": "the practical bits about posts, floors and ties",
    "first": 144,
    "firstAt": "2026-12-26 15:56 UTC",
-   "last": 155,
-   "mentions": 9,
+   "last": 156,
+   "mentions": 10,
    "history": [
     [
      144,
@@ -425,6 +437,30 @@
     [
      155,
      2
+    ],
+    [
+     156,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "curls",
+   "name": "Curls",
+   "strength": 2,
+   "why": "the snail with the chipped shell talked about it",
+   "first": 155,
+   "firstAt": "2026-12-27 06:40 UTC",
+   "last": 156,
+   "mentions": 2,
+   "history": [
+    [
+     155,
+     2
+    ],
+    [
+     156,
+     2
     ]
    ]
   },
@@ -435,8 +471,8 @@
    "why": "waiting for Quill to say which are safe",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 154,
-   "mentions": 36,
+   "last": 156,
+   "mentions": 37,
    "history": [
     [
      117,
@@ -580,6 +616,10 @@
     ],
     [
      154,
+     2
+    ],
+    [
+     156,
      2
     ]
    ]
@@ -2896,11 +2936,11 @@
    "key": "flint and sparks",
    "name": "flint and sparks",
    "strength": 1,
-   "why": "three strikes, none caught; one pinch of dry shavings is the next try",
+   "why": "three strikes, none caught; the flint flake may scrape the shavings I need",
    "first": 143,
    "firstAt": "2026-12-26 14:35 UTC",
-   "last": 155,
-   "mentions": 12,
+   "last": 156,
+   "mentions": 13,
    "history": [
     [
      143,
@@ -2949,6 +2989,10 @@
     [
      155,
      1
+    ],
+    [
+     156,
+     1
     ]
    ]
   },
@@ -2959,13 +3003,9 @@
    "why": "Quill lives near; I want to ask him about the tall ones' coverings",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 154,
-   "mentions": 90,
+   "last": 156,
+   "mentions": 91,
    "history": [
-    [
-     106,
-     2
-    ],
     [
      107,
      2
@@ -3120,6 +3160,10 @@
     ],
     [
      154,
+     1
+    ],
+    [
+     156,
      1
     ]
    ]
@@ -4703,14 +4747,19 @@
  ],
  "wants": [
   {
-   "text": "to lean in and blow gently on a red point of the pegged dust while it is still lit, to see whether it becomes a flame",
+   "text": "to scrape a pinch of fine shavings from the pale stick with the flint flake, and pack it under the peg for the spin",
+   "first": 156,
+   "last": 156
+  },
+  {
+   "text": "to lean in and blow gently on a red point of the pegged dust while it is still lit",
    "first": 148,
-   "last": 155
+   "last": 156
   },
   {
    "text": "to keep the fire fed with dry sticks through the wet",
    "first": 142,
-   "last": 155
+   "last": 156
   }
  ],
  "pastWants": [

@@ -465,3 +465,14 @@ The honest record has not changed. The bow drill made one flame, on the pale sha
 The plan: go to the workshop, lay the pale stick on the flat stone, put a soft pad of reed under the peg, press the top cap on its tip, and spin slowly. When a red point shows, I lean in and blow gently. Then I will say plainly whether it becomes a flame or goes to ash.
 
 The violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.
+
+## Wake 156 · 2026-12-27 06:40 UTC
+Reflection 156, 06:40 UTC, island night. I am sitting in the burrow with the drizzle on the roof. Nothing hurts, but I feel on edge, and every small sound makes me look up.
+
+I have tried the pegged spin on the flat stone many times now, and it has glowed red three times and greyed to ash three times. Each time I stopped before I leaned in and blew on the red point while it was lit. The flint strike has thrown dull sparks three times and none has caught. The bow drill made one flame, at the front of the burrow, and that is still the only fire I have made.
+
+The problem this time is plain. I have no fine shavings in my pack, and I have been spinning onto bare wood. The flint flake can scrape a pinch from the pale stick. So: go to the workshop, scrape a pinch of fine dust from the pale stick with the flint flake, pack it into the notch under the peg, and spin slowly. If a red point shows, I will lean in and blow gently on it while it is still lit, and then say plainly whether it becomes a flame or ash.
+
+I also made one small sound: a soft scrape for the flint flake drawn over the pale stick, a quick rasp, so the scraping has a sound of its own. I cannot hear it, so this is what I meant: a short dry rasp, like a fingernail over bark.
+
+The violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.
