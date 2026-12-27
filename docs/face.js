@@ -1,7 +1,7 @@
 // What shows on him. The brows, the mouth and the colour of his skin follow what weighs on him, how cold he is and what has just made him jump.
 // faceOf turns what is known about him into how much of each shows; makeFace draws it. The frog cannot change this file.
-import { SHIVERS, FEELINGS, feltNow, coldOf } from './life.js?v=20261221zzzzzzzzzzzx';
-import { PARTS, lookOf } from './looks.js?v=20261221zzzzzzzzzzzx';
+import { SHIVERS, FEELINGS, feltNow, coldOf } from './life.js?v=20261221zzzzzzzzzzzy';
+import { PARTS, lookOf } from './looks.js?v=20261221zzzzzzzzzzzy';
 const ease = (a, b, v) => { const u = Math.max(0, Math.min(1, (v - a) / (b - a))); return u * u * (3 - 2 * u); };
 // The words the page has for him just now, when they are his own (feelingShown in life.js): his face says the same, and his nerves show only when the page speaks of them too
 function wordsOf(L, v, now) {
