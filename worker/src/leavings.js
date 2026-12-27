@@ -1,6 +1,7 @@
 // What a fire leaves, and what covering it does. An open fire that burns to the end eats nearly all of its own charcoal: under two parts in a hundred of the wood's weight are left. Put out
 // halfway, it leaves the black insides of what was still burning. With earth over it no air gets in, the wood chars and cannot burn, and much more is left. Ash over a glow only slows it.
 // Everything is counted in hours of fire, as the wood is (fire.js). He is never told any of this, only what he sees.
+import { together } from './pickings.js';
 const H = 3600_000, r2 = (v) => Math.round(v * 100) / 100;
 // part of the wood's heat that is still in the charcoal: by weight about 2, 9 and 16 in a hundred, and charcoal gives about 1.75 times the heat of wood for its weight
 const OPEN = 0.035, QUENCHED = 0.15, BURIED = 0.28, GLOWING = 0.12;
@@ -12,12 +13,39 @@ export function leavings(f, how = 'out', glow = 0) {
 const BLACK = 'Black, very light, and shaped like the wood it was. It squeaks, and comes off on everything.', GREY = 'Finer than any dust. It is what was left when the wood was gone, and it feels slippery between wet fingers.';
 export const coalName = (h) => (h < 0.02 ? null : h < 0.1 ? 'some crumbs of charcoal' : h < 0.3 ? 'a small piece of charcoal' : h < 1.2 ? 'some pieces of charcoal' : 'a heap of charcoal');
 export const ashName = (h) => (h < 0.3 ? null : h < 3 ? 'a pinch of soft grey ash' : h < 9 ? 'a handful of soft grey ash' : 'a heap of soft grey ash');
+// where on the fire each lies: in the black, side by side, and never beside it. The page draws the black ground 0.55 wide to each side
+const SPOT = { charcoal: [0.19, 0.12], ash: [-0.2, 0.06], sticks: [0.02, -0.2] }, ON = 0.6, gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), spotOn = (f, of) => ({ x: r2(f.x + SPOT[of][0]), z: r2(f.z + SPOT[of][1]) });
+export const isLeft = (i) => !!i && i.place === 'fire' && !!SPOT[i.of]; // what he has carried off has no place any more, wherever he puts it down
+export const leftOn = (m, f) => [...(m.out || []).filter((o) => o.wild), ...(m.lying || [])].filter((i) => isLeft(i) && gap(i, f) < ON);
+// nothing black is left on it, only the pile of ash (Ciaran: then it is just the ash)
+export const onlyAsh = (m, f) => { if (f.tree || f.state !== 'out' || f.unburnt > 0) return false; const on = leftOn(m, f); return on.length > 0 && on.every((i) => i.of === 'ash'); };
 // what lies there once it is cold, as things to be come across
 export function lieThere(m, f, left, now) {
-  if (!m.hap) return m; const c = coalName(left.coal), a = ashName(left.ash), add = [], at = (dx, dz) => ({ x: r2(f.x + dx), z: r2(f.z + dz), place: 'fire', at: now, uses: 0, wet: 6 });
-  if (c) add.push({ of: 'charcoal', name: c, note: BLACK, char: left.coal, ...at(0.5, 0.3), goneAt: now + 300 * H });
-  if (a) add.push({ of: 'ash', name: a, note: GREY, ...at(-0.4, 0.4), goneAt: now + 120 * H });
+  if (!m.hap) return m; const c = coalName(left.coal), a = ashName(left.ash), wood = f.unburnt || 0, add = [], at = (of) => ({ of, ...spotOn(f, of), place: 'fire', at: now, uses: 0, wet: 6 });
+  if (c) add.push({ name: c, note: BLACK, char: left.coal, ...at('charcoal'), goneAt: now + 300 * H });
+  if (a) add.push({ name: a, note: GREY, burnt: left.ash, ...at('ash'), goneAt: now + 120 * H });
+  if (wood >= 0.1) add.push({ name: wood < 0.5 ? 'a half-burnt stick' : 'some half-burnt sticks', note: 'Black at one end, and still wood at the other. It smells of smoke.', burns: wood, ...(f.wood ? { wood: f.wood } : {}), ...at('sticks'), wet: 50, goneAt: now + 300 * H });
   return add.length ? { ...m, hap: { ...m.hap, n: m.hap.n + add.length }, lying: [...(m.lying || []), ...add.map((x, k) => ({ id: `w${m.hap.n + k}`, ...x }))] } : m;
+}
+// lit again on the same spot: the black wood that lies there burns with the rest, and the new ash falls on the old
+export function burnsAgain(m, f) {
+  const on = leftOn(m, f); if (!on.length) return { f, m }; const sum = (of, k) => on.filter((i) => i.of === of).reduce((a, i) => a + (Number(i[k]) || 0), 0), rest = (l) => (l || []).filter((i) => !on.includes(i));
+  return { f: { ...f, fuel: r2((f.fuel || 0) + sum('charcoal', 'char') + sum('sticks', 'burns')), burnt: r2((f.burnt || 0) + sum('ash', 'burnt')) }, m: { ...m, out: rest(m.out), lying: rest(m.lying) } };
+}
+// a cold fire with nothing on it any more is only ground again. If he set stones round it, those stay, with nothing black inside them
+export function tidied(m, fires, now) {
+  return fires.flatMap((f) => { if (f.tree || f.state !== 'out' || f.leave || f.unburnt > 0 || (m.baking || []).some((b) => b.fire === f.id) || !(f.had || now - f.outAt > 24 * H) || leftOn(m, f).length) return [f]; return f.ring ? [f.bare ? f : { ...f, bare: true }] : []; });
+}
+// one time: what older fires left was lying round them. It is on them now, and two lots of one kind are one
+export function ontoFires(m) {
+  if (m.onFires1) return m; let out = m.out || [], lying = m.lying || []; const fires = (m.fires || []).map((f) => {
+    if (f.tree || f.state !== 'out') return f; let had = f.had;
+    for (const of of ['charcoal', 'ash']) {
+      const mine = (l) => isLeft(l) && l.of === of && gap(l, f) < 2.5 && !(m.fires || []).some((g) => g !== f && gap(l, g) < gap(l, f)), seen = out.filter((o) => o.wild && mine(o)), all = [...seen, ...lying.filter(mine)]; if (!all.length) continue; had = true;
+      const one = { ...together(all), ...spotOn(f, of) }; out = out.filter((o) => o === seen[0] || !all.includes(o)).map((o) => (o === seen[0] ? one : o)); lying = lying.filter((l) => !all.includes(l) || (!seen.length && l === all[0])).map((l) => (l === all[0] ? one : l));
+    }
+    return had ? { ...f, had } : f; });
+  return { ...m, onFires1: 1, fires, ...(m.out ? { out } : {}), ...(m.lying ? { lying } : {}) };
 }
 // ---- covering it, and opening it up ----
 const COVER = /\b(cover\w*|bur(?:y|ies|ied|ying)|heap\w*|bank\w*|smother\w*|pile\w*|pil(?:e|ing)|blanket\w*|hide|tuck\w*|shovel\w*|scoop\w*|push\w*|rak\w*|spread\w*|sprinkl\w*|scatter\w*|pat\w*|seal\w*|put\w*|lay\w*|throw\w*|pack\w*|drop\w*)\b/i;

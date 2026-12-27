@@ -17,7 +17,7 @@ export const burnsPublic = () => Object.fromEntries(Object.entries(BURNS).map(([
 const table = () => ['How long wood burns, a stick or a thick length', Object.entries(BURNS).map(([w, [a, b]]) => [WOODS[w], `${long(a)}, or ${long(b)}`])];
 // what lies in the ash: what he has come across (it has a card of its own), and what he has not seen yet
 export function leftIn(m, f) {
-  const by = (l) => l.place === 'fire' && near(l, f) < 2.5, seen = (m.out || []).filter((o) => o.wild && by(o)), unseen = (m.lying || []).filter(by);
+  const by = (l) => l.place === 'fire' && near(l, f) < (f.tree ? 2.5 : 0.6), seen = (m.out || []).filter((o) => o.wild && by(o)), unseen = (m.lying || []).filter(by);
   return { seen: seen.map((o) => o.id), unseen: unseen.map((l) => l.name) };
 }
 export function fireCard(sim, m, f, now) {
