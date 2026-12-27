@@ -1,10 +1,10 @@
 // The Journey tab: what he is at now, his paths and his story, all in one place. It draws what the always-on part has worked out and adds nothing of its own.
 // The frog cannot change this file.
-import { K } from './widen.js?v=20261221zzzzzzzzzzzm';
-import { PLACES, applyNames, LAND, farOut } from './life.js?v=20261221zzzzzzzzzzzm';
-import { HEATH, LAKE, ISLET, BROOKS } from './terrain.js?v=20261221zzzzzzzzzzzm';
-import { planWords } from './planwords.js?v=20261221zzzzzzzzzzzm';
-import { aim, ofHim, planned, hisNames } from './matter.js?v=20261221zzzzzzzzzzzm';
+import { K } from './widen.js?v=20261221zzzzzzzzzzzn';
+import { PLACES, applyNames, LAND, farOut } from './life.js?v=20261221zzzzzzzzzzzn';
+import { HEATH, LAKE, ISLET, BROOKS } from './terrain.js?v=20261221zzzzzzzzzzzn';
+import { planWords } from './planwords.js?v=20261221zzzzzzzzzzzn';
+import { aim, ofHim, planned, hisNames } from './matter.js?v=20261221zzzzzzzzzzzn';
 const CSS = `
 .jy { color: #26302a; font-size: 15.5px; line-height: 1.5; margin: 0 -18px -20px; container-type: inline-size; } .jy p, .jy h2, .jy h3 { margin: 0; } .jy h2 { font-weight: normal; font-size: clamp(22px, 3.6cqw, 30px); line-height: 1.15; } .jy h3 { font-size: 16px; font-weight: bold; }
 .jy section { padding: 26px 24px 28px; } .jy .now { background: #24392e; color: #f2f5ec; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 18px 32px; align-items: center; } .jy .now svg { display: block; width: 100%; max-height: 400px; }
