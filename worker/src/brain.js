@@ -95,7 +95,7 @@ import { companyLines } from './company.js';
 import { craftsPublic, madeByHim, isShelter } from './crafts.js';
 import { honest } from '../../docs/matter.js';
 import { atWork, busyWith, workingOn, WORK_MIN } from './working.js';
-import { readMoves, moveIds, whereAll } from './belongings.js';
+import { readMoves, moveIds, whereAll, packLines } from './belongings.js';
 import { askDear, readDear, feelFor } from './tidy.js';
 import * as reeds from '../../docs/reeds.js';
 import * as mechanics from './mechanics.js';
@@ -749,6 +749,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   if (m.thoughts.length) parts.push(fog ? 'Your last thought, the only one you can still hold on to:\n- ' + m.thoughts.at(-1).text : 'Your last live thoughts:\n' + lastThoughts(m, now).map(({ t, text }) => { const did = (m.events || []).filter((e) => e.kind === 'make' && e.t >= t.at && e.t - t.at < 5000).map((e) => e.label).slice(0, 3); return text || did.length ? `- ${thoughtHead(m, t)}${text || 'Much the same as after it.'}${did.length ? ` (That is done: you ${did.join(', and ').replace(/\b(his|my)\b/g, 'your')}.)` : ''}` : ''; }).filter(Boolean).join('\n'));
   if (!fog) parts.push(...noteAgain(m, now));
   parts.push(whereAll(m, roomOf(m)));
+  if (!fog) parts.push(...packLines(m));
   return { system, steady, user: parts.join('\n\n') };
 }
 

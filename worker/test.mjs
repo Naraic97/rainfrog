@@ -7040,3 +7040,14 @@ test('the reed hat somebody left becomes one he can wear, plain at first, and be
   const step = WS.worldStep(at, { ...brain.emptyMind(T0), pack: [{ ...left, where: undefined }] }, T0); assert.ok(HT.isHat(step.m.pack[0])); assert.deepEqual(Object.keys(step.m.faults || {}), []);
   for (const t of [h0.note, ...HT.hatLines(at, on, T0), last(on)]) assert.doesNotMatch(t, /\b(could be better|improve|needs? (?:more|leaves|bark|tar))\b/i);
 });
+
+test('what he has put down is not still in his pack in his own mind', async () => {
+  const { notOnHim, packLines } = await import('./src/belongings.js'), shelf = (name) => ({ id: 'o1', name, where: 'shelf' }), said = (text, i = 1) => ({ at: T0 - i * 60_000, text, plan: [] });
+  const m = { ...brain.emptyMind(T0), pack: [{ id: 'p1', name: 'stone cup' }, { id: 'p2', name: 'two short pieces of stick' }], workshop: { items: [shelf('some pieces of charcoal'), shelf('a smooth flat stone'), shelf('two loose sticks')], history: [] }, out: [{ id: 'p9', name: 'a jay\'s blue feather', x: life.PLACES.shrine.x, z: life.PLACES.shrine.z, place: 'shrine' }] };
+  for (const s of ['The charcoal in my pack has gone wet and black on my hands again, so I will sort what I carry.', 'The charcoal I carry keeps going wet.', 'The little piece of charcoal in my pack is dry.', 'My pack still holds the wet charcoal.', 'It is dark, and the charcoal in my pack is wet.']) assert.equal(notOnHim(m, s).map((x) => x.h).join(), 'charcoal', s);
+  for (const s of ['The charcoal is not in my pack at all.', 'I will gather the charcoal and put it in my pack.', 'I want charcoal in my pack.', 'The charcoal on the shelf is dry, and I carry a cup.', 'The sticks in my pack are dry.', 'The stone in my pack is smooth.', 'I put the charcoal back in my pack.', 'I set the charcoal down on the shelf.']) assert.deepEqual(notOnHim(m, s), [], s);
+  assert.equal(notOnHim(m, 'The feather in my pack is blue.').length, 1);
+  const T = [said('The charcoal in my pack is still wet. The ridge can wait for morning.', 2), said('The charcoal I carry keeps going wet and black. I will walk out to the burnt tree.')], p = brain.buildPrompt(life.initialState(T0), { ...m, thoughts: T }, T0, 9, {}, env()).user;
+  assert.match(p, /none on you now\. Where it is: in the workshop\./); assert.doesNotMatch(p, /charcoal in my pack|charcoal I carry/); assert.match(p, /The ridge can wait for morning/); assert.match(p, /walk out to the burnt tree/);
+  assert.deepEqual(packLines({ ...m, pack: [...m.pack, { id: 'p3', name: 'a small piece of charcoal' }], thoughts: T }), [], 'he does have some'); assert.deepEqual(packLines({ ...m, thoughts: [said('The pond is quiet.')] }), []);
+});
