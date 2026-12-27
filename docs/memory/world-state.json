@@ -1,16 +1,16 @@
 {
- "t": 1798368024341,
+ "t": 1798375229677,
  "pos": {
-  "x": 5.817803590394952,
-  "z": -4.849560812079579
+  "x": 5.856210137381787,
+  "z": -4.881575451676927
  },
- "yaw": 2.2656757064194766,
+ "yaw": -0.8759169471703167,
  "needs": {
-  "belly": 49.73373208211225,
-  "rest": 82.88577446282841,
-  "social": 84.54055767806935,
-  "curiosity": 98.76570801323786,
-  "comfort": 99.38285400661893
+  "belly": 41.6206497694224,
+  "rest": 96.32690707802145,
+  "social": 88.08251941550927,
+  "curiosity": 100,
+  "comfort": 99.67644444444446
  },
  "cooldowns": {
   "berrybush:pick": 1798322969176.2346,
@@ -18,9 +18,9 @@
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798347999905.8267,
   "wander": 1798338746091.221,
-  "think": 1798363771340.8352,
+  "think": 1798373570957.2422,
   "workshop:workbench": 1798361911340.8352,
-  "bugpatch:feed": 1798362143634.1638,
+  "bugpatch:feed": 1798373814339.6062,
   "cafe:browse": 1798363176583.126,
   "greet:v332985": 1798130866265.7139,
   "greet:quill": 1798165328937.4507,
@@ -28,7 +28,7 @@
   "stream:dip": 1798135757426,
   "log:grub": 1798348223713.2412,
   "burrow:nap": 1798245529443.631,
-  "shrine:offerings": 1798367329919.6384,
+  "shrine:offerings": 1798369278474.0713,
   "touch:cmxudcq9e": 1798146048015.2517,
   "explore": 1798311868771.2756,
   "stray:southeast": 1798663344862.4094,
@@ -44,58 +44,54 @@
   "nook:readbook": 1798366431566.6868,
   "stray:southwest": 1798710586454.0747,
   "shore:comb": 1798224939942.2556,
-  "burrow:in": 1798369302168.4424,
+  "burrow:in": 1798376420730,
   "greet:v333011": 1798271519456.5881,
   "stray:northeast": 1798813133516.05,
   "greet:v333018": 1798312469179.4229,
   "touch:cmy3xkt0e": 1798305457134.011,
   "greet:v333026": 1798354197035.3462,
   "greet:v333028": 1798363523418.867,
-  "greet:v333029": 1798368573157.863
+  "greet:v333029": 1798368573157.863,
+  "greet:v333031": 1798379457669.0835,
+  "hill:lookout": 1798374161021.2793,
+  "greet:fr29972849": 1798382811957.2422
  },
  "queue": [
   {
-   "a": "use",
-   "place": "bugpatch"
+   "a": "wait",
+   "minutes": 2
   },
   {
    "a": "go",
-   "place": "hill"
+   "place": "burrow"
   },
   {
-   "a": "think",
-   "text": "where the places sit from up here"
-  },
-  {
-   "a": "go",
-   "place": "shrine"
-  },
-  {
-   "a": "say",
-   "text": "hello to Quill"
+   "a": "stay",
+   "what": "sit",
+   "said": "checking the strung bow and its cord, dry, with the short sticks in my lap"
   }
  ],
  "recent": [
+  "use:hill",
   "think",
-  "go",
-  "use:cafe",
-  "use:nook",
-  "use:puddle",
+  "greet",
   "go",
   "go",
-  "use:bugpatch"
+  "use:hill",
+  "go",
+  "use:hill"
  ],
  "act": {
   "kind": "use",
-  "place": "bugpatch",
+  "place": "hill",
   "segs": [
    {
     "k": "walk",
-    "start": 1798367802168.4424,
-    "end": 1798367803585.1091,
+    "start": 1798374996717,
+    "end": 1798374998175.3333,
     "from": {
-     "x": 5.817803590394952,
-     "z": -4.849560812079579
+     "x": 5.856210137381787,
+     "z": -4.881575451676927
     },
     "to": {
      "x": 4.511980992842564,
@@ -104,64 +100,41 @@
    },
    {
     "k": "walk",
-    "start": 1798367803585.1091,
-    "end": 1798367814339.6062,
+    "start": 1798374998175.3333,
+    "end": 1798375006682.9087,
     "from": {
      "x": 4.511980992842564,
      "z": -3.7610630657697697
     },
     "to": {
-     "name": "the bug patch",
-     "x": -4.2,
-     "z": 5.76,
-     "uses": {
-      "feed": {
-       "doing": "eating at the bug patch",
-       "minutes": 10,
-       "cooldown": 90,
-       "restores": {
-        "belly": 45
-       }
-      }
-     }
+     "x": 12.8,
+     "z": 2.2
     }
    },
    {
     "k": "do",
-    "start": 1798367814339.6062,
-    "end": 1798368414339.6062,
+    "start": 1798375006682.9087,
+    "end": 1798375366682.9087,
     "at": {
-     "name": "the bug patch",
-     "x": -4.2,
-     "z": 5.76,
-     "uses": {
-      "feed": {
-       "doing": "eating at the bug patch",
-       "minutes": 10,
-       "cooldown": 90,
-       "restores": {
-        "belly": 45
-       }
-      }
-     }
+     "x": 12.8,
+     "z": 2.2
     },
-    "planned": 600000,
-    "use": "feed",
-    "place": "bugpatch",
-    "doing": "eating at the bug patch, snapping at flies",
-    "bugs": "flies",
+    "planned": 360000,
+    "use": "lookout",
+    "place": "hill",
+    "doing": "looking out from the hill",
     "restores": {
-     "belly": 45
+     "curiosity": 18
     },
-    "cooldownKey": "bugpatch:feed",
-    "cooldownMs": 5400000
+    "cooldownKey": "hill:lookout",
+    "cooldownMs": 300000
    }
   ],
-  "start": 1798367802168.4424,
-  "end": 1798368414339.6062,
+  "start": 1798374996717,
+  "end": 1798375366682.9087,
   "intent": {
    "a": "use",
-   "place": "bugpatch"
+   "place": "hill"
   }
  },
  "seed": 1337,
@@ -175,16 +148,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798367953750,
-  "kind": "overcast",
-  "code": 3,
-  "tempC": 4.1,
-  "rainMm": 0,
-  "windKmh": 13,
-  "windFrom": 145,
-  "cloud": 73,
+  "at": 1798374875504,
+  "kind": "drizzle",
+  "code": 51,
+  "tempC": 3.3,
+  "rainMm": 0.09,
+  "windKmh": 6,
+  "windFrom": 151,
+  "cloud": 79,
   "day": false,
-  "humidity": 84,
+  "humidity": 90,
   "own": true
  },
  "things": [
@@ -218,7 +191,7 @@
    "z": -11.681,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798368014186,
+   "watered": 1798375187950,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -613,14 +586,14 @@
    "z": 5.26,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798368014186,
+   "watered": 1798375187950,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 112.22080556310297,
+   "grown": 114.21258119410956,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798368014186,
+   "grownAt": 1798375187950,
    "sawLook": "a small bush of thin upright shoots, too young to spare more than one or two",
    "bitten": 1
   },
@@ -1767,7 +1740,8 @@
   "radio bells": 2.5,
   "warmth in the burrow": 1,
   "rain frog call": 5.5,
-  "tortoise under water": 3
+  "tortoise under water": 3,
+  "maps": 4
  },
  "interests": [
   {
@@ -1891,12 +1865,12 @@
    "name": "hemp and cannabis seeds"
   },
   {
-   "key": "violet mushrooms",
-   "name": "violet mushrooms"
+   "key": "maps",
+   "name": "maps"
   },
   {
-   "key": "roof leak",
-   "name": "roof leak"
+   "key": "violet mushrooms",
+   "name": "violet mushrooms"
   },
   {
    "key": "curls",
@@ -1926,18 +1900,18 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 0.72,
+ "flow": 0.74,
  "qctx": {
   "home": null,
   "doing": {
-   "kind": "doze",
-   "where": "den",
-   "x": -11.55,
-   "z": 9.29,
-   "start": 1798366480615,
-   "end": 1798368296773.4358,
-   "mode": "sleep",
-   "label": "dozing in his den with one ear up"
+   "kind": "trip",
+   "where": "wood",
+   "x": -5.3,
+   "z": -24.66,
+   "start": 1798372189236,
+   "end": 1798380348090.846,
+   "mode": "sniff",
+   "label": "off on a long way round, further than usual"
   }
  },
  "ate": [
@@ -1949,7 +1923,7 @@
   "bugpatch"
  ],
  "fireAt": null,
- "chill": 55,
+ "chill": 75,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -1959,7 +1933,7 @@
   "wood",
   "sands"
  ],
- "strain": 20,
+ "strain": 14,
  "walls": [
   {
    "x": -4.16,
@@ -2003,30 +1977,28 @@
  "bonds": {
   "moth": 17,
   "owl": 5,
-  "mouse": 39,
+  "mouse": 46,
   "toad": 17,
   "snail": 14
  },
  "stray": null,
- "rainAt": 1798345903337,
+ "rainAt": 1798374996717,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798367032840,
+  "at": 1798374996717,
   "words": [
-   "hungry"
+   "curious"
   ]
  },
- "bookRest": 1798369431566.6868,
+ "bookRest": 0,
  "indoors": {
   "pack": [
-   "p75",
-   "p93",
    "p87",
-   "p69",
-   "p91",
-   "p94",
    "p95",
-   "p92"
+   "p94",
+   "p93",
+   "p92",
+   "p69"
   ],
   "bed": "the flat mat of crisp oak leaves pressed",
   "damp": false,
@@ -2038,23 +2010,25 @@
  },
  "spaced": 1,
  "trod": {
-  "0,-1": 1798367802168.4424,
-  "-2,0": 1798367066146.2322,
+  "0,-1": 1798374920730,
+  "-2,0": 1798368721773.058,
   "1,-2": 1798344399905.8267,
-  "-1,0": 1798356743634.1638,
-  "-1,-2": 1798367029919.6384,
+  "-1,0": 1798368414339.6062,
+  "-1,-2": 1798368978474.0713,
   "0,0": 1798366772083.1902,
-  "1,-1": 1798345223713.2412,
+  "1,-1": 1798372988762.5186,
   "0,1": 1798352795418.867,
   "-2,-2": 1798358495824,
   "-3,0": 1798360562353.9104,
-  "-2,-1": 1798365831566.6868
+  "-2,-1": 1798365831566.6868,
+  "-1,1": 1798368657669.0835,
+  "1,0": 1798373861021.2793
  },
  "skills": [
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 881.52,
+   "xp": 892.52,
    "level": 5
   },
   {
@@ -2078,7 +2052,7 @@
   {
    "key": "flint and rawhide",
    "name": "flint and rawhide",
-   "xp": 446.6,
+   "xp": 458.6,
    "level": 5
   },
   {
@@ -2144,13 +2118,13 @@
   {
    "key": "tortoise under water",
    "name": "tortoise under water",
-   "xp": 122,
+   "xp": 125,
    "level": 4
   },
   {
    "key": "following the split bark smell",
    "name": "Following the split-bark smell",
-   "xp": 107.4,
+   "xp": 110.4,
    "level": 4
   },
   {
@@ -2168,13 +2142,13 @@
   {
    "key": "warmth in the burrow",
    "name": "warmth in the burrow",
-   "xp": 49,
+   "xp": 52,
    "level": 2
   },
   {
    "key": "friction fire",
    "name": "friction fire",
-   "xp": 35,
+   "xp": 39,
    "level": 2
   },
   {
@@ -2232,15 +2206,15 @@
    "level": 0
   },
   {
-   "key": "violet mushrooms",
-   "name": "violet mushrooms",
-   "xp": 3,
+   "key": "maps",
+   "name": "maps",
+   "xp": 4,
    "level": 0
   },
   {
-   "key": "roof leak",
-   "name": "roof leak",
-   "xp": 2,
+   "key": "violet mushrooms",
+   "name": "violet mushrooms",
+   "xp": 3,
    "level": 0
   },
   {
@@ -2250,5 +2224,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798368032310
+ "plannedAt": 1798375235898
 }
