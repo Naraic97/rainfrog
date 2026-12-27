@@ -6517,3 +6517,25 @@ test('what he set out to do reads as a sentence wherever it is told', async () =
   const old = saidRight({ story: [{ text: 'Tried to because holds the dust that I think will catch. No glow.' }], nerves: { why: ['trying to I will set it'], jolts: [{ what: 'trying to I will set it', w: 4 }] }, pack: [{ chose: 'Because p80 holds the dust that I think will catch.' }] });
   assert.equal(old.story[0].text, 'Tried to see whether the dust would catch. No glow.'); assert.equal(old.nerves.why[0], 'trying to set it'); assert.equal(old.nerves.jolts[0].w, 4); assert.match(old.pack[0].chose, /the peg holds/);
 });
+
+// ---- an empty belly growls ----
+const Be = await import('../docs/belly.js'), Gw = await import('./src/growl.js');
+test('his belly is quiet when there is enough in it, and growls oftener and louder the emptier it is', () => {
+  const run = (belly) => { const ids = new Map(); for (let t = T0; t < T0 + 6 * 3600_000; t += 500) { const g = Be.growlAt(1337, belly, t); if (g) ids.set(g.id, g.k); } return { n: ids.size / 6, k: [...ids.values()].reduce((a, v) => a + v, 0) / (ids.size || 1) }; };
+  assert.equal(run(46).n, 0); assert.equal(run(90).n, 0); const a = run(40), b = run(25), c = run(6);
+  assert.ok(a.n > 2 && a.n < 14, `peckish ${a.n} an hour`); assert.ok(b.n > a.n * 1.5 && b.n < 40, `hungry ${b.n}`); assert.ok(c.n > b.n && c.n < 80, `empty ${c.n}`); assert.ok(a.k < b.k && b.k < c.k);
+});
+test('eating, in the water or out at sea there is no growl to hear, and asleep it is only a murmur', () => {
+  let t = T0; while (!Be.growlAt(1337, 10, t)) t += 200; const sim = (seg) => ({ seed: 1337, needs: { belly: 10 }, act: { segs: [{ start: t - 1000, end: t + 9000, ...seg }] } });
+  const loud = Be.growlOf(sim({}), { mode: 'sit' }, t); assert.ok(loud.k > 0.5); assert.ok(Be.growlOf(sim({}), { mode: 'sleep', sleeping: true }, t).k < loud.k / 2);
+  assert.equal(Be.growlOf(sim({ restores: { belly: 45 } }), { mode: 'catch' }, t), null); assert.equal(Be.growlOf(sim({}), { mode: 'swim' }, t), null); assert.equal(Be.growlOf(sim({}), { mode: 'sit', sail: 'raft' }, t), null);
+});
+test('he is told of a growl only when there was one, never as a number, and not again once he has written of it', () => {
+  const sim = { ...life.initialState(T0, 1337) }; let told = 0;
+  for (let i = 0; i < 60; i++) { const now = T0 + i * 60_000, s = { ...sim, needs: { ...sim.needs, belly: 12 } }, l = Gw.growlLines(s, {}, now); if (l.length) { told++; assert.ok(Be.lastGrowl(s, now)); assert.doesNotMatch(l[0], /\d|eat|food/); assert.deepEqual(Gw.growlLines(s, { thoughts: [{ text: 'My belly growled at me.' }] }, now), []); } assert.deepEqual(Gw.growlLines({ ...sim, needs: { ...sim.needs, belly: 80 } }, {}, now), []); }
+  assert.ok(told > 10);
+});
+test('the growl has a sound that starts and ends in silence and never goes over the top, and its ripple stays small', () => {
+  const g = { k: 0.9, ms: 2400, u: 0 }, d = Be.growlSound(g, 22050); assert.equal(d.length, 52920); assert.ok(d.every((v) => Number.isFinite(v) && Math.abs(v) <= 1)); assert.ok(Math.abs(d[0]) < 0.01 && Math.abs(d.at(-1)) < 0.01); assert.ok(Math.sqrt(d.reduce((a, v) => a + v * v, 0) / d.length) > 0.05);
+  for (let u = 0; u < 1; u += 0.01) for (const v of Be.ripple({ ...g, u })) assert.ok(Math.abs(v) < 1.4); assert.deepEqual(Be.ripple(null), [0, 0]);
+});

@@ -3,21 +3,22 @@
 import * as THREE from 'three';
 import * as life from './life.js?v=20261221zzzzzzzzzzzd';
 import { keepOnScreen, inSight } from './screen.js?v=20261221zzzzzzzzzzzd';
+import { written } from './belly.js?v=20261221zzzzzzzzzzzd';
 import { makeReader } from './chat.js?v=20261221zzzzzzzzzzzd';
 import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zzzzzzzzzzzd';
 const id = (x) => document.getElementById(x);
 export function makeBubbles(camera, clip, { tall = () => [], built = () => [], high = null } = {}) {
-  const bubble = id('bubble'), qbubble = id('qbubble'), zzz = id('zzz'), fxread = id('fxread'), fxline = id('fxline'), burrowC = life.HOME, headPos = new THREE.Vector3(), tcloud = makeThoughtCloud(), read = makeReader();
+  const bubble = id('bubble'), qbubble = id('qbubble'), zzz = id('zzz'), grr = id('grr'), fxread = id('fxread'), fxline = id('fxline'), burrowC = life.HOME, headPos = new THREE.Vector3(), tcloud = makeThoughtCloud(), read = makeReader();
   let lastSaid = null, lastQSays = null, lastFTalk = null, lastQReply = null, qTalking = false, qThoughtAt = 0, qThoughtUntil = 0, qReplyAt = 0, qReplyUntil = 0;
   // his words fade out when the view has gone off to somebody else far away, or when a tree, a building or a hill is in front of him. One that only slips past does not count
   let shut = false, sinceT = 0; const atHim = new THREE.Vector3();
   function sight(t, look, x, y, z) {
     const why = look ? inSight(camera.position, look, atHim.set(x, y, z), tall(), built(), high) : '', back = atHim.set(x, y, z).project(camera).z > 1, off = !!why || back;
     if (off === shut) sinceT = t; else if (why === 'far' || back || t - sinceT > 0.4) { shut = off; sinceT = t; }
-    for (const el of [bubble, zzz, fxread, fxline]) if (el) el.style.opacity = shut ? '0' : '';
+    for (const el of [bubble, zzz, grr, fxread, fxline]) if (el) el.style.opacity = shut ? '0' : '';
     return !shut;
   }
-  return function update({ look, p, t, now, fx, fz, gy, sleepIn, beat, fbeat, fname, fpos, tk, qs, quillState, liveDream, act, liveBubble, curThought, curInterests }) {
+  return function update({ growl, look, p, t, now, fx, fz, gy, sleepIn, beat, fbeat, fname, fpos, tk, qs, quillState, liveDream, act, liveBubble, curThought, curInterests }) {
     // when the hedgehog visits they really talk: one line at a time, each over the one who says it
     let qSays = null, frogSays = null;
     if (beat) { if (beat.who === 'quill') qSays = beat.text; else frogSays = beat.text; }
@@ -70,6 +71,13 @@ export function makeBubbles(camera, clip, { tall = () => [], built = () => [], h
         qbubble.style.left = ((headPos.x * 0.5 + 0.5) * window.innerWidth) + 'px';
         qbubble.style.top = ((-headPos.y * 0.5 + 0.5) * window.innerHeight) + 'px'; keepOnScreen(qbubble);
       } else qbubble.style.display = 'none';
+    }
+    if (grr) { // his belly, written small beside it, for whoever has the sound off
+      if (growl) {
+        headPos.setFromMatrixColumn(camera.matrixWorld, 0).setY(0).setLength(0.98).add(atHim.set(fx, 0.5 + (gy || 0), fz)).project(camera); if (grr.textContent !== written(growl)) grr.textContent = written(growl);
+        grr.style.display = 'block'; grr.style.fontSize = `${Math.round(11 + 8 * growl.k)}px`; grr.style.left = `${Math.min((headPos.x * 0.5 + 0.5) * window.innerWidth, window.innerWidth - (grr.offsetWidth || 90) - 10)}px`; grr.style.top = `${(-headPos.y * 0.5 + 0.5) * window.innerHeight}px`;
+        grr.style.transform = `translate(${(Math.sin(growl.u * growl.ms * 0.041) * 2 * growl.k).toFixed(1)}px, ${(-10 * growl.u).toFixed(1)}px)`; grr.style.filter = `opacity(${Math.min(1, growl.u * 8, (1 - growl.u) * 4).toFixed(2)})`;
+      } else if (grr.style.display !== 'none') grr.style.display = 'none';
     }
     if (zzz) {
       if ((p.sleeping && sleepIn > 0.3) || p.mode === 'nap') {

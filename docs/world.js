@@ -1,5 +1,6 @@
 import { onBed } from './bedding.js?v=20261221zzzzzzzzzzzd';
 import * as THREE from 'three';
+import { growlOf, growlAt } from './belly.js?v=20261221zzzzzzzzzzzd';
 import { makeFrog } from './frog.js?v=20261221zzzzzzzzzzzd';
 import * as life from './life.js?v=20261221zzzzzzzzzzzd';
 import { danceFor, craftKindOf } from './dance.js?v=20261221zzzzzzzzzzzd';
@@ -290,10 +291,10 @@ const shot = (() => {
 })();
 if (shot) { camera.fov = shot.fov; camera.updateProjectionMatrix(); window.__shot = { ready: false }; setTimeout(() => { window.__shot.ready = true; }, 3500); }
 // a viewing aid: ?fidget=yawn&u=0.5 freezes a mannerism part-way, ?mode=type shows an activity
-const viewAid = (() => { const q = new URLSearchParams(location.search); const u = q.get('u'); return { fidget: q.get('fidget'), u: u === null ? null : Number(u), mode: q.get('mode'), pos: q.get('pos'), sail: q.get('sail') }; })();
+const viewAid = (() => { const q = new URLSearchParams(location.search); const u = q.get('u'); return { fidget: q.get('fidget'), u: u === null ? null : Number(u), mode: q.get('mode'), pos: q.get('pos'), growl: Number(q.get('growl')) || 0, sail: q.get('sail') }; })();
 const viewAidOn = !!(viewAid.fidget || viewAid.mode);
 { const q = new URLSearchParams(location.search); if (viewAidOn) { if (q.get('yaw')) view.yaw = Number(q.get('yaw')); if (q.get('pitch')) view.pitch = Number(q.get('pitch')); if (q.get('dist')) view.dist = Number(q.get('dist')); } } // a viewing aid for looking at one spot
-let heading = 0.5;
+let heading = 0.5, growlSeen = -1;
 const camTarget = new THREE.Vector3(0, 1, 0);
 
 renderer.setAnimationLoop(() => {
@@ -400,7 +401,9 @@ renderer.setAnimationLoop(() => {
   const clapped = (hearth.thunder || {}).at ? now - hearth.thunder.at : -1, still = !sceneP && !p.sleeping && !swimHere && !hands && p.mode !== 'walk', heronHere = hearth.heron ? heronAt(hearth.heron, now) : null, about = [life.visitorAt(now, sim.seed), life.strayAt(sim, now)].map((v, i) => { const b = i ? visitors.stray : visitors; return v && b && b.kind === v.kind ? { x: b.x, z: b.z, start: v.start, end: v.end, moving: b.moving, flying: b.flying } : null; }).filter(Boolean);
   const drawn = still ? gazeAt(drawnTo({ x: fx, z: fz, now, use: p.use, clap: clapped, heron: heronHere && !heronHere.gone ? { x: heronHere.x, z: heronHere.z, up: heronHere.up } : null, quill: quillSeen, guests: about }, t), fx, fz, heading) : null;
   torchFx.update(t, dt, torch, { x: fx, y: gy + foot.lift + ahead, z: fz, yaw: heading, size: FROG_SCALE }, life.daylight(now), p.mode === 'walk');
-  frog.update(t, dt, camera, { play: music || (torch ? { k: 1, hands: [null, HAND], bend: 0, nod: 0, sway: 0, puff: 0, foot: 0, mouth: 0 } : null), start: still && clapped >= 0 && clapped < 600, ...(sceneP ? motionOf(sceneP) : { gaze: drawn, feel: withQuill && !p.sleeping && p.mode !== 'walk' ? 'fond' : null }), shake: t - driedAt < 1.3 ? (t - driedAt) / 1.3 : 0, tipsy: p.sleeping ? 0 : { merry: 0.45, wobbly: 1 }[hearth.tipsy] || 0, face: sceneP ? faceFor(sceneP.feel, faceOf(hearth, p, now)) : faceOf(hearth, p, now), hurts: hearth.hurts || null, carry: Math.max(held.carry, inHand && creations.heldOut() ? 0.8 : 0), stoop: held.stoop, reachUp: held.up, hop: t < hopUntil, craftKind, dance, swimLevel, ground: swimHere ? (afloat ? afloat.y : -0.1) - sunk : gy + foot.lift, feet: foot.feet, mode: SN ? 'idle' : craftKind ? 'craft' : swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.use === 'comb' && p.mode === 'dig' ? 'turn' : p.mode, hunt: p.hunt || null, sleepPhase: p.sleepPhase || null, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
+  const growl = SN ? null : viewAid.growl ? { id: Math.floor(t / 4), k: viewAid.growl, ms: 2400, u: viewAid.u === null ? ((t % 4) * 1000) / 2400 : viewAid.u } : growlOf(sim, p, now); if (growl && growl.u >= 1) growl.k = 0;
+  if (growl && growl.k && growl.id !== growlSeen) { growlSeen = growl.id; const far = camera.position.distanceTo(frog.group.position); if (growl.u < 0.5) window.dispatchEvent(new CustomEvent('rf-growl', { detail: { ...growl, near: Math.max(0, Math.min(1, 1.25 - far / 28)) } })); }
+  frog.update(t, dt, camera, { growl: growl && growl.k ? growl : null, play: music || (torch ? { k: 1, hands: [null, HAND], bend: 0, nod: 0, sway: 0, puff: 0, foot: 0, mouth: 0 } : null), start: still && clapped >= 0 && clapped < 600, ...(sceneP ? motionOf(sceneP) : { gaze: drawn, feel: withQuill && !p.sleeping && p.mode !== 'walk' ? 'fond' : null }), shake: t - driedAt < 1.3 ? (t - driedAt) / 1.3 : 0, tipsy: p.sleeping ? 0 : { merry: 0.45, wobbly: 1 }[hearth.tipsy] || 0, face: sceneP ? faceFor(sceneP.feel, faceOf(hearth, p, now)) : faceOf(hearth, p, now), hurts: hearth.hurts || null, carry: Math.max(held.carry, inHand && creations.heldOut() ? 0.8 : 0), stoop: held.stoop, reachUp: held.up, hop: t < hopUntil, craftKind, dance, swimLevel, ground: swimHere ? (afloat ? afloat.y : -0.1) - sunk : gy + foot.lift, feet: foot.feet, mode: SN ? 'idle' : craftKind ? 'craft' : swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.use === 'comb' && p.mode === 'dig' ? 'turn' : p.mode, hunt: p.hunt || null, sleepPhase: p.sleepPhase || null, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
   for (let i = frameFns.length - 1; i >= 0; i--) {
     try { frameFns[i](t, dt); } catch (e) { console.error('frame function removed after an error', e); frameFns.splice(i, 1); }
   }
@@ -482,7 +485,7 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
 
   { const w = SN && (SN.C.part === 'see' || SN.C.part === 'after' ? SN.sc.after : SN.C.part === 'take' || SN.C.go < 3 ? SN.sc.say : null); pSaid = SN ? { ...p, text: w || null } : p; } // his words go with his hands
-  qTalking = bubbles({ look: camTarget, p: pSaid, t, now, fx, fz, gy, sleepIn, beat, fbeat, fname: ft && ft.kind, fpos: fg && fg.position, tk, qs, quillState, liveDream, act: sim.act, liveBubble: SN ? null : liveBubble, curThought, curInterests });
+  qTalking = bubbles({ growl: growl && growl.k && !p.sleeping && frog.group.visible ? growl : null, look: camTarget, p: pSaid, t, now, fx, fz, gy, sleepIn, beat, fbeat, fname: ft && ft.kind, fpos: fg && fg.position, tk, qs, quillState, liveDream, act: sim.act, liveBubble: SN ? null : liveBubble, curThought, curInterests });
   if (t - lastStatus > 1) {
     lastStatus = t;
     window.dispatchEvent(new CustomEvent('frog-status', { detail: {

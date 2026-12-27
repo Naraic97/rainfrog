@@ -515,6 +515,7 @@ window.addEventListener('rf-work', (e) => sound.work && sound.work(e.detail));
 window.addEventListener('rf-thunder', (e) => sound.thunder && sound.thunder(e.detail));
 window.addEventListener('frog-tongue', () => sound.play('tongue'));
 window.addEventListener('stream-near', (e) => sound.brook(e.detail));
+window.addEventListener('rf-growl', (e) => sound.growl && sound.growl(e.detail));
 window.addEventListener('frog-gulp', () => sound.play('gulp'));
 window.addEventListener('frog-status', (e) => {
   const s = e.detail;
