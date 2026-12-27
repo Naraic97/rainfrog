@@ -19,7 +19,7 @@ export function whereAll(m, max) {
 // He put it down an hour ago, and his last thoughts still speak of it as in his pack. Read back to him, that was enough to make him say it again, whatever the list said.
 const PLAIN = new Set('piece pieces some small little short long flat smooth loose bundle handful scrap lump few pair several more black white grey brown pale other thing things'.split(' '));
 const stem = (w) => w.replace(/(?:es|s)$/, ''), wordsOf = (n) => (String(n || '').toLowerCase().split(/\b(?:with|from|for|that|on|in)\b/)[0].match(/[a-z]{3,}/g) || []).filter((w) => !PLAIN.has(w)), headOf = (n) => { const w = wordsOf(n).at(-1); return w ? stem(w) : null; };
-const HAS = '(?:in my pack|(?:that |which )?I (?:still |now )?(?:carry|am carrying|have with me|have on me)|with me in my pack)\\b', BETWEEN = '(?:(?!\\b(?:not|never|no longer|nor|into|back|out|from|and|but|to)\\b)[^.!?;,]){0,40}?';
+const HAS = '(?:in my pack|(?:that |which )?I (?:still |now )?(?:carry|am carrying|have with me|have on me)|with me in my pack|(?:is|are) (?:still |now )?(?:in|on) my (?:hands|arms|back))\\b', BETWEEN = '(?:(?!\\b(?:not|never|no longer|nor|into|back|out|from|and|but|to)\\b)[^.!?;,]){0,40}?';
 const MEANS = /\b(?:put|putting|take|taking|gather|gathering|fetch|fetching|get|getting|pick|bring|bringing|room for|want|wish|could|would|if|no|without|had)\b[^.!?;,]*$/i;
 // the things of his that this sentence has in his pack, and that lie somewhere else: only when nothing of the kind is on him
 export function notOnHim(m, sentence) {
@@ -35,5 +35,5 @@ export function notOnHim(m, sentence) {
 }
 export function packLines(m, back = 3) {
   const by = new Map(); for (const t of (m.thoughts || []).slice(-back)) for (const s of String(t.text || '').split(/(?<=[.!?])\s+/)) for (const x of notOnHim(m, s)) by.set(x.h, { word: x.word, at: new Set([...((by.get(x.h) || {}).at || []), x.where]) });
-  return [...by.values()].map(({ word, at }) => `You have been thinking that you have ${word} in your pack. You have put it down since, and there is none on you now. Where it is: ${[...at].join('; ')}.`);
+  return [...by.values()].map(({ word, at }) => `You have been thinking that you have ${word} with you. You have put it down since, and there is none on you now. Where it is: ${[...at].join('; ')}.`);
 }
