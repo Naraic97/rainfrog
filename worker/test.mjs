@@ -6895,3 +6895,21 @@ test('Croakpad: he writes what he likes in files he names, it is typed at the ca
   let f = c; f = { ...f, pad: { ...f.pad, files: Array.from({ length: P.MAX_FILES }, (_, i) => ({ name: `File ${i}`, text: 'x', made: 1, at: i })) } }; assert.match(P.want(f, P.readPad('write | One more\nhello'), T0).problem, /no room/);
 const sim = { ...life.initialState(T0, 5), abilities: ['cafe'] }, said = brain.buildPrompt(sim, { ...a, started: T0 - 1e8 }, T0, 1, ''); assert.match(said.system, /=== CROAKPAD ===/); assert.match(said.user, /Your files in Croakpad/); assert.doesNotMatch(brain.buildPrompt({ ...sim, abilities: [] }, { ...a, started: T0 - 1e8 }, T0, 1, '').system, /CROAKPAD/);
 });
+
+test('what he says he puts away at home is really put away, and only what he names and does not mean to keep', async () => {
+  const { putAway } = await import('./src/putaway.js'), pack = [['p1', 'a handmade earthenware flask of wild berry mead'], ['p2', "a jay's blue feather"], ['p3', 'two short pieces of stick'], ['p4', 'a small piece of charcoal'], ['p5', 'a small strung bow'], ['p6', 'a smooth flat stone'], ['p7', 'a steadier peg press with its cap']].map(([id, name]) => ({ id, name }));
+  const go = (said, o = {}) => (putAway({ thought: '', puts: [], intents: [...(o.before || []), { a: 'stay', what: 'sit', said }], ...o.r }, { pack }).puts || []).map((p) => `${p.ids.join('+')} > ${p.where}`);
+  assert.deepEqual(go("setting the mead flask, the jay's feather and the short sticks down dry, and checking the pack"), ['p1+p2+p3 > the ledge in the burrow']);
+  assert.deepEqual(go('sorting the charcoal dry on the ledge'), ['p4 > the ledge in the burrow']); assert.deepEqual(go('putting the flat stone and the bow away'), ['p5+p6 > the ledge in the burrow']);
+  assert.deepEqual(go('sorting the charcoal onto the shelf, under cover', { before: [{ a: 'go', place: 'workshop' }] }), ['p4 > the workshop']);
+  assert.equal(go('emptying my pack onto the ledge')[0].split(' > ')[0].split('+').length, 7);
+  // his own words of 27 December: he meant the charcoal in the ash, and to keep the piece he held
+  assert.deepEqual(go('sorting the charcoal onto the shelf, under cover', { before: [{ a: 'go', place: 'workshop' }], r: { thought: 'My pack is nearly full, so I will keep the one piece I hold and take the three pieces from the ash by the burrow to the workshop shelf.' } }), []);
+  for (const x of ['checking that the strung bow and its cord are dry and tight, with the short sticks in my lap', 'turning over what is in my pack and keeping the flint and the charcoal dry', 'keeping the fire things put away from the dry leaves', 'setting the bow on the flat stone to see whether it rocks', 'thinking before putting the feather away', 'setting the short stick on the bare earth floor, the shavings packed in its notch, and spinning the bow drill slowly', 'sitting with the short sticks in my lap']) assert.deepEqual(go(x), [], x);
+  assert.deepEqual(go('putting the feather away', { r: { puts: [{ ids: ['p1'], where: 'burrow', why: '' }] } }), ['p1 > burrow']); assert.deepEqual(go('putting the bow away', { r: { try: { ids: ['p5'], intent: 'x' } } }), []);
+  // and all the way through: it lies on the ledge afterwards, and he has the room
+  const sim = { ...life.initialState(T0, 5), pos: { x: life.HOME.x, z: life.HOME.z } }, m = { ...brain.emptyMind(), started: T0 - 1e8, pack: pack.map((p) => ({ ...p, note: '', at: T0 - 1e6, uses: 0 })), packNext: 9 };
+net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\nI want these somewhere dry.\n=== PLAN ===\nstay in "setting the jay\'s feather and the flask down dry on the ledge"\n=== END ===') }) }); const out = await brain.think(sim, m, T0, 3, {}, env());
+  assert.equal(out.m.pack.length, 5, JSON.stringify(out.problems)); assert.deepEqual(out.m.out.filter((o) => o.place === 'burrow').map((o) => o.id).sort(), ['p1', 'p2']); assert.ok(out.m.events.some((e) => /^left .*feather.* on the ledge in the burrow$/.test(e.label || '')));
+  assert.equal(life.stayPlan(sim, 'pack', false, true).doing, 'putting his things away in the burrow'); assert.equal(life.stayPlan({ ...sim, indoors: { pack: ['x'] } }, 'pack').doing, 'looking over what he is carrying'); assert.ok([out.sim.act && out.sim.act.intent, ...(out.sim.queue || [])].some((i) => i && i.put), 'and he is seen at it');
+});

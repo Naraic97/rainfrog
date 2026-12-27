@@ -28,6 +28,7 @@ import * as fire from './fire.js';
 import * as flames from './flames.js';
 import { warmthLines, stayWarm } from './warmth.js';
 import * as quiet from './quiet.js';
+import { putAway } from './putaway.js';
 import * as hollowing from './hollowing.js';
 import { EDGE } from './kindle.js';
 import * as injuries from './injuries.js';
@@ -1856,7 +1857,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   }
   const maxSteps = sim.abilities.includes('longer_plans') ? 8 : 5;
   const r = readReply(res.text, maxSteps);
-  Object.assign(r, quiet.handwork(r, m));
+  Object.assign(r, quiet.handwork(r, m)); Object.assign(r, putAway(r, m));
   const next = { ...sim }, over = life.ashore(sim.pos);
   m = feelFor(m, r.dear);
   if (life.atSail(sim)) { for (const k of ['make', 'use', 'takeApart', 'gather', 'strike', 'twist', 'try', 'draw']) r[k] = null; r.tries = []; r.puts = []; r.picks = []; } // out on the water his hands are full
