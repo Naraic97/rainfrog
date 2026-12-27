@@ -21,7 +21,7 @@ export function feel(sim, m, now) {
   if (roof) { f += 1; why.roof = roof.under; } // dry earth, and no wind
   if (now - (m.dipAt || 0) < 25 * 60_000) f -= 3; if ((m.pack || []).some((i) => WRAP.test(i.name || '') && wetOf(i) < 45)) { f += 3; why.wrap = 3; }
   { const n = Math.min(3, (m.pack || []).filter((i) => BITS.test(i.name || '') && wetOf(i) < 45).length); if (n) { f += n * 0.8; why.bits = n; } }
-  for (const x of m.fires || []) if (alight(x)) { const d = near(x, at); if (d < (home ? 5 : 4)) { const g = (x.state === 'flames' ? 13 : 7) * (home ? 0.3 : 1 - Math.max(0, d - 1.4) / 3.4); why.fire = Math.max(why.fire || 0, g); } }
+  for (const x of m.fires || []) if (alight(x)) { const d = near(x, at); if (d < (home ? 5 : 4)) { const g = (x.state === 'flames' ? 13 : x.banked ? 3 : 7) * (home ? 0.3 : 1 - Math.max(0, d - 1.4) / 3.4); why.fire = Math.max(why.fire || 0, g); } }
   { const g = ovenWarm(m, at) * (home ? 0.3 : 1); if (g > (why.fire || 0)) { why.oven = g; why.fire = g; } }
   return { f: f + (why.fire || 0), home, sleeping: !!p.sleeping, why, t };
 }

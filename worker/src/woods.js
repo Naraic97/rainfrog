@@ -64,7 +64,7 @@ const FELT = { hazel: ['bend'], oak: ['weight', 'strong'], willow: ['weight', 's
 export const fromHands = (m, kinds, now) => kinds.reduce((o, k) => learn(o, k, FELT[k] || [], now, 'He laid sticks side by side and went over them with his hands.'), m);
 
 // ---------- what he has to go on ----------
-const LOOK = { hazel: 'the straight smooth brown wood', oak: 'the dark, rough, heavy wood', willow: 'the pale, very light wood', birch: 'the wood with white peeling bark', pine: 'the reddish wood that smells of sap', ash: 'the grey wood with black buds', yew: 'the red-brown wood', beech: 'the smooth grey wood with long thin buds', lime: 'the pale wood with fat red buds' };
+export const LOOK = { hazel: 'the straight smooth brown wood', oak: 'the dark, rough, heavy wood', willow: 'the pale, very light wood', birch: 'the wood with white peeling bark', pine: 'the reddish wood that smells of sap', ash: 'the grey wood with black buds', yew: 'the red-brown wood', beech: 'the smooth grey wood with long thin buds', lime: 'the pale wood with fat red buds' };
 export function knownLines(sim, m, now, near = []) {
   const K = m.woodKnow || {}, kinds = (l) => new Set((l || []).flatMap((i) => [i.wood, ...(i.woods || [])])), on = kinds(m.pack), shelf = kinds((m.workshop || {}).items), grows = new Set(near.map((t) => t.kind)), all = Object.keys(K).filter((k) => CARDS[k]);
   const say = (l) => l.map((k) => `${LOOK[k]} ${CARDS[k].props.filter((p) => K[k][p.id]).map((p) => p.his).join(', and ')}`).join('; '), here = all.filter((k) => on.has(k)), there = all.filter((k) => !on.has(k) && shelf.has(k)), stands = all.filter((k) => !on.has(k) && !shelf.has(k) && grows.has(k));

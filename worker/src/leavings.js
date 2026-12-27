@@ -1,0 +1,59 @@
+// What a fire leaves, and what covering it does. An open fire that burns to the end eats nearly all of its own charcoal: under two parts in a hundred of the wood's weight are left. Put out
+// halfway, it leaves the black insides of what was still burning. With earth over it no air gets in, the wood chars and cannot burn, and much more is left. Ash over a glow only slows it.
+// Everything is counted in hours of fire, as the wood is (fire.js). He is never told any of this, only what he sees.
+const H = 3600_000, r2 = (v) => Math.round(v * 100) / 100;
+// part of the wood's heat that is still in the charcoal: by weight about 2, 9 and 16 in a hundred, and charcoal gives about 1.75 times the heat of wood for its weight
+const OPEN = 0.035, QUENCHED = 0.15, BURIED = 0.28, GLOWING = 0.12;
+// how: out (burned to the end), wet (the rain, or he put it out), buried (under earth). glow: what part of its red time it had left
+export function leavings(f, how = 'out', glow = 0) {
+  const burnt = f.burnt || 0, still = f.fuel || 0, coals = f.state === 'embers' ? Math.min(4, burnt) * GLOWING * glow : 0;
+  return { coal: r2(OPEN * burnt + coals + still * (how === 'buried' ? BURIED : how === 'wet' ? QUENCHED : OPEN)), ash: how === 'wet' ? 0 : r2(burnt) };
+}
+const BLACK = 'Black, very light, and shaped like the wood it was. It squeaks, and comes off on everything.', GREY = 'Finer than any dust. It is what was left when the wood was gone, and it feels slippery between wet fingers.';
+export const coalName = (h) => (h < 0.02 ? null : h < 0.1 ? 'some crumbs of charcoal' : h < 0.3 ? 'a small piece of charcoal' : h < 1.2 ? 'some pieces of charcoal' : 'a heap of charcoal');
+export const ashName = (h) => (h < 0.3 ? null : h < 3 ? 'a pinch of soft grey ash' : h < 9 ? 'a handful of soft grey ash' : 'a heap of soft grey ash');
+// what lies there once it is cold, as things to be come across
+export function lieThere(m, f, left, now) {
+  if (!m.hap) return m; const c = coalName(left.coal), a = ashName(left.ash), add = [], at = (dx, dz) => ({ x: r2(f.x + dx), z: r2(f.z + dz), place: 'fire', at: now, uses: 0, wet: 6 });
+  if (c) add.push({ of: 'charcoal', name: c, note: BLACK, char: left.coal, ...at(0.5, 0.3), goneAt: now + 300 * H });
+  if (a) add.push({ of: 'ash', name: a, note: GREY, ...at(-0.4, 0.4), goneAt: now + 120 * H });
+  return add.length ? { ...m, hap: { ...m.hap, n: m.hap.n + add.length }, lying: [...(m.lying || []), ...add.map((x, k) => ({ id: `w${m.hap.n + k}`, ...x }))] } : m;
+}
+// ---- covering it, and opening it up ----
+const COVER = /\b(cover\w*|bur(?:y|ies|ied|ying)|heap\w*|bank\w*|smother\w*|pile\w*|pil(?:e|ing)|blanket\w*|hide|tuck\w*|shovel\w*|scoop\w*|push\w*|rak\w*|spread\w*|sprinkl\w*|scatter\w*|pat\w*|seal\w*|put\w*|lay\w*|throw\w*|pack\w*|drop\w*)\b/i;
+const OVER = /\b(over|on top|on to|onto|on|cover\w*|bur(?:y|ied|ying)|bank\w*|smother\w*|under)\b/i, EARTH = /\b(earth|soil|mud|sand|turf|turves|sods?|dirt|clay|peat|moss)\b/i, ASH = /\b(ash(?:es)?|the grey)\b(?!\s+(?:sticks?|wood|rods?|branch\w*|logs?|twigs?))/i, IT = /\b(fire|flames?|embers?|glow\w*|coals?|red|burning|it)\b/i;
+const OPENS = /\b(dig\w*|open\w*|uncover\w*|scrap\w*|clear\w*|brush\w*|rak\w*|lift\w*|pull\w*|take|look\w*|poke\w*|stir\w*|blow\w*|break\w*|sweep\w*|move|push\w*)\b/i, SOFT = (i) => EARTH.test(i.name || '') && !i.fired && !/\b(bowl|pot|cup|jug|drum|brick\w*|tile|face|dry|dried|hard|baked)\b/i.test(i.name || '');
+export function cover(req, items, f, now, glowH) {
+  if (!f || f.tree) return null; const s = String(req.intent || ''), set = (x) => (fires) => fires.map((y) => (y.id === f.id ? { ...y, ...x } : y));
+  if (f.buried) {
+    if (!OPENS.test(s) || !/\b(fire|earth|soil|mound|heap|mud|sand|turf|charcoal|under\w*|inside|it)\b/i.test(s)) return null;
+    // air gets in again. What has not charred yet takes fire
+    const past = Math.min(1, (now - f.buried) / Math.max(1, f.emberUntil - f.buried)), left = r2((f.fuel || 0) * (1 - past));
+    return left > 0.3 ? { fires: set({ state: 'flames', buried: undefined, leave: undefined, fuel: left, burnt: r2((f.burnt || 0) + f.fuel - left), last: now }), fact: 'Thick smoke came out where he opened it. The wood under there was black all over and glowing at the edges, and a moment after the air reached it, it was burning again.' } : { fires: set({ state: 'out', outAt: now, buried: undefined, leave: { ...f.leave } }), fact: 'The earth was warm to his hands. Under it there was no red left, and it was all black.' };
+  }
+  if (f.state === 'embers' && f.banked && OPENS.test(s) && !EARTH.test(s) && !(COVER.test(s) && ASH.test(s) && /\b(more|over|again|on top)\b/i.test(s))) return { fires: set({ banked: undefined, emberUntil: now + Math.max(0.2 * H, (f.emberUntil - now) / 3) }), fact: 'The grey slid away, and it was red underneath, as red as when he had covered it.' };
+  if (!COVER.test(s) || !OVER.test(s) || !IT.test(s)) return null;
+  const soil = EARTH.test(s), held = items.find((i) => (soil ? SOFT(i) : /\bash(?:es)?\b/i.test(i.name || '') && !i.wood)), used = held ? [held.id] : [];
+  if (soil && !/\b(clay|pot|bowl)\b[^.;]*\b(in|into|inside|under)\b[^.;]*\b(fire|flames?|embers?)\b/i.test(s)) {
+    const hours = Math.min(8, 2 + (f.fuel || 0)), glow = f.state === 'embers' ? Math.max(0, Math.min(1, (f.emberUntil - now) / H / glowH / (f.banked ? 3 : 1))) : 0;
+    return { used, fires: set({ state: 'embers', buried: now, banked: undefined, leave: leavings(f, 'buried', glow), emberUntil: now + hours * H, hot: 420, last: now }), fact: `${f.state === 'flames' ? 'The flames went under one after another. White smoke pushed out through the cracks, and where he patted them shut it came out somewhere else, thinner each time.' : 'The red went out of sight. A little smoke came through, and then none.'} It is a dark heap now, and warm on top.` };
+  }
+  if (ASH.test(s) && f.state === 'embers' && !f.banked && (held || (f.burnt || 0) >= 0.3)) return { used, fires: set({ banked: now, emberUntil: now + Math.max(0, f.emberUntil - now) * 3 }), fact: 'The grey closed over the red until no light came through at all. It looks quite dead. A hand held over it is warm.' };
+  if (ASH.test(s) && f.state === 'flames') return { used, fires: set({}), fact: 'The ash slid down between the burning sticks. The flames ducked, and came up again beside it.' };
+  return null;
+}
+// ---- what he sees of it ---- as it stood when he last looked, and which wood he has watched go down
+const level = (f) => (f.buried ? 'buried' : f.state === 'flames' ? (f.fuel > 4 ? 'high' : f.fuel > 1 ? 'well' : 'low') : f.state === 'embers' ? (f.banked ? 'grey' : 'glow') : 'cold');
+const BURNS = ['high', 'well', 'low'], FOUND = { low: 'burning low, with little left in it', glow: 'down to a red glow', cold: 'cold and grey', grey: 'grey all over' };
+export function lookAt(m, f, now) {
+  if (f.tree) return { f, m }; const l = level(f), was = f.saw; let o = m, event = null; if (was && was.level === l && now - was.at < 4 * 60_000) return { f, m };
+  if (was && was.level !== l && now - was.at > 20 * 60_000 && FOUND[l]) event = { t: now, kind: 'fire', label: `came back to his fire and it was ${FOUND[l]}`, text: null };
+  if (was && BURNS.includes(was.level) && l === 'cold' && now - was.at > 20 * 60_000) o = { ...o, fireLost: now };
+  if (was && BURNS.includes(was.level) && !BURNS.includes(l) && l !== 'buried' && now - was.at < H && f.wood && !f.mixed) o = { ...o, fireSeen: { ...(o.fireSeen || {}), [f.wood]: now } };
+  return { f: { ...f, saw: { level: l, at: now } }, m: o, event };
+}
+const LASTS = (k) => (k >= 1.4 ? 'burned slowly, and glowed long after' : k >= 0.85 ? 'burned for a fair while' : 'was very soon gone');
+export function sawLines(m, WOOD, LOOK, now) {
+  const seen = Object.keys(m.fireSeen || {}).filter((k) => LOOK[k]), out = []; if (seen.length) out.push(`What you have watched burn down in fires of yours: ${seen.map((k) => `${LOOK[k]} ${LASTS(WOOD[k])}`).join('; ')}.`);
+  if (m.fireLost && now - m.fireLost < 72 * H) out.push('The last time you went away from a fire that was burning, it was cold when you came back.'); return out;
+}
