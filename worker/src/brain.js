@@ -114,6 +114,7 @@ import * as sewing from './sewing.js';
 import * as pines from './pines.js';
 import { roomOf } from './sewing.js';
 import { goesSoFar } from './spinning.js';
+import { lyingThere, together, lifted } from './pickings.js';
 import { nettlesUp } from '../../docs/nettles.js';
 import * as thatch from './thatch.js';
 import * as present from './present.js';
@@ -2035,6 +2036,19 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   const haul = r.gather && r.gather.lay ? leaveSpot(r.gather.lay, creations, sim.found, m.fires, sim, now) : null, before = pack, arms = haul ? 1 : 0;
   if (r.gather && r.gather.lay && !haul && pack.length >= roomOf({ pack })) { problems.push(`GATHER: your pack is full, and you could not tell where "${r.gather.lay}" would be, so you left it`); r.gather = null; }
   else if (haul && (haul.id === 'workshop' ? ((shelfed || btn.workshop || m.workshop || {}).items || []).filter((i) => i.where === 'shelf').length >= shelf.MAX_SHELF : haul.id !== 'burrow' && weathering.leftOut(out).length >= weathering.MAX_OUT)) { problems.push(`GATHER: there is no room left for it ${haul.at}, so you left it`); r.gather = null; }
+  // what lies there and does not grow: charcoal in the ash of a fire, a feather, a cone (pickings.js)
+  if (r.gather && !life.atSail(sim)) {
+    const g = r.gather, here0 = life.pose(sim, now), P = gatherAt2(sim)[g.where] && life.PLACES[g.where], at = P || spotFor(sim, m, g.said, now), got = lyingThere(m, out, g, at && Number.isFinite(at.x) ? at : null, here0, !gatherable(g.name));
+    if (got.length) {
+      if (pack.length >= roomOf({ pack }) + arms) problems.push('GATHER: your pack is full. Say where you would set it down, or use something from it first.');
+      else {
+        const ids = new Set(got.map((i) => i.id)), it = together(got.map(lifted)), spot = got[0], n = got.length; out = out.filter((i) => !ids.has(i.id)); if (m.lying) m = { ...m, lying: m.lying.filter((i) => !ids.has(i.id)) };
+        pack = [...pack, { ...it, key: weathering.conditionOf(it).key, tookAt: now }]; inHands('pick', it, spot, spot.id);
+        add(`went to where ${spot.name} lay${spot.place === 'fire' ? ' in the ash' : ''} and gathered ${n > 1 ? 'all of it' : /s$|\bsome\b/i.test(spot.name) ? 'them' : 'it'} up`, 'make'); events[events.length - 1] = { ...events.at(-1), text: `${it.name[0].toUpperCase()}${it.name.slice(1)}: ${weathering.conditionOf(it).text}.` };
+      }
+      r.gather = null;
+    }
+  }
   // out where nothing has a name: he walks there and takes what really lies there (wherever.js)
   if (r.gather && !gatherAt2(sim)[r.gather.where]) {
     const W = spotFor(sim, m, r.gather.said, now), id = W && (W.place || trial.placeNear(Object.fromEntries(Object.entries(life.PLACES).filter(([k]) => gatherAt2(sim)[k])), W.x, W.z, 3.2));

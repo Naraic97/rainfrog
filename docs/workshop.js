@@ -2,6 +2,7 @@
 // Drawn here, from what the always-on part says is on the bench and what the radio is doing. The frog cannot change this file.
 import { PLACES } from './life.js?v=20261221zzzzzzzzzzzs';
 import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzzs';
+import { isBow } from './turns.js?v=20261221zzzzzzzzzzzs';
 import { buildModel } from './shapes.js?v=20261221zzzzzzzzzzzs';
 
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
@@ -77,7 +78,7 @@ export function makeWorkshop(THREE, scene) {
   };
   const shown = new THREE.Group(); scene.add(shown);
   // things are the size they are: a stick is long wherever it lies, a seed is small, and a shelf only takes what will go on it
-  const sizeOf = (it) => { const n = it.name || '', long = /\b(sticks?|branch(?:es)?|rods?|poles?|canes?|reeds?|withies|vines?|stems?|spear|bow)\b/i.test(n) && !/\b(small|short|split|drum)\b/i.test(n), tiny = /\b(seeds?|pips?|beads?|berr(?:y|ies)|nuts?|feather|leaf|tooth|shell)\b/i.test(n); return it.where === 'shelf' ? (long ? 0.4 : tiny ? 0.2 : 0.29) : it.where === 'offered' ? (long ? 0.86 : tiny ? 0.24 : 0.5) : long ? 0.6 : tiny ? 0.2 : 0.36; };
+  const sizeOf = (it) => { const n = it.name || '', long = /\b(sticks?|branch(?:es)?|rods?|poles?|canes?|reeds?|withies|vines?|stems?|spear|bow)\b/i.test(n) && (isBow(it) || !/\b(small|short|split|drum)\b/i.test(n)), tiny = /\b(seeds?|pips?|beads?|berr(?:y|ies)|nuts?|feather|leaf|tooth|shell)\b/i.test(n); return it.where === 'shelf' ? (long ? 0.4 : tiny ? 0.2 : 0.29) : it.where === 'offered' ? (long ? 0.86 : tiny ? 0.24 : 0.5) : long ? 0.6 : tiny ? 0.2 : 0.36; };
   let sig = '';
   function setItems(items) {
     const s = items.map((i) => i.id + i.where + (i.model ? (i.model.rope || i.model.pot || i.model.lump || i.model.bit ? JSON.stringify(i.model.rope || i.model.pot || i.model.lump || i.model.bit) : `m${(i.model.parts || []).length},${i.model.big || ''}${i.model.n || ''}${(i.model.parts || []).filter((p) => p.shape === 'chip').map((p) => p.size[0])}`) : '')).join('|');

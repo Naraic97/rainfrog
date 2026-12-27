@@ -3,7 +3,8 @@
 const smooth = (u) => { const k = Math.max(0, Math.min(1, u)); return k * k * (3 - 2 * k); }, mix = (a, b, u) => a + (b - a) * u, near = (p, d) => [p.x + d[0], p.y + d[1], p.z + d[2]];
 const mixAll = (a, b, u) => { const o = {}; for (const k of ['x', 'y', 'z', 'rx', 'ry', 'rz', 's']) o[k] = mix(a[k] ?? (k === 's' ? 1 : 0), b[k] ?? (k === 's' ? 1 : 0), u); return o; };
 const TOP = /\b(?:cup|bowl|dish|mortar)\b/i, FLINT = /\b(?:flint|flake|chips?|blade|knife)\b/i, STONE = /\b(?:stone|rock|slate|slab)\b/i;
-export const BOW = 1.25, AT = { x: -0.04, z: 1.62 }, PILE = { x: 0.52, z: 1.72 };
+export const BOW = 1.7, AT = { x: -0.04, z: 1.62 }, PILE = { x: 0.52, z: 1.72 };
+export const isBow = (o) => { const h = String((o && o.name) || '').split(/\b(?:with|tied|bound|on|in|from|for)\b/i)[0]; return /\bbow\b/i.test(h) && !/\b(?:stick|drill|broken|bowl)\b/i.test(h); };
 // how long each thing is, beside him, who is about two high and two wide. A small cup is as wide as both his hands, and a chip of flint is as long as two of his fingers
 export const sizeOf = (role, o) => { const n = (o && o.name) || ''; return role === 'bow' ? BOW : role === 'cap' ? 0.4 : role === 'pile' ? 0.32 : role === 'pinch' ? 0.15 : role === 'heap' ? 0.3 : TOP.test(n) ? 0.54 : FLINT.test(n) ? (/\bchips?\b/i.test(n) ? 0.2 : 0.26) : STONE.test(n) ? 0.72 : role === 'up' ? 0.58 : /\b(?:short|peg)\b/i.test(n) ? 0.74 : 0.95; };
 const REST = { wood: { x: -0.86, z: 1.3, ry: 0.75 }, edge: { x: 0.24, z: 2.12, ry: 0.4 }, base: { x: -0.6, z: 1.85, ry: 0.15 }, up: { x: 0.72, z: 2.02, ry: 0.35 }, bow: { x: 1.16, z: 1.5, ry: 0.95 }, cap: { x: 0.98, z: 1.02, ry: 0.3 } };

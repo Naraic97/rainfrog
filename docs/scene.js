@@ -1,7 +1,7 @@
 // Something he tried, played from beginning to end: he takes it up and looks, does what he did as often and as hard as he did it, sees what came of it, and says so.
 // The same steps are used on the island while it happens and for looking at it again later (watch.js). Only drawing: it decides nothing. The frog cannot change this file.
 import { bent, makeBendy, makeStrand } from './bendy.js?v=20261221zzzzzzzzzzzs';
-import { posed, thingsOf, measured } from './turns.js?v=20261221zzzzzzzzzzzs';
+import { BOW, isBow, posed, thingsOf, measured } from './turns.js?v=20261221zzzzzzzzzzzs';
 const smooth = (u) => { const k = Math.max(0, Math.min(1, u)); return k * k * (3 - 2 * k); }, mix = (a, b, u) => a + (b - a) * u;
 // how long one go of each takes, how often it is done when he did not say, what is heard when it lands, and what flies off it
 export const ACT = {
@@ -10,7 +10,7 @@ export const ACT = {
   pack: { beat: 1.5, n: 3, snd: 'rustle', fx: null },
   drop: { beat: 2.2, n: 1, snd: 'thud' }, shake: { beat: 0.45, n: 8, snd: 'rustle' }, join: { beat: 2.6, n: 2, snd: null }, look: { beat: 3.2, n: 2, snd: null }, throw: { beat: 2.6, n: 1, snd: null }, shoot: { beat: 3.4, n: 1, snd: 'rustle' },
 };
-const BOW = 1.6; // the string goes round the stick, and he has it by the end
+// the string goes round the stick, and he has it by the end
 const TAKE = 3, SEE = 2.6, AFTER = 5.5, LIVE_AFTER = 12;
 export const goes = (sc) => Math.max(1, sc.n || (ACT[sc.act] || ACT.look).n);
 const ARROW = 1.1, LOOSE = { throw: 0.56, shoot: 0.6 }; // how long an arrow is drawn, and when in each go it leaves his hand
@@ -209,7 +209,7 @@ export function makeProps(THREE, scene, build) {
     update(id0, sc0, S, C, at, stood) {
       const sc = sc0, id = id0; if (sc.legs) return this.inTurn(id, sc, S, C, at);
       if (key !== id) { clear(); key = id; const add = (k, o, big, full) => { if (o) { G[k] = fit(o, big, full); holder.add(G[k]); } }; const long = /\b(spear|javelin)\b/i.test((sc.tool || {}).name || ''), shot = sc.act === 'shoot'; const V = giving(sc), breaks = !V && sc.end === 'broke' ? (sc.broke === 'tool' ? 'tool' : 'work') : null;
-        if (V) { const y = loose(V.key, V.host, V.stick ? 1.4 : 1.05, V.stick); sizes.set(String(sc.at), { len: y.len, r: y.thick, ry: y.wideY, rz: y.wideZ }); if (sizes.size > 40) sizes.delete(sizes.keys().next().value); const o = sc[V.key === 'work' ? 'tool' : 'work']; if (V.cord) { cord = makeStrand(THREE, cordLook(V.cord)); holder.add(cord.mesh); } else if (o) { add('spare', o, 0.8); } } else for (const [k, o, big, full] of [['work', sc.work, shot ? 2 : sc.bow || sc.act === 'pack' ? 0.8 : 1.05, shot], ['tool', sc.tool, long ? 2.1 : shot ? ARROW : sc.act === 'pack' || BITS.test((sc.tool || {}).name || '') ? 0.3 : 1.05, long || shot]]) { if (o && breaks === k && !shot) loose(k, o, big, full); else add(k, o, big, full); } if (shot && G.tool) thicken(G.tool); if (shot && G.work) stringOf(G.work); if (sc.cord && !V) { cord = makeStrand(THREE, cordLook(sc.cord)); holder.add(cord.mesh); } add('bow', sc.bow, BOW, true); add('heap', sc.heap, 0.3); if (sc.red && sc.act === 'drill') { spark ||= makeSpark(); holder.add(spark.group); } // a bow is as long as he is wide, and a spear is longer than he is high
+        if (V) { const y = loose(V.key, V.host, V.stick ? 1.4 : 1.05, V.stick); sizes.set(String(sc.at), { len: y.len, r: y.thick, ry: y.wideY, rz: y.wideZ }); if (sizes.size > 40) sizes.delete(sizes.keys().next().value); const o = sc[V.key === 'work' ? 'tool' : 'work']; if (V.cord) { cord = makeStrand(THREE, cordLook(V.cord)); holder.add(cord.mesh); } else if (o) { add('spare', o, 0.8); } } else for (const [k, o, big, full] of [['work', sc.work, shot ? 2 : isBow(sc.work) ? BOW : sc.bow || sc.act === 'pack' ? 0.8 : 1.05, shot || isBow(sc.work)], ['tool', sc.tool, long ? 2.1 : isBow(sc.tool) ? BOW : shot ? ARROW : sc.act === 'pack' || BITS.test((sc.tool || {}).name || '') ? 0.3 : 1.05, long || shot || isBow(sc.tool)]]) { if (o && breaks === k && !shot) loose(k, o, big, full); else add(k, o, big, full); } if (shot && G.tool) thicken(G.tool); if (shot && G.work) stringOf(G.work); if (sc.cord && !V) { cord = makeStrand(THREE, cordLook(sc.cord)); holder.add(cord.mesh); } add('bow', sc.bow, BOW, true); add('heap', sc.heap, 0.3); if (sc.red && sc.act === 'drill') { spark ||= makeSpark(); holder.add(spark.group); } // a bow is as long as he is wide, and a spear is longer than he is high
         if (stood) add('on', sc.on, 1.5); if (sc.got) add('got', sc.got, 1.05); }
       holder.visible = true; holder.position.set(at.x, at.y, at.z); holder.rotation.set(0, at.yaw, 0); holder.scale.setScalar(at.size);
       const late = C.part === 'see' || C.part === 'after', put = (g, P) => { if (!g) return; g.visible = true; g.position.set(P.x, P.y, P.z); g.rotation.set(P.rx || 0, P.ry || 0, P.rz || 0, 'YXZ'); g.userData.inner.rotation.x = P.spin || 0; g.scale.set(1, P.squash || 1, 1); if (P.base) g.position.y = g.userData.half + (P.lift || 0); if (P.fly && at.ground) g.position.y += P.fly * at.ground(P.x, P.z); };

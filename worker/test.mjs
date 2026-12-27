@@ -4773,7 +4773,8 @@ test('what he walks somewhere to do, he is seen doing when he gets there', async
   const busy = await brain.tryStep(at('work'), m, T0, env()); assert.equal(busy.sim.queue.length, 1, 'he is at it already');
   assert.deepEqual(W.inHands({ ids: ['o1', 'o2'], names: ['a smooth flat stone', 'crude clay pot'], intent: "tap the crude clay pot's side with the smooth flat stone, close to the hole" }).ids, ['o2', 'o1']);
   assert.equal(F.kindOfWork("tap the crude clay pot's side with the smooth flat stone", ['crude clay pot']), 'tap'); assert.equal(F.kindOfWork('lash the two crossed sticks with the long vines', ['two sticks', 'vines']), 'weave');
-  for (const k of ['wash', 'tap', 'weave', 'hands']) for (const x of A.moves(k, 3.3)) assert.ok([x.x, x.y, x.z, x.tip].every(Number.isFinite));
+  for (const k of ['wash', 'tap', 'weave', 'hands']) for (const b of [null, 0.4]) { const M = A.moves(k, 3.3, 0.9, b); assert.ok([...M.at.flatMap((x) => [x.x, x.y, x.z, x.rx, x.ry, x.rz]), ...M.L, ...M.R].every(Number.isFinite)); assert.ok(M.L[0] < 0 && M.R[0] > 0, 'a hand at each side'); }
+  assert.ok(A.lengthIn({ name: 'a small strung bow' }) > 1.5 && A.lengthIn({ name: 'a clay bowl' }) < 1);
 });
 test('the reason he gives and the pieces he names go all the way through to his things, and so does a drink from a tree', async () => {
   const pack = [{ id: 'p1', name: 'a long stick', wood: 'oak', wet: 10, at: T0 }, { id: 'p2', name: 'a grey stick', wood: 'ash', wet: 10, at: T0 }, { id: 'p3', name: 'a tough vine', wet: 40, at: T0 }], S = life.PLACES.stream, sim = { ...life.initialState(T0), pos: { x: S.x + 3, z: S.z } };
@@ -6840,4 +6841,17 @@ test('a woven trap is drawn as one, with its mouth as its words say and what has
   for (const name of ['a snare of cord', 'a box trap for a mouse', 'a fishing net', 'a crushed fish trap', 'a stone', 'a beetle trap']) assert.ok(!bit({ id: 'p1', name, note: 'by the reeds' }), name);
   assert.equal(SH.cleanModel({ v: 3, parts: [], bit: { k: 'woven', as: 'trap', got: ['constructor', 'fish', 7] } }).bit.got.length, 1);
   const at = life.PLACES.lake; if (at) { const s = { ...life.initialState(T0, 7) }, r = Fi.work({ pack: [] }, s, { intent: 'to sink the trap in the water' }, [t], [], { x: at.x, z: at.z }, T0); if (r && r.leave) assert.ok(r.leave.at2, 'it lies somewhere with a name'); }
+});
+
+test('charcoal lying in the ash of an old fire can be gathered up, all of it as one heap, and carried home when his pack is full', async () => {
+  const sim = { ...life.initialState(T0, 5), pos: { x: 7, z: -5.8 } }, coal = (id, x, z, seen = true) => ({ id, name: 'some pieces of charcoal', note: 'Black.', char: 0.5, wet: 60, x, z, y: 0, place: 'fire', wild: seen, at2: 'in the ash where your fire was', leftAt: T0 - 1e7, goneAt: T0 + 1e9, at: T0 - 1e7, uses: 0 });
+  const m0 = { ...brain.emptyMind(), started: T0 - 1e8, out: [coal('w34', -8.64, 3.05), coal('w41', -9.3, 3.31), { ...coal('w35', -10.1, 3.5), name: 'a heap of grey ash', char: undefined }, coal('w32', 3.68, -1.9)], lying: [coal('w38', 0.18, -6.46, false)], fires: [{ id: 'f3', x: -9.976, z: 2.767, state: 'out', fuel: 0 }] };
+  const go = async (line, m = m0) => { net({ model: () => ({ status: 200, body: okBody(`=== THOUGHT ===\nI will fetch it.\n=== PLAN ===\nwander\n=== GATHER ===\n${line}\n=== END ===`) }) }); return brain.think(sim, m, T0, 3, {}, env()); };
+  let r = await go('the heap of grey ash | the charcoal'); assert.equal(r.m.pack.length, 1, JSON.stringify(r.problems)); assert.equal(r.m.pack[0].name, 'some pieces of charcoal'); assert.equal(r.m.pack[0].char, 1); assert.ok(!r.m.out.some((i) => ['w34', 'w41'].includes(i.id)) && r.m.out.some((i) => i.id === 'w35') && r.m.out.some((i) => i.id === 'w32')); assert.ok(r.m.events.some((e) => /gathered all of it up/.test(e.label)));
+  r = await go('burrow | the pieces of charcoal'); assert.equal(r.m.pack.length, 1, JSON.stringify(r.problems)); assert.ok(!r.m.out.some((i) => i.id === 'w32'), 'the nearest that he has seen');
+  const full = { ...m0, pack: Array.from({ length: 8 }, (_, k) => ({ id: `p${k + 1}`, name: `a thing ${k}`, note: '', at: T0, uses: 0 })), packNext: 9 };
+  r = await go('the old fire | some pieces of charcoal | the burrow', full); assert.equal(r.m.pack.length, 8); assert.ok(r.m.out.some((i) => i.home || i.place === 'burrow' && /charcoal/.test(i.name)), JSON.stringify(r.problems));
+  r = await go('the old fire | some pieces of charcoal', full); assert.ok(r.problems.some((x) => /pack is full/.test(x)));
+  r = await go('pond | charcoal', { ...m0, out: [], lying: [] }); assert.equal((r.m.pack || []).length, 0);
+  const { coalThere } = await import('./src/pickings.js'), f = coalThere({ events: [{ t: 1, kind: 'make', label: 'looked for some pieces of charcoal by the heap of grey ash and came away with nothing', text: 'Nothing of that kind lay there or grew there.' }] }); assert.match(f.events[0].label, /left it lying/); assert.equal(coalThere(f), f);
 });
