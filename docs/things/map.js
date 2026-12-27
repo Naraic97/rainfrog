@@ -1,5 +1,5 @@
-import { PLACES } from '../life.js?v=20261221zzzzzzzzzzzu';
-import { heightAt } from '../terrain.js?v=20261221zzzzzzzzzzzu';
+import { PLACES } from '../life.js?v=20261221zzzzzzzzzzzv';
+import { heightAt } from '../terrain.js?v=20261221zzzzzzzzzzzv';
 
 export default function (ctx) {
   const { THREE, scene, onFrame } = ctx;

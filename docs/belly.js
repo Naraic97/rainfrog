@@ -1,7 +1,7 @@
 // His belly, when there is little in it: when it grumbles, how loud, and what is seen and heard of it.
 // It follows from how hungry he is and the clock alone, so everybody watching sees the same one, and he can be told of the same one.
 // The frog cannot change this file.
-import { rnd } from './life.js?v=20261221zzzzzzzzzzzu';
+import { rnd } from './life.js?v=20261221zzzzzzzzzzzv';
 export const PECKISH = 45; // above this there is enough in him to keep it quiet
 export const SLOT = 30_000;
 const clamp = (v) => Math.min(1, Math.max(0, v));

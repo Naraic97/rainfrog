@@ -1,15 +1,15 @@
 // The land behind the high ridge: the open heath with the leaning stone, the lake with its two brooks and the old alder, and the rough ground all along the coast from there round to the wood
 // and the marsh. Plain scenery from fixed seeds, given as it lies now (terrain.js has the shape of the ground). The frog cannot change this file.
-import { nearestLast, thins } from './thinned.js?v=20261221zzzzzzzzzzzu';
-import { windy } from './breeze.js?v=20261221zzzzzzzzzzzu';
-import { PLACES } from './life.js?v=20261221zzzzzzzzzzzu';
-import { waterMaterial, withDepth } from './water.js?v=20261221zzzzzzzzzzzu';
-import { inland, narrow } from './widen.js?v=20261221zzzzzzzzzzzu';
-import { strip, runs } from './stream.js?v=20261221zzzzzzzzzzzu';
-import { foliage } from './handmade.js?v=20261221zzzzzzzzzzzu';
-import { leafOn } from './leaves.js?v=20261221zzzzzzzzzzzu';
-import { TREES } from './trees.js?v=20261221zzzzzzzzzzzu';
-import { heightAt, streamAt, lakeOut, brookAt, BROOKS, LAKE, ISLET, HEATH, LEANER, ALDER } from './terrain.js?v=20261221zzzzzzzzzzzu';
+import { nearestLast, thins } from './thinned.js?v=20261221zzzzzzzzzzzv';
+import { windy } from './breeze.js?v=20261221zzzzzzzzzzzv';
+import { PLACES } from './life.js?v=20261221zzzzzzzzzzzv';
+import { waterMaterial, withDepth } from './water.js?v=20261221zzzzzzzzzzzv';
+import { inland, narrow } from './widen.js?v=20261221zzzzzzzzzzzv';
+import { strip, runs } from './stream.js?v=20261221zzzzzzzzzzzv';
+import { foliage } from './handmade.js?v=20261221zzzzzzzzzzzv';
+import { leafOn } from './leaves.js?v=20261221zzzzzzzzzzzv';
+import { TREES } from './trees.js?v=20261221zzzzzzzzzzzv';
+import { heightAt, streamAt, lakeOut, brookAt, BROOKS, LAKE, ISLET, HEATH, LEANER, ALDER } from './terrain.js?v=20261221zzzzzzzzzzzv';
 const near = (x, z, p) => Math.hypot(x - p.x, z - p.z), ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // the thin sandy ways over the heath: they come up from under the ridge, meet by the leaning stone and go on toward the sea and down to the brook
 const WAYS = [[[-26.8, -4.4], [-29, -5.4], [HEATH.x, HEATH.z], [-34.2, -8.6], [-35.4, -11.4]], [[HEATH.x, HEATH.z], [-32.8, -3], [-31, -0.6], [-30.6, 2]], [[-34.2, -8.6], [-31.4, -10.8], [-28.6, -12.4]]];
