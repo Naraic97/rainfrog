@@ -36,6 +36,7 @@ import { growStep } from './timber.js';
 import { broodStep } from './brood.js';
 import { deedStep, unstick } from './quillife.js';
 import { giveFrom, homeOf, mendWhispers, routeNotes, wholeName } from './quill.js';
+import { pelletStep } from './pellets.js';
 import { burntTree, happenStep, bugStep, cropAt, restingPlace } from './happenings.js';
 import { clearStep } from './clearground.js';
 import { fungiStep, sickNeeds } from './fungi.js';
@@ -108,6 +109,7 @@ export const SYSTEMS = [
   ['body', (sim, m, now, o) => tick(sim, m, now, o.wake || 0)],
   ['new marks', (sim, m, now) => marksStep(sim, m, now)],
   ['water', (sim, m, now) => waterStep(sim, m, now)],
+  ['pellets', (sim, m, now) => ({ sim, m: pelletStep(sim, m, now) })],
   ['happenings', (sim, m, now, o) => happenStep(sim, m, now, o.rnd)],
   ['tides', (sim, m, now, o) => shoreStep(sim, m, now, o.rnd)],
   ['what there is to gather', (sim, m, now) => { const p = life.pose(sim, now), r = mealStep(sim, m, now); return { sim: r.sim, m: stockStep(r.m, p.sleeping || life.atSail(sim) ? null : placeNear(life.PLACES, p.x, p.z), now) }; }],
