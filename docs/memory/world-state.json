@@ -1,28 +1,16 @@
 {
- "t": 1798353602831,
+ "t": 1798360808562,
  "pos": {
-  "name": "the workshop",
-  "x": -11.56,
-  "z": 3.23,
-  "uses": {
-   "workbench": {
-    "doing": "working at the workbench",
-    "minutes": 8,
-    "cooldown": 5,
-    "restores": {
-     "curiosity": 22,
-     "comfort": 4
-    }
-   }
-  }
+  "x": -15.011095720461212,
+  "z": 6.570062987474153
  },
- "yaw": -1.1604991811485852,
+ "yaw": 0.9317681851537554,
  "needs": {
-  "belly": 61.436460880533616,
-  "rest": 82.98191224191112,
-  "social": 72.00848418897752,
+  "belly": 69.07128865831125,
+  "rest": 93.18428101474329,
+  "social": 91.73136221580715,
   "curiosity": 100,
-  "comfort": 99.85170211919191
+  "comfort": 100
  },
  "cooldowns": {
   "berrybush:pick": 1798322969176.2346,
@@ -31,8 +19,8 @@
   "shallows:forage": 1798347999905.8267,
   "wander": 1798338746091.221,
   "think": 1798352059555.2102,
-  "workshop:workbench": 1798353730373.2102,
-  "bugpatch:feed": 1798352550579.1223,
+  "workshop:workbench": 1798360446468.1445,
+  "bugpatch:feed": 1798362143634.1638,
   "cafe:browse": 1798249083143.4026,
   "greet:v332985": 1798130866265.7139,
   "greet:quill": 1798165328937.4507,
@@ -56,50 +44,84 @@
   "nook:readbook": 1798260195077.3853,
   "stray:southwest": 1798710586454.0747,
   "shore:comb": 1798224939942.2556,
-  "burrow:in": 1798350600873.2102,
+  "burrow:in": 1798357008624.2102,
   "greet:v333011": 1798271519456.5881,
   "stray:northeast": 1798813133516.05,
   "greet:v333018": 1798312469179.4229,
   "touch:cmy3xkt0e": 1798305457134.011,
   "greet:v333026": 1798354197035.3462,
-  "greet:v333028": 1798363523418.867
+  "greet:v333028": 1798363523418.867,
+  "greet:v333029": 1798368573157.863
  },
  "queue": [
-  {
-   "a": "go",
-   "place": "workshop"
-  },
   {
    "a": "use",
    "place": "workshop"
   },
   {
-   "a": "think",
-   "text": "Scrape a pinch of fine shavings from the pale stick with the flint flake, and pack it into the notch under the peg."
+   "a": "think"
   },
   {
-   "a": "say",
-   "text": "If a red point shows, I will lean in and blow on it while it is still lit."
+   "a": "go",
+   "place": "burrow"
   }
  ],
  "recent": [
-  "go",
+  "use:workshop",
   "go",
   "go",
   "use:workshop",
-  "greet",
   "go",
-  "use:workshop",
-  "think"
+  "go",
+  "think",
+  "use:workshop"
  ],
  "act": {
-  "kind": "think",
-  "place": null,
+  "kind": "use",
+  "place": "workshop",
   "segs": [
    {
+    "k": "walk",
+    "start": 1798360646066,
+    "end": 1798360649343.1804,
+    "from": {
+     "x": -15.011095720461212,
+     "z": 6.570062987474153
+    },
+    "to": {
+     "x": -11.2,
+     "z": 5.6000000000000005
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798360649343.1804,
+    "end": 1798360651340.8352,
+    "from": {
+     "x": -11.2,
+     "z": 5.6000000000000005
+    },
+    "to": {
+     "name": "the workshop",
+     "x": -11.56,
+     "z": 3.23,
+     "uses": {
+      "workbench": {
+       "doing": "working at the workbench",
+       "minutes": 8,
+       "cooldown": 5,
+       "restores": {
+        "curiosity": 22,
+        "comfort": 4
+       }
+      }
+     }
+    }
+   },
+   {
     "k": "do",
-    "start": 1798353430373.2102,
-    "end": 1798353790373.2102,
+    "start": 1798360651340.8352,
+    "end": 1798361131340.8352,
     "at": {
      "name": "the workshop",
      "x": -11.56,
@@ -116,22 +138,23 @@
       }
      }
     },
-    "planned": 360000,
-    "use": "think",
-    "doing": "sitting and thinking",
+    "planned": 480000,
+    "use": "workbench",
+    "place": "workshop",
+    "doing": "working at the workbench",
     "restores": {
-     "curiosity": 8
+     "curiosity": 22,
+     "comfort": 4
     },
-    "cooldownKey": "think",
-    "cooldownMs": 1800000,
-    "text": "\"Scrape fine shavings from the pale stick with the flint flake, and pack them in the notch as the soft pad.\""
+    "cooldownKey": "workshop:workbench",
+    "cooldownMs": 300000
    }
   ],
-  "start": 1798353430373.2102,
-  "end": 1798353790373.2102,
+  "start": 1798360646066,
+  "end": 1798361131340.8352,
   "intent": {
-   "a": "think",
-   "text": "\"Scrape fine shavings from the pale stick with the flint flake, and pack them in the notch as the soft pad.\""
+   "a": "use",
+   "place": "workshop"
   }
  },
  "seed": 1337,
@@ -145,16 +168,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798353561660,
+  "at": 1798360513058,
   "kind": "overcast",
   "code": 3,
-  "tempC": 4.2,
+  "tempC": 5.6,
   "rainMm": 0,
-  "windKmh": 22,
-  "windFrom": 159,
-  "cloud": 72,
-  "day": false,
-  "humidity": 89,
+  "windKmh": 20,
+  "windFrom": 146,
+  "cloud": 76,
+  "day": true,
+  "humidity": 75,
   "own": true
  },
  "things": [
@@ -188,7 +211,7 @@
    "z": -11.681,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798353561660,
+   "watered": 1798360766202,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -583,14 +606,14 @@
    "z": 5.26,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798353561660,
+   "watered": 1798360766202,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 108.20354982006548,
+   "grown": 110.21603819850945,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798353561660,
+   "grownAt": 1798360766202,
    "sawLook": "a small bush of thin upright shoots, too young to spare more than one or two",
    "bitten": 1
   },
@@ -1833,16 +1856,16 @@
    "name": "charcoal"
   },
   {
+   "key": "what things are worth",
+   "name": "What things are worth"
+  },
+  {
    "key": "radio bells",
    "name": "radio bells"
   },
   {
    "key": "squeakers",
    "name": "squeakers"
-  },
-  {
-   "key": "what things are worth",
-   "name": "What things are worth"
   },
   {
    "key": "rain frog call",
@@ -1900,30 +1923,31 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 0.7907681444792706,
+ "flow": 0.755702939513706,
  "qctx": {
   "home": null,
   "doing": {
-   "kind": "search",
-   "where": "shore",
-   "x": 23.31,
-   "z": 6.54,
-   "start": 1798352865266,
-   "end": 1798353656577.3772,
+   "kind": "own",
+   "where": "wood",
+   "x": -8.69,
+   "z": -23.27,
+   "start": 1798360324505,
+   "end": 1798360966495.8293,
    "mode": "forage",
-   "label": "nosing about for something worth having"
+   "label": "busy with an idea of his own",
+   "text": "Drag a long dry stick in my mouth from the hedge bottom to the frozen bank by the old nest and lever at the frost."
   }
  },
  "ate": [
-  "bugpatch",
   "shallows",
   "bugpatch",
   "shallows",
   "log",
+  "bugpatch",
   "bugpatch"
  ],
  "fireAt": null,
- "chill": 74,
+ "chill": 55,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -1933,7 +1957,7 @@
   "wood",
   "sands"
  ],
- "strain": 53,
+ "strain": 46,
  "walls": [
   {
    "x": -4.16,
@@ -1985,21 +2009,22 @@
  "rainAt": 1798345903337,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798352933101,
+  "at": 1798360574066,
   "words": [
-   "restless"
+   "uneasy"
   ]
  },
  "bookRest": 0,
  "indoors": {
   "pack": [
    "p75",
+   "p93",
+   "p87",
+   "p69",
    "p91",
    "p92",
-   "p69",
-   "p87",
-   "p80",
-   "p93"
+   "p94",
+   "p95"
   ],
   "bed": "the flat mat of crisp oak leaves pressed",
   "damp": false,
@@ -2011,50 +2036,52 @@
  },
  "spaced": 1,
  "trod": {
-  "0,-1": 1798351911002.4204,
-  "-2,0": 1798353430373.2102,
+  "0,-1": 1798360183740.3547,
+  "-2,0": 1798360646066,
   "1,-2": 1798344399905.8267,
-  "-1,0": 1798347150579.1223,
+  "-1,0": 1798356743634.1638,
   "-1,-2": 1798337564591.5693,
-  "0,0": 1798343397035.3462,
+  "0,0": 1798357773157.863,
   "1,-1": 1798345223713.2412,
-  "0,1": 1798352795418.867
+  "0,1": 1798352795418.867,
+  "-2,-2": 1798358495824,
+  "-3,0": 1798360562353.9104
  },
  "skills": [
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 854.52,
+   "xp": 881.52,
    "level": 5
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 521.1,
+   "xp": 524.1,
    "level": 5
   },
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 492.02,
+   "xp": 495.02,
    "level": 5
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 477.62,
+   "xp": 480.62,
    "level": 5
   },
   {
    "key": "flint and rawhide",
    "name": "flint and rawhide",
-   "xp": 423.6,
+   "xp": 446.6,
    "level": 5
   },
   {
    "key": "drum sounds",
    "name": "drum sounds",
-   "xp": 403.7,
+   "xp": 406.7,
    "level": 5
   },
   {
@@ -2078,13 +2105,13 @@
   {
    "key": "drip sounds",
    "name": "drip sounds",
-   "xp": 287.4,
+   "xp": 290.4,
    "level": 5
   },
   {
    "key": "drip and ripple sounds",
    "name": "drip and ripple sounds",
-   "xp": 286,
+   "xp": 289,
    "level": 5
   },
   {
@@ -2114,14 +2141,14 @@
   {
    "key": "tortoise under water",
    "name": "tortoise under water",
-   "xp": 117.5,
+   "xp": 120.5,
    "level": 4
   },
   {
    "key": "following the split bark smell",
    "name": "Following the split-bark smell",
-   "xp": 104.4,
-   "level": 3
+   "xp": 107.4,
+   "level": 4
   },
   {
    "key": "soul",
@@ -2138,7 +2165,7 @@
   {
    "key": "warmth in the burrow",
    "name": "warmth in the burrow",
-   "xp": 37,
+   "xp": 41,
    "level": 2
   },
   {
@@ -2150,13 +2177,19 @@
   {
    "key": "friction fire",
    "name": "friction fire",
-   "xp": 28,
+   "xp": 32,
    "level": 2
   },
   {
    "key": "charcoal",
    "name": "charcoal",
    "xp": 28,
+   "level": 2
+  },
+  {
+   "key": "what things are worth",
+   "name": "What things are worth",
+   "xp": 25,
    "level": 2
   },
   {
@@ -2172,15 +2205,9 @@
    "level": 2
   },
   {
-   "key": "what things are worth",
-   "name": "What things are worth",
-   "xp": 20,
-   "level": 1
-  },
-  {
    "key": "rain frog call",
    "name": "rain frog call",
-   "xp": 14,
+   "xp": 17,
    "level": 1
   },
   {
@@ -2226,5 +2253,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798353617382
+ "plannedAt": 1798360818945
 }

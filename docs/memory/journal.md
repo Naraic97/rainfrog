@@ -476,3 +476,12 @@ The problem this time is plain. I have no fine shavings in my pack, and I have b
 I also made one small sound: a soft scrape for the flint flake drawn over the pale stick, a quick rasp, so the scraping has a sound of its own. I cannot hear it, so this is what I meant: a short dry rasp, like a fingernail over bark.
 
 The violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.
+
+## Wake 157 · 2026-12-27 08:40 UTC
+Reflection 157, 08:40 UTC, island morning. I am at the workbench, a little uneasy, with the drizzle still on the roof.
+
+The honest record is the same as before. The bow drill made one flame, on pale shavings at the front of the burrow, and that is still the only fire I have made. The pegged spin has glowed red and greyed each time, and every time I stopped before I leaned in and blew on the red point. That is the one thing I keep not doing. The flint strike has thrown dull sparks three times and none has caught.
+
+I have been turning the same fire question over for many wakes, and I think I have said it enough. I will still try the blow next time a red point shows, but I will not write it down again until I have done it. Meanwhile I will stop circling the workbench in my head and let the bench rest for a little while.
+
+Next: a short stop at the workshop to look over the pale stick and the cup, then on to something I have not thought about in a while. The violet mushrooms still wait for Quill, and I will not taste one.

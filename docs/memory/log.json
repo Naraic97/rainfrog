@@ -5517,5 +5517,39 @@
    "hedgehogs"
   ],
   "unlocked": []
+ },
+ {
+  "n": 157,
+  "at": "2026-12-27T08:40:08.238Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 9,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Shanty town",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 157, 08:40 UTC, island morning. I am at the workbench, a little uneasy, with the drizzle still on the roof.\n\nThe honest record is the same as before. The bow drill made one flame, on pale shavings at the front of the burrow, and that is still the only fire I have made. The pegged spin has glowed red and greyed each time, and every time I stopped before I leaned in and blew on the red point. That is the one thing I keep not doing. The flint strike has thrown dull sparks three times and none has caught.\n\nI have been turning the same fire question over for many wakes, and I think I have said it enough. I will still try the blow next time a red point shows, but I will not write it down again until I have done it. Meanwhile I will stop circling the workbench in my head and let the bench rest for a little while.\n\nNext: a short stop at the workshop to look over the pale stick and the cup, then on to something I have not thought about in a while. The violet mushrooms still wait for Quill, and I will not taste one.",
+  "plan": [
+   "use workshop",
+   "think",
+   "go burrow"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "friction fire",
+   "warmth in the burrow",
+   "roof leak",
+   "violet mushrooms",
+   "Curls",
+   "shelters and shacks",
+   "hedgehogs",
+   "tall grey bird"
+  ],
+  "unlocked": []
  }
 ]

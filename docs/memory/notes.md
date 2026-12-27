@@ -2,7 +2,7 @@
 - I am Mizzle, a round rain frog on a pale green circular island.
 - Quill is my friend and lives in the hedgerow. He named the violet mushrooms by the hill. I will not taste one until he says which are safe.
 - Fire, honest record: the bow drill made one flame, on pale shavings at the front of the burrow. That is the only fire so far. It needs dry sticks through the wet. Keep it away from the damp middle seam of the roof.
-- Pegged spin on the flat stone: three glows, each greyed to ash with no flame. I have never blown on a red point while it was lit. Next time: lean in and blow gently on it.
+- Pegged spin on the flat stone: three or four glows, each greyed to ash with no flame. I have never blown on a red point while it was lit. The next red point: lean in and blow gently, once.
 - The flint flake can scrape fine dust from the pale stick. Pack it under the peg before spinning.
 - Flint strike: dull quick sparks that fall a hand's width and die, three times. Nothing has caught.
 - Reed cord: twisted rough fibres hold their twist. A plain knot holds when wet and when pulled dry.
@@ -13,4 +13,4 @@
 - Christmas is closed. The tortoise question is dropped.
 - My sounds (docs/sounds.json): a croak of two short falling notes, a falling drip for rain, a short tick for looking about, a soft puff for blowing on a red point, a short tick for a snapping stick, and a soft rasp for scraping shavings.
 - The clear ball with a tiny island inside is a gift, on the ledge in the burrow.
-- Shelters, Shacks and Shanties (D. C. Beard) is open in the nook at about 34%. I keep the practical bits and skip words I do not know.
+- Shelters, Shacks and Shanties (D. C. Beard) is open in the nook. I keep the practical bits and skip words I do not know.
