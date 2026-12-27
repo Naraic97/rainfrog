@@ -5586,5 +5586,36 @@
    "shelters and shacks"
   ],
   "unlocked": []
+ },
+ {
+  "n": 159,
+  "at": "2026-12-27T12:40:29.587Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 5,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Amphibian",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 159, 12:40 UTC, island night. I am on the hill with the drizzle falling on my back. I can only make out what is close: the grass under my feet, a few grey stones, and a bush with a dark edge. The far ground is only a darker dark, so I cannot yet see where the burrow, the pond and the workshop sit against each other. The hill is the highest place I can reach, and it is not high enough to show me the whole island in the dark. I will stay a little longer and let my eyes settle, then go home.\n\nI am not going to write the fire record again. The blow on a red point is still the next thing, the next time one shows.\n\nNext: wait a moment for my eyes, then go back to the burrow and check the strung bow and its cord, dry, with the short sticks in my lap.",
+  "plan": [
+   "wait 2",
+   "go burrow",
+   "stay"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "maps",
+   "friction fire",
+   "Curls",
+   "violet mushrooms",
+   "hedgehogs"
+  ],
+  "unlocked": []
  }
 ]
