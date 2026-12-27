@@ -437,16 +437,16 @@ test('what he can see: direction and distance from where he stands and faces, in
   assert.doesNotMatch(outside, /You are inside the cafe/);
 });
 
-test('pictures: four ways round, the island from above, a close look at what he made; words kept per picture; read back as seeing', async () => {
+test('pictures: four ways round, a close look at what he made; words kept per picture; read back as seeing', async () => {
   const { viewList, parseDescriptions } = await import('./snap.mjs');
   const { seenText } = await import('./sight.mjs');
   const now = T0;
   const views = viewList({ x: 1, z: 2, yaw: 0.5 }, [{ id: 'c1', kind: 'bench', name: 'low bench', x: -2, z: 1 }, { kind: 'hut', x: 3, z: 3, at: now + 1e6 }], now);
-  assert.deepEqual(views.map((v) => v.id), ['ahead', 'to your right', 'behind you', 'to your left', 'above', 'made:low bench']);
+  assert.deepEqual(views.map((v) => v.id), ['ahead', 'to your right', 'behind you', 'to your left', 'made:low bench']);
   assert.match(views[0].q, /shot=eye&x=1\.00&z=2\.00&yaw=0\.500/);
   assert.match(views[1].q, /yaw=-1\.071/);
-  assert.match(views[5].q, /shot=focus/);
-  const said = parseDescriptions('### 1\nA wide green slope with a hut far off.\n### 2\nTall trees.\n### 6\nA flat wooden board on two stumps.\n### 9\nignored', views);
+  assert.match(views[4].q, /shot=focus/);
+  const said = parseDescriptions('### 1\nA wide green slope with a hut far off.\n### 2\nTall trees.\n### 5\nA flat wooden board on two stumps.\n### 9\nignored', views);
   assert.equal(said.ahead, 'A wide green slope with a hut far off.');
   assert.equal(said['made:low bench'], 'A flat wooden board on two stumps.');
   assert.equal(Object.keys(said).length, 3);
@@ -454,6 +454,7 @@ test('pictures: four ways round, the island from above, a close look at what he 
   const text = seenText(file, now);
   assert.match(text, /40 minutes ago, near the hill/);
   assert.match(text, /- ahead: A green slope\./);
+  assert.ok(!/A round island/.test(text), 'he has never seen it from above');
   assert.match(text, /your bench "low bench", close up: A board on stumps\./);
   assert.equal(seenText(file, now + 20 * 3600_000), '', 'old pictures are not offered');
   assert.equal(seenText(null, now), '');
@@ -487,4 +488,14 @@ test('hungry, he eats in more than one place, and starving he goes for what fill
   assert.ok(Object.keys(eaten).length >= 3, JSON.stringify(eaten)); assert.ok(Math.max(...Object.values(eaten)) < 25, JSON.stringify(eaten));
   s = { ...fresh(), taste: { bugpatch: -6 }, needs: { ...s.needs, belly: 4 }, t: T0 + 20 * MIN };
   assert.equal(advance(s, s.t + MIN).events.find((x) => x.kind === 'use').place, 'bugpatch');
+});
+
+test('from the hill he sees by day which way things lie and that the ridge is higher, from the ridge that nothing is, and in the dark neither', async () => {
+  const { lookAround } = await import('./sight.mjs'), day = Date.parse('2026-12-27T03:00:00Z'), night = Date.parse('2026-12-27T00:10:00Z');
+  const at = (p, now, found, kind = 'clear') => lookAround({ ...life.initialState(now, 7), pos: p, found, weather: { kind } }, null, now), hill = life.standAt('hill'), ridge = life.standAt('ridge');
+  const known = at(hill, day, ['ridge']); assert.match(known, /the high ridge to the west stands much higher than you do here/); assert.match(known, /the burrow to the north-west/); assert.match(known, /the workshop to the west/);
+  assert.match(at(hill, day, []), /a high back of bare rock.* to the west stands much higher/); assert.ok(!/high ridge/.test(at(hill, day, []))); assert.ok(!/heath|wide water|heather/.test(at(hill, day, [])));
+  assert.match(at(ridge, day, ['ridge']), /no ground anywhere round you stands higher than this/);
+  assert.match(at(hill, night, ['ridge']), /dark, and you cannot make out how the land lies/); assert.ok(!/stands much higher/.test(at(hill, night, ['ridge'])));
+  assert.match(at(hill, day, ['ridge'], 'fog'), /except fog/); assert.ok(!/up high/.test(at({ x: 1, z: 2 }, day, ['ridge'])));
 });
