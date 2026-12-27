@@ -1,26 +1,26 @@
 {
- "t": 1798332005101,
+ "t": 1798339116405,
  "pos": {
-  "x": -11.56,
-  "z": 3.23
+  "x": 6.97,
+  "z": -5.81
  },
- "yaw": -1.1604991811485852,
+ "yaw": 2.265675706419477,
  "needs": {
-  "belly": 38.07491306066203,
-  "rest": 90.78476120562362,
-  "social": 43.91158861627743,
-  "curiosity": 99.02018203345402,
+  "belly": 68.56766861621762,
+  "rest": 80.57077524536584,
+  "social": 55.48156273221423,
+  "curiosity": 97.23413525611029,
   "comfort": 100
  },
  "cooldowns": {
   "berrybush:pick": 1798322969176.2346,
   "greet:v332983": 1798120027069.617,
   "greet:v332984": 1798128555292.6953,
-  "shallows:forage": 1798303617268.6023,
-  "wander": 1798320416321.347,
-  "think": 1798323519674.9456,
-  "workshop:workbench": 1798330297005.4204,
-  "bugpatch:feed": 1798315232955.292,
+  "shallows:forage": 1798337759366.945,
+  "wander": 1798338746091.221,
+  "think": 1798335469428.6667,
+  "workshop:workbench": 1798337599116,
+  "bugpatch:feed": 1798340177912.6196,
   "cafe:browse": 1798249083143.4026,
   "greet:v332985": 1798130866265.7139,
   "greet:quill": 1798165328937.4507,
@@ -38,13 +38,13 @@
   "puddle:soak": 1798323839063.3022,
   "greet:v332993": 1798174461607.6558,
   "touch:cmy1feug8": 1798177645489.9434,
-  "mailbox:mail": 1798281415297.653,
+  "mailbox:mail": 1798339292591.5693,
   "wood:rootle": 1798325528079.5095,
   "greet:v332995": 1798185177589.6562,
   "nook:readbook": 1798260195077.3853,
   "stray:southwest": 1798710586454.0747,
   "shore:comb": 1798224939942.2556,
-  "burrow:in": 1798333054209.083,
+  "burrow:in": 1798339574143.6235,
   "greet:v333011": 1798271519456.5881,
   "stray:northeast": 1798813133516.05,
   "greet:v333018": 1798312469179.4229,
@@ -56,71 +56,54 @@
    "place": "bugpatch"
   },
   {
-   "a": "go",
+   "a": "use",
    "place": "workshop"
   },
   {
    "a": "think",
-   "text": "Eat first, then the workshop. Spin the peg in the notch of the pale stick, and blow on any red point before it greys."
-  },
-  {
-   "a": "use",
-   "place": "workshop"
+   "text": "I will lean in and blow on the red point while it is still lit, not after it greys."
   }
  ],
  "recent": [
-  "go",
-  "go",
-  "use:burrow",
-  "go",
-  "use:burrow",
-  "go",
+  "use:workshop",
   "think",
-  "use:burrow"
+  "use:workshop",
+  "use:mailbox",
+  "go",
+  "wander",
+  "go",
+  "go"
  ],
  "act": {
-  "kind": "use",
+  "kind": "stay",
   "place": "burrow",
   "segs": [
    {
     "k": "walk",
-    "start": 1798331844201,
-    "end": 1798331858806.5435,
+    "start": 1798338927219,
+    "end": 1798338928427.3333,
     "from": {
-     "x": -11.56,
-     "z": 3.23
+     "x": 6.97,
+     "z": -5.81
     },
     "to": {
-     "x": 4.511980992842564,
-     "z": -3.7610630657697697
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798331858806.5435,
-    "end": 1798331860223.2102,
-    "from": {
-     "x": 4.511980992842564,
-     "z": -3.7610630657697697
-    },
-    "to": {
-     "x": 5.817803590394952,
-     "z": -4.849560812079579
+     "x": 5.856210137381787,
+     "z": -4.881575451676927
     }
    },
    {
     "k": "do",
-    "start": 1798331860223.2102,
-    "end": 1798332340223.2102,
+    "start": 1798338928427.3333,
+    "end": 1798339408427.3333,
     "at": {
-     "x": 5.817803590394952,
-     "z": -4.849560812079579
+     "x": 5.856210137381787,
+     "z": -4.881575451676927
     },
     "planned": 480000,
     "use": "stay",
     "what": "door",
     "place": "burrow",
-    "doing": "sitting in the mouth of the burrow, looking out at the dark",
+    "doing": "sitting in the mouth of the burrow, watching the rain",
     "face": {
      "x": 0.8249524821064105,
      "z": -0.6876576644244254
@@ -133,15 +116,13 @@
     "cooldownMs": 1500000
    }
   ],
-  "start": 1798331844201,
-  "end": 1798332340223.2102,
+  "start": 1798338927219,
+  "end": 1798339408427.3333,
   "intent": {
-   "a": "use",
-   "place": "burrow",
-   "why": "gale",
-   "stay": "door"
-  },
-  "why": "gale"
+   "a": "stay",
+   "what": "door",
+   "said": "spinning the rough peg in the pale stick with the bow, cord wound tight, watching for a red point"
+  }
  },
  "seed": 1337,
  "abilities": [
@@ -154,16 +135,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798331723143,
-  "kind": "overcast",
-  "code": 3,
-  "tempC": 2.9,
-  "rainMm": 0,
-  "windKmh": 9,
-  "windFrom": 248,
-  "cloud": 75,
-  "day": false,
-  "humidity": 86,
+  "at": 1798338552715,
+  "kind": "drizzle",
+  "code": 51,
+  "tempC": 5.3,
+  "rainMm": 0.13,
+  "windKmh": 31,
+  "windFrom": 233,
+  "cloud": 82,
+  "day": true,
+  "humidity": 79,
   "own": true
  },
  "things": [
@@ -197,7 +178,7 @@
    "z": -11.681,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798331977478,
+   "watered": 1798339107916,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -592,14 +573,14 @@
    "z": 5.26,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798331977478,
+   "watered": 1798339107916,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 102.14929490700635,
+   "grown": 104.14405490890435,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798331977478,
+   "grownAt": 1798339107916,
    "sawLook": "a small bush of thin upright shoots, too young to spare more than one or two"
   },
   {
@@ -1833,12 +1814,12 @@
    "name": "hedgehogs"
   },
   {
-   "key": "shelters",
-   "name": "Shelters"
-  },
-  {
    "key": "warmth in the burrow",
    "name": "warmth in the burrow"
+  },
+  {
+   "key": "shelters",
+   "name": "Shelters"
   },
   {
    "key": "charcoal",
@@ -1865,12 +1846,12 @@
    "name": "What things are worth"
   },
   {
-   "key": "knots and lashing",
-   "name": "knots and lashing"
-  },
-  {
    "key": "rain frog call",
    "name": "rain frog call"
+  },
+  {
+   "key": "knots and lashing",
+   "name": "knots and lashing"
   },
   {
    "key": "glass bottles",
@@ -1887,10 +1868,6 @@
   {
    "key": "roof leak",
    "name": "roof leak"
-  },
-  {
-   "key": "leave empty",
-   "name": "(leave empty)"
   },
   {
    "key": "shelters and shacks",
@@ -1920,7 +1897,7 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 0.77,
+ "flow": 0.7642048058068062,
  "qctx": {
   "home": null,
   "doing": {
@@ -1937,14 +1914,14 @@
  },
  "ate": [
   "bugpatch",
-  "shallows",
-  "bugpatch",
-  "bugpatch",
   "berrybush",
-  "wood"
+  "wood",
+  "bugpatch",
+  "shallows",
+  "bugpatch"
  ],
  "fireAt": null,
- "chill": 72,
+ "chill": 79,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -1954,7 +1931,7 @@
   "wood",
   "sands"
  ],
- "strain": 18,
+ "strain": 56,
  "walls": [
   {
    "x": -4.16,
@@ -2002,13 +1979,12 @@
   "toad": 17
  },
  "stray": null,
- "rainAt": 1798325367593,
+ "rainAt": 1798339047493,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798331905142,
+  "at": 1798338855219,
   "words": [
-   "hungry",
-   "hopeful"
+   "restless"
   ]
  },
  "bookRest": 0,
@@ -2017,11 +1993,9 @@
    "p75",
    "p69",
    "p87",
-   "p86",
    "p80",
-   "p90",
-   "p76",
-   "p85"
+   "p91",
+   "p92"
   ],
   "bed": "the flat mat of crisp oak leaves pressed",
   "damp": false,
@@ -2033,14 +2007,17 @@
  },
  "spaced": 1,
  "trod": {
-  "0,-1": 1798331806209.083,
-  "-2,0": 1798331843481.2932
+  "0,-1": 1798338927219,
+  "-2,0": 1798337299116,
+  "1,-2": 1798334159366.945,
+  "-1,0": 1798338266091.221,
+  "-1,-2": 1798337564591.5693
  },
  "skills": [
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 828.52,
+   "xp": 830.52,
    "level": 5
   },
   {
@@ -2052,13 +2029,13 @@
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 490.02,
+   "xp": 492.02,
    "level": 5
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 475.62,
+   "xp": 477.62,
    "level": 5
   },
   {
@@ -2070,7 +2047,7 @@
   {
    "key": "drum sounds",
    "name": "drum sounds",
-   "xp": 399.7,
+   "xp": 401.7,
    "level": 5
   },
   {
@@ -2082,7 +2059,7 @@
   {
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins",
-   "xp": 340.4,
+   "xp": 342.4,
    "level": 5
   },
   {
@@ -2106,7 +2083,7 @@
   {
    "key": "drum tuning",
    "name": "drum tuning",
-   "xp": 205.2,
+   "xp": 207.2,
    "level": 5
   },
   {
@@ -2118,8 +2095,8 @@
   {
    "key": "tall grey bird",
    "name": "tall grey bird",
-   "xp": 179,
-   "level": 4
+   "xp": 195,
+   "level": 5
   },
   {
    "key": "calls",
@@ -2130,7 +2107,7 @@
   {
    "key": "hide and skin softening",
    "name": "hide and skin softening",
-   "xp": 121.6,
+   "xp": 123.6,
    "level": 4
   },
   {
@@ -2142,7 +2119,7 @@
   {
    "key": "tortoise under water",
    "name": "tortoise under water",
-   "xp": 93.5,
+   "xp": 95.5,
    "level": 3
   },
   {
@@ -2164,15 +2141,15 @@
    "level": 2
   },
   {
-   "key": "shelters",
-   "name": "Shelters",
-   "xp": 33,
+   "key": "warmth in the burrow",
+   "name": "warmth in the burrow",
+   "xp": 35,
    "level": 2
   },
   {
-   "key": "warmth in the burrow",
-   "name": "warmth in the burrow",
-   "xp": 31,
+   "key": "shelters",
+   "name": "Shelters",
+   "xp": 33,
    "level": 2
   },
   {
@@ -2208,19 +2185,19 @@
   {
    "key": "what things are worth",
    "name": "What things are worth",
-   "xp": 16,
+   "xp": 18,
+   "level": 1
+  },
+  {
+   "key": "rain frog call",
+   "name": "rain frog call",
+   "xp": 14,
    "level": 1
   },
   {
    "key": "knots and lashing",
    "name": "knots and lashing",
    "xp": 12.4,
-   "level": 1
-  },
-  {
-   "key": "rain frog call",
-   "name": "rain frog call",
-   "xp": 12,
    "level": 1
   },
   {
@@ -2248,17 +2225,11 @@
    "level": 0
   },
   {
-   "key": "leave empty",
-   "name": "(leave empty)",
-   "xp": 0,
-   "level": 0
-  },
-  {
    "key": "shelters and shacks",
    "name": "shelters and shacks",
    "xp": 0,
    "level": 0
   }
  ],
- "plannedAt": 1798332011905
+ "plannedAt": 1798339127297
 }

@@ -1,29 +1,23 @@
 {
-  "at": 1798331867953,
-  "x": 5.82,
-  "z": -4.85,
+  "at": 1798338939780,
+  "x": 5.86,
+  "z": -4.88,
   "yaw": -0.88,
   "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "A dusky blue sky with thin diagonal rain streaks fills the upper part of the view. A dark winged shape hangs in the air near the top middle. The ground is flat and grassy, with a dark mound, a small rock, and a dark hole in the middle. On the right stands a long, low building with a sign and a yellow awning, and pine trees and a pile of grey rocks are on the left.",
-    "to your right": "A large brown rock wall fills most of the view, curving up from the bottom to the top. A flat step of rock juts out in the middle right. Far away on the left edge, a small building with a yellow roof is faintly visible through the rain.",
-    "behind you": "This picture is mostly brown walls and floor. A round glass globe with a small green tree inside sits on the left, and a small pale bowl rests beside it. A dark cylinder lies on the ledge at the right. A pile of orange and brown leaves covers the floor in front.",
-    "to your left": "A brown rock wall fills the left and middle of the view, with a flat ledge at its base. On the right edge, a grey stone wall with a few green plants shows through the rain. The sky there is blue-grey.",
-    "above": "This is a top-down view of a round, sandy-green island surrounded by dark blue water. Dark green dots of trees are scattered across it, with a round pond near the upper right and a small blue pool at the lower left. A thin grey path winds through the middle, and a purple patch sits on the left edge."
+    "ahead": "Grey stones are piled on the left, and a row of tall dark green cone-shaped trees stands in the middle distance. A low wooden building with a red and white striped awning sits on the right. Pale sky with faint rain streaks fills the top of the picture.",
+    "to your right": "Mostly a large dark brown shape fills the view, with a flat tan ledge in the lower right. At the far left edge, a small piece of the building with an orange roof is visible in the distance.",
+    "behind you": "A pale brown curved floor holds a large pile of orange-brown leaves in the middle. Behind it, a small glass ball with a little green tree inside sits on a wooden base, next to a cream-coloured cylinder and a dark grey cylinder lying flat. The walls are dim brown with faint line drawings of cups and bowls.",
+    "to your left": "A large dark brown wall rises on the left, with a flat tan ledge in front of it. On the far right, a pile of grey stones sits beside a bare twiggy tree and a small green cone-shaped tree. Pale sky shows at the top right.",
+    "above": "A round, sandy island sits in blue-grey water. Green ground is scattered with dark green trees and small brown bare trees, and there are patches of purple bushes on the left. Two small ponds are visible, one at the upper right and one at the lower left, and a thin blue stream winds from the lower left toward the bottom edge. A brown rectangular patch sits near the centre."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "A flat grey stone sits on the grass in the middle of the view. Behind it are a dark green bush, a few small rocks, yellow flowers, and a thin birch trunk. A wooden slatted plank leans on the right, and the ground in front is plain green."
-    },
-    {
-      "id": "cmy33uhvr",
-      "kind": "own",
-      "name": "little ring",
-      "text": "A golden ring lies flat on the grass in the middle. A small cluster of grey and brown pebbles sits to its left, and a tiny white lump is just above it. A grey stone block with a small red and yellow object stands on the far left, and a grey rock and a green bush sit in the background."
+      "text": "A flat grey oval stone lies on light green"
     }
   ]
 }

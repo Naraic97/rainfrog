@@ -45,7 +45,7 @@
   "t": 1798329236297,
   "kind": "make",
   "label": "tried to set the rough peg on the flat stone, pack the pale shavings into its notch, and spin the lashed bow with the reed cord loop, watching for a red point to blow on before it greys",
-  "text": "He drew the bow back and forth, and the loop went round nothing. The peg lay there with its notch open, and there was nothing standing in it to turn. It did not grow warm. It cracked right through."
+  "text": "He drew the bow back and forth, and the loop went round nothing. The peg lay there with its notch open, and there was nothing standing in it to turn. It did not grow warm."
  },
  {
   "t": 1798330036161,
@@ -57,7 +57,7 @@
   "t": 1798330110482,
   "kind": "make",
   "label": "tried Walk to the workshop and set the rough pegs on the flat stone with a pinch of pale shavings packed into the notch.",
-  "text": "He wound it once round the stick and pulled one end and then the other. The stick turned half round and fell over, each time, for he had no hand left to keep it standing, and nothing bent to hold the two ends apart. It did not even grow warm."
+  "text": "He drew the bow back and forth, and the loop went round nothing. The peg lay there with its notch open, and there was nothing standing in it to turn. It did not grow warm."
  },
  {
   "t": 1798330232410,
@@ -72,9 +72,81 @@
   "text": "He stood the stick up and held it there. He had nothing bent in his hands, and nothing long to go round the stick, so there was nothing to turn it with. It did not grow warm."
  },
  {
+  "t": 1798330984888,
+  "kind": "make",
+  "label": "tried notch the soft pale stick, pack the shavings in the notch, and spin the rough peg into it with a bow, watching for a red point to blow on",
+  "text": "He drew the bow back and forth, and the loop went round nothing. The peg lay there with its notch open, and there was nothing standing in it to turn. It did not grow warm."
+ },
+ {
   "t": 1798331111564,
   "kind": "make",
   "label": "tried to feed the glow with dry sticks if a red point holds",
   "text": "He holds the two dry sticks over the burrow floor, but there is no glow, no red point and no fire anywhere near them, so there is nothing for them to catch from. The ash on the floor is cold and grey, and the sticks stay dry, stiff and unchanged in his hands."
+ },
+ {
+  "t": 1798332948067,
+  "kind": "feeling",
+  "label": "the great wind had blown itself out",
+  "text": "It was very quiet. The hush of the sea came from much further off than it did."
+ },
+ {
+  "t": 1798334789941,
+  "kind": "make",
+  "label": "put lashed bow stick away on the workshop shelf, to have room in my pack",
+  "text": null
+ },
+ {
+  "t": 1798335107287,
+  "kind": "make",
+  "label": "tried notch the soft pale stick, pack the pale shavings into the notch, and spin the rough peg in it with the straight smooth stick strung with reed cord as a bow, watching for a red point",
+  "text": "He tied the cord to one end of the stick, leaned on it until it curved, and tied the other end down. It took him several goes, for the knot kept sliding. Then it held, and he let go, and it stayed bent. That was as far as he got this time. Now holding: a small strung bow."
+ },
+ {
+  "t": 1798335656860,
+  "kind": "make",
+  "label": "tried to lay the pale stick on the bare floor, pack the pale shavings into its notch, and spin the rough peg with the strung bow, watching for a red point",
+  "text": "The rough peg spun in its notch on the pale stick, and the fine dust smoked, really smoked, going dark brown. Then the loop slipped and everything stopped."
+ },
+ {
+  "t": 1798336076975,
+  "kind": "workshop",
+  "label": "Put a little rain click drum on a shelf to keep",
+  "text": "My belly is empty and my throat still races, but this small tick sounds a little like rain, and that steadies me."
+ },
+ {
+  "t": 1798336747116,
+  "kind": "make",
+  "label": "tried to spin the rough peg in the notch of the pale stick with the strung bow, the pale shavings packed in, and lean in to blow on any red point before it greys",
+  "text": "The rough peg spun in its notch, and the fine dust smoked hard and went dark brown. Then the loop slipped, and everything stopped."
+ },
+ {
+  "t": 1798336879416,
+  "kind": "workshop",
+  "label": "Tried to take speaker apart, and nothing came loose",
+  "text": "I did not know a thing so quiet could hold a buzz inside it, and I want to know how it keeps the sound."
+ },
+ {
+  "t": 1798337489476,
+  "kind": "make",
+  "label": "tried to spin the rough peg in the notch of the pale stick with the strung bow, the pale shavings packed in, on the bare earth floor of the burrow, and blow on any red point before it greys",
+  "text": "Black dust packed itself into the notch, smoked by itself after he had stopped, and glowed red in the middle. The glow spread into the pale wood shavings, he breathed on it, and a small flame stood up. There is very little for it to burn. It is hot, bright, moves by itself, and hurts when he puts a hand too near."
+ },
+ {
+  "t": 1798338114228,
+  "kind": "make",
+  "label": "tried to spin the rough peg in the notch of the pale stick with the strung bow, fresh shavings scraped from the pale stick packed into the notch, and blow on any red point before it greys",
+  "text": "The rough peg spun in the notch of the pale stick, and the fine dust smoked, really smoked, and went dark brown. Then the loop slipped and everything stopped."
+ },
+ {
+  "t": 1798338855219,
+  "kind": "make",
+  "label": "tried to spin the rough peg in the notch of the pale stick with the bow, cord wound twice round the peg so it grips, pale shavings packed in, and blow on any red point before it greys",
+  "text": "The rough peg spun in the notch of the pale stick and the fine dust smoked, really smoked, and went dark brown. Then the loop slipped and everything stopped. He felt about for the shavings, and there was none with him."
+ },
+ {
+  "t": 1798338925430,
+  "kind": "feeling",
+  "label": "got badly on edge",
+  "text": "It was trying to spin the rough peg in the notch of the pale stick with the bow."
  }
 ]
