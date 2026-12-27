@@ -79,6 +79,7 @@ import * as tunes from './tunes.js';
 import { look, noteNow } from './ropes.js';
 import { unfinishedLines } from './unfinished.js';
 import * as projects from './projects.js';
+import * as croakpad from './croakpad.js';
 import { bookTryLines, bookTryShown } from './frombook.js';
 import { growlLines } from './growl.js';
 import { lessRadio, earLines, earful, ENOUGH } from './earful.js';
@@ -625,7 +626,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     '=== WISH ===  (optional: something you would like to have, or to be given, that you cannot get or make yourself yet: a thing a visitor could bring (leather, string, metal, a recording), a tool, a book, a kind of company. Before you wish for a thing, ask yourself whether your hands, something in your pack and what the island gives could make it. Visitors can leave things for you, and they only will if they know what you would like. If you are still waiting on a wish and it still matters, you may wish for it again. One line: what | why)',
     '=== INTERESTS ===  (optional, only if something new has caught your attention. Interests can start from anything: a sound on the radio, something on the cafe screen, a page you read, a word in a note, something Quill loves. When you have had what you wanted from one, you can let it rest and follow another. What you are into is what you make things about.)',
     'name | strength 1-5 | why',
-    ...(canLook ? ['=== LOOK UP ===  (optional: anything you want to read about the next time you are at the cafe)', `up to three short searches, one per line, about anything at all; you go through them in one sitting. Start with a source and a colon to choose where: ${mind.sourcesFor(sim.abilities, hasYoutube).join(', ')} (wikipedia if you do not say). A page at the cafe is long, and you read one part of it at a sitting. To go on with the last one, write: read on. To go to one of its headings, write: read on: and the heading. To follow a word on a page to its own page, or open another page the search found, write its name. library: reads a real old book a page at a time and remembers where you got to; how: how people actually do something, the method step by step (for example how: weaving a basket); poetry: poems; sounds: real recordings, such as frog calls, rain or birds${hasYoutube ? '; watch: moving pictures on the screen, with their sounds, of real animals, places and people at whatever they do. You see a minute or two of one' : ''}`] : []),
+    ...(canLook ? ['=== LOOK UP ===  (optional: anything you want to read about the next time you are at the cafe)', `up to three short searches, one per line, about anything at all; you go through them in one sitting. Start with a source and a colon to choose where: ${mind.sourcesFor(sim.abilities, hasYoutube).join(', ')} (wikipedia if you do not say). A page at the cafe is long, and you read one part of it at a sitting. To go on with the last one, write: read on. To go to one of its headings, write: read on: and the heading. To follow a word on a page to its own page, or open another page the search found, write its name. library: reads a real old book a page at a time and remembers where you got to; how: how people actually do something, the method step by step (for example how: weaving a basket); poetry: poems; sounds: real recordings, such as frog calls, rain or birds${hasYoutube ? '; watch: moving pictures on the screen, with their sounds, of real animals, places and people at whatever they do. You see a minute or two of one' : ''}`, ...croakpad.SECTION] : []),
   ].join('\n');
   const system = [steady,
     ...(unseen(m).length ? ['=== REPLY ===  (someone left you a note: say something back to them, one to three plain sentences. If they asked you a question, answer it straight, in words they can use. Do not just muse about it; say your answer.)', 'what you say back'] : []),
@@ -739,7 +740,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   // foggy-headed: he only holds on to his very last thought, and has lost the thread of the rest
   const fog = high.foggy(m, now) || brew.foggy(m);
   for (const l of settledLines(sim, m, now)) parts.push(l);
-  for (const l of [...bookTryLines(sim, m, now), ...projects.projectLines(sim, m, now)]) parts.push(l);
+  for (const l of [...bookTryLines(sim, m, now), ...projects.projectLines(sim, m, now), ...(sim.abilities.includes('cafe') ? croakpad.padLines(m, now) : [])]) parts.push(l);
   if (!fog) for (const l of [...unfinishedLines(m, now), ...roundLines(m), ...tunes.musicLines(sim, m, now)]) parts.push(l);
   if (m.thoughts.length) parts.push(fog ? 'Your last thought, the only one you can still hold on to:\n- ' + m.thoughts.at(-1).text : 'Your last live thoughts:\n' + lastThoughts(m, now).map(({ t, text }) => { const did = (m.events || []).filter((e) => e.kind === 'make' && e.t >= t.at && e.t - t.at < 5000).map((e) => e.label).slice(0, 3); return text || did.length ? `- ${thoughtHead(m, t)}${text || 'Much the same as after it.'}${did.length ? ` (That is done: you ${did.join(', and ').replace(/\b(his|my)\b/g, 'your')}.)` : ''}` : ''; }).filter(Boolean).join('\n'));
   if (!fog) parts.push(...noteAgain(m, now));
@@ -785,10 +786,10 @@ export function readReply(text, maxSteps = 5) {
   const idOf = (x) => { const mm = String(x || '').match(/\b([posw]\d+)\b/i); return mm ? mm[1].toLowerCase() : null; };
   const puts = readMoves(section('PUT DOWN'), 'put'), putDown = ((puts.find((x) => x.ids.length) || {}).ids || [])[0] || null, putWhere = (puts[0] || {}).where || '', putWhy = (puts[0] || {}).why || '';
   const picks = readMoves(section('PICK UP'), 'pick'), pickUp = ((picks.find((x) => x.ids.length) || {}).ids || [])[0] || null;
-  const dear = readDear(section('MATTERS TO ME')), taste = parseTaste(section('TASTE')), project = projects.readProject(section('PROJECT'));
+  const dear = readDear(section('MATTERS TO ME')), taste = parseTaste(section('TASTE')), project = projects.readProject(section('PROJECT')), pad = croakpad.readPad(section('CROAKPAD'));
   const wl = section('WISH').split('\n')[0].split('|').map((x) => x.trim());
   const wish = wl[0] && !/^(none|no|nothing)\b/i.test(wl[0]) && !badWishName(wl[0]) ? { name: cleanName(wl[0]), why: String(wl[1] || '').slice(0, 140) } : null;
-  return { thought, reply, intents, problems, interests, name, make, project, lookup, lookups, draw, play, placeName2, putDown, putWhere, putWhy, puts, picks, pickUp, dear, taste, use, takeApart, press, strike, twist, try: tryReq, tries: tryReqs, code: codeReq, troubled, felt, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
+  return { thought, reply, intents, problems, interests, name, make, project, pad, lookup, lookups, draw, play, placeName2, putDown, putWhere, putWhy, puts, picks, pickUp, dear, taste, use, takeApart, press, strike, twist, try: tryReq, tries: tryReqs, code: codeReq, troubled, felt, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
 }
 
 // call the model. Claude first when there is a key for it, then each Gemini model in turn.
@@ -1213,6 +1214,7 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
   const seg = act && act.segs && act.segs.find((g) => g.k === 'do' && (g.use === 'browse' || g.use === 'readbook'));
   const isRead = !!seg && seg.use === 'readbook';
   if (!seg || now < seg.start) return m;
+  if (!isRead) { const p = croakpad.padStep(m, act, seg, now, KEEP_EVENTS); m = p.m; if (p.busy) return m; } // what he has to write comes first, and then he looks things up
   // one thing at a time, but he can go through a few in one sitting if he wrote them down
   const same = m.browsing && m.browsing.actStart === act.start, turn = same && isRead && m.browsing.turn && m.browsing.book, before = same && !isRead ? [...(m.browsing.before || []), { title: m.browsing.title || m.browsing.topic, extract: mind.readable(m.browsing.extract, 1600), ...(m.browsing.article ? { part: m.browsing.article.part, of: m.browsing.article.of } : {}) }] : [];
   if (same && !turn && (isRead || !m.pendingLookup || m.pendingLookup.sitting !== act.start || before.length >= 3 || now - m.browsing.at < 80_000 || now > seg.end - 10_000)) return m;
@@ -2209,6 +2211,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   if (r.troubled) m = { ...m, troubled: { ...r.troubled, at: now } };
   // what he has taken on, set aside or let go of, in his own words
   { const k = projects.apply(projects.heard(projects.shown(sim, bookTryShown(sim, m, now), now), r.thought, now), r.project, now); m = k.m; if (k.label) add(k.label, 'project'); if (k.problem) problems.push(k.problem); }
+  if (r.pad && sim.abilities.includes('cafe')) { const k = croakpad.want(m, r.pad, now); m = k.m; if (k.problem) problems.push(k.problem); }
   // what he made of what he just read: kept with the lookup and shown in the log
   let browsedNow = m.browsed, browsingNow = m.browsing;
   if (r.took && m.browsing && m.browsing.at && !m.browsing.tookAt && now - m.browsing.at < 30 * 60_000 && r.took.length > 12 && !/^what i took from it$/i.test(r.took)) {
@@ -2219,7 +2222,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     browsingNow = { ...m.browsing, tookAt: now };
   }
   // what did not work is kept for his next thought, and shows in the day log
-  const shownProblems = problems.filter((x) => /^(MAKE|USE|GATHER|STRIKE|TWIST|TRY|CODE|TAKE APART|PRESS|WISH|PUT DOWN|PICK UP|DRAW|NAME|LOOK UP|PROJECT)\b/.test(x)).map((x) => x.replace(/\s+/g, ' ').slice(0, 220)).slice(0, 3);
+  const shownProblems = problems.filter((x) => /^(MAKE|USE|GATHER|STRIKE|TWIST|TRY|CODE|TAKE APART|PRESS|WISH|PUT DOWN|PICK UP|DRAW|NAME|LOOK UP|PROJECT|CROAKPAD)\b/.test(x)).map((x) => x.replace(/\s+/g, ' ').slice(0, 220)).slice(0, 3);
   for (const x of shownProblems) events = [...events, { t: now, kind: 'refused', text: x }].slice(-KEEP_EVENTS);
   // making something real-world (a drum, a shelter): read about how it is made at the cafe next, unless it already chose something to read
   // he means to change the station: his hand goes to the dial. If he is sitting at the radio he does it there and then, and does not wait for this sitting to be over
@@ -2252,7 +2255,7 @@ export function publicState(sim, m, now) {
     thoughts: m.thoughts.slice(-80),
     diary: (m.diary || []).slice(-12),
     granted: m.granted || [], parcel: m.presentAt || null,
-    browsing: m.browsing ? { ...m.browsing, before: undefined } : null,
+    browsing: m.browsing ? { ...m.browsing, before: undefined } : null, pad: croakpad.padPublic(m),
     browsed: (m.browsed || []).slice(-10), read: (m.read || []).map((r) => ({ title: r.title, at: r.at, times: r.times })),
     reading: Object.entries(m.reading || {}).sort((a, b) => b[1].at - a[1].at).slice(0, 6).map(([id, b]) => { const up = nextBook(m, now); return id === up ? { ...b, upNext: true } : up && b.eager ? { ...b, later: true } : b; }),
     heard: (m.heard || []).slice(-6),

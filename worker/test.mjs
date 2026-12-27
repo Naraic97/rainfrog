@@ -6876,3 +6876,22 @@ test('from sticks to a dry, daubed hut: nothing on the way is shut to him by a w
   const a = W([clay], on, 'smear the clay over the stick walls'); assert.equal(a.patch.daub.coat, 1); assert.equal(a.edit.p1.left, 2); const b = W([clay, grass], [], 'tread the grass into the clay'); assert.match(b.fact, /into the clay/); assert.equal(b.made[0].kept.temper, 1);
   assert.equal(W([{ id: 'p1', name: 'a clay bowl', wet: 60 }], on, 'press the bowl on the wall'), null); assert.equal(W([clay], [], 'press a thumb into the clay'), null);
 });
+
+test('Croakpad: he writes what he likes in files he names, it is typed at the cafe screen before he looks anything up, and his day is typed up once', async () => {
+  const P = await import('./src/croakpad.js');
+  assert.deepEqual(P.readPad('write | Things that smoke\nThe pale stick smoked.\n\nThe peg did not.'), { do: 'write', name: 'Things that smoke', text: 'The pale stick smoked.\n\nThe peg did not.' });
+  for (const x of ['', 'none', 'write | name of the file\nwhat you want to write', 'write | Songs\n', 'rename | Songs']) assert.equal(P.readPad(x), null, x);
+  assert.deepEqual(P.readPad('rename | Songs | Rain songs'), { do: 'rename', name: 'Songs', to: 'Rain songs' }); const long = P.readPad(`write | Long\n${'It rained again. '.repeat(80)}`).text; assert.ok(long.length <= P.MAX_ONCE && /\.$/.test(long));
+  assert.equal(brain.readReply('=== THOUGHT ===\nI will write.\n=== CROAKPAD ===\nwrite | Smoke\nIt went up.\n=== PLAN ===\nuse cafe').pad.text, 'It went up.');
+  const act = (start) => ({ start, segs: [{ k: 'do', start, end: start + 5 * 60000, use: 'browse', place: 'cafe' }] }), sat = (t) => ({ act: act(t), abilities: ['cafe'] }), fake = async (q) => ({ query: q, results: [], title: 'Rain', extract: 'Wet.', source: 'wikipedia', error: null });
+  const w = (m, line) => { const k = P.want(m, P.readPad(line), T0); assert.ok(!k.problem, k.problem); return k.m; }, minute = async (m, t, n = 5) => { for (let i = 0; i < n; i++) m = await brain.browseStep(sat(t), m, t + 1000 + i * 60000, fake); return m; };
+  let m = { ...brain.emptyMind(), interests: [{ name: 'rain' }], diary: [{ day: 1, at: T0 - 1000, text: 'I sat by the pond. '.repeat(20).trim() }] }; m = w(m, 'write | Smoke\nThe pale stick smoked.'); assert.match(P.padLines(m, T0)[0], /in your head/);
+  let a = await minute(m, T0, 1); assert.equal(a.browsing, null, 'he writes first'); assert.equal(P.padPublic(a).on.name, 'Smoke'); assert.equal(a.pad.wait.length, 0); a = await minute(a, T0);
+  assert.equal(a.browsing.title, 'Rain', 'and then he looks something up'); assert.deepEqual(a.events.filter((e) => e.kind === 'pad').map((e) => e.label), ['began a file called “Smoke” in Croakpad on the cafe computer', 'typed up his day in “My days” on the cafe computer']); assert.equal(a.pad.noted, T0 - 1000);
+  const b = await minute(a, T0 + 36e5); assert.equal(b.events.filter((e) => e.kind === 'pad').length, 2, 'the same day is not typed up twice');
+  let c = await minute(w(b, 'write | smoke\nThe peg did not.'), T0 + 72e5); assert.equal(c.pad.files.length, 1); assert.equal(c.pad.files[0].text, 'The pale stick smoked.\n\nThe peg did not.'); assert.equal(c.pad.on.from, 24);
+  c = await minute(w(c, 'open | Smoke'), T0 + 108e5, 1); assert.ok(P.padLines(c, T0 + 108e5 + 5000).some((l) => /It says:\nThe pale stick/.test(l))); c = await minute(w(c, 'rename | Smoke | What smokes'), T0 + 144e5); assert.equal(c.pad.files[0].name, 'What smokes');
+  assert.match(P.want(c, P.readPad('open | Songs'), T0).problem, /^CROAKPAD: there is no file/); assert.match(P.want(c, P.readPad('write | My days\nhello'), T0).problem, /another name/); c = await minute(w(c, 'rub out | what smokes'), T0 + 18e6); assert.equal(c.pad.files.length, 0);
+  let f = c; f = { ...f, pad: { ...f.pad, files: Array.from({ length: P.MAX_FILES }, (_, i) => ({ name: `File ${i}`, text: 'x', made: 1, at: i })) } }; assert.match(P.want(f, P.readPad('write | One more\nhello'), T0).problem, /no room/);
+const sim = { ...life.initialState(T0, 5), abilities: ['cafe'] }, said = brain.buildPrompt(sim, { ...a, started: T0 - 1e8 }, T0, 1, ''); assert.match(said.system, /=== CROAKPAD ===/); assert.match(said.user, /Your files in Croakpad/); assert.doesNotMatch(brain.buildPrompt({ ...sim, abilities: [] }, { ...a, started: T0 - 1e8 }, T0, 1, '').system, /CROAKPAD/);
+});

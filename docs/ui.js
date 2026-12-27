@@ -1,5 +1,6 @@
 // What a visitor sees of what the frog is doing: name, last/next wake, and the panel with
 // Activity, Journal, Notes and World tabs. Reads only memory/ and things.json.
+import { writing, doing, showPad, shutPad, renderPad } from './croakpad.js?v=20261221zzzzzzzzzzzt';
 import { bodyFirst } from './bodyfirst.js?v=20261221zzzzzzzzzzzt';
 import { ofHim, deedLabel, aim, planned, hisNames } from './matter.js?v=20261221zzzzzzzzzzzt';
 import { snowing, weatherSentence, islandDay, ISLAND_DAY, NEED_HOURS, moodShown, mergeInterests, weatherInfo, feelingShown, feltNow, coldWords } from './life.js?v=20261221zzzzzzzzzzzt';
@@ -235,7 +236,7 @@ function dayLog() {
   return out.filter((e) => Number.isFinite(e.t)).sort((a, b) => b.t - a.t).filter((e) => { const k = `${Math.round(e.t / 1000)}|${e.kind}|${e.text}`; if (seen.has(k)) return false; seen.add(k); return true; });
 }
 
-const KIND_LABEL = { learned: 'took away', thought: 'thought', say: 'said', note: 'note', make: 'made', weather: 'weather', name: 'name', gift: 'given', wish: 'wish', wildfrog: 'heard', farcall: 'heard', reflection: 'reflection', instinct: 'body', sleep: 'asleep', dream: 'dream', radio: 'radio', workshop: 'workshop', talk: 'friend', fire: 'fire', feeling: 'body' };
+const KIND_LABEL = { learned: 'took away', thought: 'thought', say: 'said', note: 'note', make: 'made', pad: 'wrote', weather: 'weather', name: 'name', gift: 'given', wish: 'wish', wildfrog: 'heard', farcall: 'heard', reflection: 'reflection', instinct: 'body', sleep: 'asleep', dream: 'dream', radio: 'radio', workshop: 'workshop', talk: 'friend', fire: 'fire', feeling: 'body' };
 const badgeOf = (e) => { const w = e.kind === 'make' ? deedLabel(`${e.text} ${e.came || e.more || ''}`) : KIND_LABEL[e.kind]; return w ? w.charAt(0).toUpperCase() + w.slice(1) : ''; };
 
 function renderLife() {
@@ -294,7 +295,7 @@ const TABS = [
     ['Lately', quillTab, /^(WHAT HE HAS BEEN UP TO|WHAT QUILL MEANS TO DO|WHAT HE HAS BEEN THINKING|QUILL'S JOURNAL)$/], ['The two of them', quillTab, /^(FRIENDSHIP|WHAT THEY HAVE SAID TO EACH OTHER)$/], ['What he likes', quillTab, /^(WHAT HE IS INTO|WHAT HE HAS WATCHED|WHAT QUILL KEEPS|WHAT QUILL READ)$/], ['Talk to him', quillTab, /^(TALK TO|LEAVE SOMETHING FOR)/]]),
   paged('Made', () => ['What he has made', `${cap1(plural(((live && live.art) || []).length, 'picture'))} and ${plural(((live && live.music && live.music.tunes) || []).length, 'tune')} so far.`], [['Pictures', () => { view.replaceChildren(); renderArt(view, live || {}, el, ago); }], ['Music', () => renderMusic(view, live || {}, el, ago, { sound, turnOn: async () => { await sound.enable(true); if (soundBtn) { soundBtn.textContent = 'sound on'; soundBtn.classList.add('on'); } } })]]),
   paged('Radio', () => radioBand(live), [['On now', () => renderOnNow(view, live || {}, el, ago, radioUI.dock)], ['Stations', () => (radioUI.dock(null), renderStations(view, live || {}, el, ago, () => show(current))), null, 'full'], ['What he heard', () => (radioUI.dock(null), renderHeard(view, live || {}, el, ago))], ['Saved', () => (radioUI.dock(null), renderSaved(view, live || {}, el, ago))]]),
-  paged('Diary', () => [data.state.born ? `Island day ${islandDay(Date.now(), data.state.born)}` : 'His days', metaEl.textContent.replace(/^island day \d+ · /, '').replace(/^./, (c) => c.toUpperCase()).replaceAll(' · ', ', ') + '.'], [['Day by day', renderLife, null, true], ['Reflections', renderActivity, null, true], ['Notes to himself', renderNotes, null, true]]),
+  paged('Diary', () => [data.state.born ? `Island day ${islandDay(Date.now(), data.state.born)}` : 'His days', metaEl.textContent.replace(/^island day \d+ · /, '').replace(/^./, (c) => c.toUpperCase()).replaceAll(' · ', ', ') + '.'], [['Day by day', renderLife, null, true], ['Reflections', renderActivity, null, true], ['Notes to himself', renderNotes, null, true], ['Croakpad', () => renderPad(view, live || {}, el, ago, () => show(current)), null, true]]),
   paged('Island', () => ['The island', live && live.weather ? cap1(weatherSentence(live.weather)) + '.' : ''], [['Map', () => { view.replaceChildren(); renderWho(view, () => live, el, ago); }, null, 'full'], ['Creatures', () => { view.replaceChildren(); renderFolk(view, live, el, ago); }], ['How it runs', renderRunning]]),
   paged('Gifts', () => { const all = giftList(live), first = all.length ? Math.min(...all.map((g) => g.at)) : 0; return ['Left for him', first ? `${countOf(all)} since ${new Date(first).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'Europe/London' })}.` : '']; }, [['Everything', giftPart('all'), null, true], ['Objects', giftPart('thing'), null, true], ['Messages', giftPart('said'), null, true], ['Wishes', wishPart, null, true]]),
 ];
@@ -374,6 +375,7 @@ function showNow(s) {
   if (s.sleeping) sub = L.dream && L.dream.text ? `dreaming: “${L.dream.text}”` : 'sleeping';
   else if (/radio/.test(q) && L.radio && L.radio.now) { const r = L.radio.now; sub = `${r.station ? r.station.name : 'the radio'} · ${dialText(r.wave || 'FM', r.freq)}${r.title && (!r.station || r.title !== r.station.name) ? ' · ' + r.title : ''}`; }
   else if (/workbench/.test(q)) { const h = recent(L.workshop && L.workshop.history, 25 * 60000); sub = h ? h.text : 'deciding what to do with the things on the bench'; }
+  else if (s.mode === 'type' && writing(L)) sub = doing(writing(L));
   else if (s.mode === 'type' && screenOf(L.browsing) && Date.now() - L.browsing.at < 15 * 60000) sub = L.browsing.title ? `reading about ${L.browsing.title}` : `searching for ${L.browsing.topic}`;
   else {
     const t = (L.thoughts || []).at(-1);
@@ -404,12 +406,13 @@ function showMind() {
 
 // the cafe screen: when it sits at the computer, show what it searched for and what it is reading
 function showCafe(atScreen, reading = false) {
-  if (reading) { cafeEl.classList.add('on'); showBook(cafeEl, live); return; } // with a book he sits in the nook, and it is the pages that are shown
+  if (reading) { shutPad(cafeEl); cafeEl.classList.add('on'); showBook(cafeEl, live); return; } // with a book he sits in the nook, and it is the pages that are shown
   if (shutBook(cafeEl)) cafeKey = '';
   const b0 = screenOf(live && live.browsing);
   // sitting at the computer always shows the screen: the last page he looked at, or a waiting page if he has not looked anything up yet
   cafeEl.classList.toggle('on', !!atScreen);
-  if (!atScreen) return;
+  if (!atScreen) { if (shutPad(cafeEl)) cafeKey = ''; return; }
+  { const on = writing(live); if (on) { showPad(cafeEl, el, live.pad, on); return; } if (shutPad(cafeEl)) cafeKey = ''; } // he writes first, and looks things up after
   const b = b0 && b0.at ? b0 : { at: 0, topic: 'waiting', query: 'looking something up…', source: 'search', results: [], extract: '' };
   const key = `${b.at}|${b.topic}`;
   if (key === cafeKey) return;
