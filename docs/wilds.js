@@ -1,16 +1,16 @@
 // The land further out: a stony shore, a deep wood, a marsh and a high ridge, the rough ground between them, and the sea all round.
 // Plain scenery from fixed seeds. Nearly everything is drawn in batches, so it costs a phone little, and what is out of view costs nothing.
-import { nearestLast, thins } from './thinned.js?v=20261221zzzzzzzzzzzw';
-import { boulder, blades, foliage } from './handmade.js?v=20261221zzzzzzzzzzzw';
-import { windy } from './breeze.js?v=20261221zzzzzzzzzzzw';
-import { wildDice } from './trees.js?v=20261221zzzzzzzzzzzw';
-import { PLACES as NOW, DRAWN } from './life.js?v=20261221zzzzzzzzzzzw';
-import { waterDisc, waterMaterial, setTide } from './water.js?v=20261221zzzzzzzzzzzw';
-import { wide, narrow, moved, K, LAND, inland } from './widen.js?v=20261221zzzzzzzzzzzw';
-import { drawn, heightAt as groundAt, SEA_Y, seaAt, coastOut } from './terrain.js?v=20261221zzzzzzzzzzzw';
-import { makeWest, westTint } from './west.js?v=20261221zzzzzzzzzzzw';
-import { layStones } from './stance.js?v=20261221zzzzzzzzzzzw';
-import { lieOn, reachOf, givesWay } from './resting.js?v=20261221zzzzzzzzzzzw';
+import { nearestLast, thins } from './thinned.js?v=20261221zzzzzzzzzzzx';
+import { boulder, blades, foliage } from './handmade.js?v=20261221zzzzzzzzzzzx';
+import { windy } from './breeze.js?v=20261221zzzzzzzzzzzx';
+import { wildDice } from './trees.js?v=20261221zzzzzzzzzzzx';
+import { PLACES as NOW, DRAWN } from './life.js?v=20261221zzzzzzzzzzzx';
+import { waterDisc, waterMaterial, setTide } from './water.js?v=20261221zzzzzzzzzzzx';
+import { wide, narrow, moved, K, LAND, inland } from './widen.js?v=20261221zzzzzzzzzzzx';
+import { drawn, heightAt as groundAt, SEA_Y, seaAt, coastOut } from './terrain.js?v=20261221zzzzzzzzzzzx';
+import { makeWest, westTint } from './west.js?v=20261221zzzzzzzzzzzx';
+import { layStones } from './stance.js?v=20261221zzzzzzzzzzzx';
+import { lieOn, reachOf, givesWay } from './resting.js?v=20261221zzzzzzzzzzzx';
 // nearly all of it is laid out on the first drawing of the island, where the dice were thrown, and moved to where it is now as it is drawn (batch, lies, mark)
 const { heightAt, sandy, MARSH_POOLS } = drawn, P = DRAWN, near = (x, z, p) => Math.hypot(x - p.x, z - p.z);
 // where a thing on that drawing is now. of: the spot of the clump, or the stone, that it belongs to and keeps by
