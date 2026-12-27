@@ -1,29 +1,28 @@
 {
-  "at": 1798367846383,
-  "x": -4.2,
-  "z": 5.76,
-  "yaw": -0.74,
-  "near": "the bug patch",
+  "at": 1798375081932,
+  "x": 12.8,
+  "z": 2.2,
+  "yaw": 0.95,
+  "near": null,
   "inCafe": false,
   "views": {
-    "ahead": "A grey boulder sits at the left edge, with dark green cone-shaped trees and bare, twiggy trees behind it. In the middle, a brown box with a round dial and a thin antenna stands near a pile of sticks and a leaning wooden frame. The grassy mound behind them is dotted with brown leaves, and the sky is orange.",
-    "to your right": "To the right, a wooden fence stands beside a low building with a sign and a blue umbrella over its front. White daisies and pink flowers grow across the grass, and a pale grey stone lies near a stack of brown logs. In the front left, a shallow pond with a grey rim sits close to the ground.",
-    "behind you": "Behind you, a round golden ring stands on a brown base in the middle of the grass. Further off, a green dome-shaped mound has a dark opening, and a stack of grey stones lies beside it. A willow tree with yellow flowers stands at the right edge.",
-    "to your left": "To your left, two very tall dark green cone trees with brown trunks fill the frame. Small yellow flowers grow in the grass in front of them. A small black-and-white round shape hangs in the orange sky above the hill.",
-    "above": "This is a top-down view of a round island surrounded by grey-blue water. The land is mostly green and brown with scattered dark dots for trees. A thin blue stream winds from the left side down to the bottom edge, and two small round ponds sit on the left and upper right. A purple patch is on the left, a pale grey patch on the right, and a few brown rectangles are near the centre."
+    "ahead": "The sky is dark blue and mostly empty, with thin white streaks of rain falling. A bare, twiggy tree stands close on the left, and a rounded green bush sits at the right edge. Grey boulders lie on the grassy slope, and a dark blue strip of water shows past a rocky shore on the left.",
+    "to your right": "Dark blue sky with many thin rain streaks fills the top of the picture. A crowd of trees stands on the hill: white birch trunks, dark evergreens, and bare branched trees. In the foreground are a bush with red berries, a small pond, and clusters of orange and blue flowers.",
+    "behind you": "Rain streaks cross the dark sky. In the distance a low wooden building with glowing windows sits among trees. A large rounded green mound fills the center-right, with grey stones in front of it and white daisies in the bottom corners.",
+    "to your left": "The sky is dim and mostly empty apart from rain streaks. A dark strip of sea shows at the horizon. A fallen brown log lies on the sand near a few small grey stones, with white daisies in the foreground and a bare tree at the right edge."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "A flat grey oval stone lies on the grass in the middle of the picture. Behind it are bushes, a grey boulder at the left, and a leaning wooden frame at the right. An orange-brown mound sits at the far right edge, and a small white object lies near the bottom right."
+      "text": "This close view shows one flat grey oval stone in the middle of the grass, with a green bush behind it. Yellow flowers, small grey rocks, and scattered brown leaves are around it. Pale birch trunks stand at the top of the picture."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A golden ring lies flat on the grass, with a few grey and brown stones beside it on the left. A small pale white lump sits just behind the ring. A grey stone block with a small orange light on a post stands at the upper left, and a large grey rock sits at the right."
+      "text": "A golden-brown ring lies on the grass, with a small cluster of dark grey stones beside it. A grey stone block with a wooden frame and a small glowing light stands at the left. Green bushes and tall grey trunks fill the background."
     }
   ]
 }

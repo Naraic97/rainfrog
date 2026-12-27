@@ -1,376 +1,6 @@
 {
  "events": [
   {
-   "t": 1798352467530.8767,
-   "kind": "greet",
-   "place": null,
-   "label": "with a snail that has come by",
-   "text": null
-  },
-  {
-   "t": 1798352529997,
-   "kind": "talk",
-   "label": "talked with the snail with the chipped shell about Curls and straight lines",
-   "text": "The pine cone on the moss has eight curls one way and thirteen the other."
-  },
-  {
-   "t": 1798352673614,
-   "kind": "make",
-   "label": "tried to set the pale stick flat on the flat stone, pack fine shavings into its notch as a soft pad, set the rough peg on them, press the top cap on, and spin slowly.",
-   "text": "Where the peg and the stick rubbed, the wood grew too hot to touch and went brown, and a smell of smoke rose from it. His arms ache. He felt about for the shavings, and there was none with him. It cracked right through.",
-   "ids": [
-    "p69",
-    "p80",
-    "p87",
-    "p93"
-   ]
-  },
-  {
-   "t": 1798352723418.867,
-   "kind": "work",
-   "place": null,
-   "label": "working with the two short pieces of stick",
-   "text": null
-  },
-  {
-   "t": 1798352795418.867,
-   "kind": "refused",
-   "text": "you have only just been to say hello to this visitor"
-  },
-  {
-   "t": 1798352795418.867,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798352804841,
-   "kind": "weathered",
-   "label": "went back to a grey felty lump, lying by the bug patch: it is nearly dry",
-   "text": null
-  },
-  {
-   "t": 1798352832271.4263,
-   "kind": "refused",
-   "text": "you are not sleepy"
-  },
-  {
-   "t": 1798352832271.4263,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow for the night",
-   "text": null
-  },
-  {
-   "t": 1798352933101,
-   "kind": "radio",
-   "label": "left the radio playing (NTS 1) and went on with other things",
-   "text": null
-  },
-  {
-   "t": 1798352933101,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798353003574,
-   "kind": "workshop",
-   "label": "Looked closely at fire drill: I crouch close to the bench and look at the notch and the stick. The small red point is still glowing in the dark shavings, and I lean in slowly so my whiskers do not brush it. I feel a little warmth on my face, and the air stays still enough that it does not flicker.",
-   "text": "My hands are still shaking, but the small steady glow makes me feel a little less afraid."
-  },
-  {
-   "t": 1798353054462,
-   "kind": "radio",
-   "label": "half heard NTS 1 while he was busy",
-   "text": "This music is very fast and low, made with a guitar and drums. It feels happy."
-  },
-  {
-   "t": 1798353430373.2102,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"Scrape fine shavings from the pale stick with the flint flake, and pack them in the notch as the soft pad.\""
-  },
-  {
-   "t": 1798353683275,
-   "kind": "radio",
-   "label": "turned the radio off",
-   "text": null
-  },
-  {
-   "t": 1798353683275,
-   "kind": "make",
-   "label": "tried to scrape fine pale shavings from the short stick with the flint flake, pack them into the notch of the rough peg on the flat stone as a soft pad, and see whether the spin makes a red point",
-   "text": "The spin raised real smoke and the dust went dark brown. Then his arms gave out and it stopped.",
-   "ids": [
-    "o34",
-    "p91",
-    "p87",
-    "p80"
-   ]
-  },
-  {
-   "t": 1798353683275,
-   "kind": "work",
-   "place": null,
-   "label": "working with the flint flake",
-   "text": null
-  },
-  {
-   "t": 1798353755275,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798353775275,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798353822055,
-   "kind": "workshop",
-   "label": "Looked closely at fire drill: I lean in slowly, keeping my hands folded and my whiskers back, and look at the small red point in the dark shavings. It glows steadily and does not flicker, and a little warmth reaches my face. I do not touch the stick or the shavings.",
-   "text": "My hands are still shaking, but watching the glow from a safe distance makes me feel calmer."
-  },
-  {
-   "t": 1798354255275,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "Scrape a pinch of fine shavings from the pale stick with the flint flake, and pack it into the notch under the peg."
-  },
-  {
-   "t": 1798354439352,
-   "kind": "make",
-   "label": "tried to loop the reed cord round the rough peg, press the cap on its tip, and saw the strung bow over the flat stone, so the cord can catch a red point as it did before.",
-   "text": "Black dust gathered where the wood met. After he stopped, it kept smoking on its own, with one red point in the middle. The point lay on bare wood with nothing to take it, and in a little while it turned grey.",
-   "ids": [
-    "p80",
-    "p87",
-    "p92",
-    "o93",
-    "p93"
-   ]
-  },
-  {
-   "t": 1798354439352,
-   "kind": "work",
-   "place": null,
-   "label": "working with the rough wooden pegs and the smooth flat stone",
-   "text": null
-  },
-  {
-   "t": 1798354511352,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798354991352,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow for the night",
-   "text": null
-  },
-  {
-   "t": 1798355006996,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798355028624.2102,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798355508624.2102,
-   "kind": "sleep",
-   "place": null,
-   "label": "asleep out in the open",
-   "text": null
-  },
-  {
-   "t": 1798355572482,
-   "kind": "dream",
-   "label": "dreamed",
-   "text": "I am small and the ground is wet under my belly, and the rain is drumming on a leaf over me, a hundred soft knocks that turn into a pale stick. The stick is lying flat on a flat stone, and I am trying to make it stand up, but every time I lift it the stone grows warm and the warmth goes up into my face. There is a red point in the dark, not bright, just there, like a seed that has decided to be a light. I lean toward it with my whiskers folded back and it does not flicker. I am sure it will not flicker. Then something drips on my back, cold, and I am in the burrow again with the damp earth around me and my belly empty as a bowl. The shavings are in a little heap on a rawhide strip. They are soft and they smell of sprouts. I want to press them into the notch, but my fingers are made of rain and they keep sliding off. Somewhere a stone clicks against another stone, and it sounds like someone far away tapping on a drum made of the sky. I stop. I wait for the sound to finish. It does not finish. It becomes the rain again, and the rain says my name very softly, Mizzle, Mizzle, the way the drops on the leaves say it when the light goes grey. Then I am on the flat stone and the cord is round the peg and it is tight, and the bow is singing a low note that goes through my legs. The red point comes, and I bend down to blow, and the breath I blow is not mine, it is cold wind off the sea, and the red point opens like a small mouth and says nothing at all. I wake a little, or I think I wake, and the overcast light is coming through the entrance, grey as a pebble, and I can hear my own heart going like a drum made of wet stones."
-  },
-  {
-   "t": 1798356108624.2102,
-   "kind": "work",
-   "place": null,
-   "label": "lying low in the open, listening to the night",
-   "text": null
-  },
-  {
-   "t": 1798356130213,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch, crunching small beetles",
-   "text": null
-  },
-  {
-   "t": 1798356743634.1638,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798356757774,
-   "kind": "found",
-   "label": "came across some pieces of charcoal lying in the ash where his fire was",
-   "text": "Black, very light, and shaped like the wood it was. It squeaks, and comes off on everything."
-  },
-  {
-   "t": 1798356757774,
-   "kind": "found",
-   "label": "came across a heap of soft grey ash lying in the ash where his fire was",
-   "text": "Finer than any dust. It is what was left when the wood was gone, and it feels slippery between wet fingers."
-  },
-  {
-   "t": 1798356770119.7515,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798356879091,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798356916363.2102,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798356947480,
-   "kind": "make",
-   "label": "tried to scrape fine pale shavings from the stick with the flint flake, pack them as a soft heart into the notch of the rough peg on the flat stone, and spin it with the strung bow, to see whether the shavings hold a…",
-   "text": "The strung bow spun the peg in the notch and the dust smoked, really smoked, going dark brown. Then the loop slipped and it stopped. That was the last of it. It went to bits in his hand, too small to hold.",
-   "ids": [
-    "p69",
-    "o34",
-    "p87",
-    "p80",
-    "p92"
-   ]
-  },
-  {
-   "t": 1798356947480,
-   "kind": "work",
-   "place": null,
-   "label": "working with the two short pieces of stick",
-   "text": null
-  },
-  {
-   "t": 1798357019480,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798357039480,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798357519480,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1798357587104,
-   "kind": "weathered",
-   "label": "went back to an empty bird's nest, lying under a tree near the puddle: it is wilted and limp",
-   "text": null
-  },
-  {
-   "t": 1798357587104,
-   "kind": "talk",
-   "label": "talked with Quill about Smells, digging tools, and storms",
-   "text": "The ground is too hard. A sharp edge falls apart."
-  },
-  {
-   "t": 1798357664109,
-   "kind": "skill",
-   "label": "got better at Following the split-bark smell (level 4)",
-   "text": null
-  },
-  {
-   "t": 1798357664109,
-   "kind": "radio",
-   "label": "left the radio playing (NTS 1) and went on with other things",
-   "text": null
-  },
-  {
-   "t": 1798357664109,
-   "kind": "make",
-   "label": "took a few flint chips back from the workshop into my pack",
-   "text": null
-  },
-  {
-   "t": 1798357664109,
-   "kind": "refused",
-   "text": "TRY: there is nothing in your pack or your workshop, or lying about, with the id o35"
-  },
-  {
-   "t": 1798357773157.863,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798357844853,
-   "kind": "radio",
-   "label": "half heard NTS 1 while he was busy",
-   "text": "Fast, high-pitched piano music plays, feeling calm and magical."
-  },
-  {
-   "t": 1798357807100.2908,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798357927100.2908,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798357928419,
-   "kind": "workshop",
-   "label": "Put fire drill on a shelf to keep",
-   "text": "I feel proud that the glow held, and glad to have it where I can see it."
-  },
-  {
    "t": 1798357993241,
    "kind": "skill",
    "label": "got better at What things are worth (level 2)",
@@ -387,7 +17,7 @@
    "t": 1798358423824,
    "kind": "make",
    "label": "tried to scrape fine pale shavings from the short stick with the flint chip, pack them soft into the heart of the notch on the flat stone, and spin the peg slowly with the strung bow, the cap pressing its tip, blowing…",
-   "text": "Black dust gathered where the wood met. When he stopped, it went on smoking by itself, with one red point in the middle. The point lay on bare wood with nothing to take it, and in a little while it turned grey.",
+   "text": "Black dust gathered where the wood met. When he stopped, it went on smoking by itself, with one red point in the middle. The point lay on the fresh shavings, and they did not take, and in a little while it turned grey.",
    "ids": [
     "p91",
     "p94",
@@ -466,7 +96,7 @@
    "t": 1798359375954,
    "kind": "make",
    "label": "tried to scrape a pinch of pale shavings from the short stick with the flint chips, pack them soft into the hollow of the stone cup, then set the rough peg in them and spin it slowly with the bow to see if a red point…",
-   "text": "Black dust gathered where the peg met the wood. When he stopped, it kept smoking on its own, with one red point in the middle. That point lay on bare wood with nothing to take it, and after a little while it turned grey.",
+   "text": "The end of the wood went round in the stone cup, wore blunt, and grew a little warm. The fresh shavings under it were ground to pale dust. The stone cup stayed cold, and no smoke came.",
    "ids": [
     "p69",
     "p94",
@@ -563,7 +193,7 @@
    "t": 1798360574066,
    "kind": "make",
    "label": "tried to scrape fine pale shavings from the short stick with the flint chip, pack them soft into the stone cup as a heart, then spin the small strung bow slowly and see if a red point holds",
-   "text": "He spun the peg in the stone cup's soft heart with the strung bow, and it really smoked, the dust going dark brown and spilling away on every side. Then the loop slipped and it stopped.",
+   "text": "The end of the wood went round in the stone cup, wore blunt, and grew a little warm. The fresh shavings under it were ground to pale dust. The stone cup stayed cold, and no smoke came.",
    "ids": [
     "p91",
     "p94",
@@ -823,6 +453,379 @@
    "kind": "use",
    "place": "bugpatch",
    "label": "eating at the bug patch, snapping at flies",
+   "text": null
+  },
+  {
+   "t": 1798368327288,
+   "kind": "make",
+   "label": "set four loose sticks and two short pieces of stick down on the workshop shelf to keep them safe and make room in my pack",
+   "text": null
+  },
+  {
+   "t": 1798368414339.6062,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1798368465729,
+   "kind": "talk",
+   "label": "talked with Quill about this and that",
+   "text": "Frost under the bank won't give to my paws."
+  },
+  {
+   "t": 1798368657669.0835,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798368683213.058,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Thank you, that is a good idea."
+  },
+  {
+   "t": 1798368689213.058,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "I will put some things down at the workshop first, then fetch Quill's flask and feather from the shrine, and bring the charcoal over once I have a free hand."
+  },
+  {
+   "t": 1798368701773.058,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798368721773.058,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1798368784422,
+   "kind": "workshop",
+   "label": "picked up a handmade earthenware flask of wild berry mead, a jay's blue feather at the shrine and put them in the pack",
+   "text": null
+  },
+  {
+   "t": 1798368978474.0713,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798369012178.8875,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the burrow, thinking over what he read in The Book of Camp-Lore and Woodcraft",
+   "text": null
+  },
+  {
+   "t": 1798369031266,
+   "kind": "make",
+   "label": "tried to scrape fine pale shavings from the short stick with the flint chip, pack them into the stone cup with a pinch of crushed dry oak leaf for tinder, then spin the steadier peg press with the small strung bow and…",
+   "text": "The end of the wood went round in the stone cup, wore blunt, and grew a little warm. The fresh shavings under it were ground to pale dust. The stone cup stayed cold, and no smoke came.",
+   "ids": [
+    "p69",
+    "p94",
+    "p95",
+    "p92",
+    "p93"
+   ]
+  },
+  {
+   "t": 1798369031266,
+   "kind": "work",
+   "place": null,
+   "label": "working with the two short pieces of stick",
+   "text": null
+  },
+  {
+   "t": 1798369103266,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798369784078,
+   "kind": "make",
+   "label": "tried to scrape fine shavings from the short stick with the flint chips, pack them soft into the stone cup with crushed oak leaf, then spin the steadier peg press in it with the small strung bow, and blow gently if a…",
+   "text": "The end of the wood went round in the stone cup, wore blunt, and grew a little warm. The fresh shavings under it were ground to pale dust. The stone cup stayed cold, and no smoke came.",
+   "ids": [
+    "p69",
+    "p94",
+    "p95",
+    "p92",
+    "p93"
+   ]
+  },
+  {
+   "t": 1798369784078,
+   "kind": "work",
+   "place": null,
+   "label": "working with the two short pieces of stick",
+   "text": null
+  },
+  {
+   "t": 1798369856078,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798370336078,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798370539783,
+   "kind": "refused",
+   "text": "MAKE: \"(none)\" is not something you can make"
+  },
+  {
+   "t": 1798370539783,
+   "kind": "refused",
+   "text": "TRY: say what you are working with: things in your pack by id, like p1, or something out on the island by its name"
+  },
+  {
+   "t": 1798370539783,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "going through what is in his pack",
+   "text": null
+  },
+  {
+   "t": 1798370981769,
+   "kind": "folk",
+   "label": "the mouse with the nicked ear came running back, straight over to where he was",
+   "text": null
+  },
+  {
+   "t": 1798371019783,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798371107899,
+   "kind": "weather",
+   "label": "it started to drizzle",
+   "text": null
+  },
+  {
+   "t": 1798371050957.2422,
+   "kind": "use",
+   "place": "hill",
+   "label": "looking out from the hill",
+   "text": null
+  },
+  {
+   "t": 1798371410957.2422,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"where the burrow, the pond and the workshop sit against each other\""
+  },
+  {
+   "t": 1798371770957.2422,
+   "kind": "greet",
+   "place": null,
+   "label": "with a mouse that has come by",
+   "text": null
+  },
+  {
+   "t": 1798371792610,
+   "kind": "talk",
+   "label": "talked with the mouse with the nicked ear about Worth of pebbles and bottles",
+   "text": "You stayed. Good. Did you look at the pebble after I left it?"
+  },
+  {
+   "t": 1798371927943,
+   "kind": "make",
+   "label": "left a handmade earthenware flask of wild berry mead, a jay's blue feather and two short pieces of stick on the ledge in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798372011957.2422,
+   "kind": "sleep",
+   "place": "burrow",
+   "label": "asleep in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798372123147,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I am in the burrow and the roof is made of wet oak leaves, and every drip from them is a small drum. The stone cup on the ledge has turned grey all the way through, and I keep pouring the dust into it, but it will not catch. The loop slides off its peg each time, slow, like a sleepy eel, and I laugh at it even though my throat is going fast. Then the hill is under me. It is round and green and it breathes. When I reach the top, the whole island is spread out like a blanket somebody has dropped, and I can see the burrow, the pond and the workshop all at once, sitting close together and looking at each other. The pond is a flat coin of light. The workshop has a chimney that is also a stick, and the stick is holding up the sky. The mouse with the nicked ear is at my side, though I do not remember it climbing. Its ear is a little leaf that someone has bitten, and it says something about pebbles and bottles, and I agree, though I am not sure what I agreed to. It gives me a jay's blue feather. I hold it and it is cold and wet, and I think I should put it on the ledge in the dry, next to the flask of mead and the two short sticks, but the ledge keeps moving away from me like a boat. Quill is far off in a line, a small bright spot. I want to walk to it. My belly is empty and hollow as a snail shell, and the drizzle goes in through the top of my head and comes out the bottom, and the ground under me says mmm, mmm, like someone humming to a child who is almost asleep."
+  },
+  {
+   "t": 1798372622865.4153,
+   "kind": "work",
+   "place": null,
+   "label": "setting something down",
+   "text": null
+  },
+  {
+   "t": 1798372647865.4153,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Thank you, I will keep the pack dry."
+  },
+  {
+   "t": 1798372653865.4153,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "The charcoal is already safe on the ledge in my burrow, out of the wet, and I am moving the other things in with it."
+  },
+  {
+   "t": 1798372663145.4153,
+   "kind": "refused",
+   "text": "you have only just been to say hello to this visitor"
+  },
+  {
+   "t": 1798372663145.4153,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798372684145.4153,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "going through what is in his pack",
+   "text": null
+  },
+  {
+   "t": 1798372747678,
+   "kind": "found",
+   "label": "came across a smooth white pebble lying by the burrow",
+   "text": "Very round, and about as big as a mouse could manage."
+  },
+  {
+   "t": 1798372747678,
+   "kind": "weathered",
+   "label": "went back to a smooth white pebble, lying by the burrow: it is dry",
+   "text": null
+  },
+  {
+   "t": 1798372747678,
+   "kind": "work",
+   "place": null,
+   "label": "working with the smooth white pebble",
+   "text": null
+  },
+  {
+   "t": 1798372817887,
+   "kind": "make",
+   "label": "tried to strike the flint chips against the smooth white pebble to see whether a spark comes, for the fire I am trying to start",
+   "text": "In the dark he could see it: a dull quick glint now and then, just where they met and gone as soon as it came, and a smell like hot dust. Nothing fell from it, and nothing near it was even warm.",
+   "ids": [
+    "p94",
+    "w45"
+   ]
+  },
+  {
+   "t": 1798372988762.5186,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "going through what is in his pack",
+   "text": null
+  },
+  {
+   "t": 1798373469847.037,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798373501021.2793,
+   "kind": "use",
+   "place": "hill",
+   "label": "looking out from the hill",
+   "text": null
+  },
+  {
+   "t": 1798373861021.2793,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798373892195.5215,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the burrow, thinking over what he read in The Book of Camp-Lore and Woodcraft",
+   "text": null
+  },
+  {
+   "t": 1798374246730,
+   "kind": "work",
+   "place": null,
+   "label": "picking up two short pieces of stick",
+   "text": null
+  },
+  {
+   "t": 1798374246730,
+   "kind": "make",
+   "label": "picked up two short pieces of stick on the ledge in the burrow, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798374246730,
+   "kind": "make",
+   "label": "tried see whether the peg press cap holds on the short sticks and the bow cord stays tight, before I spin anything again",
+   "text": "The peg went round in its notch and the wood smoked, really smoked, and the dust turned dark brown. There was only a pinch of it in the notch when he had to stop for breath, and it stopped smoking as soon as the wood did.",
+   "ids": [
+    "p92",
+    "p93",
+    "p69"
+   ]
+  },
+  {
+   "t": 1798374367730,
+   "kind": "work",
+   "place": null,
+   "label": "working with the steadier peg press and the small strung bow",
+   "text": null
+  },
+  {
+   "t": 1798374440730,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798374920730,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, watching the rain",
+   "text": null
+  },
+  {
+   "t": 1798374996717,
+   "kind": "use",
+   "place": "hill",
+   "label": "looking out from the hill",
    "text": null
   }
  ]
