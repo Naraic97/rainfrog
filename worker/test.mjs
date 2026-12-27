@@ -6761,6 +6761,18 @@ test('what he is shown of the island is what his own eyes have seen: nothing fro
   assert.match(S.lookAround({ ...life.initialState(day, 7), pos: life.standAt('hill'), found: ['ridge'] }, null, day), /the high ridge to the west stands much higher than you do here/);
 });
 
+test('what he takes apart stays to be seen: the pieces keep their own look, what he joins from them shows and names them, and there is a place on the shelves for each thing', async () => {
+  const SH = await import('./src/shelf.js'), M = await import('./src/madeof.js'), W = await import('./src/weathering.js'), D = await import('../docs/drawn.js'), H = await import('./src/designer.js'), fs = await import('node:fs');
+  assert.deepEqual(['small click spring', 'flat base disc', 'top cap', 'speaker', 'label', 'a little rain click drum', 'a small clay drum'].map(D.kindOf).slice(0, 6), ['spring', 'basedisc', 'topcap', 'speaker', 'label', 'clickdrum']);
+  const item = (id, name, more = {}) => ({ id, name, note: '', where: 'bench', from: 'made', at: 1, looked: 0, ignored: 0, src: { by: 'apart', how: 'button' }, ...more });
+  const shop = () => ({ items: [item('n1', 'speaker'), item('n2', 'label'), item('n3', 'small click spring'), item('n4', 'flat base disc')], history: [], nextId: 9 }), act = (t) => SH.applyDecision(shop(), SH.parseDecision(t), 5);
+  const drum = act('ACTION: combine\nITEM: n3\nWITH: n4\nNEW: a little rain click drum\nRESULT: I set the small click spring onto the flat base disc and it ticked like a drop on a stone.').w.items.at(-1);
+  assert.equal(M.madeOf(drum).how, 'He made it by putting together a small click spring and a flat base disc. Both came out of the rain frog sound button he took apart.');
+  assert.ok(!/skin/.test(JSON.stringify([W.feelOf(drum), W.conditionOf(drum).text])) && /skin/.test(W.feelOf({ name: 'a small drum', wet: 5 }).hard)); assert.match(H.howMade({}, drum), /these pieces put together, and nothing else.*small click spring; flat base disc/);
+  // every place is drawn, and there are as many as he may fill
+  const src = fs.readFileSync(new URL('../docs/workshop.js', import.meta.url), 'utf8'), row = src.slice(src.indexOf('    shelf: ['), src.indexOf('    offered: Array')); assert.equal([...row.matchAll(/length: (\d+)/g)].reduce((n, x) => n + +x[1], 0), SH.MAX_SHELF);
+});
+
 test('saying hello to the mouse does not bring Quill over: he only comes when it is Quill who is greeted', async () => {
   const fs = await import('node:fs'), at = { x: 5, z: 5 }, seg = (o) => ({ k: 'do', use: 'greet', start: T0 - 1000, end: T0 + 60_000, planned: 61_000, at, ...o }), pose = (o) => life.pose({ ...life.initialState(T0, 1337), t: T0, pos: at, act: { kind: 'greet', segs: [seg(o)], start: T0 - 1000, end: T0 + 60_000, intent: { a: 'greet' } } }, T0);
   assert.equal(pose({ doing: 'with a mouse that has come by', visitor: 'm1' }).use, 'greet'); assert.ok(!pose({ doing: 'with a mouse that has come by', visitor: 'm1' }).withQuill);

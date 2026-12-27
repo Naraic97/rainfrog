@@ -23,7 +23,7 @@ export function quillPrompt(m) {
   if ((q.finds || []).length) bits.push(`${q.name} lately found: ${q.finds.slice(-2).map((f) => f.name).join(', ')}.`);
   return [bits.join(' ')];
 }
-export const MAX_BENCH = 6, MAX_SHELF = 36, MAX_NAME = 60, MAX_NOTE = 700, KEEP_HISTORY = 25;
+export const MAX_BENCH = 6, MAX_SHELF = 57, MAX_NAME = 60, MAX_NOTE = 700, KEEP_HISTORY = 25;
 export const ACTIONS = ['investigate', 'take apart', 'repair', 'modify', 'combine', 'collect', 'give away', 'ignore', 'accept', 'decline', 'use', 'set out'];
 
 const START = [
@@ -77,7 +77,7 @@ export function addOffer(w, name, note, now) {
   const item = { id, name: nm, note: nt, from: 'visitor', where: 'offered', at: now, looked: 0, ignored: 0 };
   // things long since put away on the shelf make way for new ones, oldest first, so the table never stays closed for good
   let items = [...w.items, item];
-  while (items.length > 60) { const i = items.findIndex((x) => x.where === 'shelf'); if (i < 0) break; items = items.filter((_, j) => j !== i); }
+  while (items.length > MAX_SHELF + 24) { const i = items.findIndex((x) => x.where === 'shelf'); if (i < 0) break; items = items.filter((_, j) => j !== i); }
   return { w: { ...w, nextId: w.nextId + 1, items }, item };
 }
 
