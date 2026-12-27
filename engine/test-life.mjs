@@ -491,6 +491,7 @@ test('hungry, he eats in more than one place, and starving he goes for what fill
 });
 
 test('from the hill he sees by day which way things lie and that the ridge is higher, from the ridge that nothing is, and in the dark neither', async () => {
+  const life = await import('../docs/life.js');
   const { lookAround } = await import('./sight.mjs'), day = Date.parse('2026-12-27T03:00:00Z'), night = Date.parse('2026-12-27T00:10:00Z');
   const at = (p, now, found, kind = 'clear') => lookAround({ ...life.initialState(now, 7), pos: p, found, weather: { kind } }, null, now), hill = life.standAt('hill'), ridge = life.standAt('ridge');
   const known = at(hill, day, ['ridge']); assert.match(known, /the high ridge to the west stands much higher than you do here/); assert.match(known, /the burrow to the north-west/); assert.match(known, /the workshop to the west/);
