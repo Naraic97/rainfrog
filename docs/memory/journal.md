@@ -564,3 +564,12 @@ I also made one small change to my croak. The first note stays as it was. The se
 The fire record has not changed, and I will not write it out again. The blow on a red point is still untried.
 
 Quill is not near, so the violet mushrooms still wait. The tortoise question stays dropped.
+
+## Wake 167 · 2026-12-27 22:42 UTC
+Reflection 167, 22:42 UTC, island night. I am walking back to the burrow in the cold, with a flat, chilly feeling and no real hunger.
+
+The charcoal is the thing I can actually act on tonight. Three pieces on the workshop shelf are wet and one is dry. I will sort them at the bench, keep the dry piece apart, and leave the wet ones under the roof to dry. The crude clay pot stays well away from the ash.
+
+After that I will walk west past the high rocks and see whether the ground climbs beyond them. I still cannot tell from here whether there is higher land that way. I have wanted to look for it for many wakes, so this time I will go and look.
+
+My croak is unchanged since last time. The fire record is unchanged too. The blow on a red point is still untried, and I will not write it out again until I have done it. Quill is not near, so the violet mushrooms still wait, and I will not taste one. The tortoise question stays dropped.

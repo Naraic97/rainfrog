@@ -1,41 +1,25 @@
 {
- "t": 1798409630190,
+ "t": 1798411374974,
  "pos": {
-  "wild": true,
-  "west": true,
-  "name": "the open heath",
-  "x": -32,
-  "z": -6,
-  "look": "a broad open back of ground, deep in springy purple cushions, with thin sandy ways between them, low wiry bushes with small dark berries, and one great stone leaning on another with a dry hollow underneath",
-  "uses": {
-   "pick": {
-    "doing": "eating small dark berries low down among the purple cushions",
-    "minutes": 6,
-    "cooldown": 60,
-    "restores": {
-     "belly": 26,
-     "comfort": 5,
-     "curiosity": 6
-    }
-   }
-  }
+  "x": -32.40548778555362,
+  "z": -5.606692117817581
  },
- "yaw": -0.7188299996216243,
+ "yaw": -2.983565270308164,
  "needs": {
-  "belly": 67.84002199164449,
-  "rest": 86.4264624867337,
-  "social": 49.44011522387178,
-  "curiosity": 100,
-  "comfort": 98.22908911878794
+  "belly": 58.14677754720006,
+  "rest": 83.54543782090825,
+  "social": 42.97795226090877,
+  "curiosity": 99.61991277804906,
+  "comfort": 97.05646361829976
  },
  "cooldowns": {
   "berrybush:pick": 1798412902988.2808,
   "greet:v332983": 1798120027069.617,
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798397397394.857,
-  "wander": 1798406421729.202,
+  "wander": 1798411374407.309,
   "think": 1798407484114.4219,
-  "workshop:workbench": 1798409205255.2905,
+  "workshop:workbench": 1798410861054.4026,
   "bugpatch:feed": 1798404895148.1638,
   "cafe:browse": 1798363176583.126,
   "greet:v332985": 1798130866265.7139,
@@ -88,42 +72,26 @@
   }
  ],
  "recent": [
-  "go",
-  "greet",
-  "use:berrybush",
-  "use:workshop",
-  "go",
   "explore",
   "go",
-  "use:workshop"
+  "use:workshop",
+  "use:workshop",
+  "go",
+  "wander",
+  "explore",
+  "go"
  ],
  "act": {
-  "kind": "use",
-  "place": "workshop",
+  "kind": "go",
+  "place": "burrow",
   "segs": [
    {
     "k": "walk",
-    "start": 1798409548920.8416,
-    "end": 1798409563963.1892,
+    "start": 1798411317255,
+    "end": 1798411333517.9949,
     "from": {
-     "wild": true,
-     "west": true,
-     "name": "the open heath",
-     "x": -32,
-     "z": -6,
-     "look": "a broad open back of ground, deep in springy purple cushions, with thin sandy ways between them, low wiry bushes with small dark berries, and one great stone leaning on another with a dry hollow underneath",
-     "uses": {
-      "pick": {
-       "doing": "eating small dark berries low down among the purple cushions",
-       "minutes": 6,
-       "cooldown": 60,
-       "restores": {
-        "belly": 26,
-        "comfort": 5,
-        "curiosity": 6
-       }
-      }
-     }
+     "x": -32.40548778555362,
+     "z": -5.606692117817581
     },
     "to": {
      "x": -27.400000000000002,
@@ -132,49 +100,49 @@
    },
    {
     "k": "walk",
-    "start": 1798409563963.1892,
-    "end": 1798409566996.5225,
+    "start": 1798411333517.9949,
+    "end": 1798411337417.9949,
     "from": {
      "x": -27.400000000000002,
      "z": -11.200000000000001
     },
     "to": {
-     "x": -26,
+     "x": -25.6,
      "z": -11.200000000000001
     }
    },
    {
     "k": "walk",
-    "start": 1798409566996.5225,
-    "end": 1798409573438.4856,
+    "start": 1798411337417.9949,
+    "end": 1798411342653.9814,
     "from": {
-     "x": -26,
+     "x": -25.6,
      "z": -11.200000000000001
     },
     "to": {
-     "x": -23.2,
+     "x": -23.400000000000002,
      "z": -10.200000000000001
     }
    },
    {
     "k": "walk",
-    "start": 1798409573438.4856,
-    "end": 1798409580817.8865,
+    "start": 1798411342653.9814,
+    "end": 1798411350898.7104,
     "from": {
-     "x": -23.2,
+     "x": -23.400000000000002,
      "z": -10.200000000000001
     },
     "to": {
-     "x": -19.8,
+     "x": -19.6,
      "z": -10.4
     }
    },
    {
     "k": "walk",
-    "start": 1798409580817.8865,
-    "end": 1798409582117.8865,
+    "start": 1798411350898.7104,
+    "end": 1798411351898.7104,
     "from": {
-     "x": -19.8,
+     "x": -19.6,
      "z": -10.4
     },
     "to": {
@@ -184,76 +152,76 @@
    },
    {
     "k": "walk",
-    "start": 1798409582117.8865,
-    "end": 1798409590429.236,
+    "start": 1798411351898.7104,
+    "end": 1798411364128.0518,
     "from": {
      "x": -19.200000000000003,
      "z": -10.4
     },
     "to": {
-     "x": -14.4,
-     "z": -8.200000000000001
+     "x": -9.8,
+     "z": -8.6
     }
    },
    {
     "k": "walk",
-    "start": 1798409590429.236,
-    "end": 1798409592292.626,
+    "start": 1798411364128.0518,
+    "end": 1798411369172.3003,
     "from": {
-     "x": -14.4,
-     "z": -8.200000000000001
+     "x": -9.8,
+     "z": -8.6
     },
     "to": {
-     "x": -13.4,
-     "z": -6.2
+     "x": -3.8,
+     "z": -7.800000000000001
     }
    },
    {
     "k": "walk",
-    "start": 1798409592292.626,
-    "end": 1798409595625.9592,
+    "start": 1798411369172.3003,
+    "end": 1798411376873.4023,
     "from": {
-     "x": -13.4,
-     "z": -6.2
+     "x": -3.8,
+     "z": -7.800000000000001
     },
     "to": {
-     "x": -13.4,
-     "z": -2.2
+     "x": 4.511980992842564,
+     "z": -3.7610630657697697
     }
    },
    {
     "k": "walk",
-    "start": 1798409595625.9592,
-    "end": 1798409600054.4026,
+    "start": 1798411376873.4023,
+    "end": 1798411378290.069,
     "from": {
-     "x": -13.4,
-     "z": -2.2
+     "x": 4.511980992842564,
+     "z": -3.7610630657697697
     },
     "to": {
-     "x": -11.600000000000001,
-     "z": 2.8000000000000003
+     "x": 5.817803590394952,
+     "z": -4.849560812079579
     }
    },
    {
     "k": "walk",
-    "start": 1798409600054.4026,
-    "end": 1798409601054.4026,
+    "start": 1798411378290.069,
+    "end": 1798411379540.069,
     "from": {
-     "x": -11.600000000000001,
-     "z": 2.8000000000000003
+     "x": 5.817803590394952,
+     "z": -4.849560812079579
     },
     "to": {
-     "name": "the workshop",
-     "x": -11.56,
-     "z": 3.23,
+     "name": "the burrow",
+     "x": 6.97,
+     "z": -5.81,
      "uses": {
-      "workbench": {
-       "doing": "working at the workbench",
-       "minutes": 8,
-       "cooldown": 5,
+      "nap": {
+       "doing": "napping in the burrow",
+       "minutes": 30,
+       "cooldown": 90,
        "restores": {
-        "curiosity": 22,
-        "comfort": 4
+        "rest": 35,
+        "comfort": 10
        }
       }
      }
@@ -261,42 +229,38 @@
    },
    {
     "k": "do",
-    "start": 1798409601054.4026,
-    "end": 1798410081054.4026,
+    "start": 1798411379540.069,
+    "end": 1798411399540.069,
     "at": {
-     "name": "the workshop",
-     "x": -11.56,
-     "z": 3.23,
+     "name": "the burrow",
+     "x": 6.97,
+     "z": -5.81,
      "uses": {
-      "workbench": {
-       "doing": "working at the workbench",
-       "minutes": 8,
-       "cooldown": 5,
+      "nap": {
+       "doing": "napping in the burrow",
+       "minutes": 30,
+       "cooldown": 90,
        "restores": {
-        "curiosity": 22,
-        "comfort": 4
+        "rest": 35,
+        "comfort": 10
        }
       }
      }
     },
-    "planned": 480000,
-    "use": "workbench",
-    "place": "workshop",
-    "doing": "working at the workbench",
-    "restores": {
-     "curiosity": 22,
-     "comfort": 4
-    },
-    "cooldownKey": "workshop:workbench",
-    "cooldownMs": 300000
+    "planned": 20000,
+    "use": "look",
+    "place": "burrow",
+    "doing": "having a look around at the burrow"
    }
   ],
-  "start": 1798409548920.8416,
-  "end": 1798410081054.4026,
+  "start": 1798411317255,
+  "end": 1798411399540.069,
   "intent": {
-   "a": "use",
-   "place": "workshop"
-  }
+   "a": "go",
+   "place": "burrow",
+   "why": "cold"
+  },
+  "why": "cold"
  },
  "seed": 1337,
  "abilities": [
@@ -309,16 +273,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798409084005,
+  "at": 1798410944089,
   "kind": "overcast",
   "code": 3,
-  "tempC": 3.6,
+  "tempC": 2.9,
   "rainMm": 0,
-  "windKmh": 10,
-  "windFrom": 185,
-  "cloud": 69,
+  "windKmh": 13,
+  "windFrom": 190,
+  "cloud": 73,
   "day": true,
-  "humidity": 72,
+  "humidity": 77,
   "own": true
  },
  "things": [
@@ -352,7 +316,7 @@
    "z": -11.681,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798409584125,
+   "watered": 1798411317255,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -747,14 +711,14 @@
    "z": 5.26,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798409584125,
+   "watered": 1798411317255,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 123.83688487353314,
+   "grown": 124.31487643368217,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798409584125,
+   "grownAt": 1798411317255,
    "sawLook": "a small bush of thin upright shoots, too young to spare more than one or two",
    "bitten": 2
   },
@@ -2066,18 +2030,20 @@
   "heath": 6
  },
  "gear": null,
- "flow": 0.75,
+ "flow": 0.7410877566024158,
  "qctx": {
   "home": null,
   "doing": {
-   "kind": "froth",
-   "where": "berrybush",
-   "x": 12.5,
-   "z": 8.8,
-   "start": 1798409331235,
-   "end": 1798409708292.2158,
-   "mode": "sit",
-   "label": "frothing and licking his own spines"
+   "kind": "nosey",
+   "where": "bugpatch",
+   "x": -4.15,
+   "z": -8.29,
+   "start": 1798411004503,
+   "end": 1798411516102.5562,
+   "mode": "sniff",
+   "label": "going over the frog's handiwork",
+   "on": "cmxtfg39i",
+   "name": "calls chime"
   }
  },
  "ate": [
@@ -2089,7 +2055,7 @@
   "berrybush"
  ],
  "fireAt": null,
- "chill": 51,
+ "chill": 44,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -2099,9 +2065,10 @@
   "wood",
   "sands",
   "antheap",
-  "heath"
+  "heath",
+  "lake"
  ],
- "strain": 12,
+ "strain": 21,
  "walls": [
   {
    "x": -4.16,
@@ -2153,7 +2120,7 @@
  "rainAt": 1798387969009,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798409397537,
+  "at": 1798410694092,
   "words": [
    "curious"
   ]
@@ -2179,7 +2146,7 @@
  "spaced": 1,
  "trod": {
   "0,-1": 1798407221516.1619,
-  "-2,0": 1798408905255.2905,
+  "-2,0": 1798410561054.4026,
   "1,-2": 1798395220840.3538,
   "-1,0": 1798405941729.202,
   "-1,-2": 1798400930256.5396,
@@ -2187,10 +2154,10 @@
   "1,-1": 1798382019599.7996,
   "0,1": 1798352795418.867,
   "-2,-2": 1798409440537,
-  "-3,0": 1798360562353.9104,
+  "-3,0": 1798410683563.0425,
   "-2,-1": 1798388002973.5671,
   "-1,1": 1798409336137.4067,
-  "1,0": 1798408402988.2808,
+  "1,0": 1798410601556.702,
   "1,1": 1798381845314.2344,
   "-3,-1": 1798408946104.31,
   "-1,-4": 1798383088768.6743,
@@ -2202,7 +2169,8 @@
   "-4,-1": 1798409548920.8416,
   "-5,-1": 1798409236906.2832,
   "-3,-2": 1798409476347.0815,
-  "-4,-2": 1798409513347.0815
+  "-4,-2": 1798409513347.0815,
+  "-4,0": 1798410894407.309
  },
  "skills": [
   {
@@ -2410,5 +2378,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798409639368
+ "plannedAt": 1798411385153
 }

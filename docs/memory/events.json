@@ -1,63 +1,6 @@
 {
  "events": [
   {
-   "t": 1798392775547.1597,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798392808934.3684,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798393229334,
-   "kind": "feeling",
-   "label": "went very still for a while, and looked at nothing",
-   "text": null
-  },
-  {
-   "t": 1798393306206.5786,
-   "kind": "refused",
-   "text": "you are not sleepy"
-  },
-  {
-   "t": 1798393306206.5786,
-   "kind": "use",
-   "place": "shallows",
-   "label": "hunting tadpoles and water beetles in the shallows",
-   "text": null
-  },
-  {
-   "t": 1798393350737,
-   "kind": "weathered",
-   "label": "went back to rain stone shelter, left by the pond, where the drips can be heard: it is dry",
-   "text": null
-  },
-  {
-   "t": 1798393538051,
-   "kind": "workshop",
-   "label": "someone left Reed rain hat on the offer table",
-   "text": null
-  },
-  {
-   "t": 1798393728641,
-   "kind": "make",
-   "label": "chased tadpoles and beetles round the shallows and caught 9 of 20",
-   "text": null
-  },
-  {
-   "t": 1798393797394.857,
-   "kind": "walk",
-   "place": null,
-   "label": "having a look round, by the heap of grey ash",
-   "text": null
-  },
-  {
    "t": 1798393848687.3875,
    "kind": "think",
    "place": null,
@@ -778,6 +721,64 @@
    "kind": "use",
    "place": "workshop",
    "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798409644716,
+   "kind": "workshop",
+   "label": "tidied the bench, with nothing new to work on",
+   "text": null
+  },
+  {
+   "t": 1798410081054.4026,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798410136498,
+   "kind": "workshop",
+   "label": "tidied the bench, with nothing new to work on",
+   "text": null
+  },
+  {
+   "t": 1798410561054.4026,
+   "kind": "refused",
+   "text": "you have done use:workshop too often just now"
+  },
+  {
+   "t": 1798410561054.4026,
+   "kind": "go",
+   "place": "hill",
+   "label": "having a look around at the hill",
+   "text": null
+  },
+  {
+   "t": 1798410601556.702,
+   "kind": "walk",
+   "place": null,
+   "label": "having a look round, some way west",
+   "text": null
+  },
+  {
+   "t": 1798410683563.0425,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1798410761272,
+   "kind": "found",
+   "label": "came to a place he had never been before",
+   "text": "a wide sheet of still water lying in a hollow, so clear at the edge that you can see the stones on the bottom, with a small green hump of land out in it, a brook coming in on one side and another going out, and an old tree on the bank with its roots standing over a dry space"
+  },
+  {
+   "t": 1798410894407.309,
+   "kind": "explore",
+   "place": null,
+   "label": "stopping to look at the ground ahead",
    "text": null
   }
  ]

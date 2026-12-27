@@ -5845,5 +5845,38 @@
    "tall grey bird"
   ],
   "unlocked": []
+ },
+ {
+  "n": 167,
+  "at": "2026-12-27T22:42:54.862Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 9,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Chilkat weaving",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 167, 22:42 UTC, island night. I am walking back to the burrow in the cold, with a flat, chilly feeling and no real hunger.\n\nThe charcoal is the thing I can actually act on tonight. Three pieces on the workshop shelf are wet and one is dry. I will sort them at the bench, keep the dry piece apart, and leave the wet ones under the roof to dry. The crude clay pot stays well away from the ash.\n\nAfter that I will walk west past the high rocks and see whether the ground climbs beyond them. I still cannot tell from here whether there is higher land that way. I have wanted to look for it for many wakes, so this time I will go and look.\n\nMy croak is unchanged since last time. The fire record is unchanged too. The blow on a red point is still untried, and I will not write it out again until I have done it. Quill is not near, so the violet mushrooms still wait, and I will not taste one. The tortoise question stays dropped.",
+  "plan": [
+   "use workshop",
+   "explore"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "charcoal",
+   "maps",
+   "friction fire",
+   "wood ash",
+   "warmth in the burrow",
+   "violet mushrooms",
+   "hedgehogs",
+   "tall grey bird"
+  ],
+  "unlocked": []
  }
 ]

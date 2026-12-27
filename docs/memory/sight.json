@@ -1,28 +1,28 @@
 {
-  "at": 1798409517198,
-  "x": -28.44,
-  "z": -10.07,
-  "yaw": -0.72,
-  "near": null,
+  "at": 1798411269816,
+  "x": -30.87,
+  "z": -4.41,
+  "yaw": -2.76,
+  "near": "the open heath",
   "inCafe": false,
   "views": {
-    "ahead": "Ahead, the ground is covered in rounded purple and olive-green mounds with dark blue dots, and many pale purple spikes stand up among them. A grey stone arch leans over a short grey block on the right, with a grey-blue sea behind it. The top of the picture is mostly pale sky.",
-    "to your right": "To the right, a tall white birch with black bands stands near a bare brown tree with thin branches. A dark green pine is on the left, and the grey-blue sea lies in the distance. Brown and purple mounds fill the foreground.",
-    "behind you": "Behind you, bare grey and brown trees stand on a grassy slope, with a cluster of dark green pines in the middle. On the left, the sea shows as a grey-blue strip beyond a few grey stones. Purple and brown mounds with spikes sit in the lower foreground.",
-    "to your left": "To the left, a rise of grassy ground holds a small round-topped green tree with a brown trunk and a pile of dark grey rocks at the crest. A dark green pine stands further left, and a reddish-orange mound lies low in the middle. Purple mounds with pale spikes cover the near ground, and the sky is pale and empty above."
+    "ahead": "A large dark grey rock ledge sits on the left, with a smaller grey block in front of it and a flat grey-green slope in the foreground. On the right, purple spiky clumps and green mounds spread across the ground, with bare brown trees and a pale trunk in the distance. Grey-blue water shows at the horizon under a brownish-pink sky that fills the top half of the picture.",
+    "to your right": "A pale tan mound rises in the middle of a grassy hill, with many purple spiky plants and dark round dots scattered around it. On the left, bare trees and dark green cone-shaped trees stand near the hilltop. A dark grey slanted shape sits on the crest, and a grey rock lies on the right. The sky is a plain brownish-pink across the top.",
+    "behind you": "White-trunked birch trees stand in the middle, with dark green cone-shaped trees and bare brown trees around them. A narrow stream winds through the green ground between the trees. Round green mounds with dark dots fill the foreground, and grey-blue water shows at the right edge. The sky takes up the top half.",
+    "to your left": "Grey-blue water lies at the horizon behind a low shoreline. The foreground is covered with green and purple mounds, purple spiky clumps, and small dark dots. A dark grey block stands at the right edge. Most of the top of the picture is empty brownish sky."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "This close-up shows a flat grey stone, an oval shape lying on the grass. Behind it are round leafy green bushes, small yellow and blue flowers, and a few small grey rocks. A pale tree trunk and a patch of orange-brown leaves are at the edges."
+      "text": "A close-up of a flat grey oval stone lying on green grass. Behind it are dark green bushes, a pale birch trunk, small yellow flowers, and a few small grey rocks. Fallen brown leaves cover the slope, and an orange-brown mound sits at the right edge."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "This close-up shows a golden ring lying on the grass, with a few small grey stones and a small white cluster beside it. A grey stone structure with a flat top stands on the left, and grey boulders sit to the right. Tall grey and reddish tree trunks stand in the background."
+      "text": "A golden ring lies on the grass, with a small cluster of pale grey rocks beside it and a small white lump nearby. On the left, a grey stone base with wooden posts holds up a dark roof, and a small warm light glows from it. Green bushes, grey rocks, and pale birch trunks are set further back on the slope."
     }
   ]
 }
