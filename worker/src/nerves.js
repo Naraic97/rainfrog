@@ -21,6 +21,8 @@ const WAITS = /\b(?:to|and) (?:see|watch|find out|wait|dry|set(?! (?:the|a|an|my
 // what he was at, in whole words
 export const trying = (t) => { let x = deed(String(t || '').trim().replace(/^to /, '')).replace(/[.\s]+$/, ''); if (!x) return 'what you were trying'; if (x.length > 90) { const cut = x.slice(0, 91), c = Math.max(cut.lastIndexOf(', '), cut.search(/ (?:to see|so that|because|and then) [^]*$/)); x = c > 25 ? cut.slice(0, c) : cut.slice(0, cut.lastIndexOf(' ')); } x = x.replace(/[,;: ]+$/, ''); return /^(?!bring|string|swing|sing|ring|fling|cling|sling)\w{2,}ing\b/i.test(x) ? x : `trying ${/^(?:the|a|an|my|some|two)\b/i.test(x) ? '' : 'to '}${x}`; };
 const stem = (s) => new Set(String(s || '').toLowerCase().replace(/[^a-z ]+/g, ' ').split(/\s+/).filter((w) => w.length > 3 && !/^(with|from|that|into|over|them|until|some|together|little|piece)$/.test(w)).map((w) => w.slice(0, 5)));
+// A thing that is used wears: charcoal that is drawn with crumbles at its edge, and that is not a thing coming to pieces in his hands
+const worn = (what) => String(what || '').replace(/\b(?:(?:more|a little|slightly|a bit|further) )?crumbled(?: (?:a little|a bit|slightly|further))? (?:at|along|on|away at) (?:its|the|one) (?:\w+ )?(?:edges?|ends?|tip|corners?)\b/gi, 'worn');
 const alike = (a, b) => { const A = stem(a), B = stem(b); if (!A.size || !B.size) return false; let n = 0; for (const w of A) if (B.has(w)) n++; return n >= 2 && n / Math.min(A.size, B.size) >= 0.5; };
 const dead = (m) => (m.creations || []).filter((c) => c.kind === 'plant' && c.cond === 'dead'), sunk = (m) => (m.creations || []).filter((c) => c.clay && (c.clay.slump || 0) >= 1.6);
 const called = (x) => { const n = String((x && x.name) || 'one of his things'); return /^(a|an|the|some|his|my)\b/i.test(n) ? n : `the ${n}`; };
@@ -57,7 +59,7 @@ export function nervesStep(sim, m, now, rnd = Math.random) {
   // the heron: once when he sees it, and again when it comes for him. A frog that has come through worse is shaken less
   const bird = frightOf(sim, m, now), tough = (m.body && m.body.tough) || 0; let birdSeen = N0.bird || null; if (bird) { const id = `${bird.id}${bird.stalking ? 's' : ''}`; if (birdSeen !== id && !(birdSeen === `${bird.id}s`)) { birdSeen = id; add(bird.stalking ? 'heron-near' : 'heron', 'fright', bird.w * (1 - 0.4 * tough), bird.what); } }
   // ---- things that will not come right ----
-  let lastTry = N0.lastTry || 0; const T = (m.tries || []).filter((t) => t && t.t > lastTry);
+  let lastTry = N0.lastTry || 0; const T = (m.tries || []).filter((t) => t && t.t > lastTry).map((t) => ({ ...t, what: worn(t.what) }));
   for (const t of T) { lastTry = Math.max(lastTry, t.t); if (first) continue; if ((t.made || []).length) { jolts = jolts.map((j) => (j.kind === 'cross' ? { ...j, w: j.w * (alike(j.what, t.intent) ? 0.15 : 0.6) } : j)); continue; } if (!FAILED.test(t.what || '') || (WAITS.test(t.intent || '') && !WENT.test(t.what || ''))) continue;
     const before = (m.tries || []).filter((x) => x && x.t < t.t && t.t - x.t < 20 * H && !(x.made || []).length && alike(x.intent, t.intent)).length; add(`try:${[...stem(t.intent)].slice(0, 2).join('')}`, 'cross', [4, 11, 17, 21][Math.min(3, before)] / 0.62 ** Math.min(4, used(`try:${[...stem(t.intent)].slice(0, 2).join('')}`)), trying(t.intent)); }
   // ---- losing something ----

@@ -110,5 +110,5 @@ export function artWeather(m, now, keep = 400) {
 }
 export function artLines(m) {
   const l = (m.art || []).filter((a) => !a.gone).slice(-6);
-  return [...(l.length ? [`Pictures you have made: ${l.map((a) => `“${a.title}” ${a.where}${a.fade > 0.25 ? ' (fading)' : ''}`).join('; ')}.`] : []), ...(m.pendingDraw ? [`You are about to make a picture: ${m.pendingDraw.r.what}.`] : [])];
+  return [...(l.length ? [`Pictures you have made: ${l.map((a) => `“${a.title}” ${a.where}${(a.with || []).length ? `, done with ${a.with.map((w) => w.replace(/^(?:A|An|The|Some) /, (x) => x.toLowerCase()).replace(/^his /, 'your ')).join(' and ')}` : ''}${a.fade > 0.25 ? ' (fading)' : ''}`).join('; ')}.`] : []), ...(m.pendingDraw ? [`You are about to make a picture: ${m.pendingDraw.r.what}.`] : [])];
 }

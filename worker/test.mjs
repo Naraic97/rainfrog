@@ -6913,3 +6913,11 @@ net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\nI want these s
   assert.equal(out.m.pack.length, 5, JSON.stringify(out.problems)); assert.deepEqual(out.m.out.filter((o) => o.place === 'burrow').map((o) => o.id).sort(), ['p1', 'p2']); assert.ok(out.m.events.some((e) => /^left .*feather.* on the ledge in the burrow$/.test(e.label || '')));
   assert.equal(life.stayPlan(sim, 'pack', false, true).doing, 'putting his things away in the burrow'); assert.equal(life.stayPlan({ ...sim, indoors: { pack: ['x'] } }, 'pack').doing, 'looking over what he is carrying'); assert.ok([out.sim.act && out.sim.act.intent, ...(out.sim.queue || [])].some((i) => i && i.put), 'and he is seen at it');
 });
+
+test('charcoal that wears as he draws with it does not get on his nerves, and a thing that breaks in his hands still does', async () => {
+  const N = await import('./src/nerves.js'), sim = life.initialState(T0, 5), base = N.nervesStep(sim, { ...brain.emptyMind(), started: T0 - 1e8 }, T0, () => 0.99).m;
+  const go = (what) => { const r = N.nervesStep(sim, { ...base, tries: [{ t: T0 + 1000, intent: 'to hold the charcoal from my ledge against the wall of the burrow to see whether it leaves a clean mark', names: [], what }] }, T0 + 60_000, () => 0.99); return r.m.nerves.jolts.filter((j) => j.kind === 'cross').length; };
+  assert.equal(go('He drew it along. It left a dark grey smear, and a few black crumbs dropped onto the bench. The charcoal itself is shorter and more crumbled at its edge.'), 0);
+  assert.equal(go('He drew it along, and the charcoal snapped and crumbled to dust.'), 1);
+  const A = await import('./src/art.js'); assert.match(A.artLines({ art: [{ title: 'Rain-cup', where: 'on the wall of his burrow', with: ['A small piece of charcoal'], fade: 0 }] })[0], /“Rain-cup” on the wall of his burrow, done with a small piece of charcoal/);
+});
