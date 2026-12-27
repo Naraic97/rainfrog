@@ -58,7 +58,15 @@ const R = (o) => ({ used: [], edit: {}, made: [], ...o });
 // takes so many lumps' worth out of a thing he holds
 const less = (i, n) => { const left = r2(lumpsOf(i) - n); return left < 0.25 ? { used: [i.id] } : { edit: { [i.id]: isBricks(i) ? { bricks: Math.round(left * 4) } : { lumps: Math.max(1, Math.round(left)) } } }; };
 const ruined = (i) => isBricks(i) && !i.fired && (i.marks || []).includes('slumped');
+// Clay does on a wall, and with grass in it, what mud does. It is reckoned in lumps here, and in portions where he keeps it
+const clayLump = (i) => !!i && !i.fired && !i.model?.pot && kindOf(i.name).id === 'clay' && /^(?:an? |some |the )?(?:(?:big|small|low|soft|wet|damp|grey|brown|plain|good|large|little) )*(?:(?:lump|heap|handful|ball)s? of )?(?:(?:soft|wet|damp|grey|brown) )*clay$/i.test(i.name || '');
 export function work(m, sim, req, items, targets, here, place, now, room = 1) {
+  const clay = items.find(clayLump), onWall = targets.some((t) => t.type === 'made' && wallish(t.c)), withGrass = !targets.length && items.length > 1 && items.some((i) => i !== clay && stringy(i)) && MIX.test(String(req.intent || ''));
+  if (!clay || items.some((i) => isMud(i) || isBricks(i)) || !(onWall || withGrass)) return workMud(m, sim, req, items, targets, here, place, now, room);
+  const got = workMud(m, sim, req, items.map((i) => (i === clay ? { ...i, name: 'some mud', lumps: Math.max(1, Math.round(i.left || 2)), left: undefined } : i)), targets, here, place, now, room), e = got && got.edit && got.edit[clay.id]; if (!got) return null;
+  return { ...got, fact: String(got.fact || '').replace(/\binto the mud\b/g, 'into the clay').replace(/\bmud again\b/g, 'clay again'), ...(e && e.lumps ? { edit: { ...got.edit, [clay.id]: { left: e.lumps } } } : {}) };
+}
+function workMud(m, sim, req, items, targets, here, place, now, room = 1) {
   const said = String(req.intent || ''), all = `${(req.on || []).join(' ')} ${said}`, mud = items.find((i) => isMud(i) || isBricks(i)), made = targets.filter((t) => t.type === 'made').map((t) => t.c), oven = made.find((c) => c.oven);
   if (targets.some((t) => t.type === 'fire') || (!oven && INFIRE.test(said))) return null;
   if (oven && !mud) return intoOven(m, oven, req, items, now);

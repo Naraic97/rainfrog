@@ -377,6 +377,7 @@ export const WORKSHOP_ZONE_R = 5;
 export const WORKSHOP_WORK = /\b(hearth|fire[- ]?pit|firepit|kiln|furnace|forge|anvil|oven|smelter|smelting|bellows|workbench|tanning (?:rack|pit|frame|vat)|drying rack|hide rack)\b/i;
 export const inWorkshopZone = (x, z) => Math.hypot(x - life.PLACES.workshop.x, z - life.PLACES.workshop.z) < WORKSHOP_ZONE_R;
 export const isWorkshopWork = (c) => WORKSHOP_WORK.test(`${(c && c.name) || ''} ${(c && c.desc) || ''} ${(c && c.for) || ''}`);
+const ROOFED = /\b(?:shelter|hut|house|lean-?to|den|cabin|porch|bothy|frame)\b/i;
 export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
   const have = m.creations || [];
   const can = opts.force ? { ok: true } : life.canMake(spec.kind, ableOf(sim, m, memory));
@@ -391,7 +392,7 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
     if (mk && mk.error) return { error: mk.error };
     // what it is made out of is already in his hands: a loop bent out of a wire he has needs no forge
     const has = String(opts.of || '').toLowerCase().match(/[a-z]{3,}/g) || [], says = `${spec.name || ''} ${spec.desc || ''}`;
-    const miss = mk ? null : missingFor(m, has.length ? says.replace(/[a-z]+/gi, (x) => (has.includes(x.toLowerCase()) ? '' : x)) : says);
+    const miss = mk ? null : missingFor(m, has.length ? says.replace(/[a-z]+/gi, (x) => (has.includes(x.toLowerCase()) ? '' : x)) : ROOFED.test(spec.name || '') ? says.replace(/\b(?:ridge )?(?:beams?|rafters?)\b/gi, 'poles') : says); // the rafter of a stick shelter is a stick: nothing about it is cut
     if (miss) return { error: 'MAKE: you cannot make that yet, not with what you have. With your hands you can shape clay, pile and set stones, bind reeds and sticks, and plant seeds. Anything past that you will have to find a way to do, or find out how.', needs: miss };
   }
   if (spec.kind === 'own' && spec.name && (sigWords(spec.name).length > 7 || /^(i|i'll|i will|we|will|then|press|shape|keep|set|roll|let|pinch|smooth|mould|mold|form|make|put)\b/i.test(spec.name))) return { error: `MAKE: give it a short name, like "a clay rain-cup" or "a hand drum", not a sentence about what you do. What you do goes in the last part, the description.` };

@@ -5,9 +5,9 @@ import { airAt, weather1, kindOf, wetOf } from './weathering.js';
 import { SCREEN } from './shelter.js';
 const H = 3600_000, KEEP = 400, NEAR = 1.9, r2 = (v) => Math.round(v * 100) / 100, near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), bare = (n) => String(n || '').replace(/^(a|an|some|the)\s+/i, ''), N = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
 export const THATCH = /\bthatch\w*\b/i;
-const HOUSE = /\b(shelter|house|hut|home|lean-?to|roof\w*|den|cabin|tent|porch|bothy|canopy|awning|frame)\b/i, HARD = /\b(stones?|slate|clay|mud|brick|bark|snow)\b/i, SMALL = /\b(drum|picture|loom|door|bed|kite|hide|skin|drying|fish)\b/i;
-// a frame of sticks that a roof could go on. Something piled out of stone or roofed in bark already has its top
-export const frame = (c) => !!c && !c.dismantleAt && !c.oven && ['own', 'build'].includes(c.kind) && HOUSE.test(c.name || '') && !HARD.test(c.name || '') && !SMALL.test(c.name || '') && !SCREEN.test(c.name || '') && (c.kind === 'build' || !(c.mats || []).length || c.mats.includes('sticks'));
+const HOUSE = /\b(shelter|house|hut|home|lean-?to|roof\w*|den|cabin|tent|porch|bothy|canopy|awning|frame)\b/i, HARD = /\b(stones?|slate|clay|mud|brick|bark|snow)\b/i, STICKS = /\b(sticks?|branch(?:es)?|poles?|wattle|woven|twigs?|frame)\b/i, TOPPED = /\b(stones?|slate|brick|bark|snow)\b/i, SMALL = /\b(drum|picture|loom|door|bed|kite|hide|skin|drying|fish)\b/i;
+// a frame of sticks that a roof could go on. Something piled out of stone or roofed in bark already has its top. A hut of sticks and mud has mud in its walls, and its top is as open as any other
+export const frame = (c) => !!c && !c.dismantleAt && !c.oven && ['own', 'build'].includes(c.kind) && HOUSE.test(c.name || '') && !(HARD.test(c.name || '') && (TOPPED.test(c.name || '') || !STICKS.test(c.name || ''))) && !SMALL.test(c.name || '') && !SCREEN.test(c.name || '') && (c.kind === 'build' || !(c.mats || []).length || c.mats.includes('sticks'));
 const up = (c) => c.kind !== 'build' || c.done || (c.stage || 0) >= 4;
 const isReeds = (i) => kindOf(i.name).id === 'grass' && /\b(reeds?|rush(?:es)?|straw|hay|grass|sedges?|bracken|bulrush\w*)\b/i.test(i.name || '') && !/\b(mat|nest|loop|ring|rope|basket|bowl|ball|seeds?|woven|plaited|drum)\b/i.test(i.name || '');
 const isLeafy = (i) => ['grass', 'moss'].includes(kindOf(i.name).id) && /\b(leaf|leaves|moss)\b/i.test(i.name || '') && !/\b(mat|nest)\b/i.test(i.name || '');
