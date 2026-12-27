@@ -19,7 +19,7 @@ export function keepGoes(m) {
   for (const t of m.tries || []) { if (!t || !t.t || t.t <= since || !t.intent || !t.what) continue; at = Math.max(at, t.t); const fire = atFire(t), made = (t.made || []).map((x) => (typeof x === 'string' ? x : x && x.name)).filter(Boolean); add.push({ at: t.t, did: tidy(t.intent), end: ending(t.what), ok: fire ? howFar(t.what) >= 4 : made.length > 0 || t.got === true, ...(fire ? { fire: 1 } : {}), ...(made.length ? { made: made.slice(0, 2) } : {}) }); }
   return at === since ? m : { ...m, goesAt: at, goes: [...(m.goes || []), ...add].slice(-KEEP) };
 }
-const like = (a, b) => { if (a.fire || b.fire) return !!(a.fire && b.fire); const A = stems(a.did), B = stems(b.did); let n = 0; for (const w of A) if (B.has(w)) n++; return n >= 2 && n / Math.min(A.size, B.size) >= 0.45; };
+const like = (a, b) => { if (a.fire || b.fire) return !!(a.fire && b.fire); const A = stems(a.did), B = stems(b.did); let n = 0; for (const w of A) if (B.has(w)) n++; return n / Math.max(1, Math.min(A.size, B.size)) >= (n >= 2 ? 0.45 : 0.5) && (n >= 2 || Math.max(A.size, B.size) <= 4); };
 const same = (a, b) => { const A = stems(a), B = stems(b); let n = 0; for (const w of A) if (B.has(w)) n++; return !!A.size && !!B.size && n / Math.max(A.size, B.size) >= 0.7; };
 export function sideBySide(m, now, cue = null) {
   const G = (m.goes || []).filter((g) => now - g.at < 6 * DAY), near = [...G].reverse().filter((g) => { if (g.ok || now - g.at > 2 * DAY) return false; if (!cue) return true; let n = 0; for (const w of stems(g.did)) if (cue.has(w)) n++; return n >= 2; });
