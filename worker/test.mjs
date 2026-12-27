@@ -4806,7 +4806,7 @@ test('his journey: every craft is on a path, what is next and missing is worked 
   assert.match(J.stuck({ ...m, tries }, now)[0].title, /3 times/); assert.equal(J.stuck({ ...m, tries: tries.slice(0, 1) }, now).length, 0); assert.ok(!J.failed({ what: 'They curve in a wide arc without a crack, though the old split places still whiten.', made: [] }));
   const s = J.storyStep({}, { ...m, tries, crafted: { flake: T1 + 5000 } }, now); assert.equal(s.story.filter((x) => x.kind === 'failed').length, 1, 'the same failure is told once'); assert.ok(s.story.some((x) => x.kind === 'first' && /sharp flake/.test(x.text)));
   assert.equal(J.storyStep({}, s, now + 60_000), s, 'nothing new, nothing written'); assert.equal(J.storyStep({}, s, now + 20 * 60_000).story.length, s.story.length);
-  const first = Date.parse('2026-12-18T12:00:00Z'), old = J.storyStep({}, { ...brain.emptyMind(first), started: first }, Date.parse('2026-12-24T16:00:00Z')); assert.equal(old.story.length, J.PAST.length);
+  const first = Date.parse('2026-12-18T12:00:00Z'), old = J.storyStep({}, { ...brain.emptyMind(first), started: first }, Date.parse('2026-12-24T16:00:00Z')); assert.equal(old.story.length, J.PAST.length + (await import('./src/storysince.js')).SINCE.length);
   const sim = life.initialState(T1, 1337), full = { ...s, story: [{ at: T1, kind: 'first', text: 'ZZSTORY' }] }; assert.ok(JSON.stringify(J.journeyPublic(sim, full, now, [])).includes('ZZSTORY'));
   const pr = JSON.stringify(brain.buildPrompt(sim, full, now, 3, {})); assert.ok(!pr.includes('ZZSTORY') && !pr.includes('binding a flake')); assert.ok(!fs.readFileSync(new URL('../docs/journey.js', import.meta.url), 'utf8').match(/twist|bow drill|binding a flake/), 'his own files do not tell him either');
 });
@@ -6964,4 +6964,28 @@ test('he is told that the map he only wrote down is gone, while he still has it 
   const sim = life.initialState(T0, 5), m = { ...brain.emptyMind(), started: T0 - 1e8, thoughts: [{ at: T0 - 1e6, text: 'After that I want to go and look at my map from the hill, to see whether the dots sit where the places are.' }] }, said = (x) => brain.buildPrompt(sim, x, T0, 1, '').user.includes(brain.MAP_GONE);
   assert.ok(said(m)); assert.ok(!said({ ...m, thoughts: [{ at: T0, text: 'A page said that maps are old.' }] })); assert.ok(!said({ ...m, pack: [{ id: 'p1', name: 'a bark map of the shore', at: T0, uses: 0 }] }));
   assert.doesNotMatch(brain.MAP_GONE, /bark|charcoal|clay|draw|scratch|wall/i);
+});
+
+test('his story is fed by what he makes, finds, hears and fails at, says it plainly, and keeps his firsts', async () => {
+  const S = await import('./src/story.js'), C = await import('./src/crafts.js'), T1 = Date.parse('2026-12-28T09:00:00Z'), at = (n) => T1 + n * 60_000, end = at(60);
+  for (const [id, label] of Object.values(C.CRAFTS).flat()) assert.ok(S.saidOf({ id }), `${id} (${label}) needs its own words in story.js`);
+  const m = { ...brain.emptyMind(T1), started: T1, tries: [
+    { t: at(1), intent: 'I mean to twist the reeds into a cord', what: 'He rolls the reeds between his palms. It held. Now holding: reed cord.', made: ['reed cord'] },
+    { t: at(2), intent: 'warming my hands by the stones', what: 'It is a little warmer.', made: [] },
+    { t: at(3), intent: 'Once my hands are dry, I will bend the dry stick into a hoop. If a crack shows, I will stop', what: 'He bends the dry stick. It cracked right through.', made: [] } ],
+  lessons: [{ by: 'friend', at: at(4), text: 'the mouse with the nicked ear says a fair swap is a good swap' }],
+  events: [{ t: at(5), kind: 'found', label: 'came across a big curled sea shell lying by the pale sand', text: 'Heavy and pink inside.' }, { t: at(9), kind: 'found', label: 'came across a big curled sea shell lying by the burrow', text: 'Heavy and pink inside.' },
+    { t: at(6), kind: 'workshop', label: 'Put flat stone together with cap and made peg press. I hold them.', text: null }, { t: at(7), kind: 'talk', label: 'talked with the mouse with the nicked ear about swaps', text: null }, { t: at(8), kind: 'talk', label: 'talked with the mouse with the nicked ear about rain', text: null }] };
+  const o = S.storyStep({}, m, end), of = (k) => o.story.filter((s) => s.kind === k).map((s) => s.text);
+  assert.deepEqual(of('made'), ['Made a reed cord. He rolls the reeds between his palms. It held.', 'Made a peg press, out of the flat stone.']);
+  assert.equal(of('failed').length, 1); assert.match(of('failed')[0], /^Tried to bend the dry stick into a hoop\. It cracked right through\.$/);
+  assert.deepEqual(of('told'), ['The mouse with the nicked ear says a fair swap is a good swap.']); assert.equal(of('found').length, 1, 'the same find is told once'); assert.equal(of('first').filter((t) => /^Talked with the mouse/.test(t)).length, 1);
+  assert.equal(S.storyStep({}, o, end + 60_000), o, 'nothing new, nothing written');
+  // a flood of failures never pushes out a first
+  const many = { ...o, story: [{ at: T1 - 1, kind: 'first', text: 'ZZFIRST' }, ...Array.from({ length: 300 }, (_, i) => ({ at: T1 + i, kind: 'failed', text: `f${i}` }))], tries: [{ t: end + 1000, intent: 'peel the wet bark', what: 'It tore to bits.', made: [] }] }, k = S.storyStep({}, many, end + 60_000).story;
+  assert.ok(k.some((s) => s.text === 'ZZFIRST')); assert.equal(k.filter((s) => s.kind === 'failed').length, S.KEEP_STORY.failed);
+  // the days that were missing go in once, and his old clumsy lines are put right
+  const L = S.SINCE_TO + 3600_000, before = { ...brain.emptyMind(T1), started: Date.parse('2026-12-18T12:00:00Z'), storyAt: S.SINCE_TO, story: [{ at: S.PAST_TO - 5000, kind: 'failed', text: 'Tried to I mean to set the stone. It fell.' }, { at: S.PAST_TO - 4000, kind: 'failed', text: 'Tried to warming his hands. It was cold.' }] }, back = S.storyStep({}, before, L);
+  assert.ok(back.story.some((s) => s.text === 'Tried to set the stone. It fell.')); assert.ok(!back.story.some((s) => /warming his hands/.test(s.text))); assert.ok(back.story.some((s) => /^Got a fire going/.test(s.text))); assert.equal(S.storyStep({}, back, L + 60_000), back);
+  for (const s of back.story) if (!['read', 'told'].includes(s.kind)) assert.doesNotMatch(s.text, /Tried to (?:I|once|trying)\b|\bI (?:mean|will)\b|Found out/);
 });
