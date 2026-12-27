@@ -1017,6 +1017,15 @@ function buildAct(s, intent, cap = Infinity) {
       if (q === p) break;
     }
   };
+  // a stroll has nowhere it must get to, so of a few spots he takes the first with an easy way there: not round the back of the cafe or through a door for something three steps off
+  const strollTo = (spots) => {
+    let best = null;
+    for (const to of spots) {
+      if (inCafe(to, 0) || inHome(to)) continue; const d = dist(at, to), line = route(at, to), L = line.reduce((n, p, i) => n + dist(i ? line[i - 1] : at, p), 0), k = d < 0.8 ? 9 : L / d;
+      if (!best || k < best.k) best = { to, k }; if (k < 1.3) break;
+    }
+    return best ? best.to : spots[0];
+  };
   const addDo = (d) => { segs.push({ k: 'do', start: cursor, end: cursor + d.ms, at: { ...at }, planned: d.ms, ...d.extra }); cursor += d.ms; };
 
   // only swimming and working in the water happen out in the pond: to look round it, sit or think, he is on the bank
@@ -1092,7 +1101,7 @@ function buildAct(s, intent, cap = Infinity) {
     for (let i = 0; i < stops; i++) {
       const rad = 2 + rnd(s.seed, t, 80 + i) * 3, home = !ashore(at) && Math.hypot(at.x, at.z) < 14 * K, c = home ? { x: 0, z: 0 } : midOf(at), edge = home ? 14 * K : LAND.r - 4, off = (p) => Math.hypot(p.x - c.x, p.z - c.z), r = off(at); let to = { x: at.x + Math.cos(way) * rad, z: at.z + Math.sin(way) * rad };
       if (off(to) > (c === ISLE ? 10 : edge) && off(to) > r) { way = Math.atan2(c.z - at.z, c.x - at.x) + (rnd(s.seed, t, 90 + i) - 0.5) * 1.6; to = { x: at.x + Math.cos(way) * rad, z: at.z + Math.sin(way) * rad }; } // he turns back before he is at the edge of things
-      addWalk(openSpot(clampIsland(to)));
+      addWalk(strollTo([0, 0.7, -0.7, 1.4, -1.4, 2.3, -2.3].map((b) => (b ? { x: at.x + Math.cos(way + b) * rad, z: at.z + Math.sin(way + b) * rad } : to)).filter((p, k) => !k || off(p) <= Math.max(c === ISLE ? 10 : edge, r)).map((p) => openSpot(clampIsland(p)))));
       addDo({ ms: (a.minutes * MIN) / stops, extra: { use: 'wander', doing: a.doing, restores: share, ...(i === stops - 1 ? { cooldownKey: 'wander', cooldownMs: a.cooldown * MIN } : {}) } });
       way += (rnd(s.seed, t, 100 + i) - 0.5) * 2.4;
     }
@@ -1100,7 +1109,7 @@ function buildAct(s, intent, cap = Infinity) {
     // a short stroll to somewhere nearby, a pause to look about, then on to the next thing
     const ang = rnd(s.seed, t, 31) * Math.PI * 2;
     const rad = 2 + rnd(s.seed, t, 32) * 3.5;
-    addWalk(openSpot(clampIsland({ x: at.x + Math.cos(ang) * rad, z: at.z + Math.sin(ang) * rad })));
+    addWalk(strollTo([0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4, Math.PI].map((b) => openSpot(clampIsland({ x: at.x + Math.cos(ang + b) * rad, z: at.z + Math.sin(ang + b) * rad })))));
     addDo({ ms: (12 + rnd(s.seed, t, 33) * 22) * 1000, extra: { use: 'amble', doing: ACTIONS.amble.doing, restores: ACTIONS.amble.restores } });
   } else if (intent.a === 'think') {
     const a = ACTIONS.think;

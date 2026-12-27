@@ -95,7 +95,7 @@ test('core files are locked until reshape unlocks; life.js never changes', async
   const page = '<!DOCTYPE html><html><body>x</body></html>';
   await wake(d, `=== JOURNAL ===\ntrying\n=== FILE docs/index.html ===\n${page}\n=== FILE docs/life.js ===\nexport const x = 1;\n=== FILE docs/config.json ===\n{}\n=== FILE docs/things/a.js ===\nexport default function(ctx){}\n=== END ===`);
   assert.notEqual(r(d, 'docs/index.html').trim(), page);
-  assert.ok(fs.existsSync(path.join(d, 'docs/things/a.js')), 'things are allowed from the start');
+  assert.ok(!fs.existsSync(path.join(d, 'docs/things/a.js')), 'nothing new is put on the island from a reflection');
   const fb = r(d, 'docs/memory/feedback.md');
   assert.match(fb, /index\.html is locked until you unlock .*Reshape.* at wake 8/);
   assert.match(fb, /life\.js holds the rules/);
@@ -111,12 +111,12 @@ test('core files are locked until reshape unlocks; life.js never changes', async
 
 test('more hands at wake 15: ten files a wake and bigger files', async () => {
   const d = freshRepo(14);
-  const files = Array.from({ length: 9 }, (_, i) => `=== FILE docs/things/f${i}.js ===\nexport default function(ctx){}`).join('\n');
+  const files = Array.from({ length: 9 }, (_, i) => `=== FILE docs/pages/f${i}.txt ===\nhello`).join('\n');
   await wake(d, `=== JOURNAL ===\nmany\n${files}\n=== END ===`);
-  assert.equal(fs.readdirSync(path.join(d, 'docs/things')).length, 9);
+  assert.equal(fs.readdirSync(path.join(d, 'docs/pages')).length, 9);
   const e = freshRepo(3);
   await wake(e, `=== JOURNAL ===\nmany\n${files}\n=== END ===`);
-  assert.equal(fs.readdirSync(path.join(e, 'docs/things')).length, 6);
+  assert.equal(fs.readdirSync(path.join(e, 'docs/pages')).length, 6);
   assert.match(r(e, 'docs/memory/feedback.md'), /at most 6 files/);
 });
 
@@ -570,6 +570,15 @@ test('a search that finds nothing is retried from the encyclopedia in plainer wo
 
 test('the size of the island\'s own drawing never leaves the frog without room for his things', async () => {
   const d = freshRepo(0); fs.writeFileSync(path.join(d, 'docs/drawn.js'), '// '.padEnd(1_600_000, 'x'));
-  await wake(d, '=== JOURNAL ===\ntrying\n=== FILE docs/things/a.js ===\nexport default function(ctx){}\n=== END ===');
-  assert.ok(fs.existsSync(path.join(d, 'docs/things/a.js')));
+  await wake(d, '=== JOURNAL ===\ntrying\n=== FILE docs/a.txt ===\nhello\n=== END ===');
+  assert.ok(fs.existsSync(path.join(d, 'docs/a.txt')));
+});
+
+test('nothing new comes onto the island out of a reflection: he can change or take away what he wrote before, and is told plainly that the rest is for his hands', async () => {
+  const d = freshRepo(20), T = path.join(d, 'docs/things'), ball = 'export default function ({ THREE, scene }) { scene.add(new THREE.Mesh(new THREE.SphereGeometry(0.4))); }'; fs.mkdirSync(T, { recursive: true });
+  for (const f of ['ball', 'old', 'grow']) fs.writeFileSync(path.join(T, `${f}.js`), ball + '\n'); fs.writeFileSync(path.join(d, 'docs/things.json'), '{ "things": ["things/ball.js", "things/old.js", "things/grow.js"] }\n');
+  const seen = "import { PLACES } from '../life.js';\nexport default function () { return Object.entries(PLACES); }";
+  await wake(d, `=== JOURNAL ===\na map\n=== FILE docs/things/map.js ===\n${ball}\n=== FILE docs/things/ball.js ===\n${ball.replace('0.4', '0.3')}\n=== FILE docs/things/grow.js ===\n${ball}\nconst g = () => new THREE.CircleGeometry(4);\n=== FILE docs/other.js ===\n${seen}\n=== FILE docs/things.json ===\n{ "things": ["things/ball.js", "things/grow.js", "things/map.js"] }\n=== DELETE docs/things/old.js ===\n=== END ===`);
+  assert.deepEqual(fs.readdirSync(T).sort(), ['ball.js', 'grow.js']); assert.match(r(d, 'docs/things/ball.js'), /0\.3/); assert.equal(r(d, 'docs/things/grow.js'), ball + '\n'); assert.ok(!fs.existsSync(path.join(d, 'docs/other.js')));
+  const fb = r(d, 'docs/memory/feedback.md'); for (const f of ['things/map', 'things/grow']) assert.match(fb, new RegExp(`${f}\\.js: not saved\\. nothing new can be put on the island from in here`)); assert.match(fb, /other\.js: not saved\. it reads out every place/); assert.match(fb, /things\.json: not saved/);
 });

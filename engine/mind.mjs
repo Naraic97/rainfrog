@@ -15,7 +15,7 @@ export const ABILITIES = [
   { id: 'library', wake: 4, label: 'The cafe gets a bookshelf', desc: 'You can read real old books a few pages at a time (LOOK UP with library:), and poems (poetry:).' },
   { id: 'longer_plans', wake: 5, label: 'Longer plans', desc: 'Your PLAN can have 16 steps instead of 8.' },
   { id: 'listening', wake: 6, label: 'A listening booth', desc: 'You can listen to real recordings of frogs, rain and wild places (LOOK UP with sounds:). Hearing them helps your own voice grow.' },
-  { id: 'reshape', wake: 8, label: 'Reshape the world', desc: 'You can change the ground and light (world.js), the panel (ui.js) and the front page (index.html). Your own body stays as it is; make new things and places instead.' },
+  { id: 'reshape', wake: 8, label: 'Reshape the world', desc: 'You can change the ground and light (world.js), the panel (ui.js) and the front page (index.html). Your own body stays as it is.' },
   { id: 'more_hands', wake: 15, label: 'More hands', desc: 'You can write 10 files a wake instead of 6, up to 60 KB each instead of 40 KB.' },
 ];
 // It has only ever lived on its island, so it must not know the human world by itself.
@@ -668,7 +668,7 @@ export function describeBody(sim, events, n, nowMs) {
     'If you get very hungry, tired or lonely, your body goes and sees to it by itself before carrying on with your plan. When nothing is planned it potters about, strolls and visits places.',
     life.callerAt({ ...sim, stray: null }, nowMs) ? `A ${life.callerAt({ ...sim, stray: null }, nowMs).kind} is visiting the island right now. It will not stay all day.` : null,
     'You can plant a "plant" with MAKE: it grows by itself over real time, a seedling at first and in flower after about two days.',
-    (sim.things || []).length ? null : 'You have not made anything for the island yet. Things you make stay and make it yours. If something you keep coming back to suggests one, make one small thing this wake: write a little module in docs/things/ (and list it in docs/things.json), or a sound in docs/sounds.json if your skills allow it. Small and finished is better than big.',
+    (sim.things || []).length ? null : 'You have not made anything for the island yet. Things you make stay and make it yours. They are made out there, by your own hands and from what you find. From in here you can make a sound in docs/sounds.json, if your skills allow it.',
     life.weatherSentence(sim.weather) ? `The weather outside right now is ${life.weatherSentence(sim.weather)}. Rain suits you; cold and heat wear you down, and shelter helps.` : null,
     sight.lookAround(sim, null, nowMs),
     'Places you can use:',

@@ -6921,3 +6921,27 @@ test('charcoal that wears as he draws with it does not get on his nerves, and a 
   assert.equal(go('He drew it along, and the charcoal snapped and crumbled to dust.'), 1);
   const A = await import('./src/art.js'); assert.match(A.artLines({ art: [{ title: 'Rain-cup', where: 'on the wall of his burrow', with: ['A small piece of charcoal'], fade: 0 }] })[0], /“Rain-cup” on the wall of his burrow, done with a small piece of charcoal/);
 });
+
+test('a stroll goes somewhere with an easy way to it, and not through a door or round the back of a building', () => {
+  const D = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), base = life.initialState(T0, 5), spots = ['cafe', 'burrow', 'workshop', 'log', 'pond'].map((k) => life.openSpot(life.clearSpot({ x: life.standAt(k).x + 1.5, z: life.standAt(k).z + 2.5 }))).filter((p) => !life.inCafe(p, 0) && !life.inHome(p));
+  let legs = 0, long = 0; assert.ok(spots.length >= 3);
+  for (const pos of spots) for (let i = 0; i < 12; i++) for (const a of ['amble', 'wander']) {
+    let from = null, L = 0; for (const g of life.setSail({ ...base, seed: 7 + i * 31, pos }, { a }, T0 + i * 977_777).act.segs) {
+      if (g.k === 'walk') { from = from || g.from; L += D(g.from, g.to); } else { assert.ok(!life.inCafe(g.at, 0) && !life.inHome(g.at), 'not indoors'); if (from) { legs++; if (L > 1.5 * D(from, g.at)) long++; } from = null; L = 0; }
+    }
+  }
+  assert.ok(legs > 100 && long / legs < 0.06, `${long} of ${legs}`);
+});
+
+test('when the fetching is done he does not walk the way to it over again, and keeps the rest of his plan', () => {
+  const go = (place) => ({ a: 'go', place }), use = (place) => ({ a: 'use', place }), B = go('burrow'), W = go('workshop'), T = { a: 'think' }, pick = { a: 'work', hold: 'pick', x: life.PLACES.burrow.x, z: life.PLACES.burrow.z }, W0 = go('workshop');
+  assert.deepEqual(brain.errandDone([pick, W0, B, W, T], [B, W, T], { go: 'workshop' }), [pick, W0, T], 'his own plan of 27 December');
+  assert.deepEqual(brain.errandDone([pick, B, W, T], [B, W, T]), [pick, W, T], 'picked up into his pack: he still goes to the workshop');
+  const H = go('hill'), U = use('burrow'); assert.deepEqual(brain.errandDone([pick, H, B], [H, B]), [pick, H, B]); assert.deepEqual(brain.errandDone([pick, U, B], [U, B]), [pick, U, B]); assert.deepEqual(brain.errandDone([B, W], [B, W]), [B, W]);
+});
+
+test('he is told that the map he only wrote down is gone, while he still has it in mind, and not how to make one', () => {
+  const sim = life.initialState(T0, 5), m = { ...brain.emptyMind(), started: T0 - 1e8, thoughts: [{ at: T0 - 1e6, text: 'After that I want to go and look at my map from the hill, to see whether the dots sit where the places are.' }] }, said = (x) => brain.buildPrompt(sim, x, T0, 1, '').user.includes(brain.MAP_GONE);
+  assert.ok(said(m)); assert.ok(!said({ ...m, thoughts: [{ at: T0, text: 'A page said that maps are old.' }] })); assert.ok(!said({ ...m, pack: [{ id: 'p1', name: 'a bark map of the shore', at: T0, uses: 0 }] }));
+  assert.doesNotMatch(brain.MAP_GONE, /bark|charcoal|clay|draw|scratch|wall/i);
+});

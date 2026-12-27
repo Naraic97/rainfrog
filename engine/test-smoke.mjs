@@ -24,10 +24,12 @@ function newborn(dir) {
   fs.rmSync(path.join(dir, 'offerings/archive'), { recursive: true, force: true });
 }
 
-function freshGitRepo() {
+function freshGitRepo(things = {}) { // things: what stands on the island already, since nothing new comes out of a reflection
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'frogsmoke-'));
   for (const d of ['docs', 'engine', 'offerings']) fs.cpSync(path.join(REPO, d), path.join(dir, d), { recursive: true, filter: (s) => !s.includes('node_modules') });
   newborn(dir);
+  for (const [f, text] of Object.entries(things)) { fs.mkdirSync(path.join(dir, 'docs/things'), { recursive: true }); fs.writeFileSync(path.join(dir, 'docs/things', f), text + '\n'); }
+  if (Object.keys(things).length) fs.writeFileSync(path.join(dir, 'docs/things.json'), JSON.stringify({ things: Object.keys(things).map((f) => `things/${f}`) }) + '\n');
   fs.symlinkSync(path.join(REPO, 'engine/node_modules'), path.join(dir, 'engine/node_modules'));
   const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd: dir, stdio: 'pipe' });
   git('init', '-q', '-b', 'main');
@@ -97,24 +99,23 @@ test('a page that renders nothing is caught', { skip, timeout: 60000 }, () => {
   assert.equal(read(d, 'docs/world.js'), WORLD);
 });
 
-test('a good new thing that adds to the world is kept', { skip, timeout: 60000 }, () => {
-  const d = freshGitRepo();
+test('a good change to a thing that stands there already is kept', { skip, timeout: 60000 }, () => {
   const thing = 'export default function (ctx) { const { THREE, scene } = ctx; const m = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 12), new THREE.MeshStandardMaterial({ color: 0x6aa0d8 })); m.position.set(2.5, 0.4, 0.5); scene.add(m); ctx.onFrame((t) => { m.position.y = 0.4 + Math.abs(Math.sin(t)) * 0.3; }); }';
-  wake(d, `=== JOURNAL ===\nmade a bouncing ball\n=== FILE docs/things/ball.js ===\n${thing}\n=== FILE docs/things.json ===\n{ "things": ["things/ball.js"] }\n=== END ===`);
+  const d = freshGitRepo({ 'ball.js': thing });
+  wake(d, `=== JOURNAL ===\nmade the ball smaller\n=== FILE docs/things/ball.js ===\n${thing.replace('0.4, 16', '0.3, 16')}\n=== END ===`);
   const r = smoke(d);
   assert.equal(r.code, 0, r.out);
   if (/skipped/.test(r.out)) return;
   assert.match(r.out, /passed/);
-  assert.ok(fs.existsSync(path.join(d, 'docs/things/ball.js')));
+  assert.match(read(d, 'docs/things/ball.js'), /0\.3, 16/);
   assert.match(read(d, 'docs/things.json'), /ball/);
 });
 
-test('a broken thing listed in things.json is caught and the list is rolled back', { skip, timeout: 60000 }, () => {
-  const d = freshGitRepo();
-  wake(d, '=== JOURNAL ===\nbad thing\n=== FILE docs/things/bad.js ===\nexport default function (ctx) { ctx.nothing.here(); }\n=== FILE docs/things.json ===\n{ "things": ["things/bad.js"] }\n=== END ===');
+test('a thing that a change has broken is caught and put back as it was', { skip, timeout: 60000 }, () => {
+  const good = 'export default function () {}', d = freshGitRepo({ 'bad.js': good });
+  wake(d, '=== JOURNAL ===\nbad change\n=== FILE docs/things/bad.js ===\nexport default function (ctx) { ctx.nothing.here(); }\n=== END ===');
   const r = smoke(d);
   if (/skipped/.test(r.out)) return;
   assert.match(r.out, /FAILED/);
-  assert.ok(!fs.existsSync(path.join(d, 'docs/things/bad.js')));
-  assert.equal(read(d, 'docs/things.json').trim(), '{ "things": [] }');
+  assert.equal(read(d, 'docs/things/bad.js').trim(), good);
 });

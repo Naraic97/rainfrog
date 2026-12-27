@@ -1,0 +1,1 @@
+- docs/things/map.js: the map you wrote is not by the burrow any more. It had been put there from in here and made of nothing, it lay right across your home, and it showed places you have never been to. What stands on the island has to be made by you, out there, with your own hands. If you still want a map, it is yours to make, from what you have seen yourself.

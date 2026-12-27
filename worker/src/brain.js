@@ -741,6 +741,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   // foggy-headed: he only holds on to his very last thought, and has lost the thread of the rest
   const fog = high.foggy(m, now) || brew.foggy(m);
   for (const l of settledLines(sim, m, now)) parts.push(l);
+  if (mapGone(m)) parts.push(MAP_GONE);
   for (const l of [...bookTryLines(sim, m, now), ...projects.projectLines(sim, m, now), ...(sim.abilities.includes('cafe') ? croakpad.padLines(m, now) : [])]) parts.push(l);
   if (!fog) for (const l of [...unfinishedLines(m, now), ...roundLines(m), ...tunes.musicLines(sim, m, now)]) parts.push(l);
   if (m.thoughts.length) parts.push(fog ? 'Your last thought, the only one you can still hold on to:\n- ' + m.thoughts.at(-1).text : 'Your last live thoughts:\n' + lastThoughts(m, now).map(({ t, text }) => { const did = (m.events || []).filter((e) => e.kind === 'make' && e.t >= t.at && e.t - t.at < 5000).map((e) => e.label).slice(0, 3); return text || did.length ? `- ${thoughtHead(m, t)}${text || 'Much the same as after it.'}${did.length ? ` (That is done: you ${did.join(', and ').replace(/\b(his|my)\b/g, 'your')}.)` : ''}` : ''; }).filter(Boolean).join('\n'));
@@ -1503,6 +1504,20 @@ export function homeLine(m) {
   return `The burrow is your home: one round room with an earth floor, an earth ledge along the back wall, bare, dry and out of the rain. You sleep on the floor at the back. It is yours, and what is in it and how it looks is up to you. ${lies || 'There is nothing else in it.'}`;
 }
 // where he means to leave a thing: a place by its id or name, or by his fire if he has one. Nothing named means the workshop shelf.
+// the map that a reflection had put by the burrow out of nothing (27 December). He is told for as long as he still has it in mind, and has not made one himself
+export const MAP_GONE = 'The map with the dots that you meant to look at is not by the burrow any more. You had written it down, and nothing had been made: what stands on the island is made with your own hands, from things you have found. If you still want a map, it is yours to make, from what you have seen yourself.';
+export const mapGone = (m) => {
+  const MAP = /\bmaps?\b/i, has = [...(m.creations || []), ...(m.pack || []), ...(m.out || []), ...(((m.workshop || {}).items) || [])].some((x) => MAP.test(x.name || '')) || (m.art || []).some((a) => MAP.test(a.title || ''));
+  return !has && [...(m.thoughts || []).slice(-6).map((t) => t.text), ...(m.interests || []).map((i) => i.why)].some((t) => /\b(my (small |table |little )*map|table map)\b/i.test(t || ''));
+};
+// He writes "gather the charcoal", and also "go burrow, go workshop" to fetch it by. The fetching puts its own steps in front, so the walks at the head of his plan that only
+// led to where the thing lay, and to where he set it down, are over with. Anything else he meant to do there is kept, and so is every walk after it
+export function errandDone(queue, planned, haul = null) {
+  const own = queue.filter((s) => planned.includes(s)), added = queue.filter((s) => !planned.includes(s)); if (!added.length) return queue;
+  const at = [...added, ...(haul ? [{ place: haul.go }] : [])].map((s) => life.PLACES[s.place] || s).filter((p) => Number.isFinite(p.x));
+  let n = 0; while (n < own.length && own[n].a === 'go' && life.PLACES[own[n].place] && at.some((p) => Math.hypot(p.x - life.PLACES[own[n].place].x, p.z - life.PLACES[own[n].place].z) < 4)) n++;
+  return [...added, ...own.slice(n)];
+}
 export function leaveSpot(text, creations, known, fires = [], sim = null, now = 0) {
   const t = String(text || '').toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim();
   if (!t) return null;
@@ -2039,7 +2054,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   if (booksToGet.length) { const t = bookTrip(booksToGet, life.PLACES.workshop, now), q = next.queue || [], n = (q[0] || {}).hold ? 1 : 0; next.queue = [...q.slice(0, n), t.step, ...q.slice(n)].slice(0, 8); m = { ...m, bookRun: t.run }; }
   if (fetched.length) { toShed(); add(`took ${listed(fetched)} back from the workshop into my pack`, 'make'); }
   // what he carries in his arms to where he wants it needs no room in his pack
-  const haul = r.gather && r.gather.lay ? leaveSpot(r.gather.lay, creations, sim.found, m.fires, sim, now) : null, before = pack, arms = haul ? 1 : 0;
+  const haul = r.gather && r.gather.lay ? leaveSpot(r.gather.lay, creations, sim.found, m.fires, sim, now) : null, before = pack, arms = haul ? 1 : 0, planned = next.queue || [];
   if (r.gather && r.gather.lay && !haul && pack.length >= roomOf({ pack })) { problems.push(`GATHER: your pack is full, and you could not tell where "${r.gather.lay}" would be, so you left it`); r.gather = null; }
   else if (haul && (haul.id === 'workshop' ? ((shelfed || btn.workshop || m.workshop || {}).items || []).filter((i) => i.where === 'shelf').length >= shelf.MAX_SHELF : haul.id !== 'burrow' && weathering.leftOut(out).length >= weathering.MAX_OUT)) { problems.push(`GATHER: there is no room left for it ${haul.at}, so you left it`); r.gather = null; }
   // what lies there and does not grow: charcoal in the ash of a fire, a feather, a cone (pickings.js)
@@ -2121,6 +2136,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       if (/\b(reeds?|rush(?:es)?|bulrush\w*|cattails?)\b/i.test(g.name) && ['pond', 'shallows'].includes(g.where)) m = { ...m, reedCuts: [...reeds.cutsLeft(m.reedCuts, now), now] };
     }
   }
+  const took = pack.length > before.length;
   if (haul && pack.length === before.length + 1) {
     const it = pack.at(-1), named = life.PLACES[haul.go], spot = haul.id === 'burrow' ? freeHomeSpot(out, creations) : null, w0 = shelfed || btn.workshop || m.workshop || shelf.emptyWorkshop(m.started || 0);
     if (haul.id !== 'burrow' || spot) {
@@ -2129,6 +2145,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       const q = next.queue || []; next.queue = [...q.slice(0, 1), { a: 'go', place: haul.go }, ...q.slice(1)].slice(0, Math.max(maxSteps, 2)); add(`carried ${it.name} back in his arms and set ${/s$/i.test(it.name) ? 'them' : 'it'} down ${haul.id === 'workshop' ? 'on the workshop shelf' : haul.at}`, 'make');
     }
   }
+  if (took) next.queue = errandDone(next.queue || [], planned, haul);
   // striking flint with a harder stone: the island decides whether it gives a sharp flake, a useless chip, or breaks
   let strikeAt = m.strikeAt || 0;
   if (r.strike) {

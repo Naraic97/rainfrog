@@ -48,7 +48,7 @@ export function checkPath(p, abilities = null, wake = 0, skills = null) {
   if (p === 'docs/life.js') return 'docs/life.js holds the rules of the island and cannot be changed';
   if (['docs/terrain.js', 'docs/flora.js', 'docs/pond.js'].includes(p)) return `${p} is the shape of the island's ground and cannot be changed`;
   if (p === 'docs/flies.js') return 'docs/flies.js draws the flying insects it hunts and cannot be changed';
-  if (p === 'docs/frog.js') return 'docs/frog.js is your own body and cannot be changed. Make new things and places in docs/things/ instead';
+  if (p === 'docs/frog.js') return 'docs/frog.js is your own body and cannot be changed';
   if (['bendy', 'turns', 'matter', 'quillscene', 'quillwatch', 'stage', 'wovenbit', 'beasts', 'croakpad', 'cafescreen'].some((n) => p === `docs/${n}.js`) || p === 'docs/blocks.js' || p === 'docs/bodyfirst.js' || p === 'docs/resting.js' || p === 'docs/west.js' || p === 'docs/widen.js' || p === 'docs/scene.js' || p === 'docs/looks.js' || p === 'docs/plantspots.js' || p === 'docs/visitfeel.js' || p === 'docs/torch.js' || p === 'docs/bits.js' || p === 'docs/sewnbit.js' || p === 'docs/asm.js' || p === 'docs/quillmoves.js' || p === 'docs/watch.js' || p === 'docs/overlay.js' || p === 'docs/itemwords.js' || p === 'docs/standing.js' || p === 'docs/drawn.js' || p === 'docs/found.js' || p === 'docs/shaped.js' || p === 'docs/reeds.js' || p === 'docs/nettles.js' || p === 'docs/leaves.js' || p === 'docs/branches.js' || p === 'docs/bookview.js' || p === 'docs/folk.js' || p === 'docs/den.js' || p === 'docs/owl.js' || p === 'docs/growth.js' || p === 'docs/stance.js' || p === 'docs/isle.js' || p === 'docs/belly.js' || p === 'docs/tide.js' || p === 'docs/atwork.js' || p === 'docs/journey.js' || p === 'docs/pages.js' || p === 'docs/planwords.js' || p === 'docs/skills.js' || p === 'docs/thumbs.js' || p === 'docs/thingcards.js' || p === 'docs/named.js' || p === 'docs/gifts.js' || p === 'docs/radiotab.js' || p === 'docs/heron.js' || p === 'docs/heron-move.js' || p === 'docs/hurts.js' || p === 'docs/fish.js' || p === 'docs/chat.js' || p === 'docs/face.js' || p === 'docs/bubbles.js' || p === 'docs/handmade.js' || p === 'docs/portrait.js' || p === 'docs/pointing.js' || p === 'docs/workfx.js' || p === 'docs/mobile.js' || p === 'docs/mobile.css' || p === 'docs/workshop.js' || p === 'docs/radio.js' || p === 'docs/shapes.js' || p === 'docs/waterfx.js' || p === 'docs/instruments.js' || ['docs/music.js', 'docs/synth.js', 'docs/playing.js', 'docs/instrumodels.js', 'docs/musicui.js', 'docs/ropes.js', 'docs/pots.js', 'docs/leanstate.js', 'docs/groundmesh.js', 'docs/giftbox.js', 'docs/whoshere.js', 'docs/breeze.js', 'docs/openbook.js', 'docs/layout.js', 'docs/unsteady.js', 'docs/seeing.js'].includes(p) || p === 'docs/dance.js' || p === 'docs/readfx.js' || p === 'docs/willow.js' || p === 'docs/home.js' || p === 'docs/plants.js' || p === 'docs/critters.js' || p === 'docs/water.js' || p === 'docs/trees.js' || p === 'docs/handling.js' || p === 'docs/screen.js' || p === 'docs/firefx.js' || p === 'docs/flutter.js' || p === 'docs/art.js' || p === 'docs/wilds.js' || p === 'docs/interests.js' || p === 'docs/mirror.js' || p === 'docs/stream.js' || p === 'docs/mindviews.js' || p === 'docs/quill.js' || p === 'docs/voice.js' || p === 'docs/solid.js' || p === 'docs/inspect.js' || p === 'docs/dial.js' || p === 'docs/radioui.js' || p === 'docs/thoughtcloud.js' || p === 'docs/picture.js') return `${p} is the workshop and the radio, and cannot be changed`;
   if (p === 'docs/weather.js' || p === 'docs/caferoof.js' || p === 'docs/creations.js' || p === 'docs/bedding.js' || p === 'docs/snowlie.js' || p === 'docs/thinned.js') return `${p} draws the live weather and the things you have made, and cannot be changed`;
   if (p === 'docs/sound.js') return 'docs/sound.js plays sounds safely and cannot be changed. You write the sounds themselves in docs/sounds.json';
@@ -59,7 +59,7 @@ export function checkPath(p, abilities = null, wake = 0, skills = null) {
   if (p === 'docs/config.json') return 'docs/config.json says where the always-on part lives and cannot be changed';
   if (abilities && mind.CORE_FILES.includes(p) && !abilities.includes('reshape')) {
     const a = mind.ABILITIES.find((x) => x.id === 'reshape');
-    return `${p} is locked until you unlock "${a.label}" at wake ${a.wake} (this is wake ${wake}). Until then you can add things in docs/things/`;
+    return `${p} is locked until you unlock "${a.label}" at wake ${a.wake} (this is wake ${wake}).`;
   }
   if (!ALLOWED_EXT.has(path.posix.extname(p).toLowerCase())) return 'file type not allowed';
   return null;
@@ -79,6 +79,17 @@ function syntaxCheckScript(code, asModule) {
   } finally {
     try { fs.unlinkSync(tmp); } catch {}
   }
+}
+
+// What stands on the island is made there, by his own hands and out of what the island has. A reflection is for thinking, and nothing new comes out of it onto the ground.
+// What he wrote before this rule stays his: he can change it, or take it away. `listed`: what docs/things.json names now
+const BY_HAND = 'nothing new can be put on the island from in here. What stands on the island has to be made out there with your own hands, from things you have found';
+export function fromNothing(p, text, old = null, listed = []) {
+  if (p === 'docs/things.json') { let l = null; try { l = JSON.parse(text).things; } catch { return null; } return Array.isArray(l) && l.some((x) => !listed.includes(x)) ? BY_HAND : null; }
+  if (p.startsWith('docs/things/') && old === null) return BY_HAND;
+  const shapes = (t) => (String(t || '').match(/\bnew\s+(?:THREE\s*\.\s*)?\w*Geometry\b/g) || []).length, every = (t) => /\bObject\s*\.\s*(?:entries|values|keys)\s*\([^)]*PLACES|\bin\s+(?:\w+\.)?PLACES\b/.test(String(t || ''));
+  if (/\.(js|html)$/.test(p) && shapes(text) > shapes(old)) return BY_HAND; // nor hidden inside something that was there already
+  return every(text) && !every(old) ? 'it reads out every place there is, and you can only show places you have been to yourself' : null;
 }
 
 const CREDITS = ['https://xeno-canto.org/1162628', 'https://creativecommons.org/licenses/by-nc-sa/4.0/'];
@@ -297,7 +308,7 @@ function buildUserMessage(ctx, budget) {
   if (ctx.ownFires) parts.push(`## Fires you have made, as they really went\n${ctx.ownFires}`);
   if (ctx.seenText) parts.push(`## What you can see\n${ctx.seenText}`);
   if (ctx.heardText) parts.push(`## Real recordings you have heard at the listening booth\n${ctx.heardText}\nThese are real wild animals, recorded outdoors. The words for them were put together by something that listens, so they can sound odd or off. Real calls often do not sound the way you picture them. You HAVE heard real ones; you do not need to hear another before you decide anything.`);
-  if ((state.quiet || 0) >= 2) parts.push(`## Your world has not changed from the inside lately\nFor ${state.quiet} reflections in a row you have written no file. That is allowed, but it is also a way of being stuck. Things you make out on the island (clay, a drum, a rain-cup) are made while you live there; this is about the code of your world. "I will not guess" is right about facts of things you have never met, but it is not a reason to make nothing: what you make is yours and is allowed to be a guess. Your croak is yours; it does not have to match any frog. One small, finished change this reflection is enough: change your croak or add a call in docs/sounds.json to something you like the sound of, or add one small thing in docs/things/ for something you keep coming back to (a rain-catcher, a stone cairn, something that shows what is growing). Then write what you did in your journal.`);
+  if ((state.quiet || 0) >= 2) parts.push(`## Your world has not changed from the inside lately\nFor ${state.quiet} reflections in a row you have written no file. That is allowed, but it is also a way of being stuck. Things you make out on the island (clay, a drum, a rain-cup) are made while you live there; this is about the code of your world. "I will not guess" is right about facts of things you have never met, but it is not a reason to make nothing: what you make is yours and is allowed to be a guess. Your croak is yours; it does not have to match any frog. One small, finished change this reflection is enough: change your croak or add a call in docs/sounds.json to something you like the sound of, or finish or tidy one of the things you wrote before. Then write what you did in your journal.`);
   if (ctx.foundText) parts.push(`## What you looked up at the cafe\n${ctx.foundText}`);
   if (ctx.liveText) parts.push(`## What you thought between wakes\n${ctx.liveText}`);
   if (ctx.unlocked && ctx.unlocked.length) parts.push('## Newly unlocked this wake\n' + ctx.unlocked.map((a) => `${a.label}: ${a.desc}`).join('\n'));
@@ -593,7 +604,7 @@ async function main() {
   for (const b of fileBlocks) {
     if (accepted.length >= lim.maxFilesPerWake) { feedback.push(`${b.path}: skipped, you can write at most ${lim.maxFilesPerWake} files a wake`); continue; }
     const text = b.text + '\n';
-    const why = checkPath(b.path, abilitiesNow, n, sim.skills || []) || checkContent(b.path, text, lim.maxFileBytes, sim.skills || []);
+    const why = checkPath(b.path, abilitiesNow, n, sim.skills || []) || checkContent(b.path, text, lim.maxFileBytes, sim.skills || []) || fromNothing(b.path, text, fs.existsSync(path.join(ROOT, b.path)) ? read(path.join(ROOT, b.path)) : null, readJson(path.join(ROOT, 'docs/things.json'), {}).things || []);
     if (why) { feedback.push(`${b.path}: not saved. ${why}`); continue; }
     const existing = fs.existsSync(path.join(ROOT, b.path)) ? fs.statSync(path.join(ROOT, b.path)).size : 0;
     if (worldBytes - existing + Buffer.byteLength(text) > LIMITS.maxWorldBytes) { feedback.push(`${b.path}: not saved, your world is full`); continue; }
