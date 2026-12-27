@@ -1,23 +1,29 @@
 {
-  "at": 1798360590329,
-  "x": -15.01,
-  "z": 6.57,
-  "yaw": 0.93,
-  "near": "the running water",
+  "at": 1798367846383,
+  "x": -4.2,
+  "z": 5.76,
+  "yaw": -0.74,
+  "near": "the bug patch",
   "inCafe": false,
   "views": {
-    "ahead": "A large rounded brown rock fills the lower right. A thin wooden stick lies across the grassy slope in the middle, and a few dark shapes hover over the bushes ahead. On the left, a brown box holds a tall post with an orange block on top, and a small pale crab-like shape sits near a grey stone. Green pine trees and bare white-trunked trees stand in the distance under a pale sky.",
-    "to your right": "A big brown rock mound sits on the left, with a tall dark tree trunk at the top left corner. A blue stream curves along the lower right, with grey stones along its edge. Green pine trees, bare branched trees, and yellow-green willow-like trees stand farther off under a pale, empty sky.",
-    "behind you": "A blue stream winds from the bottom left toward the middle, with grey stones lining its banks. Green pine trees and bare brown trees stand along both sides. In the middle distance, a small reddish-orange shape and some purple-tinted stones sit on a grassy hill, under a pale sky.",
-    "to your left": "A tall brown wall in the foreground blocks much of the view, with a flat top edge. Beyond it, a wooden pavilion with a dark brown roof stands among green trees, and a blue-grey umbrella sits nearby. On the right, a green mound, some flowers, a brown rock, and a thin golden ring lie on the grass, with a lot of pale sky above.",
-    "above": "This is a view from high above: a round sandy island floats in blue water. A small round blue pond sits on the right side, and another pond is at the lower left, joined to a thin blue stream that winds down the island. Purple patches are on the left, brown rectangular shapes sit in the middle, and dark green dots of trees are scattered across the island."
+    "ahead": "A grey boulder sits at the left edge, with dark green cone-shaped trees and bare, twiggy trees behind it. In the middle, a brown box with a round dial and a thin antenna stands near a pile of sticks and a leaning wooden frame. The grassy mound behind them is dotted with brown leaves, and the sky is orange.",
+    "to your right": "To the right, a wooden fence stands beside a low building with a sign and a blue umbrella over its front. White daisies and pink flowers grow across the grass, and a pale grey stone lies near a stack of brown logs. In the front left, a shallow pond with a grey rim sits close to the ground.",
+    "behind you": "Behind you, a round golden ring stands on a brown base in the middle of the grass. Further off, a green dome-shaped mound has a dark opening, and a stack of grey stones lies beside it. A willow tree with yellow flowers stands at the right edge.",
+    "to your left": "To your left, two very tall dark green cone trees with brown trunks fill the frame. Small yellow flowers grow in the grass in front of them. A small black-and-white round shape hangs in the orange sky above the hill.",
+    "above": "This is a top-down view of a round island surrounded by grey-blue water. The land is mostly green and brown with scattered dark dots for trees. A thin blue stream winds from the left side down to the bottom edge, and two small round ponds sit on the left and upper right. A purple patch is on the left, a pale grey patch on the right, and a few brown rectangles are near the centre."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "A flat grey oval stone lies on the green grass in"
+      "text": "A flat grey oval stone lies on the grass in the middle of the picture. Behind it are bushes, a grey boulder at the left, and a leaning wooden frame at the right. An orange-brown mound sits at the far right edge, and a small white object lies near the bottom right."
+    },
+    {
+      "id": "cmy33uhvr",
+      "kind": "own",
+      "name": "little ring",
+      "text": "A golden ring lies flat on the grass, with a few grey and brown stones beside it on the left. A small pale white lump sits just behind the ring. A grey stone block with a small orange light on a post stands at the upper left, and a large grey rock sits at the right."
     }
   ]
 }

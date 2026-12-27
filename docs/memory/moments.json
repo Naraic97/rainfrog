@@ -1,1 +1,44 @@
-[]
+[
+ {
+  "t": 1798361628688,
+  "kind": "make",
+  "label": "tried warming my hands, turning the small strung bow over in my lap without spinning it",
+  "text": "He sits with the small strung bow across his knees and turns it over, slowly, keeping it from spinning. The bow stays light and stiff, and the cord holds its curve. His hands stay as cool as the air, with no warmth from the wood, and nothing in the bow or on the bench heats up."
+ },
+ {
+  "t": 1798362647328,
+  "kind": "make",
+  "label": "tried warming my hands, with the small strung bow across my knees, not spinning it",
+  "text": "He sits with the small strung bow across his knees and turns it over slowly, without spinning it. The bow stays light and stiff, and the cord holds its curve. His hands stay as cool as the air, and neither the wood nor the bench warms at all."
+ },
+ {
+  "t": 1798363403929,
+  "kind": "learned",
+  "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+  "text": "Any gritty stone like quartz can take the place of flint, but soft stones do not work / The back of a knife blade can be the steel, and your hand is the hammer / An old lady melted sulphur in an iron pot and dipped pine slivers in it, and the cooled ends were the sticks that caught fire / Wants to know: What a \"punk\" is, since the book keeps talking about it as if I should already know, and whether a cow's horn really keeps it dry."
+ },
+ {
+  "t": 1798364348875,
+  "kind": "learned",
+  "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+  "text": "A damp match can be dried by running it through your hair. / Backwoodsmen split a pine log, whittle sticks into curls of shaving still attached at one end, stand three up like a wigwam, and touch a match to the bottom curls. / Pitch pine is only for starting the fire, because its smoke blackens the pots and spoils the coffee, and green birch bark burns like tar paper. / Wants to know: What is a Lucifer match? I have not met that word, and the book says it smells bad, so I would like to know what it smells of."
+ },
+ {
+  "t": 1798364854248,
+  "kind": "learned",
+  "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+  "text": "Logs about twelve to fourteen inches thick split best for fuel / Leaves and dry grass make a smudge and a weak flame, so fine dry slivers are better for starting / To open a knife, hold it in your left hand, pull the blade away from you with the thumbnail at the notch, and whittle away from your body / Wants to know: How a stone can hold up a fire without cracking or going out, because I have only ever seen stones sit cold in the rain."
+ },
+ {
+  "t": 1798365283998,
+  "kind": "learned",
+  "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+  "text": "Three logs with their glowing ends together, pushed forward as they burn, keep the embers hot all night / A rock should be covered with a few shovels of sand, earth or clay before a fire is built on it, because damp stone can burst when heated / Three smokes mean danger, one smoke means attention, and two smokes mean all is well. / Wants to know: What a fire-dog looks like, and whether I could find a high place on this island where my smoke could be seen from far away."
+ },
+ {
+  "t": 1798365356692,
+  "kind": "talk",
+  "label": "Quill left a jay's blue feather at the shrine and went",
+  "text": null
+ }
+]

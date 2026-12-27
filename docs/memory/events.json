@@ -1,271 +1,6 @@
 {
  "events": [
   {
-   "t": 1798349100873.2102,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798349138145.4204,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798349213429,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798349250701.2102,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798349282410,
-   "kind": "make",
-   "label": "tried to spin the rough peg in the notch of the pale stick with the strung bow, the top cap pressing on the peg's tip, to see whether the dust smokes and a red point holds",
-   "text": "Black dust gathered where the wood met, and after he stopped it kept smoking by itself, with one red point in the middle. The point lay on bare wood with nothing to take it, and in a little while it went grey.",
-   "ids": [
-    "p92",
-    "p80",
-    "p91",
-    "n88"
-   ]
-  },
-  {
-   "t": 1798349282410,
-   "kind": "work",
-   "place": null,
-   "label": "working with the small strung bow and the rough wooden pegs",
-   "text": null
-  },
-  {
-   "t": 1798349354410,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798349406324,
-   "kind": "workshop",
-   "label": "Put peg press together with top cap and made a steadier peg press with its cap",
-   "text": "My hands feel a little steadier now that the pushing is shared between the cap and the cross."
-  },
-  {
-   "t": 1798349491269,
-   "kind": "fire",
-   "label": "saw the flames go down to a red glow",
-   "text": null
-  },
-  {
-   "t": 1798349834410,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow for the night",
-   "text": null
-  },
-  {
-   "t": 1798349862283,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798349899555.2102,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"I will set the pale stick on the smooth flat stone, pack in soft dust, and try the peg with the top cap.\""
-  },
-  {
-   "t": 1798350259555.2102,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow for the night",
-   "text": null
-  },
-  {
-   "t": 1798350306233,
-   "kind": "make",
-   "label": "tried to spin the rough peg slowly in the notch of the pale stick on the flat stone, with the top cap pressing its tip and a soft pad of reed fibre under it, and blow gently if a red point shows",
-   "text": "Black dust gathered where the wood met, and after he stopped it kept smoking on its own, with one red point in the middle. The point lay on bare wood with nothing to catch it, and soon it went grey. It cracked right through.",
-   "ids": [
-    "p91",
-    "p80",
-    "p87",
-    "p92"
-   ]
-  },
-  {
-   "t": 1798350306233,
-   "kind": "work",
-   "place": null,
-   "label": "working with the pale stick, very light",
-   "text": null
-  },
-  {
-   "t": 1798350378233,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798350415505.2102,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798350437393,
-   "kind": "workshop",
-   "label": "Tried to take speaker apart, and nothing came loose",
-   "text": "I was careful and a little nervous, but it felt good to find out what makes the sound."
-  },
-  {
-   "t": 1798350895505.2102,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow for the night",
-   "text": null
-  },
-  {
-   "t": 1798350938981,
-   "kind": "radio",
-   "label": "left the radio playing (NTS 1) and went on with other things",
-   "text": null
-  },
-  {
-   "t": 1798350938981,
-   "kind": "work",
-   "place": null,
-   "label": "picking up a steadier peg press with its cap",
-   "text": null
-  },
-  {
-   "t": 1798351007804,
-   "kind": "make",
-   "label": "picked up a steadier peg press with its cap from the workshop shelf, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798351051919,
-   "kind": "radio",
-   "label": "half heard NTS 1 while he was busy",
-   "text": "This is a fast hip hop track. It has a high pitched beat and a low pitched bass."
-  },
-  {
-   "t": 1798351076253.2102,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798351113525.4204,
-   "kind": "work",
-   "place": null,
-   "label": "working at something indoors, out of the cold",
-   "text": null
-  },
-  {
-   "t": 1798351129428,
-   "kind": "make",
-   "label": "tried to spin the rough peg slowly in the notch of the pale stick on the flat stone, the top cap pressing its tip and a soft pad of reed fibre under it, and blow gently if a red point shows",
-   "text": "The place where the peg met the stick grew too hot to touch and went brown, and it smelled of smoke. His arms ache.",
-   "ids": [
-    "p69",
-    "p80",
-    "p87",
-    "p93"
-   ]
-  },
-  {
-   "t": 1798351413525.4204,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798351694458,
-   "kind": "radio",
-   "label": "turned the radio off",
-   "text": null
-  },
-  {
-   "t": 1798351694458,
-   "kind": "make",
-   "label": "tried to set the pale stick on the flat stone, pack the pale shavings into its notch, press the top cap on the peg's tip, and spin the bow slowly with one even stroke.",
-   "text": "Black dust gathered where the pale stick met the peg, and when he stopped it went on smoking by itself, with one red point in the middle. The point lay on bare wood with nothing to take it, and in a little while it turned grey. He felt about for the shavings, and there was none with him.",
-   "ids": [
-    "p92",
-    "p87",
-    "p80",
-    "p93",
-    "p69"
-   ]
-  },
-  {
-   "t": 1798351694458,
-   "kind": "work",
-   "place": null,
-   "label": "working with the small strung bow and the smooth flat stone",
-   "text": null
-  },
-  {
-   "t": 1798351766458,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798351803730.2102,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow for the night",
-   "text": null
-  },
-  {
-   "t": 1798351911002.4204,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting in the mouth of the burrow, looking out at the dark",
-   "text": null
-  },
-  {
-   "t": 1798351951467,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798351987530.8767,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798352018308,
-   "kind": "workshop",
-   "label": "Put speaker together with label and made fire drill",
-   "text": "My hands were steadier by the end, and the red point made my whiskers prickle with wonder."
-  },
-  {
    "t": 1798352467530.8767,
    "kind": "greet",
    "place": null,
@@ -854,6 +589,240 @@
    "t": 1798360705678,
    "kind": "workshop",
    "label": "tidied the bench, with nothing new to work on",
+   "text": null
+  },
+  {
+   "t": 1798361131340.8352,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798361143966,
+   "kind": "workshop",
+   "label": "tidied the bench, with nothing new to work on",
+   "text": null
+  },
+  {
+   "t": 1798361611340.8352,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": null
+  },
+  {
+   "t": 1798361628688,
+   "kind": "make",
+   "label": "tried warming my hands, turning the small strung bow over in my lap without spinning it",
+   "text": "He sits with the small strung bow across his knees and turns it over, slowly, keeping it from spinning. The bow stays light and stiff, and the cord holds its curve. His hands stay as cool as the air, with no warmth from the wood, and nothing in the bow or on the bench heats up.",
+   "ids": [
+    "p92"
+   ]
+  },
+  {
+   "t": 1798361971340.8352,
+   "kind": "work",
+   "place": null,
+   "label": "working with the small strung bow",
+   "text": null
+  },
+  {
+   "t": 1798362043340.8352,
+   "kind": "refused",
+   "text": "nobody is visiting right now, and Quill is not close by"
+  },
+  {
+   "t": 1798362043340.8352,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798362080613.0454,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798362560613.0454,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798362647328,
+   "kind": "make",
+   "label": "tried warming my hands, with the small strung bow across my knees, not spinning it",
+   "text": "He sits with the small strung bow across his knees and turns it over slowly, without spinning it. The bow stays light and stiff, and the cord holds its curve. His hands stay as cool as the air, and neither the wood nor the bench warms at all.",
+   "ids": [
+    "p92"
+   ]
+  },
+  {
+   "t": 1798362647328,
+   "kind": "browse",
+   "label": "read about Shellac at the cafe (looked up “how: scrape fire shavings from a dry stick”)",
+   "text": "Nothing came up for \"scrape fire shavings from a dry stick\", so this is the nearest thing. Shellac () is a resin secreted by the female lac bug on trees in the forests of India and Thailand. Chemically, it is mainly composed of aleuritic acid, jalaric acid, shellolic acid, and other natural waxes. It is processed…"
+  },
+  {
+   "t": 1798362876583.126,
+   "kind": "work",
+   "place": null,
+   "label": "working with the small strung bow",
+   "text": null
+  },
+  {
+   "t": 1798362948583.126,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "text": null
+  },
+  {
+   "t": 1798362971592,
+   "kind": "browse",
+   "label": "read some more of The Book of Camp-Lore and Woodcraft (15% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
+   "text": "Picking up where it left off: In the olden times some people had flint lock pistols without barrels, which were used only to ignite punk for the purpose of fire-building. But when one starts a fire by means of flint and steel one's hands must act the part of the hammer, the back of one's knife may be the steel,…"
+  },
+  {
+   "t": 1798363403929,
+   "kind": "learned",
+   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+   "text": "Any gritty stone like quartz can take the place of flint, but soft stones do not work / The back of a knife blade can be the steel, and your hand is the hammer / An old lady melted sulphur in an iron pot and dipped pine slivers in it, and the cooled ends were the sticks that caught fire / Wants to know: What a \"punk\" is, since the book keeps talking about it as if I should already know, and whether a cow's horn really keeps it dry."
+  },
+  {
+   "t": 1798363470499,
+   "kind": "browse",
+   "label": "read some more of The Book of Camp-Lore and Woodcraft (17% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
+   "text": "Picking up where it left off: These matches were about the length of a lead pencil and could only be lighted by thrusting the sulphur into the flame. So, although having been born in the age of Lucifer matches, the writer was yet fortunate enough to see manufactured and to remember the contemporary ancestors of our…"
+  },
+  {
+   "t": 1798363843233,
+   "kind": "learned",
+   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+   "text": "To make a chucknuck spark, char the end of the punk rope, hold it against the flint, and strike with the back of a knife at a slant, then blow the glowing punk into tinder / Thick damp logs will not catch from a match in drizzle, so the wood has to be small and dry / Punk can be made from cotton or plant fibres soaked in water and gunpowder and left to dry / Wants to know: What is a \"cord\" of wood, and how many of my burrow-sized twigs would fill one?"
+  },
+  {
+   "t": 1798363910312,
+   "kind": "browse",
+   "label": "read some more of The Book of Camp-Lore and Woodcraft (19% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
+   "text": "Picking up where it left off: and none there saw the humor of the situation! Had anyone told the writer that from twenty-five to thirty men could be found, none of whom could build a fire, he would have considered the statement as highly improbable, but if he had been told that any intelligent man would try to…"
+  },
+  {
+   "t": 1798364348875,
+   "kind": "learned",
+   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+   "text": "A damp match can be dried by running it through your hair. / Backwoodsmen split a pine log, whittle sticks into curls of shaving still attached at one end, stand three up like a wigwam, and touch a match to the bottom curls. / Pitch pine is only for starting the fire, because its smoke blackens the pots and spoils the coffee, and green birch bark burns like tar paper. / Wants to know: What is a Lucifer match? I have not met that word, and the book says it smells bad, so I would like to know what it smells of."
+  },
+  {
+   "t": 1798364414748,
+   "kind": "browse",
+   "label": "read some more of The Book of Camp-Lore and Woodcraft (20% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
+   "text": "Picking up where it left off: But whether one starts the fire with birch bark, shaved pine sticks or miscellaneous dry wood, one must remember that SPLIT WOOD Burns much better than wood in its natural form, and that logs from twelve to fourteen inches are best for splitting for fuel (Fig. 42); also one must not…"
+  },
+  {
+   "t": 1798364854248,
+   "kind": "learned",
+   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+   "text": "Logs about twelve to fourteen inches thick split best for fuel / Leaves and dry grass make a smudge and a weak flame, so fine dry slivers are better for starting / To open a knife, hold it in your left hand, pull the blade away from you with the thumbnail at the notch, and whittle away from your body / Wants to know: How a stone can hold up a fire without cracking or going out, because I have only ever seen stones sit cold in the rain."
+  },
+  {
+   "t": 1798364919388,
+   "kind": "browse",
+   "label": "read some more of The Book of Camp-Lore and Woodcraft (22% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
+   "text": "Picking up where it left off: It goes without saying that buffalo chips are not good for bonfires or any fire where a big flame or illumination is an object. BONFIRES AND COUNCIL FIRES Are usually much larger than camp-fires, and may be made by heaping the wood up in conical form (Fig. 50) with the kindling all…"
+  },
+  {
+   "t": 1798365283998,
+   "kind": "learned",
+   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+   "text": "Three logs with their glowing ends together, pushed forward as they burn, keep the embers hot all night / A rock should be covered with a few shovels of sand, earth or clay before a fire is built on it, because damp stone can burst when heated / Three smokes mean danger, one smoke means attention, and two smokes mean all is well. / Wants to know: What a fire-dog looks like, and whether I could find a high place on this island where my smoke could be seen from far away."
+  },
+  {
+   "t": 1798365356692,
+   "kind": "workshop",
+   "label": "someone left a jay's blue feather on the offer table",
+   "text": null
+  },
+  {
+   "t": 1798365356692,
+   "kind": "talk",
+   "label": "Quill left a jay's blue feather at the shrine and went",
+   "text": null
+  },
+  {
+   "t": 1798365356692,
+   "kind": "browse",
+   "label": "read some more of The Book of Camp-Lore and Woodcraft (24% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
+   "text": "Picking up where it left off: SMOKE SIGNALS The usual way of signalling with smoke is to make a smudge fire of browse or grass and use a blanket as an extinguisher. By covering the fire with the blanket and suddenly removing it, a large globular puff of smoke is made to suddenly appear, and is certain to attract…"
+  },
+  {
+   "t": 1798365793503,
+   "kind": "learned",
+   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+   "text": "A blanket laid over a smudge fire and then pulled suddenly away makes one big round puff of smoke that anyone looking that way will see / Never build a fire against a living tree, because a fire can ruin a forest tree that takes forty to one hundred years to grow back / In rain, split a log and take the dry wood from its middle, keep it under cover, lay bark down for a hearth, and hold a blanket over the fire while it catches / Wants to know: What a \"pot-hook\" or a \"gib\" is, and how a cooking pot is hung over a fire without a proper stand, because the men on the lake had no pot at all."
+  },
+  {
+   "t": 1798365831566.6868,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798365859964,
+   "kind": "use",
+   "place": "puddle",
+   "label": "sitting in the puddle",
+   "text": null
+  },
+  {
+   "t": 1798366772083.1902,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "text": null
+  },
+  {
+   "t": 1798366790115,
+   "kind": "feeling",
+   "label": "came down from it, and breathed out",
+   "text": null
+  },
+  {
+   "t": 1798366790115,
+   "kind": "workshop",
+   "label": "looked over a handmade earthenware flask of wild berry mead, a jay's blue feather at the shrine, but my pack is full, so they stay there until I make room",
+   "text": null
+  },
+  {
+   "t": 1798367029919.6384,
+   "kind": "refused",
+   "text": "nobody is visiting right now, and Quill is not close by"
+  },
+  {
+   "t": 1798367029919.6384,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798367066146.2322,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, looking out",
+   "text": null
+  },
+  {
+   "t": 1798367802168.4424,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch, snapping at flies",
    "text": null
   }
  ]
