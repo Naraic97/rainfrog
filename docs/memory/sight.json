@@ -1,29 +1,29 @@
 {
-  "at": 1798346160413,
-  "x": 6.07,
-  "z": -5.06,
+  "at": 1798351135626,
+  "x": 6.97,
+  "z": -5.81,
   "yaw": 2.27,
   "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "A glass dome with a small green tree inside sits on a brown base at the left. A dark cylinder lies at the right edge of a round ledge. A large pile of orange-brown leaves covers the ground in the foreground, and brown cave walls with faint drawings rise behind.",
-    "to your right": "Mostly brown walls and ground. A flat-topped tan ledge sits in the middle, with a dark curved wall behind it. A small black cylinder is at the far left edge, and a pale striped object is at the far right edge.",
-    "behind you": "A view out between two tall brown rock walls onto a grassy green field under an orange sky. Grey rocks are piled on the left, with a dark mound in the middle. Tall green conifers and bare trees stand in the distance, and a small building with a sign is on the right.",
-    "to your left": "Mostly brown walls and a flat tan ledge. A piece of a glass dome shows at the right edge, and a pale striped object is at the far left edge.",
-    "above": "An aerial view of a round green island surrounded by grey-blue water, with a pale sandy rim. Patches of purple flowers sit on the left side, and a thin blue stream winds down toward the bottom. Small ponds, a brown square shape near the centre, and scattered dark green trees are visible."
+    "ahead": "Brown rock walls curve around the scene, with faint pale scribbled outlines drawn on them. A white-rimmed dish hangs on the left, and a bowl sits on top of a thin pole in the middle. A short log with a pointed end lies on a pile of orange-brown leaf shapes in the foreground.",
+    "to your right": "A dark cylinder lies on a pale curved ledge. Behind it the walls are brown and shadowy. Orange-brown leaf shapes fill the bottom edge of the picture.",
+    "behind you": "You are looking back through an arched opening in the brown rock. Through it is a dusk-blue sky with small trees, some green and some bare, plus a dark mound and grey rocks on grass. A few orange and yellow specks sit near the middle, and the rock frame takes up most of the picture.",
+    "to your left": "A glass ball sits on a brown base on a ledge. Inside it is a small green cone-shaped tree, some white specks, and a teal-blue floor. Faint dark branch lines are drawn on the wall behind it, and orange-brown leaf shapes lie in the foreground.",
+    "above": "This is a round, green-tan island surrounded by dark blue water. A small blue pond sits near the centre right and another pool lies lower left. A thin grey-blue stream winds from the upper left down to the bottom edge. Dense dark-green trees cover the top, purple patches are on the left, and a brown square structure sits near the middle."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "A flat grey stone lies on green grass in the middle of the picture. Dark rocks are scattered nearby, along with green bushes, small blue-purple and yellow flowers, and tree trunks. A pale wooden plank slope lies to the right, and the sky is orange-tinted."
+      "text": "A flat dark grey stone oval lies in the middle of the grass in the foreground. Behind it are a green bush, grey rocks, and small yellow flowers. A flat slatted wooden board lies on the right, and tall white-trunked birch trees stand in the background."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A golden ring lies on the grass in the middle of the picture. Beside it is a cluster of dark grey stones, a small pale pebble, and a tiny red-brown ball. A grey stone block stands at the left, with green bushes, tree trunks, and a large grey rock at the right."
+      "text": "A golden-brown ring lies on the grass, with a small red-brown ball on its edge. Beside it is a cluster of grey and brown pebbles and a small pale fluffy shape. Behind are a gr"
     }
   ]
 }

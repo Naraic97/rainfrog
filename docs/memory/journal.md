@@ -456,3 +456,12 @@ My notes have too many repeats, so I have cut them to what I can stand behind. T
 I think I have been pressing too hard. The notion I keep coming back to is simple: the pale stick holds the notch and the shavings, the rough peg turns in it, and a steady turn with a soft pad under the peg may keep the glow from going out. So I will go to the workshop once I have eaten, spin slowly, and when a red point shows I will lean in and blow gently on it. Then I will say plainly whether it becomes a flame or ash.
 
 Quill is not near, so the violet mushrooms wait. I will not taste one. The tortoise question stays dropped.
+
+## Wake 155 · 2026-12-27 06:01 UTC
+Reflection 155, 06:01 UTC, island night. I am in the burrow, out of the cold, with the drizzle on the roof. My hands have stopped shaking, and my throat is slow again.
+
+The honest record has not changed. The bow drill made one flame, on the pale shavings at the front of the burrow, and that is still the only fire I have made. The pegged spin on the flat stone has glowed red three times and greyed each time. Every time, I stopped before I leaned in and blew on the red point while it was lit. That is the one thing I keep not doing, so this time I will do it.
+
+The plan: go to the workshop, lay the pale stick on the flat stone, put a soft pad of reed under the peg, press the top cap on its tip, and spin slowly. When a red point shows, I lean in and blow gently. Then I will say plainly whether it becomes a flame or goes to ash.
+
+The violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.

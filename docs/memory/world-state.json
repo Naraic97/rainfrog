@@ -1,5 +1,5 @@
 {
- "t": 1798346331929,
+ "t": 1798351295014,
  "pos": {
   "name": "the burrow",
   "x": 6.97,
@@ -18,11 +18,11 @@
  },
  "yaw": 2.265675706419477,
  "needs": {
-  "belly": 66.14809083843978,
-  "rest": 95.32992571826689,
-  "social": 60.213769314648204,
-  "curiosity": 98.96388333333331,
-  "comfort": 100
+  "belly": 74.25766643608925,
+  "rest": 86.65513899573939,
+  "social": 50.63224463563574,
+  "curiosity": 97.78050672336153,
+  "comfort": 99.2197679931959
  },
  "cooldowns": {
   "berrybush:pick": 1798322969176.2346,
@@ -30,9 +30,9 @@
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798347999905.8267,
   "wander": 1798338746091.221,
-  "think": 1798347896397.3271,
-  "workshop:workbench": 1798341209173,
-  "bugpatch:feed": 1798340177912.6196,
+  "think": 1798352059555.2102,
+  "workshop:workbench": 1798351195505.2102,
+  "bugpatch:feed": 1798352550579.1223,
   "cafe:browse": 1798249083143.4026,
   "greet:v332985": 1798130866265.7139,
   "greet:quill": 1798165328937.4507,
@@ -56,7 +56,7 @@
   "nook:readbook": 1798260195077.3853,
   "stray:southwest": 1798710586454.0747,
   "shore:comb": 1798224939942.2556,
-  "burrow:in": 1798347236397.3271,
+  "burrow:in": 1798350600873.2102,
   "greet:v333011": 1798271519456.5881,
   "stray:northeast": 1798813133516.05,
   "greet:v333018": 1798312469179.4229,
@@ -66,35 +66,27 @@
  "queue": [
   {
    "a": "use",
-   "place": "bugpatch"
-  },
-  {
-   "a": "go",
    "place": "workshop"
-  },
-  {
-   "a": "think",
-   "text": "spinning slowly on a soft pad of reed, and blowing on any red point before it greys"
   }
  ],
  "recent": [
   "go",
-  "use:shallows",
   "go",
-  "use:log",
+  "use:workshop",
   "go",
   "think",
   "go",
+  "use:workshop",
   "go"
  ],
  "act": {
-  "kind": "stay",
-  "place": "burrow",
+  "kind": "work",
+  "place": null,
   "segs": [
    {
     "k": "do",
-    "start": 1798346181393.9585,
-    "end": 1798346661393.9585,
+    "start": 1798351113525.4204,
+    "end": 1798351413525.4204,
     "at": {
      "name": "the burrow",
      "x": 6.97,
@@ -111,24 +103,19 @@
       }
      }
     },
-    "planned": 480000,
-    "use": "stay",
-    "what": "sit",
-    "place": "burrow",
-    "doing": "sitting quietly in the burrow",
-    "restores": {
-     "comfort": 10
-    },
-    "cooldownKey": "burrow:in",
-    "cooldownMs": 1500000
+    "planned": 300000,
+    "use": "work",
+    "doing": "working at something indoors, out of the cold"
    }
   ],
-  "start": 1798346181393.9585,
-  "end": 1798346661393.9585,
+  "start": 1798351113525.4204,
+  "end": 1798351413525.4204,
   "intent": {
-   "a": "stay",
-   "what": "sit",
-   "said": "resting until my throat slows, turning the pale stick over in my hands and looking at its notch"
+   "a": "work",
+   "x": 6.97,
+   "z": -5.81,
+   "minutes": 5,
+   "doing": "working at something indoors, out of the cold"
   }
  },
  "seed": 1337,
@@ -142,16 +129,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798345963897,
+  "at": 1798351007804,
   "kind": "overcast",
   "code": 3,
-  "tempC": 5.7,
+  "tempC": 4.3,
   "rainMm": 0,
-  "windKmh": 22,
-  "windFrom": 196,
-  "cloud": 83,
-  "day": true,
-  "humidity": 79,
+  "windKmh": 21,
+  "windFrom": 170,
+  "cloud": 68,
+  "day": false,
+  "humidity": 89,
   "own": true
  },
  "things": [
@@ -185,7 +172,7 @@
    "z": -11.681,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798346275880,
+   "watered": 1798351252451,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -580,14 +567,14 @@
    "z": 5.26,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798346275880,
+   "watered": 1798351252451,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 106.15955530208069,
+   "grown": 107.55648841050294,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798346275880,
+   "grownAt": 1798351252451,
    "sawLook": "a small bush of thin upright shoots, too young to spare more than one or two",
    "bitten": 1
   },
@@ -1770,6 +1757,10 @@
    "name": "rawhide and drum skins"
   },
   {
+   "key": "vines and fibres",
+   "name": "vines and fibres"
+  },
+  {
    "key": "drip sounds",
    "name": "drip sounds"
   },
@@ -1778,20 +1769,12 @@
    "name": "drip and ripple sounds"
   },
   {
-   "key": "vines and fibres",
-   "name": "vines and fibres"
+   "key": "plant fibres",
+   "name": "plant fibres"
   },
   {
    "key": "drum tuning",
    "name": "drum tuning"
-  },
-  {
-   "key": "tall grey bird",
-   "name": "tall grey bird"
-  },
-  {
-   "key": "plant fibres",
-   "name": "plant fibres"
   },
   {
    "key": "calls",
@@ -1802,12 +1785,12 @@
    "name": "hide and skin softening"
   },
   {
-   "key": "following the split bark smell",
-   "name": "Following the split-bark smell"
-  },
-  {
    "key": "tortoise under water",
    "name": "tortoise under water"
+  },
+  {
+   "key": "following the split bark smell",
+   "name": "Following the split-bark smell"
   },
   {
    "key": "soul",
@@ -1816,10 +1799,6 @@
   {
    "key": "missing reeds and hats",
    "name": "Missing reeds and hats"
-  },
-  {
-   "key": "hedgehogs",
-   "name": "hedgehogs"
   },
   {
    "key": "warmth in the burrow",
@@ -1840,10 +1819,6 @@
   {
    "key": "friction fire",
    "name": "friction fire"
-  },
-  {
-   "key": "flint and sparks",
-   "name": "flint and sparks"
   },
   {
    "key": "squeakers",
@@ -1905,31 +1880,35 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 0.83,
+ "flow": 0.8024877897403578,
  "qctx": {
   "home": null,
   "doing": {
-   "kind": "campsleep",
-   "where": "camp",
-   "x": -6.59,
-   "z": -26.08,
-   "start": 1798327489933,
-   "end": 1798348044145.4336,
-   "mode": "sleep",
-   "out": true,
-   "label": "asleep in his second nest, under the big trees"
+   "kind": "own",
+   "where": "hill",
+   "x": 8.29,
+   "z": 3.35,
+   "start": 1798350811319,
+   "end": 1798351360409.302,
+   "mode": "forage",
+   "label": "busy with an idea of his own",
+   "use": {
+    "act": "dig",
+    "parts": []
+   },
+   "text": "Carry the sharp flint flake in my mouth to the bank under the hedge, scrape a hollow with its edge, then go on to the stone rim by the hill to find Mizzle."
   }
  },
  "ate": [
-  "wood",
   "bugpatch",
   "shallows",
   "bugpatch",
   "shallows",
-  "log"
+  "log",
+  "bugpatch"
  ],
  "fireAt": null,
- "chill": 85,
+ "chill": 81,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -1939,7 +1918,7 @@
   "wood",
   "sands"
  ],
- "strain": 32,
+ "strain": 51,
  "walls": [
   {
    "x": -4.16,
@@ -1991,7 +1970,7 @@
  "rainAt": 1798345903337,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798346145428,
+  "at": 1798350938981,
   "words": [
    "uneasy"
   ]
@@ -2000,11 +1979,12 @@
  "indoors": {
   "pack": [
    "p75",
+   "p92",
+   "p91",
    "p69",
    "p87",
-   "p91",
-   "p92",
-   "p80"
+   "p80",
+   "p93"
   ],
   "bed": "the flat mat of crisp oak leaves pressed",
   "damp": false,
@@ -2016,10 +1996,10 @@
  },
  "spaced": 1,
  "trod": {
-  "0,-1": 1798346181393.9585,
-  "-2,0": 1798346133669.5374,
+  "0,-1": 1798351113525.4204,
+  "-2,0": 1798351076253.2102,
   "1,-2": 1798344399905.8267,
-  "-1,0": 1798338266091.221,
+  "-1,0": 1798347150579.1223,
   "-1,-2": 1798337564591.5693,
   "0,0": 1798343397035.3462,
   "1,-1": 1798345223713.2412
@@ -2028,7 +2008,7 @@
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 834.52,
+   "xp": 846.52,
    "level": 5
   },
   {
@@ -2058,7 +2038,7 @@
   {
    "key": "drum sounds",
    "name": "drum sounds",
-   "xp": 401.7,
+   "xp": 403.7,
    "level": 5
   },
   {
@@ -2070,7 +2050,13 @@
   {
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins",
-   "xp": 342.4,
+   "xp": 344.4,
+   "level": 5
+  },
+  {
+   "key": "vines and fibres",
+   "name": "vines and fibres",
+   "xp": 297.2,
    "level": 5
   },
   {
@@ -2086,27 +2072,15 @@
    "level": 5
   },
   {
-   "key": "vines and fibres",
-   "name": "vines and fibres",
-   "xp": 285.2,
+   "key": "plant fibres",
+   "name": "plant fibres",
+   "xp": 210.9,
    "level": 5
   },
   {
    "key": "drum tuning",
    "name": "drum tuning",
-   "xp": 207.2,
-   "level": 5
-  },
-  {
-   "key": "tall grey bird",
-   "name": "tall grey bird",
-   "xp": 199,
-   "level": 5
-  },
-  {
-   "key": "plant fibres",
-   "name": "plant fibres",
-   "xp": 198.9,
+   "xp": 209.2,
    "level": 5
   },
   {
@@ -2118,19 +2092,19 @@
   {
    "key": "hide and skin softening",
    "name": "hide and skin softening",
-   "xp": 123.6,
+   "xp": 125.6,
+   "level": 4
+  },
+  {
+   "key": "tortoise under water",
+   "name": "tortoise under water",
+   "xp": 115.5,
    "level": 4
   },
   {
    "key": "following the split bark smell",
    "name": "Following the split-bark smell",
    "xp": 104.4,
-   "level": 3
-  },
-  {
-   "key": "tortoise under water",
-   "name": "tortoise under water",
-   "xp": 97.5,
    "level": 3
   },
   {
@@ -2144,12 +2118,6 @@
    "name": "Missing reeds and hats",
    "xp": 55,
    "level": 3
-  },
-  {
-   "key": "hedgehogs",
-   "name": "hedgehogs",
-   "xp": 39.2,
-   "level": 2
   },
   {
    "key": "warmth in the burrow",
@@ -2182,12 +2150,6 @@
    "level": 2
   },
   {
-   "key": "flint and sparks",
-   "name": "flint and sparks",
-   "xp": 24,
-   "level": 2
-  },
-  {
    "key": "squeakers",
    "name": "squeakers",
    "xp": 24,
@@ -2196,7 +2158,7 @@
   {
    "key": "what things are worth",
    "name": "What things are worth",
-   "xp": 18,
+   "xp": 20,
    "level": 1
   },
   {
@@ -2242,5 +2204,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798346343492
+ "plannedAt": 1798351300775
 }

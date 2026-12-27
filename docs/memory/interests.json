@@ -4,11 +4,11 @@
    "key": "friction fire",
    "name": "friction fire",
    "strength": 4,
-   "why": "one flame so far, from the bow drill on the pale shavings; the spin still greys before I blow on it",
+   "why": "one flame so far, from the bow drill; the pegged spin keeps greying before I blow on the red point",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 154,
-   "mentions": 21,
+   "last": 155,
+   "mentions": 22,
    "history": [
     [
      134,
@@ -93,6 +93,10 @@
     [
      154,
      4
+    ],
+    [
+     155,
+     4
     ]
    ]
   },
@@ -103,8 +107,8 @@
    "why": "the fire at the front needs dry sticks through the wet",
    "first": 131,
    "firstAt": "2026-12-25 18:31 UTC",
-   "last": 154,
-   "mentions": 22,
+   "last": 155,
+   "mentions": 23,
    "history": [
     [
      131,
@@ -192,6 +196,10 @@
     ],
     [
      154,
+     3
+    ],
+    [
+     155,
      3
     ]
    ]
@@ -281,6 +289,142 @@
     [
      39,
      3
+    ]
+   ]
+  },
+  {
+   "key": "roof leak",
+   "name": "roof leak",
+   "strength": 2,
+   "why": "the rain gets in along the middle seam; I keep fire and shavings away from it",
+   "first": 134,
+   "firstAt": "2026-12-26 00:31 UTC",
+   "last": 155,
+   "mentions": 19,
+   "history": [
+    [
+     134,
+     2
+    ],
+    [
+     135,
+     2
+    ],
+    [
+     136,
+     2
+    ],
+    [
+     137,
+     2
+    ],
+    [
+     138,
+     2
+    ],
+    [
+     139,
+     2
+    ],
+    [
+     140,
+     2
+    ],
+    [
+     141,
+     2
+    ],
+    [
+     142,
+     2
+    ],
+    [
+     145,
+     2
+    ],
+    [
+     146,
+     2
+    ],
+    [
+     147,
+     2
+    ],
+    [
+     148,
+     2
+    ],
+    [
+     149,
+     2
+    ],
+    [
+     150,
+     2
+    ],
+    [
+     151,
+     2
+    ],
+    [
+     153,
+     2
+    ],
+    [
+     154,
+     2
+    ],
+    [
+     155,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "shelters and shacks",
+   "name": "shelters and shacks",
+   "strength": 2,
+   "why": "the practical bits about posts, floors and ties",
+   "first": 144,
+   "firstAt": "2026-12-26 15:56 UTC",
+   "last": 155,
+   "mentions": 9,
+   "history": [
+    [
+     144,
+     2
+    ],
+    [
+     145,
+     2
+    ],
+    [
+     146,
+     2
+    ],
+    [
+     147,
+     2
+    ],
+    [
+     148,
+     2
+    ],
+    [
+     149,
+     2
+    ],
+    [
+     150,
+     2
+    ],
+    [
+     151,
+     2
+    ],
+    [
+     155,
+     2
     ]
    ]
   },
@@ -436,134 +580,6 @@
     ],
     [
      154,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "roof leak",
-   "name": "roof leak",
-   "strength": 2,
-   "why": "the rain gets in along the middle seam; I keep the fire and shavings away from it",
-   "first": 134,
-   "firstAt": "2026-12-26 00:31 UTC",
-   "last": 154,
-   "mentions": 18,
-   "history": [
-    [
-     134,
-     2
-    ],
-    [
-     135,
-     2
-    ],
-    [
-     136,
-     2
-    ],
-    [
-     137,
-     2
-    ],
-    [
-     138,
-     2
-    ],
-    [
-     139,
-     2
-    ],
-    [
-     140,
-     2
-    ],
-    [
-     141,
-     2
-    ],
-    [
-     142,
-     2
-    ],
-    [
-     145,
-     2
-    ],
-    [
-     146,
-     2
-    ],
-    [
-     147,
-     2
-    ],
-    [
-     148,
-     2
-    ],
-    [
-     149,
-     2
-    ],
-    [
-     150,
-     2
-    ],
-    [
-     151,
-     2
-    ],
-    [
-     153,
-     2
-    ],
-    [
-     154,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "shelters and shacks",
-   "name": "shelters and shacks",
-   "strength": 2,
-   "why": "The practical bits about posts, floors and ties, and the notched stick.",
-   "first": 144,
-   "firstAt": "2026-12-26 15:56 UTC",
-   "last": 151,
-   "mentions": 8,
-   "history": [
-    [
-     144,
-     2
-    ],
-    [
-     145,
-     2
-    ],
-    [
-     146,
-     2
-    ],
-    [
-     147,
-     2
-    ],
-    [
-     148,
-     2
-    ],
-    [
-     149,
-     2
-    ],
-    [
-     150,
-     2
-    ],
-    [
-     151,
      2
     ]
    ]
@@ -2883,8 +2899,8 @@
    "why": "three strikes, none caught; one pinch of dry shavings is the next try",
    "first": 143,
    "firstAt": "2026-12-26 14:35 UTC",
-   "last": 154,
-   "mentions": 11,
+   "last": 155,
+   "mentions": 12,
    "history": [
     [
      143,
@@ -2928,6 +2944,10 @@
     ],
     [
      154,
+     1
+    ],
+    [
+     155,
      1
     ]
    ]
@@ -4685,25 +4705,15 @@
   {
    "text": "to lean in and blow gently on a red point of the pegged dust while it is still lit, to see whether it becomes a flame",
    "first": 148,
-   "last": 154
-  },
-  {
-   "text": "to strike the flint once more, over one pinch of dry shavings",
-   "first": 134,
-   "last": 154
+   "last": 155
   },
   {
    "text": "to keep the fire fed with dry sticks through the wet",
    "first": 142,
-   "last": 154
+   "last": 155
   }
  ],
  "pastWants": [
-  {
-   "text": "to see the second ring trail the first from the puddle's edge",
-   "first": 58,
-   "last": 59
-  },
   {
    "text": "to see how strong the shrine vines are, by looking at them closely and pulling them slowly",
    "first": 62,
@@ -4798,6 +4808,11 @@
    "text": "to feel along the burrow's roof edges for where the rain gets in",
    "first": 133,
    "last": 141
+  },
+  {
+   "text": "to strike the flint once more, over one pinch of dry shavings",
+   "first": 134,
+   "last": 154
   }
  ]
 }
