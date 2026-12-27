@@ -210,6 +210,8 @@ export function softenClay(it, usedItems, text) {
 }
 
 // apply the verdict to his pack. Used-up things go first so the new ones have room.
+// a cap pressed on a peg that spins, or shavings scraped before it does, is no blow to the wood
+const SPUN = /\b(?:spin(?:s|ning)?|spun|twirl\w*|drill(?:s|ing)?|saw(?:s|ing)? (?:the|my|a) (?:\w+ ){0,3}bow)\b/i, unstruck = (it, said) => SPUN.test(said) && !flint.isFlint(it) && !flint.isPiece(it);
 const HIT = /\b(strik\w*|struck|hit\w*|knock\w*|press\w*|chip\w*|flak\w+|knap\w*|(?:a|one|hard|heavy|sharp) blow|cut\w*|scrap\w*|saw\w*|carv\w*)\b/i, KEPT = /\b(bow|cup|bowl|pot|drum|tabor|whistle|flute|basket|knife|axe|adze|hammer|needle|hook|net|bead|mat|rope ladder|music|button|seeds?|cutting|metal|fired|glass)\b/i;
 // how much of it there is to use, and what is left at the end
 const LIVES = [
@@ -231,7 +233,7 @@ export function applyTry(m, req, items, verdict, now) {
   pack = pack.filter((p) => !verdict.usedUp.includes(p.id));
   pack = pack.map((p) => (verdict.worn.includes(p.id) || (items.some((i) => i.id === p.id) && !verdict.usedUp.includes(p.id)) ? { ...p, lastUsedAt: now, ...(verdict.worn.includes(p.id) ? { worn: (p.worn || 0) + 1 } : {}) } : p));
   // nothing lasts for ever: what is struck, pulled about or cut gives out in the end, and leaves what such a thing leaves
-  const gone = []; pack = pack.map((p) => { const L = !(items || []).some((i) => i.id === p.id) ? null : lifeOf(p); if (!L) return p; const struck = !verdict.spare && !verdict.worn.includes(p.id) && L.hit && HIT.test(req.intent) ? 1 : 0, worn = (p.worn || 0) + struck; if (worn >= L.n) { gone.push(L.end); return { id: p.id, at: now, uses: 0, wet: p.wet, made: true, lastUsedAt: now, ...(p.wood ? { wood: p.wood } : {}), ...L.left }; } const tired = worn >= Math.ceil(L.n * 0.6) && !(p.note || '').startsWith(L.tired); return struck || tired ? { ...p, worn, ...(tired ? { note: `${L.tired} ${p.note || ''}`.trim().slice(0, 240) } : {}) } : p; });
+  const gone = []; pack = pack.map((p) => { const L = !(items || []).some((i) => i.id === p.id) ? null : lifeOf(p); if (!L) return p; const struck = !verdict.spare && !verdict.worn.includes(p.id) && L.hit && HIT.test(req.intent) && !unstruck(p, req.intent) ? 1 : 0, worn = (p.worn || 0) + struck; if (worn >= L.n) { gone.push(L.end); return { id: p.id, at: now, uses: 0, wet: p.wet, made: true, lastUsedAt: now, ...(p.wood ? { wood: p.wood } : {}), ...L.left }; } const tired = worn >= Math.ceil(L.n * 0.6) && !(p.note || '').startsWith(L.tired); return struck || tired ? { ...p, worn, ...(tired ? { note: `${L.tired} ${p.note || ''}`.trim().slice(0, 240) } : {}) } : p; });
   // a lump he knocked pieces off is smaller by them, and once there is too little to strike it is only chips
   const lump = pack.find((p) => (items || []).some((i) => i.id === p.id) && flint.isFlint(p)) || (items || []).find((i) => flint.isFlint(i)), off = (verdict.items || []).filter((x) => !lump ? false : flint.isFlint(x) && HIT.test(req.intent) || flint.isPiece(x) || flint.isChips(x));
   if (off.length) pack = pack.flatMap((p) => { if (p.id !== lump.id) return [p]; const q = { ...p, strikes: (p.strikes || 0) + 1 }; if (flint.spentOf(q) < flint.STRIKES) return [q]; gone.push('There was not enough left of the flint to strike again.'); return []; });

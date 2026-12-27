@@ -2,7 +2,7 @@
 // by adding a line to KINDS. Only drawing and a little noise; it changes nothing on the island. The frog cannot change this file.
 // n: how many bits a stroke, hz: strokes a second, up/out: how they fly, g: how fast they fall, size, col: colours, life: seconds
 // shape: bit (a chip), curl (a shaving), dust, drop, spark, thread. glow: light at the work. smoke: how much. pose: how his hands go. sound: noise it makes
-import { struckPair, sparksOf } from './matter.js?v=20261221zzzzzzzzzzzh';
+import { struckPair, sparksOf } from './matter.js?v=20261221zzzzzzzzzzzi';
 export const KINDS = {
   forge: { n: 26, hz: 1.3, up: 2.1, out: 2.0, g: 5.5, size: 0.034, col: [0xffe9a0, 0xffa63c, 0xff6a1a], life: 0.75, shape: 'spark', glow: 0xff7a26, smoke: 0.2, sound: 'clang' },
   melt: { n: 4, hz: 2, up: 0.9, out: 0.3, g: 3, size: 0.05, col: [0xffc04a, 0xff7a1a], life: 0.6, shape: 'spark', glow: 0xff8a30, smoke: 0.6, sound: 'hiss' },
@@ -12,7 +12,9 @@ export const KINDS = {
   chop: { n: 8, hz: 1.2, up: 1.5, out: 1.2, g: 6, size: 0.05, col: [0xd9b27c, 0xc39560, 0x8a6744], life: 1.0, shape: 'bit', sound: 'thock' },
   carve: { n: 3, hz: 1.7, up: 0.6, out: 0.6, g: 2.6, size: 0.085, col: [0xe6c795, 0xd2a86e], life: 1.2, shape: 'curl', sound: 'scrape' },
   peel: { n: 2, hz: 1, up: 0.5, out: 0.7, g: 2.4, size: 0.12, col: [0xa88a68, 0xe9e2d2, 0x6f5a41], life: 1.4, shape: 'curl', sound: 'scrape' },
-  rub: { n: 4, hz: 3, up: 0.25, out: 0.35, g: 1.5, size: 0.02, col: [0x4a3627, 0x7a5a3c], life: 0.7, shape: 'dust', smoke: 0.7, sound: 'rub' },
+  rub: { n: 4, hz: 3, up: 0.25, out: 0.35, g: 1.5, size: 0.02, col: [0x4a3627, 0x7a5a3c], life: 0.7, shape: 'dust', smoke: 1.5, sound: 'rub' },
+  rubdry: { n: 3, hz: 3, up: 0.25, out: 0.35, g: 1.5, size: 0.02, col: [0x8a6a48, 0xa98a62], life: 0.7, shape: 'dust', sound: 'rub' }, // it only grows warm
+  ember: { n: 1, hz: 0.4, up: 0.5, out: 0.1, g: -0.2, size: 0.01, col: [0x8d8a86], life: 1, shape: 'dust', smoke: 1.4 }, // he has stopped, and it smokes by itself
   drill: { n: 9, hz: 2.6, up: 0.3, out: 0.5, g: 2.5, size: 0.018, col: [0xcfc6b4, 0xa99a80], life: 0.8, shape: 'dust', sound: 'rub' },
   grind: { n: 14, hz: 1.6, up: 0.35, out: 0.5, g: 0.8, size: 0.024, col: [0xd6d0c2, 0xb7b0a2], life: 1.3, shape: 'dust', sound: 'rub' },
   pound: { n: 12, hz: 1.4, up: 0.8, out: 0.8, g: 3.5, size: 0.026, col: [0xc8bfa8, 0x9d9480], life: 0.8, shape: 'dust', sound: 'thud' },
@@ -84,11 +86,11 @@ export function makeWorkFx(THREE, scene, say = () => {}) {
     update(t, dt, w, frog, fire) {
       const k = w && KINDS[w], step = Math.min(0.05, dt); let on = 0;
       if (k) { const f = k.at === 'fire' && fire, x = f ? fire.x : frog.x + Math.sin(frog.yaw) * 0.74, z = f ? fire.z : frog.z + Math.cos(frog.yaw) * 0.74, y = frog.y + (f ? 0.3 : w === 'dig' ? 0.08 : 0.42), n = Math.floor(t * k.hz); V.set(x, y, z); on = 1;
-        if (n !== beat) { beat = n; if (n % 9 < 7) { burst(k, V, frog.yaw, frog.y); if (k.also) burst(KINDS[k.also], V, frog.yaw, frog.y); say(k.sound); } } // now and then he stops to look at it
+        if (n !== beat) { beat = n; if (n % 9 < 7) { burst(k, V, frog.yaw, frog.y); if (k.also) burst(KINDS[k.also], V, frog.yaw, frog.y); if (k.sound) say(k.sound); } } // now and then he stops to look at it
         light.position.set(x, y + 0.25, z); if (k.glow) light.color.set(k.glow); steam = !!k.steam; }
       const beatOn = k ? Math.exp(-((t * k.hz) % 1) * 3) : 0; light.intensity += ((k && k.glow ? 0.9 + 2.2 * beatOn : 0) - light.intensity) * Math.min(1, dt * 14); light.visible = light.intensity > 0.02;
       smoke += ((k && k.smoke ? k.smoke : 0) - smoke) * Math.min(1, dt * 1.5);
-      puffs.forEach((s, i) => { s.visible = smoke > 0.03; if (!s.visible) return; const u = (t * (steam ? 0.55 : 0.32) + i / 9) % 1; s.position.set(light.position.x + Math.sin(i * 5 + t * 0.7) * 0.1 * (1 + u * 2), light.position.y - 0.2 + u * (steam ? 1.5 : 1.2), light.position.z + Math.cos(i * 3 + t * 0.6) * 0.1 * (1 + u * 2)); s.scale.setScalar(0.12 + u * (steam ? 0.7 : 0.42)); s.material.color.set(steam ? 0xffffff : 0xa9a69e); s.material.opacity = Math.sin(u * Math.PI) * Math.min(0.55, 0.32 * smoke); });
+      puffs.forEach((s, i) => { s.visible = smoke > 0.03; if (!s.visible) return; const u = (t * (steam ? 0.55 : 0.32) + i / 9) % 1; s.position.set(light.position.x + Math.sin(i * 5 + t * 0.7) * 0.1 * (1 + u * 2), light.position.y - 0.2 + u * (steam ? 1.5 : 1.2), light.position.z + Math.cos(i * 3 + t * 0.6) * 0.1 * (1 + u * 2)); s.scale.setScalar(0.12 + u * (steam ? 0.7 : 0.42)); s.material.color.set(steam ? 0xffffff : 0xc9c6bf); s.material.opacity = Math.sin(u * Math.PI) * Math.min(0.55, 0.32 * smoke); });
       for (const key of Object.keys(pools)) { const o = pools[key]; if (!o.live) continue; let live = 0;
         for (let i = 0; i < N; i++) { const b = o.b[i]; if (!b.on) continue; b.t += step; const left = b.life * (b.lies ? 3.2 : 1) - b.t; if (left <= 0) { b.on = false; O.scale.setScalar(0); O.updateMatrix(); o.m.setMatrixAt(i, O.matrix); continue; } live += 1;
           if (!b.down) { b.vy -= b.g * step; b.x += b.vx * step; b.y += b.vy * step; b.z += b.vz * step; b.rx += b.spin * step; b.ry += b.spin * 0.7 * step; if (b.y < b.floor + 0.025) { b.y = b.floor + 0.025; if (key === 'spark' && b.vy < -0.8) { b.vy *= -0.4; b.vx *= 0.6; b.vz *= 0.6; } else b.down = true; } }

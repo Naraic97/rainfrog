@@ -1510,9 +1510,10 @@ export const washFor = (sim, now) => { const r = life.rnd(sim.seed || 1, Math.fl
 // of his pack is set to one side, and what came off the shelf goes back there.
 // with a full pack, what he does not need for this is put down before he takes up what he came for. Left till after, it was the thing he had just fetched that went,
 // and he went to and fro between two of them until he lost heart
+// (nor is it something he speaks of, like the peg he means to spin, though it was not on his list)
 function handFree(sim, m, p, now) {
   const pack = m.pack || [], need = trial.byName(m, p.req).ids; if (pack.length < roomOf(m)) return m;
-  const spare = pack.filter((i) => !need.includes(i.id)).at(-1); if (!spare) return m; const o = unburden(sim, m, [spare.id], now, pack.length - 1), at = (o.out || []).find((i) => i.id === spare.id);
+  const others = pack.filter((i) => !need.includes(i.id)), spare = others.filter((i) => !flames.spokenOf(p.req.intent, i)).at(-1) || others.at(-1); if (!spare) return m; const o = unburden(sim, m, [spare.id], now, pack.length - 1), at = (o.out || []).find((i) => i.id === spare.id);
   return { ...o, events: [...(o.events || []), { t: now, kind: 'make', label: `set ${spare.name} down ${at ? at.at2 : 'on the workshop shelf'}, to have room for what I came for`, text: null }].slice(-KEEP_EVENTS) };
 }
 export async function resolveTry(sim, m, req0, now, env, memory, fetchFn = fetch) {
@@ -1633,6 +1634,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   // cutting is settled by the wood and the edge, whether or not anybody was there to put it into words
   if (axe) { v = { ...(v || { what: axe.fact, catchText: '' }), changes: [], usedUp: [], worn: [], effect: null, items: axe.items }; if (axe.fell && !/\b(fell|down|came away|crash\w*|topple\w*)\b/i.test(v.what)) v.what = axe.fact; }
   if (burnt || mended) { const b = burnt || mended; v = { ...(v || { what: b.fact, catchText: '' }), changes: [], usedUp: b.used || [], worn: [], effect: null, items: b.made || [], high: v && v.high }; if (burnt && (burnt.lit || burnt.bake || burnt.sure || (burnt.made || []).length)) v.what = burnt.fact; if (burnt && burnt.sure) v = { ...v, got: false, spare: !!burnt.spare }; }
+  if (v && atFire) v.what = flames.withoutPeg(req, can.items, v.what);
   if (v && short) v.what = `${v.what} ${short}`;
   if (brewed || cropped || salted) { const b = brewed || cropped || salted; v = { ...(v || { catchText: '' }), what: b.fact, changes: [], usedUp: b.used || [], worn: [], effect: null, items: b.made || [], ...(typeof b.got === 'boolean' ? { got: b.got } : {}) }; }
   if (moved) v = { ...(v || { what: moved.fact, catchText: '' }), changes: [], usedUp: [], worn: [], effect: null, items: [] };

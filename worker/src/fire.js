@@ -14,6 +14,7 @@ import { headOf, BURNS, isFat } from './pines.js';
 import { takes } from './felt.js';
 import { matterOf, sparksOf, struckPair, honest } from '../../docs/matter.js';
 import { flameLines } from './flames.js';
+import { EDGED } from './legs.js';
 import { flareOf, flareSays, inPot, rakedOut, isPitchy, isOil } from './tar.js';
 const H = 3600_000, MIN = 60_000, r2 = (v) => Math.round(v * 100) / 100, near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), txt = (i) => `${i.name || ''} ${i.note || ''}`;
 export const EMBERS_H = 1.6, NEAR = 3.6;
@@ -46,6 +47,14 @@ const catches = (i, said) => tinderOf(i) || (SHRED.test(said) && wetOf(i) <= 26 
 // what he sets spinning, and what he spins it against, as he says it himself
 const SPINS = /\b(?:spin\w*|twirl\w*|turn\w*|rotat\w*|drill\w*|rub\w*)\s+(?:(?:the|my|a|one|one of the)\s+)?((?:[\w-]+\s+){0,3}?(?:pegs?|sticks?|twigs?|spindle|rod|shaft)\b(?!\s+(?:bow|drill)))([^,;.]*)/i;
 const ON_STONE = /^\s*(?:down\s+)?(?:on|against|into|in|over|upon)\s+(?:the\s+|a\s+)?(?:(?:notch|hollow|groove|dip)\s+(?:of|in)\s+(?:the\s+|a\s+)?)?(?:[\w-]+\s+){0,3}?(?:stone|rock|slate|flint)\b/i;
+// shavings that he scrapes first and spins the wood in afterwards are there for the glow to go into, though they were no thing of his own when he began
+const SCRAPES = /\b(?:scrap(?:e|es|ing)|shav(?:e|es|ing)|whittl(?:e|es|ing))\b[^.;]{0,40}?\b(?:shavings?|curls?|scrapings?)\b/i;
+export function freshCurls(intent, items) {
+  const s = SCRAPES.exec(String(intent || '')), from = items.find((i) => isWood(i) && !/\bpegs?\b/i.test(i.name)) || items.find(isWood), edge = items.find((i) => i !== from && EDGED(i)); if (!s || !from || !edge || !RUB.test(intent.slice(s.index + s[0].length))) return null;
+  return { from, curls: { id: 'fresh', name: 'fresh wood shavings', wet: wetOf(from), ...(from.wood ? { wood: from.wood } : {}) }, edit: { [from.id]: { cut: r2((from.cut || 0) + 0.25) } } };
+}
+// a cup of stone that he sets it spinning in, and no wood under it
+const IN_CUP = /\b(?:in|into|inside|on)\s+(?:the |a |my )?(?:(?:hollow|bottom|heart|bowl) of (?:the |a |my )?)?(?:[\w-]+ )?(?:stone|clay|fired) (?:cup|bowl|dish|mortar)\b/i, CUP = /\b(?:cup|bowl|dish|mortar)\b/i;
 const FLINTY = /\b(flint|chert|quartz)\b/i, SPARKWARD = /\b(spark\w*|fire|flames?|ember\w*|alight|glow\w*|light it|smok\w*)\b/i;
 const RUB = /\b(rub\w*|drill\w*|spin\w*|twirl\w*|twist\w*|roll\w*|saw\w*|bow)\b/i, STRIKE = /\b(strik\w*|struck|hit\w*|knock\w*|bang\w*|spark\w*|scrap\w*|clash\w*|crack\w*)\b/i, HOT = /\b(red (?:point|spot|speck|dot)|tinder|smok\w*|warm\w*|hot|heat\w*|fire|flames?|ember\w*|glow\w*|spark\w*|burn\w*|light it|alight|catch\w*)\b/i;
 const FEED = /\b(put\w*|feed\w*|add\w*|lay\w*|throw\w*|drop\w*|set\w*|place\w*|pil\w+|stack\w*|give|burn\w*|keep\w*|build\w*)\b/i, TAKE = /\b(tak\w*|carry\w*|light\w*|catch\w*|hold\w*|dip\w*|poke\w*|pick\w*|bring\w*|touch\w*)\b/i, BLOW = /\b(blow\w*|fan\w*|breath\w*|wake\w*|stir\w*)\b/i, OUT = /\b(put (?:it|the fire) out|douse\w*|smother\w*|stamp\w*)\b/i, BAKE = /\b(bak\w*|fir(?:e|ing)|cook\w*|hard\w*|heat\w*|put\w*|set\w*|leav\w*|bury|buried|burn\w*|place\w*|roast\w*|dry\w*)\b/i;
@@ -66,6 +75,10 @@ const emberIn = (items, now) => items.find((i) => i.ember > now);
 const drop = (l, id) => l.filter((x) => x.id !== id);
 // One go at something to do with fire. Returns null when it is nothing to do with it. what: the plain facts. fires: the fires after. used: ids gone. edit: changes to things in the pack
 export function work(m, sim, req, items, targets, p, now, rnd = Math.random) {
+  const fresh = freshCurls(req.intent, items), r = goAt(m, sim, req, fresh ? [...items, fresh.curls] : items, targets, p, now, rnd); if (!r || !fresh) return r;
+  return { ...r, used: (r.used || []).filter((id) => id !== 'fresh'), edit: { ...r.edit, ...Object.fromEntries(Object.entries(fresh.edit).filter(([id]) => !(r.used || []).includes(id)).map(([id, e]) => [id, { ...(r.edit || {})[id], ...e }])) } };
+}
+function goAt(m, sim, req, items, targets, p, now, rnd) {
   const said = `${(req.on || []).join(' ')} ${req.intent}`, fires = m.fires || [], f = nearest(m, p), hot = alight(f), R = (o) => ({ fires, used: [], edit: {}, items: [], ...o }), w = sim.weather || {}, raining = ['rain', 'storm'].includes(w.kind);
   const wood = items.filter(isWood), tinder = items.map((i) => [catches(i, said), i]).sort((a, b) => b[0] - a[0])[0] || [0, null], ember = emberIn(items, now);
   const BIGWOOD = /\b(length|logs?|stump|big|thick|heavy)\b/i, drills = new Set();
@@ -100,6 +113,7 @@ export function work(m, sim, req, items, targets, p, now, rnd = Math.random) {
       const mate = rub.length > 1 || kit || rub.some((x) => x.n > 1 || /\b(sticks|two|three|twigs|pieces)\b/i.test(x.name)) || items.some(isFelt) || /\b(wood\w*|logs?|branch\w*|boards?|stump|trunk|bark|hoof|sticks|another|together)\b/i.test(said) || targets.some((t) => t.c), stone = [...items.filter((x) => !rub.includes(x)), ...(req.on || []).map((name) => ({ name }))].find((x) => ['glint', 'crumbly', 'glass', 'iron', 'metal'].includes((matterOf(x) || {}).kind)) || (/\b(stones?|rocks?|slate)\b/i.test(said) ? { name: 'the stone' } : null);
       const spun = SPINS.exec(req.intent), bowed = bow && /\bbow\b/i.test(said) || !!kit, felt = items.some(isFelt), pegged = rub.every((x) => /\bpegs?\b/i.test(x.name));
       if (spun && ON_STONE.test(spun[2]) && !felt) { const s = stone || { name: 'the stone' }; return R({ sure: true, rubs: m.rubs || 0, fact: `The end of the wood went round on the ${plain(s.name)}, wore blunt, and grew a little warm. A little grey dust came off, and it was as cold as the ${plain(s.name)}. No smoke came.` }); }
+      { const cup = !felt && IN_CUP.test(req.intent) && !/\bnotch\w*\b/i.test(req.intent) && items.find((i) => CUP.test(i.name || '') && !isWood(i)); if (cup) return R({ sure: true, rubs: m.rubs || 0, fact: `The end of the wood went round in the ${plain(cup.name)}, wore blunt, and grew a little warm. ${tinder[0] > 0 ? `The ${plain(tinder[1].name)} under it ${/s$/.test(plain(tinder[1].name)) ? 'were' : 'was'} ground to pale dust. ` : ''}The ${plain(cup.name)} stayed cold, and no smoke came.` }); }
       // the notch is in the one piece he has, and nothing else that he holds could stand in it. The loop of a bow has to go round something
       if (bowed && !kit && !felt && pegged && !(spun && /\bpegs?\b/i.test(spun[1])) && /\bnotch\w*\b/i.test(req.intent)) return R({ sure: true, rubs: m.rubs || 0, fact: 'He drew the bow back and forth, and the loop went round nothing. The peg lay there with its notch open, and there was nothing standing in it to turn. It did not grow warm.' });
       if (!mate && stone) return R({ sure: true, rubs: m.rubs || 0, fact: `The wood left a brown streak on the ${plain(stone.name)}, and its end wore smooth and grew a little warm. The ${plain(stone.name)} stayed cold.` }); // stone draws the warmth away as fast as it comes

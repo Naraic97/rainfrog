@@ -1,11 +1,12 @@
 // Something he tried, played from beginning to end: he takes it up and looks, does what he did as often and as hard as he did it, sees what came of it, and says so.
 // The same steps are used on the island while it happens and for looking at it again later (watch.js). Only drawing: it decides nothing. The frog cannot change this file.
-import { bent, makeBendy, makeStrand } from './bendy.js?v=20261221zzzzzzzzzzzh';
+import { bent, makeBendy, makeStrand } from './bendy.js?v=20261221zzzzzzzzzzzi';
 const smooth = (u) => { const k = Math.max(0, Math.min(1, u)); return k * k * (3 - 2 * k); }, mix = (a, b, u) => a + (b - a) * u;
 // how long one go of each takes, how often it is done when he did not say, what is heard when it lands, and what flies off it
 export const ACT = {
   hit: { beat: 1.35, n: 3, snd: 'thud', fx: 'pound' }, tap: { beat: 0.8, n: 4, snd: 'thud', fx: 'tap', light: 1 }, chop: { beat: 1.7, n: 4, snd: 'thock', fx: 'chop' }, scrape: { beat: 0.95, n: 7, snd: 'scrape', fx: 'carve' }, rub: { beat: 0.6, n: 10, snd: 'rub', fx: 'grind' }, drill: { beat: 0.7, n: 12, snd: 'rub', fx: 'rub' },
   tie: { beat: 1.5, n: 5, snd: 'rustle', fx: 'weave' }, dip: { beat: 2.4, n: 2, snd: 'splash', fx: 'wash' }, bend: { beat: 2.2, n: 2, snd: null }, pull: { beat: 1.8, n: 3, snd: 'rustle' }, blow: { beat: 2.4, n: 2, snd: 'breath' }, taste: { beat: 2, n: 2, snd: null }, smell: { beat: 1.8, n: 2, snd: null }, press: { beat: 1.6, n: 3, snd: null },
+  pack: { beat: 1.5, n: 3, snd: 'rustle', fx: null },
   drop: { beat: 2.2, n: 1, snd: 'thud' }, shake: { beat: 0.45, n: 8, snd: 'rustle' }, join: { beat: 2.6, n: 2, snd: null }, look: { beat: 3.2, n: 2, snd: null }, throw: { beat: 2.6, n: 1, snd: null }, shoot: { beat: 3.4, n: 1, snd: 'rustle' },
 };
 const BOW = 1.6; // the string goes round the stick, and he has it by the end
@@ -18,21 +19,24 @@ export function flight(sc, u, X) {
   const F = sc.hard || 1, shot = sc.act === 'shoot', [x, y, z] = FROM[shot ? 'shoot' : 'throw'], point = shot || POINTED.test((sc.tool || sc.work || {}).name || ''), far = sc.on ? 1.2 : shot ? 7 * F : 6 * F, end = sc.on ? 0.7 : point ? (shot ? 0.2 : 0.42) : 0.1, rise = sc.on ? 0.1 : shot ? 2 : 1.9, f = Math.min(1, u / 0.8);
   X.x = x; X.z = z + far * f; X.y = y + rise * f - (rise + y - end) * f * f; X.rx = 0; X.ry = -Math.PI / 2; X.fly = f; X.rz = point ? Math.atan2(rise - 2 * (rise + y - end) * f, far) : f < 1 ? -f * 14 : 0; if (point && u > 0.8) X.rz += Math.sin((u - 0.8) * 90) * 0.06 * Math.exp(-(u - 0.8) * 26); return X;
 }
-// one thing after another: he ties it on, and then he bends it. [what, how often]
-export const stepsOf = (sc) => (sc.then && ACT[sc.then] ? [[sc.act, Math.min(3, goes(sc))], [sc.then, ACT[sc.then].n]] : [[sc.act, goes(sc)]]);
-const beatOf = (act) => (ACT[act] || ACT.look).beat, tookOf = (steps) => steps.reduce((a, [act, n]) => a + n * beatOf(act), 0);
+// a go of several pieces of work has its own things for each: the one he is at now
+const SWAP = 1.7, cut = new WeakMap(), LEGS = (sc) => { if (!cut.has(sc)) { const { legs, bow, cord, work, tool, ...rest } = sc; cut.set(sc, legs.map((l) => ({ ...rest, work: null, tool: null, ...l }))); } return cut.get(sc); };
+export const legAt = (sc, C) => (sc.legs ? LEGS(sc)[C.leg || 0] : sc);
+// one thing after another: he ties it on, and then he bends it. [what, how often, which piece of work, how long he takes to put one thing down and take up the next]
+export const stepsOf = (sc) => (sc.legs ? sc.legs.map((l, j) => [l.act, goes(l), j, j ? SWAP : 0]) : sc.then && ACT[sc.then] ? [[sc.act, Math.min(3, goes(sc))], [sc.then, ACT[sc.then].n]] : [[sc.act, goes(sc)]]);
+const beatOf = (act) => (ACT[act] || ACT.look).beat, tookOf = (steps) => steps.reduce((a, [act, n, , gap = 0]) => a + gap + n * beatOf(act), 0);
 export const lengthOf = (sc) => TAKE + tookOf(stepsOf(sc)) + SEE + AFTER;
 // when in the last go of all it breaks, if it broke
 export const LANDS = 0.62;
 const SNAPS = { bend: 0.6, pull: 0.55, press: 0.55, scrape: 0.5, tie: 0.8 };
 // where he is in it, s seconds after it began. Given more time than it needs, he does it over again, with a look in between
 export function clock(sc, s, dur = 0) {
-  const steps = stepsOf(sc), one = tookOf(steps), again = steps.slice(-1), more = tookOf(again), rest = 2.2, after = dur > 40 ? LIVE_AFTER : AFTER, room = Math.max(one, dur - TAKE - SEE - after), times = 1 + Math.max(0, Math.floor((room - one) / (more + rest))), busy = one + (times - 1) * (more + rest); // what is tied on already is not tied on twice
-  const act0 = steps[0][0], end = steps.at(-1)[0], n1 = steps.reduce((a, x) => a + x[1], 0), total = n1 + (times - 1) * again[0][1], snap = SNAPS[end] || LANDS, left = (1 - snap) * beatOf(end), gone = (x) => (sc.end === 'broke' ? { broke: true, since: left + x } : {}), first = { act: act0, i: 0, n: steps[0][1], round: 0 }, fin = { act: end, i: again[0][1] - 1, n: again[0][1], round: times - 1 };
+  const steps = stepsOf(sc), one = tookOf(steps), again = steps.slice(-1).map(([a, n, j]) => [a, n, j]), more = tookOf(again), rest = 2.2, after = dur > 40 ? LIVE_AFTER : AFTER, room = Math.max(one, dur - TAKE - SEE - after), times = 1 + Math.max(0, Math.floor((room - one) / (more + rest))), busy = one + (times - 1) * (more + rest); // what is tied on already is not tied on twice
+  const act0 = steps[0][0], end = steps.at(-1)[0], n1 = steps.reduce((a, x) => a + x[1], 0), total = n1 + (times - 1) * again[0][1], snap = SNAPS[end] || LANDS, left = (1 - snap) * beatOf(end), gone = (x) => (sc.end === 'broke' ? { broke: true, since: left + x } : {}), first = { act: act0, i: 0, n: steps[0][1], round: 0, leg: 0 }, fin = { act: end, i: again[0][1] - 1, n: again[0][1], round: times - 1, leg: steps.length - 1 };
   if (s < TAKE) return { part: 'take', u: Math.max(0, s) / TAKE, go: 0, h: 0, k: 0, ...first }; s -= TAKE;
   if (s < busy) {
     let t = s, go = 0; for (let r = 0; r < times; r++) {
-      for (const [act, n] of r ? again : steps) { const beat = beatOf(act), took = n * beat; if (t < took) { const i = Math.min(n - 1, Math.floor(t / beat)), h = (t / beat) % 1, broke = sc.end === 'broke' && go + i === total - 1 && h >= snap; return { part: 'do', u: s / busy, go: go + i, h, k: 1, act, i, n, round: r, ...(broke ? { broke, since: (h - snap) * beat } : {}) }; } t -= took; go += n; }
+      for (const [act, n, leg = 0, gap = 0] of r ? again : steps) { if (t < gap) return { part: 'take', u: t / gap, go: go - 1, h: 0, k: 0, act, i: 0, n, round: r, leg }; t -= gap; const beat = beatOf(act), took = n * beat; if (t < took) { const i = Math.min(n - 1, Math.floor(t / beat)), h = (t / beat) % 1, broke = sc.end === 'broke' && go + i === total - 1 && h >= snap; return { part: 'do', u: s / busy, go: go + i, h, k: 1, act, i, n, round: r, leg, ...(broke ? { broke, since: (h - snap) * beat } : {}) }; } t -= took; go += n; }
       if (t < rest) return { part: 'pause', u: t / rest, go: go - 1, h: 0, k: 0, ...fin, round: r }; t -= rest;
     }
   } s -= busy;
@@ -85,11 +89,12 @@ function cordLine(G, r, low) {
 }
 const cordLook = (o) => { const p = ((o.model || {}).parts || [])[0], k = ((o.model || {}).rope || {}).k, flat = (o.traits || []).includes('flat') || /\b(ribbons?|strips?|bark)\b/i.test(o.name || ''); return { flat, wide: flat ? 0.036 : /\b(thread|yarn|fib\w*)\b/i.test(o.name || '') ? 0.008 : 0.018, metal: p ? p.metal || 0 : 0, color: (p && p.color) || o.color || { vine: '#7d7a42', cord: '#bca76f', fibre: '#cbbd92', thong: '#7a5334', hide: '#c2ad85', grass: '#b3a25c' }[k] || '#b9a26c' }; };
 // Where the two things and his two hands are, as he stands: x to his right hand, y up, z in front of him, in his own size (he is about 2 high)
-export function stand(sc, C, t) {
+export function stand(sc0, C, t) {
+  const sc = legAt(sc0, C);
   const V = giving(sc); if (V) return giveStand(sc, C, t, V);
   const F = sc.hard || 1, ground = !!sc.on, W = { x: -0.1, y: ground ? 0.3 : sc.up ? 0.7 : 0.44, z: ground ? 1.75 : sc.up ? 1.75 : 1.5, rx: 0.1, ry: 0, rz: 0 }, T = { x: 0.62, y: 0.72, z: 1.2, rx: 0.1, ry: 0.4, rz: 0 }, doing = C.part === 'do', h = C.h, wob = Math.sin(t * 1.4) * 0.012;
   let bend = 0.06, nod = 0, sway = 0, jolt = 0, lean = 0, puff = 0, mouth = 0, apart = 0, hl = null, hr = null, look = { x: 0.05, y: -0.42 };
-  if (C.part === 'take') { const u = smooth(C.u * 1.6); if (!ground) { W.y = mix(0.12, 0.55, u); W.ry = Math.sin(C.u * 5) * 0.35 * u; } T.y = mix(0.1, 0.8, smooth(C.u * 2 - 0.7)); bend = 0.3 * (1 - u) + 0.08; }
+  if (C.part === 'take') { const u = smooth(C.u * 1.6); if (!ground) { W.y = mix(0.12, 0.55, u); W.ry = Math.sin(C.u * 5) * 0.35 * u; } T.y = mix(0.1, 0.8, smooth(C.u * 2 - 0.7)); bend = 0.3 * (1 - u) + 0.08; if (sc.act === 'pack') { Object.assign(W, { x: -0.05, z: 1.55, y: 0.14, rx: 0, ry: 0, base: 1, lift: 0.4 * Math.sin(Math.min(1, C.u * 1.3) * Math.PI) }); hl = [W.x - 0.3, 0.3 + W.lift, W.z - 0.12]; } }
   else if (C.part === 'see' || C.part === 'pause') { W.y += ground ? 0 : 0.2; W.ry = Math.sin(C.u * Math.PI * 2) * 0.5; W.rx = 0.25; T.y = 0.42; T.x = 0.85; bend = 0.12; sway = Math.sin(C.u * 6.3) * 0.05; }
   else if (C.part === 'after') { const glad = sc.mood === 'proud', low = sc.mood === 'down'; if (!ground) W.y = glad ? mix(0.6, 0.82, smooth(C.u * 4)) + wob : low ? mix(0.6, 0.3, smooth(C.u * 3)) : 0.52 + wob; W.ry = glad ? Math.sin(t * 1.3) * 0.4 : 0; T.y = 0.4; T.x = 0.85; bend = glad ? -0.05 : low ? 0.2 : 0.05; look = glad ? { x: 0, y: -0.1 } : low ? { x: 0, y: -0.5 } : null; }
   else if (doing) {
@@ -103,7 +108,7 @@ export function stand(sc, C, t) {
         W.y -= sc.tool ? jolt * 0.07 : 0; W.rz = jolt * 0.16 * Math.sin(t * 70); bend = 0.16 - 0.16 * s * k + jolt * 0.08; break; }
       case 'scrape': { const g = h < 0.65 ? h / 0.65 : 1 - (h - 0.65) / 0.35; T.x = mix(0.34, -0.3, smooth(g)); T.y = W.y + 0.13 + (h > 0.65 ? 0.12 * Math.sin(((h - 0.65) / 0.35) * Math.PI) : 0); T.z = W.z + 0.02; T.rx = 0.5; T.ry = 0.2; W.rz = -0.05; bend = 0.16; sway = (g - 0.5) * 0.06; break; }
       case 'rub': T.x = W.x + 0.1 + a * 0.2; T.y = W.y + 0.13; T.z = W.z + Math.cos(h * Math.PI * 2) * 0.06; bend = 0.18; sway = a * 0.03; break;
-      case 'drill': { const spin = Math.sin(h * Math.PI * 2) * 5; W.y = 0.14; W.z = Math.max(W.z, 1.6); T.x = W.x + 0.05; T.y = 0.52; T.z = W.z; T.rx = 0; T.rz = Math.PI / 2; T.spin = spin; if (sc.bow) { const saw = Math.sin(h * Math.PI * 2) * 0.34; return done({ W, T, B: { x: T.x + saw, y: 0.62, z: T.z + 0.17, rx: 0, ry: Math.PI, rz: 0 }, L: [T.x, 0.88, T.z - 0.04], R: [T.x + BOW * 0.46 + saw, 0.62, T.z + 0.02], bend: 0.26, sway: saw * 0.08 }); } if (sc.cord) { const p = Math.sin(h * Math.PI * 2) * 0.2; T.spin = p * 22; return done({ W, T, B: null, L: [T.x - 0.52 - p, 0.62, T.z + 0.02 - Math.abs(p) * 0.3], R: [T.x + 0.52 - p, 0.62, T.z + 0.02 - Math.abs(p) * 0.3], bend: 0.2, sway: -p * 0.1, pull: { t } }); } const down = 0.74 - 0.22 * (((C.go + h) / 3) % 1); hl = [T.x - 0.115, down + 0.04, T.z - a * 0.11]; hr = [T.x + 0.115, down - 0.04, T.z + a * 0.11]; bend = 0.1; break; } // the stick stands upright between his palms, which work their way down it
+      case 'drill': { const spin = Math.sin(h * Math.PI * 2) * 5; W.y = 0.14; W.z = Math.max(W.z, 1.6); if (sc.bow) { W.base = 1; W.rx = 0; T.in = 1; } T.x = W.x + 0.05; T.y = 0.52; T.z = W.z; T.rx = 0; T.rz = Math.PI / 2; T.spin = spin; if (sc.bow) { const saw = Math.sin(h * Math.PI * 2) * 0.34; return done({ W, T, B: { x: T.x + saw, y: 0.62, z: T.z + 0.17, rx: 0, ry: Math.PI, rz: 0 }, L: [T.x, 0.88, T.z - 0.04], R: [T.x + BOW * 0.46 + saw, 0.62, T.z + 0.02], bend: 0.26, sway: saw * 0.08 }); } if (sc.cord) { const p = Math.sin(h * Math.PI * 2) * 0.2; T.spin = p * 22; return done({ W, T, B: null, L: [T.x - 0.52 - p, 0.62, T.z + 0.02 - Math.abs(p) * 0.3], R: [T.x + 0.52 - p, 0.62, T.z + 0.02 - Math.abs(p) * 0.3], bend: 0.2, sway: -p * 0.1, pull: { t } }); } const down = 0.74 - 0.22 * (((C.go + h) / 3) % 1); hl = [T.x - 0.115, down + 0.04, T.z - a * 0.11]; hr = [T.x + 0.115, down - 0.04, T.z + a * 0.11]; bend = 0.1; break; } // the stick stands upright between his palms, which work their way down it
       case 'tie': { const b = h * Math.PI * 2; T.x = W.x + 0.1 + Math.cos(b) * 0.24; T.y = W.y + 0.02 + Math.sin(b) * 0.2; T.z = W.z + 0.04; T.rx = b; bend = 0.14; break; }
       case 'dip': { const d = 0.5 - 0.5 * Math.cos(h * Math.PI * 2); W.y = mix(0.72, 0.06, d); W.rx = 0.4 * d; bend = 0.1 + 0.26 * d; break; }
       case 'bend': { const d = smooth(Math.sin(h * Math.PI)); apart = d * 0.55 * F; W.y = 0.72; hl = [W.x - 0.5, W.y - 0.12 * d, W.z + 0.02 - 0.2 * d]; hr = [W.x + 0.5, W.y - 0.12 * d, W.z + 0.02 - 0.2 * d]; bend = 0.1 + 0.05 * d; break; }
@@ -114,6 +119,8 @@ export function stand(sc, C, t) {
       case 'press': { const d = smooth(Math.sin(h * Math.PI)); W.y = 0.3; hl = [W.x - 0.14, W.y + 0.36 - 0.18 * d, W.z - 0.08]; hr = [W.x + 0.18, W.y + 0.36 - 0.18 * d, W.z - 0.08]; W.squash = 1 - 0.14 * d; bend = 0.14 + 0.16 * d; break; }
       case 'drop': { const f = Math.max(0, h - 0.4) / 0.6; W.y = h < 0.4 ? 0.95 : Math.max(0.12, 0.95 - f * f * 4.4); hl = [W.x - 0.34, 0.95, W.z - 0.05]; hr = [W.x + 0.34, 0.95, W.z - 0.05]; bend = 0.1 * f; jolt = h > 0.67 ? Math.exp(-(h - 0.67) * 14) : 0; break; }
       case 'shake': W.x += a * 0.08; W.y = 0.92; W.rz = a * 0.2; sway = a * 0.03; look = { x: 0.2, y: -0.2 }; break;
+      case 'pack': { // a pinch at a time, down into the hollow, and pressed there with two fingers
+        const d = smooth(h / 0.45), pat = h > 0.5 ? 0.05 * Math.abs(Math.sin((h - 0.5) * Math.PI * 4)) : 0; Object.assign(W, { x: -0.05, y: 0.14, z: 1.55, rx: 0, base: 1 }); T.x = mix(0.6, W.x + 0.04, d); T.y = h > 0.5 ? -1 : mix(0.62, 0.36, d) + 0.2 * Math.sin(d * Math.PI); T.z = mix(1.2, W.z, d); hl = [W.x - 0.3, 0.3, W.z - 0.12]; hr = [T.x + 0.05, (h > 0.5 ? 0.36 + pat : T.y) + 0.06, T.z - 0.08]; bend = 0.2 + 0.06 * d; look = { x: 0, y: -0.5 }; break; }
       case 'join': { const u = smooth(Math.min(1, h * 1.5)); T.x = mix(0.66, W.x + 0.14, u); T.y = mix(0.85, W.y + 0.16, u); T.z = mix(1.2, W.z, u); T.ry = mix(0.5, 0, u); bend = 0.14; break; }
       case 'throw': { // held out beside his head and not through it, drawn back past his shoulder, and let go in front
         const X = sc.tool || ground ? T : W; if (h > LOOSE.throw) flight(sc, (h - LOOSE.throw) / (1 - LOOSE.throw), X); const back = smooth(h / 0.45), fwd = smooth((h - 0.45) / (LOOSE.throw - 0.45));
@@ -127,13 +134,17 @@ export function stand(sc, C, t) {
   }
   if ((C.part === 'see' || C.part === 'after' || C.part === 'pause') && (sc.act === 'throw' || sc.act === 'shoot')) { flight(sc, 1, sc.tool || ground ? T : W); hr = C.part === 'after' && sc.act === 'shoot' ? null : [0.8, 0.6, 1.0]; if (sc.act === 'throw') hl = [-0.75, 0.6, 1.0]; if (C.part === 'see') look = { x: 0.1, y: 0 }; }
   if (sc.act === 'drill' && sc.cord && C.part !== 'do' && !C.broke) { W.y = 0.14; W.z = 1.6; const up = C.part === 'take' ? smooth(C.u * 2 - 1) : sc.end === 'slipped' ? 1 - smooth(C.u * (C.part === 'see' ? 4 : 99) - 0.4) : 1, a = up * Math.PI / 2; Object.assign(T, { x: W.x + 0.05 + 0.3 * (1 - up), y: mix(0.1, 0.52, up), z: mix(1.75, 1.6, up), rx: 0, ry: 0, rz: a, spin: 0 }); if (C.part === 'after' && sc.end === 'slipped') T.rz = 0; return done({ W, T, B: null, L: [-0.55, 0.55, 1.5], R: [0.55, 0.55, 1.5], bend: 0.12, pull: { t, off: up < 0.5 } }); } // nobody holds it up, so when he stops it goes over
+  if (sc.act === 'drill' && sc.bow && C.part !== 'do' && !C.broke) { // what it stands in stays on the ground. He stands the peg up in it and loops the bow round, and when he stops he puts them by and bends down to look
+    const up = C.part === 'take' ? smooth(C.u * 1.5 - 0.2) : 1 - smooth(C.u * (C.part === 'see' ? 3.5 : 99)), over = C.part === 'take' ? 0 : C.part === 'see' ? smooth(C.u * 3) : 1 - 0.6 * smooth(C.u * 2 - 1), low = C.part === 'after' && sc.mood === 'down'; Object.assign(W, { y: 0.14, z: 1.6, rx: 0, ry: 0, base: 1 });
+    Object.assign(T, { x: mix(0.62, W.x + 0.05, up), y: mix(0.06, 0.52, up), z: mix(1.35, 1.6, up), rx: 0, ry: 0.3 * (1 - up), rz: (up * Math.PI) / 2, spin: 0, in: up }); const Q = { x: mix(1.0, T.x, up), y: mix(0.06, 0.62, up), z: mix(1.05, T.z + 0.17, up), rx: 0, ry: mix(0.5, Math.PI, up), rz: 0 };
+    return done({ W, T, B: Q, L: [mix(-0.42, T.x, up), mix(0.34, 0.88, up), mix(1.35, T.z - 0.04, up)], R: [mix(0.5, T.x + BOW * 0.46, up), mix(0.3, 0.62, up), mix(1.3, T.z + 0.02, up)], bend: 0.16 + 0.2 * over, nod: 0, sway: Math.sin(t * 1.1) * 0.012 * over, look: { x: -0.04, y: low ? -0.55 : -0.5 } }); }
   if (C.broke) { hl = [-0.66, 0.5, 1.2]; hr = sc.broke === 'tool' || !sc.tool ? [0.66, 0.5, 1.2] : null; }
   return done({});
   function done(o) { const free = ground || !sc.work; // the thing stands by itself: his left hand steadies it, or hangs
   return { W, T, B: null, L: hl || [W.x - (free ? 0.2 : 0.3), W.y + (free ? 0.1 : -0.04), W.z - (free ? 0.3 : 0.1)], R: hr || (sc.tool && !T.fly ? [T.x + 0.06, T.y - 0.05, T.z - 0.12] : [W.x + 0.34, W.y - 0.04, W.z - 0.1]), bend, nod, sway: sway + lean, puff, mouth, jolt, apart, look, feel: C.part === 'after' ? sc.mood : C.part === 'see' ? 'curious' : 'busy', ...o }; }
 }
 // whether something has landed since the last look, and with how much force
-export const landed = (sc, was, C) => (C.broke && was && !was.broke ? true : C.part === 'do' && was && (sc.act === 'hit' || sc.act === 'chop' || sc.act === 'tap' || sc.act === 'drop') ? C.h >= LANDS && !(was.part === 'do' && was.go === C.go && was.h >= LANDS) : C.part === 'do' && was && was.go !== C.go);
+export const landed = (sc0, was, C, sc = legAt(sc0, C)) => (C.broke && was && !was.broke ? true : C.part === 'do' && was && (sc.act === 'hit' || sc.act === 'chop' || sc.act === 'tap' || sc.act === 'drop') ? C.h >= LANDS && !(was.part === 'do' && was.go === C.go && was.h >= LANDS) : C.part === 'do' && was && was.go !== C.go);
 // what a knock sounds like comes from the two things that meet
 export function soundOf(sc) {
   const w = `${(sc.on || sc.work || {}).name || ''}`, tl = `${(sc.tool || {}).name || ''}`, hard = /\b(stone|rock|flint|flake|slate|pebble|hoof)\b/i; if (!['hit', 'tap', 'chop', 'drop'].includes(sc.act)) return (ACT[sc.act] || {}).snd || null;
@@ -141,18 +152,27 @@ export function soundOf(sc) {
 }
 // what is to be heard and seen flying when something lands, or gives way
 const LOOSE_BITS = /\b(vines?|grass|creepers?|tendrils?|fib(?:re|er)s?|bark|nettles?)\b/i;
-export function noiseOf(sc, was, C) {
+export function noiseOf(sc0, was, C) {
+  const sc = legAt(sc0, C);
   const V = giving(sc); if (C.broke && was && !was.broke) { const o = V ? V.host : sc.broke === 'tool' ? sc.tool : sc.work; return isStick(o) ? { fx: 'chop', snd: 'crack' } : { fx: ACT[sc.act] ? ACT[sc.act].fx : null, snd: soundOf(sc) }; }
   const act = C.act || sc.act, A = ACT[act] || ACT.look; return V && act === 'tie' ? { fx: LOOSE_BITS.test(V.cord.name || '') ? A.fx : null, snd: A.snd } : { fx: A.fx, snd: act === sc.act ? soundOf(sc) : A.snd };
 }
+// what comes off wood that is being spun, and off it when he has stopped: dust, then smoke if it smoked, and a thin thread of it from a point that glows
+export function heatNow(sc0, C) {
+  const sc = legAt(sc0, C); if (sc.act !== 'drill') return null; if (C.part === 'do') return sc.smoke && (C.round || C.i / C.n > 0.4) ? 'rub' : 'rubdry';
+  return (C.part === 'see' && sc.smoke) || (C.part === 'after' && sc.red && (sc.lit || C.u < 0.55)) ? 'ember' : null;
+}
 // The two things themselves, on a stage or on the island. build: draws a thing (creations.js). At the end they are what came of it: something new, two halves, or the same
+const HOLLOW = /\b(?:cup|bowl|dish|mortar)\b/i, BITS = /\bchips?\b/i;
 export function makeProps(THREE, scene, build) {
+  // a red point in the dust, and the flame if there was one
+  let spark = null; const makeSpark = () => { const group = new THREE.Group(), dot = new THREE.Mesh(new THREE.SphereGeometry(0.034, 12, 8), new THREE.MeshBasicMaterial({ color: 0xff4a18, toneMapped: false })), dust = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 8), new THREE.MeshStandardMaterial({ color: 0x2b211b, roughness: 1 })), flame = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.26, 10), new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0.85, toneMapped: false })); dust.scale.y = 0.45; dot.position.y = 0.03; flame.position.y = 0.16; group.add(dust, dot, flame); return { group, dot, flame, hot: new THREE.Color(0xff4a18), grey: new THREE.Color(0x77706a) }; };
   let key = '', G = {}; const holder = new THREE.Group(); holder.visible = false; scene.add(holder);
-  const fit = (o, big, full) => { let g; try { g = build(o); } catch { g = build({ ...o, model: null, art: null }); } const box = new THREE.Box3().setFromObject(g), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3()), m = Math.max(size.x, size.y, size.z), a = new THREE.Group(), b = new THREE.Group(); g.position.sub(mid); b.add(g); a.add(b); b.scale.setScalar(m > big || full ? big / m : 1); a.userData = { inner: b, len: Math.min(m, big), long: size.x >= size.z ? 'x' : 'z' }; return a; };
+  const fit = (o, big, full) => { let g; try { g = build(o); } catch { g = build({ ...o, model: null, art: null }); } const box = new THREE.Box3().setFromObject(g), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3()), m = Math.max(size.x, size.y, size.z), a = new THREE.Group(), b = new THREE.Group(); g.position.sub(mid); b.add(g); a.add(b); b.scale.setScalar(m > big || full ? big / m : 1); a.userData = { half: (size.y * b.scale.y) / 2, inner: b, len: Math.min(m, big), long: size.x >= size.z ? 'x' : 'z' }; return a; };
   // what gives or breaks is made of itself, in two pieces that lie together until they part
   const HALF = [], loose = (k, o, big, full) => { const f = fit(o, big, full); if (f.userData.long === 'z') f.userData.inner.rotation.y = Math.PI / 2; const y = makeBendy(THREE, f, { hollow: /\b(cups?|bowls?|pots?|jars?|jugs?|baskets?|shells?|drums?|beakers?|tubes?|reeds?|whistle|flute|bags?|horn)\b/i.test(o.name || ''), woody: WOODY.test(o.name || ''), pale: WOODY.test(o.name || '') ? 0xead7ae : 0xb9b2a4 }), g = new THREE.Group(), wraps = y.halves.map((h) => { const w = new THREE.Group(); w.add(h); g.add(w); return w; }); g.userData = { inner: g, y, wraps, len: y.len }; HALF.push(y); G[k] = g; holder.add(g); return y; };
   const part = (g, pieces, low = () => 0) => { const { y, wraps } = g.userData; y.tear(!!pieces); if (pieces) y.bend(0); wraps.forEach((w, i) => { const P = pieces && pieces[i]; w.position.set(...(P ? [P.x, P.y + (P.fly || 0) * low(P.x, P.z), P.z] : [0, 0, 0])); w.rotation.set(P ? P.rx || 0 : 0, P ? P.ry || 0 : 0, P ? P.rz || 0 : 0, 'YXZ'); y.halves[i].position.set(-y.mid - (P ? P.g : 0), -y.cy, -y.cz); }); };
-  let cord = null; const clear = () => { for (const g of Object.values(G)) holder.remove(g); G = {}; for (const y of HALF) y.drop(); HALF.length = 0; if (cord) { holder.remove(cord.mesh); cord.drop(); cord = null; } for (const c of cords) c.visible = false; };
+  let cord = null; const clear = () => { for (const g of Object.values(G)) holder.remove(g); G = {}; if (spark) holder.remove(spark.group); for (const y of HALF) y.drop(); HALF.length = 0; if (cord) { holder.remove(cord.mesh); cord.drop(); cord = null; } for (const c of cords) c.visible = false; };
   // an arrow is thin, and has to be seen from where we look
   const thicken = (g) => { const b = g.userData.inner; b.scale.y *= 1.5; b.scale.z *= 1.5; };
   // the string of a bow is the one long thin part of it. While it is drawn, two straight pieces stand in for it, from the ends of the bow to the arrow
@@ -170,12 +190,13 @@ export function makeProps(THREE, scene, build) {
     group: holder, get on() { return holder.visible; },
     hide() { if (!holder.visible) return; holder.visible = false; clear(); key = ''; },
     // at: { x, y, z, yaw, size } of the frog; stood: draw what stands on the ground as well (on the island it is there already)
-    update(id, sc, S, C, at, stood) {
+    update(id0, sc0, S, C, at, stood) {
+      const sc = legAt(sc0, C), id = sc0.legs ? `${id0}/${C.leg || 0}` : id0;
       if (key !== id) { clear(); key = id; const add = (k, o, big, full) => { if (o) { G[k] = fit(o, big, full); holder.add(G[k]); } }; const long = /\b(spear|javelin)\b/i.test((sc.tool || {}).name || ''), shot = sc.act === 'shoot'; const V = giving(sc), breaks = !V && sc.end === 'broke' ? (sc.broke === 'tool' ? 'tool' : 'work') : null;
-        if (V) { const y = loose(V.key, V.host, V.stick ? 1.4 : 1.05, V.stick); sizes.set(String(sc.at), { len: y.len, r: y.thick, ry: y.wideY, rz: y.wideZ }); if (sizes.size > 40) sizes.delete(sizes.keys().next().value); const o = sc[V.key === 'work' ? 'tool' : 'work']; if (V.cord) { cord = makeStrand(THREE, cordLook(V.cord)); holder.add(cord.mesh); } else if (o) { add('spare', o, 0.8); } } else for (const [k, o, big, full] of [['work', sc.work, shot ? 2 : 1.05, shot], ['tool', sc.tool, long ? 2.1 : shot ? ARROW : 1.05, long || shot]]) { if (o && breaks === k && !shot) loose(k, o, big, full); else add(k, o, big, full); } if (shot && G.tool) thicken(G.tool); if (shot && G.work) stringOf(G.work); if (sc.cord && !V) { cord = makeStrand(THREE, cordLook(sc.cord)); holder.add(cord.mesh); } add('bow', sc.bow, BOW, true); // a bow is as long as he is wide, and a spear is longer than he is high
+        if (V) { const y = loose(V.key, V.host, V.stick ? 1.4 : 1.05, V.stick); sizes.set(String(sc.at), { len: y.len, r: y.thick, ry: y.wideY, rz: y.wideZ }); if (sizes.size > 40) sizes.delete(sizes.keys().next().value); const o = sc[V.key === 'work' ? 'tool' : 'work']; if (V.cord) { cord = makeStrand(THREE, cordLook(V.cord)); holder.add(cord.mesh); } else if (o) { add('spare', o, 0.8); } } else for (const [k, o, big, full] of [['work', sc.work, shot ? 2 : sc.bow || sc.act === 'pack' ? 0.8 : 1.05, shot], ['tool', sc.tool, long ? 2.1 : shot ? ARROW : sc.act === 'pack' || BITS.test((sc.tool || {}).name || '') ? 0.3 : 1.05, long || shot]]) { if (o && breaks === k && !shot) loose(k, o, big, full); else add(k, o, big, full); } if (shot && G.tool) thicken(G.tool); if (shot && G.work) stringOf(G.work); if (sc.cord && !V) { cord = makeStrand(THREE, cordLook(sc.cord)); holder.add(cord.mesh); } add('bow', sc.bow, BOW, true); add('heap', sc.heap, 0.3); if (sc.red && sc.act === 'drill') { spark ||= makeSpark(); holder.add(spark.group); } // a bow is as long as he is wide, and a spear is longer than he is high
         if (stood) add('on', sc.on, 1.5); if (sc.got) add('got', sc.got, 1.05); }
       holder.visible = true; holder.position.set(at.x, at.y, at.z); holder.rotation.set(0, at.yaw, 0); holder.scale.setScalar(at.size);
-      const late = C.part === 'see' || C.part === 'after', put = (g, P) => { if (!g) return; g.visible = true; g.position.set(P.x, P.y, P.z); g.rotation.set(P.rx || 0, P.ry || 0, P.rz || 0, 'YXZ'); g.userData.inner.rotation.x = P.spin || 0; g.scale.set(1, P.squash || 1, 1); if (P.fly && at.ground) g.position.y += P.fly * at.ground(P.x, P.z); };
+      const late = C.part === 'see' || C.part === 'after', put = (g, P) => { if (!g) return; g.visible = true; g.position.set(P.x, P.y, P.z); g.rotation.set(P.rx || 0, P.ry || 0, P.rz || 0, 'YXZ'); g.userData.inner.rotation.x = P.spin || 0; g.scale.set(1, P.squash || 1, 1); if (P.base) g.position.y = g.userData.half + (P.lift || 0); if (P.fly && at.ground) g.position.y += P.fly * at.ground(P.x, P.z); };
       for (const g of Object.values(G)) g.visible = false;
       const Y = S.give; if (Y) { // what gives is where his hands have it
         const g = Object.values(G).find((x) => x.userData.y), low = (x, z) => (at.ground ? at.ground(x, z) : 0); if (late && G.got) { put(G.got, S.W); if (cord) cord.mesh.visible = false; return; } if (cord) cord.mesh.visible = true;
@@ -187,6 +208,8 @@ export function makeProps(THREE, scene, build) {
       if (cord) { cord.mesh.visible = !!S.pull; if (S.pull) { // once or twice round the upright stick, and an end in each hand
         const P = [], T = S.T, low = 0.02, tail = (p, s) => [[p[0] + s * 0.05, Math.max(low, p[1] - 0.18), p[2] + 0.03], [p[0] + s * 0.08, Math.max(low, p[1] - 0.4), p[2] + 0.02]], y = 0.62; P.push(...tail(S.L, -1).reverse(), S.L); if (S.pull.off) P.push([0, 0.3, 1.72]); else for (let i = 0; i <= 18; i++) { const a = Math.PI + (i / 18) * Math.PI * 3; P.push([T.x + Math.cos(a) * 0.05, y - 0.03 + (i / 18) * 0.08, T.z - Math.sin(a) * 0.05]); } P.push(S.R, ...tail(S.R, 1)); cord.along(P); } }
       if (G.bow) put(G.bow, S.B || { x: 1.0, y: 0.06, z: 1.25, ry: 0.5 });
+      const top = G.work ? G.work.userData.half * 2 * (HOLLOW.test((sc.work || {}).name || '') ? 0.62 : 0.94) : 0.02, there = (P, y) => ({ x: P.x, y, z: P.z }); if (S.T.in && G.tool && !G.tool.userData.y) S.T.y = mix(0.06, top + G.tool.userData.len / 2, S.T.in);
+      if (G.heap) put(G.heap, there({ x: S.W.x + 0.05, z: S.W.z }, top + G.heap.userData.half * 0.5)); if (spark && sc.red) { const on = sc.act === 'drill' && late, k = C.part === 'see' ? 0 : sc.lit ? 0 : smooth(C.u * 2.2 - 0.3); spark.group.visible = on; if (on) { spark.group.position.set(S.W.x + 0.05, top + (G.heap ? G.heap.userData.half : 0) + 0.01, S.W.z + 0.03); spark.dot.material.color.copy(spark.hot).lerp(spark.grey, k); spark.dot.scale.setScalar((1 + 0.12 * Math.sin(C.u * 40) * (1 - k)) * (1 - 0.3 * k)); spark.flame.visible = !!sc.lit && C.part === 'after'; spark.flame.scale.set(1, 0.9 + 0.2 * Math.sin(C.u * 90), 1); } }
       if (!(late && sc.got && sc.act !== 'hit' && sc.act !== 'tap' && sc.act !== 'scrape' && sc.act !== 'chop')) whole(G.tool, S.T);
       if (G.work && sc.act === 'shoot') drawString(G.work, S.W);
     },

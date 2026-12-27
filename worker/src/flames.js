@@ -1,6 +1,6 @@
 // What goes with a go at making fire, besides the fire itself (fire.js): what he speaks of and has on him is in his hands, what he speaks of and has not is missed, nothing is told that
 // did not happen, and the goes that ended in a flame stay with him. He is told none of the rest.
-import { twirls } from './fire.js';
+import { twirls, freshCurls } from './fire.js';
 import { MAX_TRY_ITEMS, saidPlain } from './trial.js';
 import { isEmptyAnswer, clip } from '../../engine/mind.mjs';
 const name = (i) => String((i && i.name) || '');
@@ -9,7 +9,7 @@ export const forFire = (req) => { const s = String((req && req.intent) || ''); r
 // ---- what he speaks of ----
 const PARTS = [
   ['shavings', /\b(shavings?|curls)\b/i], ['grass', /\b(grass|hay|straw)\b/i], ['moss', /\bmoss\b/i], ['fluff', /\b(fluff|thistledown)\b/i], ['bark', /\bbark\b/i], ['leaves', /\b(leaf|leaves)\b/i],
-  ['hoof', /\bhoof\b/i], ['short stick', /\bshort (?:[\w-]+ )?(?:sticks?|pieces? of stick)\b/i, /\bshort\b.*\bsticks?\b/i], ['bow', /\bbow\b/i],
+  ['hoof', /\bhoof\b/i], ['peg', /\bpegs?\b(?! (?:press|holder))/i], ['short stick', /\bshort (?:[\w-]+ )?(?:sticks?|pieces? of stick)\b/i, /\bshort\b.*\bsticks?\b/i], ['bow', /\bbow\b/i],
 ];
 const LOOSE = new Set(['shavings', 'grass', 'moss', 'fluff', 'bark', 'leaves']), GETS = /\b(scrap\w*|shav(?:e|ing) (?!s)|whittl\w*|peel\w*|cut\w*|gather\w*|fetch\w*|find\w*|without|no more|instead of)\b/i;
 // what is on him and named in what he means to do is in his hands with the rest
@@ -22,6 +22,23 @@ export function withNamed(m, req, items) {
 export function inHand(m, req) {
   const has = [...(m.pack || []), ...((m.workshop || {}).items || []), ...(m.out || [])], intent = saidPlain(req.intent, has), r = { ...req, intent, ...(req.why ? { why: saidPlain(req.why, has) } : {}) }, items = (req.ids || []).map((id) => has.find((i) => i.id === id)); if (items.some((i) => !i)) return r;
   return { ...r, ids: withNamed(m, r, items).map((i) => i.id) };
+}
+// a thing that he speaks of in what he means to do: it is not the one to put down when his hands are full
+const LAST = (s) => (String(s || '').toLowerCase().replace(/[^a-z ]+/g, ' ').trim().split(/\s+/).at(-1) || '').replace(/s$/, '');
+export const spokenOf = (intent, i) => [LAST(name(i)), LAST(name(i).split(/\b(?:with|of|on|in|from|tied|bound)\b/i)[0])].some((w) => w.length > 2 && new RegExp(`\\b${w}s?\\b`, 'i').test(String(intent || '')));
+// the peg he speaks of is not with him, so it is a stick that he stands up and spins, and it is told so
+const PEG = /\bpegs?\b(?! (?:press|holder))/i, NO_PEG = /\b(?:carv\w*|whittl\w*|cut\w*|mak\w*|shap\w*|sharpen\w*)\b[^.;,]{0,30}\bpegs?\b/i;
+export function withoutPeg(req, items, what) {
+  if (!forFire(req) || !PEG.test(req.intent) || NO_PEG.test(req.intent) || items.some((i) => PEG.test(name(i))) || !items.some((i) => /\bsticks?\b/i.test(name(i)) && !/\bbow\b/i.test(name(i)))) return what;
+  return `There was no peg with him, so he stood a stick up in its place. ${String(what || '').replace(/\b(?:(?:rough|small|short|hard|wooden|soft) )*pegs?\b(?! (?:press|holder))/gi, 'stick')}`;
+}
+// one time: he had scraped shavings for the glow to go into, and was told that it lay on bare wood
+const BARE = /\bon (?:the )?bare wood with nothing to (?:take|catch|hold) it\b/gi;
+export function onShavings(m) {
+  if (m.onShavings1) return m; const o = { ...m, onShavings1: 1 }, at = new Set((m.tries || []).filter((t) => t && String(t.what || '').search(BARE) >= 0 && freshCurls(t.intent, (t.names || []).map((n, k) => ({ id: `n${k}`, name: n })))).map((t) => t.t)); if (!at.size) return o;
+  const put = (s) => (typeof s === 'string' ? s.replace(BARE, 'on the fresh shavings, and they did not take') : s);
+  o.tries = m.tries.map((t) => (t && at.has(t.t) ? { ...t, what: put(t.what), ...(t.sc && t.sc.after ? { sc: { ...t.sc, after: put(t.sc.after) } } : {}) } : t)); if (m.events) o.events = m.events.map((e) => (at.has(e.t) ? { ...e, text: put(e.text) } : e)); if (m.lessons) o.lessons = m.lessons.map((l) => (at.has(l.at) ? { ...l, text: put(l.text) } : l));
+  if (m.projects && m.projects.list) o.projects = { ...m.projects, list: m.projects.list.map((p) => ({ ...p, steps: (p.steps || []).map((s) => (at.has(s.at) ? { ...s, came: put(s.came) } : s)) })) }; return o;
 }
 // what he counts on to catch the glow, and has not got
 export function missed(req, items) {
