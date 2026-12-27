@@ -6518,14 +6518,14 @@ test('what he set out to do reads as a sentence wherever it is told', async () =
   assert.equal(old.story[0].text, 'Tried to see whether the dust would catch. No glow.'); assert.equal(old.nerves.why[0], 'trying to set it'); assert.equal(old.nerves.jolts[0].w, 4); assert.match(old.pack[0].chose, /the peg holds/);
 });
 
-<<<<<<< HEAD
 test('when the page guessed wrong where he went he runs over there, and is never suddenly somewhere else', async () => {
   const { makeFollow, hurry } = await import('../docs/solid.js'); life.setWalls([]);
   for (const [a, b] of [['workshop', 'burrow'], ['burrow', 'workshop'], ['burrow', 'pond'], ['heath', 'burrow'], ['cafe', 'burrow']]) {
     const to = life.standAt(b), go = makeFollow(70); let at = life.standAt(a), n = 0; for (; n < 60 * 40 && Math.hypot(at.x - to.x, at.z - to.z) > 0.05; n++) { const q = go(at, to, hurry(Math.hypot(at.x - to.x, at.z - to.z)) / 60); assert.ok(Math.hypot(q.x - at.x, q.z - at.z) <= 0.11, `${a} to ${b} jumped`); at = { x: q.x, z: q.z }; }
     assert.ok(n < 60 * 20, `${a} to ${b} took ${n / 60} s`);
   }
-=======
+});
+
 // ---- an empty belly growls ----
 const Be = await import('../docs/belly.js'), Gw = await import('./src/growl.js');
 test('his belly is quiet when there is enough in it, and growls oftener and louder the emptier it is', () => {
@@ -6555,5 +6555,4 @@ test('blowing on a glow wears nothing out, and the bow that was taken for a stru
   const what = 'The loop went round nothing. It did not grow warm. It cracked right through.', m = { packNext: 9, tries: [{ t: AT, intent: 'spin the lashed bow', what, sc: { end: 'broke' } }, { t: 1798330984888, intent: 'spin it with a bow (there is none made yet), watching', what: 'He had nothing bent in his hands.' }], events: [{ t: AT, kind: 'make', label: 'tried it', text: what }], lessons: [{ at: AT, by: 'hands', text: `spin it: ${what}` }], projects: { list: [{ id: 'k2', steps: [{ at: AT, did: 'spin', came: what }] }] }, pack: [{ id: 'p69', at: 5, name: 'two short pieces of stick' }, { id: 'p85', at: AT, wet: 12, name: 'two short pieces of stick' }] };
   const r = bowBack(m); assert.deepEqual(r.pack.map((p) => [p.id, p.name]), [['p69', 'two short pieces of stick'], ['p85', 'lashed bow stick']]); assert.ok(!/cracked right|none made|nothing bent/.test(JSON.stringify(r)), JSON.stringify(r)); assert.equal(bowBack(r), r, 'once');
   assert.equal(bowBack({ ...m, pack: [] }).pack[0].name, 'lashed bow stick', 'burnt since: he has it all the same'); assert.equal(bowBack({ ...m, pack: [{ id: 'p95', name: 'a small strung bow' }] }).pack.length, 1, 'he has made another'); assert.equal(bowBack({ tries: [], pack: [] }).pack.length, 0);
->>>>>>> origin/main
 });
