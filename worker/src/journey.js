@@ -63,6 +63,8 @@ const HAS = {
   blackshore: ['black glass', 'pumice that floats', 'black sand', 'driftwood', 'small dark crabs'], grove: ['tall hollow canes', 'dry gourds', 'orange fruit', 'a cold spring', 'shy lizards'], springs: ['pools hot enough to cook in', 'yellow, red and white mud'], vents: ['sulphur, in yellow crystals', 'green-crusted copper stones', 'hot steam', 'black glass'], hollow: ['saltpetre, a white fur on the driest wall', 'an old ring of stones', 'cold charcoal', 'rows of marks scratched by nobody he knows'],
   pond: ['clay', 'mud', 'small silver fish', 'reeds', 'snails'], hill: ['flat stones', 'grass', 'a long view'], puddle: ['a muddy rim', 'soaking'], berrybush: ['berries'], log: ['woodlice', 'grubs', 'snails', 'stinging nettles', 'broad dock leaves'], mounds: ['termites', 'an empty mound of hard red earth', 'dry grass'], antheap: ['ants', 'dry needles and twigs', 'ants with wings after rain on a mild day'], bugpatch: ['flies', 'beetles', 'crickets when it is warm'],
 };
+// What lies over the sea, on the heath and by the lake is a secret from the people who watch as well: what his paths are made from is not said to lie there until he has stood there himself
+const secret = (sim, id) => { const p = life.PLACES[id] || {}; return !!(p.isle || p.west) && !life.knows(sim || {}, id); };
 // the two places nearest to which that kind of tree stands
 const MARKED = ['burrow', 'pond', 'hill', 'cafe', 'workshop', 'puddle', 'berrybush', 'bugpatch', 'log', 'wood', 'ridge', 'marsh', 'stream', 'shore', 'sands', 'heath', 'lake'], byTree = (kind) => MARKED.map((id) => [Math.min(999, ...TREES.filter((t) => t.kind === kind).map((t) => Math.hypot(t.x - life.PLACES[id].x, t.z - life.PLACES[id].z))), id]).sort((a, b) => a[0] - b[0]).slice(0, 2).map((x) => x[1]);
 const where = (words) => [...new Set(words.split(' ').filter(Boolean).flatMap((x) => (x[0] === '*' ? byTree(x.slice(1)) : [x])))];
@@ -107,7 +109,7 @@ export function paths(m, now, sim = null) {
     const lack = !x ? '' : x.wait.length ? `First ${listed(x.wait.map(label))}.` : x.lack.length ? `He would have to find ${listed(x.lack)}.` : `Only the idea: ${x.idea}. He has all he needs for it.`;
     // what these steps do for other paths, and what other paths do for these
     const helps = []; for (const id of ids) for (const q of PATHS) if (q !== p) for (const o of q.of.split(' ')) if (by.has(o) && !done.has(o) && [...NEED[o].after, ...NEED[o].eased].includes(id)) helps.push({ is: done.has(id), what: label(id), to: label(o), path: q.title });
-    const use = USE[p.id].map(([what, re, at2]) => { const spots = where(at2), known = spots.filter((id) => life.PLACES[id] && life.knows(sim || {}, id)); return { what, has: w(re).test(held), where: (known.length ? known : spots.slice(0, 1)).slice(0, 2).map((id) => life.PLACES[id].name), known: !spots.length || known.length > 0 }; });
+    const use = USE[p.id].filter(([, re, at2]) => { const l = where(at2); return !l.length || l.some((id) => !secret(sim, id)) || w(re).test(held); }).map(([what, re, at2]) => { const spots = where(at2).filter((id) => !secret(sim, id)), known = spots.filter((id) => life.PLACES[id] && life.knows(sim || {}, id)); return { what, has: w(re).test(held), where: (known.length ? known : spots.slice(0, 1)).slice(0, 2).map((id) => life.PLACES[id].name), known: !spots.length || known.length > 0 }; });
     const did = T.filter((t) => p.act.test(`${t.intent} ${(t.names || []).join(' ')}`));
     return { id: p.id, title: p.title, tried: { n: did.length, made: did.filter((t) => (t.made || []).length).length }, use, helps: helps.sort((a, b) => b.is - a.is).filter((h, i, l) => l.findIndex((x) => x.what === h.what && x.path === h.path) === i).slice(0, 5), like: p.like, not: p.not || null,
       steps: ids.map((id) => ({ label: label(id), is: done.has(id) ? 'done' : id === next ? 'next' : 'later', ...((by.get(id) || {}).by ? { by: by.get(id).by } : {}) })),
@@ -126,12 +128,14 @@ export function keystone(m) {
 }
 // ---- where he has been, what is there, and what he has not come to yet
 const WAY = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'];
+// A place he has not found yet is a name and nothing more, wherever it is: not what lies there, nor which way it is, nor that there is a sea to cross. The names come in order of the alphabet, so that they give nothing away
 export function places(sim, m, now) {
-  const been = new Set((sim && sim.found) || []), names = (sim && sim.names) || {}, O = m.oversea || {}, came = Object.fromEntries((m.events || []).filter((e) => e.kind === 'found' && e.place).map((e) => [e.place, e.t]));
-  const list = Object.entries(HAS).filter(([id]) => !life.PLACES[id].thing).map(([id, has]) => { const p = life.PLACES[id], serves = PATHS.filter((q) => USE[q.id].some(([, , at]) => at.split(' ').includes(id))).map((q) => q.title);
-    return { id, name: p.name, his: names[id] || null, x: p.x, z: p.z, wild: !!p.wild, isle: !!p.isle, been: !p.wild || been.has(id), at: came[id] || null, way: p.isle ? 'over the sea' : WAY[Math.round(((Math.atan2(p.z, p.x) * 180) / Math.PI + 360) / 45) % 8], has, serves }; });
-  const wild = list.filter((p) => p.wild && !p.isle), isle = list.filter((p) => p.isle), marks = O.marks || [];
-  return { list, count: [wild.filter((p) => p.been).length, wild.length], isle: [isle.filter((p) => p.been).length, isle.length], sea: O.crossed ? 'He has crossed the sea.' : O.goes ? `He has set out ${O.goes === 1 ? 'once' : `${O.goes} times`} and been brought home again.` : marks.length ? `He has come across ${marks.length} thing${marks.length === 1 ? '' : 's'} that hint at it, and has not set out.` : 'He does not know that it is there, and nothing has hinted at it yet.' };
+  const been = new Set((sim && sim.found) || []), names = (sim && sim.names) || {}, came = Object.fromEntries((m.events || []).filter((e) => e.kind === 'found' && e.place).map((e) => [e.place, e.t]));
+  const all = Object.entries(HAS).filter(([id]) => !life.PLACES[id].thing).map(([id, has]) => { const p = life.PLACES[id], serves = PATHS.filter((q) => USE[q.id].some(([, , at]) => at.split(' ').includes(id))).map((q) => q.title);
+    if (p.wild && !been.has(id)) return { id, name: p.name, his: null, wild: true, been: false, has: [], serves: [] };
+    return { id, name: p.name, his: names[id] || null, x: p.x, z: p.z, wild: !!p.wild, isle: !!p.isle, been: true, at: came[id] || null, way: p.isle ? 'over the sea' : `${WAY[Math.round(((Math.atan2(p.z, p.x) * 180) / Math.PI + 360) / 45) % 8]} of the middle`, has, serves }; });
+  const wild = all.filter((p) => p.wild), list = [...all.filter((p) => p.been), ...all.filter((p) => !p.been).sort((a, b) => (a.name < b.name ? -1 : 1))];
+  return { list, count: [wild.filter((p) => p.been).length, wild.length] };
 }
 // ---- the story: his firsts, what failed and what he found out. What happened before this was kept is written down from the copies of him
 const D = (d, hm) => Date.parse(`2026-12-${d}T${hm}:00Z`);
