@@ -1,28 +1,28 @@
 {
-  "at": 1798396786219,
-  "x": 6.24,
-  "z": -5.2,
-  "yaw": 2.27,
-  "near": "the burrow",
+  "at": 1798401560087,
+  "x": -11.56,
+  "z": 3.23,
+  "yaw": -1.16,
+  "near": "the workshop",
   "inCafe": false,
   "views": {
-    "ahead": "Brown curved walls rise behind a round, pale grey-white dome that sits on the ground near the middle. A snow globe with a small green tree inside stands on a brown base at the left. Orange-brown leaves cover the foreground, and a small brown tray lies on the far ground.",
-    "to your right": "Brown walls fill the upper picture. A low, pale-topped block sits on the left, and a flat grey-brown wall panel stands on the right. Dark brown ground curves across the bottom, with a few orange leaves at the left edge.",
-    "behind you": "You look through a brown arch at a dim, blue-dark sky with pointed green trees, bare brown trees, and pale birch-like trunks. Grass tufts cover the ground, and a stack of grey rocks sits at the left. Small buildings with a few lights glow at the right.",
-    "to your left": "Brown walls curve behind a low, grey-brown ledge in the middle. The snow globe with its small green tree shows at the far right edge. Orange leaves gather in the bottom right corner."
+    "ahead": "A wooden shelf wall, open at the front, holds a pale rock, a glass jar, sticks, and small grey-blue objects. The floor is brown with a pink mound and a scatter of tiny pale pebbles. Light is dim and the sky shows through a gap above.",
+    "to your right": "To the right, a low beige wall runs beside a wooden roofed shelter with a tall thin tree in front of it. A dark green pine stands on the grassy slope, and a small bare tree with a grey trunk is nearby. Most of the picture is pale green ground and pale sky.",
+    "behind you": "Open wooden shelter on the left, with a green domed mound and a blue-roofed canopy further away. A tall dark green pine stands at right, near patches of flowers. A large grey speckled stone fills the bottom of the picture, and a flat brown ring lies on the grass.",
+    "to your left": "A lumpy brown mound sits in the foreground on green ground. Behind it are a small potted tree, several dark green pines, and pale birch trunks on a hillside speckled with orange-red leaves. A pile of logs lies near a grey rock, and a brown ring rests at the far left."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "A flat, dark grey oval stone lies on the grass in the middle of the picture. Round green bushes, scattered grey rocks, and small yellow flowers surround it. A tall brown trunk and pale birch trunks stand at the top, and a rusty orange rock sits at the right."
+      "text": "A flat grey stone lies close on the grass, with a smaller grey rock to its left. Green leafy bushes rise behind it, with thin yellow and blue flowers beside them. Brown fallen leaves dot the ground, and a pale birch trunk stands at the top."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A round golden-yellow ring lies on the grass, with a cluster of small grey pebbles beside it. A small white fluffy clump sits just above the ring. A grey stone block with a glowing lamp on a post stands at the left, and a spiky brown object is at the far right edge."
+      "text": "A golden ring lies on the grass, with a small cluster of grey pebbles and a pale lump beside it. A grey stone structure with a roof stands at the left. Tall brown and grey tree trunks rise behind a bush, and a large grey rock sits at the right."
     }
   ]
 }

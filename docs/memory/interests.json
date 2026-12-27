@@ -4,11 +4,11 @@
    "key": "charcoal",
    "name": "charcoal",
    "strength": 3,
-   "why": "It burns clean when it is dry, and it leaves a grey smear when it is wet, so I want to keep the dry pieces apart.",
+   "why": "Dry pieces burn clean and wet ones smear. I am keeping the dry one apart from the wet ones on the shelf.",
    "first": 113,
    "firstAt": "2026-12-24 14:03 UTC",
-   "last": 162,
-   "mentions": 24,
+   "last": 164,
+   "mentions": 25,
    "history": [
     [
      113,
@@ -105,6 +105,10 @@
     [
      162,
      3
+    ],
+    [
+     164,
+     3
     ]
    ]
   },
@@ -200,11 +204,11 @@
    "key": "maps",
    "name": "maps",
    "strength": 2,
-   "why": "The map board by the burrow may show whether there is a bigger hill I have not found yet.",
+   "why": "I can only draw the island from places I have walked to. I want to see it from the ridge and then work out where the places sit.",
    "first": 158,
    "firstAt": "2026-12-27 10:40 UTC",
-   "last": 162,
-   "mentions": 6,
+   "last": 164,
+   "mentions": 7,
    "history": [
     [
      158,
@@ -229,6 +233,10 @@
     [
      162,
      2
+    ],
+    [
+     164,
+     2
     ]
    ]
   },
@@ -236,11 +244,11 @@
    "key": "friction fire",
    "name": "friction fire",
    "strength": 2,
-   "why": "Four flames so far. The blow on a red point is still untried.",
+   "why": "Four flames so far, all from the notch. The blow on a red point is still untried.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 162,
-   "mentions": 29,
+   "last": 164,
+   "mentions": 30,
    "history": [
     [
      134,
@@ -357,6 +365,10 @@
     [
      162,
      2
+    ],
+    [
+     164,
+     2
     ]
    ]
   },
@@ -367,13 +379,9 @@
    "why": "Waiting for Quill to say which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 162,
-   "mentions": 43,
+   "last": 164,
+   "mentions": 44,
    "history": [
-    [
-     120,
-     2
-    ],
     [
      121,
      2
@@ -529,6 +537,10 @@
     [
      162,
      2
+    ],
+    [
+     164,
+     2
     ]
    ]
   },
@@ -536,11 +548,11 @@
    "key": "wood ash",
    "name": "wood ash",
    "strength": 2,
-   "why": "Its minerals may be worth keeping. Wet ash soaks into clay.",
+   "why": "Its minerals may be worth keeping. Wet ash soaks into clay, so it stays away from the pot.",
    "first": 160,
    "firstAt": "2026-12-27 16:42 UTC",
-   "last": 162,
-   "mentions": 3,
+   "last": 164,
+   "mentions": 4,
    "history": [
     [
      160,
@@ -553,25 +565,9 @@
     [
      162,
      2
-    ]
-   ]
-  },
-  {
-   "key": "green shining wood in the dark",
-   "name": "green shining wood in the dark",
-   "strength": 2,
-   "why": "The moth with the torn wing talked about it.",
-   "first": 159,
-   "firstAt": "2026-12-27 14:41 UTC",
-   "last": 161,
-   "mentions": 2,
-   "history": [
-    [
-     159,
-     2
     ],
     [
-     161,
+     164,
      2
     ]
    ]
@@ -583,8 +579,8 @@
    "why": "The fire at the front needs dry sticks through the wet.",
    "first": 131,
    "firstAt": "2026-12-25 18:31 UTC",
-   "last": 161,
-   "mentions": 27,
+   "last": 164,
+   "mentions": 28,
    "history": [
     [
      131,
@@ -688,6 +684,30 @@
     ],
     [
      158,
+     2
+    ],
+    [
+     161,
+     2
+    ],
+    [
+     164,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "green shining wood in the dark",
+   "name": "green shining wood in the dark",
+   "strength": 2,
+   "why": "The moth with the torn wing talked about it.",
+   "first": 159,
+   "firstAt": "2026-12-27 14:41 UTC",
+   "last": 161,
+   "mentions": 2,
+   "history": [
+    [
+     159,
      2
     ],
     [
@@ -2956,16 +2976,12 @@
    "key": "hedgehogs",
    "name": "hedgehogs",
    "strength": 1,
-   "why": "Quill lives near. I want to ask him about the tall ones' coverings.",
+   "why": "Quill lives near. I want to ask him about their coverings.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 161,
-   "mentions": 95,
+   "last": 164,
+   "mentions": 96,
    "history": [
-    [
-     111,
-     2
-    ],
     [
      112,
      2
@@ -3121,109 +3137,9 @@
     [
      161,
      1
-    ]
-   ]
-  },
-  {
-   "key": "roof leak",
-   "name": "roof leak",
-   "strength": 1,
-   "why": "Rain gets in along the middle seam.",
-   "first": 134,
-   "firstAt": "2026-12-26 00:31 UTC",
-   "last": 161,
-   "mentions": 23,
-   "history": [
-    [
-     134,
-     2
     ],
     [
-     135,
-     2
-    ],
-    [
-     136,
-     2
-    ],
-    [
-     137,
-     2
-    ],
-    [
-     138,
-     2
-    ],
-    [
-     139,
-     2
-    ],
-    [
-     140,
-     2
-    ],
-    [
-     141,
-     2
-    ],
-    [
-     142,
-     2
-    ],
-    [
-     145,
-     2
-    ],
-    [
-     146,
-     2
-    ],
-    [
-     147,
-     2
-    ],
-    [
-     148,
-     2
-    ],
-    [
-     149,
-     2
-    ],
-    [
-     150,
-     2
-    ],
-    [
-     151,
-     2
-    ],
-    [
-     153,
-     2
-    ],
-    [
-     154,
-     2
-    ],
-    [
-     155,
-     2
-    ],
-    [
-     156,
-     2
-    ],
-    [
-     157,
-     2
-    ],
-    [
-     158,
-     1
-    ],
-    [
-     161,
+     164,
      1
     ]
    ]
@@ -3232,11 +3148,11 @@
    "key": "tall grey bird",
    "name": "tall grey bird",
    "strength": 1,
-   "why": "It comes to the water; I stay out of its way.",
+   "why": "It comes to the water. I keep out of its way.",
    "first": 119,
    "firstAt": "2026-12-25 00:24 UTC",
-   "last": 161,
-   "mentions": 32,
+   "last": 164,
+   "mentions": 33,
    "history": [
     [
      119,
@@ -3360,6 +3276,114 @@
     ],
     [
      157,
+     1
+    ],
+    [
+     161,
+     1
+    ],
+    [
+     164,
+     1
+    ]
+   ]
+  },
+  {
+   "key": "roof leak",
+   "name": "roof leak",
+   "strength": 1,
+   "why": "Rain gets in along the middle seam.",
+   "first": 134,
+   "firstAt": "2026-12-26 00:31 UTC",
+   "last": 161,
+   "mentions": 23,
+   "history": [
+    [
+     134,
+     2
+    ],
+    [
+     135,
+     2
+    ],
+    [
+     136,
+     2
+    ],
+    [
+     137,
+     2
+    ],
+    [
+     138,
+     2
+    ],
+    [
+     139,
+     2
+    ],
+    [
+     140,
+     2
+    ],
+    [
+     141,
+     2
+    ],
+    [
+     142,
+     2
+    ],
+    [
+     145,
+     2
+    ],
+    [
+     146,
+     2
+    ],
+    [
+     147,
+     2
+    ],
+    [
+     148,
+     2
+    ],
+    [
+     149,
+     2
+    ],
+    [
+     150,
+     2
+    ],
+    [
+     151,
+     2
+    ],
+    [
+     153,
+     2
+    ],
+    [
+     154,
+     2
+    ],
+    [
+     155,
+     2
+    ],
+    [
+     156,
+     2
+    ],
+    [
+     157,
+     2
+    ],
+    [
+     158,
      1
     ],
     [
@@ -4941,12 +4965,12 @@
   {
    "text": "climb the high ridge in daylight and look out over the island",
    "first": 161,
-   "last": 162
+   "last": 164
   },
   {
    "text": "a dry pot for ash, kept away from the wet clay wall",
    "first": 162,
-   "last": 162
+   "last": 164
   }
  ],
  "pastWants": [

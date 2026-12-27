@@ -5744,5 +5744,39 @@
   "lookedUp": [],
   "interests": [],
   "unlocked": []
+ },
+ {
+  "n": 164,
+  "at": "2026-12-27T20:02:04.913Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 6,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Beissel von Gymnich",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Morning on the round green hill. It is grey and damp, and the drizzle has eased. From up here I can see the near ground: the grass, the log with its toadstools, and the dark berry bush. The far island is still only a paler haze, so I cannot yet see where the burrow, the pond and the workshop sit against each other. I want to see them from the high ridge, which is the highest place I know. It is far to the west, and in daylight I can walk there.\n\nBefore that, the charcoal. Three pieces on the workshop shelf are wet and one is dry. I will sort them at the bench so the dry one stays apart, and keep the crude clay pot away from wet ash.\n\nThe fire record has not changed. The blow on a red point is still untried, and I will write nothing more about it until I have done it.\n\nQuill is not near, so the violet mushrooms still wait. The tortoise question stays dropped.",
+  "plan": [
+   "use workshop",
+   "use ridge",
+   "use berrybush"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "charcoal",
+   "maps",
+   "friction fire",
+   "wood ash",
+   "violet mushrooms",
+   "warmth in the burrow",
+   "tall grey bird",
+   "hedgehogs"
+  ],
+  "unlocked": []
  }
 ]

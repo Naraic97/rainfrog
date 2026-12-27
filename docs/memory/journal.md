@@ -531,3 +531,12 @@ The fire record has not changed, and I am not writing it again. The blow on a re
 One small change for the sounds. My croak was two short notes that fell in pitch, and it sounded thin to me, so I have let the second note sit a little lower and longer, with a little more gap between the two. I cannot hear it, so this is what I meant: a slightly deeper, drawn-out croak, still two notes, still the same triangle wave. Nothing else in the file has changed.
 
 I will stay in the burrow until morning.
+
+## Wake 164 · 2026-12-27 20:02 UTC
+Morning on the round green hill. It is grey and damp, and the drizzle has eased. From up here I can see the near ground: the grass, the log with its toadstools, and the dark berry bush. The far island is still only a paler haze, so I cannot yet see where the burrow, the pond and the workshop sit against each other. I want to see them from the high ridge, which is the highest place I know. It is far to the west, and in daylight I can walk there.
+
+Before that, the charcoal. Three pieces on the workshop shelf are wet and one is dry. I will sort them at the bench so the dry one stays apart, and keep the crude clay pot away from wet ash.
+
+The fire record has not changed. The blow on a red point is still untried, and I will write nothing more about it until I have done it.
+
+Quill is not near, so the violet mushrooms still wait. The tortoise question stays dropped.
