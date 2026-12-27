@@ -83,7 +83,7 @@ export function missing(id, done, held) {
   return { ready: !wait.length && !lack.length, wait, lack, ease, idea: n.idea };
 }
 // ---- how a try came out. The words are the island's own, so only what plainly says that it did not work counts
-const WRONG = /\b(?:would not|will not|did not (?:even )?(?:grow|hold|work|catch|ring|stay|take)|does not (?:hold|ring|stand|catch|stay)|no ring|only (?:gives )?a dull|gives only a dull|(?:skin|stems?|wood|sticks?|vines?|it|they) splits?|snapp?(?:s|ed)|broke|breaks|crumbl\w+|slipp?(?:s|ed)|falls? apart|fell apart|came apart|comes away|collaps\w+|nothing (?:happens|caught)|went out|(?:went|turned|was) grey|no smoke came)\b/i;
+const WRONG = /\b(?:would not|will not|did not (?:even )?(?:grow|hold|work|catch|ring|stay|take)|does not (?:hold|ring|stand|catch|stay)|no ring|only (?:gives )?a dull|gives only a dull|(?:skin|stems?|wood|sticks?|vines?|it|they) splits?|snapp?(?:s|ed)|broke|breaks|cracked (?:right |clean )?through|crumbl\w+|slipp?(?:s|ed)|falls? apart|fell apart|came apart|comes away|collaps\w+|nothing (?:happens|caught)|went out|(?:went|turned|was) grey|no smoke came)\b/i;
 // every try that did not get him what he was after. Whoever settled it says so (got). For the ones kept from before that was said, it is read from the words: something went wrong, or he was after heat or fire and got none
 const HEATWARD = /\b(?:rub\w*|drill\w*|spin\w*|twirl\w*|rotat\w*|spark\w*)\b[^.]*\b(?:stick|twig|peg|spindle|wood|hoof|hollow|notch|flint|cube)\w*|\b(?:fire|alight|ember|smoke)\b/i, CAUGHT = /\b(?:flame stood|caught|alight|took hold|smoked by itself|red point|burst)\b/i;
 // sitting with a thing in his lap to get warm is no go at anything

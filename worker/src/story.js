@@ -13,7 +13,7 @@ export const PAST = [
   [18, '12:18', 'first', 'Woke on the island and set down three smooth stones.'], [18, '20:14', 'first', 'Made his first thing, the calls chime.'], [19, '12:04', 'first', 'Piled up the look-out cairn by the hill.'], [19, '14:29', 'first', 'Planted something by the shrine.'], [19, '23:13', 'first', 'Shaped the clay face, which set hard.'],
   [22, '15:07', 'first', 'Struck a sharp flake off his flint.'], [22, '17:10', 'failed', 'Struck it again and it broke into crumbs.'], [22, '17:23', 'first', 'Planted a willow cutting by the puddle.'],
   [23, '03:37', 'first', 'Drew on his burrow wall with charcoal.'], [23, '17:24', 'found', 'A vine knot tied round a heap of pebbles held when he pulled it.'], [23, '17:40', 'first', 'Shaved sticks into pegs with a flint flake.'], [23, '19:02', 'first', 'Lashed two sticks into a cross.'],
-  [24, '03:55', 'first', 'Finished the wind screen across his burrow.'], [24, '10:06', 'failed', 'Rain had softened eleven clay things. He pushed them all back into one heap.'], [24, '12:28', 'found', 'Took a speaker apart and found a thin skin stretched inside, like a drum.'], [24, '13:10', 'first', 'Tied that skin over his clay pot and made a drum.'], [24, '13:54', 'failed', 'Tapped the pot with a stone to hear it ring. It only dented.'], [24, '14:17', 'found', 'Charcoal leaves dark marks on wet clay.'],
+  [24, '03:55', 'first', 'Finished the wind screen across his burrow.'], [24, '10:06', 'failed', 'Rain had softened eleven clay things. He pushed them all back into one heap.'], [24, '13:54', 'failed', 'Tapped the pot with a stone to hear it ring. It only dented.'], [24, '14:17', 'found', 'Charcoal leaves dark marks on wet clay.'],
 ].map(([d, hm, kind, text]) => ({ at: D(d, hm), kind, text }));
 export const PAST_TO = D(24, '14:22'), KEEP_STORY = { first: 220, made: 110, failed: 80, found: 110, told: 40, read: 60 };
 // ---- the first time for each craft, said as what he did
@@ -95,6 +95,7 @@ const FROM_LABEL = () => new Map(craftsPublic({ events: [], creations: [], pack:
 export function mendStory(list) {
   const by = FROM_LABEL(), out = [];
   for (const s of list) {
+    if (/found a thin skin stretched inside|^Tied that skin over/.test(s.text || '')) continue; // the skin never was: it has been put right on the island
     let x, t = String(s.text || '');
     if (s.kind === 'first' && (x = /^Found out ([^]+?)(?:: [^:]*)?\.$/.exec(t)) && by.get(x[1])) t = by.get(x[1]);
     else if (s.kind === 'first' && LOOK.test(t)) t = placeSaid(t.replace(LOOK, ''));
