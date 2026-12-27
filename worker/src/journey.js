@@ -4,6 +4,7 @@ import { wayOf } from './spinning.js';
 import { deed } from './deed.js';
 import { craftsPublic, madeByHim } from './crafts.js';
 import { stems } from './remember.js';
+export { storyStep, PAST, PAST_TO, KEEP_STORY } from './story.js';
 import * as life from '../../docs/life.js';
 import { TREES } from '../../docs/trees.js';
 const H = 3600_000, w = (s) => new RegExp(`\\b(?:${s})\\b`, 'i'), clip = (t, n) => { t = String(t || '').trim(); return t.length > n ? `${t.slice(0, n).replace(/\s+\S*$/, '').replace(/[,;:.]+$/, '')}…` : t; };
@@ -74,7 +75,7 @@ const lying = 'sticks|reeds|grass|clay|mud|stones|leaves'; // always about
 const things = (m) => [...(m.pack || []), ...(m.out || []).filter((i) => !i.gone), ...((m.workshop && m.workshop.items) || [])];
 const madeThings = (m) => [...(m.creations || []).map((c) => ({ name: c.name || c.kind, at: c.madeAt || c.at || 0 })), ...things(m).filter(madeByHim).map((i) => ({ name: i.name, at: (i.src && i.src.at) || i.at || 0 }))];
 const listed = (l) => (l.length < 2 ? l[0] || '' : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`);
-const triedAt = (t) => (t && (t.at || t.t)) || 0;
+export const triedAt = (t) => (t && (t.at || t.t)) || 0;
 // what stands between him and a craft just now
 export function missing(id, done, held) {
   const n = NEED[id]; if (!n) return { ready: false, wait: [], text: '' };
@@ -86,13 +87,13 @@ const WRONG = /\b(?:would not|will not|did not (?:even )?(?:grow|hold|work|catch
 // every try that did not get him what he was after. Whoever settled it says so (got). For the ones kept from before that was said, it is read from the words: something went wrong, or he was after heat or fire and got none
 const HEATWARD = /\b(?:rub\w*|drill\w*|spin\w*|twirl\w*|rotat\w*|spark\w*)\b[^.]*\b(?:stick|twig|peg|spindle|wood|hoof|hollow|notch|flint|cube)\w*|\b(?:fire|alight|ember|smoke)\b/i, CAUGHT = /\b(?:flame stood|caught|alight|took hold|smoked by itself|red point|burst)\b/i;
 // sitting with a thing in his lap to get warm is no go at anything
-const RESTS = /^(?:to |i will |try )*(?:warm\w* (?:my|his|up)|rest\w*|sit\w*)\b/i;
+export const RESTS = /^(?:to |i will |try )*(?:warm\w* (?:my|his|up)|rest\w*|sit\w*)\b/i;
 export const failed = (t) => { if (!t || (t.made || []).length || RESTS.test(t.intent || '')) return false; if (typeof t.got === 'boolean') return !t.got; return WRONG.test(t.what || '') || (HEATWARD.test(t.intent || '') && /\bwarm\w*|\bhot\b|\bnothing\b/i.test(t.what || '') && !CAUGHT.test(t.what || '')); };
-const alike = (a, b) => { const x = stems(a), y = stems(b); let n = 0; for (const s of x) if (y.has(s)) n += 1; return n >= Math.max(3, Math.ceil(Math.min(x.size, y.size) * 0.55)); };
+export const alike = (a, b) => { const x = stems(a), y = stems(b); let n = 0; for (const s of x) if (y.has(s)) n += 1; return n >= Math.max(3, Math.ceil(Math.min(x.size, y.size) * 0.55)); };
 const tail = (s) => s.replace(/(?:[,;]?\s+(?:to|then|and|so|for|with|in|on|the|a|his))+(?=…?$)/i, '').replace(/[,;.\s]+(?=…?$)/, '');
-const wanted = (t) => tail(clip(deed(t.intent).replace(/^(?:to|then|i will|i hope to)\s+/i, '').split(/,?\s*\b(?:to (?:see|hear|find)|and see|and listen|so i know|then pull)\b/i)[0].replace(/\bmy\b/g, 'his').replace(/[.;,]\s*I (?:mean|want|hope)$/, '').replace(/[,;.\s…]+$/, ''), 600));
-const outcome = (t) => { const s = (String(t.what || '').match(/[^.!?]+[.!?]+/g) || [String(t.what || '')]).map((x) => x.trim()); return clip(s.find((x) => WRONG.test(x)) || s[0], 600); };
-const NOUNISH = /^(?!(?:bring|string|swing|fling)\b)(?:the|a|an|his|two|some|\w{2,}ing)\b/i;
+export const wanted = (t) => tail(clip(deed(t.intent).replace(/^(?:to|then|i will|i hope to)\s+/i, '').split(/,?\s*\b(?:to (?:see|hear|find)|and see|and listen|so i know|then pull)\b/i)[0].replace(/\bmy\b/g, 'his').replace(/[.;,]\s*I (?:mean|want|hope)$/, '').replace(/[,;.\s…]+$/, ''), 600));
+export const outcome = (t) => { const s = (String(t.what || '').match(/[^.!?]+[.!?]+/g) || [String(t.what || '')]).map((x) => x.trim()); return clip(s.find((x) => WRONG.test(x)) || s[0], 600); };
+export const NOUNISH = /^(?!(?:bring|string|swing|fling)\b)(?:the|a|an|his|two|some|\w{2,}ing)\b/i;
 // ---- where he is stuck
 export function stuck(m, now, watch = []) {
   const out = [], T = (m.tries || []).filter((t) => now - triedAt(t) < 12 * H), used = new Set();
@@ -140,29 +141,6 @@ export function places(sim, m, now) {
     return { id, name: p.name, his: names[id] || null, x: p.x, z: p.z, wild: !!p.wild, isle: !!p.isle, been: true, at: came[id] || null, way: p.isle ? 'over the sea' : `${WAY[Math.round(((Math.atan2(p.z, p.x) * 180) / Math.PI + 360) / 45) % 8]} of the middle`, has, serves }; });
   const wild = all.filter((p) => p.wild), list = [...all.filter((p) => p.been), ...all.filter((p) => !p.been).sort((a, b) => (a.name < b.name ? -1 : 1))];
   return { list, count: [wild.filter((p) => p.been).length, wild.length] };
-}
-// ---- the story: his firsts, what failed and what he found out. What happened before this was kept is written down from the copies of him
-const D = (d, hm) => Date.parse(`2026-12-${d}T${hm}:00Z`);
-export const PAST = [
-  [18, '12:18', 'first', 'Woke on the island and set down three smooth stones.'], [18, '20:14', 'first', 'Made his first thing, the calls chime.'], [19, '12:04', 'first', 'Piled up the look-out cairn by the hill.'], [19, '14:29', 'first', 'Planted something by the shrine.'], [19, '23:13', 'first', 'Shaped the clay face, which set hard.'],
-  [22, '15:07', 'first', 'Struck a sharp flake off his flint.'], [22, '17:10', 'failed', 'Struck it again and it broke into crumbs.'], [22, '17:23', 'first', 'Planted a willow cutting by the puddle.'],
-  [23, '03:37', 'first', 'Drew on his burrow wall with charcoal.'], [23, '17:24', 'found', 'A vine knot tied round a heap of pebbles held when he pulled it.'], [23, '17:40', 'first', 'Shaved sticks into pegs with a flint flake.'], [23, '19:02', 'first', 'Lashed two sticks into a cross.'],
-  [24, '03:55', 'first', 'Finished the wind screen across his burrow.'], [24, '10:06', 'failed', 'Rain had softened eleven clay things. He pushed them all back into one heap.'], [24, '12:28', 'found', 'Took a speaker apart and found a thin skin stretched inside, like a drum.'], [24, '13:10', 'first', 'Tied that skin over his clay pot and made a drum.'], [24, '13:54', 'failed', 'Tapped the pot with a stone to hear it ring. It only dented.'], [24, '14:17', 'found', 'Charcoal leaves dark marks on wet clay.'],
-].map(([d, hm, kind, text]) => ({ at: D(d, hm), kind, text }));
-export const PAST_TO = D(24, '14:22'), KEEP_STORY = 160;
-const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-export function storyStep(sim, m, now) {
-  // one who began after these days has a story of his own from the start
-  const mine = (m.started || now) < D(19, '00:00'), from = m.storyAt || (mine ? PAST_TO : m.started || now), old = m.story || (mine ? PAST : []), fresh = [], add = (at, kind, text) => { if (at > from && at <= now) fresh.push({ at, kind, text: clip(text, 900) }); };
-  const cr = m.crafted || {}; for (const i of craftsPublic(m).flatMap((g) => g.items)) if (i.done && cr[i.id] > from && (m.storyAt || cr[i.id] < now)) add(cr[i.id], 'first', `Found out ${i.label}${i.by ? `: ${plain(i.by)}` : ''}.`);
-  // what failed, the same failure told once. Once, the tries still kept from before are gone through again, for those that were passed over
-  const since = m.storyAll ? from : mine ? PAST_TO : m.started || 0;
-  for (const t of m.tries || []) { const at = triedAt(t), text = clip(`${NOUNISH.test(wanted(t)) ? 'Tried' : 'Tried to'} ${wanted(t)}. ${outcome(t)}`, 900); if (at > since && at <= now && failed(t) && ![...old, ...fresh].some((s) => s.kind === 'failed' && Math.abs(at - s.at) < 12 * H && alike(s.text, `${wanted(t)} ${outcome(t)}`))) fresh.push({ at, kind: 'failed', text }); }
-  for (const e of m.events || []) if (e.t > from) { if (e.kind === 'learned') add(e.t, /^took from /.test(e.label || '') ? 'read' : 'found', `${cap(e.label)}${e.text ? `: ${e.text}` : ''}`); else if (e.kind === 'found' && /^came to a place/.test(e.label || '')) add(e.t, 'first', `Came to a place he had never been before: ${e.text || ''}`); else if (e.kind === 'fire' && /^made fire/.test(e.label || '')) add(e.t, 'first', cap(e.label)); }
-  for (const c of m.creations || []) if ((c.madeAt || 0) > from && c.kind !== 'plant') add(c.madeAt, 'made', `Made ${/^(?:a|an|the|his)\b/i.test(c.name || '') ? '' : 'the '}${c.name || c.kind}.`);
-  for (const a of m.art || []) if ((a.at || 0) > from) add(a.at, 'made', `Drew “${a.title}”.`);
-  if (!fresh.length && m.storyAll && m.storyAt && now - m.storyAt < 10 * 60_000) return m;
-  return { ...m, storyAll: 1, story: fresh.length || !m.story ? [...old, ...fresh].sort((a, b) => a.at - b.at).slice(-KEEP_STORY) : m.story, storyAt: now };
 }
 export function journeyPublic(sim, m, now, watch = []) {
   const last = (m.tries || []).at(-1), P = paths(m, now, sim), n = P.flatMap((p) => p.steps);
