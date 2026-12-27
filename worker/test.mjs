@@ -5654,14 +5654,38 @@ test('a fire has a card for the people who watch, its times are the ones it keep
   assert.equal(long(1), '1 h'); assert.equal(long(1.6), '1 h 35 min'); assert.equal(long(0.12), '7 min'); assert.equal(long(0.99), '1 h'); assert.equal(long(0), 'a minute or two');
   for (const [wood, weather] of [['hazel', { kind: 'clear', windKmh: 0 }], ['oak', { kind: 'overcast', windKmh: 30 }], ['willow', { kind: 'drizzle', windKmh: 6 }]]) {
     const sim = { ...life.initialState(T0, 1337), t: T0, act: null, queue: [], pos: { x: 1, z: 2 }, weather }; let m = { ...brain.emptyMind(T0), hap: { n: 4 }, out: [], lying: [], fires: [{ id: 'f1', x: 1.5, z: 1, state: 'flames', fuel: 2, wood, hot: 400, at: T0, litAt: T0, last: T0 }] };
-    const card = fireCard(sim, m, m.fires[0], T0), rate = F.eats(sim, m, m.fires[0]).rate; assert.equal(card.facts[0][1], `about ${long(2 / rate)} more`); assert.deepEqual(card.table[1].find((x) => x[0] === 'Hazel'), ['Hazel', '1 h, or 2 h 25 min']); assert.equal(card.table[1][0][0], 'Oak');
+    const card = fireCard(sim, m, m.fires[0], T0), rate = F.eats(sim, m, m.fires[0]).rate; assert.equal(card.facts[0][1], `about ${long(2 / rate)} more`); assert.deepEqual(card.table[1].find((x) => x[0] === 'Hazel'), ['Hazel', '20 min, or 2 h 25 min']); assert.equal(card.table[1][0][0], 'Oak');
     const when = {}; for (let i = 1; i <= 9 * 60; i++) { const now = T0 + i * 60_000; m = F.fireStep(sim, m, now, () => 0.99); const s = m.fires[0].state; if (!when[s]) when[s] = (now - T0) / HR; }
     assert.ok(Math.abs(when.embers - 2 / rate) < 0.05, `${wood}: flames`); assert.ok(Math.abs(when.out - when.embers - F.glowHours({ wood })) < 0.05, `${wood}: glow`);
-    const cold = fireCard(sim, m, m.fires[0], T0 + 9 * HR); assert.equal(cold.title, 'Where his fire was'); assert.match(cold.about.join(' '), /charcoal and a heap of soft grey ash, which he has not come across/); assert.equal(cold.facts[0][1], `about ${long(when.out)}, with the glow`);
+    const cold = fireCard(sim, m, m.fires[0], T0 + 9 * HR); assert.equal(cold.title, 'Where his fire was'); assert.match(cold.about.join(' '), /crumbs of charcoal and a pinch of soft grey ash, which he has not come across/); assert.equal(cold.facts[0][1], `about ${long(when.out)}, with the glow`);
     const found = { ...m, lying: [], out: m.lying.map((l) => ({ ...l, wild: true })) }; assert.equal(fireCard(sim, found, m.fires[0], T0 + 9 * HR).left.length, 2); assert.match(fireCard(sim, { ...m, lying: [] }, m.fires[0], T0 + 9 * HR).about.join(' '), /Nothing is left/);
     assert.ok(brain.publicState(sim, m, T0 + 9 * HR).fireCards.f1); assert.ok(!/\b\d+ (?:h|min)\b/.test(F.fireLines({ ...sim, pos: { x: 1, z: 2 } }, m, T0).join(' ')));
   }
   assert.ok(!fs.readFileSync(new URL('../docs/inspect.js', import.meta.url), 'utf8').includes('How long wood burns')); assert.ok(!fs.readFileSync(new URL('./src/brain.js', import.meta.url), 'utf8').replace(/import .*firecards.*|fireCards: fireCards\(sim, m, now\), burns: burnsPublic\(\)/g, '').includes('fireCard'));
+});
+
+test('what a fire leaves goes by what burned and how it ended, and covering it does what it really does', async () => {
+  const F = await import('./src/fire.js'), L = await import('./src/leavings.js'), { fireCard } = await import('./src/firecards.js'), HR = 3600_000, sim = { ...life.initialState(T0, 1337), t: T0, act: null, queue: [], pos: { x: 1, z: 2 }, weather: { kind: 'clear', windKmh: 0, tempC: 8 } };
+  const base = (x = {}) => ({ ...brain.emptyMind(T0), hap: { n: 4 }, out: [], lying: [], fires: [{ id: 'f1', x: 1.5, z: 1, state: 'flames', fuel: 4, wood: 'hazel', hot: 400, at: T0, litAt: T0, last: T0, burnt: 0, ...x }] });
+  const run = (m, h, s = sim, from = T0, rnd = () => 0.99) => { for (let i = 1; i <= h * 30; i++) m = F.fireStep(s, m, from + i * 120_000, rnd); return m; }, coal = (m) => m.lying.filter((l) => l.of === 'charcoal').reduce((a, l) => a + F.fuelOf(l), 0);
+  const go = (m, intent, items = [], now = T0, on = ['the fire']) => F.work({ ...m, pack: items }, sim, { ids: items.map((i) => i.id), on, intent }, items, [{ type: 'fire', id: 'f1' }], life.pose(sim, now), now, () => 0.99);
+  // burned to the end: never more in the charcoal than a small part of what was burned, however big
+  for (const fuel of [0.35, 1, 4, 14]) { const c = coal(run(base({ fuel }), 18)); assert.ok(c <= fuel * 0.05, `${fuel}: ${c}`); } const open = run(base(), 8), big = run(base({ fuel: 12 }), 16); assert.equal(open.lying.length, 2); assert.match(big.lying[0].name, /pieces|small piece/); assert.match(big.lying[1].name, /heap of/); assert.equal(run(open, 5, sim, T0 + 8 * HR).lying.length, 2, 'it is left there once');
+  // put out by rain it leaves more, and earth over it most of all
+  const wet = run(base({ fuel: 1.1 }), 1, { ...sim, weather: { kind: 'storm', rainMm: 4, windKmh: 0 } }, T0, () => 0); assert.equal(wet.fires[0].state, 'out'); assert.ok(coal(wet) > 0.05); assert.ok(!wet.lying.some((l) => l.of === 'ash')); assert.ok(wet.fires[0].unburnt > 0.4);
+  const c = go(base(), 'heap loose earth over the fire until no flame shows'); assert.equal(c.sure, true); let hid = { ...base(), fires: c.fires }; assert.ok(!F.alight(hid.fires[0])); assert.equal(fireCard(sim, hid, hid.fires[0], T0).title, 'His covered fire'); hid = run(hid, 7, { ...sim, weather: { kind: 'rain', rainMm: 2 } }, T0, () => 0); assert.equal(hid.fires[0].state, 'out'); assert.ok(coal(hid) > coal(open) * 5 && coal(hid) < 4 * 0.35, String(coal(hid)));
+  // opened too soon, the air gets in
+  const early = go({ ...base(), fires: c.fires }, 'dig the earth off the fire and look under it', [], T0 + HR); assert.equal(early.fires[0].state, 'flames'); assert.ok(early.fires[0].fuel < 4 && early.fires[0].fuel > 2);
+  // ash over a glow keeps it for longer, and it can be woken. Over flames it does nothing much
+  const red = base({ state: 'embers', fuel: 0, burnt: 3, emberUntil: T0 + 1.6 * HR }), b = go(red, 'cover the embers over with ash'); assert.ok(b.fires[0].banked); const kept = { ...red, fires: b.fires }; assert.equal(run(red, 3).fires[0].state, 'out'); assert.equal(run(kept, 4).fires[0].state, 'embers'); assert.equal(run(kept, 5.5).fires[0].state, 'out');
+  const fed = go(run(kept, 4), 'put the dry stick on the fire', [{ id: 'p1', name: 'a dry stick', wood: 'hazel', wet: 5 }], T0 + 4 * HR); assert.equal(fed.fires[0].state, 'flames'); assert.ok(!fed.fires[0].banked); assert.equal(go(base(), 'sprinkle ash over the fire').fires[0].state, 'flames');
+  // putting wood or food on is not covering it, and an ash stick is not ash
+  for (const s of ['put the ash stick on the fire', 'lay the dry stick on the embers']) assert.ok(!L.cover({ intent: s }, [], red.fires[0], T0, 1.6), s); assert.ok(!L.cover({ intent: 'put the clay bowl in the fire' }, [], base().fires[0], T0, 1.6));
+  // a stick is a stick
+  const one = F.fuelOf({ name: 'a dry stick', wood: 'oak' }); assert.ok(Math.abs(F.fuelOf({ name: 'four loose sticks', n: 4, wood: 'oak' }) - 4 * one) < 1e-9); assert.ok(F.fuelOf({ name: 'three sticks', n: 3, woods: ['oak', 'willow', 'hazel'] }) < 3 * one); assert.ok(F.fuelOf({ name: 'a length of wood', wood: 'oak' }) > 5 * one);
+  // he knows what he has watched, and no more. Nothing he is told gives a number or says what to do
+  assert.ok(!F.fireLines(sim, base(), T0).join(' ').includes('watched')); const near = run(base({ fuel: 1.2, wood: 'willow' }), 3); assert.ok(near.fireSeen.willow); const said = F.fireLines(sim, { ...near, pack: [{ id: 'p1', name: 'a dry stick' }] }, T0 + 3 * HR).join(' '); assert.match(said, /pale, very light wood was very soon gone/); assert.ok(!/\d|should|must|need/i.test(said), said);
+  const far = { ...sim, pos: { x: 20, z: 2 } }, left = run(run(base({ fuel: 2 }), 0.1), 6, far, T0 + 0.1 * HR), back = run(left, 0.1, sim, T0 + 6.1 * HR); assert.ok(back.fireLost && back.events.some((e) => /came back to his fire and it was cold/.test(e.label))); assert.ok(!back.fireSeen);
 });
 
 test('what grows has a card for the people who watch, and he is told nothing of it', async () => {

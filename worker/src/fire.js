@@ -14,20 +14,25 @@ import { headOf, BURNS, isFat } from './pines.js';
 import { takes } from './felt.js';
 import { matterOf, sparksOf, struckPair, honest } from '../../docs/matter.js';
 import { flameLines } from './flames.js';
+import { leavings, lieThere, cover, lookAt, sawLines } from './leavings.js';
+import { LOOK } from './woods.js';
 import { flareOf, flareSays, inPot, rakedOut, isPitchy, isOil } from './tar.js';
 const H = 3600_000, MIN = 60_000, r2 = (v) => Math.round(v * 100) / 100, near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), txt = (i) => `${i.name || ''} ${i.note || ''}`;
 export const EMBERS_H = 1.6, NEAR = 3.6;
-export const alight = (f) => !!f && (f.state === 'flames' || f.state === 'embers');
+export const alight = (f) => !!f && !f.buried && (f.state === 'flames' || f.state === 'embers'); // with earth over it there is nothing to cook at or take a light from
 export const lit = (m) => (m.fires || []).some(alight);
 export const nearest = (m, p, within = NEAR, live = false) => (m.fires || []).filter((f) => near(f, p) < within && (!live || alight(f))).sort((a, b) => near(a, p) - near(b, p))[0] || null;
 // ---- what burns ----
-const WOOD = { oak: 1.9, ash: 1.5, yew: 1.6, hazel: 1, birch: 0.9, pine: 1, willow: 0.6, beech: 1.7, lime: 0.6 };
+export const WOOD = { oak: 1.9, ash: 1.5, yew: 1.6, hazel: 1, birch: 0.9, pine: 1, willow: 0.6, beech: 1.7, lime: 0.6 };
 export const isWood = (i) => /\b(sticks?|twigs?|branch\w*|logs?|wood|deadwood|driftwood|rods?|poles?|kindling|planks?|shaft|stump|roots?|pegs?|spindle)\b/i.test(i.name || '') && !/\b(cup|bowl|drum|button|stone|shavings?|curls|strings of wood|bow|dust)\b/i.test(i.name || '');
+const STICK = 0.35, ONE = /\b(stick|twig|spindle|peg|rod|pieces of stick)\b/i, NOT_ONE = /\b(length|big|thick|heavy|lashed|crossed|tied|tangle|bundle)\b/i;
 const isFelt = (i) => i.fungus === 'hoof' || /\b(hoof|felt|touchwood|amadou)\b/i.test(txt(i));
 export function fuelOf(i) { // hours it gives when it is dry
-  if (isOil(i)) return 0.1; if (isFat(i)) return 1.4; if (i.tar) return 0.8; if (/\bcharcoal\b/i.test(i.name)) return 2; if (isFelt(i)) return 1.5; if (/\b(peat)\b/i.test(i.name)) return 3;
+  if (isOil(i)) return 0.1; if (isFat(i)) return 1.4; if (i.tar) return 0.8; if (/\bcharcoal\b/i.test(i.name)) return Number.isFinite(i.char) ? i.char : /\bpieces\b/i.test(i.name) ? 0.5 : 0.2; if (isFelt(i)) return 1.5; if (/\b(peat)\b/i.test(i.name)) return 3;
   if (/\b(shavings?|curls|strings of wood|saw ?dust|wood dust)\b/i.test(i.name)) return 0.12; if (/\b(split sticks|small (?:dry )?sticks|kindling|twigs|splinters|pegs?)\b/i.test(i.name)) return 0.6 * (WOOD[i.wood] || 1);
-  if (i.n && isWood(i)) return Math.max(0.5, i.n * 0.35) * (WOOD[i.wood] || 1);
+  // a stick is a stick, on its own or in a bundle, and a bundle of different woods is so much of each
+  if (i.n && isWood(i)) return Math.max(STICK, i.woods && i.woods.length ? i.woods.reduce((a, w) => a + (WOOD[w] || 1) * STICK, 0) : i.n * STICK * (WOOD[i.wood] || 1));
+  if (isWood(i) && ONE.test(i.name) && !NOT_ONE.test(i.name)) return STICK * (WOOD[i.wood] || 1);
   if (isWood(i)) return (/\b(length|log|logs|stump|deadwood|big|thick|heavy)\b/i.test(i.name) ? 2.4 : /\b(driftwood|branch\w*|bundle)\b/i.test(i.name) ? 1.5 : 1) * (WOOD[i.wood] || 1);
   if (/\b(cones?|bark|resin|pitch)\b/i.test(i.name)) return 0.5; if (/\b(reeds?|vines?|stalks?|heather|bracken|ferns?)\b/i.test(i.name)) return 0.25; if (/\b(grass|straw|hay|leaf|leaves|moss|fluff|down|nest|feathers?|seeds?|paper|petals?|flowers?)\b/i.test(i.name)) return 0.12;
   return 0;
@@ -74,7 +79,7 @@ export function work(m, sim, req, items, targets, p, now, rnd = Math.random) {
     if (raining && !f && !ovenNear(m, p, 2.8) && keptOff(m, p) < 0.85) return R({ fact: `${by} He bent over it to keep the rain off, and one drop found it. It hissed and was gone.`, near: true });
     const all = items.filter((x) => x !== i && !drills.has(x.id) && !NEVER.test(x.name) && fuelOf(x) && wetOf(x) < 45), small = all.filter((x) => !BIGWOOD.test(x.name)), fuel = small.length ? all : [], bare = all.length > 0 && !small.length, own = i ? fuelOf(i) * 0.6 : 0, hours = Math.max(0.35, own + fuel.reduce((a, x) => a + fuelOf(x), 0));
     const flare = Math.max(0, ...[...(i ? [i] : []), ...fuel].map(flareOf));
-    const fire = { ...(f && !hot ? f : { id: `f${(m.fireN || 0) + 1}`, x: s.x, z: s.z, at: now }), state: 'flames', fuel: r2(hours + (f && f.unburnt ? f.unburnt : 0)), hot: 380, litAt: now, last: now, unburnt: 0, ...(flare ? { flare: now + flare * MIN } : {}), wood: (fuel.find((x) => x.wood) || {}).wood || (f && f.wood) || null };
+    const fire = { ...(f && !hot ? f : { id: `f${(m.fireN || 0) + 1}`, x: s.x, z: s.z, at: now }), state: 'flames', fuel: r2(hours + (f && f.unburnt ? f.unburnt : 0)), hot: 380, litAt: now, last: now, unburnt: 0, burnt: 0, buried: undefined, banked: undefined, leave: undefined, saw: undefined, mixed: new Set([...(i ? [i] : []), ...fuel].filter((x) => x.wood && fuelOf(x) > 0.2).map((x) => x.wood)).size > 1, ...(flare ? { flare: now + flare * MIN } : {}), wood: (fuel.find((x) => x.wood) || {}).wood || (f && f.wood) || null };
     return R({ fires: [...drop(fires, fire.id), fire].slice(-3), used: [...(i ? [i.id] : []), ...fuel.map((x) => x.id)], lit: fire.id, moved: s.out, fact: `${by} ${i ? `The glow spread into the ${plain(i.name)}, he breathed on it, and a small flame stood up.` : 'A small flame stood up.'} ${s.out ? 'The room filled with smoke at once and he carried it out, coughing, to the front of the door. ' : ''}${fuel.length ? 'It took hold of what he had, crackled and grew.' : bare ? 'It licked round the thick wood and blackened it, and could not get its teeth in. It is a very small flame.' : 'There is very little for it to burn.'} It is hot, bright, moves by itself, and hurts when he puts a hand too near.` }); };
   // something carried from a fire, still glowing
   if (ember && !hot && (HOT.test(req.intent) || BLOW.test(req.intent) || FEED.test(req.intent))) { const t = items.map((i) => [i === ember ? 0 : tinderOf(i) || (fuelOf(i) && wetOf(i) < 24 ? 0.3 : 0), i]).sort((a, b) => b[0] - a[0])[0] || [0]; if (t[0] > 0.2 || isFelt(ember) && t[0] > 0) return start('He put the glowing end to it and blew.', t[1]); return R({ fact: 'It glowed when he blew on it, and there was nothing dry against it to take the glow.' }); }
@@ -112,7 +117,8 @@ export function work(m, sim, req, items, targets, p, now, rnd = Math.random) {
   }
   // the tree that was struck, or a fire: taking some of it away
   const tree = !hot && (m.fires || []).find((x) => x.tree && alight(x) && near(x, p) < 5); const src = hot ? f : tree;
-  if (src && OUT.test(req.intent)) return R({ fires: fires.map((x) => (x.id === src.id ? { ...x, state: 'out', outAt: now, unburnt: r2((x.fuel || 0) * 0.6) } : x)), fact: 'It hissed, smoked thickly and was out. The black ends are still hot.' });
+  const lying0 = f && f.buried ? f : src, c = cover(req, items, lying0, now, lying0 ? glowHours(lying0) : 1); if (c) return R({ sure: true, used: c.used || [], fires: c.fires(fires), fact: c.fact });
+  if (src && OUT.test(req.intent)) return R({ fires: fires.map((x) => (x.id === src.id ? { ...x, state: 'out', outAt: now, leave: leavings({ ...x, fuel: (x.fuel || 0) * 0.4 }, 'wet', x.state === 'embers' ? Math.max(0, Math.min(1, (x.emberUntil - now) / H / glowHours(x))) : 0), fuel: 0, unburnt: r2((x.fuel || 0) * 0.6) } : x)), fact: 'It hissed, smoked thickly and was out. The black ends are still hot.' });
   if (!src) { if (f && f.state === 'out' && (BLOW.test(req.intent) || FEED.test(req.intent)) && FIREISH.test(said) && (!(RUB.test(req.intent) || twirls(req.intent)) || FIREISH.test((req.on || []).join(' ')))) { const add = items.filter((x) => fuelOf(x) && !NEVER.test(x.name)); if (add.length) return R({ used: add.map((x) => x.id), fires: fires.map((x) => (x.id === f.id ? { ...x, unburnt: r2((x.unburnt || 0) + add.reduce((a, i) => a + fuelOf(i), 0)) } : x)), fact: 'He laid it on the cold ash. Nothing there is alight, and nothing happened.' }); return R({ fact: 'He blew, and grey ash went up his nose. It is quite cold.' }); } return null; }
   if (BLOW.test(req.intent) && src.state === 'flames' && !FEED.test(req.intent.replace(BLOW, ''))) return R({ fires: fires.map((x) => (x.id === src.id ? { ...x, blown: now + 25 * MIN } : x)), fact: 'It roared when the air went into it, and the middle went from orange to yellow, and he had to turn his face away.' });
   if (!items.length) { if (BLOW.test(req.intent) && src.state === 'embers') return R({ fires: fires.map((x) => (x.id === src.id ? { ...x, glow: now } : x)), fact: 'The grey fell off and it went bright orange underneath, and hot on his face. With nothing new to burn it faded again.' }); return null; }
@@ -140,7 +146,7 @@ export function work(m, sim, req, items, targets, p, now, rnd = Math.random) {
   if (good.length && (FEED.test(req.intent) || HOT.test(req.intent)) && !src.tree) {
     const wetOnes = good.filter((i) => wetOf(i) > 45), hours = good.reduce((a, i) => a + fuelOf(i) * (wetOf(i) > 45 ? 0.5 : 1), 0), drowned = src.state === 'embers' && wetOnes.length === good.length;
     if (drowned) return R({ used: good.map((i) => i.id), fires: fires.map((x) => (x.id === src.id ? { ...x, unburnt: r2((x.unburnt || 0) + hours) } : x)), fact: 'It was too damp. It hissed and steamed and poured yellow smoke, and the glow under it went dull.' });
-    const best = good.find((i) => i.wood) || {}, flare = Math.max(0, ...good.filter((i) => wetOf(i) <= 45).map(flareOf)); return R({ used: good.map((i) => i.id), fires: fires.map((x) => (x.id === src.id ? { ...x, state: 'flames', coal: x.coal || good.some((i) => /\bcharcoal\b/i.test(i.name)), fuel: r2(Math.min(14, (x.fuel || 0) + hours + (x.unburnt || 0))), unburnt: 0, wood: best.wood || x.wood, last: x.last || now, ...(flare ? { flare: Math.max(x.flare || 0, now + flare * MIN) } : {}) } : x)), fact: `${flare ? `${flareSays(good.filter((i) => flareOf(i)))} ` : ''}${wetOnes.length ? 'It smoked and spat and sulked, and then it took.' : src.state === 'embers' ? 'For a while only smoke, and then a flame ran along it.' : 'The fire climbed over it and grew.'} ${good.some((i) => i.wood === 'pine') ? 'It spat, flared yellow and smelled sharp. Black sticky drops sweated out of the cut ends and ran down the wood before they burned. ' : good.some((i) => i.wood === 'oak') ? 'It is slow to take, this wood, and lies there glowing like something thinking. ' : ''}The warmth comes right through his skin.` });
+    const best = good.find((i) => i.wood) || {}, flare = Math.max(0, ...good.filter((i) => wetOf(i) <= 45).map(flareOf)); return R({ used: good.map((i) => i.id), fires: fires.map((x) => (x.id === src.id ? { ...x, state: 'flames', coal: x.coal || good.some((i) => /\bcharcoal\b/i.test(i.name) && fuelOf(i) >= 0.2), banked: undefined, mixed: x.mixed || !!(x.wood && good.some((i) => i.wood && i.wood !== x.wood)), fuel: r2(Math.min(14, (x.fuel || 0) + hours + (x.unburnt || 0))), unburnt: 0, wood: best.wood || x.wood, last: x.last || now, ...(flare ? { flare: Math.max(x.flare || 0, now + flare * MIN) } : {}) } : x)), fact: `${flare ? `${flareSays(good.filter((i) => flareOf(i)))} ` : ''}${wetOnes.length ? 'It smoked and spat and sulked, and then it took.' : src.state === 'embers' ? 'For a while only smoke, and then a flame ran along it.' : 'The fire climbed over it and grew.'} ${good.some((i) => i.wood === 'pine') ? 'It spat, flared yellow and smelled sharp. Black sticky drops sweated out of the cut ends and ran down the wood before they burned. ' : good.some((i) => i.wood === 'oak') ? 'It is slow to take, this wood, and lies there glowing like something thinking. ' : ''}The warmth comes right through his skin.` });
   }
   const stone = items.find((i) => (isBricks(i) && wetOf(i) < 30) || /\b(stones?|rocks?|cobbles?|slate|slab)\b/i.test(i.name) && !FLINTY.test(i.name)); if (stone && FEED.test(req.intent) && !src.tree) return R({ used: [stone.id], fires: fires.map((x) => (x.id === src.id ? { ...x, ring: Math.min(3, (x.ring || 0) + 1) } : x)), fact: 'He set it at the edge. It grew too hot to touch, and stayed hot.' });
   return null;
@@ -181,22 +187,27 @@ export function fireStep(sim, m, now, rnd = Math.random, keep = 400) {
   let fires = m.fires || [], events = m.events || [], out = m.out || [], hap = m.hap;
   const p = life.pose(sim, now), say = (label, text = null) => { events = [...events, { t: now, kind: 'fire', label, text }].slice(-keep); };
   let baking = m.baking || [], pack = m.pack || [], firings = m.firings || 0, lying = m.lying || [];
-  if (!fires.length && !baking.length) return m;
+  if (!fires.length && !baking.length) return m; const cold = [];
   fires = fires.flatMap((f) => {
     const dt = Math.min(1, (now - (f.last || now)) / H), { wind, wet, rate } = eats(sim, m, f), seen = !p.sleeping && near(f, p) < 6;
     if (f.state === 'flames') {
       const kiln = Math.max(0, ...(m.creations || []).filter((c) => OVEN.test(c.name || '') && near(c, f) < 2.2).map(ovenHot)), ring = f.ring || ((m.creations || []).some((c) => /\b(hearth|fire ?pit|ring|circle)\b/i.test(c.name || '') && near(c, f) < 1.8) ? 3 : 0);
       const fuel = f.fuel - dt * rate, hot = Math.round(310 + Math.min(7, Math.max(0, fuel)) * 62 + ({ oak: 80, ash: 70, yew: 60, pine: 60, birch: 50, hazel: 30, beech: 90 }[f.wood] || 0) + ring * 17 + kiln + (f.coal ? 150 : 0) + (f.blown > now ? 110 : 0) + (f.flare > now ? 140 : 0) + Math.min(60, wind * 2) - wet * 60);
-      if (wet >= 1 && fuel < 1.2 && rnd() < dt * wet * 0.8) { if (seen) say('watched the rain put the fire out', 'It hissed and shrank, and then there was only steam and black ends.'); return [{ ...f, state: 'out', outAt: now, fuel: 0, unburnt: r2(Math.max(0, fuel) * 0.6), last: now }]; }
-      if (fuel <= 0) { if (seen) say('saw the flames go down to a red glow'); return [{ ...f, state: 'embers', fuel: 0, emberUntil: now + glowHours(f) * H, hot: 300, last: now }]; }
-      return [{ ...f, fuel: Math.round(fuel * 1000) / 1000, hot, last: now }];
+      if (wet >= 1 && fuel < 1.2 && rnd() < dt * wet * 0.8) { if (seen) say('watched the rain put the fire out', 'It hissed and shrank, and then there was only steam and black ends.'); const at = Math.max(0, fuel); return [{ ...f, state: 'out', outAt: now, fuel: 0, unburnt: r2(at * 0.6), leave: leavings({ ...f, fuel: at * 0.4 }, 'wet'), last: now }]; }
+      const burnt = Math.round(((f.burnt || 0) + Math.min(f.fuel, dt * rate)) * 1000) / 1000;
+      if (fuel <= 0) { if (seen) say('saw the flames go down to a red glow'); return [{ ...f, state: 'embers', fuel: 0, burnt, emberUntil: now + glowHours(f) * H, hot: 300, last: now }]; }
+      return [{ ...f, fuel: Math.round(fuel * 1000) / 1000, burnt, hot, last: now }];
     }
-    if (f.state === 'embers') { if (now > f.emberUntil || (wet >= 1 && rnd() < dt * 1.5)) { if (seen) say('found the last of the fire gone grey and cold'); if (hap && !f.tree) { lying = [...lying, { id: `w${hap.n}`, of: 'charcoal', name: 'some pieces of charcoal', note: 'Black, very light, and shaped like the wood it was. It squeaks, and comes off on everything.', x: r2(f.x + 0.5), z: r2(f.z + 0.3), place: 'fire', at: now, uses: 0, goneAt: now + 300 * H, wet: 6 }]; lying = [...lying, { id: `w${hap.n + 1}`, of: 'ash', name: 'a heap of soft grey ash', note: 'Finer than any dust. It is what was left when the wood was gone, and it feels slippery between wet fingers.', x: r2(f.x - 0.4), z: r2(f.z + 0.4), place: 'fire', at: now, uses: 0, goneAt: now + 120 * H, wet: 6 }]; hap = { ...hap, n: hap.n + 2 }; }
+    if (f.state === 'embers') { const rained = !f.buried && now <= f.emberUntil && wet >= 1 && rnd() < dt * (f.banked ? 0.5 : 1.5); if (now > f.emberUntil || rained) { if (seen && !f.buried) say('found the last of the fire gone grey and cold');
+      if (!f.tree) return [{ ...f, state: 'out', outAt: now, last: now, fuel: 0, buried: undefined, banked: undefined, leave: f.leave || leavings(f, rained ? 'wet' : 'out', rained ? Math.max(0, Math.min(1, (f.emberUntil - now) / H / glowHours(f))) : 0) }];
       // under a tree that burned: black wood, and the clay at its root baked through
       if (hap && f.tree) { lying = [...lying, { id: `w${hap.n}`, of: 'charcoal', name: 'some pieces of charcoal', note: 'Black, very light, and shaped like the wood it was. It squeaks, and comes off on everything.', x: r2(f.x + 0.9), z: r2(f.z + 0.5), place: 'fire', at: now, uses: 0, goneAt: now + 300 * H, wet: 6 }, { id: `w${hap.n + 1}`, of: 'bakedclay', name: 'a lump of clay baked hard', note: 'Reddish, and as hard as stone, in the very shape the soft ground had. It rings a little when it is tapped. It was lying at the foot of the burnt tree.', fired: true, x: r2(f.x - 0.8), z: r2(f.z + 0.7), place: 'fire', at: now, uses: 0, goneAt: now + 2000 * H, wet: 3 }, { id: `w${hap.n + 2}`, of: 'roast', name: 'some split nuts, browned by the fire', note: 'They were lying in the warm ash under the burnt tree. The shells have burst, and what is inside is golden, and smells so good that his mouth filled with water.', cooked: true, x: r2(f.x + 0.2), z: r2(f.z + 1), place: 'fire', at: now, uses: 0, goneAt: now + 90 * H, wet: 10 }]; hap = { ...hap, n: hap.n + 3 }; }
       return [{ ...f, state: 'out', outAt: now, last: now }]; } return [{ ...f, last: now }]; }
     return now - f.outAt < (f.tree ? 20 : 9) * 24 * H ? [f] : [];
   });
+  // what is left when it is cold lies there, once. And he sees how it stands, when he is by it
+  fires = fires.map((f) => { if (f.state !== 'out' || !f.leave) return f; cold.push(f); return { ...f, leave: undefined }; }); if (cold.length) { const o = cold.reduce((a, f) => lieThere(a, f, f.leave, now), { hap, lying }); hap = o.hap; lying = o.lying; }
+  let saw = m; if (!p.sleeping) fires = fires.map((f) => { if (near(f, p) >= 5) return f; const l = lookAt(saw, f, now); saw = l.m; if (l.event) events = [...events, l.event].slice(-keep); return l.f; });
   // what he has put in to bake
   baking = baking.flatMap((b) => {
     const f = fires.find((x) => x.id === b.fire), top = Math.max(b.hot, f && f.state === 'flames' ? f.hot : 0), hours = b.hours || 0, dt = Math.min(1, (now - (b.last || b.at)) / H), h2 = f && f.state === 'flames' && (b.heat ? heatNear(b, f.hot) : f.hot >= 600) ? hours + dt : hours;
@@ -211,21 +222,24 @@ export function fireStep(sim, m, now, rnd = Math.random, keep = 400) {
     out = [...out, { ...it, x: r2(at.x - 0.5), z: r2(at.z + 0.35), y: 0, place: 'fire', at2: 'in the ash of your fire', leftAt: now, seen: { key: 'ash', text: 'lying in the ash', at: now } }];
     if (near(at, p) < 8 && !p.sleeping) say(`saw ${it.name} lying in the ash`, it.note); return [];
   });
-  return { ...m, fires, events, out, baking, firings, lying, pack, ...(hap ? { hap } : {}) };
+  return { ...saw, fires, events, out, baking, firings, lying, pack, ...(hap ? { hap } : {}) };
 }
 export function fireLines(sim, m, now) {
   const p = life.pose(sim, now), out = []; if (p.sleeping) return out; const FR = (f) => (f.tree ? 'the tree the sky struck' : `your fire near ${life.PLACES[placeOf(f)].name}`);
   for (const f of m.fires || []) { const d = near(f, p), here = d < 5;
     if (f.state === 'flames' && d < 16) out.push(here ? `${f.tree ? 'The tree the sky struck is burning slowly from inside' : `Your fire is burning ${f.fuel > 4 ? 'high and hot' : f.fuel > 1 ? 'well' : 'low, with not much left to burn'}`}. It is light and warm close to it.` : `You can see the light and the smoke of ${FR(f)}.`);
+    else if (f.buried && here) out.push('The heap of earth over your fire is dark and warm. You can see nothing of what is under it.');
+    else if (f.banked && f.state === 'embers' && here) out.push('Your fire is grey all over, and gives no light. A hand held over it is warm.');
     else if (f.state === 'embers' && here) out.push(`${f.tree ? 'The struck tree' : 'Your fire'} is down to a red glow with grey over it. It is still hot.`);
     else if (f.state === 'out' && here && now - f.outAt < 4 * 24 * H) out.push(`The place where ${f.tree ? 'the tree burned' : 'your fire was'} is black and cold.`); }
+  if ((m.fires || []).some((f) => !f.tree && near(f, p) < 16 && (alight(f) || f.buried)) || (m.pack || []).some(isWood)) out.push(...sawLines(m, WOOD, LOOK, now));
   for (const b of m.baking || []) if ((m.fires || []).some((f) => f.id === b.fire && near(f, p) < 6)) out.push(`${b.item.name} is still in the fire, somewhere in the red.`);
   for (const i of m.pack || []) if (i.ember > now) out.push(`${i.name} (${i.id}) is still glowing at one end.`);
   if (m.fireEver && !lit(m)) out.push('You have had fire before, and there is none now.', ...flameLines(m));
   return out;
 }
 export const placeOf = (f) => Object.keys(life.PLACES).filter((id) => !life.PLACES[id].wild && !['cafe', 'nook'].includes(id)).sort((a, b) => near(life.PLACES[a], f) - near(life.PLACES[b], f))[0];
-export const firesPublic = (m) => (m.fires || []).map((f) => { const t = f.tree && treeById(f.tree); return { id: f.id, x: f.x, z: f.z, state: f.state, fuel: (f.fuel || 0) + (f.state === 'flames' && f.flare > (f.last || 0) ? 4 : 0), ring: f.ring || 0, ...(f.tint ? { tint: f.tint } : {}), ...(t ? { tree: f.tree } : {}), bake: (m.baking || []).some((b) => b.fire === f.id) }; });
+export const firesPublic = (m) => (m.fires || []).map((f) => { const t = f.tree && treeById(f.tree); return { id: f.id, x: f.x, z: f.z, state: f.state, fuel: (f.fuel || 0) + (f.state === 'flames' && f.flare > (f.last || 0) ? 4 : 0), ring: f.ring || 0, ...(f.buried ? { over: 'earth' } : f.banked && f.state === 'embers' ? { over: 'ash' } : {}), ...(f.tint ? { tint: f.tint } : {}), ...(t ? { tree: f.tree } : {}), bake: (m.baking || []).some((b) => b.fire === f.id) }; });
 // ---- a real storm overhead ----
 export function stormStep(sim, m, now, trees, rnd = Math.random, keep = 400) {
   const w = m.weather || {}; if (w.kind !== 'storm') return { sim, m: m.stormAt ? { ...m, stormAt: null } : m };
