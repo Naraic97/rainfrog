@@ -6699,8 +6699,17 @@ test('what lies over the sea is kept from the people who watch as well, until he
   assert.ok(!F.folkPublic(home, m, T0).some((f) => f.kind === 'stranger')); assert.ok(F.folkPublic(home, { ...m, folk: { stranger: { visits: 1, bond: 0, quill: 0, moments: [], acts: 0 } } }, T0).some((f) => f.kind === 'stranger'));
 });
 
+<<<<<<< HEAD
 test('what he is shown of the island is what his own eyes have seen: nothing from above, and from the hill by day the ridge is the higher', async () => {
   const S = await import('../engine/sight.mjs'), day = Date.parse('2026-12-27T03:00:00Z'), file = { at: day, near: 'the hill', views: { ahead: 'Grass.', above: 'A purple patch on the left.' } };
   assert.ok(!/purple|above/.test(S.seenText(file, day + 1000)));
   assert.match(S.lookAround({ ...life.initialState(day, 7), pos: life.standAt('hill'), found: ['ridge'] }, null, day), /the high ridge to the west stands much higher than you do here/);
+=======
+test('saying hello to the mouse does not bring Quill over: he only comes when it is Quill who is greeted', async () => {
+  const fs = await import('node:fs'), at = { x: 5, z: 5 }, seg = (o) => ({ k: 'do', use: 'greet', start: T0 - 1000, end: T0 + 60_000, planned: 61_000, at, ...o }), pose = (o) => life.pose({ ...life.initialState(T0, 1337), t: T0, pos: at, act: { kind: 'greet', segs: [seg(o)], start: T0 - 1000, end: T0 + 60_000, intent: { a: 'greet' } } }, T0);
+  assert.equal(pose({ doing: 'with a mouse that has come by', visitor: 'm1' }).use, 'greet'); assert.ok(!pose({ doing: 'with a mouse that has come by', visitor: 'm1' }).withQuill);
+  assert.ok(pose({ doing: 'chatting with the hedgehog' }).withQuill); assert.ok(pose({ doing: 'saying hello to Quill', hail: true }).withQuill);
+  // the island and the map ask the same thing
+  for (const f of ['world', 'whoshere']) assert.doesNotMatch(fs.readFileSync(new URL(`../docs/${f}.js`, import.meta.url), 'utf8'), /meet(?:ing)?: p\.use === 'greet'/, f);
+>>>>>>> e900896c (Greeting the mouse no longer pulls Quill over on the page)
 });
