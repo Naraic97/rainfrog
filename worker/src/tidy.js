@@ -6,6 +6,7 @@ import * as weathering from './weathering.js';
 import * as carry from './carry.js';
 import * as shelf from './shelf.js';
 import { roomOf } from './sewing.js';
+import { isCarrier } from './basket.js';
 import { openOnes } from './projects.js';
 import { handle } from './hands.js';
 const MIN = 60_000, H = 60 * MIN, W = life.PLACES.workshop;
@@ -30,7 +31,7 @@ const headOf = (n) => (lower(n).replace(/^.*\b(?:pieces?|scraps?|lumps?|bits?|bu
 export function idle(m, now, sorting = false) {
   const pack = m.pack || [], t = (m.thoughts || []).at(-1), said = lower([t && now - t.at < 2 * H ? t.text : '', ...openOnes(m).map((p) => JSON.stringify(p))].join(' ')), busy = JSON.stringify([m.pendingTry || 0, m.tryNext || [], m.pendingDraw || 0, m.hands || 0]);
   const wait = sorting ? 0.5 * H : pack.length >= roomOf(m) - 1 ? H : IDLE;
-  return pack.filter((i) => { const h = headOf(i.name).replace(/s$/, ''); return i.weighed && !(i.dear && i.dear.on) && !i.sewn && !i.ember && !i.flame && now - Math.max(i.at || 0, i.tookAt || 0, i.lastUsedAt || 0) > wait && !busy.includes(`"${i.id}"`) && !(h.length > 2 && new RegExp(`\\b${h}s?\\b`).test(said)); });
+  return pack.filter((i) => { const h = headOf(i.name).replace(/s$/, ''); return i.weighed && !(i.dear && i.dear.on) && !i.sewn && !isCarrier(i) && !i.ember && !i.flame && now - Math.max(i.at || 0, i.tookAt || 0, i.lastUsedAt || 0) > wait && !busy.includes(`"${i.id}"`) && !(h.length > 2 && new RegExp(`\\b${h}s?\\b`).test(said)); });
 }
 const free = (sim, m) => !(sim.queue || []).length && !m.pendingTry && !(m.tryNext || []).length && !m.hands;
 export function tidyStep(sim, m, now, spotFor) {
