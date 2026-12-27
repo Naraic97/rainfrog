@@ -2992,7 +2992,7 @@ test('Quill never gets to the blue-stained ones before he has seen them and thou
   });
 }
 {
-  const HN = await import('./src/hands.js'), G = await import('../docs/handling.js'), L = await import('../docs/life.js'), B = await import('./src/brain.js'), T0 = Date.parse('2026-12-20T12:00:00Z');
+  const HN = await import('./src/hands.js'), G = await import('../docs/handling.js'), L = await import('../docs/life.js'), B = await import('./src/brain.js'), THREE = await import('../docs/vendor/three.min.js'), T0 = Date.parse('2026-12-20T12:00:00Z');
   test('what he plants, sets down or picks up goes through his hands, at the very spot', () => {
     const spot = { x: 5, z: 6 }, h = HN.handle('plant', { id: 'p1', name: 'a willow cutting' }, spot, { x: 0, z: 0 }, T0, 'c1'); assert.ok(Math.abs(Math.hypot(h.step.x - 5, h.step.z - 6) - 0.95) < 0.02);
     let sim = { ...L.initialState(T0, 7), queue: [h.step] }, m = { hands: h.hands, creations: [{ id: 'c1', kind: 'plant', at: T0 + 5000 }] };
@@ -3001,6 +3001,9 @@ test('Quill never gets to the blue-stained ones before he has seen them and thou
     assert.equal(m.hands, null); assert.ok(m.creations[0].at <= now + 4000 && m.creations[0].at > T0 + 3000);
     const work = (u) => ({ use: 'work', hold: h.hands.id, u }); { const r = G.handlingAt(h.hands, { use: 'readbook', mode: 'readbook' }); assert.ok(!r.show && !r.carry && r.hide, 'he does not hold it in front of his book'); } assert.ok(G.handlingAt(h.hands, { use: 'x' }).show && G.handlingAt(h.hands, work(0.2)).hide); assert.ok(G.handlingAt(h.hands, work(0.52)).stoop > 0.5); assert.ok(!G.handlingAt(h.hands, work(0.8)).hide && G.handlingAt(h.hands, work(0.8)).done);
     const p = HN.handle('pick', { id: 'p2', name: 'x' }, spot, { x: 0, z: 0 }, T0).hands; assert.ok(G.handlingAt(p, { use: 'x' }).ground && !G.handlingAt(p, { use: 'work', hold: p.id, u: 0.8 }).ground);
+    // and until he has it, it lies still, whichever way he turns
+    const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.1, 0.2), new THREE.MeshBasicMaterial())); const H2 = G.makeHandling(THREE, new THREE.Scene(), () => g), stand = (yaw, q) => { H2.update(1, p, q, { x: 4, y: 0, z: 5 }, yaw); return g.quaternion.clone(); };
+    const a = stand(0, { use: 'x' }), b = stand(2, { use: 'x' }), c = stand(2, { use: 'work', hold: p.id, u: 0.8 }), d = stand(0.5, { use: 'work', hold: p.id, u: 0.8 }); assert.ok(a.angleTo(b) < 1e-6); assert.ok(c.angleTo(d) > 1);
   });
   test('he sees that his willow has changed only when he passes it', () => {
     const w = { id: 'c1', kind: 'plant', species: 'willow', name: 'willow', x: 5, z: 6, at: T0, madeAt: T0, watered: T0, grown: 40, grownAt: T0, sawLook: 'a bare twig standing in the ground, with small buds' }, m = { events: [], creations: [w] }, sim = (x) => ({ ...L.initialState(T0, 7), pos: { x, z: 6 }, act: null });
