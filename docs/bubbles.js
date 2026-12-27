@@ -1,12 +1,12 @@
 // The words and little marks that float over them: what he says and dreams, what he is thinking of, what Quill says back, z's and book marks.
 // Drawing only, and nothing here decides anything. The frog cannot change this file.
 import * as THREE from 'three';
-import * as life from './life.js?v=20261221zzzzzzzzzzzf';
-import { keepOnScreen, inSight } from './screen.js?v=20261221zzzzzzzzzzzf';
-import { written } from './belly.js?v=20261221zzzzzzzzzzzf';
-import { spelt } from './unsteady.js?v=20261221zzzzzzzzzzzf';
-import { makeReader } from './chat.js?v=20261221zzzzzzzzzzzf';
-import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zzzzzzzzzzzf';
+import * as life from './life.js?v=20261221zzzzzzzzzzzg';
+import { keepOnScreen, inSight } from './screen.js?v=20261221zzzzzzzzzzzg';
+import { written } from './belly.js?v=20261221zzzzzzzzzzzg';
+import { spelt } from './unsteady.js?v=20261221zzzzzzzzzzzg';
+import { makeReader } from './chat.js?v=20261221zzzzzzzzzzzg';
+import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zzzzzzzzzzzg';
 const id = (x) => document.getElementById(x);
 export function makeBubbles(camera, clip, { tall = () => [], built = () => [], high = null } = {}) {
   const bubble = id('bubble'), qbubble = id('qbubble'), zzz = id('zzz'), grr = id('grr'), fxread = id('fxread'), fxline = id('fxline'), burrowC = life.HOME, headPos = new THREE.Vector3(), tcloud = makeThoughtCloud(), read = makeReader();
