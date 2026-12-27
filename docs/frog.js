@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { ripple } from './belly.js?v=20261221zzzzzzzzzzzf';
+import { jolt } from './unsteady.js?v=20261221zzzzzzzzzzzf';
 import { makeFace } from './face.js?v=20261221zzzzzzzzzzzf';
 import { openOf } from './readfx.js?v=20261221zzzzzzzzzzzf';
 import { makeOpenBook } from './openbook.js?v=20261221zzzzzzzzzzzf';
@@ -447,6 +448,8 @@ export function makeFrog() {
     // carrying something in front of him, stooping to put it down or take it up, or reaching to set it somewhere high
     holdCur += ((motion.carry || 0) - holdCur) * (1 - Math.exp(-dt * 8)); stoopCur += ((motion.stoop || 0) - stoopCur) * (1 - Math.exp(-dt * 9)); highCur += ((motion.reachUp || 0) - highCur) * (1 - Math.exp(-dt * 9));
     if (holdCur + stoopCur + highCur > 0.01) { for (const i of [0, 1]) { arm[i].rx += -1.35 * holdCur + 0.35 * stoopCur - 1.1 * highCur; arm[i].rz += 0.5 * holdCur; arm[i].rx += 0.3 * holdCur; } pitchBody += 0.42 * stoopCur - 0.12 * highCur; squash += 0.1 * stoopCur - 0.06 * highCur; }
+    if (motion.stumble > 0.02) { pitchBody += 0.34 * motion.stumble; squash += 0.1 * motion.stumble; arm[0].rz -= 0.7 * motion.stumble; arm[1].rz -= 0.7 * motion.stumble; } // his feet are not where he left them
+    if (motion.burst) { const j = jolt(motion.burst); lift += 0.13 * j.jump; squash -= 0.1 * j.jump; pitchBody -= 0.09 * j.jump + 0.12 * j.wide * (motion.burst.kind === 'burp' ? 1 : 0); mouth = Math.max(mouth, j.wide); puff = Math.max(puff, j.swell); }
     if (motion.tipsy) { rollBody += Math.sin(t * 1.15) * 0.13 * motion.tipsy; pitchBody += Math.sin(t * 0.8 + 1) * 0.06 * motion.tipsy; yawBody += Math.sin(t * 0.47) * 0.18 * motion.tipsy; }
     // cold: he shakes in bouts, arms held in and drawn up small. Worried: low, with his head going round. Something heavy on him: he sinks a little
     const F = face.update(t, dt, motion.face), shivers = F.shiver > 0.12 ? F.shiver * (0.45 + 0.55 * Math.max(0, Math.sin(t * 0.9 + Math.sin(t * 0.37) * 2))) : 0;

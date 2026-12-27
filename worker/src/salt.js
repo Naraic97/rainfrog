@@ -8,7 +8,7 @@ import { kindOf, airAt, wetOf } from './weathering.js';
 import { heightAt, SEA_Y, POND } from '../../docs/terrain.js';
 import { alight } from './fire.js';
 const H = 3600_000, r2 = (v) => Math.round(v * 100) / 100, d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), bare = (n) => String(n || '').replace(/^(a|an|some|the)\s+/i, '');
-export const POT = /\b(bowls?|cups?|pots?|jars?|jugs?|vessels?|basins?|gourds?|troughs?|buckets?|beakers?|dish(?:es)?|pans?|trays?|saucers?|plates?|shells?|scoops?)\b/i;
+export const POT = /\b(flasks?|bowls?|cups?|pots?|jars?|jugs?|vessels?|basins?|gourds?|troughs?|buckets?|beakers?|dish(?:es)?|pans?|trays?|saucers?|plates?|shells?|scoops?)\b/i;
 export const FLAT = /\b(dish(?:es)?|pans?|trays?|saucers?|plates?|slate)\b/i;
 export const LEAKS = /\b(basket|net|reed|grass|crushed|broken|snail|cracked)\b/i;
 export const SALT = /\b(sea crystals?|sea ?salt|salt)\b/i, isSalt = (i) => !!i.salt || (SALT.test(i.name || '') && !/\b(salted|water|crusted)\b/i.test(i.name || ''));

@@ -10,6 +10,7 @@ import { seen as knotSeen } from './knots.js';
 import { holdsText } from './larder.js';
 import { tarText } from './tar.js';
 import { under } from './thatch.js';
+import { givenLook } from './given.js';
 import { dampOf, HARDNESS } from './woods.js';
 
 export const ISLAND_HOURS = 4; // a day on the island is six real hours, so four island hours pass in each real one
@@ -81,7 +82,7 @@ export const KINDS = [
   K('gourd', /\b(gourds?|calabash\w*)\b/i, { start: 14, rain: 20, soak: 60, dry: 20, rot: 700 }), K('wood', /\b(canes?|bamboo)\b/i, { start: 26, rain: 20, soak: 24, dry: 24, rot: 700 }), // both have a skin that keeps water out for a long while
   K('stone', /\b(flint|obsidian|slate|quartz|chalk|limestone)\b|\b(stones?|pebbles?|rocks?|cobbles?|boulders?)$/i, { start: 5, rain: 1, soak: 0.3, dry: 1.5 }),
   K('clay', /\bhalf-baked\b/i, { start: 8, rain: 16, soak: 12, dry: 26 }), // it still goes back to clay, only slower
-  K('pot', /\b(fired|baked|pottery|ceramic)\b/i, { start: 5, rain: 6, soak: 3, dry: 6 }),
+  K('pot', /\b(fired|baked|pottery|ceramic|earthenware|stoneware)\b/i, { start: 5, rain: 6, soak: 3, dry: 6 }),
   K('clay', /\bclay\b/i, { start: 60, rain: 10, soak: 6, dry: 26 }),
   K('mud', /\bmud\b/i, { start: 75, rain: 5, soak: 2, dry: 12 }), // bricks too, till they have been through a fire
   K('drum', /\bdrums?\b/i, { start: 14, rain: 10, soak: 5, dry: 12, rot: 160 }),
@@ -192,7 +193,7 @@ const FROM_AWAY = [
 ];
 const FEELS = [[/\b(ash|powder)$/i, 'soft and fine, like dust'], [/\bsoft brown felt$/i, 'soft'], [/\b(black grit|cinder|crumbling lumps|cracked lumps)$/i, 'hard, but it crumbles'], [/\bspongy lump\b/i, 'very hard'], [/\bsheet of (?:clear )?ice$/i, 'hard and brittle'], [/\bdry (?:hollow )?stem\b/i, 'stiff, and it snaps'], [/\bred parcel$/i, 'stiff paper on the outside'], [/\bcurled horn\b/i, 'tough, and it gives a little'], [/\bchalky on one side$/i, 'hard on one side and soft on the other'], [/\bfive arms$/i, 'stiff and rough'], [/\b(brown heart|yellow lump|pips|hazelnut)\b/i, 'hard'], [/\bkelp$/i, 'thick and rubbery'], [/\bjelly$/i, 'soft'], [/\bblue sails$/i, 'thin and stiff'], [/\beight thin legs$/i, 'thin and brittle'], [/\bsticky splinters$/i, 'hard and sticky'], [/\b(dark pitch|lump of resin)$/i, 'hard, but it breaks like glass'], [/\bbroken bow\b/i, 'hard and stiff']];
 export function feelOf(item) {
-  if (!item || item.sea || item.brew) return null; const k = kindOf(item.name).id, w = wetOf(item), n = String(item.name || ''), has = (x) => (item.marks || []).includes(x), clay = k === 'clay' || k === 'mud', damp = w >= 45, dry = w < 22, of = {};
+  if (item && item.brew && item.brew.given) return { dry: 'dry on the outside', hard: 'hard' }; if (!item || item.sea || item.brew) return null; const k = kindOf(item.name).id, w = wetOf(item), n = String(item.name || ''), has = (x) => (item.marks || []).includes(x), clay = k === 'clay' || k === 'mud', damp = w >= 45, dry = w < 22, of = {};
   of.dry = ['stone', 'iron', 'salt', 'pot'].includes(k) || ALWAYS_HARD.test(n) && !SOAKS.test(n) && k === 'other' ? (damp ? 'wet on the outside' : 'dry') : k === 'other' && !damp && /\b(cup|mug|glass|bottle|bucket|jar|bowl|flask) of\b/i.test(n) ? 'dry on the outside' : clay ? (w >= 88 ? 'sodden' : w >= 65 ? 'wet' : damp ? 'still damp' : w >= 34 ? 'starting to dry' : w >= 18 ? 'nearly dry, but not all the way through' : 'dry all the way through') : damp && ['food', 'flower', 'withy', 'fibre', 'grass'].includes(k) && !has('dead') && !onceDry(item) ? 'fresh, with water in it' : w >= 75 ? 'soaked' : damp ? 'damp' : dry ? 'dry' : 'nearly dry';
   const own = FEELS.find(([re]) => re.test(n)), hard = item.cold && k !== 'stone' ? 'frozen hard' : has('rotten') ? 'soft, and falling apart' : own ? own[1] : ALWAYS_SOFT.test(n) ? 'soft' : /\bsticks?\b/i.test(n) ? (damp ? 'hard, but it bends a little' : 'hard and stiff') : clay ? (w >= 88 ? 'too soft to hold a shape' : damp ? 'soft' : w >= 18 ? 'firm, but not hard yet' : 'hard, but it would break if it fell')
     : k === 'pot' || k === 'stone' || k === 'iron' || k === 'gourd' ? 'hard' : k === 'hide' ? (w >= 60 ? 'soft, limp and stretchy' : w >= 24 ? 'half soft: it bends and gives a little' : 'hard and stiff') : k === 'leather' ? (has('stiffened') && dry ? 'stiff' : 'soft and bendy')
@@ -208,7 +209,7 @@ const honest = (item) => { const c = stateOf(item), w = wetOf(item); return !ite
 export function conditionOf(item) { const c = honest(item), k = `${(item.smoked || 0) > 0.5 && c.key !== 'rotten' ? ', dark on the outside and smelling of smoke' : ''}${tarText(item)}${knotSeen(item) || ''}${sizeSaid(item)}${item.holds ? holdsText(item) : ''}`; return k ? { ...c, text: c.text + k } : c; }
 function stateOf(item) {
   if (item.sea) return { key: item.sea.water > 4 ? 'brine' : 'crusted', text: String(item.note || 'full of water').replace(/^[A-Z]/, (x) => x.toLowerCase()).replace(/\.$/, ''), add: item.sea.water > 4 ? ['wet'] : [], drop: item.sea.water > 4 ? ['dry', 'burns'] : [] };
-  if (item.brew) return { key: 'brew', text: String(item.note || 'wet and still').replace(/^[A-Z]/, (x) => x.toLowerCase()).replace(/\.$/, ''), add: ['wet'], drop: ['dry', 'burns'] };
+  if (item.brew) return { key: 'brew', text: String((item.brew.given ? givenLook(item.brew) : item.note) || 'wet and still').replace(/^[A-Z]/, (x) => x.toLowerCase()).replace(/\.$/, ''), add: item.brew.given ? ['heavy', 'hard'] : ['wet'], drop: item.brew.given ? ['soft', 'springy', 'burns', 'wet'] : ['dry', 'burns'] };
   const k = kindOf(item.name).id, w = wetOf(item), has = (x) => (item.marks || []).includes(x);
   const c = (key, text, add = [], drop = []) => ({ key, text, add, drop });
   if (item.cold && k !== 'stone') return c('frozen', 'frozen stiff, with ice in it', ['hard', 'stiff', 'brittle'], ['soft', 'springy', 'sticky']);

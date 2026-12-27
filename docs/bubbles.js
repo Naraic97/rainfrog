@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import * as life from './life.js?v=20261221zzzzzzzzzzzf';
 import { keepOnScreen, inSight } from './screen.js?v=20261221zzzzzzzzzzzf';
 import { written } from './belly.js?v=20261221zzzzzzzzzzzf';
+import { spelt } from './unsteady.js?v=20261221zzzzzzzzzzzf';
 import { makeReader } from './chat.js?v=20261221zzzzzzzzzzzf';
 import { topicsFor, makeThoughtCloud } from './thoughtcloud.js?v=20261221zzzzzzzzzzzf';
 const id = (x) => document.getElementById(x);
@@ -18,7 +19,7 @@ export function makeBubbles(camera, clip, { tall = () => [], built = () => [], h
     for (const el of [bubble, zzz, grr, fxread, fxline]) if (el) el.style.opacity = shut ? '0' : '';
     return !shut;
   }
-  return function update({ growl, look, p, t, now, fx, fz, gy, sleepIn, beat, fbeat, fname, fpos, tk, qs, quillState, liveDream, act, liveBubble, curThought, curInterests }) {
+  return function update({ burst, growl, look, p, t, now, fx, fz, gy, sleepIn, beat, fbeat, fname, fpos, tk, qs, quillState, liveDream, act, liveBubble, curThought, curInterests }) {
     // when the hedgehog visits they really talk: one line at a time, each over the one who says it
     let qSays = null, frogSays = null;
     if (beat) { if (beat.who === 'quill') qSays = beat.text; else frogSays = beat.text; }
@@ -73,7 +74,11 @@ export function makeBubbles(camera, clip, { tall = () => [], built = () => [], h
       } else qbubble.style.display = 'none';
     }
     if (grr) { // his belly, written small beside it, for whoever has the sound off
-      if (growl) {
+      if (burst) {
+        headPos.setFromMatrixColumn(camera.matrixWorld, 0).setY(0).setLength(0.75).add(atHim.set(fx, 1.45 + (gy || 0), fz)).project(camera); const w = spelt(burst); if (grr.textContent !== w) grr.textContent = w;
+        grr.style.display = 'block'; grr.style.fontSize = `${Math.round(12 + 7 * burst.k)}px`; grr.style.left = `${Math.min((headPos.x * 0.5 + 0.5) * window.innerWidth, window.innerWidth - (grr.offsetWidth || 90) - 10)}px`; grr.style.top = `${(-headPos.y * 0.5 + 0.5) * window.innerHeight}px`;
+        grr.style.transform = `translate(0, ${(-14 * burst.u).toFixed(1)}px) rotate(${burst.kind === 'hic' ? -8 : 4}deg)`; grr.style.filter = `opacity(${Math.min(1, burst.u * 10, (1 - burst.u) * 3).toFixed(2)})`;
+      } else if (growl) {
         headPos.setFromMatrixColumn(camera.matrixWorld, 0).setY(0).setLength(0.98).add(atHim.set(fx, 0.5 + (gy || 0), fz)).project(camera); if (grr.textContent !== written(growl)) grr.textContent = written(growl);
         grr.style.display = 'block'; grr.style.fontSize = `${Math.round(11 + 8 * growl.k)}px`; grr.style.left = `${Math.min((headPos.x * 0.5 + 0.5) * window.innerWidth, window.innerWidth - (grr.offsetWidth || 90) - 10)}px`; grr.style.top = `${(-headPos.y * 0.5 + 0.5) * window.innerHeight}px`;
         grr.style.transform = `translate(${(Math.sin(growl.u * growl.ms * 0.041) * 2 * growl.k).toFixed(1)}px, ${(-10 * growl.u).toFixed(1)}px)`; grr.style.filter = `opacity(${Math.min(1, growl.u * 8, (1 - growl.u) * 4).toFixed(2)})`;

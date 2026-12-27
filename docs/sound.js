@@ -2,6 +2,7 @@
 // This file turns the recipes into sound, safely: every number is clamped, it is quiet, and it only plays after a visitor switches sound on.
 // It cannot be changed by the frog. Pure apart from makeSound(), so the wake can use check() to tell the frog what is wrong with a recipe.
 import { growlSound } from './belly.js?v=20261221zzzzzzzzzzzf';
+import { burstSound } from './unsteady.js?v=20261221zzzzzzzzzzzf';
 export const LIMITS = { sounds: 16, notes: 12, dur: 3, at: 4, fmin: 20, fmax: 6000 };
 export const WAVES = ['sine', 'triangle', 'square', 'sawtooth', 'noise'];
 // what a sound can be made of grows with how good it is at sound (level 1 to 5)
@@ -229,6 +230,11 @@ export function makeSound() {
     growl(g) {
       if (!ac || !enabled || !g || !(g.near > 0.03)) return; const d = growlSound(g, ac.sampleRate), buf = ac.createBuffer(1, d.length, ac.sampleRate), src = ac.createBufferSource(), v = ac.createGain();
       buf.getChannelData(0).set(d); src.buffer = buf; v.gain.value = (0.2 + 0.6 * g.k) * g.near; src.connect(v); v.connect(master); src.start();
+    },
+    // the jumps in his chest, and the wind that comes up (docs/unsteady.js)
+    burst(e) {
+      if (!ac || !enabled || !e || !(e.near > 0.03)) return; const d = burstSound(e, ac.sampleRate), buf = ac.createBuffer(1, d.length, ac.sampleRate), src = ac.createBufferSource(), v = ac.createGain();
+      buf.getChannelData(0).set(d); src.buffer = buf; v.gain.value = (0.18 + 0.4 * e.k) * e.near; src.connect(v); v.connect(master); src.start();
     },
     get names() { return Object.keys(recipes.sounds); },
     // what it has written, on top of the little call it already has

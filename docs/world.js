@@ -1,6 +1,8 @@
 import { onBed } from './bedding.js?v=20261221zzzzzzzzzzzf';
 import * as THREE from 'three';
 import { growlOf, growlAt } from './belly.js?v=20261221zzzzzzzzzzzf';
+import { burst, weave, farGone, wordOf } from './unsteady.js?v=20261221zzzzzzzzzzzf';
+import { makeSeeing } from './seeing.js?v=20261221zzzzzzzzzzzf';
 import { makeFrog } from './frog.js?v=20261221zzzzzzzzzzzf';
 import * as life from './life.js?v=20261221zzzzzzzzzzzf';
 import { danceFor, craftKindOf } from './dance.js?v=20261221zzzzzzzzzzzf';
@@ -91,7 +93,7 @@ const rim = new THREE.Mesh(new THREE.CylinderGeometry(R, R + 0.6, 0.9, 96, 1, tr
 rim.position.set(life.LAND.x, -0.8, life.LAND.z);
 rim.visible = false; // the sea comes up over it now
 const wilds = makeWilds(THREE, scene, sky), stream = makeStream(THREE, scene), shoreline = makeTide(THREE, scene, sky), viewTracks = params.get('tracks') ? { at: nowMs() - 60000, until: nowMs() + 36e5, a: 0 } : null; // the rocks and their pools, and what has been up the sand (tide.js)
-const aside = { x: 0, z: 0 }; let sunk = 0; let brookAt = 0, tripNow = null, tripK = 0, tripCss = '';
+const aside = { x: 0, z: 0 }; let sunk = 0; let brookAt = 0, tripNow = null, highNow = null; const seeing = makeSeeing(canvas); let weaving = 0, burstSeen = null;
 const pondFx = makePond(THREE, scene, sky), fishes = makeFish(THREE, scene);
 let waterFx = null; try { waterFx = makeWaterFx(THREE, scene, sky); } catch (e) { console.error('water effects off', e); }
 const flora = makeFlora(THREE, scene);
@@ -204,7 +206,7 @@ async function loadSnapshot() {
             lastThoughtShown = th.at;
             liveBubble = { text: clip(th.text, 600), until: nowMs() + 14000 };
           } else if (th && !lastThoughtShown) lastThoughtShown = th.at;
-          quillState = d.quill || null; tripNow = d.trip || null;
+          quillState = d.quill || null; tripNow = d.trip || null; highNow = d.high || null;
           liveDream = d.dream && d.dream.text ? d.dream : null;
           radioKeep = d.radio && d.radio.keep ? d.radio.keep : null; // he left the radio playing while he does other things
           radioNow = (d.radio && d.radio.now) || (radioKeep && d.radio.house) || null;
@@ -293,7 +295,7 @@ const shot = (() => {
 })();
 if (shot) { camera.fov = shot.fov; camera.updateProjectionMatrix(); window.__shot = { ready: false }; setTimeout(() => { window.__shot.ready = true; }, 3500); }
 // a viewing aid: ?fidget=yawn&u=0.5 freezes a mannerism part-way, ?mode=type shows an activity
-const viewAid = (() => { const q = new URLSearchParams(location.search); const u = q.get('u'); return { fidget: q.get('fidget'), u: u === null ? null : Number(u), mode: q.get('mode'), pos: q.get('pos'), growl: Number(q.get('growl')) || 0, sail: q.get('sail') }; })();
+const viewAid = (() => { const q = new URLSearchParams(location.search); const u = q.get('u'); return { fidget: q.get('fidget'), u: u === null ? null : Number(u), mode: q.get('mode'), pos: q.get('pos'), growl: Number(q.get('growl')) || 0, burst: q.get('burst'), drunk: q.get('drunk') ? { phase: q.get('drunk'), way: q.get('way') || 'merry', k: 0.6, fizz: 0, last: 0 } : null, sail: q.get('sail') }; })();
 const viewAidOn = !!(viewAid.fidget || viewAid.mode);
 { const q = new URLSearchParams(location.search); if (viewAidOn) { if (q.get('yaw')) view.yaw = Number(q.get('yaw')); if (q.get('pitch')) view.pitch = Number(q.get('pitch')); if (q.get('dist')) view.dist = Number(q.get('dist')); } } // a viewing aid for looking at one spot
 let heading = 0.5, growlSeen = -1;
@@ -312,6 +314,9 @@ renderer.setAnimationLoop(() => {
   if (viewAid.sail) p.sail = viewAid.sail; // ?mode=sit&sail=raft&pos=47,11 looks at him out on the water
   if (viewAid.pos) { const [px, pz] = viewAid.pos.split(',').map(Number); p.x = px; p.z = pz; }
   if (viewAidOn) p.yaw = view.yaw; // face the camera so the animation can be seen
+  // when he cannot keep his feet he goes from one side of his way to the other
+  const drunkNow = viewAid.drunk || hearth.tipsy || null, gone = farGone(drunkNow), wv = weave(t, gone); weaving += ((p.mode === 'walk' && !p.sail ? 1 : 0) - weaving) * Math.min(1, dt * 2.5);
+  if (gone && weaving > 0.02 && !p.sleeping) { const w = Math.min(weaving, life.inCafe(p, 0) || life.inShed(p) || life.inHome(p) ? 0.3 : 1), x = p.x + Math.cos(p.yaw) * wv.side * w, z = p.z - Math.sin(p.yaw) * wv.side * w; if (inWater(x, z) === inWater(p.x, p.z)) { p.x = x; p.z = z; } p.yaw += wv.turn * w; }
   // buildings, the radio, trees and boulders are solid: it slides round them
   if (!p.sleeping && !p.sail) { const sp = pushOut(p.x, p.z, 0.6); p.x = sp.x; p.z = sp.z; }
   // whatever nudges him aside, he slides there at a walking pace: he never jumps from one side of a thing to the other
@@ -406,7 +411,9 @@ renderer.setAnimationLoop(() => {
   torchFx.update(t, dt, torch, { x: fx, y: gy + foot.lift + ahead, z: fz, yaw: heading, size: FROG_SCALE }, life.daylight(now), p.mode === 'walk');
   const growl = SN ? null : viewAid.growl ? { id: Math.floor(t / 4), k: viewAid.growl, ms: 2400, u: viewAid.u === null ? ((t % 4) * 1000) / 2400 : viewAid.u } : growlOf(sim, p, now); if (growl && growl.u >= 1) growl.k = 0;
   if (growl && growl.k && growl.id !== growlSeen) { growlSeen = growl.id; const far = camera.position.distanceTo(frog.group.position); if (growl.u < 0.5) window.dispatchEvent(new CustomEvent('rf-growl', { detail: { ...growl, near: Math.max(0, Math.min(1, 1.25 - far / 28)) } })); }
-  frog.update(t, dt, camera, { growl: growl && growl.k ? growl : null, play: music || (torch ? { k: 1, hands: [null, HAND], bend: 0, nod: 0, sway: 0, puff: 0, foot: 0, mouth: 0 } : null), start: still && clapped >= 0 && clapped < 600, ...(sceneP ? motionOf(sceneP) : { gaze: drawn, feel: withQuill && !p.sleeping && p.mode !== 'walk' ? 'fond' : null }), shake: t - driedAt < 1.3 ? (t - driedAt) / 1.3 : 0, tipsy: p.sleeping ? 0 : { merry: 0.45, wobbly: 1 }[hearth.tipsy] || 0, face: sceneP ? faceFor(sceneP.feel, faceOf(hearth, p, now)) : faceOf(hearth, p, now), hurts: hearth.hurts || null, carry: Math.max(held.carry, inHand && creations.heldOut() ? 0.8 : 0), stoop: held.stoop, reachUp: held.up, hop: t < hopUntil, craftKind, dance, swimLevel, ground: swimHere ? (afloat ? afloat.y : -0.1) - sunk : gy + foot.lift, feet: foot.feet, mode: SN ? 'idle' : craftKind ? 'craft' : swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.use === 'comb' && p.mode === 'dig' ? 'turn' : p.mode, hunt: p.hunt || null, sleepPhase: p.sleepPhase || null, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
+  const wind = SN || p.sleeping || p.mode === 'swim' ? null : viewAid.burst ? { kind: viewAid.burst, id: Math.floor(t / 3), k: 0.9, ms: 700, u: viewAid.u === null ? Math.min(1, ((t % 3) * 1000) / 700) : viewAid.u } : burst(sim.seed || 1337, drunkNow, now);
+  if (wind && wind.u < 1 && wind.id !== burstSeen) { burstSeen = wind.id; const far = camera.position.distanceTo(frog.group.position); if (wind.u < 0.5) window.dispatchEvent(new CustomEvent('rf-burst', { detail: { ...wind, near: Math.max(0, Math.min(1, 1.25 - far / 28)) } })); }
+  frog.update(t, dt, camera, { burst: wind && wind.u < 1 ? wind : null, stumble: weaving > 0.4 ? wv.trip : 0, growl: growl && growl.k ? growl : null, play: music || (torch ? { k: 1, hands: [null, HAND], bend: 0, nod: 0, sway: 0, puff: 0, foot: 0, mouth: 0 } : null), start: still && clapped >= 0 && clapped < 600, ...(sceneP ? motionOf(sceneP) : { gaze: drawn, feel: withQuill && !p.sleeping && p.mode !== 'walk' ? 'fond' : null }), shake: t - driedAt < 1.3 ? (t - driedAt) / 1.3 : 0, tipsy: p.sleeping || gone < 0.3 ? 0 : gone, face: sceneP ? faceFor(sceneP.feel, faceOf(viewAid.drunk ? { ...hearth, tipsy: viewAid.drunk } : hearth, p, now)) : faceOf(viewAid.drunk ? { ...hearth, tipsy: viewAid.drunk } : hearth, p, now), hurts: hearth.hurts || null, carry: Math.max(held.carry, inHand && creations.heldOut() ? 0.8 : 0), stoop: held.stoop, reachUp: held.up, hop: t < hopUntil, craftKind, dance, swimLevel, ground: swimHere ? (afloat ? afloat.y : -0.1) - sunk : gy + foot.lift, feet: foot.feet, mode: SN ? 'idle' : craftKind ? 'craft' : swimHere && (p.mode === 'walk' || p.mode === 'sit' || p.mode === 'soak') ? 'swim' : p.use === 'comb' && p.mode === 'dig' ? 'turn' : p.mode, hunt: p.hunt || null, sleepPhase: p.sleepPhase || null, speed: p.speed || 0, fidget: p.fidget || null, energy: p.energy === undefined ? 1 : p.energy, mood: p.mood });
   for (let i = frameFns.length - 1; i >= 0; i--) {
     try { frameFns[i](t, dt); } catch (e) { console.error('frame function removed after an error', e); frameFns.splice(i, 1); }
   }
@@ -433,7 +440,7 @@ renderer.setAnimationLoop(() => {
   { const o = visitors.night(now, t, dt, sim.seed, { x: fx, z: fz }, hearth.trees, airNow); if (o && o.perched && t - hootAt > 24) { hootAt = t + Math.random() * 20; window.dispatchEvent(new CustomEvent('rf-owl', { detail: Math.max(0.12, 1 - Math.hypot(o.x - camTarget.x, o.z - camTarget.z) / 26) })); } }
   heron.update(hearth.heron, now, t, dt, { x: fx, z: fz }, airNow); if (heron.group) airNow.beak = heron.beak;
   visitors.update(now, t, dt, sim.seed, { x: fx, z: fz, moving: p.mode === 'walk' }, airNow); visitors.odd(life.strayAt(sim, now), now, t, dt, sim.seed, { x: fx, z: fz, moving: p.mode === 'walk' }, airNow);
-  const qs = quillChar.update(now, t, dt, { unsure: !!mindUrl && !quillState, frogListens: p.use === 'listen', home: quillState && quillState.home, doing: quillState && quillState.doing, den: quillState, trip: !!(quillState && quillState.trip), seed: sim.seed, frog: { x: p.x, z: p.z }, meet: p.use === 'greet' || out2, thunderAt: (hearth.thunder || {}).at || 0, tempC: (weatherNow() || {}).tempC, heron: heronHere, guest: about.length ? about[0] : null, frogYawns: !!(p.fidget && p.fidget.kind === 'yawn'), build: window.rfThing, hit: (k, at, yaw, y) => workFx.once(k, at, yaw, y, null), beat, talking: qTalking }); withQuill = !!(qs && qs.with); quillSeen = qs && quillChar.group.visible && !qs.asleep ? { x: qs.x, z: qs.z, moving: qs.moving } : null;
+  const qs = quillChar.update(now, t, dt, { unsure: !!mindUrl && !quillState, frogListens: p.use === 'listen', home: quillState && quillState.home, doing: quillState && quillState.doing, den: quillState, trip: !!(quillState && quillState.trip), merry: (quillState && quillState.merry && quillState.merry.k) || 0, seed: sim.seed, frog: { x: p.x, z: p.z }, meet: p.use === 'greet' || out2, thunderAt: (hearth.thunder || {}).at || 0, tempC: (weatherNow() || {}).tempC, heron: heronHere, guest: about.length ? about[0] : null, frogYawns: !!(p.fidget && p.fidget.kind === 'yawn'), build: window.rfThing, hit: (k, at, yaw, y) => workFx.once(k, at, yaw, y, null), beat, talking: qTalking }); withQuill = !!(qs && qs.with); quillSeen = qs && quillChar.group.visible && !qs.asleep ? { x: qs.x, z: qs.z, moving: qs.moving } : null;
   { const g = quillChar.group; if (g.visible) quillChar.stand(stance, dt); } // (he keeps out of walls and trees by himself: quill.js)
   applyDaylight(life.daylight(now), wx);
   { const air = life.weatherInfo(weatherNow()), clap = fireFx.update(t, dt, nowMs(), { fires: hearth.fires, pots: (hearth.out || []).filter((o) => o.steam), day: life.daylight(now), storm: air && air.kind === 'storm', bolt: hearth.bolt, thunder: hearth.thunder, breathe: air && air.tempC < 6 && !p.sleeping && !swimHere && p.mode !== 'walk', frog: { x: fx, y: gy - (p.mode === 'nap' ? 0.22 : 0), z: fz, yaw: heading } }); hemi.intensity += fireFx.flash * 2.4; if (clap) window.dispatchEvent(new CustomEvent('rf-thunder', { detail: clap })); }
@@ -459,7 +466,7 @@ renderer.setAnimationLoop(() => {
   // never dip into a hill: stay above the ground at the camera's own spot
   camera.position.set(cx, Math.max(camTarget.y - 0.2 + dist * Math.sin(pitch), heightAt(cx, cz) + 0.7), cz);
   forest.keepOut(camera, camTarget, dt, steered && camera.position.y > camTarget.y + 8.5);
-  camera.lookAt(camTarget.x, camTarget.y - 0.25, camTarget.z); pointing.lift(dt);
+  camera.lookAt(camTarget.x, camTarget.y - 0.25, camTarget.z); { const l = seeing.lean(t); if (l) camera.rotateZ(l); } pointing.lift(dt);
   if (shot) {
     // a view from his eyes, a close look at something, or the whole island from above
     if (shot.kind === 'eye') {
@@ -472,10 +479,6 @@ renderer.setAnimationLoop(() => {
       camera.lookAt(shot.x, heightAt(shot.x, shot.z) + 0.5, shot.z);
     } else { camera.position.set(life.LAND.x, 104, 0.01); if (camera.far < 300) { camera.far = 300; camera.updateProjectionMatrix(); } camera.lookAt(life.LAND.x, 0, 0); scene.fog.near = 500; scene.fog.far = 900; }
   }
-  { // while his head is far off the whole island looks a little as it looks to him
-    tripK += ((tripNow && tripNow.phase === 'peak' ? 1 : tripNow && tripNow.toad && tripNow.phase === 'rising' ? 0.75 : tripNow && tripNow.phase !== 'before' ? 0.4 : 0) - tripK) * (1 - Math.exp(-dt * 0.35));
-    const css = tripK < 0.02 ? '' : `saturate(${(1 + 0.55 * tripK).toFixed(2)}) hue-rotate(${Math.round(Math.sin(t * 0.35) * 16 * tripK)}deg)`; if (css !== tripCss) { tripCss = css; canvas.style.filter = css; }
-  }
   isle.update(t, dt, { cam: camera.position, frog: { x: fx, z: fz }, now, seed: sim.seed, weather: weatherNow(), day: life.daylight(now), wind: (air.s || 0) * 0.8, fog: wx ? wx.fog : 0 });
   flora.update(camera.position, frog.group.position, dt); wilds.update(t, now); shoreline.update(t, dt, now, sim, (hearth.shore || {}).tracks || viewTracks, { x: fx, z: fz }); forest.update(nowMs()); litter.update(t, camTarget, nowMs(), air);
   snow.update(t, dt, now, life.daylight(now), () => [...outdoors, home.outside, ...quillChar.dens, ...creations.standing()], [['frog', fx, fz, !swimHere && !afloat && indoors < 0.02 && into < 0.02 && benchLift < 0.04], ...(quillChar.group.visible ? [['quill', quillChar.group.position.x, quillChar.group.position.z, true]] : []), ...(visitors.kind ? [[visitors.kind, visitors.x, visitors.z, !visitors.flying]] : [])]);
@@ -485,14 +488,14 @@ renderer.setAnimationLoop(() => {
     if (holding) mirrorFx.draw(frog.mirrorFace, frog.handMirror);
     else if (stand && camera.position.distanceTo(stand.position) < 13) mirrorFx.draw(stand.userData.face, stand);
   }
-  renderer.render(scene, camera);
+  renderer.render(scene, camera); seeing.update(t, dt, { trip: tripNow, high: highNow, drunk: drunkNow }, !!shot, viewAidOn);
 
   { const w = SN && (SN.C.part === 'see' || SN.C.part === 'after' ? SN.sc.after : SN.C.part === 'take' || SN.C.go < 3 ? SN.sc.say : null); pSaid = SN ? { ...p, text: w || null } : p; } // his words go with his hands
-  qTalking = bubbles({ growl: growl && growl.k && !p.sleeping && frog.group.visible ? growl : null, look: camTarget, p: pSaid, t, now, fx, fz, gy, sleepIn, beat, fbeat, fname: ft && ft.kind, fpos: fg && fg.position, tk, qs, quillState, liveDream, act: sim.act, liveBubble: SN ? null : liveBubble, curThought, curInterests });
+  qTalking = bubbles({ burst: wind && wind.u < 1 && frog.group.visible ? wind : null, growl: growl && growl.k && !p.sleeping && frog.group.visible ? growl : null, look: camTarget, p: pSaid, t, now, fx, fz, gy, sleepIn, beat, fbeat, fname: ft && ft.kind, fpos: fg && fg.position, tk, qs, quillState, liveDream, act: sim.act, liveBubble: SN ? null : liveBubble, curThought, curInterests });
   if (t - lastStatus > 1) {
     lastStatus = t;
     window.dispatchEvent(new CustomEvent('frog-status', { detail: {
-      label: p.label, x: p.x, z: p.z, mode: p.mode, thing: p.thing || null, pattern: p.pattern || null, atScreen: !p.sleeping && life.inCafe(p) && Math.hypot(p.x - life.CAFE.pc.x, p.z - life.CAFE.pc.z) < 1.3, sleeping: p.sleeping, needs: sim.needs, mood: life.feelingShown(sim), part: life.partOfDay(now), dark: life.daylight(now) < 0.45,
+      label: p.label, x: p.x, z: p.z, mode: p.mode, thing: p.thing || null, pattern: p.pattern || null, atScreen: !p.sleeping && life.inCafe(p) && Math.hypot(p.x - life.CAFE.pc.x, p.z - life.CAFE.pc.z) < 1.3, sleeping: p.sleeping, needs: sim.needs, mood: `${life.feelingShown(sim)}${wordOf(drunkNow) ? `, and ${wordOf(drunkNow)}` : ''}`, part: life.partOfDay(now), dark: life.daylight(now) < 0.45,
     } }));
   }
 });

@@ -16,9 +16,11 @@ export function faceOf(live, p, now) {
   const poor = ease(34, 14, low) * 0.8, jump = now < jumpUntil ? 1 : 0;
   const shiver = Number.isFinite(L.warm) ? (L.warm < SHIVERS ? 0.35 + 0.65 * ease(SHIVERS, 18, L.warm) : 0) : L.chill ? 0.6 : 0;
   const words = asleep ? [] : wordsOf(L, N.v, now), f = { shiver, cross, sad: Math.max(down, poor, N.kind === 'press' ? heavy * 0.7 : 0), worry: Math.max(heavy * (cross ? 0.3 : 1), poor * 0.6, jump, Number.isFinite(L.warm) ? ease(SHIVERS + 1, 21, L.warm) * 0.8 : 0), fright: Math.max(jump, N.kind === 'fright' ? ease(50, 78, N.v) * (asleep ? 0 : 1) : 0), cold: asleep ? cold * 0.7 : cold, asleep, words };
+  const T = asleep ? null : L.tipsy, D = T && (T.phase === 'sore' ? 'thickhead' : T.phase === 'glow' ? null : { weepy: 'maudlin', sleepy: 'noddy' }[T.way] || 'squiffy'); f.flush = T && T.phase !== 'sore' ? { glow: 0.35, merry: 0.7 }[T.phase] || 1 : 0;
+  if (D) return { ...f, cross: 0, sad: 0, worry: jump, fright: jump, words: T.phase === 'merry' && words.length ? [D, words[0]] : [D] };
   return words.length ? { ...f, cross: 0, sad: 0, worry: jump, fright: jump } : f;
 }
-export const NONE = { shiver: 0, cross: 0, sad: 0, worry: 0, fright: 0, cold: 0, asleep: false, words: [] };
+export const NONE = { shiver: 0, cross: 0, sad: 0, worry: 0, fright: 0, cold: 0, flush: 0, asleep: false, words: [] };
 // frame: { surfZ, normal } of his front, mats: every material that is his skin, eyes: his eyes, smile: the mouth he has when all is well
 export function makeFace(THREE, body, { surfZ, normal, mats, cheeks, mouth, mouthMat, eyes = [], skin = null }) {
   const cur = { ...NONE, look: Object.fromEntries(PARTS.map((k) => [k, 0])) }, at = new THREE.Vector3();
@@ -36,11 +38,11 @@ export function makeFace(THREE, body, { surfZ, normal, mats, cheeks, mouth, mout
   const browM = new THREE.MeshStandardMaterial({ color: 0x6d3f26, roughness: 0.9 }), browG = new THREE.CapsuleGeometry(0.034, 0.25, 4, 12); browG.rotateZ(Math.PI / 2);
   const brows = [-1, 1].map((side) => { const g = new THREE.Group(), m = new THREE.Mesh(browG, browM); g.add(m); g.visible = false; body.add(g); return { g, side }; });
   const folds = [-1, 1].map((side) => { const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.07, 3, 6), mouthMat), x = side * 0.045, y = 1.47; at.copy(normal(x, y)); m.position.set(x, y, surfZ(x, y)).addScaledVector(at, 0.004); m.rotation.z = side * -0.16; m.visible = false; body.add(m); return m; });
-  const base = mats.map((m) => m.color.clone()), pinkAt = cheeks.color.clone(), tint = new THREE.Color(), pale = new THREE.Color(0xb4a9c9); let last = -1, lastMouth = '';
+  const base = mats.map((m) => m.color.clone()), pinkAt = cheeks.color.clone(), tint = new THREE.Color(), pale = new THREE.Color(0xb4a9c9), hot = new THREE.Color(0xd8433a); let last = -1, lastMouth = '';
   return {
     get now() { return cur; },
     update(t, dt, want) {
-      const w = want || NONE; for (const k of ['shiver', 'cross', 'sad', 'worry', 'fright', 'cold']) cur[k] += ((w[k] || 0) - cur[k]) * (1 - Math.exp(-dt * (k === 'cold' ? 0.8 : k === 'fright' ? 9 : 3))); const wake = w.asleep ? 0 : 1;
+      const w = want || NONE; for (const k of ['shiver', 'cross', 'sad', 'worry', 'fright', 'cold', 'flush']) cur[k] += ((w[k] || 0) - cur[k]) * (1 - Math.exp(-dt * (k === 'cold' || k === 'flush' ? 0.8 : k === 'fright' ? 9 : 3))); const wake = w.asleep ? 0 : 1;
       const K = cur.look, to = wake && !(w.fright > 0.4) ? lookOf(w.words, t) : null; for (const k of PARTS) K[k] += (((to && to[k]) || 0) - K[k]) * (1 - Math.exp(-dt * 5));
       const op = Math.min(1, K.open) * wake; laugh.visible = op > 0.12; mouth.visible = cur.fright * wake < 0.4 && !laugh.visible; if (laugh.visible && Math.abs(op - lastLaugh) > 0.01) { lastLaugh = op; const q = laughG.attributes.position.array; for (let i = 0; i < q.length; i++) q[i] = laughs[0][i] + (laughs[1][i] - laughs[0][i]) * op; laughG.attributes.position.needsUpdate = true; }
       // his mouth: down at the corners, or pressed thin, and it trembles when he is cold
@@ -53,7 +55,7 @@ export function makeFace(THREE, body, { surfZ, normal, mats, cheeks, mouth, mout
       for (const { top, low, side } of lids) { const down2 = Math.min(0.95, K.lid + (side < 0 ? K.wink * 0.5 : 0)) * wake, up = Math.min(0.9, K.cheek + (side < 0 ? K.wink * 0.55 : 0)) * wake; top.visible = down2 > 0.03; low.visible = up > 0.03; // the caps lie behind the eye, and come forward over it
         top.rotation.set(-1.35 + 1.55 * down2, 0, side * K.slant); low.rotation.set(Math.PI + 1.35 - 1.2 * up, 0, 0); }
       // cold goes into his skin
-      if (Math.abs(cur.cold - last) > 0.004) { last = cur.cold; mats.forEach((m, i) => { const l = base[i].r * 0.3 + base[i].g * 0.59 + base[i].b * 0.11; tint.setRGB(l * 0.5, l * 0.98, l * 1.3); m.color.copy(base[i]).lerp(tint, Math.min(1, cur.cold * 1.15) * 0.9); if (m.emissive) { m.emissive.setRGB(0.02, 0.17, 0.38); m.emissiveIntensity = cur.cold * cur.cold * 0.5; /* by way of grey, not of pink */ } }); cheeks.color.copy(pinkAt).lerp(pale, cur.cold); }
+      if (Math.abs(cur.cold + cur.flush * 3 - last) > 0.004) { last = cur.cold + cur.flush * 3; mats.forEach((m, i) => { const l = base[i].r * 0.3 + base[i].g * 0.59 + base[i].b * 0.11; tint.setRGB(l * 0.5, l * 0.98, l * 1.3); m.color.copy(base[i]).lerp(tint, Math.min(1, cur.cold * 1.15) * 0.9); if (m.emissive) { m.emissive.setRGB(0.02, 0.17, 0.38); m.emissiveIntensity = cur.cold * cur.cold * 0.5; /* by way of grey, not of pink */ } }); cheeks.color.copy(pinkAt).lerp(pale, cur.cold).lerp(hot, 0.8 * cur.flush); }
       return cur;
     },
   };

@@ -15,6 +15,7 @@ import { overlapOf, ask, skillsOf, practiseOn, KEEP_EVENTS, describeVideo } from
 import { offerItem } from './workshop.js';
 import { stageOf } from './shelf.js';
 import { kindOf } from './weathering.js';
+import { quillMerry, phaseOf as drunkPhase } from './brew.js';
 import { plan as planMake, line as makeLine, flopLine, gatherText, makeText, handmade, canGive, TOOLS } from './quillmake.js';
 import { knowsHow, waysLine, learningPublic } from './quilllearn.js';
 
@@ -22,6 +23,10 @@ export const QUILL = 'Quill';
 export const THINK_EVERY_MS = 8 * 60_000;
 // where he lives, once he lives on the island (the home Mizzle made for him)
 export const homeOf = (m) => life.quillLives(m.quill);
+// strong drink, his own or the frog's
+const merryLine = (q, now) => (quillMerry(q, now) ? 'Quill has had a good drink of something strong. He is warm to the ends of his spines, his feet are not all going the same way, and he says rather more than he means to.' : '');
+const DRUNK = { merry: 'very pleased with everything, and loud', weepy: 'sorry for everything, and close to tears', sleepy: 'half asleep on his feet' };
+const drunkLine = (m) => { const p = drunkPhase(m); return p && p.id !== 'glow' ? `The frog is not himself: he has been drinking something strong. He is ${DRUNK[p.way]}, he hiccups, ${p.id === 'merry' ? 'and he sways a little' : 'and he cannot keep his feet or finish what he begins to say'}.` : ''; };
 const qat = (m, now, sim) => life.quillAt(now, sim.seed, { home: homeOf(m), doing: m.quill && m.quill.doing });
 export const STAY_MIN_BOND = 50, STAY_SURE_BOND = 75;
 const hasModel = (env) => !!(env.GEMINI_API_KEY || env.ANTHROPIC_API_KEY);
@@ -164,7 +169,7 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
     `Right now you are ${qat(m, now, sim).label}. It is ${seasonOf(now)}.`,
     broughtBy(m, q).length ? `Things you have already found or given away, so they are old news: ${[...broughtBy(m, q), ...(q.finds || []).map((f) => f.name)].slice(-10).join(', ')}.` : '',
     frogNews(m) ? `What the frog has been trying with its hands lately, as far as you know: ${frogNews(m)}` : '',
-    quillTrip(q, now),
+    quillTrip(q, now), merryLine(q, now),
     (q.did || []).length ? `What you have really been doing, newest last:\n${didLines(q).map((x) => `- ${x}`).join('\n')}` : `What has happened on your rounds since you last stopped to think: ${whatHappened(sim, now).join('; ')}.`,
     coldNose(m, now),
     q.camp && q.camp.home ? '' : homeLine(q),
@@ -261,6 +266,7 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
   const user = [...whisperLines(m.quill, now), 
     quillTrip(q, now) ? `How Quill is (said to Quill): ${quillTrip(q, now)}` : '',
     quillSees(m, now),
+    drunkLine(m), merryLine(q, now),
     m.trip && !m.trip.over && now - m.trip.at > 28 * 60_000 ? `The frog is not himself: he ate a strange mushroom, his eyes are enormous and what he says jumps about and hardly makes sense. It is going ${m.trip.good ? 'well' : 'badly, and he is frightened; Quill, gruffly, stays by him'}.` : '',
     (q.did || []).length ? `What Quill has really been doing, newest last:\n${didLines(q, 4).map((x) => `- ${x}`).join('\n')}` : `What has happened on Quill's rounds: ${whatHappened(sim, now).join('; ')}.`,
     coldNose(m, now) ? 'Quill can feel in his feet that a hard cold night is coming, and he may well say so.' : '',
@@ -327,6 +333,7 @@ export function quillPublic(m, now) {
     quill: {
       name: q.name, bond: Math.round(q.bond), stage: stageOf(q.bond), shelf: (q.shelf || []).length, things: (q.things || []).slice(-8).map((t) => ({ name: t.name, note: t.note })), read: (q.read || []).slice(-3).map((r) => ({ at: r.at, title: r.title })), journal: (q.journal || []).slice(-3).map((j) => ({ at: j.at, text: j.text })), plan: q.plan ? q.plan.text : null, stay: q.stay ? q.stay.state : null, home: life.quillLives(q), interests: q.interests.slice(0, 8), thought: q.thoughts.at(-1) || null, thoughts: q.thoughts.slice(-8), watched: (q.watched || []).slice(-3), waiting: (q.inbox || []).length,
       learning: learningPublic(q), doing: q.doing || null, did: (q.did || []).slice(-10), den: q.den || 1, built: (q.built || []).map((b) => ({ kind: b.kind, use: b.use, side: b.side, n: b.n, how: b.how, at: b.at })), denAt: life.quillDen(1337, q.stay && q.stay.state === 'settled' ? q.stay.home : null), fat: Math.round(q.fat ?? 45), ...campPublic(q), ...nestPublic(q),
+      merry: quillMerry(q, now),
       trip: q.trip && tripPhase(q.trip, now) && now - q.trip.at > 28 * 60_000 ? { good: !!q.trip.good } : null,
       reply: q.reply || null, replies: (q.replies || []).slice(-4), activity: life.quillAt(now, 1337, { home: homeOf(m), doing: q.doing }).label, talk: last, talks: q.talks.slice(-5).map((t) => ({ at: t.at, topic: t.topic, shared: t.shared, gift: t.gift, lines: t.lines })), gifts: q.gifts,
     },

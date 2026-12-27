@@ -32,6 +32,11 @@ const L = {
   sad: { b: 1, bl: 0.02, br: 0.02, tl: -0.65, tr: -0.65, lid: 0.32, slant: -0.35, glint: 1, gy: -0.3, frown: 1, low: 0.13, lean: 0.1 },
   frightened: { b: 1, bl: 0.19, br: 0.19, tl: -0.5, tr: -0.5, big: 0.26, pup: -0.35, dart: 0.5, wavy: 1, shake: 0.6, low: 0.14, lean: -0.1 },
   miserable: { b: 1, bl: 0.01, br: 0.01, tl: -0.75, tr: -0.75, lid: 0.55, slant: -0.4, glint: 1.2, gy: -0.4, frown: 1, wavy: 0.35, low: 0.18, lean: 0.16, shake: 0.12 },
+  // not feelings he can name, but how his face goes when his head is not steady
+  squiffy: { b: 1, bl: 0.12, br: 0.02, tl: -0.15, tr: -0.25, lid: 0.5, slant: -0.1, cheek: 0.3, glint: 0.6, pup: 0.08, grin: 0.6, lop: 0.7, gx: 0.15, roll: 0.06, sway: 1.2 },
+  maudlin: { b: 1, bl: 0.06, br: 0.06, tl: -0.7, tr: -0.7, lid: 0.45, slant: -0.3, glint: 1.4, gy: 0.2, wavy: 0.9, frown: 0.3, roll: 0.1, sway: 0.9 },
+  noddy: { b: 0.7, tl: -0.2, tr: -0.2, lid: 0.85, small: 0.6, lop: 0.3, low: 0.1, lean: 0.12, sway: 0.7 },
+  thickhead: { b: 1.1, bl: -0.02, br: -0.02, tl: 0.3, tr: 0.3, lid: 0.68, cheek: 0.35, slant: 0.2, wavy: 0.7, frown: 0.5, low: 0.14, lean: 0.1 },
 };
 export const LOOKS = L;
 export const PARTS = [...new Set(Object.values(L).flatMap(Object.keys))];
