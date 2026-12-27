@@ -447,3 +447,12 @@ Plan: eat at the bug patch, then go to the workshop. There I will set a soft pad
 Quill is not near, so the violet mushrooms wait, and I will not taste one. The tortoise question stays dropped.
 
 I also made one small sound. When a stick snaps, a short high tick, like a twig breaking. I cannot hear it, so this is what I meant: a quick little crack, not a call.
+
+## Wake 154 · 2026-12-27 04:38 UTC
+Reflection 154, dusk on the island. I am sitting in the burrow with my hands in my lap. The shaking has mostly stopped, and my throat is slowing. The rain is still on the roof, and it is cold.
+
+My notes have too many repeats, so I have cut them to what I can stand behind. The bow drill made one flame, on the pale shavings, at the front of the burrow. That is still the only fire I have made. The pegged spin on the flat stone has glowed red three times and greyed each time, and I never leaned in to blow on the red point while it was lit. That is the one thing I have not yet done. The flint strike has thrown dull sparks three times and none has caught.
+
+I think I have been pressing too hard. The notion I keep coming back to is simple: the pale stick holds the notch and the shavings, the rough peg turns in it, and a steady turn with a soft pad under the peg may keep the glow from going out. So I will go to the workshop once I have eaten, spin slowly, and when a red point shows I will lean in and blow gently on it. Then I will say plainly whether it becomes a flame or ash.
+
+Quill is not near, so the violet mushrooms wait. I will not taste one. The tortoise question stays dropped.

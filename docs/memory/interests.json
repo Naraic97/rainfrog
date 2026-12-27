@@ -3,12 +3,12 @@
   {
    "key": "friction fire",
    "name": "friction fire",
-   "strength": 5,
-   "why": "the bow drill has made one flame, on the shavings, and I want to make that happen again from my own hands; the spin still greys before I blow on it",
+   "strength": 4,
+   "why": "one flame so far, from the bow drill on the pale shavings; the spin still greys before I blow on it",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 153,
-   "mentions": 20,
+   "last": 154,
+   "mentions": 21,
    "history": [
     [
      134,
@@ -89,6 +89,10 @@
     [
      153,
      5
+    ],
+    [
+     154,
+     4
     ]
    ]
   },
@@ -96,11 +100,11 @@
    "key": "warmth in the burrow",
    "name": "warmth in the burrow",
    "strength": 3,
-   "why": "the fire at the front needs dry sticks through the wet, and the fur and oak mat take the edge off the chill",
+   "why": "the fire at the front needs dry sticks through the wet",
    "first": 131,
    "firstAt": "2026-12-25 18:31 UTC",
-   "last": 153,
-   "mentions": 21,
+   "last": 154,
+   "mentions": 22,
    "history": [
     [
      131,
@@ -184,6 +188,10 @@
     ],
     [
      153,
+     3
+    ],
+    [
+     154,
      3
     ]
    ]
@@ -277,238 +285,14 @@
    ]
   },
   {
-   "key": "flint and sparks",
-   "name": "flint and sparks",
-   "strength": 2,
-   "why": "three strikes threw dull sparks and none caught; one pinch of dry shavings is the next try",
-   "first": 143,
-   "firstAt": "2026-12-26 14:35 UTC",
-   "last": 153,
-   "mentions": 10,
-   "history": [
-    [
-     143,
-     3
-    ],
-    [
-     144,
-     3
-    ],
-    [
-     145,
-     3
-    ],
-    [
-     146,
-     3
-    ],
-    [
-     147,
-     3
-    ],
-    [
-     148,
-     2
-    ],
-    [
-     149,
-     2
-    ],
-    [
-     150,
-     2
-    ],
-    [
-     151,
-     2
-    ],
-    [
-     153,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "hedgehogs",
-   "name": "hedgehogs",
-   "strength": 2,
-   "why": "Quill lives near; I want to ask him about the tall ones' coverings",
-   "first": 53,
-   "firstAt": "2026-12-21 04:02 UTC",
-   "last": 153,
-   "mentions": 89,
-   "history": [
-    [
-     105,
-     2
-    ],
-    [
-     106,
-     2
-    ],
-    [
-     107,
-     2
-    ],
-    [
-     108,
-     2
-    ],
-    [
-     109,
-     2
-    ],
-    [
-     110,
-     2
-    ],
-    [
-     111,
-     2
-    ],
-    [
-     112,
-     2
-    ],
-    [
-     113,
-     3
-    ],
-    [
-     114,
-     3
-    ],
-    [
-     115,
-     2
-    ],
-    [
-     116,
-     2
-    ],
-    [
-     119,
-     2
-    ],
-    [
-     121,
-     2
-    ],
-    [
-     123,
-     2
-    ],
-    [
-     124,
-     2
-    ],
-    [
-     126,
-     2
-    ],
-    [
-     127,
-     2
-    ],
-    [
-     128,
-     2
-    ],
-    [
-     129,
-     2
-    ],
-    [
-     130,
-     2
-    ],
-    [
-     131,
-     2
-    ],
-    [
-     132,
-     2
-    ],
-    [
-     134,
-     2
-    ],
-    [
-     135,
-     2
-    ],
-    [
-     136,
-     2
-    ],
-    [
-     138,
-     2
-    ],
-    [
-     139,
-     2
-    ],
-    [
-     141,
-     2
-    ],
-    [
-     142,
-     2
-    ],
-    [
-     143,
-     2
-    ],
-    [
-     144,
-     2
-    ],
-    [
-     145,
-     2
-    ],
-    [
-     146,
-     2
-    ],
-    [
-     147,
-     2
-    ],
-    [
-     148,
-     2
-    ],
-    [
-     149,
-     2
-    ],
-    [
-     150,
-     2
-    ],
-    [
-     151,
-     2
-    ],
-    [
-     153,
-     2
-    ]
-   ]
-  },
-  {
    "key": "violet mushrooms",
    "name": "violet mushrooms",
    "strength": 2,
    "why": "waiting for Quill to say which are safe",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 153,
-   "mentions": 35,
+   "last": 154,
+   "mentions": 36,
    "history": [
     [
      117,
@@ -649,6 +433,10 @@
     [
      153,
      2
+    ],
+    [
+     154,
+     2
     ]
    ]
   },
@@ -656,11 +444,11 @@
    "key": "roof leak",
    "name": "roof leak",
    "strength": 2,
-   "why": "the rain gets in along the middle seam, halfway back; I keep the fire and shavings away from it",
+   "why": "the rain gets in along the middle seam; I keep the fire and shavings away from it",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 153,
-   "mentions": 17,
+   "last": 154,
+   "mentions": 18,
    "history": [
     [
      134,
@@ -729,133 +517,9 @@
     [
      153,
      2
-    ]
-   ]
-  },
-  {
-   "key": "tall grey bird",
-   "name": "tall grey bird",
-   "strength": 2,
-   "why": "It comes to the water and watches me. I stay out of its way.",
-   "first": 119,
-   "firstAt": "2026-12-25 00:24 UTC",
-   "last": 151,
-   "mentions": 29,
-   "history": [
-    [
-     119,
-     2
     ],
     [
-     120,
-     2
-    ],
-    [
-     121,
-     2
-    ],
-    [
-     122,
-     2
-    ],
-    [
-     123,
-     2
-    ],
-    [
-     124,
-     2
-    ],
-    [
-     126,
-     2
-    ],
-    [
-     127,
-     2
-    ],
-    [
-     128,
-     2
-    ],
-    [
-     129,
-     2
-    ],
-    [
-     130,
-     2
-    ],
-    [
-     131,
-     2
-    ],
-    [
-     133,
-     2
-    ],
-    [
-     134,
-     2
-    ],
-    [
-     135,
-     2
-    ],
-    [
-     138,
-     2
-    ],
-    [
-     139,
-     2
-    ],
-    [
-     140,
-     2
-    ],
-    [
-     141,
-     2
-    ],
-    [
-     142,
-     2
-    ],
-    [
-     143,
-     2
-    ],
-    [
-     144,
-     2
-    ],
-    [
-     145,
-     2
-    ],
-    [
-     146,
-     2
-    ],
-    [
-     147,
-     2
-    ],
-    [
-     148,
-     2
-    ],
-    [
-     149,
-     2
-    ],
-    [
-     150,
-     2
-    ],
-    [
-     151,
+     154,
      2
     ]
    ]
@@ -3213,6 +2877,366 @@
    ]
   },
   {
+   "key": "flint and sparks",
+   "name": "flint and sparks",
+   "strength": 1,
+   "why": "three strikes, none caught; one pinch of dry shavings is the next try",
+   "first": 143,
+   "firstAt": "2026-12-26 14:35 UTC",
+   "last": 154,
+   "mentions": 11,
+   "history": [
+    [
+     143,
+     3
+    ],
+    [
+     144,
+     3
+    ],
+    [
+     145,
+     3
+    ],
+    [
+     146,
+     3
+    ],
+    [
+     147,
+     3
+    ],
+    [
+     148,
+     2
+    ],
+    [
+     149,
+     2
+    ],
+    [
+     150,
+     2
+    ],
+    [
+     151,
+     2
+    ],
+    [
+     153,
+     2
+    ],
+    [
+     154,
+     1
+    ]
+   ]
+  },
+  {
+   "key": "hedgehogs",
+   "name": "hedgehogs",
+   "strength": 1,
+   "why": "Quill lives near; I want to ask him about the tall ones' coverings",
+   "first": 53,
+   "firstAt": "2026-12-21 04:02 UTC",
+   "last": 154,
+   "mentions": 90,
+   "history": [
+    [
+     106,
+     2
+    ],
+    [
+     107,
+     2
+    ],
+    [
+     108,
+     2
+    ],
+    [
+     109,
+     2
+    ],
+    [
+     110,
+     2
+    ],
+    [
+     111,
+     2
+    ],
+    [
+     112,
+     2
+    ],
+    [
+     113,
+     3
+    ],
+    [
+     114,
+     3
+    ],
+    [
+     115,
+     2
+    ],
+    [
+     116,
+     2
+    ],
+    [
+     119,
+     2
+    ],
+    [
+     121,
+     2
+    ],
+    [
+     123,
+     2
+    ],
+    [
+     124,
+     2
+    ],
+    [
+     126,
+     2
+    ],
+    [
+     127,
+     2
+    ],
+    [
+     128,
+     2
+    ],
+    [
+     129,
+     2
+    ],
+    [
+     130,
+     2
+    ],
+    [
+     131,
+     2
+    ],
+    [
+     132,
+     2
+    ],
+    [
+     134,
+     2
+    ],
+    [
+     135,
+     2
+    ],
+    [
+     136,
+     2
+    ],
+    [
+     138,
+     2
+    ],
+    [
+     139,
+     2
+    ],
+    [
+     141,
+     2
+    ],
+    [
+     142,
+     2
+    ],
+    [
+     143,
+     2
+    ],
+    [
+     144,
+     2
+    ],
+    [
+     145,
+     2
+    ],
+    [
+     146,
+     2
+    ],
+    [
+     147,
+     2
+    ],
+    [
+     148,
+     2
+    ],
+    [
+     149,
+     2
+    ],
+    [
+     150,
+     2
+    ],
+    [
+     151,
+     2
+    ],
+    [
+     153,
+     2
+    ],
+    [
+     154,
+     1
+    ]
+   ]
+  },
+  {
+   "key": "tall grey bird",
+   "name": "tall grey bird",
+   "strength": 1,
+   "why": "it comes to the water; I stay out of its way",
+   "first": 119,
+   "firstAt": "2026-12-25 00:24 UTC",
+   "last": 154,
+   "mentions": 30,
+   "history": [
+    [
+     119,
+     2
+    ],
+    [
+     120,
+     2
+    ],
+    [
+     121,
+     2
+    ],
+    [
+     122,
+     2
+    ],
+    [
+     123,
+     2
+    ],
+    [
+     124,
+     2
+    ],
+    [
+     126,
+     2
+    ],
+    [
+     127,
+     2
+    ],
+    [
+     128,
+     2
+    ],
+    [
+     129,
+     2
+    ],
+    [
+     130,
+     2
+    ],
+    [
+     131,
+     2
+    ],
+    [
+     133,
+     2
+    ],
+    [
+     134,
+     2
+    ],
+    [
+     135,
+     2
+    ],
+    [
+     138,
+     2
+    ],
+    [
+     139,
+     2
+    ],
+    [
+     140,
+     2
+    ],
+    [
+     141,
+     2
+    ],
+    [
+     142,
+     2
+    ],
+    [
+     143,
+     2
+    ],
+    [
+     144,
+     2
+    ],
+    [
+     145,
+     2
+    ],
+    [
+     146,
+     2
+    ],
+    [
+     147,
+     2
+    ],
+    [
+     148,
+     2
+    ],
+    [
+     149,
+     2
+    ],
+    [
+     150,
+     2
+    ],
+    [
+     151,
+     2
+    ],
+    [
+     154,
+     1
+    ]
+   ]
+  },
+  {
    "key": "sod houses",
    "name": "sod houses",
    "strength": 1,
@@ -4659,19 +4683,19 @@
  ],
  "wants": [
   {
-   "text": "to lean in and blow gently on the red point of the pegged dust while it is still lit, to see whether it becomes a flame",
+   "text": "to lean in and blow gently on a red point of the pegged dust while it is still lit, to see whether it becomes a flame",
    "first": 148,
-   "last": 153
+   "last": 154
   },
   {
    "text": "to strike the flint once more, over one pinch of dry shavings",
    "first": 134,
-   "last": 153
+   "last": 154
   },
   {
    "text": "to keep the fire fed with dry sticks through the wet",
    "first": 142,
-   "last": 153
+   "last": 154
   }
  ],
  "pastWants": [

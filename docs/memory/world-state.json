@@ -1,32 +1,44 @@
 {
- "t": 1798339116405,
+ "t": 1798346331929,
  "pos": {
+  "name": "the burrow",
   "x": 6.97,
-  "z": -5.81
+  "z": -5.81,
+  "uses": {
+   "nap": {
+    "doing": "napping in the burrow",
+    "minutes": 30,
+    "cooldown": 90,
+    "restores": {
+     "rest": 35,
+     "comfort": 10
+    }
+   }
+  }
  },
  "yaw": 2.265675706419477,
  "needs": {
-  "belly": 68.56766861621762,
-  "rest": 80.57077524536584,
-  "social": 55.48156273221423,
-  "curiosity": 97.23413525611029,
+  "belly": 66.14809083843978,
+  "rest": 95.32992571826689,
+  "social": 60.213769314648204,
+  "curiosity": 98.96388333333331,
   "comfort": 100
  },
  "cooldowns": {
   "berrybush:pick": 1798322969176.2346,
   "greet:v332983": 1798120027069.617,
   "greet:v332984": 1798128555292.6953,
-  "shallows:forage": 1798337759366.945,
+  "shallows:forage": 1798347999905.8267,
   "wander": 1798338746091.221,
-  "think": 1798335469428.6667,
-  "workshop:workbench": 1798337599116,
+  "think": 1798347896397.3271,
+  "workshop:workbench": 1798341209173,
   "bugpatch:feed": 1798340177912.6196,
   "cafe:browse": 1798249083143.4026,
   "greet:v332985": 1798130866265.7139,
   "greet:quill": 1798165328937.4507,
   "greet:v332987": 1798141772984.723,
   "stream:dip": 1798135757426,
-  "log:grub": 1798293770974.1548,
+  "log:grub": 1798348223713.2412,
   "burrow:nap": 1798245529443.631,
   "shrine:offerings": 1798321002037.2356,
   "touch:cmxudcq9e": 1798146048015.2517,
@@ -44,11 +56,12 @@
   "nook:readbook": 1798260195077.3853,
   "stray:southwest": 1798710586454.0747,
   "shore:comb": 1798224939942.2556,
-  "burrow:in": 1798339574143.6235,
+  "burrow:in": 1798347236397.3271,
   "greet:v333011": 1798271519456.5881,
   "stray:northeast": 1798813133516.05,
   "greet:v333018": 1798312469179.4229,
-  "touch:cmy3xkt0e": 1798305457134.011
+  "touch:cmy3xkt0e": 1798305457134.011,
+  "greet:v333026": 1798354197035.3462
  },
  "queue": [
   {
@@ -56,21 +69,21 @@
    "place": "bugpatch"
   },
   {
-   "a": "use",
+   "a": "go",
    "place": "workshop"
   },
   {
    "a": "think",
-   "text": "I will lean in and blow on the red point while it is still lit, not after it greys."
+   "text": "spinning slowly on a soft pad of reed, and blowing on any red point before it greys"
   }
  ],
  "recent": [
-  "use:workshop",
-  "think",
-  "use:workshop",
-  "use:mailbox",
   "go",
-  "wander",
+  "use:shallows",
+  "go",
+  "use:log",
+  "go",
+  "think",
   "go",
   "go"
  ],
@@ -79,49 +92,43 @@
   "place": "burrow",
   "segs": [
    {
-    "k": "walk",
-    "start": 1798338927219,
-    "end": 1798338928427.3333,
-    "from": {
-     "x": 6.97,
-     "z": -5.81
-    },
-    "to": {
-     "x": 5.856210137381787,
-     "z": -4.881575451676927
-    }
-   },
-   {
     "k": "do",
-    "start": 1798338928427.3333,
-    "end": 1798339408427.3333,
+    "start": 1798346181393.9585,
+    "end": 1798346661393.9585,
     "at": {
-     "x": 5.856210137381787,
-     "z": -4.881575451676927
+     "name": "the burrow",
+     "x": 6.97,
+     "z": -5.81,
+     "uses": {
+      "nap": {
+       "doing": "napping in the burrow",
+       "minutes": 30,
+       "cooldown": 90,
+       "restores": {
+        "rest": 35,
+        "comfort": 10
+       }
+      }
+     }
     },
     "planned": 480000,
     "use": "stay",
-    "what": "door",
+    "what": "sit",
     "place": "burrow",
-    "doing": "sitting in the mouth of the burrow, watching the rain",
-    "face": {
-     "x": 0.8249524821064105,
-     "z": -0.6876576644244254
-    },
+    "doing": "sitting quietly in the burrow",
     "restores": {
-     "comfort": 10,
-     "curiosity": 5
+     "comfort": 10
     },
     "cooldownKey": "burrow:in",
     "cooldownMs": 1500000
    }
   ],
-  "start": 1798338927219,
-  "end": 1798339408427.3333,
+  "start": 1798346181393.9585,
+  "end": 1798346661393.9585,
   "intent": {
    "a": "stay",
-   "what": "door",
-   "said": "spinning the rough peg in the pale stick with the bow, cord wound tight, watching for a red point"
+   "what": "sit",
+   "said": "resting until my throat slows, turning the pale stick over in my hands and looking at its notch"
   }
  },
  "seed": 1337,
@@ -135,14 +142,14 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798338552715,
-  "kind": "drizzle",
-  "code": 51,
-  "tempC": 5.3,
-  "rainMm": 0.13,
-  "windKmh": 31,
-  "windFrom": 233,
-  "cloud": 82,
+  "at": 1798345963897,
+  "kind": "overcast",
+  "code": 3,
+  "tempC": 5.7,
+  "rainMm": 0,
+  "windKmh": 22,
+  "windFrom": 196,
+  "cloud": 83,
   "day": true,
   "humidity": 79,
   "own": true
@@ -178,7 +185,7 @@
    "z": -11.681,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798339107916,
+   "watered": 1798346275880,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -573,15 +580,16 @@
    "z": 5.26,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798339107916,
+   "watered": 1798346275880,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 104.14405490890435,
+   "grown": 106.15955530208069,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798339107916,
-   "sawLook": "a small bush of thin upright shoots, too young to spare more than one or two"
+   "grownAt": 1798346275880,
+   "sawLook": "a small bush of thin upright shoots, too young to spare more than one or two",
+   "bitten": 1
   },
   {
    "id": "cmy046e4f",
@@ -1778,12 +1786,12 @@
    "name": "drum tuning"
   },
   {
-   "key": "plant fibres",
-   "name": "plant fibres"
-  },
-  {
    "key": "tall grey bird",
    "name": "tall grey bird"
+  },
+  {
+   "key": "plant fibres",
+   "name": "plant fibres"
   },
   {
    "key": "calls",
@@ -1897,7 +1905,7 @@
   "shallows": 6
  },
  "gear": null,
- "flow": 0.7642048058068062,
+ "flow": 0.83,
  "qctx": {
   "home": null,
   "doing": {
@@ -1913,15 +1921,15 @@
   }
  },
  "ate": [
-  "bugpatch",
-  "berrybush",
   "wood",
   "bugpatch",
   "shallows",
-  "bugpatch"
+  "bugpatch",
+  "shallows",
+  "log"
  ],
  "fireAt": null,
- "chill": 79,
+ "chill": 85,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -1931,7 +1939,7 @@
   "wood",
   "sands"
  ],
- "strain": 56,
+ "strain": 32,
  "walls": [
   {
    "x": -4.16,
@@ -1976,15 +1984,16 @@
   "moth": 17,
   "owl": 5,
   "mouse": 39,
-  "toad": 17
+  "toad": 17,
+  "snail": 7
  },
  "stray": null,
- "rainAt": 1798339047493,
+ "rainAt": 1798345903337,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798338855219,
+  "at": 1798346145428,
   "words": [
-   "restless"
+   "uneasy"
   ]
  },
  "bookRest": 0,
@@ -1993,31 +2002,33 @@
    "p75",
    "p69",
    "p87",
-   "p80",
    "p91",
-   "p92"
+   "p92",
+   "p80"
   ],
   "bed": "the flat mat of crisp oak leaves pressed",
   "damp": false,
   "read": null
  },
- "stayed": "door",
+ "stayed": "sit",
  "names": {
   "stream": "the running water"
  },
  "spaced": 1,
  "trod": {
-  "0,-1": 1798338927219,
-  "-2,0": 1798337299116,
-  "1,-2": 1798334159366.945,
+  "0,-1": 1798346181393.9585,
+  "-2,0": 1798346133669.5374,
+  "1,-2": 1798344399905.8267,
   "-1,0": 1798338266091.221,
-  "-1,-2": 1798337564591.5693
+  "-1,-2": 1798337564591.5693,
+  "0,0": 1798343397035.3462,
+  "1,-1": 1798345223713.2412
  },
  "skills": [
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 830.52,
+   "xp": 834.52,
    "level": 5
   },
   {
@@ -2087,15 +2098,15 @@
    "level": 5
   },
   {
-   "key": "plant fibres",
-   "name": "plant fibres",
-   "xp": 198.9,
+   "key": "tall grey bird",
+   "name": "tall grey bird",
+   "xp": 199,
    "level": 5
   },
   {
-   "key": "tall grey bird",
-   "name": "tall grey bird",
-   "xp": 195,
+   "key": "plant fibres",
+   "name": "plant fibres",
+   "xp": 198.9,
    "level": 5
   },
   {
@@ -2119,7 +2130,7 @@
   {
    "key": "tortoise under water",
    "name": "tortoise under water",
-   "xp": 95.5,
+   "xp": 97.5,
    "level": 3
   },
   {
@@ -2231,5 +2242,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798339127297
+ "plannedAt": 1798346343492
 }

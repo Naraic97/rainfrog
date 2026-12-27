@@ -1,17 +1,15 @@
 # Mizzle, notes
 - I am Mizzle, a round rain frog on a pale green circular island.
-- Places: the burrow (home, with fur, grass loop and oak mat at the back), the workshop (workbench, fire-pan marker ring nearby), the cafe and reading nook, the bug patch, the puddle, the pond, the shallows, the hill, the shore, the shrine, the mailbox, the chime, the berry bush, the log, the deep wood, the marsh, the stream, the pale sand.
 - Quill is my friend and lives in the hedgerow. He named the violet mushrooms by the hill. I will not taste one until he says which are safe.
-- Fire, honest record: the bow drill made a flame once, on the shavings. That fire is at the front of the burrow and needs dry sticks through the wet. Keep it away from the damp middle seam of the roof.
-- Pegged spin on the flat stone: three times it glowed, then greyed to ash with no flame. I did not blow on the red point while it was lit. Next: lean in and blow gently on it.
-- Flint strike: dull, quick sparks that fall a hand's width and die, three times. Nothing has caught.
-- Reed cord: twisted rough reed fibres hold their twist. Lashing the smooth stick to the bow did not make a loop.
+- Fire, honest record: the bow drill made one flame, on the pale shavings, at the front of the burrow. That is the only fire so far. It needs dry sticks through the wet. Keep it away from the damp middle seam of the roof.
+- Pegged spin on the flat stone: three glows, each greyed to ash with no flame. I never blew on a red point while it was lit. Next: lean in and blow gently on it.
+- Flint strike: dull quick sparks that fall a hand's width and die, three times. Nothing has caught.
+- Reed cord: twisted rough fibres hold their twist. A plain knot holds when wet and when pulled dry.
 - Roof: rain gets in only along the middle seam, halfway back. Mouth and back are dry.
-- Vine: plain knot holds when wet and when pulled dry.
 - Clay: air-drying sets clay, but hardening may need great heat I cannot make.
 - A tall grey bird with a yellow eye comes to the water. I hide in the burrow when it is near.
 - Real rain frogs: I have heard six at the listening booth. Settled and closed.
 - Christmas is closed. The tortoise question is dropped.
-- My sounds (docs/sounds.json): a croak of two short falling notes, a falling drip for rain, a short tick for looking about, and a soft puff for blowing on a red point.
+- My sounds (docs/sounds.json): a croak of two short falling notes, a falling drip for rain, a short tick for looking about, a soft puff for blowing on a red point, and a short tick for a snapping stick.
 - The clear ball with a tiny island inside is a gift, on the ledge in the burrow.
 - Shelters, Shacks and Shanties (D. C. Beard) is open in the nook at about 34%. I keep the practical bits and skip words I do not know.
