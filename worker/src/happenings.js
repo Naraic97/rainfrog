@@ -66,7 +66,7 @@ export function restingPlace(h, rnd, quill) {
   if (h.from === 'pine') { const l = REAL.filter((t) => t.kind === 'pine' && Math.hypot(t.x, t.z) < 15 * K), t = l[Math.floor(rnd() * l.length)]; for (let i = 0; t && i < 12; i++) { const a = rnd() * 6.283, r = 0.8 + rnd() * 0.7, x = r2(t.x + Math.cos(a) * r), z = r2(t.z + Math.sin(a) * r); if (!nearWater(x, z, 0.3) && !underBuilding(x, z, 0.3)) return { x, z, place: nearestPlace(x, z), under: true }; } return null; }
   if (h.at === 'quill') return quill ? { x: r2(quill.x + 0.4), z: r2(quill.z + 0.3), place: nearestPlace(quill.x, quill.z) } : null;
   const id = h.at[Math.floor(rnd() * h.at.length)], p = life.PLACES[id]; if (id === 'sands' || id === 'shore') return tideLine(id, rnd);
-  for (let i = 0; i < 16; i++) { const a = rnd() * 6.283, r = 1.3 + rnd() * 1.1, x = r2(p.x + Math.cos(a) * r), z = r2(p.z + Math.sin(a) * r); if (Math.hypot(x, z) < 23 * K && !underBuilding(x, z, 0.4) && (id === 'pond' || id === 'shallows' || !nearWater(x, z, 0.1)) && !life.inHome({ x, z })) return { x, z, place: id }; }
+  for (let i = 0; i < 16; i++) { const a = rnd() * 6.283, r = 1.3 + rnd() * 1.1, x = r2(p.x + Math.cos(a) * r), z = r2(p.z + Math.sin(a) * r); if (life.inland(x, z) > 1.2 && !underBuilding(x, z, 0.4) && (id === 'pond' || id === 'shallows' || !nearWater(x, z, 0.1)) && !life.inHome({ x, z })) return { x, z, place: id }; }
   return null;
 }
 // the tree that the sky set alight was never a fire of his

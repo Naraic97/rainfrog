@@ -2,7 +2,7 @@
 // something woven, or something left lying there with a way in that is hard to find from the inside. He is told only what can be seen from the bank.
 import { unlessNot } from './trip.js';
 import * as life from '../../docs/life.js';
-import { nearWater, streamAt, POND } from '../../docs/terrain.js';
+import { nearWater, streamAt, lakeOut, brookAt, POND } from '../../docs/terrain.js';
 import { BEASTS } from '../../docs/fish.js';
 import { atSea } from './salt.js';
 import { kindOf } from './weathering.js';
@@ -10,8 +10,8 @@ import { isSpear, tipOf, bite, knock } from './points.js';
 const H = 3600_000, r2 = (v) => Math.round(v * 100) / 100, near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), bare = (n) => String(n || '').replace(/^(a|an|some|the)\s+/i, '');
 // most: how many can live there. day: how many come back in a day. hand/point/net: the chance of one in a go. in: how readily it goes into a trap, an hour
 export const KINDS = {
-  fish: { where: ['pond', 'marsh'], most: 7, day: 1.6, hand: 0.04, point: 0.14, net: 0.36, in: 0.1, name: 'a small silver fish with spines on its back', note: 'As long as his hand, silver and green, with three sharp spines that it can put up or fold away.', belly: 15, traits: ['small', 'slippery'] },
-  shrimps: { where: ['stream'], most: 9, day: 5, hand: 0.42, point: 0, net: 0.6, in: 0.12, name: 'a few small curled shrimps', note: 'Curled up on their sides, brown and nearly clear, and still flicking.', belly: 9, traits: ['small', 'light'] },
+  fish: { where: ['pond', 'marsh', 'lake'], most: 7, day: 1.6, hand: 0.04, point: 0.14, net: 0.36, in: 0.1, name: 'a small silver fish with spines on its back', note: 'As long as his hand, silver and green, with three sharp spines that it can put up or fold away.', belly: 15, traits: ['small', 'slippery'] },
+  shrimps: { where: ['stream', 'lake'], most: 9, day: 5, hand: 0.42, point: 0, net: 0.6, in: 0.12, name: 'a few small curled shrimps', note: 'Curled up on their sides, brown and nearly clear, and still flicking.', belly: 9, traits: ['small', 'light'] },
   crayfish: { where: ['stream'], most: 3, day: 0.35, hand: 0.16, point: 0.12, net: 0.2, in: 0.07, name: 'a small brown crayfish', note: 'A hard brown shell in rings, long feelers, and two claws that it holds up at him.', belly: 18, traits: ['hard', 'small'], nips: true },
   prawns: { where: ['shore'], most: 9, day: 6, hand: 0.24, point: 0, net: 0.55, in: 0.12, name: 'some clear little sea shrimps', note: 'So clear that he can see right into them. They smell of the shore.', belly: 9, traits: ['small', 'light'] },
   crabs: { where: ['shore'], most: 4, day: 0.8, hand: 0.24, point: 0.1, net: 0.2, in: 0.09, name: 'a small green crab', note: 'It goes sideways, and has a claw for whatever comes near.', belly: 14, traits: ['hard', 'small'], nips: true },
@@ -22,7 +22,7 @@ const itemOf = (k) => ({ name: KINDS[k].name, note: KINDS[k].note, traits: KINDS
 const handfuls = (got) => { const seen = {}; for (const k of got) seen[k] = (seen[k] || 0) + 1; return Object.keys(seen).slice(0, 3).flatMap((k) => (seen[k] === 1 ? [itemOf(k)] : LOOK[k] === 'shrimps' ? [{ ...itemOf(k), name: k === 'shrimps' ? 'a good handful of small curled shrimps' : 'a good handful of clear little sea shrimps', lots: Math.min(3, seen[k]) }] : Array.from({ length: Math.min(2, seen[k]) }, () => itemOf(k)))).slice(0, 4); };
 export const fresh = () => ({ fish: 6, shrimps: 7, crayfish: 2, prawns: 8, crabs: 3 });
 const OF = { fish: /\bfish(?:es)?\b(?! ?trap)|\bsilver\b/i, shrimps: /\bshrimps?\b/i, crayfish: /\b(crayfish|crawfish|claws?|clawed)\b/i, crabs: /\bcrabs?\b/i, prawns: /\b(shrimps?|prawns?)\b/i };
-export const waterAt = (p, m) => (atSea(p) && near(p, life.PLACES.marsh) > 5 ? 'shore' : streamAt(p.x, p.z).d < 1.7 && m.stream && m.stream.on && m.stream.level > 0.06 ? 'stream' : near(p, life.PLACES.marsh) < 6 ? 'marsh' : nearWater(p.x, p.z, 1.8) || near(p, life.PLACES.shallows) < 2.5 ? 'pond' : null);
+export const waterAt = (p, m) => (atSea(p) && near(p, life.PLACES.marsh) > 5 ? 'shore' : streamAt(p.x, p.z).d < 1.7 && m.stream && m.stream.on && m.stream.level > 0.06 ? 'stream' : near(p, life.PLACES.marsh) < 6 ? 'marsh' : lakeOut(p.x, p.z) < 1.8 || brookAt(p.x, p.z).d < 1.5 ? 'lake' : nearWater(p.x, p.z, 1.8) || near(p, life.PLACES.shallows) < 2.5 ? 'pond' : null);
 const lives = (w) => Object.keys(KINDS).filter((k) => KINDS[k].where.includes(w));
 const CATCH = /\b(catch\w*|grab\w*|snatch\w*|scoop\w*|net|spear\w*|stab\w*|jab\w*|hunt\w*|fish(?:ing)?|get hold|take|pick up|lift|turn\w*|look under|feel (?:about |around )?under|reach|pounce|chase)\b/i, PREY = /\b(fish|shrimps?|prawns?|crayfish|crawfish|crabs?|creatures?|clawed|things? (?:in|under)|something (?:in|under|alive)|swimm\w+|under (?:the |a |some )?(?:stones?|rocks?))\b/i;
 const WOVEN = /\b(net|basket|creel|trap|sieve|scoop|scooped|bag|cage|weel)\b/i, POINT = /\b(spear|harpoon|pointed|sharp(?:ened)? (?:stick|branch|rod)|prong\w*)\b/i, LINE = /\b(line|cord|string|thread)\b/i, HOOK = /\b(hook|thorn|gorge)\b/i;
@@ -62,7 +62,7 @@ export function fishStep(sim, m, now, rnd = Math.random) {
   const pool = m.pool || fresh(), dt = Math.min(6, (now - (m.poolAt || now)) / H); if (m.pool && dt < 0.08) return m;
   const next = Object.fromEntries(Object.keys(KINDS).map((k) => [k, r2(Math.min(KINDS[k].most, (pool[k] || 0) + (KINDS[k].day * dt) / 24 * (pool[k] > 0 ? 1 : 0.4)))])), p = life.pose(sim, now); let events = m.events || [];
   const out = (m.out || []).map((i) => {
-    const w = i.place === 'shallows' ? 'pond' : i.place; if (!isTrap(i) || !['pond', 'stream', 'shore', 'marsh'].includes(w)) return i; if (w === 'stream' && !(m.stream && m.stream.level > 0.06)) return i;
+    const w = i.place === 'shallows' ? 'pond' : i.place; if (!isTrap(i) || !['pond', 'stream', 'shore', 'marsh', 'lake'].includes(w)) return i; if (w === 'stream' && !(m.stream && m.stream.level > 0.06)) return i;
     const neck = i.neck || NECK.test(`${i.name} ${i.note || ''}`); let caught = [...(i.caught || [])];
     // they come in, and unless the way in is hard to find from the inside, they go out again
     caught = caught.filter(() => neck || rnd() > 1 - Math.exp(-dt * 0.5));

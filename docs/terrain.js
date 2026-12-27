@@ -2,8 +2,8 @@
 // so everything that sits on the ground agrees about how high the ground is.
 // All of it is worked out on the first drawing of the island, and at the end of the file it is laid out where it is now (widen.js).
 // `drawn` has the same things as they are on that drawing, for whatever is placed on it by dice. (The land over the water is the same on both.)
-import { narrow, moved } from './widen.js?v=20261221zzzzzzzzzzzb';
-import { DRAWN as PLACES, PLACES as NOW, CAFE_DRAWN as CAFE, ISLE, tideAt } from './life.js?v=20261221zzzzzzzzzzzb';
+import { narrow, moved, inland, K } from './widen.js?v=20261221zzzzzzzzzzzc';
+import { DRAWN as PLACES, PLACES as NOW, CAFE_DRAWN as CAFE, ISLE, tideAt } from './life.js?v=20261221zzzzzzzzzzzc';
 
 const POND = { x: 9.2, z: -8.6, r: 3.3 }; // the middle and the radius of the water
 export const WATER_Y = -0.1;
@@ -49,10 +49,11 @@ function rawHeight(x, z) {
 
 // the hill he looks out from: part of the ground, so he goes over it and not through it
 const knoll = (x, z) => 1.35 * (1 - smooth(0.3, 3.2, Math.hypot(x - KNOLL.x, z - KNOLL.z)));
-const bareHeight = (x, z) => (x > 45 ? isleHeight(x, z) : withSand(x, z, plainHeight(x, z) + knoll(x, z)));
-const heightAt = (x, z) => { const h = bareHeight(x, z); if (x < 18 || x > 25 || z > -3 || z < -11) return h; const r = rockAt(x, z); return r === null ? h : inHollow(x, z) ? r : Math.max(h, r); };
+// now: { r, west } for the land as it is, which reaches further out than that drawing did: how far out the spot counts as for the coast, and what lies out west there (see the end of the file)
+const bareHeight = (x, z, now) => (x > 45 ? isleHeight(x, z) : withSand(x, z, plainHeight(x, z, now) + knoll(x, z)));
+const heightAt = (x, z, now) => { const h = bareHeight(x, z, now); if (x < 18 || x > 25 || z > -3 || z < -11) return h; const r = rockAt(x, z); return r === null ? h : inHollow(x, z) ? r : Math.max(h, r); };
 const inHollow = (x, z, m = 1.12) => ROCK_POOLS.some((p) => Math.hypot(x - p.x, z - p.z) < p.r * m);
-const underRock = (x, z) => { const h = bareHeight(x, z); return inHollow(x, z, 1.5) ? Math.min(h, -0.78) : h; }; // the sand as it is drawn: it has to lie deeper than the bottom of the hollows
+const underRock = (x, z, now) => { const h = bareHeight(x, z, now); return inHollow(x, z, 1.5) ? Math.min(h, -0.78) : h; }; // the sand as it is drawn: it has to lie deeper than the bottom of the hollows
 // the back of dark rock at the end of the beach that faces the stony shore. It is under the sea when the tide is in, and there are a hollow in it that keeps its water when it goes out
 const RA = Math.atan2(PLACES.sands.z, PLACES.sands.x) + 0.18, RR = 23.05;
 const ROCKS = { x: Math.cos(RA) * RR, z: Math.sin(RA) * RR, ux: Math.cos(RA), uz: Math.sin(RA), out: 0.95, along: 1.25, top: -0.31 };
@@ -86,16 +87,16 @@ export function isleHeight(x, z) {
   return h * (1 - smooth(11.8, 15.2, r)) - 0.75 * smooth(12.6, 15.6, r);
 }
 // the same without that hill, for where the trees were planted: they keep the marks they have always had
-function plainHeight(x, z) {
+function plainHeight(x, z, now) {
   if (x > 45) return isleHeight(x, z);
-  const h = landAt(x, z);
+  const h = landAt(x, z, now);
   if (x > 5 || z < -5 || (x > -11 && z < 9)) return h; // nowhere near it
-  const s = streamAt(x, z); if (s.d > 2.8) return h;
+  const s = streamAt(x, z, now ? longStream : drawnStream); if (s.d > 2.8) return h;
   const bank = s.y + 0.1 - 0.34 * (1 - smooth(0.24, 0.64, s.d)), k = 1 - smooth(0.7, 2.8, s.d);
   return h * (1 - k) + bank * k;
 }
 
-function landAt(x, z) {
+function landAt(x, z, now) {
   let h = rawHeight(x, z);
   // level ground round the places
   let keep = 1;
@@ -109,7 +110,7 @@ function landAt(x, z) {
     h = h * (1 - bank) + 0.12 * bank - 0.7 * bowl;
   }
   // the island goes down softly into the sea
-  const r = Math.hypot(x, z);
+  const r = now ? now.r : Math.hypot(x, z); if (now) h = now.west(h);
   h = h * (1 - smooth(21, 24.4, r) * 0.9) - 0.75 * smooth(22.8, 25, r);
   return h;
 }
@@ -126,6 +127,8 @@ const drawnStream = (() => {
   out.forEach((p, i) => { const end = 0.02 - 0.46 * (i / n) ** 2; y = Math.min(y - 0.003, Math.max(landAt(p.x, p.z) - 0.1, end)); p.y = Math.max(y, -0.44); });
   return out;
 })();
+// on the land as it is it goes on further, out to where the sea is now
+const longStream = [...drawnStream, ...[[1.8, 26.4], [2.1, 27.6], [2.3, 28.9]].map(([x, z], i) => ({ x, z, y: [-0.45, -0.52, -0.72][i] }))];
 // the nearest bit of the stream: how far off it is, and how high its water stands there
 function streamAt(x, z, STREAM = drawnStream) {
   let d2 = Infinity, y = 0, k = 0;
@@ -145,17 +148,48 @@ const nearWater = (x, z, m = 1.2) => Math.hypot(x - POND.x, z - POND.z) < POND.r
 export const FAR_HOLE = { x: 80, z: 14 };
 export const openIsle = (x, z) => { const h = isleHeight(x, z), clear = (p, r) => Math.hypot(x - p.x, z - p.z) > r; return !clear(ISLE, 11.5) && h > 0 && h < 1 && HOT_POOLS.every((p) => clear(p, p.r + 0.7)) && clear(COLD_POOL, COLD_POOL.r + 0.7) && clear(FAR_HOLE, 1) && clear(PLACES.hollow, 3.4) && clear(PLACES.mounds, 3); };
 
+// ---------- out west ----------
+// The land that was not on the first drawing: an open heath behind the high ridge, and below it a lake with a brook running in from the high ground and another running out to the sea.
+// All of this is in the measure of the island as it is.
+export const LAKE = { x: -28, z: 14, rx: 5.2, rz: 3.6, y: 0.06, deep: 0.95 }, ISLET = { x: -29.6, z: 13.2, r: 1.05 }, HEATH = { x: NOW.heath.x, z: NOW.heath.z, r: 5.6 };
+// how far it is from a spot to the edge of the lake, more or less: under 0 is in the water. The edge has small bays in it
+export const lakeOut = (x, z) => { const dx = (x - LAKE.x) / LAKE.rx, dz = (z - LAKE.z) / LAKE.rz, d = Math.hypot(dx, dz); if (d > 3) return (d - 1) * LAKE.rz; const a = Math.atan2(dz, dx), n = d / (1 + 0.05 * Math.sin(a * 3 + 0.6) + 0.035 * Math.sin(a * 5 + 2)); return (n - 1) * (LAKE.rx * LAKE.rz) / Math.hypot(LAKE.rz * Math.cos(a), LAKE.rx * Math.sin(a)); };
+// the leaning stone on the heath, with a dry hollow under it, and the old alder at the lake with its roots standing over the bank
+export const LEANER = { x: NOW.heath.x - 1.9, z: NOW.heath.z - 1.5, r: 1.1 }, ALDER = { x: NOW.lake.x + 2.3, z: NOW.lake.z - 1.9 };
+// a brook: smooth through the points, each step of it a little lower than the last. [x, z, how high the water stands there]
+const course = (L) => { const at = (i) => L[Math.max(0, Math.min(L.length - 1, i))], out = []; for (let i = 0; i < L.length - 1; i++) for (let k = 0; k < 7; k++) { const t = k / 7, [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)], f = (j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3); out.push({ x: f(0), z: f(1), y: b[2] + (c[2] - b[2]) * t }); } out.push({ x: L.at(-1)[0], z: L.at(-1)[1], y: L.at(-1)[2] }); return out; };
+export const BROOKS = [course([[-28.3, 0.2, 0.62], [-28.9, 2.2, 0.46], [-30, 4.2, 0.34], [-30.2, 6.4, 0.24], [-29.3, 8.6, 0.14], [-29.1, 10.9, 0.06]]), course([[-26.6, 17.1, 0.05], [-26.1, 19, -0.02], [-26.6, 21, -0.1], [-25.7, 23, -0.2], [-24.6, 25.2, -0.32], [-24, 27.4, -0.43], [-23.4, 29.6, -0.45]])];
+export const brookAt = (x, z) => { let best = { d: 99, y: 0, k: 0, n: 0 }; if (x > -18 || x < -36 || z < -3 || z > 33) return best; BROOKS.forEach((B, n) => { const s = streamAt(x, z, B); if (s.d < best.d) best = { ...s, n }; }); return best; };
+function west(x, z, h) {
+  if (x > -15) return h; const roll = 0.09 * Math.sin(x * 0.9 + 0.4) * Math.cos(z * 0.8) + 0.06 * Math.sin(x * 1.7 - z * 1.3);
+  // the heath: a broad low back, humped, that falls away to the sea
+  const d = Math.hypot(x - HEATH.x, (z - HEATH.z) * 0.72), up = 1 - smooth(2.2, 7.4, d); if (up > 0) { const flat = smooth(1, 2.6, Math.hypot(x - HEATH.x, z - HEATH.z)) * smooth(0.6, 2, Math.hypot(x - LEANER.x, z - LEANER.z)); h = Math.max(h, 0) * (1 - 0.35 * up) + up * (0.62 + flat * (roll * 1.6 + 0.1)); }
+  // two low rises behind the lake, so that it lies in a hollow
+  for (const [hx, hz, hh, hr] of [[-21.5, 23.5, 1.1, 3.6], [-34.4, 8.2, 0.7, 2.6]]) h += hh * Math.exp(-1.4 * ((x - hx) ** 2 + (z - hz) ** 2) / (hr * hr));
+  const b = brookAt(x, z); if (b.d < 2.6) { const k = 1 - smooth(0.7, 2.6, b.d), bank = b.y + 0.1 - 0.32 * (1 - smooth(0.2, 0.62, b.d)); h = h * (1 - k) + bank * k; }
+  const o = lakeOut(x, z); if (o < 2.6) {
+    const shore = 1 - smooth(0.3, 2.6, o), bed = LAKE.y + 0.12 - (LAKE.deep + 0.12) * smooth(0.55, -2.6, o); const mouth = b.d < 0.62 && o > -0.6 ? smooth(0.62, 0.2, b.d) : 0;
+    h = h * (1 - shore) + (bed - 0.2 * mouth * smooth(-0.6, 0, o)) * shore;
+    const i = Math.hypot(x - ISLET.x, z - ISLET.z); h += (LAKE.y + 0.3 - h) * (1 - smooth(ISLET.r * 0.5, ISLET.r + 0.7, i));
+  }
+  return h;
+}
+
 // ---------- where all of that is now ----------
 export const drawn = { POND, KNOLL, SANDS, ROCKS, ROCK_POOLS, STREAM: drawnStream, MARSH_POOLS, bareHeight, heightAt, underRock, rockAt, sandy, plainHeight, streamAt, underBuilding, inWater, nearWater };
-const back = (f) => (x, z, ...more) => { if (x > 45) return f(x, z, ...more); const p = narrow(x, z); return f(p.x, p.z, ...more); };
-const pondNow = moved(POND), streamNow = drawnStream.map(moved), builtNow = built(NOW, out);
+// The coast. In the east it runs as it was drawn. From there it swings out, and all the rest of it is round about the new middle, a little uneven as coasts are
+const coastR = (x, z, old) => { const a = Math.atan2(z, x), k = smooth(0.6, 1.05, Math.abs(a)); return k <= 0 ? old : old * (1 - k) + k * (24 - inland(x, z) / K + 0.3 * Math.sin(a * 5 + 1) + 0.16 * Math.sin(a * 11 + 0.5)); };
+export const coastOut = (x, z) => { const p = narrow(x, z), r = Math.hypot(p.x, p.z); return x > 45 ? r : coastR(x, z, r); };
+const back = (f) => (x, z) => { if (x > 45) return f(x, z); const p = narrow(x, z); return f(p.x, p.z, { r: coastR(x, z, Math.hypot(p.x, p.z)), west: (h) => west(x, z, h) }); };
+const pondNow = moved(POND), streamNow = longStream.map(moved), builtNow = built(NOW, out);
 export { pondNow as POND, streamNow as STREAM };
 const knollNow = moved(KNOLL), sandsNow = moved(SANDS), rocksNow = moved(ROCKS), rockPoolsNow = ROCK_POOLS.map(moved), marshPoolsNow = MARSH_POOLS.map(moved);
 export { knollNow as KNOLL, sandsNow as SANDS, rocksNow as ROCKS, rockPoolsNow as ROCK_POOLS, marshPoolsNow as MARSH_POOLS };
-const [bareNow, heightNow, underNow, rockNow, sandyNow, plainNow, inWaterNow] = [bareHeight, heightAt, underRock, rockAt, sandy, plainHeight, inWater].map(back);
+const [bareNow, heightNow, underNow, rockNow, sandyNow, plainNow] = [bareHeight, heightAt, underRock, rockAt, sandy, plainHeight].map(back);
 export { bareNow as bareHeight, heightNow as heightAt, underNow as underRock, rockNow as rockAt, sandyNow as sandy, plainNow as plainHeight, inWaterNow as inWater };
+const inWaterNow = (x, z) => (Math.hypot(x - pondNow.x, z - pondNow.z) < pondNow.r - 0.35 && heightNow(x, z) < WATER_Y + 0.05) || (lakeOut(x, z) < -0.3 && heightNow(x, z) < LAKE.y + 0.05);
 // how far off something is, in the measure of the island as it is
 export { streamNowAt as streamAt };
 const streamNowAt = (x, z) => streamAt(x, z, streamNow);
-const nearNow = (x, z, m = 1.2) => Math.hypot(x - pondNow.x, z - pondNow.z) < pondNow.r + m, underNowB = (x, z, pad = 0) => underBuilding(x, z, pad, builtNow, streamNow);
+const nearNow = (x, z, m = 1.2) => Math.hypot(x - pondNow.x, z - pondNow.z) < pondNow.r + m || lakeOut(x, z) < m, underNowB = (x, z, pad = 0) => underBuilding(x, z, pad, builtNow, streamNow);
 export { nearNow as nearWater, underNowB as underBuilding };

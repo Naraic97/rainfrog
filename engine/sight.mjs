@@ -95,7 +95,7 @@ export function lookAround(sim, m, now, opts = {}) {
   out.sort((a, b) => a.d - b.d);
   const lines = [];
   const mid = life.midOf(pos), r = life.ashore(pos) ? Math.hypot(pos.x - mid.x, pos.z - mid.z) + 9.5 * K : Math.hypot(pos.x, pos.z);
-  lines.push(inside ? 'You are inside the cafe.' : nearWater(pos.x, pos.z, 0.9) ? 'You are at the water\'s edge.' : r > 21.5 * K ? 'You are at the far edge of the land; open water lies beyond.' : r > 15.5 * K && !life.ashore(pos) ? 'You are out past the ground you know well. The grass is long and nothing has worn a path.' : null);
+  lines.push(inside ? 'You are inside the cafe.' : nearWater(pos.x, pos.z, 0.9) ? 'You are at the water\'s edge.' : (life.ashore(pos) ? r > 21.5 * K : life.inland(pos.x, pos.z) < 2.5 * K) ? 'You are at the far edge of the land; open water lies beyond.' : r > 15.5 * K && !life.ashore(pos) ? 'You are out past the ground you know well. The grass is long and nothing has worn a path.' : null);
   const fx = Math.sin(yaw), fz = Math.cos(yaw);
   const hereH = heightAt(pos.x, pos.z), aheadH = heightAt(pos.x + fx * 2.2, pos.z + fz * 2.2);
   if (!inside && aheadH - hereH > 0.35) lines.push('The ground rises ahead of you.');

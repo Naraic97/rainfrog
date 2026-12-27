@@ -1,6 +1,6 @@
 // Water on the island: how wet the ground is, the stream, and the channels he digs. All of it comes from the real rain.
 import { airAt, kindOf } from './weathering.js';
-import { STREAM, streamAt, heightAt, POND, MARSH_POOLS } from '../../docs/terrain.js';
+import { STREAM, streamAt, heightAt, POND, MARSH_POOLS, lakeOut, brookAt } from '../../docs/terrain.js';
 import * as life from '../../docs/life.js';
 const clamp = (v) => Math.min(1, Math.max(0, v)), r2 = (v) => Math.round(v * 100) / 100, HOUR = 3600_000;
 export const BURST = 5; // how much rain has to have gone into the ground before the spring under the rocks breaks out
@@ -39,7 +39,7 @@ export function runWater(channels, s) {
 // how damp the ground is at a spot, 0 to 1
 export function soilAt(m, x, z) {
   const s = m.stream || { ground: 0.4, level: 0 }, by = (d, r, k = 1) => k * clamp(1 - Math.max(0, d - 0.5) / r), chan = (m.channels || []).flatMap((c) => c.pts.slice(0, c.wet || 0));
-  return clamp(Math.max(s.ground || 0, s.level > 0.02 ? by(streamAt(x, z).d, 2.8, 0.55 + 0.45 * s.level) : 0, by(Math.hypot(x - POND.x, z - POND.z) - POND.r, 2.6), by(Math.hypot(x - life.PLACES.marsh.x, z - life.PLACES.marsh.z) - 4, 2.5), by(Math.hypot(x - life.PLACES.puddle.x, z - life.PLACES.puddle.z) - 1, 2), ...chan.map((q) => by(Math.hypot(q.x - x, q.z - z), 1.7, 0.85))));
+  return clamp(Math.max(s.ground || 0, s.level > 0.02 ? by(streamAt(x, z).d, 2.8, 0.55 + 0.45 * s.level) : 0, by(Math.hypot(x - POND.x, z - POND.z) - POND.r, 2.6), by(lakeOut(x, z), 2.6), by(brookAt(x, z).d, 2), by(Math.hypot(x - life.PLACES.marsh.x, z - life.PLACES.marsh.z) - 4, 2.5), by(Math.hypot(x - life.PLACES.puddle.x, z - life.PLACES.puddle.z) - 1, 2), ...chan.map((q) => by(Math.hypot(q.x - x, q.z - z), 1.7, 0.85))));
 }
 export const soilWord = (v) => (v > 0.8 ? 'wet, dark ground' : v > 0.5 ? 'damp ground' : v > 0.22 ? 'fairly dry ground' : 'dry, pale ground');
 

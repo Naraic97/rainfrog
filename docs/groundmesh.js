@@ -1,14 +1,14 @@
 // The turf of the island itself: how high each bit of it lies and what colour it is. It never changes while the page is open. The frog cannot change this file.
-import * as life from './life.js?v=20261221zzzzzzzzzzzb';
-import { underRock as heightAt, POND } from './terrain.js?v=20261221zzzzzzzzzzzb';
-import { tint as wildTint } from './wilds.js?v=20261221zzzzzzzzzzzb';
-import { streamTint } from './stream.js?v=20261221zzzzzzzzzzzb';
-import { pathHere as pathDistance } from './trees.js?v=20261221zzzzzzzzzzzb';
+import * as life from './life.js?v=20261221zzzzzzzzzzzc';
+import { underRock as heightAt, POND } from './terrain.js?v=20261221zzzzzzzzzzzc';
+import { tint as wildTint } from './wilds.js?v=20261221zzzzzzzzzzzc';
+import { streamTint } from './stream.js?v=20261221zzzzzzzzzzzc';
+import { pathHere as pathDistance } from './trees.js?v=20261221zzzzzzzzzzzc';
 
 export function makeGround(THREE) {
   // the ground: a grid of points lifted by terrain.js, shaded so hills, banks and the pond read at a glance
-  const R = life.ISLAND_RADIUS + 1;
-  const groundGeo = new THREE.PlaneGeometry(R * 2, R * 2, 240, 240);
+  const { x: MX, z: MZ, r: LR } = life.LAND, R = LR + 1.2;
+  const groundGeo = new THREE.PlaneGeometry(R * 2, R * 2, 280, 280);
   groundGeo.rotateX(-Math.PI / 2);
   {
     const pos = groundGeo.attributes.position;
@@ -16,8 +16,8 @@ export function makeGround(THREE) {
     const c = new THREE.Color();
     for (let i = 0; i < pos.count; i++) {
       let x = pos.getX(i), z = pos.getZ(i);
-      const r = Math.hypot(x, z);
-      if (r > R) { x *= R / r; z *= R / r; pos.setX(i, x); pos.setZ(i, z); } // square corners fold into a round edge
+      const r = Math.hypot(x, z); // (from the middle of the land, and then moved to where that is)
+      if (r > R) { x *= R / r; z *= R / r; } x += MX; z += MZ; pos.setX(i, x); pos.setZ(i, z); // square corners fold into a round edge
       const h = heightAt(x, z);
       pos.setY(i, h);
       // greener in the low ground, paler and drier on the tops, sandy at the pond, darker under the water
@@ -26,7 +26,7 @@ export function makeGround(THREE) {
       c.setRGB(1.02 - 0.12 * hill + (Math.sin(x * 0.9) * Math.cos(z * 0.8)) * 0.03, 1.0 + 0.05 * hill, 0.98 - 0.1 * hill);
       if (dp < POND.r + 1.0) { const s = Math.min(1, Math.max(0, (POND.r + 1.0 - dp) / 1.2)); c.r += 0.28 * s; c.g += 0.05 * s; c.b -= 0.12 * s; }
       if (h < -0.15) { const d = Math.min(1, -h / 0.7); c.multiplyScalar(1 - 0.35 * d); }
-      wildTint(c, x, z, Math.min(r, R)); streamTint(c, x, z);
+      wildTint(c, x, z, Math.min(Math.hypot(x, z), 25 * 1.2)); streamTint(c, x, z);
       col.set([c.r, c.g, c.b], i * 3);
     }
     groundGeo.computeVertexNormals();

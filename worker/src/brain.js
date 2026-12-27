@@ -10,6 +10,7 @@ import { RESTORE_CLAY } from './restore.js';
 import { layRow } from './quilloldnest.js';
 import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
+import { galeLines, blowing } from './gale.js';
 import { nearWater, heightAt, STREAM } from '../../docs/terrain.js';
 import * as shelf from './shelf.js';
 import * as knap from './knap.js';
@@ -125,7 +126,7 @@ export const KEEP_EVENTS = 400;
 const KEEP_THOUGHTS = 150;
 
 export function emptyMind() {
-  return { spaced: 1, events: [], thoughts: [], gifts: [], thinksToday: 0, day: '', nextThinkAt: 0, nextGiftThinkAt: 0, adoptedPlanAt: 0, lastError: null, lastModel: null, started: null, weather: null, weatherTryAt: 0, creations: [], lastMakeAt: 0, interests: [], name: null, granted: [], diary: [], diaryDone: null, diaryTryAt: 0, browsing: null, browsed: [], pendingLookup: null, reading: {}, practice: {}, fileInterests: [] };
+  return { spaced: 1, coast: { done: 1 }, events: [], thoughts: [], gifts: [], thinksToday: 0, day: '', nextThinkAt: 0, nextGiftThinkAt: 0, adoptedPlanAt: 0, lastError: null, lastModel: null, started: null, weather: null, weatherTryAt: 0, creations: [], lastMakeAt: 0, interests: [], name: null, granted: [], diary: [], diaryDone: null, diaryTryAt: 0, browsing: null, browsed: [], pendingLookup: null, reading: {}, practice: {}, fileInterests: [] };
 }
 
 const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -417,7 +418,7 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
     const ang = life.rnd(sim.seed || 1, now, 100 + i) * Math.PI * 2;
     const rad = (big ? 3.4 : 1.4) + life.rnd(sim.seed || 1, now, 200 + i) * (big ? 4.2 : 1.8) + (big ? 0 : (i / 40) * 5.5); // no room close by: a little further out. What he makes at the workshop goes on the grass beside it
     const x = Math.round((base.x + Math.cos(ang) * rad) * 100) / 100, z = Math.round((base.z + Math.sin(ang) * rad) * 100) / 100;
-    if ((life.ashore({ x, z }) ? Math.hypot(x - life.ISLE.x, z - life.ISLE.z) > 11.5 || heightAt(x, z) < 0 || heightAt(x, z) > 1 : Math.hypot(x, z) > 21 * K) || nearWater(x, z, 0.8)) continue;
+    if ((life.ashore({ x, z }) ? Math.hypot(x - life.ISLE.x, z - life.ISLE.z) > 11.5 || heightAt(x, z) < 0 || heightAt(x, z) > 1 : life.inland(x, z) < 3 * K) || nearWater(x, z, 0.8)) continue;
     if (Object.values(life.PLACES).some((p) => Math.hypot(p.x - x, p.z - z) < (big ? 3.2 : 1.4))) continue;
     if (Math.hypot(x - life.CAFE.c.x, z - life.CAFE.c.z) < 5.4) continue; // not on or inside the cafe
     if (!big && !work && inWorkshopZone(x, z)) continue;
@@ -446,7 +447,7 @@ const GATHER_RE = /\b(clay|mud|stones?|pebbles?|rocks?|slate|sticks?|twigs?|pegs
 export const gatherable = (text) => GATHER_RE.test(String(text || '')) && !NEEDS.some((n) => n.for.test(String(text || '')));
 const GATHER_PLACES = { burrow: 'the burrow', bugpatch: 'the bug patch', puddle: 'the puddle', hill: 'the hill', pond: 'the pond', shallows: 'the pond shallows', log: 'the old log', berrybush: 'the berry bush' };
 // what lies about in the places further out, on top of what can be picked up anywhere
-const WILD_THINGS = { sands: /\b(sand|shells?|cockles?|limpets?|winkles?|barnacles?|driftwood|seaweed|kelp|weed|(?:stiff |tough |long |dune )?grass|marram)\b/i, shore: /\b(limestone|grey rock|shells?|driftwood|seaweed|kelp|weed|flints?|sea ?glass|limpets?|cockles?|bones?)\b/i, wood: /\b(cones?|pine ?cones?|fungus|deadwood|ivy|bracken|humus|owl pellets?|resin)\b/i, marsh: /\b(peat|sedges?|bulrush\w*|cattails?|willow|bog moss|clay|down|fluff)\b/i, blackshore: /\b(black (?:sand|glass|stones?)|glassy (?:\w+ )?stones?|(?:dark|black) glass\w*|obsidian|pumice|stones? (?:full of|with) holes|holey stones?|floating stones?|shells?|driftwood|seaweed|weed)\b/i, grove: /\b((?:green |tall |dry )?canes?|bamboo|gourds?|fruits?|vines?|leaves|pips?|seeds?|shoots?)\b/i, springs: /\b(mud|clay|(?:yellow|red|white|orange|bright) (?:mud|clay|earth|crust|crystals?)|ochre|stones?)\b/i, vents: /\b(green[- ](?:skinned|crusted|stones?|rocks?|skin|crust)|(?:heavy|green|bright) (?:\w+ )?stones?|yellow (?:crusts?|crystals?|powder|stones?)|sulphur|obsidian|glassy (?:\w+ )?stones?|black (?:rock|stones?|glass))\b/i, hollow: /\b(saltpet(?:re|er)|white (?:\w+ )?(?:crusts?|fur|needles?|frost|powder|crystals?)|cave (?:crust|fur)|charcoal|black (?:rock|stones?)|moss|glassy (?:\w+ )?stones?|stones?)\b/i, antheap: /\b((?:pine |dry )?needles?|twigs?|earth|crumbs?|ants?)\b/i, mounds: /\b(earth|soil|dirt|clay|mud|crumbs?|(?:dry |yellow )?grass|straw|towers?)\b/i, stream: /\b(stones?|pebbles?|gravel|clay|cress|watercress|reeds?|flints?)\b/i, ridge: /\b(slate|chalk|ochre|flints?|quartz|crystals?|cubes?|brassy|red earth|lichen|heather|slabs?)\b/i };
+const WILD_THINGS = { heath: /\b(heather|purple (?:cushions?|sprigs?|flowers?)|berr(?:y|ies)|moss|lichens?|peat|sand|roots?|stones?)\b/i, lake: /\b(pebbles?|(?:round|flat|smooth) stones?|stones?|clay|reeds?|rush(?:es)?|willow|alder|roots?|cones?|moss)\b/i, sands: /\b(sand|shells?|cockles?|limpets?|winkles?|barnacles?|driftwood|seaweed|kelp|weed|(?:stiff |tough |long |dune )?grass|marram)\b/i, shore: /\b(limestone|grey rock|shells?|driftwood|seaweed|kelp|weed|flints?|sea ?glass|limpets?|cockles?|bones?)\b/i, wood: /\b(cones?|pine ?cones?|fungus|deadwood|ivy|bracken|humus|owl pellets?|resin)\b/i, marsh: /\b(peat|sedges?|bulrush\w*|cattails?|willow|bog moss|clay|down|fluff)\b/i, blackshore: /\b(black (?:sand|glass|stones?)|glassy (?:\w+ )?stones?|(?:dark|black) glass\w*|obsidian|pumice|stones? (?:full of|with) holes|holey stones?|floating stones?|shells?|driftwood|seaweed|weed)\b/i, grove: /\b((?:green |tall |dry )?canes?|bamboo|gourds?|fruits?|vines?|leaves|pips?|seeds?|shoots?)\b/i, springs: /\b(mud|clay|(?:yellow|red|white|orange|bright) (?:mud|clay|earth|crust|crystals?)|ochre|stones?)\b/i, vents: /\b(green[- ](?:skinned|crusted|stones?|rocks?|skin|crust)|(?:heavy|green|bright) (?:\w+ )?stones?|yellow (?:crusts?|crystals?|powder|stones?)|sulphur|obsidian|glassy (?:\w+ )?stones?|black (?:rock|stones?|glass))\b/i, hollow: /\b(saltpet(?:re|er)|white (?:\w+ )?(?:crusts?|fur|needles?|frost|powder|crystals?)|cave (?:crust|fur)|charcoal|black (?:rock|stones?)|moss|glassy (?:\w+ )?stones?|stones?)\b/i, antheap: /\b((?:pine |dry )?needles?|twigs?|earth|crumbs?|ants?)\b/i, mounds: /\b(earth|soil|dirt|clay|mud|crumbs?|(?:dry |yellow )?grass|straw|towers?)\b/i, stream: /\b(stones?|pebbles?|gravel|clay|cress|watercress|reeds?|flints?)\b/i, ridge: /\b(slate|chalk|ochre|flints?|quartz|crystals?|cubes?|brassy|red earth|lichen|heather|slabs?)\b/i };
 export const wildThing = (where, name) => !!(WILD_THINGS[where] && WILD_THINGS[where].test(String(name || '')));
 const gatherAt2 = (sim) => ({ ...(life.ashore(sim.pos) ? {} : GATHER_PLACES), ...Object.fromEntries(life.WILDS.filter((id) => life.canReach(sim, id)).map((id) => [id, life.PLACES[id].name])) });
 const GATHER_EVERY_MS = 25 * 60_000;
@@ -673,7 +674,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   if (m.pendingTry) parts.push(`You are on your way to ${m.pendingTry.fetch ? m.pendingTry.spot : m.pendingTry.tree ? 'a tree' : m.pendingTry.spot ? m.pendingTry.spot : placeName(m.pendingTry.place)}${m.pendingTry.fetch ? ',' : ''} to try something: ${m.pendingTry.req.intent}.`);
   parts.push(homeLine(m));
   for (const l of snowLines(sim, m, now)) parts.push(l);
-  for (const l of wildLines(sim, m, now)) parts.push(l);
+  for (const l of [...galeLines(sim, m, now), ...wildLines(sim, m, now)]) parts.push(l);
   for (const l of [...waterLines(sim, m, now), ...fresh.thirstLines(m), ...fish.fishLines(sim, m, now)]) parts.push(l);
   for (const l of [...foundLines(m), ...shoreLines(sim, m, now), ...stockHere(sim, m, now), ...lookLines(m, now)]) parts.push(l);
   for (const l of [...mudwork.mudLines(sim, m, now), ...nettles.nettleLines(sim, m, now), ...leaves.leafLines(sim, m, now), ...thatch.thatchLines(sim, m, now), ...larder.larderLines(m, now), ...campLines(sim, m, now), ...crossing.seaLines(sim, m, now)]) parts.push(l);
@@ -1392,7 +1393,7 @@ export function tidyClay(sim, m, now) {
       for (let k = 0; k < 12; k++) {
         const a = ang + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.35;
         const x = Math.round((life.PLACES.workshop.x + Math.cos(a) * r) * 100) / 100, z = Math.round((life.PLACES.workshop.z + Math.sin(a) * r) * 100) / 100;
-        if (Math.hypot(x, z) > 21 * K || nearWater(x, z, 0.8) || inWorkshopZone(x, z)) continue;
+        if (life.inland(x, z) < 3 * K || nearWater(x, z, 0.8) || inWorkshopZone(x, z)) continue;
         if (Object.values(life.PLACES).some((p) => Math.hypot(p.x - x, p.z - z) < 1.6)) continue;
         if (Math.hypot(x - life.CAFE.c.x, z - life.CAFE.c.z) < 5.4) continue;
         if (kept.some((o) => o.id !== c.id && Math.hypot(o.x - x, o.z - z) < 1.2)) continue;
@@ -1728,6 +1729,7 @@ export function wildStep(sim, m, now) {
   if (r < 15 * K) return { sim, m };
   const o = life.octant(p.x, p.z);
   if (!away && r > 17.5 * K && !(m.ways || []).includes(o)) m = { ...m, ways: [...(m.ways || []), o] };
+  if (!away && r > 25 * K && !(m.outer || []).includes(o)) m = { ...m, outer: [...(m.outer || []), o] };
   const id = life.WILDS.find((k) => k !== 'stream' && !life.knows(sim, k) && Math.hypot(life.PLACES[k].x - p.x, life.PLACES[k].z - p.z) < 4.5);
   if (!id) return { sim, m };
   return { sim: { ...sim, found: [...(sim.found || []), id] }, m: { ...m, newPlace: { id, at: now }, events: [...m.events, { t: now, kind: 'found', label: life.PLACES[id].thing ? 'came across something he had never seen before' : 'came to a place he had never been before', text: life.PLACES[id].look }].slice(-KEEP_EVENTS) } };
@@ -1743,6 +1745,8 @@ export function wildLines(sim, m, now) {
   { const by = (id) => (sim.found || []).includes(id) && Math.hypot(p.x - life.PLACES[id].x, p.z - life.PLACES[id].z) < 5;
     if (by('ridge')) out.push('Close to, the rock up here is three kinds. One is soft and white, comes off on your hands and has hard dark knobs in it. One is dark grey and lies in thin flat sheets, like pages. One is rusty red and earthy. Set in the dark sheets here and there are small heavy cubes, bright yellow like something polished, with perfectly flat sides.');
     if (by('shore')) out.push('Under the loose stones there is a low ledge of hard pale-grey rock, and when you look closely it is full of the shapes of shells, all turned to stone.');
+    if (by('heath')) out.push('Close to, the purple cushions are made of thin wiry stems, tough as string low down and springy on top, and there is dry sand between them that is warm in the sun and cold in the shade. The ground under the leaning stone is dry. No rain has been in there, and the wind goes by outside.');
+    if (by('lake')) out.push('Close to, the water does not taste of salt. In the shallows there are small tubes stuck together out of grains of sand, and now and then one of them walks. Under the roots of the old tree the earth is dry, and it is out of the wind in there.');
     if (by('antheap')) out.push('Close to, the heap is warm, and it smells sharp enough to sting the nose. Each ant carries something, and none of them goes round you: they go over your foot.');
     if (by('sands')) out.push('Dry, the sand here runs away between your fingers and will not stay in a heap. Lower down where it is wet it keeps the shape of your foot. Held up close it is not one thing at all: it is thousands of tiny grains, most of them as clear as water.'); }
   if (away && (sim.found || []).includes('mounds') && Math.hypot(p.x - life.PLACES.mounds.x, p.z - life.PLACES.mounds.z) < 5) out.push('Close to, warm damp air comes out of the small holes in the towers, though the wind is cool. Where one of the covered tunnels has a gap in it, small pale things are already closing it up with wet earth from their mouths. The broken tower is as hard as stone outside, and inside it is all little smooth rooms.');
@@ -1753,6 +1757,10 @@ export function wildLines(sim, m, now) {
   const ahead = Object.keys(life.COMPASS).filter((d) => !(m.ways || []).includes(d) && (all || (r > 7.5 * K && d === near)));
   // from the east side the sea can be heard before it has ever been seen
   if (!p.sleeping && p.x > 6.5 * K && Math.abs(p.z) < 11 * K && !['shore', 'sands'].some((k) => life.knows(sim, k)) && !life.inHome(p) && !['rain', 'storm'].includes((m.weather || {}).kind)) out.push('From somewhere to the east, past the trees, there is a long hush that comes, and stops, and comes again. It is not the wind: it keeps its own time.');
+  // and past the places at the edge of it, out to where the sea is now: only from out there, or from up on the high rocks
+  { const beyond = Object.entries(life.COMPASS).filter(([d, [x, z]]) => life.seaward(x, z) > 30 && !(m.outer || []).includes(d) && ((r > 17.5 * K && r < 26 * K && d === near) || (Math.hypot(p.x - life.PLACES.ridge.x, p.z - life.PLACES.ridge.z) < 3 && x < 0))).map(([d]) => d);
+    if (beyond.length && !p.sleeping) out.push(`From here you can see that the land does not stop where you have been: it goes on to the ${beyond.map((d) => d.replace(/(north|south)(east|west)/, '$1-$2')).join(', ')}, open and low, before the sea.`); }
+  if (life.farOut(p) && !p.sleeping) { const late = life.daylight(now + 30 * 60_000) < 0.4 && life.daylight(now) > 0.2, S = life.SHELTERS, by = Object.values(S).find((q) => Math.hypot(q.x - p.x, q.z - p.z) < 7); out.push(`You are a long way out from home.${late ? ' The light is beginning to go.' : ''}${by ? ` There is a dry place out of the wind close by, ${by.under}.` : ''}`); }
   if (ahead.length && !p.sleeping) out.push(`From where you are you can see that the ground goes on past the trees to the ${ahead.map((d) => d.replace(/(north|south)(east|west)/, '$1-$2')).join(', ')}, further than you have ever walked.`);
   return out;
 }
@@ -2045,7 +2053,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       }
     } else if (!gatherAt2(sim)[g.where]) problems.push(`GATHER: you can gather at ${Object.values(gatherAt2(sim)).join(', ')}`);
     else if (/\b(mushrooms?|toadstools?|fung(?:us|i))\b/i.test(g.name)) problems.push('GATHER: you looked, and saw none standing there. They come up when they please, and you find them by walking past.');
-    else if (/\b(reeds?|rush(?:es)?|bulrush\w*|cattails?)\b/i.test(g.name) && !['pond', 'shallows', 'marsh', 'stream'].includes(g.where)) problems.push('GATHER: none of those grow there. They stand in wet ground.');
+    else if (/\b(reeds?|rush(?:es)?|bulrush\w*|cattails?)\b/i.test(g.name) && !['pond', 'shallows', 'marsh', 'stream', 'lake'].includes(g.where)) problems.push('GATHER: none of those grow there. They stand in wet ground.');
     else if ((nettles.PLANT.test(g.name) || nettles.DOCK.test(g.name)) && g.where !== 'log') problems.push('GATHER: none of those grow there.');
     else if (!gatherable(g.name) && !wildThing(g.where, g.name) && !nettles.PLANT.test(g.name) && !nettles.DOCK.test(g.name)) problems.push('GATHER: you cannot find that lying about on the island.');
     else if (now - gatherAt < GATHER_EVERY_MS) problems.push('GATHER: you have only just come back from gathering, so you did not go again yet');
@@ -2221,6 +2229,7 @@ export function publicState(sim, m, now) {
     brood: broodPublic(m), fires: fire.firesPublic(m), warm: Math.round(m.warm ?? 70), water: Math.round(m.water ?? fresh.START), swim: fish.fishPublic(m), chill: !!m.coldNow, nerves: nervesPublic(m), hurts: injuries.hurtsPublic(m), heron: heron.heronPublic(m), heronCard: heron.heronCard(m, now), thunder: m.thunder || null, bolt: m.bolt || null, hands: m.hands || null, trees: m.trees || {},
     out: [...(m.out || []).filter((p) => !p.gone), ...(m.lying || []), ...quillKeeps(m, now)].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, ...(p.up && !p.fungus ? { up: p.up } : {}), ...(p.grows ? { grows: p.grows } : {}), model: look(p).model || null, ...(p.wood ? { wood: p.wood } : {}), ...(p.steam ? { steam: 1 } : {}), kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(weathering.liesAt(p)), ...(p.wild ? { wild: true } : {}), art: p.art || null, place: bedding.atOf(p), leftAt: p.leftAt, src: p.src || null, note: noteNow(p) || null, why: p.why || null, ...(p.chose ? { chose: p.chose } : {}), ...(p.asm ? { joins: pieces.joinsPublic(p) } : {}), home: p.place === 'burrow', ...(bedding.isSoft(p) && bedding.whereIn(p) === 'bed' ? { laid: 1 } : {}), full: (p.caught || []).length || 0, now: weathering.conditionOf(p).text, feel: weathering.feelOf(p), madeOf: stuffNow(p) || undefined, seen: p.seen ? p.seen.text : null })),
     lessons: (m.lessons || []).slice(-12),
+    ...(blowing(m, now) ? { gale: m.coast.until } : {}),
     stream: { level: Math.round(((m.stream && m.stream.level) || 0) * 100) / 100, soak: Math.round(((m.stream && m.stream.soak) || 0) * 10) / 10, ground: Math.round(((m.stream && m.stream.ground) || 0) * 100) / 100, since: (m.stream && m.stream.since) || null, channels: m.channels || [] },
     art: (m.art || []).slice(-artwork.KEEP_ART),
     books: Object.values(m.reading || {}).map((b) => ({ title: b.title, at: b.at, done: !!b.done })),

@@ -48,7 +48,7 @@ export const holdsText = (i) => { const l = (i.holds || []); return i.holds ? `.
 // ---- time passing: what is in the pots, who comes for what lies about, and what he finds when he gets back ----
 const BLACK = 'a few small black grains, no bigger than seeds';
 const night = (now) => life.daylight(now) < 0.35;
-const safeSpot = (m, i) => ['puddle', 'pond', 'shallows', 'stream', 'marsh'].includes(i.place) || (m.fires || []).some((f) => alight(f) && d2(f, i) < 2.6);
+const safeSpot = (m, i) => ['puddle', 'pond', 'shallows', 'stream', 'marsh', 'lake'].includes(i.place) || (m.fires || []).some((f) => alight(f) && d2(f, i) < 2.6);
 // everything to eat that is lying anywhere but on his back
 function stores(m, now) {
   const S = life.PLACES.workshop, L = [], add = (i, list, at) => { if (i.wild || i.gone || i.caught || i.bait || now - (i.leftAt || i.at || now) < 5 * H) return; if (i.holds ? i.holds.some((x) => !x.gone) : isFood(i) && !bad(i)) L.push({ i, list, at }); };

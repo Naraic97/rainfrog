@@ -12,9 +12,9 @@ import { rotation } from '../../docs/shapes.js';
 const H = 3600_000, KEEP = 400, r2 = (v) => Math.round(v * 100) / 100, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), bare = (n) => String(n || '').replace(/^(a|an|some|the|two|three|a few)\s+/i, ''), Cap = (s) => s.replace(/^\w/, (x) => x.toUpperCase());
 
 // ---- where it is ----
-const BED = { marsh: 0.7, shallows: 0.55, pond: 0.5, puddle: 0.32, stream: 0.4 }, BLACK = ['marsh', 'shallows', 'pond'], ENOUGH = 0.42;
+const BED = { marsh: 0.7, shallows: 0.55, pond: 0.5, puddle: 0.32, stream: 0.4, lake: 0.45 }, BLACK = ['marsh', 'shallows', 'pond'], ENOUGH = 0.42;
 // how much there is to be had at a place just now, 0 to 1. Anywhere else there is only what heavy rain has made of the path
-export function mudAt(m, place) { if (place === 'springs') return 0.75; if ((life.PLACES[place] || {}).isle) return 0; const s = m.stream || {}, g = Number.isFinite(s.ground) ? s.ground : 0.4; if (place === 'stream' && !s.on) return g > 0.75 ? 0.45 : 0; return BED[place] ? clamp(BED[place] + 0.45 * g, 0, 1) : ['burrow', 'workshop', 'cafe', 'nook', 'shore', 'sands', 'ridge'].includes(place) ? 0 : g > 0.75 ? 0.45 : 0; }
+export function mudAt(m, place) { if (place === 'springs') return 0.75; if ((life.PLACES[place] || {}).isle) return 0; const s = m.stream || {}, g = Number.isFinite(s.ground) ? s.ground : 0.4; if (place === 'stream' && !s.on) return g > 0.75 ? 0.45 : 0; return BED[place] ? clamp(BED[place] + 0.45 * g, 0, 1) : ['burrow', 'workshop', 'cafe', 'nook', 'shore', 'sands', 'ridge', 'heath'].includes(place) ? 0 : g > 0.75 ? 0.45 : 0; }
 export const MUD = /\bmud\b/i, isMud = (i) => !!i && !i.fired && kindOf(i.name).id === 'mud' && !/\b(stick|wood|from under the mud)\b/i.test(i.name || '');
 export const isBricks = (i) => !!i && i.bricks > 0, lumpsOf = (i) => (isBricks(i) ? i.bricks / 4 : i.lumps || 1);
 const CARRY = /\b(bowls?|cups?|pots?|jars?|jugs?|basins?|buckets?|baskets?|creels?|bark|hides?|leather|dish(?:es)?|troughs?|gourds?|bag|pouch|big (?:flat )?lea(?:f|ves)|slate|shells?|mat)\b/i, FULL = (i) => i.holds || i.sea || i.brew || i.lid, DIGS = /\b(shovel|spade|trowel|scoop|antler|hoe|flat stone|slab|pointed stick|sharp stick|shell)\b/i;

@@ -3,6 +3,12 @@
 // wide() takes a spot in the old drawing to where it is now, and narrow() takes it back. Whatever was placed by dice is still thrown in the old drawing and moved afterwards,
 // so that every tree is still the same tree. Nothing here changes while the island is running. The frog cannot change this file.
 export const K = 1.2;
+// The land now reaches further out to the west, the north and the south, and is round about another middle: the east coast is where it always was. The old middle, (0, 0), is still the middle
+// of the ground he knows, and what is measured from there still is. How far in from the sea a spot is comes from here.
+export const LAND = { x: -5, z: 0, r: 33.8 };
+export const inland = (x, z) => LAND.r - Math.hypot(x - LAND.x, z - LAND.z);
+// how far it is from the old middle to the sea along (dx, dz)
+export const seaward = (dx, dz) => { const L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L, b = LAND.x * ux + LAND.z * uz; return b + Math.sqrt(LAND.r ** 2 - (LAND.x * uz - LAND.z * ux) ** 2); };
 // what moves whole, in the old drawing: x, z, how far round it nothing is stretched, and where the stretching is as it is everywhere else (or several such rings that move as one)
 const WHOLE = [
   [-7.86, -3.63, 3.9, 6.2], // the cafe, with the tables in front of it

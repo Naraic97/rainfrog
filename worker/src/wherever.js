@@ -3,12 +3,12 @@
 // nothing has a name, is what really is there: grass and flowers anywhere, sticks and leaves only under the trees that drop them, wet clay only by the stream.
 import * as life from '../../docs/life.js';
 import { TREES } from '../../docs/trees.js';
-import { streamAt } from '../../docs/terrain.js';
+import { streamAt, lakeOut } from '../../docs/terrain.js';
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), r2 = (v) => Math.round(v * 100) / 100;
 const DIRS = { northeast: 1, northwest: 1, southeast: 1, southwest: 1, north: 1, south: 1, east: 1, west: 1 };
 const DIR = '(north|south)[ -]?(east|west)|north|south|east|west', dirOf = (s) => String(s).replace(/[ -]/g, '');
 const FAR_WORD = { few: 2.5, little: 3.5, bit: 3.5, short: 3.5, some: 6, long: 12, far: 12, good: 9 };
-const OTHER_NAMES = { cafe: /\bcaf[eé]\b/, workshop: /\b(work ?shop|shed)\b/, burrow: /\b(burrow|home|my door)\b/, hill: /\b(hill|look ?out)\b/, log: /\b(old|fallen) log\b|\bthe log\b/, berrybush: /\bberry ?bush\b|\bberries\b/, bugpatch: /\bbug ?patch\b/, stream: /\b(stream|brook)\b/, shore: /\b(stony )?(shore|beach)\b/, sands: /\b(pale )?sands?\b/, wood: /\b(deep )?woods?\b/, marsh: /\bmarsh\b/, ridge: /\b(high )?ridge\b/, pond: /\bpond\b/, puddle: /\bpuddle\b/, radio: /\bradio\b/, shrine: /\bshrine\b/, mailbox: /\b(mail|letter) ?box\b/ };
+const OTHER_NAMES = { cafe: /\bcaf[eé]\b/, workshop: /\b(work ?shop|shed)\b/, burrow: /\b(burrow|home|my door)\b/, hill: /\b(hill|look ?out)\b/, log: /\b(old|fallen) log\b|\bthe log\b/, berrybush: /\bberry ?bush\b|\bberries\b/, bugpatch: /\bbug ?patch\b/, stream: /\b(stream|brook)\b/, shore: /\b(stony )?(shore|beach)\b/, sands: /\b(pale )?sands?\b/, wood: /\b(deep )?woods?\b/, marsh: /\bmarsh\b/, ridge: /\b(high )?ridge\b/, pond: /\bpond\b/, heath: /\b(heath|heather|moor)\b/, lake: /\blake\b/, puddle: /\bpuddle\b/, radio: /\bradio\b/, shrine: /\bshrine\b/, mailbox: /\b(mail|letter) ?box\b/ };
 const KINDS = [...new Set(TREES.map((t) => t.kind))];
 const STOP = new Set('the a an my his of to at by near where left i put down some that which old new small little big it is'.split(' '));
 const words = (t) => String(t || '').toLowerCase().replace(/[^a-z ]/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w));
@@ -59,6 +59,6 @@ const CELL = 8, cellOf = (p) => `g${Math.floor(p.x / CELL)}_${Math.floor(p.z / C
 const UNDER = { cones: ['pine', 'fir', 'spruce'], needles: ['pine', 'fir', 'spruce'], nuts: ['oak', 'beech', 'hazel', 'chestnut'] };
 export function groundAt(p, kind) {
   const t = TREES.filter((x) => near(x, p) < 5).sort((a, b) => near(a, p) - near(b, p)), by = (kinds) => t.some((x) => !kinds || kinds.includes(x.kind));
-  const ok = ['grass', 'flowers', 'stones', 'worms', 'roots', 'ground', 'feathers', 'thorns'].includes(kind) || (kind === 'sticks' && by()) || (kind === 'moss' && by()) || (UNDER[kind] && by(UNDER[kind])) || (['clay', 'mud'].includes(kind) && streamAt(p.x, p.z).d < 2);
+  const ok = ['grass', 'flowers', 'stones', 'worms', 'roots', 'ground', 'feathers', 'thorns'].includes(kind) || (kind === 'sticks' && by()) || (kind === 'moss' && by()) || (UNDER[kind] && by(UNDER[kind])) || (['clay', 'mud'].includes(kind) && (streamAt(p.x, p.z).d < 2 || lakeOut(p.x, p.z) < 2));
   return ok ? { at: cellOf(p), tree: t[0] || null } : null;
 }
