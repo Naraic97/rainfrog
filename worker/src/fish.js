@@ -3,9 +3,10 @@
 import { unlessNot } from './trip.js';
 import * as life from '../../docs/life.js';
 import { nearWater, streamAt, lakeOut, brookAt, POND } from '../../docs/terrain.js';
-import { BEASTS } from '../../docs/fish.js';
+import { BEASTS } from '../../docs/beasts.js';
 import { atSea } from './salt.js';
-import { kindOf } from './weathering.js';
+import { kindOf, liesAt } from './weathering.js';
+import { lookOf, clothOf } from './basket.js';
 import { isSpear, tipOf, bite, knock } from './points.js';
 const H = 3600_000, r2 = (v) => Math.round(v * 100) / 100, near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), bare = (n) => String(n || '').replace(/^(a|an|some|the)\s+/i, '');
 // most: how many can live there. day: how many come back in a day. hand/point/net: the chance of one in a go. in: how readily it goes into a trap, an hour
@@ -27,7 +28,17 @@ const lives = (w) => Object.keys(KINDS).filter((k) => KINDS[k].where.includes(w)
 const CATCH = /\b(catch\w*|grab\w*|snatch\w*|scoop\w*|net|spear\w*|stab\w*|jab\w*|hunt\w*|fish(?:ing)?|get hold|take|pick up|lift|turn\w*|look under|feel (?:about |around )?under|reach|pounce|chase)\b/i, PREY = /\b(fish|shrimps?|prawns?|crayfish|crawfish|crabs?|creatures?|clawed|things? (?:in|under)|something (?:in|under|alive)|swimm\w+|under (?:the |a |some )?(?:stones?|rocks?))\b/i;
 const WOVEN = /\b(net|basket|creel|trap|sieve|scoop|scooped|bag|cage|weel)\b/i, POINT = /\b(spear|harpoon|pointed|sharp(?:ened)? (?:stick|branch|rod)|prong\w*)\b/i, LINE = /\b(line|cord|string|thread)\b/i, HOOK = /\b(hook|thorn|gorge)\b/i;
 export const isTrap = (i) => /\b(trap|creel|weel|basket|cage|net|fish ?pot)\b/i.test(i.name || '') && !/\b(crushed|broken|flat)\b/i.test(i.name || '');
+// it is down in the water, and not only beside it
+export const isSet = (i) => isTrap(i) && !!i.setAt && ['pond', 'shallows', 'stream', 'shore', 'marsh', 'lake'].includes(liesAt(i));
 const NECK = /\b(funnel\w*|narrow\w*|neck\w*|inward|mouth (?:that|which) (?:goes|points|turns) in|points? inward|cone|one way|small way in|small hole)\b/i;
+// a woven trap is drawn from what it is woven of, whether its mouth goes in, and what is in it. Traps of another kind (a box, a net, a snare) keep the drawing they have
+const CALLED = /\b(trap|weel|fish ?pot|eel ?pot)\b/i, ANOTHER = /\b(box|snare|net|deadfall|pit|stone|clay|slate|bark box|mouse|fly|beetle|bird|half|unfinished|crushed|broken|flat|piece|bits?|toy|drawing|picture)\b/i, SHAPE = /\b(basket|woven|weav\w*|wove|fish|eel|crayfish|shrimps?|funnel|creel|weel|willow|reeds?|rush(?:es)?|withies|vines?)\b/i;
+export const trapNow = (i) => {
+  if (!i || i.art || !isTrap(i)) return i; const got = (i.caught || []).slice(0, 4).map((k) => LOOK[k]).filter(Boolean), more = { ...(got.length ? { got } : {}), ...(isSet(i) ? { under: 1 } : {}) };
+  if (i.wv) return got.length && i.model && i.model.bit ? { ...i, model: { ...i.model, bit: { ...i.model.bit, ...more } } } : i;
+  if (!CALLED.test(i.name || '') || ANOTHER.test(i.name) || !SHAPE.test(`${i.name} ${i.note || ''}`)) return i;
+  return { ...i, model: lookOf({ as: 'trap', ...clothOf(i), neck: i.neck || NECK.test(`${i.name} ${i.note || ''}`) ? 1 : 0, ...more }) };
+};
 const EAT = /\b(eat|ate|swallow\w*|gulp\w*|bite|chew\w*|taste)\b/i, OUT_OF = /\b(empty|emptied|take|tip|pour|lift|pull|get|shake|open|look|see|check|reach)\b/i;
 const kindOfFood = (i) => Object.keys(KINDS).find((k) => String(i.name || '').includes(bare(KINDS[k].name).replace(/^(few|some) /, ''))) || null;
 export function work(m, sim, req, items, targets, p, now, rnd = Math.random) {
@@ -44,7 +55,7 @@ export function work(m, sim, req, items, targets, p, now, rnd = Math.random) {
   const trap = items.find((i) => isTrap(i) && !i.sea);
   if (trap && /\b(set|leave|sink|lay|place|put|drop|lower|weigh)\b/i.test(said) && /\b(water|pond|stream|pool|sea|in|under)\b/i.test(said) && !/\b(on|over) (?:my|his)\b/i.test(said)) {
     const bait = items.find((i) => i !== trap && (kindOf(i.name).id === 'food' || i.cooked)), a = rnd() * 6.283, c = w === 'pond' ? { x: POND.x + (p.x - POND.x) * 0.72, z: POND.z + (p.z - POND.z) * 0.72 } : p;
-    return R({ used: bait ? [bait.id] : [], edit: { [trap.id]: { setAt: now, trapAt: now, bait: bait ? bare(bait.name) : null, caught: trap.caught || [], neck: trap.neck || NECK.test(`${trap.name} ${trap.note || ''} ${said}`) } }, leave: { id: trap.id, x: r2(c.x + Math.cos(a) * 0.3), z: r2(c.z + Math.sin(a) * 0.3), place: w, at2: { pond: 'in the pond', stream: 'in the running water', shore: 'in a pool among the rocks', marsh: 'in the dark pool' }[w] }, fact: `It filled, leaned over, and went down until only the top of it showed.${bait ? ` The ${bare(bait.name)} went down inside it.` : ''}${kindOf(trap.name).id === 'grass' || w === 'stream' ? ' He put a stone in it so that it would stay where it was.' : ''}` });
+    return R({ used: bait ? [bait.id] : [], edit: { [trap.id]: { setAt: now, trapAt: now, bait: bait ? bare(bait.name) : null, caught: trap.caught || [], neck: trap.neck || NECK.test(`${trap.name} ${trap.note || ''} ${said}`) } }, leave: { id: trap.id, x: r2(c.x + Math.cos(a) * 0.3), z: r2(c.z + Math.sin(a) * 0.3), place: w, at2: { pond: 'in the pond', stream: 'in the running water', shore: 'in a pool among the rocks', marsh: 'in the dark pool', lake: 'in the lake' }[w] }, fact: `It filled, leaned over, and went down until only the top of it showed.${bait ? ` The ${bare(bait.name)} went down inside it.` : ''}${kindOf(trap.name).id === 'grass' || w === 'stream' ? ' He put a stone in it so that it would stay where it was.' : ''}` });
   }
   if (!CATCH.test(said) || !(PREY.test(said) || items.some((i) => (WOVEN.test(i.name) || POINT.test(i.name) || isSpear(i)) && /\bwater|pond|stream|pool\b/i.test(said)))) return null;
   if (/\b(tadpoles?|beetles?|mud|clay|weed|gravel|sand)\b/i.test(said) && !PREY.test(said)) return null;

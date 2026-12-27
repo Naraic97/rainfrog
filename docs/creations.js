@@ -1,21 +1,21 @@
 // Little things the frog has made. They arrive as plain data from the always-on part
 // ({ id, kind, name, x, z, at }), and this file draws them. Nothing the frog says can add code here.
-import { canLay, laidOut } from './bedding.js?v=20261221zzzzzzzzzzzr';
+import { canLay, laidOut } from './bedding.js?v=20261221zzzzzzzzzzzs';
 import * as THREE from 'three';
-import { HOME, PLACES } from './life.js?v=20261221zzzzzzzzzzzr';
-import { settleIn } from './home.js?v=20261221zzzzzzzzzzzr';
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzzr';
-import { standAt } from './stance.js?v=20261221zzzzzzzzzzzr';
-import { settle, found, follow, isLow, isStiff, drape, liftOf } from './resting.js?v=20261221zzzzzzzzzzzr';
-import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzzzzzr';
-import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzzzzzzr';
-import { growth } from './growth.js?v=20261221zzzzzzzzzzzr';
-import * as shapesMod from './shapes.js?v=20261221zzzzzzzzzzzr';
-import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzzzzzzr';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzzzzzzr';
-import { layOver } from './overlay.js?v=20261221zzzzzzzzzzzr';
-import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzzzzzzr';
-import { air } from './breeze.js?v=20261221zzzzzzzzzzzr';
+import { HOME, PLACES } from './life.js?v=20261221zzzzzzzzzzzs';
+import { settleIn } from './home.js?v=20261221zzzzzzzzzzzs';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzzs';
+import { standAt } from './stance.js?v=20261221zzzzzzzzzzzs';
+import { settle, found, follow, isLow, isStiff, drape, liftOf } from './resting.js?v=20261221zzzzzzzzzzzs';
+import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzzzzzs';
+import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzzzzzzs';
+import { growth } from './growth.js?v=20261221zzzzzzzzzzzs';
+import * as shapesMod from './shapes.js?v=20261221zzzzzzzzzzzs';
+import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzzzzzzs';
+import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzzzzzzs';
+import { layOver } from './overlay.js?v=20261221zzzzzzzzzzzs';
+import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzzzzzzs';
+import { air } from './breeze.js?v=20261221zzzzzzzzzzzs';
 // looked up by name so an older cached shapes.js cannot break the page
 const structure = (model, name) => { const f = shapesMod.buildStructure, c = shapesMod.cleanBuilding; return f && c ? f(THREE, c(model), name || '') : null; };
 
@@ -382,7 +382,7 @@ export function makeCreations(scene) {
     const model = cleanModel(o.model), art = o.art && artById.get(o.art);
     let g;
     if (art) return pictureSlab(THREE, art);
-    if (model || o.name) g = buildModel(THREE, model, model && model.wide ? model.wide : /\b(?:pinch|crumbs) of\b.*\b(?:ash|charcoal)$/i.test(o.name || '') ? 0.22 : /\bhandful of\b.*\bash$/i.test(o.name || '') ? 0.4 : /\b(seeds?|pips?)\b/i.test(o.name || '') || o.kind === 'seed' ? 0.2 : /\blow heap of\b.*\bclay$/i.test(o.name || '') ? 1 : /\b(shelter|roof)\b/i.test(o.name || '') ? (/\broof\b/i.test(o.name) ? 1.4 : 1.7) : /\bsticks?\b/i.test(o.name || '') && !/\b(small|short|split|drum)\b/i.test(o.name || '') ? 1.15 : 0.62, o.name || ''); // seeds are the size of seeds
+    if (model || o.name) g = buildModel(THREE, model, model && model.wide ? model.wide : model && model.bit && model.bit.as === 'trap' ? 0.95 : /\b(?:pinch|crumbs) of\b.*\b(?:ash|charcoal)$/i.test(o.name || '') ? 0.22 : /\bhandful of\b.*\bash$/i.test(o.name || '') ? 0.4 : /\b(seeds?|pips?)\b/i.test(o.name || '') || o.kind === 'seed' ? 0.2 : /\blow heap of\b.*\bclay$/i.test(o.name || '') ? 1 : /\b(shelter|roof)\b/i.test(o.name || '') ? (/\broof\b/i.test(o.name) ? 1.4 : 1.7) : /\bsticks?\b/i.test(o.name || '') && !/\b(small|short|split|drum)\b/i.test(o.name || '') ? 1.15 : 0.62, o.name || ''); // seeds are the size of seeds
     else g = lumpOf(o);
     const wet = ['slumped', 'soaked', 'wet', 'loosened', 'green', 'swollen'].includes(o.state), rot = o.state === 'rotten', pale = o.state === 'dry' && (o.kind === 'clay' || o.kind === 'mud');
     g.traverse((x) => { if (!x.material || !x.material.color) return; if (wet) { x.material.color.multiplyScalar(0.74); x.material.roughness = 0.35; } else if (pale) x.material.color.lerp(new THREE.Color(0xe2cdb6), 0.35); else if (rot) x.material.color.lerp(new THREE.Color(0x3d3524), 0.6); else if (o.state === 'dry' && ['fibre', 'grass', 'flower'].includes(o.kind)) x.material.color.lerp(new THREE.Color(0xa68c55), 0.6); });
@@ -391,7 +391,7 @@ export function makeCreations(scene) {
     return g;
   }
   const growing = (o) => !!(o.grows && o.x === o.grows.x && o.z === o.grows.z);
-  const sig = (o) => `${growing(o) ? 1 : 0}|${o.up || 0}|${o.laid ? 1 : 0}|${o.art && artById.get(o.art) ? artSig(artById.get(o.art)) : ''}|${o.y || 0}|${o.state || ''}|${o.kind || ''}|${o.model && o.model.parts ? o.model.parts.length : 0}|${o.model && (o.model.rope || o.model.pot || o.model.lump || o.model.bit) ? JSON.stringify(o.model.rope || o.model.pot || o.model.lump || o.model.bit) : ''}|${o.model && o.model.big || ''}${o.model && (o.model.parts || []).filter((p) => p.shape === 'chip').map((p) => p.size[0]) || ''}|${o.x},${o.z}`;
+  const sig = (o) => `${growing(o) ? 1 : 0}|${o.up || 0}|${o.laid ? 1 : 0}|${o.art && artById.get(o.art) ? artSig(artById.get(o.art)) : ''}|${o.y || 0}|${o.state || ''}|${o.kind || ''}|${o.model && o.model.parts ? o.model.parts.length : 0}|${o.model && (o.model.rope || o.model.pot || o.model.lump || o.model.bit) ? JSON.stringify(o.model.rope || o.model.pot || o.model.lump || o.model.bit) : ''}|${o.model && o.model.big || ''}${o.model && (o.model.parts || []).filter((p) => p.shape === 'chip').map((p) => p.size[0]) || ''}|${o.x},${o.z}|${o.sunk || 0}`;
   function syncSmall(list) {
     const ids = new Set(), spots = [];
     for (const o0 of Array.isArray(list) ? list : []) {
@@ -405,7 +405,7 @@ export function makeCreations(scene) {
       if (had && had.sig === `${sig(o)}|${onHeap}|${inRing}`) continue;
       if (had) scene.remove(had.g);
       let g; try { g = smallThing(o); } catch { g = smallThing({ ...o, model: null, art: null }); } // one bad drawing gets a plain shape, and never stops the rest
-      g.position.set(o.x, o.water ? Math.max(heightAt(o.x, o.z), -0.08) : Number(o.y) ? heightAt(HOME.x, HOME.z) + HOME.lift + Number(o.y) : standAt(o.x, o.z) + liftOf(o), o.z); g.rotation.y = liftOf(o) ? Math.atan2(-o.x, -o.z) : o.art && artById.get(o.art) && !Number(o.y) ? Math.atan2(-o.x, -o.z) : Number(o.y) ? Math.atan2(HOME.x - o.x, HOME.z - o.z) : growing(o) ? o.grows.a : hash(o.id) * 6.28; if (!liftOf(o) && !Number(o.y) && !o.water && !growing(o)) settle(THREE, g, o.x, o.z, g.rotation.y, isStiff(o.name)); // it lies the way the ground does, under the whole of it
+      g.position.set(o.x, o.sunk ? heightAt(o.x, o.z) : o.water ? Math.max(heightAt(o.x, o.z), -0.08) : Number(o.y) ? heightAt(HOME.x, HOME.z) + HOME.lift + Number(o.y) : standAt(o.x, o.z) + liftOf(o), o.z); g.rotation.y = liftOf(o) ? Math.atan2(-o.x, -o.z) : o.art && artById.get(o.art) && !Number(o.y) ? Math.atan2(-o.x, -o.z) : Number(o.y) ? Math.atan2(HOME.x - o.x, HOME.z - o.z) : growing(o) ? o.grows.a : hash(o.id) * 6.28; if (!liftOf(o) && !Number(o.y) && !o.water && !o.sunk && !growing(o)) settle(THREE, g, o.x, o.z, g.rotation.y, isStiff(o.name)); // it lies the way the ground does, under the whole of it
       let laid = 0;
       if (o.laid && canLay(o)) { g = laidOut(THREE, o); g.position.set(o.x, heightAt(HOME.x, HOME.z) + HOME.lift + 0.035 + Math.max(0, Number(o.y) - 0.05), o.z); g.rotation.y = Math.atan2(HOME.x - o.x, HOME.z - o.z); laid = g.userData.top; }
       else if (o.laid) { const turn = g.rotation.clone(); g.rotation.set(0, 0, 0); const size = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()), wide = Math.min(3, Math.max(1, (/\b(mat|blanket|hide|pelt|bed|bedding)\b/i.test(o.name || '') ? 1.75 : inRing ? 0.62 : /\bheap of\b.*\bfur$/i.test(o.name || '') ? 1.15 : /\bfur$/i.test(o.name || '') ? 0.7 : 1.1) / (Math.max(size.x, size.z) || 1))); g.scale.x *= wide; g.scale.z *= wide; g.scale.y *= Math.min(1, 0.12 / (size.y || 1)); g.rotation.copy(turn); g.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(g), floor = heightAt(HOME.x, HOME.z) + HOME.lift + Number(o.y); g.position.y += floor - box.min.y - 0.01; laid = Math.max(0.02, box.max.y - box.min.y + Number(o.y) - 0.04); } // laid to lie on: spread out and pressed flat

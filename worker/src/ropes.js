@@ -8,6 +8,7 @@ import { srcOf } from './thread.js';
 import { isCone, coneModel, coneNote } from './pines.js';
 import { lookAt, saysNow } from './pieces.js';
 import { wovenNow, saysWoven } from './basket.js';
+import { trapNow } from './fish.js';
 import { isLot, countOf, tied, woodColors, kindsOf } from './sticks.js';
 const NUM = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, few: 3, some: 3, several: 4 }, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const HEAD = /\b(vines?|tendrils?|creepers?|cords?|twine|string|rope|thread|yarn|cordage|fib(?:re|er)s?|strands?|thongs?|laces?|sinews?|strips? of (?:\w+ )?(?:hide|rawhide|leather|skin))\b(?:\s*,?\s*(?:tied|knotted|twisted|split|coiled|joined|with (?:a|the) knot|in a (?:coil|hank|knot))\b.*)?$/i, NOT = /\b(drum|basket|net|mat|bag|necklace|bracelet|bow|sling|snare|trap|basketry|ladder|fringe|tangle|tuft|frayed|on a|wrapped in)\b/i;
@@ -38,7 +39,7 @@ const ONE = /^(?:an? |the |his |one )?(?:[\w-]+ ){0,4}(?:stick|branch|rod|twig|p
 const oneStick = (i) => (!i.model && !i.art && ONE.test(i.name || '') && !/\b(?:flint|stone|tipped|bow|drum|fire)\b/i.test(i.name) ? { k: 'cord', as: 'pile', n: 1, dry: Math.round(clamp(1 - (wetOf(i) - 14) / 42, 0, 1) * 100) / 100, woods: woodColors(i, 1), ...kindsOf(i, 1) } : null);
 const CHIPPED = (i) => !!i && /\bflat\b.*\bstone$/i.test(i.name || '') && /\bchip (?:knocked|broken|struck|gone|missing)\b/i.test(i.note || ''); // a flat stone with a piece out of its edge, if its words say so
 // flint is drawn as big as what is left of it
-export const look = (i) => { const o = lookBare(i), model = i && o.model !== undefined || flint.sizeOf(i) !== null ? flint.sized(i, o.model) : undefined; return model && model !== o.model ? { ...o, model } : o; };
+export const look = (i) => { const o = trapNow(lookBare(i)), model = i && o.model !== undefined || flint.sizeOf(i) !== null ? flint.sized(i, o.model) : undefined; return model && model !== o.model ? { ...o, model } : o; };
 // a stick that broke is two pieces, whatever drawing it still has from when it was one
 const HALVES = (i) => !!i && /\bpieces of (?:[\w-]+ )*stick$/i.test(i.name || '') && (!i.model || !!i.model.rope && i.model.rope.n === 1);
 const lookBare = (i) => { if (HALVES(i)) return { ...i, model: undefined }; if (i && i.wv) return wovenNow(i); if (i && i.asm && i.asm.length > 1) return lookAt(i); if (isCone(i)) return { ...i, model: coneModel(i) }; const R = ropeOf(i) || oneStick(i), P = R ? null : potOf(i); return R ? { ...i, model: { v: 3, rope: R, parts: [] } } : P ? { ...i, model: { v: 3, pot: P, parts: [] } } : lumpOf(i) ? { ...i, model: { v: 3, lump: lumpOf(i), parts: [] } } : CHIPPED(i) ? { ...i, model: { v: 3, parts: [], chip: 1 } } : i; };

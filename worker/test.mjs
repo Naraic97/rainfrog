@@ -6829,3 +6829,15 @@ test('a drawing that only hung a little is let down and not drawn a second time;
   const o = (id, x = {}) => ({ id, name: 'a heap of ash', wild: true, place: 'pond', x: 1, z: 1, seen: { text: 'it is dry' }, ...x }), t = S.promptLines({ ...brain.emptyMind(), out: [o('w1'), o('w2'), o('w3', { seen: { text: 'it is wet' } })] }, T0).join('\n');
   assert.match(t, /\[w1\] \[w2\] 2 of them: a heap of ash/); assert.match(t, /\n\[w3\] a heap of ash.*it is wet/);
 });
+
+test('a woven trap is drawn as one, with its mouth as its words say and what has gone into it inside', async () => {
+  const R = await import('./src/ropes.js'), Fi = await import('./src/fish.js'), SH = await import('../docs/shapes.js'), bit = (i) => { const m = R.look(i).model; return m && m.bit ? SH.cleanModel(m).bit : null; };
+  const t = { id: 'p2', name: 'a reed basket trap', note: 'It has a narrow funnel mouth that points inward.', model: { v: 3, parts: [] } }, b = bit(t); assert.deepEqual([b.as, b.of, b.neck, b.got, b.under], ['trap', 'reed', 1, undefined, undefined]);
+  assert.equal(bit({ id: 'p1', name: 'a fish trap', note: 'Sticks tied close together.' }).neck, undefined); assert.equal(bit({ id: 'p1', name: 'a woven willow fish trap' }).of, 'willow');
+  const set = { ...t, setAt: T0, place: 'pond', at2: 'in the pond', x: 0, z: 0, caught: ['fish', 'shrimps', 'crabs'] }; assert.deepEqual([bit(set).got, bit(set).under, Fi.isSet(set)], [['fish', 'shrimps', 'crab'], 1, true]);
+  assert.equal(Fi.isSet({ ...set, at2: 'by the pond' }), false); assert.equal(Fi.isSet({ ...set, setAt: undefined }), false);
+  const wv = { id: 'p3', name: 'a woven willow basket', wet: 60, wv: { as: 'basket', of: 'willow', s: 3 }, caught: ['crayfish'] }; assert.deepEqual([bit(wv).as, bit(wv).got], ['basket', ['crayfish']]);
+  for (const name of ['a snare of cord', 'a box trap for a mouse', 'a fishing net', 'a crushed fish trap', 'a stone', 'a beetle trap']) assert.ok(!bit({ id: 'p1', name, note: 'by the reeds' }), name);
+  assert.equal(SH.cleanModel({ v: 3, parts: [], bit: { k: 'woven', as: 'trap', got: ['constructor', 'fish', 7] } }).bit.got.length, 1);
+  const at = life.PLACES.lake; if (at) { const s = { ...life.initialState(T0, 7) }, r = Fi.work({ pack: [] }, s, { intent: 'to sink the trap in the water' }, [t], [], { x: at.x, z: at.z }, T0); if (r && r.leave) assert.ok(r.leave.at2, 'it lies somewhere with a name'); }
+});
