@@ -254,7 +254,6 @@ export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
     mind.NAIVE,
     'For ONE thing, choose one of: investigate, take apart, repair, modify, combine (needs a second thing), use (only for something that leaves marks, such as paints or a pencil: what you paint or draw with it; the thing is kept), set out (carry the thing itself outside and leave it by the workshop; it stays just what it is), nothing (leave the bench as it is), collect (keep it on a shelf), give away, ignore. For a thing someone has offered you that is not yours yet: accept, decline, or ignore.',
     'What is on your mind comes first. If nothing here has to do with it, and nothing here draws you, choose nothing: that is quite all right, and better than doing something for the sake of it.',
-    'You have only the thing you chose in your hands, and the second one if you combine. What comes of it is made of just those: do not tell of sticks, cord, fire or anything else that is not one of them.',
     'Never invent facts about the real world. Make small, believable, slightly wondrous discoveries about the object itself. Plain words, first person.',
     'Reply in exactly this form, nothing else:',
     'ACTION: <one choice>',
