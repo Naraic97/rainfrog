@@ -20,7 +20,7 @@ export function withNamed(m, req, items) {
 }
 // the go as it is made: his words with the names of things in them, and everything that he speaks of and has on him in his hands
 export function inHand(m, req) {
-  const has = [...(m.pack || []), ...((m.workshop || {}).items || []), ...(m.out || [])], intent = saidPlain(req.intent, has), r = { ...req, intent }, items = (req.ids || []).map((id) => has.find((i) => i.id === id)); if (items.some((i) => !i)) return r;
+  const has = [...(m.pack || []), ...((m.workshop || {}).items || []), ...(m.out || [])], intent = saidPlain(req.intent, has), r = { ...req, intent, ...(req.why ? { why: saidPlain(req.why, has) } : {}) }, items = (req.ids || []).map((id) => has.find((i) => i.id === id)); if (items.some((i) => !i)) return r;
   return { ...r, ids: withNamed(m, r, items).map((i) => i.id) };
 }
 // what he counts on to catch the glow, and has not got

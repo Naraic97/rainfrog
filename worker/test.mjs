@@ -6506,3 +6506,12 @@ test('his face says what the page says he feels, and no two feelings look the sa
   for (const [a, x] of all) for (const [b, y] of all) if (a < b) { const p = full(x), q = full(y), d = p.reduce((s, v, i) => s + Math.abs(v - q[i]), 0); assert.ok(d > 0.6, `${a} and ${b} are too alike: ${d.toFixed(2)}`); }
   assert.equal(K.lookOf(['curious', 'hopeful'], 1), K.LOOKS.curious); assert.equal(K.lookOf(['curious', 'hopeful'], 8), K.LOOKS.hopeful); assert.equal(K.lookOf([], 1), null);
 });
+test('what he set out to do reads as a sentence wherever it is told', async () => {
+  const { deed, saidRight } = await import('./src/deed.js'), { trying } = await import('./src/nerves.js'), { saysBefore } = await import('./src/scenes.js'), J = await import('./src/journey.js');
+  const peg = 'I will set the rough peg on the flat stone, pack the pale shavings into its notch', only = 'because the peg holds the dust that I think will catch';
+  assert.equal(trying(peg), 'trying to set the rough peg on the flat stone, pack the pale shavings into its notch'); assert.equal(trying(only), 'trying to see whether the peg holds the dust that I think will catch'); assert.equal(trying('spin the peg'), 'trying to spin the peg');
+  assert.equal(deed("I'll try to bend it"), 'bend it'); assert.equal(deed('Press the clay flat'), 'Press the clay flat'); assert.match(saysBefore(only), /^I will see whether the peg holds/); assert.match(saysBefore(peg), /^I will set the rough peg/);
+  const tries = [1, 2].map((i) => ({ t: T0 - i * 60e3, intent: 'I will walk to the workshop and set the peg on the stone', what: 'It did not even grow warm. Nothing came.', made: [] })), s = J.stuck({ tries }, T0); assert.ok(s.length && s[0].text.startsWith('He wants to walk to the workshop'), JSON.stringify(s));
+  const old = saidRight({ story: [{ text: 'Tried to because holds the dust that I think will catch. No glow.' }], nerves: { why: ['trying to I will set it'], jolts: [{ what: 'trying to I will set it', w: 4 }] }, pack: [{ chose: 'Because p80 holds the dust that I think will catch.' }] });
+  assert.equal(old.story[0].text, 'Tried to see whether the dust would catch. No glow.'); assert.equal(old.nerves.why[0], 'trying to set it'); assert.equal(old.nerves.jolts[0].w, 4); assert.match(old.pack[0].chose, /the peg holds/);
+});

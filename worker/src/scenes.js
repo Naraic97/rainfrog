@@ -1,5 +1,6 @@
 // What a try looked like, for the page to play: what he had in his hands, what he did with it, how often and how hard, and what came of it.
 // All of it is read out of the try itself, after it has been settled. It changes nothing on the island and he is not told of it.
+import { deed } from './deed.js';
 import { look } from './ropes.js';
 import { twirls } from './fire.js';
 import { sized } from './flint.js';
@@ -55,7 +56,7 @@ export const moodOf = (end, what) => (end === 'made' ? 'proud' : /\b(bitter|foul
 const mine = (t) => t.replace(/\bhimself\b/gi, 'myself').replace(/\bhis\b/gi, (x) => (x[0] === 'H' ? 'My' : 'my')).replace(/\bhim\b/gi, 'me');
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1), end = (t) => (/[.!?…]$/.test(t) ? t : `${t}.`);
 // all of it, never cut off. What he put as something he was doing ("scraping a hollow") is something he will try doing
-export const saysBefore = (intent) => { const s = mine(whole(String(intent || '').trim()).replace(/^\W*(?:to\s+)/i, '').replace(/^(?:i will|i want to|i mean to|try to|trying to)\s+/i, '').replace(/^try(?:ing)?\s+(?=the |a |an |my |out |to |\w+ing\b)(?:to )?/i, (x, k, all) => (/^try(?:ing)?\s+(?:to |\w+ing\b)/i.test(all) ? '' : 'try '))); const l = s.charAt(0).toLowerCase() + s.slice(1); return s ? end(/^(?:(?:sitting|staying|settling)\b[^,]*,\s*)?\w{2,}ing\b/i.test(s) && !/^(?:bring|sing|ring|swing|cling|fling|string|spring)\b/i.test(s) || /^(?:the|a|an|my|some|its|that|this|two)\b/i.test(s) ? `I will try ${l}` : `I will ${l}`) : null; };
+export const saysBefore = (intent) => { const s = mine(whole(deed(intent)).replace(/^\W*(?:to\s+)/i, '').replace(/^(?:i will|i want to|i mean to|try to|trying to)\s+/i, '').replace(/^try(?:ing)?\s+(?=the |a |an |my |out |to |\w+ing\b)(?:to )?/i, (x, k, all) => (/^try(?:ing)?\s+(?:to |\w+ing\b)/i.test(all) ? '' : 'try '))); const l = s.charAt(0).toLowerCase() + s.slice(1); return s ? end(/^(?:(?:sitting|staying|settling)\b[^,]*,\s*)?\w{2,}ing\b/i.test(s) && !/^(?:bring|sing|ring|swing|cling|fling|string|spring)\b/i.test(s) || /^(?:the|a|an|my|some|its|that|this|two)\b/i.test(s) ? `I will try ${l}` : `I will ${l}`) : null; };
 // one kept when there was only room for so many letters lost its end: it stops at the last whole part of it
 const whole = (t) => (t.length === 200 && !/[.!?]$/.test(t) ? t.replace(/\s+\S*$/, '').replace(/\s+(?:to see\b.*|to|and|then|in|on|the|a|it)$/i, '') : t);
 // he says only what can be said in his own voice: a sentence that has him in it as "he" is left out, and not turned about

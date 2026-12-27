@@ -1,5 +1,6 @@
 // His whole way so far, joined up for the people who watch: what he is into, what he is good at, what he has made, what comes after it and what is missing.
 // He is never shown any of it. That is why it is worked out here and not in docs/, whose files he can read: what is still open to him is not to reach him that way.
+import { deed } from './deed.js';
 import { craftsPublic, madeByHim } from './crafts.js';
 import { stems } from './remember.js';
 import * as life from '../../docs/life.js';
@@ -83,7 +84,7 @@ const HEATWARD = /\b(?:rub\w*|drill\w*|spin\w*|twirl\w*|rotat\w*|spark\w*)\b[^.]
 export const failed = (t) => { if (!t || (t.made || []).length) return false; if (typeof t.got === 'boolean') return !t.got; return WRONG.test(t.what || '') || (HEATWARD.test(t.intent || '') && /\bwarm\w*|\bhot\b|\bnothing\b/i.test(t.what || '') && !CAUGHT.test(t.what || '')); };
 const alike = (a, b) => { const x = stems(a), y = stems(b); let n = 0; for (const s of x) if (y.has(s)) n += 1; return n >= Math.max(3, Math.ceil(Math.min(x.size, y.size) * 0.55)); };
 const tail = (s) => s.replace(/(?:[,;]?\s+(?:to|then|and|so|for|with|in|on|the|a|his))+(?=…?$)/i, '').replace(/[,;.\s]+(?=…?$)/, '');
-const wanted = (t) => tail(clip(String(t.intent || '').replace(/^(?:to|then|i will|i hope to)\s+/i, '').split(/,?\s*\b(?:to (?:see|hear|find)|and see|and listen|so i know|then pull)\b/i)[0].replace(/\bmy\b/g, 'his').replace(/[,;.\s…]+$/, ''), 600));
+const wanted = (t) => tail(clip(deed(t.intent).replace(/^(?:to|then|i will|i hope to)\s+/i, '').split(/,?\s*\b(?:to (?:see|hear|find)|and see|and listen|so i know|then pull)\b/i)[0].replace(/\bmy\b/g, 'his').replace(/[.;,]\s*I (?:mean|want|hope)$/, '').replace(/[,;.\s…]+$/, ''), 600));
 const outcome = (t) => { const s = (String(t.what || '').match(/[^.!?]+[.!?]+/g) || [String(t.what || '')]).map((x) => x.trim()); return clip(s.find((x) => WRONG.test(x)) || s[0], 600); };
 // ---- where he is stuck
 export function stuck(m, now, watch = []) {
