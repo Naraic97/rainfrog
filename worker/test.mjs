@@ -6793,5 +6793,7 @@ test('what he joins at the bench is made of the two things that were there, and 
   const m = B.benchTrue(m0); assert.doesNotMatch(JSON.stringify(m), /fire drill/); assert.deepEqual(m.workshop.items.map((i) => i.name), ['speaker', 'label']); assert.match(m.pack[0].mixHow, /sound button/); assert.match(m.tries[0].what, /^The press has nothing in it that goes round, so he stood the short stick under it/); assert.equal(B.benchTrue(m), m);
   assert.equal(C.craftsWhy(m).carve, 'rough wooden pegs'); assert.equal(C.craftsWhy(m).drill, true); assert.equal(C.craftsWhy({ ...m, flames: [], tries: [], pack: [{ name: 'fire drill', made: true }] }).drill, undefined);
   assert.equal(Fi.isWood({ name: names[0] }), false); assert.equal(F.underPress({ intent: 'spin the rough peg in the notch, the cap pressing' }, m.pack), '');
+  assert.equal(R.look({ name: 'two short pieces of stick' }).model, undefined); assert.match(F.underPress({ intent: 'spin the peg press with the bow' }, [{ name: names[0] }, { name: 'two short pieces of stick' }]), /he stood one of the two short pieces of stick under it/);
+  assert.match(B.benchTrue({ benchTrue1: 1, tries: [{ t: 1, what: 'The press turned nothing, so he stood the two short pieces of stick under it.' }] }).tries[0].what, /stood one of the two short/);
   assert.equal(R.look({ name: 'two short pieces of stick', model: { v: 3, rope: { n: 1 }, parts: [] } }).model, undefined);
 });

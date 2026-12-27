@@ -33,8 +33,14 @@ export const PRESS_MODEL = { v: 3, parts: [
 const PRESS_NOTE = 'I set the top cap down over the crossing of the two sticks, and it sits there. Nothing ties it on. When I pushed on the cross, the cap took the weight and the peg stayed in its notch, so my shaking arms did not have to do all the pushing.';
 const MIX = [{ n: 'two sticks lashed in a cross with vine', was: 'it was what he had come to call his peg press', stuff: ['wood', 'vine'] }, { n: 'top cap', was: 'it was the round plastic top of the old rain frog sound button', stuff: ['plastic'] }];
 const MIX_HOW = 'He made it from two things. One was two sticks that he had tied across each other with vine, on 23 December. The other was the round plastic top of the old rain frog sound button, which he took apart on 26 December. He holds it on top of a peg, to keep the peg upright while the bow turns it.';
-export function benchTrue(m) {
-  if (m.benchTrue1) return m; const o = { ...m, benchTrue1: 1 }, W = m.workshop, isPress = (i) => i && i.src && i.src.at === PRESS && /\bpeg press\b/i.test(i.name || ''), press = (i) => (isPress(i) ? { ...i, note: PRESS_NOTE, seen: undefined, mix: MIX, mixHow: MIX_HOW, model: PRESS_MODEL, handDrawn: true } : i);
+// it was told as if both halves of a broken stick had gone round at once
+const BOTH = /so he stood the (?=two short pieces)/g, oneOf = (s) => (typeof s === 'string' ? s.replace(BOTH, 'so he stood one of the ') : s);
+function oneAtATime(m) {
+  const on = (l, k) => (l ? l.map((x) => (x && typeof x[k] === 'string' && x[k].search(BOTH) >= 0 ? { ...x, [k]: oneOf(x[k]) } : x)) : l);
+  return { ...m, benchTrue2: 1, ...(m.tries ? { tries: on(m.tries, 'what') } : {}), ...(m.events ? { events: on(m.events, 'text') } : {}), ...(m.lessons ? { lessons: on(m.lessons, 'text') } : {}) };
+}
+export function benchTrue(m0) {
+  const m = m0.benchTrue2 ? m0 : oneAtATime(m0); if (m.benchTrue1) return m; const o = { ...m, benchTrue1: 1 }, W = m.workshop, isPress = (i) => i && i.src && i.src.at === PRESS && /\bpeg press\b/i.test(i.name || ''), press = (i) => (isPress(i) ? { ...i, note: PRESS_NOTE, seen: undefined, mix: MIX, mixHow: MIX_HOW, model: PRESS_MODEL, handDrawn: true } : i);
   const drill = W && (W.items || []).find((i) => i.src && i.src.at === DRILL && i.name === 'fire drill'), false2 = /\bfire drill\b/i;
   if (m.pack) o.pack = m.pack.map(press); if (m.out) o.out = m.out.map(press);
   if (W) {

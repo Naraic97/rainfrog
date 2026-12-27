@@ -40,7 +40,7 @@ const CHIPPED = (i) => !!i && /\bflat\b.*\bstone$/i.test(i.name || '') && /\bchi
 // flint is drawn as big as what is left of it
 export const look = (i) => { const o = lookBare(i), model = i && o.model !== undefined || flint.sizeOf(i) !== null ? flint.sized(i, o.model) : undefined; return model && model !== o.model ? { ...o, model } : o; };
 // a stick that broke is two pieces, whatever drawing it still has from when it was one
-const HALVES = (i) => !!i && /\bpieces of (?:[\w-]+ )*stick$/i.test(i.name || '') && !!i.model && !!i.model.rope && i.model.rope.n === 1;
+const HALVES = (i) => !!i && /\bpieces of (?:[\w-]+ )*stick$/i.test(i.name || '') && (!i.model || !!i.model.rope && i.model.rope.n === 1);
 const lookBare = (i) => { if (HALVES(i)) return { ...i, model: undefined }; if (i && i.wv) return wovenNow(i); if (i && i.asm && i.asm.length > 1) return lookAt(i); if (isCone(i)) return { ...i, model: coneModel(i) }; const R = ropeOf(i) || oneStick(i), P = R ? null : potOf(i); return R ? { ...i, model: { v: 3, rope: R, parts: [] } } : P ? { ...i, model: { v: 3, pot: P, parts: [] } } : lumpOf(i) ? { ...i, model: { v: 3, lump: lumpOf(i), parts: [] } } : CHIPPED(i) ? { ...i, model: { v: 3, parts: [], chip: 1 } } : i; };
 // words written when it was fresh are left out once it no longer is, and the other way about
 const FRESH = /\b(green|bendy|supple|fresh|juicy|damp|wet|springy)\b/i, OLD = /\b(dry|dried|brittle|stiff|crisp|crackl\w*|rustl\w*)\b/i;
