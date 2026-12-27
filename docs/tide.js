@@ -1,9 +1,9 @@
 // The dark rock at the end of the pale sand, the pool that the sea leaves in it, whoever is in it this time, and the track of something heavy that has been up the beach.
 // Only drawing: how high the sea stands, when the pool is bare and what is in it come from life.js (tideAt, poolsAt). The frog cannot change this file.
-import { PLACES, poolsAt, rnd } from './life.js?v=20261221zzzzzzzzzzzg';
-import { heightAt, bareHeight, rockAt, seaAt, ROCKS, ROCK_POOLS } from './terrain.js?v=20261221zzzzzzzzzzzg';
-import { withDepth, waterMaterial } from './water.js?v=20261221zzzzzzzzzzzg';
-import { lieOn, reachOf } from './resting.js?v=20261221zzzzzzzzzzzg';
+import { PLACES, poolsAt, rnd } from './life.js?v=20261221zzzzzzzzzzzh';
+import { heightAt, bareHeight, rockAt, seaAt, ROCKS, ROCK_POOLS } from './terrain.js?v=20261221zzzzzzzzzzzh';
+import { withDepth, waterMaterial } from './water.js?v=20261221zzzzzzzzzzzh';
+import { lieOn, reachOf } from './resting.js?v=20261221zzzzzzzzzzzh';
 const ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 export function makeTide(THREE, scene, sky) {
