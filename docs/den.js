@@ -33,7 +33,19 @@ export function makeDen(THREE, scene, heightAt) {
     }
     b.end();
   }
-  // what is over the top is held up: forked posts in the ground all round, with the way in left open between two of them, and sticks from one fork to the next for the roof to lie on
+  // What he lays over it lies where it falls: across the back of the nest, on the rim and on whatever stands highest behind it. Nothing holds it up in the air, because he has
+  // put nothing there to hold it. Only what the island says is raised (up) has a frame under it, and he has to have learned to tie first (worker/src/quillhome.js)
+  const HIGH = { bark: 0.5, sticks: 0.45, log: 0.34, stones: 0.24, earth: 0.2 }; let lean = { a: Math.PI, h: 0.3 };
+  const leanOf = (built) => built.filter((b) => ['back', 'left', 'right'].includes(b.side) && HIGH[b.kind]).map((b) => ({ a: SIDE[b.side], h: HIGH[b.kind], n: b.n * (b.kind === 'log' ? 3 : 1) })).sort((a, b) => b.n - a.n)[0] || { a: Math.PI, h: 0.3 };
+  function laid(p, r, n, pal) {
+    const on = (a, d, y) => V(Math.sin(a) * d, y, Math.cos(a) * d), at = () => lean.a + (r() - 0.5) * 1.5, top = 0.3;
+    if (p.kind === 'sticks') { const b = batch(G.stick, white, pal, r), m = 2 + n * 3; for (let k = 0; k < m; k++) { if (k % 3 === 2) { const a = lean.a + (r() - 0.5) * 1.1; span(b, on(a, 1.42 + r() * 0.12, 0.01), on(a + (r() - 0.5) * 0.3, 0.6, lean.h + 0.2 + r() * 0.08), 0.02 + r() * 0.01); } else { const y = top + 0.03 * k; span(b, on(lean.a - 0.6 - r() * 0.6, 0.84 + r() * 0.12, y + r() * 0.05), on(lean.a + 0.6 + r() * 0.6, 0.84 + r() * 0.12, y + r() * 0.08), 0.02 + r() * 0.012); } } b.end(true); return; }
+    if (p.kind === 'bark') { const b = batch(G.slab, thin, pal, r); for (let k = 0; k < 1 + n; k++) { const a = at(); b.put(on(a, 0.82, top + 0.12 + k * 0.03), new THREE.Quaternion().setFromAxisAngle(Y, a).multiply(turn(-1.15 + r() * 0.2, 0, (r() - 0.5) * 0.7)), V(0.2, 0.5 + r() * 0.2, 0.16)); } b.end(true); return; }
+    const kind = p.kind === 'moss' ? G.blob : p.kind === 'reeds' ? G.blade : p.kind === 'flowers' ? G.stone : G.leaf, b = batch(kind, p.kind === 'feathers' ? thin : white, pal, r);
+    for (let k = 0; k < (p.kind === 'reeds' ? 26 : p.kind === 'moss' ? 12 : 7) * n; k++) { const a = at(), d = 0.62 + r() * 0.34, y = top + 0.1 + r() * 0.06; if (p.kind === 'reeds') span(b, on(a, d, y), on(a + (r() - 0.5) * 0.9, d + 0.3, y - 0.12), 0.014); else if (p.kind === 'moss') b.put(on(a, d, y), turn(0, r() * 6, 0), V(0.11, 0.05, 0.1)); else if (p.kind === 'flowers') b.put(on(a, d, y), turn(r(), r() * 6, 0), V(0.035, 0.03, 0.035)); else b.put(on(a, d, y), turn(-1.4 + r() * 0.3, 0, r() * 6), V(0.8, 1.4, 1)); }
+    b.end(true);
+  }
+  // the frame: forked posts in the ground all round, with the way in left open between two of them, and sticks from one fork to the next for the roof to lie on
   function posts(rafters) {
     const r = dice(71), b = batch(G.stick, white, PAL.sticks, r), A = [0.62, 1.52, 2.55, 3.65, 4.75, 5.66], rim = (a, y) => V(Math.sin(a) * 1.0, y, Math.cos(a) * 1.0);
     A.forEach((a, i) => { span(b, V(Math.sin(a) * 1.09, -0.06, Math.cos(a) * 1.09), rim(a, 0.68), 0.034); const n = A[(i + 1) % 6] + (i === 5 ? 6.283 : 0); span(b, rim(a - 0.06, 0.62), rim(n + 0.06, 0.63), 0.024); if (rafters) span(b, rim(a, 0.63), rim(a + 3.0, 1.24).multiply(V(0.1, 1, 0.1)), 0.024); });
@@ -45,6 +57,7 @@ export function makeDen(THREE, scene, heightAt) {
     // a place along his side: the way in is always left open
     const spot = () => { let t = (r() - 0.5) * 1.42; if (p.side === 'front') t = (r() < 0.5 ? -1 : 1) * (0.56 + r() * 0.3); return at + t; };
     const on = (a, d, y) => V(Math.sin(a) * d, y, Math.cos(a) * d), dome = (a, k) => on(a, k * 0.88, 1.2 - 0.42 * k * k);
+    if (p.side === 'over' && !p.up) { laid(p, r, n, pal); return; }
     if (p.side === 'over') {
       if (p.kind === 'sticks') { const b = batch(G.stick, white, pal, r); for (let k = 0; k < 9 + n * 6; k++) { const a = k * 0.83 + r() * 0.3; if (k % 3 < 2) { span(b, on(a, 1.02, 0.62), on(a + 0.2, 0.1, 1.27 + r() * 0.05), 0.022 + r() * 0.012); } else { const f = 0.45 + r() * 0.4; span(b, dome(a, f), dome(a + 0.9, f), 0.018); } } b.end(true); return; }
       // lying flat against the slope of the roof
@@ -60,8 +73,8 @@ export function makeDen(THREE, scene, heightAt) {
       b.end(); return;
     }
     if (p.kind === 'log') { const b = batch(G.log, white, pal, r), e = batch(G.log, white, [0xc9a67a], r); for (let k = 0; k < Math.min(3, n); k++) { const front = p.side === 'front', a = at + (front ? (k % 2 ? -1 : 1) * 0.82 : 0), w = 0.17 - k * 0.02, len = front ? 0.6 : 1.35 - k * 0.12, q = on(a, R + 0.12 - (front ? 0 : k * 0.05), w * 0.85 + (front ? 0 : k * 0.27)), t = new THREE.Quaternion().setFromAxisAngle(Y, a + (r() - 0.5) * 0.14).multiply(turn(0, 0, Math.PI / 2)); b.put(q, t, V(w, len, w)); e.put(q, t, V(w * 0.82, len + 0.012, w * 0.82)); } b.end(true); e.end(); return; }
-    if (p.kind === 'sticks' || p.kind === 'reeds') { const sticks = p.kind === 'sticks', b = batch(sticks ? G.stick : G.blade, white, pal, r); for (let k = 0; k < (sticks ? 7 + n * 6 : 18 + n * 18); k++) { const a = spot(), h = (sticks ? 0.72 : 0.6) + r() * 0.32; span(b, on(a, R + 0.12 + r() * 0.1, -0.02), on(a + (r() - 0.5) * 0.4, R - 0.12, h), sticks ? 0.02 + r() * 0.016 : 0.014); } if (sticks && p.side !== 'front') for (let k = 0; k < n * 2; k++) { const y = 0.18 + k * 0.1; span(b, on(at - 0.72, R + 0.1, y), on(at + 0.05, R + 0.12, y + 0.06), 0.02); span(b, on(at - 0.05, R + 0.12, y + 0.03), on(at + 0.72, R + 0.1, y), 0.02); } b.end(true); return; }
-    if (p.kind === 'bark') { const b = batch(G.slab, thin, pal, r); for (let k = 0; k < 3 + n * 2; k++) { const a = p.side === 'front' ? spot() : at + ((k + 0.5) / (3 + n * 2) - 0.5) * 1.4, h = 0.6 + r() * 0.3; b.put(on(a, R - 0.08, h * 0.45), new THREE.Quaternion().setFromAxisAngle(Y, a).multiply(turn(-0.2 - r() * 0.1, 0, (r() - 0.5) * 0.16)), V(0.2, h, 0.16)); } b.end(true); return; }
+    if (p.kind === 'sticks' || p.kind === 'reeds') { const sticks = p.kind === 'sticks', one = /\b(?:stick|root|branch|stem)\b/i.test(p.use || ''), b = batch(sticks ? G.stick : G.blade, white, pal, r); for (let k = 0; k < (sticks ? (one ? n : 2 + n * 4) : 18 + n * 18); k++) { const a = spot(), h = (sticks ? 0.72 : 0.6) + r() * 0.32; span(b, on(a, R + 0.12 + r() * 0.1, -0.02), on(a + (r() - 0.5) * 0.4, R - 0.12, h), sticks ? 0.02 + r() * 0.016 : 0.014); } b.end(true); return; }
+    if (p.kind === 'bark') { const b = batch(G.slab, thin, pal, r); for (let k = 0; k < 1 + n; k++) { const a = p.side === 'front' ? spot() : at + ((k + 0.5) / (1 + n) - 0.5) * 1.2, h = 0.42 + r() * 0.24; b.put(on(a, R - 0.02, h * 0.42), new THREE.Quaternion().setFromAxisAngle(Y, a).multiply(turn(-0.42 - r() * 0.2, 0, (r() - 0.5) * 0.7)), V(0.2, h, 0.16)); } b.end(true); return; }
     if (p.kind === 'stones') { const b = batch(G.stone, white, pal, r); for (let row = 0; row < Math.min(3, n); row++) for (let k = 0; k < 8 - row; k++) { let a = at + ((k + 0.5 + row * 0.3) / 8 - 0.5) * 1.45; if (p.side === 'front') a = at + (k % 2 ? -1 : 1) * (0.55 + Math.floor(k / 2) * 0.13); const s = 0.09 + r() * 0.045; b.put(on(a, R + 0.12 - row * 0.03, s * 0.6 + row * 0.13), turn(r() * 3, r() * 6, r() * 3), V(s * 1.15, s * 0.85, s)); } b.end(true); return; }
     if (p.kind === 'earth' || p.kind === 'moss') { const e = p.kind === 'earth', b = batch(G.blob, white, pal, r); for (let k = 0; k < 9 + n * 5; k++) { const a = spot(), s = (e ? 0.17 : 0.12) + r() * 0.07; b.put(on(a, R + 0.02 + r() * 0.16, e ? 0.02 + n * 0.03 : 0.06 + r() * 0.05 * n), turn(0, r() * 6, 0), V(s, s * (e ? 0.7 + n * 0.14 : 0.62), s)); } b.end(true); return; }
     const f = p.kind === 'feathers', b = batch(f ? G.leaf : G.stone, f ? thin : white, pal, r);
@@ -71,17 +84,17 @@ export function makeDen(THREE, scene, heightAt) {
   // what he has put by: a hollow in the ground with nuts in it, and a flat stone shoved most of the way over
   function store() {
     const r = dice(53), at = V(-1.35, 0, 0.75), hole = new THREE.Mesh(new THREE.CircleGeometry(0.24, 18), std(0x3a281b)); hole.rotation.x = -Math.PI / 2; hole.position.set(at.x, 0.03 + ground(at.x, at.z), at.z); den.add(hole);
-    const lip = batch(G.blob, white, PAL.earth, r); for (let k = 0; k < 13; k++) { const a = (k / 13) * 6.283; lip.put(V(at.x + Math.cos(a) * 0.27, 0.02, at.z + Math.sin(a) * 0.27), turn(0, r() * 6, 0), V(0.08 + r() * 0.03, 0.045 + r() * 0.02, 0.07)); } lip.end();
+    const lip = batch(G.blob, white, PAL.earth, r); for (let k = 0; k < 8; k++) { const a = -0.4 + (k / 8) * 2.6 + r() * 0.3; lip.put(V(at.x + Math.cos(a) * 0.27, 0.02, at.z + Math.sin(a) * 0.27), turn(0, r() * 6, 0), V(0.08 + r() * 0.03, 0.045 + r() * 0.02, 0.07)); } lip.end();
     const nuts = batch(G.blob, white, [0x9a6a3a, 0x84562c, 0xb07f48], r); for (let k = 0; k < 9; k++) { const a = r() * 6.283, d = Math.sqrt(r()) * 0.15; nuts.put(V(at.x + 0.05 + Math.cos(a) * d, 0.055, at.z + 0.05 + Math.sin(a) * d), turn(r(), r() * 6, r()), V(0.042, 0.05, 0.042)); } nuts.end();
     const slab = batch(G.stone, white, PAL.stones, r); slab.put(V(at.x - 0.1, 0.1, at.z - 0.08), turn(0.06, 0.5, -0.05), V(0.3, 0.045, 0.24)); slab.end(true);
   }
   return {
     group: den,
     draw(Q) {
-      if (!Q || !Q.denAt) return; const wear = (Q.nest && Q.nest.wear) || 0, gone = !!(Q.nest && Q.nest.gone), built = (Array.isArray(Q.built) ? Q.built : []).filter((b, i, l) => !wear || wear < (b.side === 'over' ? 0.25 : 0.4 + 0.45 * ((i + 1) / l.length))), k = `${gone ? 'gone' : wear}|${Q.den}|${Q.denAt.x}|${Q.denAt.z}|${built.map((b) => `${b.kind}${b.side}${b.n}`).join()}|${Q.store || 0}`; if (k === key) return; key = k;
+      if (!Q || !Q.denAt) return; const wear = (Q.nest && Q.nest.wear) || 0, gone = !!(Q.nest && Q.nest.gone), built = (Array.isArray(Q.built) ? Q.built : []).filter((b, i, l) => !wear || wear < (b.side === 'over' ? 0.25 : 0.4 + 0.45 * ((i + 1) / l.length))), k = `${gone ? 'gone' : wear}|${Q.den}|${Q.denAt.x}|${Q.denAt.z}|${built.map((b) => `${b.kind}${b.side}${b.n}${b.up ? 'u' : ''}`).join()}|${Q.store || 0}`; if (k === key) return; key = k;
       for (const m of [...den.children]) { den.remove(m); if (m.isInstancedMesh) m.dispose(); else m.geometry.dispose(); }
       den.position.set(Q.denAt.x, heightAt(Q.denAt.x, Q.denAt.z), Q.denAt.z); den.rotation.y = Math.atan2(-Q.denAt.x, -Q.denAt.z); on0 = { x: Q.denAt.x, z: Q.denAt.z, y: den.position.y, c: Math.cos(den.rotation.y), s: Math.sin(den.rotation.y) };
-      if (gone) return; nest(Q.den || 1, wear); { const over = built.filter((b) => b.side === 'over'); if (over.length) posts(!over.some((b) => b.kind === 'sticks')); } built.slice(0, 18).forEach((p, i) => { try { piece(p, i); } catch (e) { /* one thing that will not draw does not take the rest with it */ } });
+      if (gone) return; lean = leanOf(built); nest(Q.den || 1, wear); { const over = built.filter((b) => b.side === 'over' && b.up); if (over.length) posts(!over.some((b) => b.kind === 'sticks')); } built.slice(0, 18).forEach((p, i) => { try { piece(p, i); } catch (e) { /* one thing that will not draw does not take the rest with it */ } });
       if (Q.store) store();
     },
   };

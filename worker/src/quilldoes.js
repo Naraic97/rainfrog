@@ -1,6 +1,6 @@
 // What Quill has done, as it can be shown: what he had in his mouth or in front of him, what he did with it, and what became of it. It is read from the same record
 // as his own words about it, so the two cannot disagree. Here too is what he does with an idea of his own that is digging, and how an old stick of his comes apart.
-import { STUFF, isHunt } from './quillhome.js';
+import { STUFF, isHunt, PRISES } from './quillhome.js';
 import { leaned } from './quilllearn.js';
 const H = 3600_000, BIG = 1800;
 // a thing with its own drawing, if that is not too much to keep
@@ -29,7 +29,7 @@ export function builtShown(before, after, idea, came) {
 // ---------- digging ----------
 const DIGS = /\b(?:dig(?:s|ging)?|scrap(?:e|es|ing)|burrow(?:s|ing)?|hollow(?:s|ing)? out|deepen(?:s|ing)?)\b/i;
 const RAKES = /\bscrap(?:e|es|ing)\b (?:\w+ ){0,3}?(?:leaves|leaf|moss|grass|litter)\b/gi; // that is gathering
-export const meansToDig = (text) => DIGS.test(String(text || '').replace(RAKES, '')) && !isHunt(text);
+export const meansToDig = (text) => (DIGS.test(String(text || '').replace(RAKES, '')) || PRISES.test(text || '')) && !isHunt(text);
 // where the hole is to be, if he says so after the word for digging
 export const digWhere = (text) => { const s = String(text || ''), i = s.search(DIGS); return i < 0 ? s : s.slice(i).replace(/\b(?:hollow|hole|scrape)s?\b/gi, ''); };
 const WITH = /\b(?:digging )?(stick|root|bone|antler|wedge|scraper|flint|shell|tool)\b/i;

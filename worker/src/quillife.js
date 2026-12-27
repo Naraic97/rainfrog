@@ -10,6 +10,7 @@ import { livesOut, leaving, leave, loadDue, nextLoad, carried } from './quillold
 import * as life from '../../docs/life.js';
 import { quillTakes } from './leaves.js';
 import { canGather, canMake, gatherAt, gathered, attempt, makeStale, fetchStuff, meansToTie, giftOf } from './quillmake.js';
+import { raises } from './quilllearn.js';
 import { atIt, builtShown, meansToDig, digWhere, dug, cameApart, shown } from './quilldoes.js';
 const MIN = 60_000, H = 3600_000;
 const pick = (l, r) => l[Math.floor(r() * l.length)];
@@ -136,7 +137,7 @@ export function deedStep(sim, m, now, give, rnd = Math.random) {
   let q = makeStale(m.quill || {}, now); if (!m.quill || !q.doing) return m;
   // called away, or gone to bed: he drops it, and nothing comes of it
   if (now < q.doing.end) { const at = life.quillAt(now, sim.seed || 1337, { home: life.quillLives(q), doing: q.doing }); return at.doing || now < q.doing.start ? m : { ...m, quill: { ...q, doing: null, lastThinkAt: 0, thinkTryAt: 0, ...(q.doing.kind === 'own' && q.doing.text && !(q.plan && !q.plan.done) ? { plan: { text: q.doing.text, at: now } } : {}) } }; } // and goes back to it afterwards
-  const o = q.doing, d = DEEDS[o.kind], c = { ...cond(sim, m, q, now), where: o.where }; let out = m;
+  const o = q.doing, d = DEEDS[o.kind], c = { ...cond(sim, m, q, now), where: o.where, raises: raises(q, m) }; let out = m;
   // what he builds with is fetched from where it lies, and is gone from there
   c.fetch = (kind, word) => { const r = fetchStuff(out, kind, word, now, o.where === 'camp' || livesOut(q) ? (q.camp || {}).place : null); if (!r.got) return false; out = r.m; if (kind === 'leaves' && !r.dry) c.wet = true; return true; };
   // the leaves he drags home come from under a tree, and are gone from there. Where none lie, or only sodden ones, his nest is no better for the walk
