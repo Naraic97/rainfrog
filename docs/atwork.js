@@ -6,7 +6,7 @@ const FRESH = 4 * 60_000;
 export function atHand(work, S, now) {
   if (!work || !Array.isArray(work.ids) || !(now - work.at < FRESH)) return [];
   const all = [...((S && S.pack) || []), ...((S && S.workshop && S.workshop.items) || []).filter((i) => i.where === 'bench' || i.where === 'shelf')];
-  return work.ids.map((id) => all.find((i) => i.id === id)).filter(Boolean).slice(0, 2);
+  return work.ids.map((id) => all.find((i) => i.id === id)).filter((i) => i && !(i.wv && i.wv.on)).slice(0, 2);
 }
 // how long each is, beside him, who is about two high and two wide. A bow is as long as he is wide, and a seed is a seed
 const TINY = /\b(?:seeds?|pips?|beads?|berr(?:y|ies)|spine|tooth|buttons?)\b/i, SMALL = /\b(?:pebbles?|nuts?|acorns?|cones?|shell|crumbs|pinch|compass|watch|moss|lump|tuft)\b/i, LIGHT = /\b(?:feather|leaf|leaves|label|scrap|bark|petals?|cord|string|twine|ribbon)\b/i, SHORT = /\b(?:pieces|pegs?|short)\b/i;

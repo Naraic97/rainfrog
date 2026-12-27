@@ -9,6 +9,7 @@ import { leeOf, tight, ovenWarm } from './mud.js';
 import { keptOff } from './thatch.js';
 import { bedWarmth, wetUnder } from './bedding.js';
 import * as quiet from './quiet.js';
+import { keepsOff, isHat, isWorn } from './hat.js';
 const H = 3600_000, clamp = (v) => Math.max(0, Math.min(100, v)), near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), hot = (p) => life.ashore(p) && near(p, life.PLACES.springs) < 3;
 const DOOR = /\b(door|screen|flap|curtain|hurdle|shutter|(?:woven|wattle) panel)\b/i, WRAP = /\b(cloak|cape|blanket|wrap|coat|shawl|jacket|jerkin|tunic|vest|poncho|robe)\b/i, BITS = /\b(hat|hood|cap to wear|scarf|mittens?|gloves?|boots?|shoes?|socks?|leggings)\b/i;
 export function feel(sim, m, now) {
@@ -17,10 +18,10 @@ export function feel(sim, m, now) {
   if (home) { why.bed = bedWarmth(m); // only what is under him, and as much as there is of it
     why.door = 2.5 * Math.max(0, ...[...(m.creations || []), ...(m.out || [])].filter((o) => (DOOR.test(o.name || '') || forHome(o)) && near(o, life.HOME) < life.HOME.r + 2.7).map((o) => upSoFar(o) * (1 + 0.7 * tight(o)))); f += why.bed + why.door; }
   else if (hot(p)) { f += 12; why.hot = 1; }
-  else if (!shed) { const l = leeOf(m, p); if (l) { why.lee = l.k; f += ((Number(w.windKmh) || 0) / 13) * l.k; } if (['rain', 'storm', 'snow'].includes(w.kind)) f -= (w.kind === 'storm' ? 3.5 : 2) * (1 - keptOff(m, p)); }
+  else if (!shed) { const l = leeOf(m, p); if (l) { why.lee = l.k; f += ((Number(w.windKmh) || 0) / 13) * l.k; } if (['rain', 'storm', 'snow'].includes(w.kind)) f -= (w.kind === 'storm' ? 3.5 : 2) * (1 - Math.max(keptOff(m, p), 0.7 * keepsOff(m))); } // a hat keeps the wet off his head and back, and not off his feet
   if (roof) { f += 1; why.roof = roof.under; } // dry earth, and no wind
   if (now - (m.dipAt || 0) < 25 * 60_000) f -= 3; if ((m.pack || []).some((i) => WRAP.test(i.name || '') && wetOf(i) < 45)) { f += 3; why.wrap = 3; }
-  { const n = Math.min(3, (m.pack || []).filter((i) => BITS.test(i.name || '') && wetOf(i) < 45).length); if (n) { f += n * 0.8; why.bits = n; } }
+  { const n = Math.min(3, (m.pack || []).filter((i) => BITS.test(i.name || '') && (!isHat(i) || isWorn(i)) && wetOf(i) < 45).length); if (n) { f += n * 0.8; why.bits = n; } }
   for (const x of m.fires || []) if (alight(x)) { const d = near(x, at); if (d < (home ? 5 : 4)) { const g = (x.state === 'flames' ? 13 : x.banked ? 3 : 7) * (home ? 0.3 : 1 - Math.max(0, d - 1.4) / 3.4); why.fire = Math.max(why.fire || 0, g); } }
   { const g = ovenWarm(m, at) * (home ? 0.3 : 1); if (g > (why.fire || 0)) { why.oven = g; why.fire = g; } }
   return { f: f + (why.fire || 0), home, sleeping: !!p.sleeping, why, t };

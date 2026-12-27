@@ -5,6 +5,7 @@ import { isLot, countOf, tied, tieOf } from './sticks.js';
 import { frequenciesIn } from './spots.js';
 import * as weathering from './weathering.js';
 import * as present from './present.js';
+import * as hat from './hat.js';
 // The workshop and the radio, as plain rules with no network. Objects only get onto the bench because someone offers them
 // (plus a few it starts with); what happens to them is the frog's own choice.
 import { BANDS, radioLevel, LEVEL_AT, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, period } from '../../docs/radio.js';
@@ -127,6 +128,7 @@ export function applyDecision(w, d, now) {
   let sentence;
   const res = d.action === 'combine' ? d.result : cold(d.result, item);
   if (buttonLocked(item) && !['investigate', 'ignore', 'accept'].includes(d.action)) return { error: 'the button is still working, so it stays as it is' };
+  if (['repair', 'modify', 'combine'].includes(d.action)) { const o = d.action === 'combine' ? findItem(w, d.with) : null, r = hat.atBench(item, o, d); if (r) { items = items.filter((i) => !r.used.includes(i.id)).map((i) => (r.edit[i.id] ? { ...i, ...r.edit[i.id], where: i.where === 'offered' ? 'bench' : i.where } : i)); const s = `worked on ${(hat.isHat(item) ? item : o).name}. ${r.fact}`; return { w: { ...w, items, history: [...w.history, log(s)].slice(-KEEP_HISTORY) }, sentence: s }; } }
   if (!present.benchOk(item, d.action)) return { error: 'that is not a thing to do to this one' };
   if (item.where === 'offered' && !['accept', 'decline', 'ignore'].includes(d.action)) set(item.id, { where: 'bench' }); // it took it in by working on it
   switch (d.action) {
@@ -206,7 +208,7 @@ export function benchPrompt(w) {
 // things that get used up as you work with them, a portion at a time (a tool or a keepsake is not one)
 export const MATERIAL = /\b(clay|wood|timber|wool|paint|dye|string|rope|twine|cloth|fabric|paper|wax|sand|metal|glass|resin|bark|reed|thread|ink|chalk|charcoal|plaster|mud|feathers?|leaves|stones?|pebbles?)\b/i;
 export const START_PORTIONS = 3;
-export const isMaterial = (it) => MATERIAL.test(`${it.name || ''}`);
+export const isMaterial = (it) => !hat.isHat(it) && MATERIAL.test(`${it.name || ''}`);
 // an item with no count yet (one handed over before portions existed) gets what is left of a lump after its past uses, at least one
 export const portionsLeft = (it) => (isLot(it) ? Math.ceil(countOf(it) / 3) : !isMaterial(it) ? null : Number.isFinite(it.left) ? it.left : Math.max(1, START_PORTIONS - (it.uses || 0)));
 

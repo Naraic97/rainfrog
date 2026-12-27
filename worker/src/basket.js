@@ -38,8 +38,9 @@ export const basketRoom = (i) => {
   return !w && GIVEN.test(nm(i)) && !SPOILT.test(nm(i)) ? 3 : 0;
 };
 const frameRoom = (i, basket) => (!i.wv || i.wv.as !== 'frame' || has(i, 'rotten') ? 0 : !i.wv.loop || slackNow(i) ? 1 : basket ? 4 : 3);
-export const isCarrier = (i) => basketRoom(i) > 0 || frameRoom(i) > 0;
-export const bearing = (pack) => { const b = Math.max(0, ...(pack || []).map(basketRoom)); return b + Math.max(0, ...(pack || []).map((i) => frameRoom(i, b > 0))); };
+const onHead = (i) => !!(i && i.wv && i.wv.as === 'hat' && i.wv.on); // what is on his head is not in his hands, and is not put down to make room
+export const isCarrier = (i) => basketRoom(i) > 0 || frameRoom(i) > 0 || onHead(i);
+export const bearing = (pack) => { const b = Math.max(0, ...(pack || []).map(basketRoom)); return b + Math.max(0, ...(pack || []).map((i) => frameRoom(i, b > 0))) + ((pack || []).some(onHead) ? 1 : 0); };
 // ---------- one go at it ----------
 const spend = (o, i) => { const n = Number.isFinite(i.left) ? i.left : 1; if (n > 1) o.edit[i.id] = { ...(o.edit[i.id] || {}), left: n - 1 }; else o.used.push(i.id); };
 const colorOf = (i) => (STUFF[srcOf(i)] || { color: '#8d8a4c' }).color;
@@ -64,7 +65,7 @@ function frame(m, items, said, rnd) {
     fact: `${n > 3 ? 'He tied the sticks where they crossed, and put the last one slantwise from corner to corner.' : 'He tied two of them together at the top and the third across below, so that there were three corners.'} After that it did not fold. ${loop ? loopSays : LOOPS.test(said) ? 'There was nothing left to make a loop with, so he stood holding it in front of him with both arms.' : 'He stood holding it in front of him with both arms.'}` };
 }
 export function work(m, req, items, rnd = Math.random) {
-  const said = String(req.intent || ''), R = (o) => ({ used: [], edit: {}, made: [], ...o }), it = items.find((i) => i.wv);
+  const said = String(req.intent || ''), R = (o) => ({ used: [], edit: {}, made: [], ...o }), it = items.find((i) => i.wv && i.wv.as !== 'hat');
   // something he has woven or tied already
   if (it) {
     const w = it.wv, bind = items.find((i) => i !== it && isBind(i)), re = (nw, extra = {}) => ({ [it.id]: { wv: nw, note: noteFor(nw, bind ? plainly(bind) : ''), base: undefined, done: [], model: lookOf(nw), modelRev: undefined, ...extra } });
@@ -90,4 +91,4 @@ export function work(m, req, items, rnd = Math.random) {
 }
 // what can be seen of one, when he looks at what he has
 export const saysWoven = (i) => (!i || !i.wv ? '' : slackNow(i) ? (i.wv.as === 'frame' ? 'The ties have shrunk, and the corners move.' : 'It has dried, and there are gaps between the rows that were not there before. Small things could fall through.') : '');
-export function wovenNow(i) { if (!i || !i.wv) return i; const slack = slackNow(i) ? 1 : 0; return { ...i, model: lookOf({ ...i.wv, slack }) }; }
+export function wovenNow(i) { if (!i || !i.wv) return i; const slack = slackNow(i) ? 1 : 0; return { ...i, model: lookOf({ ...i.wv, slack, ...(i.tarred ? { tar: 1 } : {}) }) }; }
