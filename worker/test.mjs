@@ -6704,3 +6704,9 @@ test('what lies over the sea is kept from the people who watch as well, until he
   const there = { ...home, found: ['vents'] }; assert.deepEqual(isle(there).filter((p) => p.has.length).map((p) => p.id), ['vents']); assert.match(uses(there), /sulphur/); assert.doesNotMatch(uses(there), /saltpetre|canes/);
   assert.ok(!F.folkPublic(home, m, T0).some((f) => f.kind === 'stranger')); assert.ok(F.folkPublic(home, { ...m, folk: { stranger: { visits: 1, bond: 0, quill: 0, moments: [], acts: 0 } } }, T0).some((f) => f.kind === 'stranger'));
 });
+
+test('what he is shown of the island is what his own eyes have seen: nothing from above, and from the hill by day the ridge is the higher', async () => {
+  const S = await import('../engine/sight.mjs'), day = Date.parse('2026-12-27T03:00:00Z'), file = { at: day, near: 'the hill', views: { ahead: 'Grass.', above: 'A purple patch on the left.' } };
+  assert.ok(!/purple|above/.test(S.seenText(file, day + 1000)));
+  assert.match(S.lookAround({ ...life.initialState(day, 7), pos: life.standAt('hill'), found: ['ridge'] }, null, day), /the high ridge to the west stands much higher than you do here/);
+});
