@@ -1,10 +1,11 @@
 import * as THREE from 'three';
-import { ripple } from './belly.js?v=20261221zzzzzzzzzzzm';
-import { jolt } from './unsteady.js?v=20261221zzzzzzzzzzzm';
-import { makeFace } from './face.js?v=20261221zzzzzzzzzzzm';
-import { openOf } from './readfx.js?v=20261221zzzzzzzzzzzm';
-import { makeOpenBook } from './openbook.js?v=20261221zzzzzzzzzzzm';
-import { makeHurts } from './hurts.js?v=20261221zzzzzzzzzzzm';
+import { ripple } from './belly.js?v=20261221zzzzzzzzzzzn';
+import { jolt } from './unsteady.js?v=20261221zzzzzzzzzzzn';
+import { makeFace } from './face.js?v=20261221zzzzzzzzzzzn';
+import { openOf } from './readfx.js?v=20261221zzzzzzzzzzzn';
+import { makeOpenBook } from './openbook.js?v=20261221zzzzzzzzzzzn';
+import { makeHurts } from './hurts.js?v=20261221zzzzzzzzzzzn';
+import { makeOnBack } from './wovenbit.js?v=20261221zzzzzzzzzzzn';
 
 const std = (opts) => new THREE.MeshStandardMaterial({ roughness: 0.85, ...opts });
 
@@ -181,7 +182,7 @@ export function makeFrog() {
     arms.push({ pivot, side, stone, arm, bent });
   }
 
-  const hurts = makeHurts(THREE, body, arms);
+  const hurts = makeHurts(THREE, body, arms), onBack = makeOnBack(THREE, body);
   const mInv = new THREE.Matrix4(), reachTo = new THREE.Vector3(), restDir = new THREE.Vector3(), qReach = new THREE.Quaternion();
   // a hand mirror it can hold up (only seen while it is looking in the mirror)
   const handMirror = new THREE.Group();
@@ -339,7 +340,7 @@ export function makeFrog() {
       arm[0].rx += hopS * 0.42 * wad; arm[1].rx -= hopS * 0.42 * wad; arm[0].rz -= 0.2 * wad; arm[1].rz -= 0.2 * wad;
     }
     // a hurt leg: he drops onto the good one and gets off the bad one quickly
-    hurts.set(motion.hurts); const limp = (motion.hurts && motion.hurts.limp) || 0, bad = limp ? ((motion.hurts.now.find((h) => h.part === 'leg') || {}).side === 'left' ? 1 : -1) : 0;
+    hurts.set(motion.hurts); onBack.set(motion.pack, cur.sleep > 0.4 || cur.swim > 0.3 || cur.soak > 0.4); const limp = (motion.hurts && motion.hurts.limp) || 0, bad = limp ? ((motion.hurts.now.find((h) => h.part === 'leg') || {}).side === 'left' ? 1 : -1) : 0;
     if (limp && wad > 0.02) { const on = Math.max(0, hopC * bad); rollBody -= bad * (0.05 + 0.16 * on) * Math.min(1, 0.5 + limp) * wad; lift -= 0.05 * on * wad; pitchBody += 0.07 * limp * wad; }
     if (kind === 'hop') {
       const u = f.u;

@@ -2,6 +2,7 @@
 // After each round the state is looked over and anything impossible is put right, so one bad number cannot spread into everything that reads it.
 import * as life from '../../docs/life.js';
 import { roomOf } from './sewing.js';
+import { isCarrier } from './basket.js';
 import { spotIn, atOf } from './bedding.js';
 export const KEEP_EVENTS = 400;
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), REST = 10 * 60_000, STRIKES = 4;
@@ -38,7 +39,7 @@ export function mend(sim0, m0, now) {
   // one thing is in one place: what is in his pack is not also lying about
   { const mine = new Set((m.pack || []).map((i) => i.id)); if ((m.out || []).some((i) => mine.has(i.id))) { m = { ...m, out: m.out.filter((i) => !mine.has(i.id)) }; say('a thing in two places'); } }
   // what he is in the middle of using stays with him; what goes down in his home is in his home, and not out in the rain
-  if ((m.pack || []).length > roomOf(m)) { const use = (m.pendingTry && m.pendingTry.req && m.pendingTry.req.ids) || [], order = [...m.pack.filter((i) => use.includes(i.id)), ...m.pack.filter((i) => !use.includes(i.id))], spill = order.slice(roomOf(m)), at = (() => { try { return life.pose(sim, now); } catch { return sim.pos; } })(), home = life.inHome(at); let out = m.out || [];
+  if ((m.pack || []).length > roomOf(m)) { const use = (m.pendingTry && m.pendingTry.req && m.pendingTry.req.ids) || [], first = (i) => use.includes(i.id) || isCarrier(i) || !!(i.sewn && i.sewn.as === 'pouch'), order = [...m.pack.filter(first), ...m.pack.filter((i) => !first(i))], spill = order.slice(roomOf(m)), at = (() => { try { return life.pose(sim, now); } catch { return sim.pos; } })(), home = life.inHome(at); let out = m.out || [];
     for (const [n, i] of spill.entries()) { const p = home ? spotIn('ledge', i, out, m.creations) || spotIn('floor', i, out, m.creations) : null, it = { ...i, ...(p || { x: Math.round((at.x + 0.5 + n * 0.3) * 100) / 100, z: at.z, y: 0 }), ...(p ? { place: 'burrow' } : {}), leftAt: now, at2: 'where you put it down when your pack was too full' }; out = [...out, { ...it, at2: atOf(it) }]; }
     m = { ...m, pack: m.pack.filter((i) => !spill.includes(i)), out }; say('a pack too full'); }
   const top = (l) => Math.max(0, ...(l || []).map((i) => Number((/^p(\d+)$/.exec(i.id) || [])[1]) || 0)), hi = Math.max(top(m.pack), top(m.out)); if ((m.packNext || 1) <= hi) { m = { ...m, packNext: hi + 1 }; say('numbering'); }

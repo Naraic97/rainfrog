@@ -77,7 +77,7 @@ export const KINDS = [
   K('grass', /\b(bird'?s nest|papery ball)\b/i, { start: 14, rain: 8, soak: 2, dry: 8, rot: 300 }),
   K('bark', /\b(birch|white|papery)\b.*\bbark\b|\bbark\b.*\bbirch\b/i, { start: 25, rain: 60, soak: 60, dry: 18, rot: 900 }), // full of oil: it hardly takes up water
   K('shavings', /\b(shavings?|strings of wood|curls of wood|wood curls|saw ?dust|wood dust)\b/i, { start: 14, rain: 2, soak: 0.4, dry: 5, rot: 300 }), // thin: wet in a moment, and dry again nearly as fast
-  K('wood', /\b(hoof|felt|touchwood|pine ?cones?|cones?|green rods?|straight rods?)\b/i, { start: 20, rain: 14, soak: 12, dry: 22, rot: 900 }),
+  K('wood', /\b(hoof|felt|touchwood|pine ?cones?|cones?|green rods?|straight rods?|(?:willow|rod) basket)\b/i, { start: 20, rain: 14, soak: 12, dry: 22, rot: 900 }),
   K('withy', /\bwillow\b(?!.*\b(basket|bow|tree|bark)\b)|\b(withy|withies|osiers?|wicker|cuttings?|saplings?)\b/i, { start: 72, rain: 9, soak: 6, dry: 18, rot: 400 }),
   K('gourd', /\b(gourds?|calabash\w*)\b/i, { start: 14, rain: 20, soak: 60, dry: 20, rot: 700 }), K('wood', /\b(canes?|bamboo)\b/i, { start: 26, rain: 20, soak: 24, dry: 24, rot: 700 }), // both have a skin that keeps water out for a long while
   K('stone', /\b(flint|obsidian|slate|quartz|chalk|limestone)\b|\b(stones?|pebbles?|rocks?|cobbles?|boulders?)$/i, { start: 5, rain: 1, soak: 0.3, dry: 1.5 }),

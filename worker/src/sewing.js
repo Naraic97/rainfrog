@@ -2,6 +2,7 @@
 // at the holes, and cord is too thick to go through. What he sews is of use: a pouch to carry more in, or something to put over his hands. He is told none of this.
 import { wetOf } from './weathering.js';
 import { STUFF, srcOf } from './thread.js';
+import { bearing } from './basket.js';
 const nm = (i) => String((i && i.name) || ''), bare = (n) => String(n || '').replace(/^(a|an|some|the|one|two|his)\s+/i, '');
 export const isPoint = (i) => /\b(spines?|thorns?|quills?|awl|bodkin|needles?|bone point|bone splinter)\b/i.test(nm(i)) && !/\b(pine|compass)\b|\bfeather/i.test(nm(i));
 export const isThread = (i) => /\b(thread|sinew|yarn|laces?)\b/i.test(nm(i));
@@ -45,6 +46,6 @@ export function work(m, req, items, rnd = Math.random) {
   const name = as === 'pouch' ? `a small stitched ${word} pouch` : as === 'mitt' ? `a stitched ${word} mitten` : `two pieces of ${mat} sewn together`, wears = Math.min(weak.s.wears, by.strong), note = `${as === 'pouch' ? (pieces.length > 1 ? 'Pieces stitched together down both sides, and open at the top.' : 'Folded over and stitched up both sides, and open at the top.') : as === 'mitt' ? 'It goes over his whole hand. The stitches are on the outside.' : 'The edges lie one over the other, with a row of stitches down them.'} ${shapeSays(bit)}${shapeSays(bit) ? ' ' : ''}It is sewn with ${line}. ${wears >= 0.75 ? 'He pulled at it, and it held.' : wears > 0.5 ? 'It creaks when he bends it.' : 'It will not take much.'}`;
   return R({ ...spent, used: [...(spent.used || []), ...pieces.map((x) => x.i.id), ...(tied ? [tie.id] : [])], made: [{ name, note, traits: ['soft', 'light', ...(wears >= 0.75 ? ['tough'] : [])], model: { ...MODEL[as](HUE[mat], by.color, mat), bit }, wet: 14, kept: { sewn: { as, mat, wears, thread: srcOf(thread), ...(as === 'pouch' && bit.w * bit.h > 0.3 ? { big: 1 } : {}) } } }], fact: `He pushed the ${p} through, drew it out, and put the end of the ${line} in after it, and did that again, all along the edge. It took a long time. When he pulled it tight, the two sides came together and stayed.` });
 }
-// how many things he can have on him: eight, and a little more with a pouch
-export const HANDS = 8;
-export const roomOf = (m) => { const p = (m.pack || []).filter((i) => i.sewn && i.sewn.as === 'pouch').reduce((a, i) => Math.max(a, (i.sewn.wears >= 0.75 ? 3 : i.sewn.wears > 0 ? 2 : 0) + (i.sewn.big ? 1 : 0)), 0); return HANDS + p; }; // the pouch itself is one of them
+// how many things he can have on him: eight, a little more with a pouch, and more again with something woven or a frame on his back (basket.js), up to what he could still walk with
+export const HANDS = 8, MOST = 16;
+export const roomOf = (m) => { const p = (m.pack || []).filter((i) => i.sewn && i.sewn.as === 'pouch').reduce((a, i) => Math.max(a, (i.sewn.wears >= 0.75 ? 3 : i.sewn.wears > 0 ? 2 : 0) + (i.sewn.big ? 1 : 0)), 0); return Math.min(MOST, HANDS + p + bearing(m.pack)); }; // the pouch and the rest are themselves among them
