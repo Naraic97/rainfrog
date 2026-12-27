@@ -3,6 +3,7 @@
 import * as life from '../../docs/life.js';
 import { STANDING } from '../../docs/standing.js';
 import { heightAt, inWater, underBuilding } from '../../docs/terrain.js';
+import { isLeft } from './leavings.js';
 const H = 3600_000, far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), r2 = (v) => Math.round(v * 100) / 100;
 const WIDE = { own: 0.5, cairn: 0.55, plant: 0.35, chime: 0.35, bench: 0.9, build: 1.1, hut: 1.6, tower: 0.8 }, SMALL = 0.26, NEXT = 0.6; // how far each sort of made thing reaches, how big a find is, and how close two small things may lie
 const down = (o) => Number.isFinite(o.x) && Number.isFinite(o.z) && !o.up && !(Number(o.y) > 0), grows = (o) => !!(o.fungus || o.magic);
@@ -25,7 +26,8 @@ export function clearStep(sim, m, now) {
   const p = life.pose(sim, now), made = (m.creations || []).filter((c) => down(c) && (c.at || 0) <= now); let o = m;
   const put = (k, it) => { const q = openGround(it, o, made); if (q) o = { ...o, [k]: o[k].map((x) => (x === it ? { ...it, ...q } : x)) }; };
   // a thing with roots stays where it came up, unless it has only just done so. And nothing moves while he is looking at it
-  const loose = (it) => down(it) && !life.ashore(it) && !(grows(it) && now - (it.at || 0) > H) && (p.sleeping || far(it, p) > 3.5);
+  // What a fire left belongs on that fire, close as it lies there
+  const onFire = (it) => isLeft(it) && (m.fires || []).some((f) => far(f, it) < 0.6), loose = (it) => down(it) && !onFire(it) && !life.ashore(it) && !(grows(it) && now - (it.at || 0) > H) && (p.sleeping || far(it, p) > 3.5);
   for (const it of m.lying || []) if (loose(it) && (takenBy(it, o, it, made) || inTrunk(it))) put('lying', it);
   for (const it of m.out || []) if (it.wild && !it.gone && loose(it) && (takenBy(it, o, it, made) || inTrunk(it))) put('out', it);
   // his own things lie where he put them, but two of them do not lie inside each other

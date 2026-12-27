@@ -1,25 +1,97 @@
 {
  "interests": [
   {
-   "key": "maps",
-   "name": "maps",
+   "key": "charcoal",
+   "name": "charcoal",
    "strength": 3,
-   "why": "I have started a small table map with a dot for each place. Next: check whether the dots line up with the ground, then the ridge.",
-   "first": 158,
-   "firstAt": "2026-12-27 10:40 UTC",
-   "last": 160,
-   "mentions": 3,
+   "why": "It burns clean and leaves a mark. Keeping it dry is the job now.",
+   "first": 113,
+   "firstAt": "2026-12-24 14:03 UTC",
+   "last": 161,
+   "mentions": 21,
    "history": [
     [
-     158,
+     113,
+     2
+    ],
+    [
+     114,
+     3
+    ],
+    [
+     115,
+     3
+    ],
+    [
+     116,
+     3
+    ],
+    [
+     117,
+     3
+    ],
+    [
+     118,
+     3
+    ],
+    [
+     119,
+     3
+    ],
+    [
+     120,
+     3
+    ],
+    [
+     121,
+     3
+    ],
+    [
+     122,
+     3
+    ],
+    [
+     123,
+     2
+    ],
+    [
+     124,
+     2
+    ],
+    [
+     125,
+     2
+    ],
+    [
+     126,
+     2
+    ],
+    [
+     127,
+     2
+    ],
+    [
+     128,
+     2
+    ],
+    [
+     129,
      2
     ],
     [
      159,
+     3
+    ],
+    [
+     160,
      2
     ],
     [
      160,
+     3
+    ],
+    [
+     161,
      3
     ]
    ]
@@ -113,89 +185,29 @@
    ]
   },
   {
-   "key": "charcoal",
-   "name": "charcoal",
+   "key": "maps",
+   "name": "maps",
    "strength": 2,
-   "why": "Three pieces are on the workshop shelf now, out of the wet. The one on my ledge is still dry. I want to know how well the ash pieces draw, once I have a clean one.",
-   "first": 113,
-   "firstAt": "2026-12-24 14:03 UTC",
-   "last": 160,
-   "mentions": 19,
+   "why": "I want to draw the island from places I have really walked to, not from a guess. Nothing made yet.",
+   "first": 158,
+   "firstAt": "2026-12-27 10:40 UTC",
+   "last": 161,
+   "mentions": 4,
    "history": [
     [
-     113,
-     2
-    ],
-    [
-     114,
-     3
-    ],
-    [
-     115,
-     3
-    ],
-    [
-     116,
-     3
-    ],
-    [
-     117,
-     3
-    ],
-    [
-     118,
-     3
-    ],
-    [
-     119,
-     3
-    ],
-    [
-     120,
-     3
-    ],
-    [
-     121,
-     3
-    ],
-    [
-     122,
-     3
-    ],
-    [
-     123,
-     2
-    ],
-    [
-     124,
-     2
-    ],
-    [
-     125,
-     2
-    ],
-    [
-     126,
-     2
-    ],
-    [
-     127,
-     2
-    ],
-    [
-     128,
-     2
-    ],
-    [
-     129,
+     158,
      2
     ],
     [
      159,
-     3
+     2
     ],
     [
      160,
+     3
+    ],
+    [
+     161,
      2
     ]
    ]
@@ -204,11 +216,11 @@
    "key": "friction fire",
    "name": "friction fire",
    "strength": 2,
-   "why": "One flame so far. The blow on a red point is still untried, and I will not write it down again until I have done it.",
+   "why": "Four flames so far. The blow on a red point is still untried.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 160,
-   "mentions": 27,
+   "last": 161,
+   "mentions": 28,
    "history": [
     [
      134,
@@ -317,6 +329,10 @@
     [
      160,
      2
+    ],
+    [
+     161,
+     2
     ]
    ]
   },
@@ -327,13 +343,9 @@
    "why": "Waiting for Quill to say which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 160,
-   "mentions": 41,
+   "last": 161,
+   "mentions": 42,
    "history": [
-    [
-     118,
-     2
-    ],
     [
      119,
      2
@@ -489,33 +501,29 @@
     [
      160,
      2
+    ],
+    [
+     161,
+     2
     ]
    ]
   },
   {
-   "key": "curls",
-   "name": "Curls",
+   "key": "wood ash",
+   "name": "wood ash",
    "strength": 2,
-   "why": "the snail with the chipped shell; a straight line crossed the stone before the dew",
-   "first": 155,
-   "firstAt": "2026-12-27 06:40 UTC",
-   "last": 159,
-   "mentions": 4,
+   "why": "Its minerals may be worth keeping. Wet ash soaks into clay.",
+   "first": 160,
+   "firstAt": "2026-12-27 16:42 UTC",
+   "last": 161,
+   "mentions": 2,
    "history": [
     [
-     155,
+     160,
      2
     ],
     [
-     156,
-     2
-    ],
-    [
-     157,
-     2
-    ],
-    [
-     159,
+     161,
      2
     ]
    ]
@@ -524,14 +532,18 @@
    "key": "green shining wood in the dark",
    "name": "green shining wood in the dark",
    "strength": 2,
-   "why": "the moth with the torn wing talked about it",
+   "why": "The moth with the torn wing talked about it.",
    "first": 159,
    "firstAt": "2026-12-27 14:41 UTC",
-   "last": 159,
-   "mentions": 1,
+   "last": 161,
+   "mentions": 2,
    "history": [
     [
      159,
+     2
+    ],
+    [
+     161,
      2
     ]
    ]
@@ -540,11 +552,11 @@
    "key": "warmth in the burrow",
    "name": "warmth in the burrow",
    "strength": 2,
-   "why": "the fire at the front needs dry sticks through the wet",
+   "why": "The fire at the front needs dry sticks through the wet.",
    "first": 131,
    "firstAt": "2026-12-25 18:31 UTC",
-   "last": 158,
-   "mentions": 26,
+   "last": 161,
+   "mentions": 27,
    "history": [
     [
      131,
@@ -648,6 +660,38 @@
     ],
     [
      158,
+     2
+    ],
+    [
+     161,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "curls",
+   "name": "Curls",
+   "strength": 2,
+   "why": "the snail with the chipped shell; a straight line crossed the stone before the dew",
+   "first": 155,
+   "firstAt": "2026-12-27 06:40 UTC",
+   "last": 159,
+   "mentions": 4,
+   "history": [
+    [
+     155,
+     2
+    ],
+    [
+     156,
+     2
+    ],
+    [
+     157,
+     2
+    ],
+    [
+     159,
      2
     ]
    ]
@@ -2884,16 +2928,12 @@
    "key": "hedgehogs",
    "name": "hedgehogs",
    "strength": 1,
-   "why": "Quill lives near; I want to ask him about the tall ones' coverings",
+   "why": "Quill lives near. I want to ask him about the tall ones' coverings.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 159,
-   "mentions": 94,
+   "last": 161,
+   "mentions": 95,
    "history": [
-    [
-     110,
-     2
-    ],
     [
      111,
      2
@@ -3049,6 +3089,10 @@
     [
      159,
      1
+    ],
+    [
+     161,
+     1
     ]
    ]
   },
@@ -3056,11 +3100,11 @@
    "key": "roof leak",
    "name": "roof leak",
    "strength": 1,
-   "why": "rain gets in along the middle seam; I keep fire and shavings away from it",
+   "why": "Rain gets in along the middle seam.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 158,
-   "mentions": 22,
+   "last": 161,
+   "mentions": 23,
    "history": [
     [
      134,
@@ -3149,65 +3193,9 @@
     [
      158,
      1
-    ]
-   ]
-  },
-  {
-   "key": "shelters and shacks",
-   "name": "shelters and shacks",
-   "strength": 1,
-   "why": "the practical bits about posts, floors and ties; resting for now",
-   "first": 144,
-   "firstAt": "2026-12-26 15:56 UTC",
-   "last": 158,
-   "mentions": 12,
-   "history": [
-    [
-     144,
-     2
     ],
     [
-     145,
-     2
-    ],
-    [
-     146,
-     2
-    ],
-    [
-     147,
-     2
-    ],
-    [
-     148,
-     2
-    ],
-    [
-     149,
-     2
-    ],
-    [
-     150,
-     2
-    ],
-    [
-     151,
-     2
-    ],
-    [
-     155,
-     2
-    ],
-    [
-     156,
-     2
-    ],
-    [
-     157,
-     1
-    ],
-    [
-     158,
+     161,
      1
     ]
    ]
@@ -3216,11 +3204,11 @@
    "key": "tall grey bird",
    "name": "tall grey bird",
    "strength": 1,
-   "why": "it comes to the water; I stay out of its way",
+   "why": "It comes to the water; I stay out of its way.",
    "first": 119,
    "firstAt": "2026-12-25 00:24 UTC",
-   "last": 157,
-   "mentions": 31,
+   "last": 161,
+   "mentions": 32,
    "history": [
     [
      119,
@@ -3344,6 +3332,70 @@
     ],
     [
      157,
+     1
+    ],
+    [
+     161,
+     1
+    ]
+   ]
+  },
+  {
+   "key": "shelters and shacks",
+   "name": "shelters and shacks",
+   "strength": 1,
+   "why": "the practical bits about posts, floors and ties; resting for now",
+   "first": 144,
+   "firstAt": "2026-12-26 15:56 UTC",
+   "last": 158,
+   "mentions": 12,
+   "history": [
+    [
+     144,
+     2
+    ],
+    [
+     145,
+     2
+    ],
+    [
+     146,
+     2
+    ],
+    [
+     147,
+     2
+    ],
+    [
+     148,
+     2
+    ],
+    [
+     149,
+     2
+    ],
+    [
+     150,
+     2
+    ],
+    [
+     151,
+     2
+    ],
+    [
+     155,
+     2
+    ],
+    [
+     156,
+     2
+    ],
+    [
+     157,
+     1
+    ],
+    [
+     158,
      1
     ]
    ]
@@ -4859,17 +4911,12 @@
  ],
  "wants": [
   {
-   "text": "to check whether the dots on my table map line up with the places on the ground, and then to climb the high ridge and see the island from th",
-   "first": 160,
-   "last": 160
+   "text": "climb the high ridge in daylight and look out over the island",
+   "first": 161,
+   "last": 161
   }
  ],
  "pastWants": [
-  {
-   "text": "to hear the soul station on the radio and know what it sounds like",
-   "first": 53,
-   "last": 91
-  },
   {
    "text": "to soak the leather scrap in the puddle and rub it soft",
    "first": 92,
@@ -4964,6 +5011,11 @@
    "text": "to see my island from the hill, once it is light enough, and work out where the places sit against each other",
    "first": 158,
    "last": 159
+  },
+  {
+   "text": "to check whether the dots on my table map line up with the places on the ground, and then to climb the high ridge and see the island from th",
+   "first": 160,
+   "last": 160
   }
  ]
 }
