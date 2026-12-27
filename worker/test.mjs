@@ -7010,3 +7010,33 @@ test('he is told that the map he only wrote down is gone, while he still has it 
   assert.ok(said(m)); assert.ok(!said({ ...m, thoughts: [{ at: T0, text: 'A page said that maps are old.' }] })); assert.ok(!said({ ...m, pack: [{ id: 'p1', name: 'a bark map of the shore', at: T0, uses: 0 }] }));
   assert.doesNotMatch(brain.MAP_GONE, /bark|charcoal|clay|draw|scratch|wall/i);
 });
+
+test('the reed hat somebody left becomes one he can wear, plain at first, and better only by what he does to it', async () => {
+  const HT = await import('./src/hat.js'), S = await import('./src/sewing.js'), R = await import('./src/ropes.js'), W = await import('./src/weathering.js'), WM = await import('./src/warmth.js'), SH = await import('./src/shelf.js'), WS = await import('./src/worldstep.js'), WK = await import('./src/workshop.js'), M = await import('../docs/shapes.js'), TD = await import('./src/tidy.js');
+  const left = { id: 'o1', name: 'reed rain hat', note: 'a wide, shallow cone of woven pond reeds, tied under his chin with cord.', from: 'visitor', where: 'offered', at: T0, wet: 69, src: { by: 'you', at: T0 } }, shop = (items) => ({ ...SH.emptyWorkshop(T0), items, nextId: 9 });
+  const m0 = HT.hatStep({ ...brain.emptyMind(T0), workshop: shop([left]) }), h0 = m0.workshop.items[0]; assert.ok(HT.isHat(h0)); assert.match(h0.note, /cord of plant fibre.*loose/); assert.equal(HT.hatStep(m0), m0, 'once only');
+  for (const n of ['a woolly hat', 'a straw hat for a doll', 'a hat stand', 'a bundle of reeds']) assert.ok(!HT.isHat(HT.hatStep({ pack: [{ ...left, name: n, note: '' }] }).pack[0]), n);
+  assert.ok(!SH.isMaterial({ ...h0, name: 'a reed hat' })); assert.equal(M.cleanModel(R.look(h0).model).bit.as, 'hat'); assert.match(W.feelOf(h0).dry, /^dry/); assert.doesNotMatch(W.feelOf({ ...h0, wet: 60 }).dry, /fresh/);
+  // from the shrine it comes into his pack still a hat
+  const at = { ...life.initialState(T0, 7), pos: { x: 1, z: 9 }, act: null, weather: { kind: 'rain', tempC: 6, windKmh: 6, rainMm: 2 } }, seg = { k: 'do', use: 'offerings', start: T0 - 1000, end: T0 + 9e5, at: { x: 0, z: 0 } };
+  const got = await WK.shrineStep({ ...at, act: { kind: 'use', start: T0 - 1000, end: T0 + 9e5, segs: [seg] } }, m0, T0, {}); assert.ok(HT.isHat(got.pack[0]), 'picked up'); const hat = got.pack[0];
+  const off = async () => { throw new Error('off'); }, go = async (pack, ids, intent) => { const r = await brain.resolveTry(at, { ...brain.emptyMind(T0), pack, packNext: 40 }, { ids, intent }, T0, {}, null, off); assert.ok(!r.problem, r.problem); return r.m; }, last = (m) => m.tries.at(-1).what;
+  const on = await go([hat], [hat.id], 'to put the hat on my head'); assert.ok(HT.hatOn(on)); assert.match(last(on), /under his chin/); assert.equal(S.roomOf(on), 9, 'on his head it is not in his hands'); assert.equal(S.roomOf({ pack: [hat] }), 8); assert.equal(R.look(on.pack[0]).model.bit.on, 1);
+  assert.ok(!TD.idle({ ...on, pack: on.pack.map((i) => ({ ...i, weighed: true, at: T0 - 9e7, lastUsedAt: 0 })) }, T0).length);
+  assert.match(HT.hatLines(at, on, T0).join(), /on your head.*comes through the gaps/); assert.deepEqual(HT.hatLines(at, { pack: [hat] }, T0), []); assert.doesNotMatch(HT.hatLines({ ...at, weather: { kind: 'clear' } }, on, T0).join(), /rain is/);
+  const f = (m) => WM.feel(at, m, T0).f; assert.ok(f(on) > f({ ...on, pack: [hat] })); assert.ok(!HT.hatOn(await go(on.pack, [hat.id], 'to take the hat off')));
+  assert.ok(!HT.isWorn(HT.hatStep({ pack: [], out: on.pack }).out[0]), 'what lies on the ground is on nobody');
+  // what he does to it
+  const w = (intent, x, r = 0.9, h = hat) => HT.work({}, { intent }, [h, x], () => r), kept = (r) => HT.keepsOff({ pack: [{ ...hat, ...r.edit[hat.id], wv: { ...r.edit[hat.id].wv, on: 1 } }] }), k0 = HT.keepsOff(on), reeds = { id: 'p7', name: 'a bundle of reeds', wet: 70 }, leaves = { id: 'p7', name: 'a handful of oak leaves', wet: 60 };
+  assert.match(w('to weave more reeds into it', { ...reeds, wet: 10 }).fact, /cracked/); const a = w('to weave more reeds into it', reeds); assert.deepEqual(a.used, ['p7']); assert.ok(kept(a) > k0);
+  const b = w('to tuck the leaves under the rows', leaves); assert.ok(kept(b) > k0); assert.match(b.edit[hat.id].note, /Leaves lie/); assert.match(w('to tuck the leaves in', { ...leaves, name: 'a handful of dry leaves', wet: 10 }).fact, /too dry/); assert.equal(w('to tuck the leaves in', leaves, 0.1).got, false);
+  assert.match(w('to stick the pebble on it', { id: 'p8', name: 'a round pebble' }).fact, /slid down/); assert.equal(w('to cut the hat with the flake', { id: 'p8', name: 'a sharp flint flake' }), null); assert.equal(w('to smear tar on the hat', { id: 'p8', name: 'some black sticky tar', tar: 4 }), null);
+  const re = await go([hat, reeds], [hat.id, 'p7'], 'to weave the reeds in between the rows of the hat'); assert.deepEqual(re.pack.map((i) => i.name), [hat.name]); assert.equal(re.pack[0].wv.close, 1);
+  // at the bench it is not turned into something else
+  const bench = shop([{ ...h0, where: 'bench' }, { ...reeds, id: 'o2', where: 'bench' }]), c = SH.applyDecision(bench, { action: 'combine', item: 'o2', with: 'o1', names: ['a magic hat'], result: 'It shines.' }, T0); assert.equal(c.w.items.length, 1); assert.equal(c.w.items[0].name, h0.name); assert.equal(c.w.items[0].wv.close, 1); assert.ok(SH.applyDecision(bench, { action: 'give away', item: 'o1', names: [] }, T0).error);
+  // saying it is doing it
+  const say = (thought, x = {}, pack = [hat]) => HT.wearing({ thought, ...x }, { pack }).try; assert.match(say('It is raining. I put the hat on.').intent, /put on/); for (const s of ['I might put the hat on later.', 'If it rains I put the hat on.', 'The hat is on the ground.']) assert.equal(say(s), undefined, s); assert.match(say('I take the hat off now.', {}, on.pack).intent, /take off/); assert.equal(HT.wearing({ use: { item: hat.id, name: 'x' } }, { pack: [hat] }).use, null);
+  const wet = W.weatherAll({ ...on, weatheredAt: T0 - 3600_000 }, at.weather, T0, null), dry = W.weatherAll({ ...on, pack: [hat], weatheredAt: T0 - 3600_000 }, at.weather, T0, null); assert.ok(wet.pack[0].wet > dry.pack[0].wet + 20, 'the rain falls on what is on his head');
+  const step = WS.worldStep(at, { ...brain.emptyMind(T0), pack: [{ ...left, where: undefined }] }, T0); assert.ok(HT.isHat(step.m.pack[0])); assert.deepEqual(Object.keys(step.m.faults || {}), []);
+  for (const t of [h0.note, ...HT.hatLines(at, on, T0), last(on)]) assert.doesNotMatch(t, /\b(could be better|improve|needs? (?:more|leaves|bark|tar))\b/i);
+});

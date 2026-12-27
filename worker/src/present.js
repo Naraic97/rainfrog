@@ -1,6 +1,7 @@
 // The Christmas present: one parcel, given once. It is only a red parcel until he gets it open, and nobody tells him what is in it or how to
 // get at it. Inside is a clear ball with a tiny island shut up in it, and white specks that fly up when it is shaken, and two old books about making things with one's hands, which
 // he reads as he reads any book: in the nook at the cafe, a piece at a time. The ribbon is his as well.
+import { isHat } from './hat.js';
 import { GIFT_BOOKS, titled } from '../../engine/books.mjs';
 const H = 3600_000;
 export const PARCEL = { name: 'a bright red parcel', note: 'As big as he is, nearly square, and light in one corner and heavy in the middle. It is wrapped all over in stiff red paper, and a green ribbon goes round it both ways and is tied on top in a bow.' };
@@ -43,7 +44,7 @@ export function work(req, items, now) {
 // at the bench it comes apart into what is in it; and none of it but the ribbon is a thing to be changed, given away or thrown out by accident
 export const benchParts = (i) => (isParcel(i) ? inside().map((x) => ({ ...x, wet: 8, ...give(i.at) })) : null);
 export const benchOk = (i, action) => !keepsake(i) || ['investigate', 'collect', 'accept', 'ignore', ...(isParcel(i) ? ['take apart'] : [])].includes(action);
-export const keepsake = (i) => isParcel(i) || isBall(i) || !!bookIn(i);
+export const keepsake = (i) => isParcel(i) || isBall(i) || !!bookIn(i) || isHat(i);
 // the ones he has with him or has kept, and the first of them he has not opened yet
 export const booksOf = (m) => { const B = [...(m.pack || []), ...(m.out || []), ...((m.workshop && m.workshop.items) || [])].map(bookIn).filter(Boolean); return [...GIFT_BOOKS.filter((b) => B.includes(b)), ...B.filter((b, k) => !GIFT_BOOKS.includes(b) && B.indexOf(b) === k)]; };
 export const unread = (m) => booksOf(m).find((b) => !(m.reading || {})[b.id]) || null;

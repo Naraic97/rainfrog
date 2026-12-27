@@ -11,6 +11,7 @@ import { holdsText } from './larder.js';
 import { tarText } from './tar.js';
 import { under } from './thatch.js';
 import { givenLook } from './given.js';
+import { isWorn } from './hat.js';
 import { dampOf, HARDNESS } from './woods.js';
 
 export const ISLAND_HOURS = 4; // a day on the island is six real hours, so four island hours pass in each real one
@@ -181,7 +182,7 @@ export function weather1(item, air, hours) {
 // the two things anybody wants to know of a thing before they pick it up: how dry it is, and whether it is hard or soft. For the cards on the page
 const ALWAYS_HARD = /\b(brass|metal|glass|jar|box|compass|watch|speaker|button|shell|spine|bone|tooth|stone|stones|ball|hoof|wedge)\b/i, ALWAYS_SOFT = /\b(fur|wool|hair|fluff|down|cloth|felty|pellet)\b/i;
 // leaves and grass that were dry when he got them do not come fresh again by getting wet
-export const onceDry = (i) => /\b(dry|dried|crisp|dead|fallen|withered|hay|straw|nest|mats?|pads?|roof|papery)\b/i.test((i && i.name) || '');
+export const onceDry = (i) => /\b(dry|dried|crisp|dead|fallen|withered|hay|straw|nest|mats?|pads?|roof|papery|hats?)\b/i.test((i && i.name) || '');
 const SOAKS = /\b(dung|felty|fur|wool|fluff|dust|ash)\b/i; // what drinks, among the things that are of no particular stuff
 // things whose feel does not go by what they are called: all of it is in their own words
 // things from away, that somebody has left for him. How they feel is said only where their name makes it plain
@@ -191,7 +192,7 @@ const FROM_AWAY = [
   [/\b(phone|computer|laptop|tablet|television|tv|camera|calculator|radio|keyboard|robot|lego|toy car|toy train|car|train|bus|bicycle|bike|skateboard|keys?|spanner|screwdriver|scissors|spoon|fork|comb|mirror|spectacles|glasses|torch|lamp|clock|dice|cube|trophy|medal|guitar|violin|piano|ukulele|banjo|recorder|trumpet|chess|marbles?|mug|plate|teapot|kettle|vase|bottle|bucket|helmet|sign|rod|shovel|spade|ornament|snow globe|bell|coins?)\b/i, 'hard'],
   [/\b(postcard|birthday card|christmas card|card|photo|photograph|ticket|poster|envelope|poem|drawing|newspaper|magazine)\b/i, 'thin, and it bends'], [/\b(boots?|shoes?|trainers?|wellies|belt|wallet)\b/i, 'thick, and it bends'], [/\b(kite|umbrella|parasol|flag)\b/i, 'thin stretched cloth, on something stiff'], [/\bcorks?\b/i, 'firm, and it gives a little'], [/\b(cactus|cacti)\b/i, 'firm, with sharp spines'], [/\b(candles?|soap|crayons?)\b/i, 'hard and smooth'],
 ];
-const FEELS = [[/\btiny clean white bones\b/i, 'hard, but they snap'], [/\b(ash|powder)$/i, 'soft and fine, like dust'], [/\bsoft brown felt$/i, 'soft'], [/\b(black grit|cinder|crumbling lumps|cracked lumps)$/i, 'hard, but it crumbles'], [/\bspongy lump\b/i, 'very hard'], [/\bsheet of (?:clear )?ice$/i, 'hard and brittle'], [/\bdry (?:hollow )?stem\b/i, 'stiff, and it snaps'], [/\bred parcel$/i, 'stiff paper on the outside'], [/\bcurled horn\b/i, 'tough, and it gives a little'], [/\bchalky on one side$/i, 'hard on one side and soft on the other'], [/\bfive arms$/i, 'stiff and rough'], [/\b(brown heart|yellow lump|pips|hazelnut)\b/i, 'hard'], [/\bkelp$/i, 'thick and rubbery'], [/\bjelly$/i, 'soft'], [/\bblue sails$/i, 'thin and stiff'], [/\beight thin legs$/i, 'thin and brittle'], [/\bsticky splinters$/i, 'hard and sticky'], [/\b(dark pitch|lump of resin)$/i, 'hard, but it breaks like glass'], [/\bbroken bow\b/i, 'hard and stiff']];
+const FEELS = [[/\b(?:reed|straw|grass|rush)\b.*\bhat$/i, 'light and springy'], [/\btiny clean white bones\b/i, 'hard, but they snap'], [/\b(ash|powder)$/i, 'soft and fine, like dust'], [/\bsoft brown felt$/i, 'soft'], [/\b(black grit|cinder|crumbling lumps|cracked lumps)$/i, 'hard, but it crumbles'], [/\bspongy lump\b/i, 'very hard'], [/\bsheet of (?:clear )?ice$/i, 'hard and brittle'], [/\bdry (?:hollow )?stem\b/i, 'stiff, and it snaps'], [/\bred parcel$/i, 'stiff paper on the outside'], [/\bcurled horn\b/i, 'tough, and it gives a little'], [/\bchalky on one side$/i, 'hard on one side and soft on the other'], [/\bfive arms$/i, 'stiff and rough'], [/\b(brown heart|yellow lump|pips|hazelnut)\b/i, 'hard'], [/\bkelp$/i, 'thick and rubbery'], [/\bjelly$/i, 'soft'], [/\bblue sails$/i, 'thin and stiff'], [/\beight thin legs$/i, 'thin and brittle'], [/\bsticky splinters$/i, 'hard and sticky'], [/\b(dark pitch|lump of resin)$/i, 'hard, but it breaks like glass'], [/\bbroken bow\b/i, 'hard and stiff']];
 export function feelOf(item) {
   if (item && item.brew && item.brew.given) return { dry: 'dry on the outside', hard: 'hard' }; if (!item || item.sea || item.brew) return null; const k = kindOf(item.name).id, w = wetOf(item), n = String(item.name || ''), has = (x) => (item.marks || []).includes(x), clay = k === 'clay' || k === 'mud', damp = w >= 45, dry = w < 22, of = {};
   of.dry = ['stone', 'iron', 'salt', 'pot'].includes(k) || ALWAYS_HARD.test(n) && !SOAKS.test(n) && k === 'other' ? (damp ? 'wet on the outside' : 'dry') : k === 'other' && !damp && /\b(cup|mug|glass|bottle|bucket|jar|bowl|flask) of\b/i.test(n) ? 'dry on the outside' : clay ? (w >= 88 ? 'sodden' : w >= 65 ? 'wet' : damp ? 'still damp' : w >= 34 ? 'starting to dry' : w >= 18 ? 'nearly dry, but not all the way through' : 'dry all the way through') : damp && ['food', 'flower', 'withy', 'fibre', 'grass'].includes(k) && !has('dead') && !onceDry(item) ? 'fresh, with water in it' : w >= 75 ? 'soaked' : damp ? 'damp' : dry ? 'dry' : 'nearly dry';
@@ -211,6 +212,7 @@ function stateOf(item) {
   if (item.sea) return { key: item.sea.water > 4 ? 'brine' : 'crusted', text: String(item.note || 'full of water').replace(/^[A-Z]/, (x) => x.toLowerCase()).replace(/\.$/, ''), add: item.sea.water > 4 ? ['wet'] : [], drop: item.sea.water > 4 ? ['dry', 'burns'] : [] };
   if (item.brew) return { key: 'brew', text: String((item.brew.given ? givenLook(item.brew) : item.note) || 'wet and still').replace(/^[A-Z]/, (x) => x.toLowerCase()).replace(/\.$/, ''), add: item.brew.given ? ['heavy', 'hard'] : ['wet'], drop: item.brew.given ? ['soft', 'springy', 'burns', 'wet'] : ['dry', 'burns'] };
   const k = kindOf(item.name).id, w = wetOf(item), has = (x) => (item.marks || []).includes(x);
+  if (item.wv && item.wv.as === 'hat' && !has('rotten') && !item.cold) return w >= 70 ? { key: 'soaked', text: 'soaked, dark and heavy', add: ['wet', 'heavy'], drop: ['dry', 'light', 'burns'] } : w >= 40 ? { key: 'damp', text: 'damp, and heavier than it was', add: [], drop: ['dry'] } : { key: 'dry', text: 'dry and light', add: ['dry', 'light'], drop: ['wet'] };
   const c = (key, text, add = [], drop = []) => ({ key, text, add, drop });
   if (item.cold && k !== 'stone') return c('frozen', 'frozen stiff, with ice in it', ['hard', 'stiff', 'brittle'], ['soft', 'springy', 'sticky']);
   const sodden = w >= 75, damp = w >= 45, dry = w < 22;
@@ -292,7 +294,7 @@ export function weatherAll(m, w, now, near, keep = 400, roof = false) {
   let pack = m.pack || [], workshop = m.workshop, out = m.out || [];
   if (due) {
     pack = pack.map((it) => {
-      const before = it.key || conditionOf(it).key, n = step(it, typeof roof === 'string' ? roof : roof ? 'indoors' : 'pack'), c = noticed(before, n);
+      const before = it.key || conditionOf(it).key, n = step(it, typeof roof === 'string' ? roof : roof ? 'indoors' : isWorn(it) ? 'open' : 'pack'), c = noticed(before, n);
       if (c) say(`noticed that ${it.name} in my pack is now ${c.text}`);
       return { ...n, key: conditionOf(n).key };
     });
