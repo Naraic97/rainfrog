@@ -24,6 +24,9 @@ export function notices(q, m, way, what, now, rnd) {
   return rnd() < 0.6 ? { q: { ...q, paws: { ...q.paws, [next]: { n: 0, ok: 0, at: now } } }, came: WAYS[next].first } : null;
 }
 
+// a roof that stands up over him
+export const raises = (q, m) => knows(q, 'tie') && !!((m || {}).crafted || {}).house;
+
 // ---------- a stick in his mouth ----------
 // He only pushes it about, until he has done that often enough to have had it in his mouth when it met the ground
 const PUSHES = 4;

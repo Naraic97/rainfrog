@@ -3212,7 +3212,13 @@ test("Quill's home is what he chose to bring to it, and it has to stand up", asy
   assert.match(H.work({ ...r.q, idea: H.readIdea('a chandelier | over | posh') }, 3).came, /none that he could shift/);
   for (let k = 0; k < 6; k++) r = H.work({ ...r.q, idea: H.readIdea('moss | inside | soft') }, 4);
   assert.equal(r.q.built.at(-1).n, 4); assert.match(r.came, /no room/);
-  assert.match(H.homeLine(r.q), /over the top/);
+  assert.match(H.homeLine(r.q), /lying across the back/);
+  // nothing he lays over it stands up in the air, and more than a little of it slides off, until he can tie and the frog has a shelter
+  const P = await import('./src/quilllearn.js'), over = (q, c) => H.work({ ...q, idea: H.readIdea('sticks | over | lid') }, 5, c), n = (q) => q.built.filter((b) => b.side === 'over').reduce((x, b) => x + b.n, 0); let o = over(r.q); assert.equal(n(o.q), 3); assert.ok(o.q.built.every((b) => !b.up)); o = over(o.q); assert.match(o.came, /slid down/); assert.equal(n(o.q), 3);
+  const tied = { paws: { tie: { n: 9, ok: 4 } } }; assert.ok(!P.raises({}, { crafted: { house: 1 } }) && !P.raises(tied, {}) && P.raises(tied, { crafted: { house: 1 } })); o = over(o.q, { raises: true }); assert.ok(o.q.built.some((b) => b.side === 'over' && b.up)); assert.match(o.came, /over the top/);
+  // levering at the ground is digging, and what was once put into his walls for it is taken out
+  const D = await import('./src/quilldoes.js'), lever = 'Drag a long dry stick in my mouth from the hedge bottom to the frozen bank by the old nest and lever at the frost'; assert.ok(D.meansToDig(lever)); assert.ok(!D.meansToDig('carry a flat stone home and lean it on the back'));
+  assert.deepEqual(H.tidy({ built: [{ kind: 'sticks', use: 'long dry stick', side: 'inside', n: 1, how: `${lever}.` }, { kind: 'moss', use: 'moss', side: 'inside', n: 1, how: 'soft' }] }).built.map((b) => b.kind), ['moss']);
 });
 
 test('sea water leaves its salt behind, by sun or by fire, and salt does what salt does', async () => {

@@ -28,11 +28,13 @@ export function nameOf(use) {
   return [...like, t.slice(s.index).match(/^[\w-]+/)[0]].join(' ').toLowerCase();
 }
 // looking for something to eat is not building, whatever he has to shift to get at it
+// levering and biting at the ground is digging, whatever he does it with. Some of it was once written down as a thing he had built in
+export const PRISES = /\b(?:levers?|levering|pris(?:e|es|ing)|pry|pries|bit(?:e|es|ing))\b[^.]*\b(?:frost|ground|earth|bank|soil)\b/i;
 const HUNTING = /\b(?:beetles?|slugs?|worms?|grubs?|snails?|something to eat)\b|\bbeetl$/i, HOMEWARDS = /\b(?:bring|fetch|carry|drag|home|nest|den|bed)\b/i;
 export const isHunt = (t) => HUNTING.test(t || '') && !HOMEWARDS.test(t || '');
 // what was written down before that was known: a hunt that was put into his walls, and names that were whole sentences or were cut short
 export function tidy(q) {
-  const bad = (l) => (l || []).some((b) => isHunt(b.use) || nameOf(b.use) !== b.use), set = (l) => l.filter((b) => !isHunt(b.use)).map((b) => ({ ...b, use: nameOf(b.use) })); if (!q || !(bad(q.built) || bad((q.camp || {}).built))) return q;
+  const bad = (l) => (l || []).some((b) => isHunt(b.use) || b.side === 'inside' && PRISES.test(b.how || '') || nameOf(b.use) !== b.use), set = (l) => l.filter((b) => !isHunt(b.use) && !(b.side === 'inside' && PRISES.test(b.how || ''))).map((b) => ({ ...b, use: nameOf(b.use) })); if (!q || !(bad(q.built) || bad((q.camp || {}).built))) return q;
   return { ...q, ...(q.built ? { built: set(q.built) } : {}), ...(q.camp && q.camp.built ? { camp: { ...q.camp, built: set(q.camp.built) } } : {}) };
 }
 // what he wrote: what he will use | where | how he wants it
@@ -46,7 +48,7 @@ export function readIdea(text) {
   return { use: nameOf(use), kind: hit ? hit[1].id : null, side: s ? s[0] : null, how: clean(how, 160) };
 }
 const standing = (built) => built.filter((b) => !['over', 'inside'].includes(b.side)).reduce((a, b) => a + (STUFF.find((s) => s.id === b.kind) || { holds: 0 }).holds * b.n, 0);
-export const MOST = 18;
+export const MOST = 18, LAID = 3;
 // he has been at it: what came of it
 export function work(q, now, c = {}, rnd = Math.random) {
   const idea = q.idea, built = (q.built || []).map((b) => ({ ...b })), done = (came, extra = {}) => ({ q: { ...q, idea: null, ...extra }, came });
@@ -66,9 +68,11 @@ export function work(q, now, c = {}, rnd = Math.random) {
   const same = built.find((b) => b.kind === st.id && b.side === side);
   if (same && same.n >= 4) return done('There was no room for any more there. It rolled off and he left it.');
   if (!same && built.length >= MOST) return done('He walked all round it and there was nowhere left to put anything.');
+  // To stand a roof up over himself he has to be able to tie, and the frog has to have built a shelter before him. Until then a little of it lies across the back, and the rest comes down
+  const raised = side === 'over' && !!c.raises; if (side === 'over' && !raised && built.filter((b) => b.side === 'over').reduce((a, b) => a + b.n, 0) >= LAID) return done('He pushed it up on top of the rest, and the whole of it slid down behind. He put back what had been there before.');
   const loose = needsHands(idea.how), how = loose ? '' : idea.how; // it is laid there and leans there; what was to be tied has come undone
-  if (same) { same.n += 1; same.at = now; if (how) same.how = how; } else built.push({ kind: st.id, use: idea.use, side, n: 1, how, at: now });
-  const place = { over: 'over the top', inside: 'inside', front: 'by the way in', back: 'at the back', left: 'on the left side', right: 'on the right side' }[side];
+  if (same) { if (raised) same.up = true; same.n += 1; same.at = now; if (how) same.how = how; } else built.push({ kind: st.id, use: idea.use, side, n: 1, how, at: now, ...(raised ? { up: true } : {}) });
+  const place = { over: raised ? 'over the top' : 'across the back of it, where it leans on what is there', inside: 'inside', front: 'by the way in', back: 'at the back', left: 'on the left side', right: 'on the right side' }[side];
   return done(`Brought ${st.say} and worked it in ${place}. ${loose ? 'What he had meant to tie came undone, so it only leans there. It stayed.' : 'It stayed.'}`, { built });
 }
-export const homeLine = (q) => { const P = { over: 'over the top', inside: 'inside', front: 'by the way in', back: 'at the back', left: 'on the left', right: 'on the right' }; const b = q.built || []; return `Your home: ${(q.den || 1) > 4 ? 'a deep nest of dry leaves' : (q.den || 1) > 2 ? 'a good nest of dry leaves' : 'a thin nest of dry leaves'}${b.length ? `, with ${b.map((x) => `${x.use} ${P[x.side]}${x.n > 2 ? ' (plenty)' : ''}`).join(', ')}` : ', and nothing else'}.`; };
+export const homeLine = (q) => { const P = { over: 'lying across the back of it', inside: 'inside', front: 'by the way in', back: 'at the back', left: 'on the left', right: 'on the right' }; const b = q.built || []; return `Your home: ${(q.den || 1) > 4 ? 'a deep nest of dry leaves' : (q.den || 1) > 2 ? 'a good nest of dry leaves' : 'a thin nest of dry leaves'}${b.length ? `, with ${b.map((x) => `${x.use} ${P[x.side]}${x.n > 2 ? ' (plenty)' : ''}`).join(', ')}` : ', and nothing else'}.`; };
