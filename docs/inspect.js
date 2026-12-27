@@ -102,13 +102,14 @@ export function targetInfo(who) {
 }
 // what grows. What is said of it all comes from the island (worker/src/plantcards.js), so nothing about it stands here
 function plantInfo(id, L) {
+  if (id.startsWith('fire@')) { const c = (L.fireCards || {})[id.slice(5)]; return c ? { title: c.title, facts: c.facts, now: c.about, good: c.good, bad: c.bad, table: c.table, rows: c.rows, single: true, inside: (L.out || []).filter((o) => c.left.includes(o.id)).map((o) => [`item:${o.id}`, o.name]) } : { title: 'A fire', now: ['There is nothing left of it.'], rows: [], single: true }; }
   const G = L.plants || { kinds: {}, boughs: {} }, none = { title: 'A plant', now: [], rows: [], single: true };
   if (id.startsWith('tree:')) {
     const t = treeById(id.slice(5)), w = t && (L.woods || []).find((x) => x.id === t.kind), S = (t && (L.trees || {})[t.id]) || {}; if (!w) return { ...none, title: 'A tree' };
     const on = S.down ? [] : (G.boughs || {})[t.kind] || [], knows = w.props.filter((p) => p.at).length, now = [w.about];
     if (S.down) now.push(S.logs > 0 ? 'It has been cut down, and lies where it fell.' : S.grown > 0.03 ? 'It was cut down, and is growing again.' : 'It has been cut down. Only the stump is left.'); else if (S.cut > 0.02) now.push('It has been cut into, but still stands.');
     if (S.struck) now.push(S.down ? 'Lightning struck it once.' : burntBy(S, L.now || Date.now()).k < 1 ? 'Lightning has struck it.' : 'Lightning struck it, and it burned from the inside. One side of it is black, and the branches there are dead.'); if (!S.down && (S.bare || S.low)) now.push('Some of its bark has been pulled off.'); if (on.length) now.push(`On it just now: ${on.join(', ')}.`);
-    return { ...none, title: w.name, now, good: [...w.props.filter((p) => p.good).map((p) => p.text), ...((G.gives || {})[t.kind] || [])], bad: w.props.filter((p) => !p.good).map((p) => p.text), his: knows ? `He has found out ${knows} of ${w.props.length} things about its wood so far.` : 'He has not found out anything about it yet.' };
+    return { ...none, title: w.name, facts: (L.burns || {})[t.kind], now, good: [...w.props.filter((p) => p.good).map((p) => p.text), ...((G.gives || {})[t.kind] || [])], bad: w.props.filter((p) => !p.good).map((p) => p.text), his: knows ? `He has found out ${knows} of ${w.props.length} things about its wood so far.` : 'He has not found out anything about it yet.' };
   }
   const [kind, place] = id.split('@'), p = place ? (L.scenery || {})[kind] : (G.kinds || {})[id]; if (!p) return { ...none, title: place ? 'Something' : none.title }; const left = id === 'nettle' && Number.isFinite(L.nettles) ? [L.nettles, NETTLES.length] : id === 'reeds' && Number.isFinite(L.reeds) ? [L.reeds, REEDS.length] : null, now = [p.about, p.nowIs, (p.left || {})[place]].filter(Boolean);
   if (left) now.push(left[0] >= left[1] ? `All ${left[1]}${id === 'reeds' ? ' by the pond' : ''} are standing.` : `${left[0]} of ${left[1]}${id === 'reeds' ? ' by the pond' : ''} are standing. The rest have been picked, and will grow back.`);
@@ -143,6 +144,7 @@ function showTip(who, x, y) {
     const t = targetInfo(who);
     tip.append(el('b', '', t.title));
     for (const n of t.now.slice(0, 2)) tip.append(el('p', '', n));
+    if (/^plant:fire@/.test(who)) for (const [k, v] of (t.facts || []).slice(0, 2)) tip.append(el('p', '', `${k}: ${v}`));
     for (const [head, list] of [['Good', t.good], ['Not so good', t.bad]]) if ((list || []).length) tip.append(el('small', '', `${head}: ${list.slice(0, 2).map((x) => x[0].toLowerCase() + x.slice(1)).join('; ')}`));
     const n1 = (live && live.name) || 'Mizzle', n2 = (live && live.quill && live.quill.name) || 'Quill';
     if (t.rows[0]) tip.append(el('small', '', `${n1}, ${ago(t.rows[0][0])}: ${clip(t.rows[0][1], 100)}`));
@@ -216,6 +218,7 @@ function draw() {
     for (const [k, v] of t.facts || []) body.append(row(k, cap(v)));
     for (const n of t.now) body.append(el('p', 'big', n));
     for (const [head, list] of [['Good', t.good], ['Not so good', t.bad]]) if ((list || []).length) { body.append(el('h4', '', head)); for (const x of list) body.append(el('p', '', `${x}.`)); }
+    if (t.table) { body.append(el('h4', '', t.table[0])); for (const [k, v] of t.table[1]) body.append(row(k, v)); }
     for (const [head, list] of t.groups || []) { body.append(el('h4', '', `${head} (${list.length})`)); if (list.length) chips(body, list); else body.append(el('p', 'quiet', 'Nothing just now.')); }
     if ((t.inside || []).length) { body.append(el('h4', '', 'In here')); chips(body, t.inside); }
     else if (mode === 'place:burrow') body.append(el('p', 'quiet', 'Nothing is in here yet but him.'));

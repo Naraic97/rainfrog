@@ -8,6 +8,8 @@ const WOOD = new Map(TREES.map((t) => [t.id, [
   { id: `plant:tree:${t.id}`, tree: true, x: t.x, y: t.y + t.tall * 0.62, z: t.z, h: t.tall * 0.34, r: (t.kind === 'hazel' ? 0.4 : 0.5) * t.s },
 ]]));
 export const treeSpots = (state) => TREES.flatMap((t) => { const S = (state || {})[t.id]; return S && S.down ? [{ ...WOOD.get(t.id)[0], h: 0.3, r: Math.max(0.2, t.thick * 0.7) }] : WOOD.get(t.id); });
+// a fire, and the black ring where one was. A tree that burned is a tree again once it is cold
+export const fireSpots = (L) => (L.fireCards ? L.fires || [] : []).filter((f) => !f.tree || f.state !== 'out').map((f) => ({ id: `plant:fire@${f.id}`, x: f.x, y: heightAt(f.x, f.z) + (f.state === 'flames' ? 0.35 : 0.08), z: f.z, r: 0.6 }));
 // the nearest plant under the pointer. A small one in front of a tree is meant before the tree, and what is behind a rise of the ground is not seen
 export function plantAt(ray, list, V, W) {
   const o = ray.origin, d = ray.direction; let best = null;

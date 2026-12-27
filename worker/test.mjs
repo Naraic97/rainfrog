@@ -5649,6 +5649,21 @@ test('what lies about has a card for the people who watch, with how much is left
   assert.ok(brain.publicState(sim, m, T0).scenery.seaweed);
 });
 
+test('a fire has a card for the people who watch, its times are the ones it keeps, and he is told nothing of it', async () => {
+  const { fireCard, long } = await import('./src/firecards.js'), F = await import('./src/fire.js'), fs = await import('node:fs'), HR = 3600_000;
+  assert.equal(long(1), '1 h'); assert.equal(long(1.6), '1 h 35 min'); assert.equal(long(0.12), '7 min'); assert.equal(long(0.99), '1 h'); assert.equal(long(0), 'a minute or two');
+  for (const [wood, weather] of [['hazel', { kind: 'clear', windKmh: 0 }], ['oak', { kind: 'overcast', windKmh: 30 }], ['willow', { kind: 'drizzle', windKmh: 6 }]]) {
+    const sim = { ...life.initialState(T0, 1337), t: T0, act: null, queue: [], pos: { x: 1, z: 2 }, weather }; let m = { ...brain.emptyMind(T0), hap: { n: 4 }, out: [], lying: [], fires: [{ id: 'f1', x: 1.5, z: 1, state: 'flames', fuel: 2, wood, hot: 400, at: T0, litAt: T0, last: T0 }] };
+    const card = fireCard(sim, m, m.fires[0], T0), rate = F.eats(sim, m, m.fires[0]).rate; assert.equal(card.facts[0][1], `about ${long(2 / rate)} more`); assert.deepEqual(card.table[1].find((x) => x[0] === 'Hazel'), ['Hazel', '1 h, or 2 h 25 min']); assert.equal(card.table[1][0][0], 'Oak');
+    const when = {}; for (let i = 1; i <= 9 * 60; i++) { const now = T0 + i * 60_000; m = F.fireStep(sim, m, now, () => 0.99); const s = m.fires[0].state; if (!when[s]) when[s] = (now - T0) / HR; }
+    assert.ok(Math.abs(when.embers - 2 / rate) < 0.05, `${wood}: flames`); assert.ok(Math.abs(when.out - when.embers - F.glowHours({ wood })) < 0.05, `${wood}: glow`);
+    const cold = fireCard(sim, m, m.fires[0], T0 + 9 * HR); assert.equal(cold.title, 'Where his fire was'); assert.match(cold.about.join(' '), /charcoal and a heap of soft grey ash, which he has not come across/); assert.equal(cold.facts[0][1], `about ${long(when.out)}, with the glow`);
+    const found = { ...m, lying: [], out: m.lying.map((l) => ({ ...l, wild: true })) }; assert.equal(fireCard(sim, found, m.fires[0], T0 + 9 * HR).left.length, 2); assert.match(fireCard(sim, { ...m, lying: [] }, m.fires[0], T0 + 9 * HR).about.join(' '), /Nothing is left/);
+    assert.ok(brain.publicState(sim, m, T0 + 9 * HR).fireCards.f1); assert.ok(!/\b\d+ (?:h|min)\b/.test(F.fireLines({ ...sim, pos: { x: 1, z: 2 } }, m, T0).join(' ')));
+  }
+  assert.ok(!fs.readFileSync(new URL('../docs/inspect.js', import.meta.url), 'utf8').includes('How long wood burns')); assert.ok(!fs.readFileSync(new URL('./src/brain.js', import.meta.url), 'utf8').replace(/import .*firecards.*|fireCards: fireCards\(sim, m, now\), burns: burnsPublic\(\)/g, '').includes('fireCard'));
+});
+
 test('what grows has a card for the people who watch, and he is told nothing of it', async () => {
   const { PLANTS, plantsPublic } = await import('./src/plantcards.js'), { plantAt, treeSpots } = await import('../docs/plantspots.js'), { TREES } = await import('../docs/trees.js'), THREE = await import('../docs/vendor/three.min.js'), fs = await import('node:fs');
   for (const [id, p] of Object.entries(PLANTS)) { assert.ok(p.name && p.about && p.good.length, id); new RegExp(p.words, 'i'); }
