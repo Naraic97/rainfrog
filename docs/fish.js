@@ -1,9 +1,9 @@
 // What lives in the water: how each looks (the same shapes in the water, in a trap and in his hands), and drawing them where they live. Only drawing.
 // The frog cannot change this file.
-import { POND, WATER_Y, STREAM, heightAt, seaAt } from './terrain.js?v=20261221zzzzzzzzzzzzh';
-import { buildModel } from './shapes.js?v=20261221zzzzzzzzzzzzh';
-import { BEASTS } from './beasts.js?v=20261221zzzzzzzzzzzzh';
-import { PLACES } from './life.js?v=20261221zzzzzzzzzzzzh';
+import { POND, WATER_Y, STREAM, heightAt, seaAt } from './terrain.js?v=20261221zzzzzzzzzzzzi';
+import { buildModel } from './shapes.js?v=20261221zzzzzzzzzzzzi';
+import { BEASTS } from './beasts.js?v=20261221zzzzzzzzzzzzi';
+import { PLACES } from './life.js?v=20261221zzzzzzzzzzzzi';
 export { BEASTS };
 // under the surface and not on it: the water's own colour comes through whatever is swimming in it, and nothing on it shines
 export function sunk(THREE, g, through = 0.66, tint = 0x3d6470) {
