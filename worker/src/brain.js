@@ -3,7 +3,7 @@
 
 import { K } from '../../docs/widen.js';
 import { placed as placedSteps, spotFor, groundAt } from './wherever.js';
-import { noteTokens, effortFor, keptFor, minutesSetting } from './tokens.js';
+import { noteTokens, effortFor, keptFor, promptProfile, minutesSetting } from './tokens.js';
 import * as gauge from './gauge.js';
 import { scenesPublic, standing, upTo } from './scenes.js';
 import * as sight from '../../engine/sight.mjs';
@@ -792,6 +792,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   part('where each thing is');
   parts.push(whereAll(m, roomOf(m)));
   if (!fog) parts.push(...packLines(m));
+  if (env.PROMPT_PROFILE === '1') console.log('rainfrog.prompt_profile', JSON.stringify(promptProfile(system, steady, parts, marks))); // names and sizes only, never the words
   return { system, steady, user: parts.join('\n\n'), sizes: gauge.sizesOf(steady, system, parts, marks) };
 }
 
@@ -2301,7 +2302,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   for (const x of shownProblems) events = [...events, { t: now, kind: 'refused', text: x }].slice(-KEEP_EVENTS);
   // making something real-world (a drum, a shelter): read about how it is made at the cafe next, unless it already chose something to read
   // he means to change the station: his hand goes to the dial. If he is sitting at the radio he does it there and then, and does not wait for this sitting to be over
-  const wish = earful(m, now) && !r.reply ? null : dialWish(`${r.thought || ''} ${r.reply || ''}`), onNow = ((m.radio && m.radio.now && m.radio.now.station) || {}).name, sat = ((sim.act || {}).segs || []).find((g) => g.k === 'do' && g.use === 'listen' && now >= g.start && now < g.end); let dial = null;
+  const wish = earful(m, now) && !r.reply ? null : dialWish(`${r.thought || ''} ${r.reply || ''}`, (m.radio && m.radio.discoveries) || []), onNow = ((m.radio && m.radio.now && m.radio.now.station) || {}).name, sat = ((sim.act || {}).segs || []).find((g) => g.k === 'do' && g.use === 'listen' && now >= g.start && now < g.end); let dial = null;
   if (wish && !(sat && onNow === wish.name)) {
     const q = next.queue || [], has = q.some((s) => s.a === 'use' && s.place === 'radio');
     if (sat || has || read.size || /\b(now|first|straight away)\b/i.test(r.thought || '')) { dial = { ...wish, at: now }; const says = q.filter((s, i) => s.a === 'say' && q.slice(0, i).every((x) => x.a === 'say')).slice(0, 1), rest = q.filter((s) => !says.includes(s) && !(s.a === 'use' && s.place === 'radio')); next.queue = [...says, { a: 'use', place: 'radio' }, ...rest].slice(0, 8); next.cooldowns = { ...(next.cooldowns || {}), 'radio:listen': 0 }; next.radioStay = null; if (sat) { const p = life.pose(sim, now); next.act = null; next.pos = { x: p.x, z: p.z }; } }
