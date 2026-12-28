@@ -50,7 +50,7 @@ const KINDS = [
   { id: 'grass', say: 'long grass', re: /\b(grass\w*|marram|straw|fib(?:re|er)s?|flax|fluff|down)\b/i, n: 40, back: 'grow', at: { open: 120 } },
   { id: 'peat', say: 'peat', re: /\b(peat|humus)\b/i, n: 60 },
   { id: 'ground', say: 'loose earth', re: /\b(sand|earth|soil|dirt|crumbs?|towers?|dust)\b/i, n: 80, at: { sands: [400, 'sea'], shore: [80, 'sea'], blackshore: [200, 'sea'], mounds: 24 } },
-  { id: 'stones', say: 'loose stones', re: /\b(stones?|pebbles?|rocks?|cobbles?|gravel|boulders?|slabs?|limestone)\b/i, n: 8, at: { shore: [60, 'sea'], stream: [40, 'flood'], ridge: 40, lake: 50, heath: 10, hill: 16, blackshore: [30, 'sea'], springs: 14, vents: 20, hollow: 12, workshop: 20, open: 40 } },
+  { id: 'stones', say: 'loose stones', re: /\b(stones?|pebbles?|rocks?|cobbles?|gravel|boulders?|slabs?|limestone)\b/i, n: 8, at: { shore: [60, 'sea'], stream: [40, 'flood'], ridge: 40, lake: 50, heath: 10, peak: 20, hill: 16, blackshore: [30, 'sea'], springs: 14, vents: 20, hollow: 12, workshop: 20, open: 40 } },
 ];
 const byId = Object.fromEntries(KINDS.map((k) => [k.id, k]));
 // a tree has its own, so that picking one bare leaves the next as it was

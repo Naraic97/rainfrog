@@ -2,7 +2,7 @@
 // The frog cannot change this file.
 import { K } from './widen.js?v=20261221zzzzzzzzzzzzk';
 import { PLACES, applyNames, LAND, farOut } from './life.js?v=20261221zzzzzzzzzzzzk';
-import { HEATH, LAKE, ISLET, BROOKS } from './terrain.js?v=20261221zzzzzzzzzzzzk';
+import { HEATH, LAKE, ISLET, BROOKS, PEAK } from './terrain.js?v=20261221zzzzzzzzzzzzk';
 import { planWords } from './planwords.js?v=20261221zzzzzzzzzzzzk';
 import { aim, ofHim, planned, hisNames } from './matter.js?v=20261221zzzzzzzzzzzzk';
 const CSS = `
@@ -38,7 +38,7 @@ const SHAPE = {
   cafe: [['path', { d: 'M-2.5-.6L0-2.4L2.5-.6Z', fill: '#b5483a' }], ['rect', { x: -2, y: -0.6, width: 4, height: 1.9, fill: '#efe6d2' }]], pond: [['ellipse', { rx: 3, ry: 2.6, fill: '#5f97a3' }]], puddle: [['ellipse', { rx: 1.6, ry: 1, fill: '#6ea3ac' }]], hill: [['path', { d: 'M-2.4 .9C-1.8-2 1.8-2 2.4 .9Z', fill: '#6f905d' }]], shrine: [['path', { d: 'M-1 .9L0-1.3L1 .9Z', fill: '#e2decf' }]], berrybush: [['circle', { r: 1.2, fill: '#4f7446' }], ['circle', { cx: -0.4, cy: -0.3, r: 0.25, fill: '#a8324a' }], ['circle', { cx: 0.4, cy: 0.3, r: 0.25, fill: '#a8324a' }]],
 };
 // what the ground is there, once he has been
-const line = (L) => L.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.z.toFixed(1)}`).join(''), GROUND = { heath: [['ellipse', { cx: HEATH.x, cy: HEATH.z, rx: 5.6, ry: 7.4, fill: '#9a8199' }]], lake: [...BROOKS.map((b) => ['path', { d: line(b), fill: 'none', stroke: '#5f97a3', 'stroke-width': 0.8 }]), ['ellipse', { cx: LAKE.x, cy: LAKE.z, rx: LAKE.rx, ry: LAKE.rz, fill: '#5f97a3' }], ['circle', { cx: ISLET.x, cy: ISLET.z, r: ISLET.r, fill: '#7f9f6d' }]] };
+const line = (L) => L.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.z.toFixed(1)}`).join(''), GROUND = { peak: [[10.4, '#8b8d85'], [7.4, '#9fa19b'], [4.4, '#b9bcb8'], [2, '#eef1f2']].map(([r, fill]) => ['circle', { cx: PEAK.x, cy: PEAK.z, r, fill }]), heath: [['ellipse', { cx: HEATH.x, cy: HEATH.z, rx: 5.6, ry: 7.4, fill: '#9a8199' }]], lake: [...BROOKS.map((b) => ['path', { d: line(b), fill: 'none', stroke: '#5f97a3', 'stroke-width': 0.8 }]), ['ellipse', { cx: LAKE.x, cy: LAKE.z, rx: LAKE.rx, ry: LAKE.rz, fill: '#5f97a3' }], ['circle', { cx: ISLET.x, cy: ISLET.z, r: ISLET.r, fill: '#7f9f6d' }]] };
 export function map(L, all = null) {
   const s = svg('svg', { viewBox: '-40.8 -35.8 72 72', role: 'img', 'aria-label': 'A map of the island, with where he is', 'font-family': 'Georgia, serif', 'font-size': 1.95 }), sim = (L && L.sim) || {}; applyNames(sim);
   s.append(svg('ellipse', { cx: LAND.x + 0.3, cy: LAND.z + 1.2, rx: LAND.r + 0.4, ry: LAND.r + 0.2, fill: '#182820' }), svg('circle', { cx: LAND.x, cy: LAND.z, r: LAND.r, fill: all ? '#7f9f6d' : '#55705c' }));

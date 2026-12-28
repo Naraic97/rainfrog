@@ -1,9 +1,9 @@
-// The high peak in the north-west (terrain.js has its shape): the colour of its rock and of the snow that never leaves its top, and what lies on it. Plain scenery from a fixed seed,
+// The high peak in the north-west (terrain.js has its shape): the colour of its rock, what lies on it, and the slab that juts out over the path. (The snow on it comes and goes with the weather: snowlie.js.) Plain scenery from a fixed seed,
 // given as it lies now. The frog cannot change this file.
 import { heightAt, peakWay, PEAK } from './terrain.js?v=20261221zzzzzzzzzzzzk';
+import { SHELTERS } from './life.js?v=20261221zzzzzzzzzzzzk';
 import { windy } from './breeze.js?v=20261221zzzzzzzzzzzzk';
 const ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-export const SNOW_LINE = 11;
 export const onPeak = (x, z) => Math.hypot(x - PEAK.x, z - PEAK.z) < PEAK.r + 1;
 // the colour of the ground there (multiplies the grass green). steep: 0 on the flat
 export function peakTint(c, x, z, h, steep) {
@@ -12,18 +12,23 @@ export function peakTint(c, x, z, h, steep) {
   const bed = 0.5 + 0.5 * Math.sin((h * 6.2832) / 0.82 + 0.5 * Math.sin(x * 0.8 - z * 0.6) + 0.8 * spot), way = 1 - ease(0.45, 0.8, peakWay(x, z).d), g = 0.6 + 0.42 * bed + 0.1 * spot;
   mix(g, g * 0.79, g * 1.16, Math.max(ease(1.5, 2.6, h + spot), 0.9 * ease(0.16, 0.34, steep)) * (1 - ease(PEAK.r, PEAK.r + 1.2, r)));
   mix(1.32, 0.98, 1.2, way * 0.75 * ease(0.3, 1, h));
-  const lie = ease(SNOW_LINE - 0.5, SNOW_LINE + 0.5, h + spot * 1.6 - Math.max(0, steep - 0.26) * 6.5 + way * 0.5); mix(2.75, 2.12, 3.5, lie);
 }
 export function makePeak(THREE, { batch, std, stoneG, grassG }) {
-  let a0 = 24681; const rand = () => { a0 = (a0 * 16807) % 2147483647; return a0 / 2147483647; }, pick = (l) => l[Math.floor(rand() * l.length)], solids = [];
+  let a0 = 24681; const over = new THREE.Group(); const rand = () => { a0 = (a0 * 16807) % 2147483647; return a0 / 2147483647; }, pick = (l) => l[Math.floor(rand() * l.length)], solids = [];
   const some = (n, tries, f) => { const out = []; for (let i = 0; i < tries && out.length < n; i++) { const t = f(); if (t) out.push(t); } return out; };
   const spot = () => { const a = rand() * 6.283, r = 1.4 + Math.sqrt(rand()) * (PEAK.r - 0.8), x = PEAK.x + Math.cos(a) * r, z = PEAK.z + Math.sin(a) * r; return { x, z, y: heightAt(x, z), way: peakWay(x, z).d }; };
   const greys = [0x8d8c8e, 0x9b9996, 0x747579, 0xa5a19b, 0x67686d];
   // blocks that have come off it, thickest at the foot, and a few that stand out of the snow
-  const blocks = some(150, 4000, () => { const p = spot(); if (p.way < 1.15 || p.y < 0.3 || rand() < p.y / 18) return null; const k = 0.2 + rand() * rand() * 0.85; return { ...p, k, y: p.y + 0.1 * k, sx: k * (1 + rand() * 0.5), sy: k * (0.7 + rand() * 0.7), sz: k, rx: rand() * 0.5, ry: rand() * 6, rz: rand() * 0.5, c: pick(greys) }; });
+  const blocks = some(150, 4000, () => { const p = spot(); if (p.way < 1.15 || Math.hypot(p.x - SHELTERS.peak.x, p.z - SHELTERS.peak.z) < 1.7 || p.y < 0.3 || rand() < p.y / 18) return null; const k = 0.2 + rand() * rand() * 0.85; return { ...p, k, y: p.y + 0.1 * k, sx: k * (1 + rand() * 0.5), sy: k * (0.7 + rand() * 0.7), sz: k, rx: rand() * 0.5, ry: rand() * 6, rz: rand() * 0.5, c: pick(greys) }; });
   for (const b of blocks) if (b.k > 0.5) solids.push({ x: b.x, z: b.z, r: 0.45 * b.k }); batch(stoneG, std(0xffffff, { vertexColors: true }), blocks, true);
   const scree = some(700, 8000, () => { const p = spot(); return p.way < 0.35 || p.y < 0.5 || p.y > 12 ? null : { ...p, y: p.y + 0.02, sx: 0.04 + rand() * rand() * 0.14, sy: 0.04 + rand() * 0.06, sz: 0.05 + rand() * 0.08, ry: rand() * 6, c: pick(greys) }; }); batch(stoneG, std(0xffffff, { vertexColors: true }), scree, true);
   // short dry grass in the cracks, as far up as anything grows
   batch(grassG, windy(std(0xffffff, { side: THREE.DoubleSide }), { hang: 0.6 }), some(320, 6000, () => { const p = spot(); return p.way < 0.6 || p.y < 1 || p.y > 8 || rand() < (p.y - 1) / 7.5 ? null : { ...p, sx: 0.8, sy: 0.35 + rand() * 0.35, rx: (rand() - 0.5) * 0.6, rz: (rand() - 0.5) * 0.6, c: pick([0xb0ad70, 0x9aab66, 0xc0b27c]) }; }), true);
-  return { solids };
+  // the overhang: one great slab let into the side of the mountain above the path, resting on a block at its far end, with dry grit under it
+  { const q = SHELTERS.peak, out = Math.atan2(q.z - PEAK.z, q.x - PEAK.x), y = heightAt(q.x, q.z), at = (along, off, up) => ({ x: q.x + Math.cos(out) * off - Math.sin(out) * along, z: q.z + Math.sin(out) * off + Math.cos(out) * along, y: y + up });
+    // rough slabs: a block with every corner knocked a little out of true, thinner toward the edge that hangs free
+    const slab = (w, h, d, n) => { const g = new THREE.BoxGeometry(w, h, d, 5, 2, 5), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i), j = (a) => 0.09 * Math.sin(X * 3.1 * a + Y * 5.3 + Z * 4.7 * a + n * a), edge = Math.max(0, Z / d + 0.1), k = 1 - 0.35 * (2 * X / w) ** 4 * edge; p.setXYZ(i, X * k + j(1), Y * (1 - 0.75 * edge) + j(1.7) * 0.8, Z * (1 - 0.16 * (2 * X / w) ** 2) + j(2.3)); } g.computeVertexNormals(); return g; };
+    const put = (g, t) => { const o = new THREE.Mesh(g, std(t.c, { flatShading: true })); o.position.set(t.x, t.y, t.z); o.rotation.set(t.rx, Math.PI / 2 - out + (t.turn || 0), 0, 'YXZ'); o.castShadow = o.receiveShadow = true; over.add(o); };
+    put(slab(3.2, 0.85, 3.2, 1), { ...at(0, -0.75, 2.1), rx: 0.08, c: 0x918f8a }); put(slab(2.4, 0.8, 2.1, 4), { ...at(-0.25, -1.25, 2.72), rx: 0.14, turn: 0.15, c: 0x9b9994 }); }
+  return { solids, over };
 }

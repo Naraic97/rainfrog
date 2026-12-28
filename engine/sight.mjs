@@ -48,13 +48,14 @@ export function far(d) {
 // from up high the land lies open: which way his places are, and which ground stands higher than he does. Heights are the ones of the ground itself
 const HIGH = 1.2, LANDMARKS = ['burrow', 'pond', 'workshop', 'cafe', 'log', 'berrybush'], ways = (d) => d.replace(/(north|south)(east|west)/, '$1-$2');
 export function fromUpHigh(sim, m, pos, dark) {
-  const h = heightAt(pos.x, pos.z); if (h < HIGH || life.ashore(pos)) return null;
+  const h = heightAt(pos.x, pos.z); if (h < HIGH || life.ashore(pos) || life.upPeak(pos) > 0.02) return null; // (on the mountain itself: worker/src/peak.js)
   if (dark) return 'You are up high, but it is dark, and you cannot make out how the land lies from here.';
   if (((m && m.weather) || sim.weather || {}).kind === 'fog') return 'You are up high, but there is nothing to see from here except fog.';
   const to = (id) => { const p = life.PLACES[id], x = p.x - pos.x, z = p.z - pos.z; return { id, d: Math.hypot(x, z), way: ways(life.octant(x, z)), up: heightAt(p.x, p.z) - h }; };
   const known = [...LANDMARKS, ...life.WILDS.filter((id) => !life.PLACES[id].isle && life.knows(sim, id))].map(to).filter((q) => q.d > 5).sort((a, b) => a.d - b.d);
+  const w = (m && m.weather) || sim.weather, afar = (q) => (q.id === 'peak' ? `${life.knows(sim, 'peak') ? life.PLACES.peak.name : 'a great grey mountain, all bare rock,'}${life.topInCloud(w) ? ' with its top gone in the cloud,' : ((m && m.snow) || {}).top > 0.04 ? ' white at the top,' : ''}` : life.knows(sim, q.id) ? life.PLACES[q.id].name : life.PLACES[q.id].look);
   const lie = known.map((q) => `${life.PLACES[q.id].name} to the ${q.way}${q.d < 12 ? ', close by' : q.d > 25 ? ', far off' : ''}`), over = life.WILDS.filter((id) => !life.PLACES[id].isle).map(to).filter((q) => q.up > 0.15);
-  const top = over.length ? over.map((q) => `${life.knows(sim, q.id) ? life.PLACES[q.id].name : life.PLACES[q.id].look} to the ${q.way} stands ${q.up > 0.8 ? 'much ' : ''}higher than you do here`).join(', and ') : 'no ground anywhere round you stands higher than this';
+  const top = over.length ? over.map((q) => `${afar(q)} to the ${q.way} stands ${q.up > 6 ? 'far ' : q.up > 0.8 ? 'much ' : ''}higher than you do here`).join(', and ') : 'no ground anywhere round you stands higher than this';
   return `You are up high and can see over the grass. You can make out ${lie.join('; ')}. And ${top}.`;
 }
 
@@ -65,7 +66,7 @@ export function lookAround(sim, m, now, opts = {}) {
   if (life.atSail(sim)) return 'What you can see from where you are: water on every side of you, moving, and the sky.';
   const pos = { x: p.x, z: p.z }, yaw = p.yaw || 0;
   const dark = life.daylight(now) < 0.22 && !life.inCafe(life.pose(sim, now), 0);
-  const reach = dark ? 4 : 11;
+  const up = life.upPeak(pos), reach = dark || (up > 0.55 && life.topInCloud((m && m.weather) || sim.weather)) ? 4 : 11;
   const inside = life.inCafe(pos, 0);
   const out = [];
   const add = (what, at, extra = '') => {
@@ -90,6 +91,10 @@ export function lookAround(sim, m, now, opts = {}) {
   }
   for (const id of life.WILDS) {
     const pl = life.PLACES[id];
+    if (id === 'peak') { // its top is not beside him because he stands near the foot of it. From the side it starts on he can see the path
+      const d = Math.hypot(pos.x - life.PEAK.x, pos.z - life.PEAK.z); if (up > 0.02 || d > 19) { if (up > 0.93) add(pl.look, pl); continue; } const foot = life.PEAK_WAY[0], by = Math.hypot(pos.x - foot.x, pos.z - foot.z);
+      out.push({ d: Math.max(0.5, d - 10), text: `the foot of a great mountain of bare grey rock, too steep to climb, ${side(bearing(pos, yaw, life.PEAK).rel)}, ${far(Math.max(1.4, d - 10))}` }); if (by < reach) add('a narrow path that starts up the side of the mountain and goes round it out of sight', foot); continue;
+    }
     if (id === 'stream' && !(sim.flow > 0.02)) { add('a dry stony dip running down through the grass', pl); continue; }
     add(life.knows(sim, id) && sim.names && sim.names[id] ? `${pl.name}: ${pl.look}` : pl.look, pl);
   }
@@ -108,7 +113,7 @@ export function lookAround(sim, m, now, opts = {}) {
   out.sort((a, b) => a.d - b.d);
   const lines = [];
   const mid = life.midOf(pos), r = life.ashore(pos) ? Math.hypot(pos.x - mid.x, pos.z - mid.z) + 9.5 * K : Math.hypot(pos.x, pos.z);
-  lines.push(inside ? 'You are inside the cafe.' : nearWater(pos.x, pos.z, 0.9) ? 'You are at the water\'s edge.' : (life.ashore(pos) ? r > 21.5 * K : life.inland(pos.x, pos.z) < 2.5 * K) ? 'You are at the far edge of the land; open water lies beyond.' : r > 15.5 * K && !life.ashore(pos) ? 'You are out past the ground you know well. The grass is long and nothing has worn a path.' : null);
+  lines.push(inside ? 'You are inside the cafe.' : nearWater(pos.x, pos.z, 0.9) ? 'You are at the water\'s edge.' : (life.ashore(pos) ? r > 21.5 * K : life.inland(pos.x, pos.z) < 2.5 * K) ? 'You are at the far edge of the land; open water lies beyond.' : r > 15.5 * K && !life.ashore(pos) && up < 0.02 ? 'You are out past the ground you know well. The grass is long and nothing has worn a path.' : null);
   const fx = Math.sin(yaw), fz = Math.cos(yaw);
   const hereH = heightAt(pos.x, pos.z), aheadH = heightAt(pos.x + fx * 2.2, pos.z + fz * 2.2);
   if (!inside && aheadH - hereH > 0.35) lines.push('The ground rises ahead of you.');
@@ -117,7 +122,7 @@ export function lookAround(sim, m, now, opts = {}) {
   { const high = inside ? null : fromUpHigh(sim, m, pos, dark); if (high) lines.push(high); }
   const seen = out.slice(0, opts.max || 7).map((o) => o.text);
   if (seen.length) lines.push(`Around you: ${seen.join('; ')}.`);
-  else lines.push('Nothing but open ground and grass around you.');
+  else lines.push(up > 0.02 ? 'Nothing but rock and loose stones around you.' : 'Nothing but open ground and grass around you.');
   return `What you can see from where you stand: ${lines.filter(Boolean).join(' ')}`;
 }
 

@@ -23,7 +23,7 @@ export function asLook(sim, m, steps, thought) {
   });
 }
 // Up on a high place to look out from it: he stands on top and looks, and does not only walk up and down again. Only when that is what he said he was going for
-const HIGH = { hill: /\bhill\b/i, ridge: /\b(?:ridge|high (?:bare )?rocks|high ground)\b/i, vents: /\b(?:rim|black hill|vents?)\b/i }, UP = /\b(?:up there|up high|from (?:the )?(?:top|above|there)|higher up|high up)\b/i, NOT_NOW = /\b(?:not|never|no need to|instead of|already|yesterday|tomorrow|earlier)\b|\bhave (?:looked|seen)\b|\b(?:saw|looked)\b/i;
+const HIGH = { hill: /\bhill\b/i, ridge: /\b(?:ridge|high (?:bare )?rocks|high ground)\b/i, peak: /\b(?:peak|mountain|summit)\b/i, vents: /\b(?:rim|black hill|vents?)\b/i }, UP = /\b(?:up there|up high|from (?:the )?(?:top|above|there)|higher up|high up)\b/i, NOT_NOW = /\b(?:not|never|no need to|instead of|already|yesterday|tomorrow|earlier)\b|\bhave (?:looked|seen)\b|\b(?:saw|looked)\b/i;
 const OUTWARD = /\blook(?:ing)? (?:(?:right|all|far|carefully|properly) )?(?:out|around|round|about|over|across|down|far|for|toward|towards|west|east|north|south)\b|\b(?:a|good|long|proper) look\b|\blookout\b|\bthe view\b|\b(?:see|watch|spot|find out)\b(?! (?:Quill|him|her)\b)/i;
 export function lookOut(sim, steps, said) {
   const lines = String(said || '').match(/[^.!?]+[.!?]*/g) || []; return (steps || []).map((s) => {

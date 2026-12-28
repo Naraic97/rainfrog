@@ -17,10 +17,18 @@ export function lay(s, w, h) {
 }
 // the first time, and after a long gap, it is worked out from the weather there has been
 function since(s, from, to, seed) { const STEP = H / 2; for (let t = from; t < to; t += STEP) s = lay(s, climate(t, seed), Math.min(STEP, to - t) / H); return s; }
+// On the high peak it is some six degrees colder, so it comes there first and goes last. `top` is how deep it lies at the very top. It is kept by itself, and reaches further back
+const UP = 6, chilled = (w) => { const t = (Number.isFinite(w.tempC) ? w.tempC : 8) - UP; return { ...w, tempC: t, kind: t <= 1 && ['drizzle', 'rain', 'storm'].includes(w.kind) ? 'snow' : w.kind }; };
+const layTop = (deep, w, h) => lay({ deep }, chilled(w), h).deep;
+function topOf(was, m, now) {
+  if (was && Number.isFinite(was.top) && now - was.at <= H) return layTop(was.top, m.weather || climate(now), (now - was.at) / H);
+  const STEP = H; let d = (was && was.top) || 0; for (let t = Math.max(now - 40 * 24 * H, was && Number.isFinite(was.top) ? was.at : 0); t < now; t += STEP) d = layTop(d, climate(t), Math.min(STEP, now - t) / H); return d;
+}
+export const lieAt = (m, p) => { const s = m.snow, k = life.upPeak(p); return !s ? 0 : k > 0.5 ? Math.max(s.deep, (s.top || 0) * Math.min(1, (k - 0.5) * 2.5)) : s.deep; };
 export function snowStep(sim, m, now, keep = KEEP_EVENTS) {
   const was = m.snow, dt = was ? now - was.at : Infinity; if (dt <= 0) return m;
   let s = !was ? since({ deep: 0, fallen: 0, wet: 0 }, now - 3 * 24 * H, now) : dt > H ? since(was, Math.max(was.at, now - 6 * 24 * H), now) : lay(was, m.weather || climate(now), dt / H);
-  s = { ...s, deep: r6(s.deep), fallen: r6(s.fallen), wet: r6(s.wet), at: now };
+  s = { ...s, deep: r6(s.deep), fallen: r6(s.fallen), wet: r6(s.wet), top: r6(topOf(was, m, now)), at: now };
   // what he sees of it changing, if he is out in it on the home island
   const p = life.pose(sim, now), sees = m.started && !p.sleeping && !life.ashore(p) && !life.atSail(sim) && !life.inHome(p), stage = s.deep >= DEEP ? 3 : s.deep >= LIES ? 2 : s.deep >= SHOWS ? 1 : 0, had = (was && was.seen) || 0; let events = m.events || [];
   if (sees && stage !== had) {
@@ -53,7 +61,7 @@ export function marksStep(sim, m, now) {
 }
 // ---------- what he sees and feels of it ----------
 export function snowLines(sim, m, now) {
-  const s = m.snow, p = life.pose(sim, now), out = []; if (!s || s.deep < SHOWS || p.sleeping || life.ashore(p) || life.atSail(sim) || life.inHome(p) || life.inShed(p) || life.inCafe(p, 0)) return out;
+  const p = life.pose(sim, now), out = [], s = m.snow && { ...m.snow, deep: lieAt(m, p) }; if (!s || s.deep < SHOWS || p.sleeping || life.ashore(p) || life.atSail(sim) || life.inHome(p) || life.inShed(p) || life.inCafe(p, 0)) return out;
   const w = m.weather || {}, bare = keptOff(m, p) > 0.6;
   if (bare) return ['All round you the ground is white. Under here, where nothing comes through, it is bare and dark.'];
   out.push(s.deep >= DEEP ? 'The ground is gone. There is white over all of it, deeper than your feet, and it closes round your legs and touches your belly. Low things are only humps now.' : s.deep >= LIES ? 'The ground is white wherever you look, and so are the tops of the stones and the upper side of every branch.' : 'There is a thin white over the ground, and the grass still comes through it.');
@@ -65,5 +73,5 @@ export function snowLines(sim, m, now) {
   return out;
 }
 const toward = (l) => { const e = l.at(-1), P = Object.entries(life.PLACES).filter(([, q]) => !q.isle).map(([, q]) => [near(q, { x: e[0], z: e[1] }), q]).sort((a, b) => a[0] - b[0])[0]; return P[1].name; };
-export const snowPublic = (m) => (m.snow ? { deep: Math.round(m.snow.deep * 1e4) / 1e4, fallen: m.snow.fallen, wet: r2(m.snow.wet), at: m.snow.at } : null);
+export const snowPublic = (m) => (m.snow ? { deep: Math.round(m.snow.deep * 1e4) / 1e4, top: Math.round((m.snow.top || 0) * 1e3) / 1e3, fallen: m.snow.fallen, wet: r2(m.snow.wet), at: m.snow.at } : null);
 export const marksPublic = (m) => { const M = m.marks || {}; return { m: M.m || [], q: M.q || [] }; };

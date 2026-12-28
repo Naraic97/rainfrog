@@ -16,6 +16,21 @@ export const ISLAND_RADIUS = LAND.r; // from the middle of the land, which is no
 export const ISLE = { x: 84, z: 18, r: 14 };
 export const ashore = (p) => !!p && p.x > 45; // which side of the water somebody is on
 // the ground that lies further out than the island was first drawn, all round but in the east. It is a long way from home
+// The high peak in the north-west (terrain.js makes the ground of it from this), and the one way up it: it starts on the south side, by the ridge, and winds twice round to the top.
+// Everywhere else its sides are too steep for anybody without claws. h: how high it stands. k: how far along the way, 0 to 150
+export const PEAK = { x: -20.9, z: -17, r: 10.8, h: 17 };
+export const PEAK_WAY = Array.from({ length: 151 }, (_, i) => { const u = i / 150, a = 1.45 + u * Math.PI * 4.2, r = 9.6 - 9 * u; return { x: PEAK.x + Math.cos(a) * r, z: PEAK.z + Math.sin(a) * r, y: 2.4 + (PEAK.h - 2.4) * u ** 1.4 }; });
+const PEAK_FOOT = 9.9, wayWide = (k) => (k > 115 ? 0.3 : 0.5), offPeak = (p) => Math.hypot(p.x - PEAK.x, p.z - PEAK.z);
+export function onWay(p) { let d = Infinity, k = 0; for (let i = 0; i < 151; i++) { const q = PEAK_WAY[i], e = (q.x - p.x) ** 2 + (q.z - p.z) ** 2; if (e < d) { d = e; k = i; } } return { d: Math.sqrt(d), k, y: PEAK_WAY[k].y }; }
+// (the first stretch of the way stands on a bank of its own, and he does not climb up that either: he gets on where it starts)
+const steepAt = (p) => { const r = offPeak(p); if (r > 11.3) return false; const w = onWay(p); return w.d > wayWide(w.k) && (r < PEAK_FOOT || (w.k > 3 && w.k < 30 && w.d < 1.75)); };
+const footOf = (p, by = 0.1) => { const r = offPeak(p) || 1, to = (k) => ({ x: PEAK.x + (p.x - PEAK.x) * k / r, z: PEAK.z + (p.z - PEAK.z) * k / r }), q = to(PEAK_FOOT + by); return steepAt(q) ? to(11.3 + by) : q; };
+// how far up it he is: 0 anywhere else, and 1 on the top
+export const upPeak = (p) => (p && Number.isFinite(p.x) && offPeak(p) < PEAK_FOOT ? (onWay(p).y - PEAK_WAY[0].y) / (PEAK.h - PEAK_WAY[0].y) : 0);
+// up there it is colder, and the wind has nothing in its way
+export const peakAir = (p, w) => { const k = upPeak(p); return k && w ? { ...w, tempC: (Number.isFinite(w.tempC) ? w.tempC : 10) - 6 * k, windKmh: (Number(w.windKmh) || 0) * (1 + 0.8 * k) } : w; };
+// low cloud: the top of it is in it, and whoever stands there sees nothing at all
+export const topInCloud = (w) => !!w && (!['clear', 'partly', 'overcast'].includes(w.kind) || (w.kind === 'overcast' && Number(w.humidity) >= 88));
 export const farOut = (p) => { if (!p || ashore(p) || Math.hypot(p.x, p.z) < 21) return false; const q = narrow(p.x, p.z); return Math.hypot(q.x, q.z) > 21.6; };
 export const sameSide = (a, b) => ashore(a) === ashore(b);
 export const midOf = (p) => (ashore(p) ? ISLE : LAND);
@@ -133,6 +148,9 @@ export const PLACES = {
   } },
   lake: { wild: true, west: true, name: 'the wide water', x: -24.2, z: 10.6, look: 'a wide sheet of still water lying in a hollow, so clear at the edge that you can see the stones on the bottom, with a small green hump of land out in it, a brook coming in on one side and another going out, and an old tree on the bank with its roots standing over a dry space', uses: {
     wade: { doing: 'turning over stones in the clear shallows and eating what was under them', minutes: 8, cooldown: 45, restores: { belly: 24, comfort: 14, curiosity: 8 } },
+  } },
+  peak: { wild: true, west: true, name: 'the high peak', x: Math.round(PEAK_WAY[149].x * 100) / 100, z: Math.round(PEAK_WAY[149].z * 100) / 100, look: 'the bare grey top of a mountain, hardly wider than you are long, with nothing growing on it and the ground falling away on every side', uses: {
+    lookout: { doing: 'looking out from the top of the mountain', minutes: 8, cooldown: 60, restores: { curiosity: 32 } },
   } },
 };
 // Those are the spots on the first drawing of the island. DRAWN keeps them, for whatever is still worked out on that drawing (the ground, and all that was placed by dice); PLACES has them where they are
@@ -747,7 +765,8 @@ function walkSeg(from, to, start) {
   // out past the ground he has worn flat it is rough going: thick grass, roots, stones
   let rough = 0; for (let i = 0; i <= 8; i++) if (Math.hypot(from.x + (to.x - from.x) * i / 8, from.z + (to.z - from.z) * i / 8) > 15.5 * K) rough += 1 / 9;
   if (ashore(from)) rough = 0.35; // black rock and loose sand: slow, but nowhere is it far
-  const ms = Math.max(1000, (dist(from, to) / (SPEED * SLOW)) * 1000 * (1 + 1.6 * rough));
+  const steep = Math.min(1, Math.abs(upPeak(from) - upPeak(to)) * PEAK.h / (dist(from, to) || 1)); // and up or down the mountain it is slower again
+  const ms = Math.max(1000, (dist(from, to) / (SPEED * SLOW)) * 1000 * (1 + 1.6 * rough + 3 * steep));
   return { k: 'walk', start, end: start + ms, from: { ...from }, to: { ...to } };
 }
 
@@ -847,6 +866,7 @@ export function reachFor(t, from) {
 // the lake (terrain.js): 1 is the edge of it, and less is in the water. He wades in at the edge, but the middle is over his head and he does not go in there
 const MEER = { x: -28, z: 14, rx: 5.2, rz: 3.6 }, lakeAt = (p) => Math.hypot((p.x - MEER.x) / MEER.rx, (p.z - MEER.z) / MEER.rz);
 function clearOnce(p) {
+  if (steepAt(p)) { const w = PEAK_WAY[onWay(p).k], f = footOf(p); return dist(p, f) < dist(p, w) ? f : { x: w.x, z: w.z }; } // nobody stands on the steep of the mountain
   { const d = lakeAt(p); if (d < 0.86) { const k = d > 0.05 ? 0.98 / d : 0; return k ? { x: MEER.x + (p.x - MEER.x) * k, z: MEER.z + (p.z - MEER.z) * k } : { x: MEER.x + MEER.rx * 0.98, z: MEER.z }; } }
   if (inHome(p)) { const dx = p.x - HOME.x, dz = p.z - HOME.z, r = Math.hypot(dx, dz); return r > 1.75 && !atMouth(p) ? { x: HOME.x + (dx / r) * 1.75, z: HOME.z + (dz / r) * 1.75 } : p; } // indoors he stands clear of the earth wall
   if (p.x === PLACES.hill.x && p.z === PLACES.hill.z) return { ...TOP.hill }; // only when the hill is where he means to go: passing the foot of it is not going up it
@@ -885,38 +905,44 @@ function amongMade(a, b) {
 // What grows and lies about the island is in his way too (standing.js): the page will not let him walk through it. He looks for the shortest way between it all
 // on a grid of the island. Leaves, the pond and the sea can be gone through at a pinch, and count as much further, so that there always is a way, also out of a thicket.
 const GROWN = STANDING.map(([x, z, r]) => ({ x, z, r })), SLIM = 0.37, GROWN_SLIM = STANDING.map(([x, z, , own]) => ({ x, z, r: own + SLIM })), CELL = 0.2, SPAN = 2 * Math.ceil(LAND.r / CELL) + 1, // (the middle of it is the middle of the land)
-  HALF = (SPAN - 1) / 2, SHUT = 255;
+  HALF = (SPAN - 1) / 2, SHUT = 255, STEEP = 254; // (STEEP: up the side of the mountain, which is worse than any way round)
 const cellAt = (p) => { const f = (v) => Math.max(0, Math.min(SPAN - 1, Math.round(v / CELL) + HALF)); return f(p.z - LAND.z) * SPAN + f(p.x - LAND.x); }, spotOf = (i) => ({ x: LAND.x + ((i % SPAN) - HALF) * CELL, z: LAND.z + (Math.floor(i / SPAN) - HALF) * CELL });
 let GROUND = null, GROUND_SLIM = null, REACH = null; // how hard each bit of it is to cross. It never changes, so it is worked out once, the first time he needs it
 const shutHere = (p) => inHome(p) || Math.hypot(p.x - HOME.x, p.z - HOME.z) < HOME_WALL || crossesCafe(p, p) || inShed(p) || LUMPS.some((c) => dist(c, p) < c.r);
 function ground() {
   if (GROUND) return GROUND; GROUND = new Uint8Array(SPAN * SPAN).fill(1);
-  for (let i = 0; i < GROUND.length; i++) { const p = spotOf(i); const lake = lakeAt(p); if (inland(p.x, p.z) < 0 || Math.hypot(p.x - WATER.x, p.z - WATER.z) < 3.6 || lake < 1) GROUND[i] = 8; if (lake < 0.8 || shutHere(p)) GROUND[i] = SHUT; }
+  for (let i = 0; i < GROUND.length; i++) { const p = spotOf(i); const lake = lakeAt(p); if (inland(p.x, p.z) < 0 || Math.hypot(p.x - WATER.x, p.z - WATER.z) < 3.6 || lake < 1) GROUND[i] = 8; if (lake < 0.8 || shutHere(p)) GROUND[i] = SHUT; if (steepAt(p)) GROUND[i] = STEEP; }
   GROUND_SLIM = GROUND.slice(); for (const c of GROWN) mark(GROUND, c, 14); for (const c of GROWN_SLIM) mark(GROUND_SLIM, c, SHUT); return GROUND;
 }
 // Quill is not half as wide as the frog (docs/quill.js: BODY), and goes between trunks that the frog has to go round. Where he can get to on foot: all that hangs together with the open ground by the log
 function reach() {
   if (REACH) return REACH; ground(); REACH = new Uint8Array(SPAN * SPAN); const l = [cellAt(openSpot(BESIDE.log || PLACES.log))]; REACH[l[0]] = 1;
-  while (l.length) { const i = l.pop(); for (const d of [1, -1, SPAN, -SPAN]) { const m = i + d; if (m >= 0 && m < REACH.length && !REACH[m] && GROUND_SLIM[m] !== SHUT) { REACH[m] = 1; l.push(m); } } } return REACH;
+  while (l.length) { const i = l.pop(); for (const d of [1, -1, SPAN, -SPAN]) { const m = i + d; if (m >= 0 && m < REACH.length && !REACH[m] && GROUND_SLIM[m] < STEEP) { REACH[m] = 1; l.push(m); } } } return REACH;
 }
 // the nearest spot to p where he can stand, not in a trunk and not in a gap that nothing leads to
 export function slimSpot(p) {
+  if (offPeak(p) < PEAK_FOOT || steepAt(p)) p = footOf(p, 0.3); // Quill keeps to the foot of the mountain
   const good = (q) => reach()[cellAt(q)] === 1 && GROWN_SLIM.every((c) => (c.x - q.x) ** 2 + (c.z - q.z) ** 2 >= c.r * c.r);
   if (ashore(p) || inHome(p) || inCafe(p, 0) || inland(p.x, p.z) < 0 || good(p) || GROWN_SLIM.every((c) => dist(c, p) >= c.r + 0.3)) return p;
   const out = Math.max(13.9 * K, Math.hypot(p.x, p.z) + 0.5); // and from the hedge he is not sent out to the far side of it
   for (let r = 0.1; r < 4; r += 0.1) for (let k = 0; k < 24; k++) { const q = { x: p.x + Math.cos(k * 0.2618) * r, z: p.z + Math.sin(k * 0.2618) * r }; if (Math.hypot(q.x, q.z) <= out && good(q)) return q; } return p;
 }
-function mark(g, c, v) { const n = Math.ceil(c.r / CELL), m = cellAt(c); for (let j = -n; j <= n; j++) for (let k = -n; k <= n; k++) { const i = m + j * SPAN + k; if (i >= 0 && i < g.length && g[i] < v && dist(spotOf(i), c) < c.r) g[i] = v; } }
+function mark(g, c, v) { const n = Math.ceil(c.r / CELL), m = cellAt(c); for (let j = -n; j <= n; j++) for (let k = -n; k <= n; k++) { const i = m + j * SPAN + k; if (i >= 0 && i < g.length && g[i] < v && g[i] !== STEEP && dist(spotOf(i), c) < c.r) g[i] = v; } }
 // does the straight way from a to b keep clear of every one of these? Asked very often, so it is plain sums (the same as in `passes`)
 function allPass(list, a, b) {
   const dx = b.x - a.x, dz = b.z - a.z, L = dx * dx + dz * dz || 1e-9;
   for (let i = 0; i < list.length; i++) { const c = list[i], ox = c.x - a.x, oz = c.z - a.z; let u = (ox * dx + oz * dz) / L; u = u < 0 ? 0 : u > 1 ? 1 : u; const x = dx * u - ox, z = dz * u - oz, r = c.r - 0.01; if (x * x + z * z < r * r) return false; }
   return true;
 }
+// the straight way over the mountain is no way at all, unless it keeps to the path
+function besidePeak(a, b) {
+  const dx = b.x - a.x, dz = b.z - a.z, L = dx * dx + dz * dz || 1e-9, u = Math.max(0, Math.min(1, ((PEAK.x - a.x) * dx + (PEAK.z - a.z) * dz) / L)); if (offPeak({ x: a.x + dx * u, z: a.z + dz * u }) >= 11.3) return true;
+  const n = Math.ceil(Math.sqrt(L) / 0.15); for (let i = 1; i < n; i++) if (steepAt({ x: a.x + dx * i / n, z: a.z + dz * i / n })) return false; return true;
+}
 function amongThings(a, b, also = [], slim = false) {
   const grew = slim ? GROWN_SLIM.map((c) => { const d = dist(c, a); return d < c.r ? { ...c, r: Math.max(0, d - 0.01) } : c; }) : GROWN; // he may set out from right up against a trunk
   const made = [...MADE, ...also].filter((c) => dist(c, a) >= c.r && dist(c, b) >= c.r), all = [...made, ...grew], clear = (p, q) => allPass(all, p, q);
-  if (clear(a, b) && openWay(a, b)) return [b];
+  if (clear(a, b) && openWay(a, b) && besidePeak(a, b)) return [b];
   const g = (ground(), slim ? GROUND_SLIM : GROUND).slice(), s = cellAt(a), e = cellAt(b); for (const c of made) mark(g, c, SHUT);
   for (const w of WALLS) { const n = Math.ceil((w.h + 1) / CELL), m = cellAt(w); for (let j = -n; j <= n; j++) for (let k = -n; k <= n; k++) { const i = m + j * SPAN + k; if (i < 0 || i >= g.length) continue; const q = alongWall(w, spotOf(i)); if (Math.abs(q.u) < w.h + 0.5 && Math.abs(q.v) < 0.3) g[i] = SHUT; } }
   const D = new Float32Array(g.length).fill(Infinity), from = new Int32Array(g.length).fill(-1), done = new Uint8Array(g.length), ex = e % SPAN, ez = Math.floor(e / SPAN), F = [], I = []; // F and I: a heap, soonest there first
@@ -927,7 +953,7 @@ function amongThings(a, b, also = [], slim = false) {
     const i = pop(); if (i === e) break; if (done[i]) continue; done[i] = 1; const x = i % SPAN, z = (i - x) / SPAN;
     for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) {
       const nx = x + k, nz = z + j; if ((!j && !k) || nx < 0 || nz < 0 || nx >= SPAN || nz >= SPAN) continue; const m = nz * SPAN + nx; if (done[m]) continue;
-      const d = D[i] + (j && k ? 1.4142 : 1) * (g[m] === SHUT ? 100 : g[m]); if (d < D[m] - 1e-4) { const u = Math.abs(nx - ex), v = Math.abs(nz - ez); D[m] = d; from[m] = i; push(m, d + Math.max(u, v) + 0.4142 * Math.min(u, v)); }
+      const d = D[i] + (j && k ? 1.4142 : 1) * (g[m] === SHUT ? 100 : g[m] === STEEP ? 5000 : g[m]); if (d < D[m] - 1e-4) { const u = Math.abs(nx - ex), v = Math.abs(nz - ez); D[m] = d; from[m] = i; push(m, d + Math.max(u, v) + 0.4142 * Math.min(u, v)); }
     }
   }
   if (from[e] < 0) return [b];
@@ -935,7 +961,7 @@ function amongThings(a, b, also = [], slim = false) {
   const line = [b]; for (let i = from[e]; i !== s && i >= 0; i = from[i]) line.unshift(spotOf(i)); line.unshift(a);
   // (only what lies near the way is looked at, and it goes on from each spot for as long as the straight line holds)
   const hard = line.map((p, n) => n > 0 && n < line.length - 1 && g[cellAt(p)] >= 8), out = [];
-  const beside = all.filter((c) => line.some((p, n) => n % 4 === 0 && dist(c, p) < c.r + 3)), sees = (p, q) => allPass(beside, p, q) && allPass(all, p, q) && openWay(p, q);
+  const beside = all.filter((c) => line.some((p, n) => n % 4 === 0 && dist(c, p) < c.r + 3)), sees = (p, q) => allPass(beside, p, q) && allPass(all, p, q) && openWay(p, q) && besidePeak(p, q);
   for (let i = 0; i < line.length - 1;) {
     let to = i + 1; for (let k = i + 2, miss = 0; k < line.length && miss < 12 && !hard[k - 1]; k++) if (sees(line[i], line[k])) { to = k; miss = 0; } else miss++;
     if (to === i + 1) while (to < line.length - 1 && hard[to] && dist(line[i], line[to]) < 0.8) to++;
@@ -1137,7 +1163,7 @@ function buildAct(s, intent, cap = Infinity) {
 }
 
 // dry places that nobody built: under the leaning stone on the heath, and in among the roots of the old alder by the lake (terrain.js: LEANER, ALDER). Neither rain nor wind gets in there
-export const SHELTERS = { heath: { x: PLACES.heath.x - 1.9, z: PLACES.heath.z - 1.4, under: 'under the leaning stone' }, lake: { x: PLACES.lake.x + 2.3, z: PLACES.lake.z - 1.9, under: 'among the roots of the old tree' } };
+export const SHELTERS = { heath: { x: PLACES.heath.x - 1.9, z: PLACES.heath.z - 1.4, under: 'under the leaning stone' }, lake: { x: PLACES.lake.x + 2.3, z: PLACES.lake.z - 1.9, under: 'among the roots of the old tree' }, peak: { x: Math.round((PEAK_WAY[117].x + (PEAK.x - PEAK_WAY[117].x) * 0.1) * 100) / 100, z: Math.round((PEAK_WAY[117].z + (PEAK.z - PEAK_WAY[117].z) * 0.1) * 100) / 100, under: 'under the rock that juts out over the path' } };
 export const underRoof = (p) => Object.values(SHELTERS).find((q) => dist(p, q) < 1) || null;
 // Out for the night, because he said so: he lies down where he is, and stays there till it is light. When he shivers, or is hungry, he gets up and goes home like anybody
 const campNow = (s) => (s.camp && s.t < s.camp.until && coldOf(s) < 1 && !ashore(s.pos) && s.needs.belly >= 15 ? s.camp : null);
@@ -1221,6 +1247,8 @@ function warmFirst(s) {
 // he has been in, or has slept, a little while ago: his feet do not take him back there for nothing. If he means to go home he always can
 const inLately = (s) => ((s.cooldowns['burrow:in'] || 0) > s.t && s.needs.rest >= TIRED) || (s.cooldowns['burrow:nap'] || 0) > s.t;
 const farDay = (s, dark) => !dark && daylight(s.t + 25 * MIN) > 0.5 && (Number.isFinite(s.chill) ? s.chill : 70) >= 55 && s.needs.social >= 60 && !callerAt(s, s.t);
+// and up the mountain only when he can see the top of it, it is not blowing hard, and there is light enough left to come down by
+const peakDay = (s, dark) => farDay(s, dark) && !topInCloud(s.weather) && (Number((s.weather || {}).windKmh) || 0) < 28 && daylight(s.t + 70 * MIN) > 0.5 && (Number.isFinite(s.chill) ? s.chill : 70) >= 62;
 function autopilot(s) {
   const t = s.t, dark = daylight(t) < 0.25, inFirst = warmFirst(s); if (inFirst) return inFirst;
   let best = null;
@@ -1228,6 +1256,7 @@ function autopilot(s) {
     for (const uid of Object.keys(p.uses)) {
       const intent = { a: 'use', place: pid };
       if (refusal(s, intent) || (pid === 'burrow' && inLately(s))) continue;
+      if (pid === 'peak' && !peakDay(s, dark)) continue;
       if (p.west && !farOut(s.pos) && !farDay(s, dark)) continue; // left to himself he does not set out on a long way late, or with a chill on him, or when he wants company or has it
       const u = p.uses[uid];
       let value = 0;
@@ -1270,7 +1299,7 @@ function autopilot(s) {
   const r = rnd(s.seed, t, 1);
   if (r < 0.5) return { a: 'amble' };
   if (r < 0.72) {
-    const ids = Object.keys(PLACES).filter((id) => canReach(s, id) && (!PLACES[id].west || farDay(s, dark)));
+    const ids = Object.keys(PLACES).filter((id) => canReach(s, id) && (!PLACES[id].west || farDay(s, dark)) && (id !== 'peak' || peakDay(s, dark)));
     const pick = ids[Math.floor(rnd(s.seed, t, 3) * ids.length)];
     return !pick || refusal(s, { a: 'go', place: pick }) ? { a: 'amble' } : { a: 'go', place: pick };
   }

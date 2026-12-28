@@ -3,6 +3,7 @@
 // The water runs from the far side toward this one. That is why things wash up here, why a poor go always brings him home again, and why he can never be stuck over there.
 import { wide } from '../../docs/widen.js';
 import * as life from '../../docs/life.js';
+import { atTop } from './peak.js';
 import { nearWater } from '../../docs/terrain.js';
 import { atSea } from './salt.js';
 import { wetOf } from './weathering.js';
@@ -150,8 +151,8 @@ export function crossingStep(sim, m, now, rnd = Math.random) {
   }
   // the tide line: something that is not from here
   { const d = (m.out || []).concat(m.pack || []).find((i) => MARKS.includes(i.of) && !marks.some((x) => x.of === i.of)); if (d) return { sim, m: { ...m, oversea: { ...O, marks: [...marks, { how: 'drift', of: d.of, text: `${d.name}, washed up out of the sea, and nothing like it grows or lies anywhere he has been`, at: now }].slice(-12) } } }; }
-  // the clearest days, from the shore or from up on the ridge
-  if (life.farClear(now, sim.seed || 1337, sim.weather) && ['shore', 'ridge'].some((id) => life.knows(sim, id) && near(p, life.PLACES[id]) < 4.5) && now - (O.sawAt || 0) > 40 * H) {
+  // the clearest days, from the shore, from up on the ridge or from the top of the mountain
+  if (life.farClear(now, sim.seed || 1337, sim.weather) && (['shore', 'ridge'].some((id) => life.knows(sim, id) && near(p, life.PLACES[id]) < 4.5) || atTop(p)) && now - (O.sawAt || 0) > 40 * H) {
     const again = SEEN_FAR(m), text = again ? AGAIN : FIRST, o = learn(say(mark(m, 'smudge', again ? 'the same low grey line, in the same place, with a thread of white going up from it' : 'a low grey line where the sea stops, that did not move the way cloud does', now), now, 'found', again ? 'saw the low grey line over the sea again' : 'saw something very low and very far off, out over the sea', text), now, `Looking out over the sea on a very clear day: ${text}`);
     return { sim, m: { ...o, oversea: { ...o.oversea, sawAt: now }, nextThinkAt: Math.min(o.nextThinkAt || now, now + 90_000) } };
   }

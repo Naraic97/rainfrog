@@ -3,13 +3,15 @@
 import { K } from './widen.js?v=20261221zzzzzzzzzzzzk';
 import * as THREE from 'three';
 import { heightAt, bareHeight, inWater, streamAt, POND, MARSH_POOLS } from './terrain.js?v=20261221zzzzzzzzzzzzk';
-import { PLACES, HOME, CAFE, SHED, inHome, inShed, inCafe } from './life.js?v=20261221zzzzzzzzzzzzk';
+import { PEAK, PLACES, HOME, CAFE, SHED, inHome, inShed, inCafe } from './life.js?v=20261221zzzzzzzzzzzzk';
 const FILLS = 0.07, clamp = (v) => Math.min(1, Math.max(0, v)), ease = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 export const RISE = 0.75; // how much of the depth is drawn as height: he sinks in up to his feet, and not out of sight
 // x: how much of a level place is covered, y: how high the ground has come up, z: how wet it is
 const U = { value: new THREE.Vector4(0, 0, 0, 0) };
+// the high peak has snow of its own, before the rest and after it. x: how far down it comes, y: how much of a level place it covers
+const UP = { value: new THREE.Vector2(99, 0) };
 const f = (v) => v.toFixed(4), NOISE = `
-uniform vec4 uSnow;
+uniform vec4 uSnow; uniform vec2 uPeak;
 float snHash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
 float snNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(snHash(i), snHash(i + vec2(1.0, 0.0)), f.x), mix(snHash(i + vec2(0.0, 1.0)), snHash(i + vec2(1.0, 1.0)), f.x), f.y); }
 vec3 snWhite(vec3 at, float wet) { float g = snNoise(at.xz * 2.3) * 0.5 + snNoise(at.xz * 9.0) * 0.5; return mix(vec3(0.86, 0.9, 0.95), vec3(0.95, 0.965, 0.98), g) * mix(1.0, 0.9, wet); }
@@ -24,13 +26,14 @@ float snOpen(vec3 p) {
 `;
 // what it does to one thing: the colour changes where the surface faces up. Nothing at or under the water takes it
 function patch(sh, ground) {
-  sh.uniforms.uSnow = U;
+  sh.uniforms.uSnow = U; sh.uniforms.uPeak = UP;
   if (ground) sh.vertexShader = 'uniform vec4 uSnow; attribute float snowHere; varying float vSnowHere;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvSnowHere = snowHere; transformed.y += uSnow.y * snowHere;');
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>${NOISE}${ground ? 'varying float vSnowHere;' : ''}`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-if (uSnow.x > 0.001) {
+if (uSnow.x > 0.001 || uPeak.y > 0.001) {
   vec3 snAt = cameraPosition + (vec4(-vViewPosition, 0.0) * viewMatrix).xyz; float snUp = (vec4(normal, 0.0) * viewMatrix).y;
   float snN = snNoise(snAt.xz * ${ground ? '1.1) * 0.55 + snNoise(snAt.xz * 5.3) * 0.45' : '3.7 + snAt.y * 2.0) * 0.55 + snNoise(snAt.xz * 13.0 + snAt.y * 9.0) * 0.45'};
   float snK = ${ground ? 'uSnow.x * vSnowHere' : 'uSnow.x * smoothstep(0.1, 0.8, snUp) * smoothstep(-0.14, -0.02, snAt.y) * snOpen(snAt)'};
+  if (uPeak.y > 0.001 && snAt.y > 3.0 && distance(snAt.xz, vec2(${f(PEAK.x)}, ${f(PEAK.z)})) < ${f(PEAK.r)}) snK = max(snK, uPeak.y * smoothstep(-1.2, 1.2, snAt.y - uPeak.x + (snNoise(snAt.xz * 0.8) - 0.5) * 2.6 - max(0.0, 0.66 - snUp) * 7.0));
   snK = smoothstep(snN - 0.12, snN + 0.12, snK * 1.24 - 0.12);
   diffuseColor.rgb = mix(diffuseColor.rgb, snWhite(snAt, uSnow.z), snK * ${ground ? '0.97' : '0.93'}); roughnessFactor = mix(roughnessFactor, 0.85 - 0.3 * uSnow.z, snK);
 }`);
@@ -94,7 +97,7 @@ const GAIT = { frog: { side: 0.36, size: 0.46, shape: 0, stride: STRIDE, belly: 
 
 export function makeSnow(scene, ground) {
   const P = ground.geometry.attributes.position, here = new Float32Array(P.count); for (let i = 0; i < P.count; i++) here[i] = takes(P.getX(i), P.getZ(i)); ground.geometry.setAttribute('snowHere', new THREE.BufferAttribute(here, 1));
-  let deep = 0, set = null, known = false, prints = null, onAt = -9, count = 0, marks = { m: [], q: [] }, sig = '', seen = [], fresh = [], dirty = false, furrow = false; const legs = new Map();
+  let deep = 0, top = 0, set = null, known = false, prints = null, onAt = -9, count = 0, marks = { m: [], q: [] }, sig = '', seen = [], fresh = [], dirty = false, furrow = false; const legs = new Map();
   // from one spot on a walk to the next, foot after foot
   function step(who, x, z, fallen, keep, broken = false) {
     const G = GAIT[who]; if (!G) return; let L = legs.get(who); if (!L || broken || Math.hypot(x - L.x, z - L.z) > 6) { L = { x, z, foot: 1 }; legs.set(who, L); return; }
@@ -109,12 +112,13 @@ export function makeSnow(scene, ground) {
   return {
     get deep() { return deep; }, rise: (x, z) => U.value.y * takes(x, z),
     // from the always-on part
-    sync(s, m) { set = s || null; if (set && !known) { known = true; deep = set.deep || 0; } // as it is when the page is opened, and after that a little at a time
+    sync(s, m) { set = s || null; if (set && !known) { known = true; deep = set.deep || 0; top = set.top || 0; } // as it is when the page is opened, and after that a little at a time
       if (set && (set.deep > 0.09) !== furrow) { furrow = set.deep > 0.09; dirty = true; } const k = JSON.stringify(m || null); if (k !== sig) { sig = k; marks = { m: (m && m.m) || [], q: (m && m.q) || [] }; dirty = true; } },
     // roots: whatever stands out of doors. who: [kind, x, z, on the ground or not] of everybody about
     update(t, dt, now, light, roots, who) {
-      const want = set ? set.deep || 0 : 0, k = 1 - Math.exp(-dt * 0.25); deep += (want - deep) * k; if (want === 0 && deep < 0.001) deep = 0; const fallen = set ? set.fallen || 0 : 0;
+      const want = set ? set.deep || 0 : 0, k = 1 - Math.exp(-dt * 0.25); deep += (want - deep) * k; if (want === 0 && deep < 0.001) deep = 0; const high = set ? set.top || 0 : 0; top += (high - top) * k; if (high === 0 && top < 0.001) top = 0; UP.value.set(16.5 - 9 * ease(0.01, 0.26, top), ease(0.004, 0.03, top)); const fallen = set ? set.fallen || 0 : 0;
       U.value.set(ease(0.002, 0.05, deep), deep * RISE, set ? set.wet || 0 : 0, light);
+      if (deep <= 0.001 && top > 0.004) { if (!ground.material.userData.high) { ground.material.userData.high = true; snowy(ground.material, true); for (const o of roots()) if (o && !(o.position.x > 45)) each(o, snowy); } }
       if (deep <= 0.001) { if (prints) { prints.mesh.visible = false; fresh = []; seen = []; } return; }
       const all = roots(); if (t - onAt > 2 || all.length !== count) { onAt = t; count = all.length; for (const o of all) if (o && !(o.position.x > 45)) each(o, snowy); snowy(ground.material, true); } // things he makes or puts down come and go
       if (!prints) { prints = makePrints(scene); dirty = true; } prints.mesh.visible = true; prints.now.value = fallen;

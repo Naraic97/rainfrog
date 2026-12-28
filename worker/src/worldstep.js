@@ -80,6 +80,7 @@ import { whenceStep } from './whence.js';
 import { brewStep, tipsyStep, quillSips } from './brew.js';
 import { folkStep, owlStep, hearsay } from './folk.js';
 import { strayStep } from './stray.js';
+import { peakStep } from './peak.js';
 import { shoreStep, turtleStep } from './tides.js';
 import { stockStep, mealStep } from './stock.js';
 import { placeNear } from './trial.js';
@@ -180,6 +181,7 @@ export const SYSTEMS = [
   ['folk', (sim, m, now, o) => { const x = folkStep(sim, m, now, o.rnd); if (!x.fed) return x; const { fed, ...y } = x; return { sim: { ...sim, needs: { ...sim.needs, belly: Math.min(100, sim.needs.belly + fed) } }, m: y }; }],
   ['friends', (sim, m, now, o) => friendStep(sim, m, now, o.rnd)],
   ['far frog', (sim, m, now, o) => farStep(sim, m, now, o.rnd)],
+  ['peak', (sim, m, now) => peakStep(sim, m, now)],
   ['stray', (sim, m, now, o) => strayStep(sim, m, now, o.rnd)],
   ['turtle', (sim, m, now, o) => turtleStep(sim, m, now, o.rnd)],
   ['company', (sim, m, now) => companyStep(sim, m, now)],

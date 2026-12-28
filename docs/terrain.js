@@ -3,7 +3,7 @@
 // All of it is worked out on the first drawing of the island, and at the end of the file it is laid out where it is now (widen.js).
 // `drawn` has the same things as they are on that drawing, for whatever is placed on it by dice. (The land over the water is the same on both.)
 import { narrow, moved, inland, K } from './widen.js?v=20261221zzzzzzzzzzzzk';
-import { DRAWN as PLACES, PLACES as NOW, CAFE_DRAWN as CAFE, ISLE, tideAt } from './life.js?v=20261221zzzzzzzzzzzzk';
+import { DRAWN as PLACES, PLACES as NOW, CAFE_DRAWN as CAFE, ISLE, tideAt, PEAK, PEAK_WAY, SHELTERS } from './life.js?v=20261221zzzzzzzzzzzzk';
 
 const POND = { x: 9.2, z: -8.6, r: 3.3 }; // the middle and the radius of the water
 export const WATER_Y = -0.1;
@@ -161,17 +161,18 @@ const course = (L) => { const at = (i) => L[Math.max(0, Math.min(L.length - 1, i
 export const BROOKS = [course([[-28.3, 0.2, 0.62], [-28.9, 2.2, 0.46], [-30, 4.2, 0.34], [-30.2, 6.4, 0.24], [-29.3, 8.6, 0.14], [-29.1, 10.9, 0.06]]), course([[-26.6, 17.1, 0.05], [-26.1, 19, -0.02], [-26.6, 21, -0.1], [-25.7, 23, -0.2], [-24.6, 25.2, -0.32], [-24, 27.4, -0.43], [-23.4, 29.6, -0.45]])];
 export const brookAt = (x, z) => { let best = { d: 99, y: 0, k: 0, n: 0 }; if (x > -18 || x < -36 || z < -3 || z > 33) return best; BROOKS.forEach((B, n) => { const s = streamAt(x, z, B); if (s.d < best.d) best = { ...s, n }; }); return best; };
 // The high peak in the north-west: bare rock, more than four times as high as the high ridge that runs up to its foot and one narrow way that winds up round it to a small level top.
-export const PEAK = { x: -20.9, z: -17, r: 10.8, h: 17 };
+export { PEAK, PEAK_WAY };
 const peakSide = (r) => PEAK.h * (1 - Math.min(1, Math.max(0, r - 0.6) / (PEAK.r - 0.6))) ** 1.35;
 // the way up, twice round: it sets out from the ridge, goes by the sea side, and comes out on the top
-export const PEAK_WAY = Array.from({ length: 151 }, (_, i) => { const u = i / 150, a = 1.45 + u * Math.PI * 4.2, r = 9.6 - 9 * u; return { x: PEAK.x + Math.cos(a) * r, z: PEAK.z + Math.sin(a) * r, y: 2.4 + (PEAK.h - 2.4) * u ** 1.4 }; });
 export const peakWay = (x, z) => streamAt(x, z, PEAK_WAY);
 function peak(x, z, h) {
   const dx = x - PEAK.x, dz = z - PEAK.z, r = Math.hypot(dx, dz); if (r > PEAK.r + 1.6) return h; const a = Math.atan2(dz, dx);
   // buttresses and gullies down the sides, a broken edge to every bit of it, and the beds of the rock standing out as steps
   const rough = smooth(0.7, 2.4, r), rib = (k, o) => 1 - 2 * Math.abs(Math.sin(a * k * 0.5 + o)), q = Math.max(0, r * (1 - rough * (0.15 * rib(5, 0.4 + r * 0.05) + 0.07 * rib(11, 1.9 - r * 0.12)))), fold = (v) => 1 - 2 * Math.abs(Math.sin(v)), crag = rough * smooth(PEAK.r, PEAK.r - 2, r) * (0.3 * fold(x * 0.95 + z * 0.6 + 0.5 * Math.sin(z * 0.8)) * fold(z * 0.9 - x * 0.35) + 0.13 * fold(x * 2.1 - z * 1.7) + 0.06 * fold(x * 3.3 + z * 4.1));
   const raw = peakSide(q) + crag, beds = 6.2832 / 0.82, own = raw - 0.85 * rough * smooth(0.9, 1.8, raw) * Math.sin(raw * beds + 0.5 * Math.sin(x * 0.8 - z * 0.6)) / beds, low = Math.min(1, own / 2.5); h = h * (1 - low) + own + Math.max(0, 0.25 * low);
-  const w = peakWay(x, z), worn = 0.16 * Math.sin(w.k * 0.9) + 0.1 * Math.sin(w.k * 2.3 + 1), k = (1 - smooth(0.5, 1.1, w.d + worn)) * smooth(0, 9, w.k); return h * (1 - k) + (w.y + 0.12) * k;
+  const w = peakWay(x, z), worn = 0.16 * Math.sin(w.k * 0.9) + 0.1 * Math.sin(w.k * 2.3 + 1), k = (1 - smooth(0.5, 1.1, w.d + worn)) * smooth(0, 9, w.k); h = h * (1 - k) + (w.y + 0.12) * k;
+  // under the overhang the path widens into a level place, cut back into the side
+  const s = SHELTERS.peak, e = Math.hypot(x - s.x, z - s.z), lvl = 1 - smooth(1.05, 1.6, e); return lvl > 0 ? h * (1 - lvl) + (PEAK_WAY[117].y + 0.12) * lvl : h;
 }
 function west(x, z, h) {
   h = peak(x, z, h); if (x > -15) return h; const roll = 0.09 * Math.sin(x * 0.9 + 0.4) * Math.cos(z * 0.8) + 0.06 * Math.sin(x * 1.7 - z * 1.3);
