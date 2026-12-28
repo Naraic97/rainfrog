@@ -100,6 +100,7 @@ import { iceStep, meltStep } from './ice.js';
 import { hatStep, habitStep } from './hat.js';
 import { galeStep } from './gale.js';
 import { caughtStep } from './caughtout.js';
+import { joinsLater } from './mend.js';
 import { roofStep } from './roof.js';
 import { crossingStep, putOut, airOver } from './crossing.js';
 const withNeeds = (sim, r) => ({ sim: r.needs === sim.needs ? sim : { ...sim, needs: r.needs }, m: r.m });
@@ -170,7 +171,7 @@ export const SYSTEMS = [
   ['fish', (sim, m, now, o) => fishStep(sim, m, now, o.rnd)],
   ['whence', (sim, m) => whenceStep(m)],
   ['kinds of stick', (sim, m) => tellApart(m)], ['made of', (sim, m) => mixStep(m)],
-  ['joined things', (sim, m, now) => joinStep(m, now)], ['joins', (sim, m, now) => joinsStep(m, now)],
+  ['joined things', (sim, m, now) => joinStep(m, now)], ['joins', (sim, m, now) => joinsLater(joinsStep(m, now), now)],
   ['doorway', (sim, m) => { const n = screenStep(m), w = wallsOf(n); return { sim: w.length || sim.walls ? { ...sim, walls: w } : sim, m: n }; }],
   ['met wishes', (sim, m) => wishStep(m, thingsOf(m).map((i) => i.name))],
   ['drum skins', (sim, m, now) => drumStep(sim, m, now)],

@@ -3,6 +3,7 @@
 import * as life from '../../docs/life.js';
 import { airAt, weather1, kindOf, wetOf } from './weathering.js';
 import { SCREEN } from './shelter.js';
+import { learn } from './mend.js';
 const H = 3600_000, KEEP = 400, NEAR = 1.9, r2 = (v) => Math.round(v * 100) / 100, near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), bare = (n) => String(n || '').replace(/^(a|an|some|the)\s+/i, ''), N = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
 export const THATCH = /\bthatch\w*\b/i;
 const HOUSE = /\b(shelter|house|hut|home|lean-?to|roof\w*|den|cabin|tent|porch|bothy|canopy|awning|frame)\b/i, HARD = /\b(stones?|slate|clay|mud|brick|bark|snow)\b/i, STICKS = /\b(sticks?|branch(?:es)?|poles?|wattle|woven|twigs?|frame)\b/i, TOPPED = /\b(stones?|slate|brick|bark|snow)\b/i, SMALL = /\b(drum|picture|loom|door|bed|kite|hide|skin|drying|fish)\b/i;
@@ -51,20 +52,28 @@ export const keptOff = (m, p) => (Number.isFinite(p.x) ? Math.max(0, ...(m.creat
 export const under = (m, p, w) => { const k = keptOff(m, p); return k < 0.05 || !w ? w : k > 0.85 && ['rain', 'drizzle', 'storm', 'snow'].includes(w.kind) ? { ...w, kind: 'overcast', rainMm: 0 } : { ...w, kind: ['rain', 'storm'].includes(w.kind) && k > 0.3 ? 'drizzle' : w.kind, rainMm: (Number(w.rainMm) || 0) * (1 - k) }; };
 const LOOK = (c) => { const T = c.thatch, W = T.of || 'reeds'; return `${T.coat > 0.9 ? `${W} all over the top` : T.coat > 0.55 ? `${W} over most of the top` : T.coat > 0.3 ? `${W} over half of the top` : `${W} over one corner of the top`}${T.slid ? ', with gaps where some have slid out' : ''}`; };
 const WET = ['rain', 'drizzle', 'storm'];
+// what he saw of it in the rain is kept with the thing, and when it is otherwise the next time it rains on it, the two are put side by side
+function seenInRain(sim, m, now) {
+  if (!['rain', 'storm'].includes((m.weather || {}).kind)) return m; const p = life.pose(sim, now); if (p.sleeping) return m; let o = m;
+  for (const c of m.creations || []) { if (!frame(c) || !up(c) || (c.at || 0) > now || near(c, p) >= 4) continue; const is = inRain(c); if (c.rained === is) continue; if (c.rained) o = learn(o, now, `Under ${c.name}, in the rain. Before: ${c.rained} Now: ${is}`); o = { ...o, creations: o.creations.map((x) => (x.id === c.id ? { ...x, rained: is } : x)) }; }
+  return o;
+}
 export function step(sim, m, now) {
-  if (!(m.creations || []).some((c) => c.thatch)) return m; const last = m.thatchAt || now, due = !m.thatchAt || now - last >= 6 * 60_000; if (!due) return m; const dt = Math.min(6, (now - last) / H), p = life.pose(sim, now); let events = m.events || [];
+  if (!(m.creations || []).some((c) => c.thatch)) return seenInRain(sim, m, now); const last = m.thatchAt || now, due = !m.thatchAt || now - last >= 6 * 60_000; if (!due) return m; const dt = Math.min(6, (now - last) / H), p = life.pose(sim, now); let events = m.events || [];
   const creations = m.creations.map((c) => {
     if (!c.thatch || (c.at || 0) > now) return c; let T = c.thatch;
     if (T.green > 0 && !T.set) { const wet = r2(weather1({ name: 'a vine', wet: T.wet, marks: [] }, airAt(m.weather, 'open'), dt).wet); T = { ...T, wet, ...(wet <= 28 ? { coat: r2(T.coat * (1 - 0.5 * T.green)), slid: 1, set: 1, green: 0 } : {}) }; }
     let o = { ...c, thatch: T }; const look = LOOK(o); if (!p.sleeping && near(c, p) < 4 && c.thatchLook !== look) { if (c.thatchLook && T.slid && !/slid out/.test(c.thatchLook)) events = [...events, { t: now, kind: 'found', label: `saw that some of the ${c.thatch.of || 'reeds'} have slid off ${c.name}`, text: 'The green stems he tied them with have dried and gone thin, and the knots hang open on them.' }].slice(-KEEP); o = { ...o, thatchLook: look }; }
     return o;
   });
-  return { ...m, creations, events, thatchAt: now };
+  return seenInRain(sim, { ...m, creations, events, thatchAt: now }, now);
 }
+// how it is under there when it rains
+const inRain = (c) => { const k = shed(c); return k > 0.85 ? 'The rain runs from one row to the next and falls off the edge, and the ground under it is dry.' : c.thatch && c.thatch.down ? 'The drops run down each row and in under the top of the next, and it drips all along there.' : k > 0.2 ? 'Where it is covered it is dry underneath, and through the rest the rain comes in.' : 'The rain comes straight in between the sticks at the top, and the ground under it is as wet as the rest.'; };
 export function thatchLines(sim, m, now) {
   const p = life.pose(sim, now); if (p.sleeping) return []; const wet = WET.includes((m.weather || {}).kind);
-  return (m.creations || []).filter((c) => frame(c) && up(c) && (c.at || 0) <= now && near(c, p) < 4).slice(0, 2).flatMap((c) => { const k = shed(c), says = c.thatch ? `[${c.id}] ${c.name}: ${LOOK(c)}.` : wet ? `[${c.id}] ${c.name}:` : ''; if (!says) return [];
-    return [!wet ? says : `${says} ${k > 0.85 ? 'The rain runs from one row to the next and falls off the edge, and the ground under it is dry.' : c.thatch && c.thatch.down ? 'The drops run down each row and in under the top of the next, and it drips all along there.' : k > 0.2 ? 'Where it is covered it is dry underneath, and through the rest the rain comes in.' : 'The rain comes straight in between the sticks at the top, and the ground under it is as wet as the rest.'}`]; });
+  return (m.creations || []).filter((c) => frame(c) && up(c) && (c.at || 0) <= now && near(c, p) < 4).slice(0, 2).flatMap((c) => { const says = c.thatch ? `[${c.id}] ${c.name}: ${LOOK(c)}.` : wet ? `[${c.id}] ${c.name}:` : ''; if (!says) return [];
+    return [!wet ? says : `${says} ${inRain(c)}`]; });
 }
 // asked for all in one go, there is nothing for it to lie on
 export const atOnce = (spec) => ['own', 'build', 'hut'].includes(spec.kind) && THATCH.test(`${spec.name || ''}`);

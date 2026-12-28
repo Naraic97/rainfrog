@@ -4,6 +4,7 @@
 import * as life from '../../docs/life.js';
 import { kindOf, wetOf } from './weathering.js';
 import { isSoft, whereIn } from './bedding.js';
+import { learn } from './mend.js';
 const H = 3600_000, r3 = (v) => Math.round(v * 1000) / 1000, clamp = (v) => Math.max(0, Math.min(1, v)), KEEP = 400;
 // how wet the earth has to be for each: 1 a dark patch, 2 it drips, 3 it sags
 export const AT = [0.4, 0.62, 0.85];
@@ -45,8 +46,13 @@ export function roofStep(sim, m, now) {
     else if (R.stage === 1 && was.seen >= 2) tell('the dripping in his home had stopped', 'The patch is still there, but nothing comes off it.');
     R.seen = R.stage;
   }
-  return { ...m, roof: R, events, ...(out ? { out } : {}) };
+  const o = { ...m, roof: R, events, ...(out ? { out } : {}) }; if (!R.mended) return o;
+  // what he did to it, and how it was before and is now, put side by side once. Dry days mend a roof as well, so what fell on it in between is told with it
+  const falls = ['rain', 'drizzle', 'storm'].includes((m.weather || sim.weather || {}).kind) ? Math.min(6, Number((m.weather || sim.weather).rainMm) || 0) * h : 0, M = { ...R.mended, mm: r3((R.mended.mm || 0) + falls) };
+  if (!home || now - M.at < H || (M.mm < 4 && R.stage === M.was)) return { ...o, roof: { ...R, mended: M } };
+  const { mended, ...rest } = R; return learn({ ...o, roof: rest }, now, `The roof of his home, since he worked on it. Before: ${HOW[M.was]}. Now: ${HOW[R.stage]}. ${M.mm >= 4 ? 'It has rained a good deal in between' : M.mm > 0.3 ? 'It has rained a little in between' : 'There has been no rain in between'}.`);
 }
+const HOW = ['dry', 'a dark wet patch in it', 'water coming through and dripping', 'sagging, with water coming through'];
 
 // ---------- what he sees, hears and feels ----------
 export const roofChill = (m) => [0, 0.5, 1.5, 2.2][(m.roof && m.roof.stage) || 0];
@@ -86,6 +92,7 @@ export function work(m, sim, req, items, targets, here, now) {
     R.leaves = r3(Math.min(0.3, (R.leaves || 0) + 0.12)); used.push(i.id); said.push('He spread it over the back of the mound and patted it flat. Some of it slid. Some of it stayed.');
   }
   if (!said.length) return null;
+  if (used.length || Object.keys(edit).length) R.mended = { at: now, was: R.mended ? R.mended.was : R.stage || 0, mm: 0 };
   return { used, edit, made: [], roof: R, fact: [...new Set(said)].join(' '), sure: true };
 }
 // what the page is given

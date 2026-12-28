@@ -39,9 +39,11 @@ export function piecesOf(v, items, req) {
   return out;
 }
 // ---------- how the joins are now ----------
+// how wet what holds it is now. `base` is how wet the whole thing was when that join was last drawn up, if it has been since the thing was made
+export const slackWet = (j, i) => { const all = Number.isFinite(i.wet) ? i.wet : 14, from = j.base || i.asmWet; return from > 0 && Number.isFinite(j.wet) ? Math.min(100, j.wet * Math.min(1.3, all / from)) : all; };
 // 0 is fast, 1 has let go
 export function looseness(p, i) {
-  const j = p.join; if (!j || j.off) return j ? 1 : 0; const all = Number.isFinite(i.wet) ? i.wet : 14, wet = i.asmWet > 0 && Number.isFinite(j.wet) ? Math.min(100, j.wet * Math.min(1.3, all / i.asmWet)) : all; let s = j.weak ? 0.45 : 0.05;
+  const j = p.join; if (!j || j.off) return j ? 1 : 0; const wet = slackWet(j, i); let s = j.weak ? 0.45 : 0.05;
   if (j.how === 'tied') s += Math.max(-0.4, slack({ name: j.by, knot: { wet: j.wet }, wet }) / SLIPS) * 0.95; else if (j.how === 'wedged') s += Math.max(0, (j.wet - wet) / 60); else if (j.how === 'resting') s += 0.2;
   return r2(Math.max(0, Math.min(1, s + 0.06 * Math.min(6, i.worn || 0))));
 }
