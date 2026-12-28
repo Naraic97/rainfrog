@@ -1,9 +1,9 @@
 // The cafe's roof: old wooden shingles on a gentle pitch, dark as the beams, with moss where it stays damp. In the rain it goes darker, drops hop on it and run off the
 // eaves. It clears away while he is inside or the view looks through it, so that he can always be seen. The workshop's roof
 // is here too, made the same way. Only drawing, no data. The frog cannot change this file.
-import { CAFE, HOME, SHED } from './life.js?v=20261221zzzzzzzzzzzzq';
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzzzq';
-import { lump } from './handmade.js?v=20261221zzzzzzzzzzzzq';
+import { CAFE, HOME, SHED } from './life.js?v=20261221zzzzzzzzzzzzr';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzzzr';
+import { lump } from './handmade.js?v=20261221zzzzzzzzzzzzr';
 
 export const EAVE = 2.08, RIDGE = 2.82; // how high it is at the edge and in the middle
 const OVER = 0.24, HALF = CAFE.hd + OVER, WIDE = 2 * CAFE.hw + 0.44, SLOPE = Math.hypot(HALF, RIDGE - EAVE), TILT = Math.atan2(RIDGE - EAVE, HALF);

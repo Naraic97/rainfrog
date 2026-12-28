@@ -733,9 +733,12 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   for (const l of [...asideLines(m, now, (i) => weathering.conditionOf(i).text), ...weathering.stillWetLines(m, now)]) parts.push(l);
   part('what he found out');
   for (const l of lessonLines(m)) parts.push(l);
+  part('goes set side by side');
   if (!(high.foggy(m, now) || brew.foggy(m))) for (const l of sideBySide(m, now, cueOf(sim, { ...m, pack: [], gifts: [] }, projects.openOnes ? projects.openOnes(m).map((p) => p.name) : []))) parts.push(l);
+  part('old lessons coming back');
   if (!(high.foggy(m, now) || brew.foggy(m))) for (const l of comesBack(sim, m, memory, now, recent(m))) parts.push(l);
   part('pages opened');
+  part('what he read, coming back');
   if (!(high.foggy(m, now) || brew.foggy(m))) for (const l of readLines(sim, m, now, recent(m))) parts.push(l);
   part('dreams');
   for (const l of dreamLines(m, now)) parts.push(l);
@@ -2347,7 +2350,7 @@ export function publicState(sim, m, now) {
     // what his hands found out is not pushed out of sight by an evening with a book: his notes are written from this
     lessons: [...(m.lessons || []).filter((l) => l.by === 'hands').slice(-9), ...(m.lessons || []).filter((l) => l.by !== 'hands').slice(-6)].sort((a, b) => a.at - b.at), ownFires: [...flames.flameLines(m), ...goesSoFar(m)],
     ...(blowing(m, now) ? { gale: m.coast.until } : {}),
-    stream: { level: Math.round(((m.stream && m.stream.level) || 0) * 100) / 100, soak: Math.round(((m.stream && m.stream.soak) || 0) * 10) / 10, ground: Math.round(((m.stream && m.stream.ground) || 0) * 100) / 100, since: (m.stream && m.stream.since) || null, channels: m.channels || [] },
+    stream: { level: Math.round(((m.stream && m.stream.level) || 0) * 100) / 100, soak: Math.round(((m.stream && m.stream.soak) || 0) * 10) / 10, ground: Math.round(((m.stream && m.stream.ground) || 0) * 100) / 100, since: (m.stream && m.stream.since) || null, flood: (m.stream && m.stream.flood) || 0, silt: (m.stream && m.stream.silt) || null, flush: (m.stream && m.stream.flush) || 0, channels: m.channels || [] },
     art: (m.art || []).slice(-artwork.KEEP_ART),
     books: Object.values(m.reading || {}).map((b) => ({ title: b.title, at: b.at, done: !!b.done })),
     // things people left (on the offer table or in his pack) are gifts too, so the Gifts tab shows them, back to the earliest still on record
