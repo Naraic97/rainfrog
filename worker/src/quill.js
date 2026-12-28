@@ -2,7 +2,7 @@
 // and visits the frog every few hours. When they meet they really talk, and what they talk about moves both of their interests on.
 // The friendship is a number that grows from talking and fades a little when they do not meet.
 import { whisperLines, WHISPER_MS } from './whisper.js';
-import { minutesSetting } from './tokens.js';
+import { minutesSetting, TALK_ROOM } from './tokens.js';
 import { quillSees } from './toadskin.js';
 import { quillLine as quillTrip, phaseOf as tripPhase } from './trip.js';
 import { DEEDS, choices, begin, didLines, coldNose, longWalk } from './quillife.js';
@@ -297,7 +297,7 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
     `How the frog is just now: ${life.feelingShown(sim)}${life.coldOf(sim) ? '' : ', and warm enough, so he does not say that he is cold'}. Quill has his spines and his fat, and the cold matters to him only for what it does to slugs and beetles.`,
     'Write the conversation.',
   ].filter(Boolean).join('\n');
-  const res = await ask(system, user, env, fetchFn, { feature: 'quill', job: 'quill talk' });
+  const res = await ask(system, user, env, fetchFn, { feature: 'quill', job: 'quill talk', room: TALK_ROOM });
   const t = res.text ? parseTalk(res.text) : null;
   if (!t || t.lines.length < 2) return { ...m, quill: { ...q, talkTryAt: now + 3 * 60_000 } };
   // what they talked about moves on whatever each of them is into

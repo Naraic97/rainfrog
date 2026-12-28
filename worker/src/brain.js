@@ -3,7 +3,7 @@
 
 import { K } from '../../docs/widen.js';
 import { placed as placedSteps, spotFor, groundAt } from './wherever.js';
-import { noteTokens, effortFor, keptFor, promptProfile, minutesSetting } from './tokens.js';
+import { noteTokens, effortFor, keptFor, promptProfile, minutesSetting, ROOM } from './tokens.js';
 import * as gauge from './gauge.js';
 import { scenesPublic, standing, upTo } from './scenes.js';
 import * as sight from '../../engine/sight.mjs';
@@ -850,7 +850,7 @@ async function askClaude(system, user, env, fetchFn, opts = {}) {
   const r = await fetchFn(`${env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com'}/v1/messages`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model, max_tokens: 3000, ...effortFor(opts.effort, model), system: keptFor(system, opts.steady), messages: [{ role: 'user', content: user }] }),
+    body: JSON.stringify({ model, max_tokens: opts.room || ROOM, ...effortFor(opts.effort, model), system: keptFor(system, opts.steady), messages: [{ role: 'user', content: user }] }),
     signal: AbortSignal.timeout(90_000),
   });
   const body = await r.text();

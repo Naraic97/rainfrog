@@ -10,6 +10,8 @@ export function noteTokens(health, job, model, usage, stop, day = new Date().toI
 }
 // The part of the asking that never changes is remembered for an hour, and each asking within the hour keeps it another. He thinks about every twelve minutes, so five minutes would be too short
 export const keptFor = (system, steady) => (steady && steady.length < system.length && system.startsWith(steady) ? [{ type: 'text', text: steady, cache_control: { type: 'ephemeral', ttl: '1h' } }, { type: 'text', text: system.slice(steady.length) }] : system);
+// The most he may write in one go. The model thinks first, and what it thinks counts: a whole talk between two creatures, thought over and then written out, does not fit in what is plenty for a thought, and was broken off (or never begun)
+export const ROOM = 3000, TALK_ROOM = 8000;
 // Small moments (a remark about a page, or which shelf a thing goes on) want little working out. An older small model does not know the word, and would refuse the whole question
 export const effortFor = (effort, model) => (effort && !/haiku-4|sonnet-4-5/.test(model) ? { output_config: { effort } } : {});
 
