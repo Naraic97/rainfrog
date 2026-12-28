@@ -6467,6 +6467,22 @@ test('he can walk to anywhere he can see, and says where in his own words', asyn
   assert.equal(life.advance({ ...sim, queue: [{ a: 'walk', to: 'nowhere' }] }, t + 1000).events[0].kind, 'refused');
 });
 
+test('a hill without a name can be walked up, and is not taken for the one he looks out from', async () => {
+  const W = await import('./src/wherever.js'), { heightAt } = await import('../docs/terrain.js'), mind = await import('../engine/mind.mjs'), t = T0, A = life.PLACES.antheap, m = { ...brain.emptyMind(), started: 1 }, d = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+  const sim = { ...life.initialState(t, 5), pos: { x: A.x, z: A.z }, found: ['antheap'], needs: { belly: 80, rest: 80, social: 80, comfort: 80, curiosity: 60 } }, at = (s) => W.spotFor(sim, m, s, t);
+  const up = at('up the hill by the ant heap'); assert.equal(up.place, undefined); assert.ok(d(up, A) < 7 && heightAt(up.x, up.z) > 1.4, JSON.stringify(up));
+  assert.ok(at('the hill north of the ant heap').z < A.z - 3); assert.ok(at('the hill south of the ant heap').z > A.z + 1); assert.ok(d(at('up this hill'), up) < 0.1);
+  for (const s of ['the hill', 'up the hill']) assert.equal(at(s).place, 'hill'); assert.equal(at('behind the hill').name, 'behind the hill');
+  const r = W.placed(sim, m, mind.parsePlan('go up the hill by the ant heap', 5).intents, t); assert.deepEqual(r.problems, []); assert.equal(r.steps[0].a, 'walk');
+  const go = life.advance({ ...sim, queue: r.steps }, t + 1000).state, end = go.act.segs.filter((s) => s.k === 'walk').at(-1).to; assert.ok(heightAt(end.x, end.z) > 1.4, 'he gets to the top');
+});
+
+test('grey ash does not read like charcoal', async () => {
+  const w = (name, wet) => ({ id: 'p1', name, wet }), says = (i) => `${wx.conditionOf(i).text} / ${wx.feelOf(i).hard}`;
+  for (const n of ['a heap of grey ash', 'a pinch of soft grey ash', 'some wood ash', 'ashes']) { assert.match(says(w(n, 80)), /grey paste.* \/ soft and slippery/, n); assert.doesNotMatch(says(w(n, 5)) + says(w(n, 80)), /black|coming off/, n); assert.match(says(w(n, 5)), /soft and fine|grey/, n); }
+  assert.match(says(w('some pieces of charcoal', 80)), /wet and black/); assert.doesNotMatch(says(w('an ash stick', 80)), /paste/);
+});
+
 test('he can sleep out under the sky, stays till it is light, and the cold sends him home', async () => {
   let t = T0; while (life.daylight(t) > 0.05 || life.daylight(t + 40 * 60_000) > 0.05) t += 5 * 60_000; const wx = { kind: 'clear', tempC: 15, windKmh: 2 }, N = { belly: 85, rest: 60, social: 80, comfort: 80, curiosity: 80 }, H = life.HOME, W = await import('./src/warmth.js');
   const s0 = { ...life.initialState(t, 5), weather: wx, chill: 75, pos: { x: -6, z: 14 }, needs: N, queue: [{ a: 'sleepout' }] }, s = life.advance(s0, t + 8 * 60_000).state, p = life.pose(s, t + 8 * 60_000); assert.equal(p.sleeping, true); assert.equal(p.away, true); assert.match(p.label, /open/); assert.ok(Math.hypot(p.x + 6, p.z - 14) < 4);
