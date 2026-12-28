@@ -31,9 +31,9 @@ export function surfaceOf(it) {
 export function parseDraw(section) {
   const l = String(section || '').split('\n')[0].split('|').map((x) => x.trim());
   if (l.length < 3 || /^(none|no|nothing)\b/i.test(l[0]) || l[2].length < 4) return null;
-  const id = (l[0].match(/\bp\d+\b/i) || [])[0];
+  const id = (l[0].match(/\b[powsn]\d+\b/i) || [])[0];
   const on = id ? id.toLowerCase() : /\b(wall|burrow|home)\b/i.test(l[0]) ? 'wall' : /\b(ground|earth|mud|sand|soil|floor)\b/i.test(l[0]) ? 'ground' : null;
-  return { on, ids: [...new Set((l[1].match(/\bp\d+\b/gi) || []).map((x) => x.toLowerCase()))].slice(0, 5), what: l.slice(2).join(' ').replace(/\s+/g, ' ').slice(0, 260) };
+  return { on, ids: [...new Set((l[1].match(/\b[powsn]\d+\b/gi) || []).map((x) => x.toLowerCase()))].slice(0, 5), what: l.slice(2).join(' ').replace(/\s+/g, ' ').slice(0, 260) };
 }
 export function canDraw(m, r, now) {
   const E = (x) => ({ error: `DRAW: ${x}` });

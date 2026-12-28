@@ -3,12 +3,15 @@
 import { atOf } from './bedding.js';
 const ID = /\b(?:[powsn]\d+|c[a-z0-9]{7,11})\b/gi, NONE = /^(?:none|no|nothing)\b/i;
 export const readMoves = (section, kind) => String(section || '').split('\n').map((l) => l.replace(/^\s*(?:[-*•]|\d[.)])\s+/, '')).filter((l) => l.trim() && !NONE.test(l.trim())).slice(0, 4).map((l) => {
-  const [what, b, c] = l.split('|').map((x) => x.trim()), ok = kind === 'put' ? /^p\d+$/ : /^(?:[powsn]\d+|c[a-z0-9]*\d[a-z0-9]*)$/, ids = [...new Set((what.match(ID) || []).map((x) => x.toLowerCase()))].filter((x) => ok.test(x)).slice(0, 8);
+  const [what, b, c] = l.split('|').map((x) => x.trim()), ok = kind === 'put' ? /^[powsn]\d+$/ : /^(?:[powsn]\d+|c[a-z0-9]*\d[a-z0-9]*)$/, ids = [...new Set((what.match(ID) || []).map((x) => x.toLowerCase()))].filter((x) => ok.test(x)).slice(0, 8);
   const all = kind === 'put' && /\b(?:all|everything|the rest)\b/i.test(what), but = /\b(?:but|except|besides|apart from)\b/i.test(what);
   return { ids: all ? [] : ids, ...(all ? { all: but ? ids : [] } : {}), where: kind === 'put' ? b || '' : '', why: String((kind === 'put' ? c : b) || '').replace(/^(a few words|why)$/i, '').slice(0, 160) };
 }).filter((x) => x.ids.length || x.all);
+// What he finds lying about keeps the id it had there (o115, w20), and he could not set down, use or draw on a thing like that at all: it stayed in his pack for good.
+// The things he is shown an example of all begin with p, so the number alone will do, when only one thing he carries has it
+export const inPack = (id, pack) => { if (!pack || pack.some((p) => p.id === id)) return id; const same = /^p\d+$/.test(id) ? pack.filter((p) => /^[owsn]\d+$/.test(p.id) && p.id.slice(1) === id.slice(1)) : []; return same.length === 1 ? same[0].id : id; };
 // the ids he means. "Everything but p2" is all he carries, without that one
-export const moveIds = (moves, pack, max) => [...new Set((moves || []).flatMap((x) => (x.all && pack ? pack.map((p) => p.id).filter((id) => !x.all.includes(id)) : x.ids)))].slice(0, max);
+export const moveIds = (moves, pack, max) => [...new Set((moves || []).flatMap((x) => (x.all && pack ? pack.map((p) => p.id).filter((id) => !x.all.includes(id)) : x.ids.map((id) => inPack(id, pack)))))].slice(0, max);
 const line = (a) => a.map((i) => `[${i.id}] ${i.name}${i.dear ? ` (it matters to you${i.dear.why ? `: ${i.dear.why}` : ''}${i.dear.on ? '; you want it with you' : ''})` : ''}${i.holds ? ` (${i.holds.length ? `in it: ${i.holds.map((x) => x.name).join(', ')}` : 'empty'}${i.lid ? `; covered with ${i.lid.name}` : ''})` : ''}`).join('; ');
 export function whereAll(m, max) {
   const pack = m.pack || [], shed = ((m.workshop || {}).items || []).filter((i) => (i.where === 'bench' || i.where === 'shelf') && !i.button), out = (m.out || []).filter((i) => !i.wild && Number.isFinite(i.x)), by = {};
