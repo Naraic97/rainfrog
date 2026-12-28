@@ -1,6 +1,6 @@
 // The things he is working with, in front of him while he works: what is being worked is held out before him, and what he works it with is in his other hand.
 // Both move with what he does (dipped in the water, tapped, wound round). Only drawing: what he does is decided elsewhere. The frog cannot change this file.
-import { BOW, sizeOf, isBow } from './turns.js?v=20261221zzzzzzzzzzzzo';
+import { BOW, sizeOf, isBow } from './turns.js?v=20261221zzzzzzzzzzzzn';
 const FRESH = 4 * 60_000;
 // what he has in his hands for this piece of work, out of his pack or off the shelves. What lies on the ground is worked where it lies
 export function atHand(work, S, now) {
