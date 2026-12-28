@@ -7405,3 +7405,26 @@ test('a go at mending his roof takes him home and uses up what he lays there', a
   const { sim: S, m: M } = await brain.tryStep(sim, { ...m, tryNext: [req], tryNextAt: now - 1000 }, now, env());
   assert.ok(M.roof.clay > 0.8, JSON.stringify(M.tries)); assert.equal(M.pack.length, 0); assert.doesNotMatch(M.tries.at(-1).what, /for ever/); assert.ok(!(M.out || []).length);
 });
+
+test('"trying the fire" with bow, peg and notched stick is a real go, and a glow that nothing took says so', async () => {
+  const Fl = await import('./src/flames.js'), W = life.PLACES.workshop, sim = { ...life.initialState(T0, 1337), t: T0, act: null, queue: [], pos: { x: W.x, z: W.z }, weather: { kind: 'overcast', tempC: 3 } };
+  const pack = [{ id: 'p1', name: 'a smooth flat stone' }, { id: 'p2', name: 'a lump of clay' }, { id: 'p3', name: 'a small strung bow', wood: 'hazel', wet: 20 }, { id: 'p4', name: 'rough wooden pegs', wet: 13 }, { id: 'p5', name: 'a pale stick, very light', note: 'There is a notch in one side', wood: 'willow', wet: 13 }], m = { ...brain.emptyMind(T0), warm: 60, rubs: 30, packNext: 9, pack, workshop: { nextId: 9, items: [{ id: 'o1', name: 'three pieces of charcoal', where: 'shelf', wet: 30 }] } };
+  const intent = 'sorting the wet charcoal and trying the fire on the flat stone with the clay bed under the pale stick', r = Fl.asFire(m, { ids: ['o1', 'p1', 'p2', 'p5'], intent });
+  assert.match(r.intent, /^sorting the wet charcoal.*, spinning a peg in the notch of the pale stick with the small strung bow$/); assert.deepEqual(r.ids.slice(0, 3), ['p5', 'p4', 'p3']); assert.ok(r.ids.length <= 5); assert.ok(Fl.forFire(r)); assert.equal(Fl.asFire(m, r), r, 'once');
+  for (const t of ['try to strike sparks for a fire', 'draw the fire on the wall', 'try cooking the fish on the fire', 'look at the fire pit', 'try to tie the sticks', 'spin the peg to make a fire']) { const q = { ids: ['p1'], intent: t }; assert.equal(Fl.asFire(m, q), q, t); }
+  const bare = { ids: ['p1'], intent: 'trying the fire on the flat stone' }; assert.equal(Fl.asFire({ ...m, pack: [pack[0]] }, bare), bare, 'without the things for it nothing is put in his hands');
+  // whatever the teller says, it goes no further than it went, and why the glow died is in it
+  const told = 'He turned it, and a faint red glow showed for a moment and faded to grey.', go = async (mm, tell) => { net({ model: () => ({ status: 200, body: okBody(JSON.stringify({ what_happens: tell, used_up: [], worn: [], new_items: [] })) }) }); return (await brain.resolveTry(sim, mm, { ids: ['p5', 'p1'], intent }, T0, env())).m.tries.at(-1); };
+  const real = Math.random; try { Math.random = () => 0.01; const a = await go(m, told); assert.match(a.what, /faint red glow[^]*The red point had lain (?:on bare wood with nothing to take it|against)/); assert.match(a.intent, /spinning a peg/);
+    Math.random = () => 0.99; const b = await go(m, told); assert.ok(Fl.howFar(b.what) <= 2, b.what); const c = await go({ ...m, pack: [pack[0], pack[4]] }, told); assert.ok(Fl.howFar(c.what) <= 1, c.what);
+    Math.random = () => 0.01; const d = await go({ ...m, pack: [...pack, { id: 'p6', name: 'some pale shavings', wood: 'willow', wet: 12 }] }, told); assert.ok(d); } finally { Math.random = real; }
+  assert.equal(Fl.withWhy('It was grey, with nothing to take it.', 'It lay on bare wood with nothing to take it, and'), 'It was grey, with nothing to take it.'); assert.equal(Fl.withWhy('Warm.', 'It smoked.'), 'Warm.');
+});
+
+test('a go at the fire is played as the spinning it was, and wet charcoal is not dipped in water', async () => {
+  const S = await import('./src/scenes.js'), pack = [{ id: 'p3', name: 'a small strung bow', wood: 'hazel' }, { id: 'p4', name: 'rough wooden pegs' }, { id: 'p5', name: 'a pale stick, very light', note: 'There is a notch in one side', wood: 'willow' }], clay = { id: 'p2', name: 'a lump of clay' }, intent = 'sorting the wet charcoal and trying the fire on the flat stone with the clay bed under the pale stick', what = 'Then he spun the peg in the notch on the clay bed again, and the dust smoked. A faint red glow showed for a moment.';
+  assert.notEqual(S.actOf(intent), 'dip'); assert.equal(S.actOf('wet the clay'), 'dip'); assert.equal(S.actOf('to wet it in the pond'), 'dip'); assert.equal(S.actOf('soak the reeds'), 'dip');
+  const seen = (l) => { assert.equal(l.act, 'drill'); assert.match(l.work.name, /pale stick/); assert.match(l.tool.name, /peg/); assert.match(l.bow.name, /bow/); assert.equal(l.smoke, 1); assert.equal(l.red, 1); };
+  const old = { t: 1, ids: ['p2', 'p5'], names: ['a lump of clay', 'a pale stick, very light'], intent, what, sc: { act: 'dip', n: 0, hard: 1, end: 'same', work: S.asWas(pack[2]), tool: S.asWas(clay) } }; seen(S.scenesPublic({ pack: [...pack, clay], tries: [old] })[0]);
+  const F = await import('./src/flames.js'), m = { pack: [...pack, clay] }, q = F.asFire(m, { ids: ['p2', 'p5'], intent }); seen(S.sceneOf(m, q, q.ids.map((id) => m.pack.find((i) => i.id === id)), { what }));
+});

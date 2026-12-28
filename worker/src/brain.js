@@ -1563,7 +1563,7 @@ export async function resolveTry(sim, m, req0, now, env, memory, fetchFn = fetch
 }
 async function resolveWith(sim, m, req0, now, env, memory, fetchFn) {
   { const away = larder.missing(m, trial.byName(m, req0).ids); if (away.length) return { m: larder.find(m, now, (i) => away.some((a) => a === i || !Number.isFinite(a.x))), needs: sim.needs, problem: `TRY: ${away[0].name} is not where you left it` }; }
-  const req = flames.inHand(m, { ...trial.byName(m, req0), edged: (m.pack || []).some(EDGE) }), ground = trial.fromGround(m, req), lent = [...trial.fromShelf(m, req), ...ground]; if (!lent.length && (m.pack || []).length < roomOf(m) - 2) return resolveOne(sim, m, req, now, env, memory, fetchFn);
+  const req = flames.inHand(m, { ...(fire.lit(m) ? trial.byName(m, req0) : flames.asFire(m, trial.byName(m, req0))), edged: (m.pack || []).some(EDGE) }), ground = trial.fromGround(m, req), lent = [...trial.fromShelf(m, req), ...ground]; if (!lent.length && (m.pack || []).length < roomOf(m) - 2) return resolveOne(sim, m, req, now, env, memory, fetchFn);
   const taken = lent.map((id) => trial.onShelf(m, id) || trial.lying(m, id)), using = (m.pack || []).filter((p) => req.ids.includes(p.id)), aside = (m.pack || []).filter((p) => !req.ids.includes(p.id)), had = new Set([...lent, ...using.map((p) => p.id)]);
   const t = await resolveOne(sim, { ...m, pack: [...using, ...taken.map(({ where, from, looked, ignored, place, at2, leftAt, seen, x, z, y, up, wild, goneAt, melts, of, ...i }) => i)], out: (m.out || []).filter((i) => !ground.includes(i.id)), ...(m.workshop ? { workshop: { ...m.workshop, items: m.workshop.items.filter((i) => !lent.includes(i.id)) } } : {}) }, req, now, env, memory, fetchFn);
   if (t.problem) return { ...t, m };
@@ -1675,8 +1675,8 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   let v = null;
   if (!(burnt && burnt.sure)) try { const jr = await ask(jp.system, jp.user, env, fetchFn, { temp: 0.8, job: 'trying' }); if (jr.text) { const x = trial.readJudge(jr.text, can.items.map((i) => i.id)); if (!x.error) v = joined.settle(points.join(bending.keepWhole(x, req, can.items), can.items, { ...req, now }), can.items, lot, req); } } catch { /* the island is quiet this time */ }
   // a go at fire ends as it ended. It may be told in many ways, and never as more than came of it
-  const atFire = flames.forFire(req) && !axe && !mended && !salted && !fire.nearest(m, here, 5, true) && !can.items.some((i) => i.ember > now), short = atFire && !(burnt && burnt.lit) ? flames.missed(req, can.items) : '';
-  if (v && atFire) { const what = flames.truly(v.what, burnt ? burnt.fact : null); v = { ...v, what, ...(what !== v.what ? { changes: [], items: [], usedUp: [] } : {}) }; }
+  const atFire = (flames.forFire(req) || flames.meansFire(req)) && !axe && !mended && !salted && !fire.nearest(m, here, 5, true) && !can.items.some((i) => i.ember > now), short = atFire && !(burnt && burnt.lit) ? flames.missed(req, can.items) : '';
+  if (v && atFire) { const so = burnt ? burnt.fact : null, what = flames.truly(v.what, so); v = { ...v, what: flames.withWhy(what, so), ...(what !== v.what ? { changes: [], items: [], usedUp: [] } : {}) }; }
   // cutting is settled by the wood and the edge, whether or not anybody was there to put it into words
   if (axe) { v = { ...(v || { what: axe.fact, catchText: '' }), changes: [], usedUp: [], worn: [], effect: null, items: axe.items }; if (axe.fell && !/\b(fell|down|came away|crash\w*|topple\w*)\b/i.test(v.what)) v.what = axe.fact; }
   if (burnt || mended) { const b = burnt || mended; v = { ...(v || { what: b.fact, catchText: '' }), changes: [], usedUp: b.used || [], ...(b.lots ? { lots: b.lots } : {}), worn: [], effect: null, items: b.made || [], high: v && v.high }; if (burnt && (burnt.lit || burnt.bake || burnt.sure || (burnt.made || []).length)) v.what = burnt.fact; if (burnt && burnt.sure) v = { ...v, got: false, spare: !!burnt.spare }; }
@@ -1841,7 +1841,7 @@ function atItNow(sim, m, done, p, here, now) {
 export async function tryStep(sim, m, now, env, fetchFn = fetch) {
   const p = m.pendingTry; if (life.atSail(sim)) return { sim, m }; if (p && crossing.overThere(sim, m, trial.byName(m, p.req), now)) return { sim, m: { ...m, pendingTry: null } };
   // something he said he would stay in and try, a little while ago, and it was never started: it is taken up now
-  { const last = (m.thoughts || []).at(-1); if (!p && !(m.tryNext || []).length && last && m.meantFrom !== last.at && now - last.at < 45 * 60_000 && (m.tryAt || 0) < last.at) { const req = trial.meantTry(m, (last.plan || []).map((s) => ({ a: 'stay', said: (/^stay in: (.*)/.exec(s) || [])[1] })), now, last.text); if (req) m = { ...m, meantFrom: last.at, tryNext: [req], tryNextAt: now }; } }
+  { const last = (m.thoughts || []).at(-1); if (!p && !(m.tryNext || []).length && last && m.meantFrom !== last.at && now - last.at < 45 * 60_000 && (m.tryAt || 0) < last.at) { const req = trial.meantTry(m, (last.plan || []).map((s) => ({ a: 'stay', said: (/^stay in: (.*)/.exec(s) || [])[1] })), now, last.text); if (req) m = { ...m, meantFrom: last.at, tryNext: [flames.withShelved(m, flames.asFire(m, req))], tryNextAt: now }; } }
   // one that was sending him to water only because a hollow was called a dip is done where he is
   if (p && !p.fetch && !p.tree && WATERS.includes(p.place) && /\b(?:the|a) dip\b/i.test(p.req.intent || '') && !waterFor(sim, m, p.req, life.pose(sim, now))) { const h = life.pose(sim, now); return { sim, m: { ...m, pendingTry: { ...p, at: now, place: nearestPlaceId(h.x, h.z), x: h.x, z: h.z, spot: 'where you are' } } }; }
   // the next go he had in mind, once he has seen how the last one came out
@@ -2196,7 +2196,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   // somewhere else, he walks there first and the try happens when he arrives (tryStep).
   let tryAt = m.tryAt || 0, tries = m.tries || [], pendingTry = m.pendingTry || null, placeMarks = m.placeMarks || {}, fled = null; const alarmedNow = heron.alarmed(m, now), alarmN = alarmedNow ? m.heron.alarm.n : 0;
   if (!r.try && !life.atSail(next)) r.try = trial.meantTry({ ...m, pack, pendingTry, tryAt, ...(shelfed ? { workshop: shelfed } : {}) }, r.intents, now, r.thought || '');
-  if (r.try) r.try = flames.withShelved({ ...m, pack, out, ...(shelfed ? { workshop: shelfed } : {}) }, r.try);
+  if (r.try) { const by = { ...m, pack, out, ...(shelfed ? { workshop: shelfed } : {}) }; r.try = flames.withShelved(by, flames.asFire(by, r.try)); }
   if (r.try) {
     const m0 = { ...m, pack, creations, out, ...(shelfed ? { workshop: shelfed } : {}) }, off = crossing.overThere(next, m0, trial.byName(m0, r.try), now), can = off ? { error: off } : trial.canTry(m0, trial.byName(m0, r.try), now);
     const w0 = shelfed || btn.workshop || m.workshop, mt = { ...m, pack, creations, ...(w0 ? { workshop: w0 } : {}) };
