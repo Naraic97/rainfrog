@@ -8085,3 +8085,49 @@ test('memory reindex progress publishes only counters, and a page read cannot st
   await frog.step(true); assert.equal(s.pages.length, 1); assert.equal(calls.model.length, 0, 'no extra AI call');
   const stored = await s.get('mind'); assert.ok(stored.health.gauge['2026-12-18'].reindex); assert.equal(stored.health.gauge['2026-12-18'].reindex.scanned, 0);
 });
+
+test('historical memory backfill uses only firsthand records from same-timeline full saves, preserves existing archives and active mind', async () => {
+  const M=await import('./src/memorybackfill.js'), A=await import('./src/memoryarchive.js'), R=await import('./src/memoryrecall.js'), s=new ReindexStorage();
+  const started=T0-6*86400_000, m={started, memoryEpoch:9, lessons:[{at:started+10,by:'hands',text:'dry oak cuts'}], goes:[], thoughts:[{text:'wet clay pot'}]}, sim={queue:[]};
+  const lesson={at:started+20,by:'hands',text:'wet clay pot split near the rim'}, existing={at:started+30,by:'hands',text:'wet clay cracked in the fire'}, go={at:started+40,did:'press wet clay pot',end:'the wall slumped',ok:false}, raw={t:started+50,intent:'bend wet willow',what:'The wet willow bent. It stayed bent.',got:true};
+  const other={at:started+60,by:'hands',text:'wet clay abandoned future'};
+  const copies=[{id:'sa',at:started+100,why:'time'},{id:'sb',at:started+200,why:'time'},{id:'sc',at:started+300,why:'before'},{id:'sd',at:started+400,why:'time'},{id:'se',at:started+500,why:'time'}];
+  await s.put('saves',copies); await s.put('mind',m); await s.put('sim',sim);
+  const old={started,memoryEpoch:9,lessons:[...m.lessons,lesson,existing,{at:started+70,by:'page',text:'wet clay private reading'}],goes:[go],tries:[raw,{...raw,t:go.at},{t:started+80,intent:'a missing outcome'}],thoughts:[{text:'wet clay private thought'}],quill:{lessons:[other]}};
+  await s.put('save:sa:mind',old); await s.put('save:sb:mind',old); await s.put('save:sc:mind',{...old,lessons:[other]}); await s.put('save:sd:mind',{...old,memoryEpoch:8,lessons:[other]}); // se expired
+  const ek=await A.archiveKey(9,'lessons',existing.at,JSON.stringify(existing)), ev={kind:'lessons',epoch:9,at:existing.at,archivedAt:T0-10,record:existing}; await s.put(ek,ev);
+  assert.equal(await M.backfillStep(s,m,T0,false),null); assert.equal(await s.get(`${M.BACKFILL_PREFIX}9:${started}`),undefined);
+  let p; for(let i=0;i<10;i++){ p=await M.backfillStep(s,m,T0+i*M.BACKFILL_EVERY,true); if(p.status==='done')break; }
+  assert.equal(p.status,'done'); assert.equal(p.copies,4); assert.equal(p.skippedCopies,2); assert.equal(p.imported,3); assert.equal(p.fromTries,1); assert.equal(p.oldest,lesson.at); assert.equal(p.newest,raw.t); assert.equal(p.failures,0);
+  assert.deepEqual(await s.get(ek),ev); assert.deepEqual(await s.get('mind'),m); assert.deepEqual(await s.get('sim'),sim); assert.deepEqual(await s.get('save:sa:mind'),old);
+  const records=[...s.m].filter(([k])=>k.startsWith(`${R.PREFIX}9:`)).map(([,v])=>v); assert.equal(records.length,4); assert.doesNotMatch(JSON.stringify(records),/private reading|private thought|abandoned future|missing outcome|dry oak cuts/); assert.deepEqual(records.find(r=>r.record.text===lesson.text).record,lesson); assert.equal(records.find(r=>r.at===raw.t).recoveredFrom.field,'tries');
+  assert.ok((await R.recall(s,sim,m,T0,true)).some(x=>x.includes('wet clay pot'))); assert.deepEqual(await R.recall(s,sim,m,T0,false),[]); assert.deepEqual(await R.recall(s,sim,{...m,memoryEpoch:10},T0,true),[]);
+  assert.deepEqual(await M.backfillStep(s,m,T0+20*M.BACKFILL_EVERY,true),p);
+});
+
+test('historical memory backfill is bounded and retries failed indexing after source expires',async()=>{
+  const M=await import('./src/memorybackfill.js'), R=await import('./src/memoryrecall.js'), s=new ReindexStorage(), started=T0-86400_000, m={started};
+  const list=Array.from({length:20},(_,i)=>({at:started+i+1,by:'hands',text:`wet clay sample ${i}`}));
+  await s.put('saves',[{id:'sa',at:started+1000,why:'time'}]); await s.put('save:sa:mind',{started,lessons:list});
+  s.failIndexOnce=true; let p=await M.backfillStep(s,m,T0,true); assert.equal(p.status,'retry'); assert.equal(p.imported,0); assert.equal(p.failures,1);
+  const count=()=>[...s.m.keys()].filter(k=>k.startsWith(R.PREFIX)).length; assert.equal(count(),M.BACKFILL_BATCH);
+  assert.equal(await M.backfillStep(s,m,T0+1,true),null); s.m.delete('save:sa:mind');
+  p=await M.backfillStep(s,m,T0+M.BACKFILL_EVERY,true); assert.equal(p.imported,M.BACKFILL_BATCH); assert.equal(count(),M.BACKFILL_BATCH); assert.ok((await s.get(`${R.INDEX}0:clay`)).length);
+  p=await M.backfillStep(s,m,T0+2*M.BACKFILL_EVERY,true); assert.equal(p.status,'done'); assert.equal(p.skippedCopies,1); assert.equal(count(),M.BACKFILL_BATCH);
+});
+
+test('historical memory backfill exposes only counts and cannot run on a light page read',async()=>{
+  const M=await import('./src/memorybackfill.js'), G=await import('./src/gauge.js'), h={}, s=new ReindexStorage(), calls=net();
+  G.noteBackfill(h,{status:'running',imported:2,saves:[{id:'private-id'}],pending:[{text:'private words'}]},T0); assert.doesNotMatch(JSON.stringify(h),/private-id|private words/); assert.equal(h.gauge['2026-12-18'].backfill.imported,2);
+  const frog=new Frog({storage:s},env({MEMORY_ARCHIVE:'1',MEMORY_BACKFILL_V1:'1',MEMORY_RECALL:'0',GEMINI_API_KEY:'',ANTHROPIC_API_KEY:''}));
+  await frog.step(false); assert.ok(![...s.m.keys()].some(k=>k.startsWith(M.BACKFILL_PREFIX))); await frog.step(true); assert.ok([...s.m.keys()].some(k=>k.startsWith(M.BACKFILL_PREFIX))); assert.equal(calls.model.length,0);
+});
+
+test('historical memory backfill does not cross a retained legacy restore marker and caps the per-tick scan',async()=>{
+  const M=await import('./src/memorybackfill.js'), R=await import('./src/memoryrecall.js'), s=new ReindexStorage(), started=T0-86400_000;
+  const lessons=Array.from({length:100},(_,i)=>({at:started+1000+i,by:'hands',text:`dry clay sample ${i}`})), m={started,lessons};
+  await s.put('saves',[{id:'sa',at:started+200,why:'time'},{id:'sb',at:started+300,why:'before'},{id:'sc',at:started+2000,why:'time'}]);
+  await s.put('save:sa:mind',{started,lessons:[{at:started+100,by:'hands',text:'wrong older branch'}]}); await s.put('save:sc:mind',{started,lessons});
+  let p=await M.backfillStep(s,m,T0,true); assert.equal(p.copies,1); assert.equal(p.scanned,M.BACKFILL_SCAN); assert.equal(p.active,M.BACKFILL_SCAN); assert.equal(p.imported,0);
+  p=await M.backfillStep(s,m,T0+M.BACKFILL_EVERY,true); assert.equal(p.status,'done'); assert.equal(p.scanned,100); assert.equal(p.active,100); assert.equal([...s.m.keys()].filter(k=>k.startsWith(R.PREFIX)).length,0);
+});

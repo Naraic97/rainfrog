@@ -18,10 +18,11 @@ import { journeyPublic } from './journey.js';
 import { folkTalk } from './minds.js';
 import { leaner } from './lean.js';
 import { run, runAsync, mend, fit } from './steady.js';
-import { noteStore, noteArchive, noteReindex } from './gauge.js';
+import { noteStore, noteArchive, noteReindex, noteBackfill } from './gauge.js';
 import { memoryArchive } from './memoryarchive.js';
 import { recall, epochOf } from './memoryrecall.js';
 import { reindexStep } from './memoryreindex.js';
+import { backfillStep } from './memorybackfill.js';
 import { drawStep, artWeather } from './art.js';
 import { markStep } from './signs.js';
 import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead, quillReflect, tidyBench, routeNotes, whisperFrog, WHISPER } from './quill.js';
@@ -159,6 +160,14 @@ export class Frog {
         const p = await reindexStep(s, m, now, true);
         if (p) { noteReindex(HEALTH, p, now); if (p.status === 'done') reindexedEpoch = p.epoch; }
       } catch { console.error('memory reindex: unavailable this time'); }
+    }
+    // Recover old firsthand records from same-timeline full copies only, on the alarm.
+    // Do not start on a public page read and never activate recall here.
+    if (allowThink && this.env.MEMORY_ARCHIVE === '1' && this.env.MEMORY_BACKFILL_V1 === '1' && this._backfilledEpoch !== epochOf(m)) {
+      try {
+        const p = await backfillStep(s, m, now, true);
+        if (p) { noteBackfill(HEALTH, p, now); if (p.status === 'done') this._backfilledEpoch = p.epoch; }
+      } catch { console.error('memory backfill: unavailable this time'); }
     }
     try { noteStore(HEALTH, m, now); } catch (e) { console.error('his memory was not measured this time', e); }
     m = { ...m, health: healthSnapshot() };

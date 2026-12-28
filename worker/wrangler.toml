@@ -20,6 +20,8 @@ MEMORY_ARCHIVE = "1"
 MEMORY_RECALL = "0"
 # One-time, rate-limited rebuild of existing v2 handwork postings; no thought or recall changes.
 MEMORY_REINDEX_V2 = "1"
+# Recover real firsthand handwork from retained full saves. Recall remains independently off.
+MEMORY_BACKFILL_V1 = "1"
 # tried in order; the first one that answers is used
 # used first when an ANTHROPIC_API_KEY secret exists
 CLAUDE_FAST_MODEL = "claude-haiku-5-5"

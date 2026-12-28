@@ -18,6 +18,11 @@ const stamp = (r) => { const t = r?.at ?? r?.t; return Number.isFinite(t) && t >
 const payload = (r) => r && typeof r === 'object' ? JSON.stringify(r) : null;
 async function hash(s) { return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(s))), (b) => b.toString(16).padStart(2, '0')).join(''); }
 
+// Identical record keys for automatic retirement and historical recovery.
+export async function archiveKey(epoch, kind, at, text) {
+  return `${PREFIX}${epoch}:${kind}:${String(at).padStart(13, '0')}:${await hash(text)}`;
+}
+
 // Retention happens in several systems, not only in steady.fit. Observe history-array references
 // at the existing step boundaries, then compare to the final active mind. Arrays are replaced
 // rather than spliced by these history writers. Changed versions are kept too, for provenance.
@@ -50,7 +55,7 @@ export function memoryArchive(enabled) {
       for (let i = 0; i < todo.length; i += 16) {
         await Promise.all(todo.slice(i, i + 16).map(async ({ kind, text, at }) => {
           try {
-            const id = await hash(text), key = `${PREFIX}${epoch}:${kind}:${String(at).padStart(13, '0')}:${id}`;
+            const key = await archiveKey(epoch, kind, at, text);
             const value = { kind, epoch, at, archivedAt: now, record: JSON.parse(text) };
             await storage.put(key, value); stored.push({ ...value, key }); stats.written++; stats.bytes += enc.encode(JSON.stringify(value)).length;
           } catch { stats.failed++; }
