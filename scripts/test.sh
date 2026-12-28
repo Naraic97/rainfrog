@@ -7,4 +7,5 @@ n=4; pids=""
 for k in $(seq $n); do SHARD=$k/$n node --test --test-reporter=spec worker/test.mjs > "$out/$k" 2>&1 & pids="$pids $!"; done
 bad=0; k=0
 for p in $pids; do k=$((k + 1)); if wait "$p"; then tail -n 8 "$out/$k" | grep -E 'pass|duration'; else bad=1; echo "part $k of $n failed:"; cat "$out/$k"; fi; done
+node --test worker/test-burrow.mjs || bad=1
 exit $bad
