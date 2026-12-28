@@ -7370,6 +7370,7 @@ test('still water freezes from the edges in, holds him up, keeps him out, and ne
   assert.ok(!['pond'].includes(He.waterOf(P.pond, F).w.id)); assert.ok(He.waterOf(P.pond, { ...F, stream: null }).w); const lay = W.weatherAll({ ...F, weatheredAt: T - H, pack: [], out: [{ id: 'l', name: 'a wet reed', wet: 90, place: 'pond', x: P.pond.x, z: P.pond.z, leftAt: T }] }, F.weather, T, null); assert.ok(!lay.out[0].cold);
   // he is told what is there, and never what to do about it
   const said = [I.iceLines(sim, F, T), I.iceLines(sim, { ...F, ice: at(0.3) }, T), I.iceLines(sim, k, T)].flat().join(' '); assert.match(said, /hard from side to side/); assert.match(said, /black water in the hole/); assert.doesNotMatch(said, /\b(you could|try|should|use a|to drink|break it)\b/i); assert.ok(SYSTEMS.some(([x]) => x === 'ice'));
+});
 
 test('he remembers getting cold before he got home and finding wood soaked, as what happened and with no advice', async () => {
   const C = await import('./src/caughtout.js'), now = Date.parse('2027-01-10T12:00:00Z'), MIN = 60_000;
