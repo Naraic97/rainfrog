@@ -151,7 +151,7 @@ export function weather1(item, air, hours) {
   switch (k.id) {
     case 'clay': case 'mud':
       if (wet >= 88 && (thin || set.has('cracked') || /\b(marks?|rings?|ridged|shaped|pressed|bricks?)\b/i.test(item.name || ''))) { set.add('slumped'); set.delete('cracked'); }
-      if (air.temp <= -1 && mid > 45) set.add('cracked'); // frost
+      if ((air.water ? air.ice : air.temp <= -1) && mid > 45) set.add('cracked'); // frost
       if (item.bricks && !item.temper && was > 30 && wet <= 30) set.add('cracked'); // it shrinks as it dries, with nothing in it to hold it
       if (!item.temper && air.drying > 1.8 && was > 30 && was < 75 && wet < was - 1) set.add('cracked'); // dried too fast: the outside shrinks before the inside
       break;
@@ -171,7 +171,7 @@ export function weather1(item, air, hours) {
     if (!item.cured && was > 28 && wet < was - 1 && air.drying * grown.moves > 1 && (n.peak || 0) >= 60) set.add('split'); if (n.rotH >= grown.rot * keeps) set.add('rotten');
   } else if (k.rot && (n.dampH || 0) >= k.rot * keeps && !(k.id === 'seed' && set.has('sprouted') && !air.water)) set.add('rotten');
   n.wet = Math.round(wet * 100) / 100; // small steps add up
-  n.cold = air.temp <= -1 && wet > 45;
+  n.cold = (air.water ? air.ice : air.temp <= -1) && wet > 45; // open water is never colder than ice
   n.marks = [...set];
   if (!n.marks.length) delete n.marks;
   if (!n.cold) delete n.cold;
@@ -320,7 +320,9 @@ export function weatherAll(m, w, now, near, keep = 400, roof = false) {
   const hours = due ? (now - last) / HOUR : 0;
   const events = [];
   const say = (text) => events.push({ t: now, kind: 'weathered', label: text, text: null });
-  const step = (it, place, sky = w) => { const n = weather1(it, airAt(sky, place), hours); return { ...n, name: nameNow(n.name, conditionOf(n).key) }; };
+  // what lies in the puddle or the pond is shut in when that is ice, and not before (ice.js)
+  const airIn = (sky, place) => { const a = airAt(sky, place); return a.water && m.ice ? { ...a, ice: place === 'puddle' && !!m.ice.puddle && m.ice.puddle.h >= 1 && !m.ice.puddle.hole } : a; };
+  const step = (it, place, sky = w) => { const n = weather1(it, airIn(sky, place), hours); return { ...n, name: nameNow(n.name, conditionOf(n).key) }; };
   let pack = m.pack || [], workshop = m.workshop, out = m.out || [];
   if (due) {
     pack = pack.map((it) => {
@@ -343,7 +345,7 @@ export function weatherAll(m, w, now, near, keep = 400, roof = false) {
   }
   // what nobody has come across yet gets rained on like everything else, and so do the things Quill keeps out by his nest. Only the wet of it: nothing is spoilt before it is found
   let lying = m.lying, quill = m.quill;
-  const wetted = (it, place) => { const n = weather1(it, airAt(w, place), hours), { cold, ...rest } = it; return { ...rest, wet: n.wet, ...(n.cold ? { cold: true } : {}) }; };
+  const wetted = (it, place) => { const n = weather1(it, airIn(w, place), hours), { cold, ...rest } = it; return { ...rest, wet: n.wet, ...(n.cold ? { cold: true } : {}) }; };
   if (due && (lying || []).length) lying = lying.map((it) => (it.fungus || it.magic || it.melts ? it : wetted(it, it.place === 'fire' ? 'open' : liesAt(it))));
   if (due && quill && (quill.things || []).length) quill = { ...quill, things: quill.things.map((it) => wetted(it, 'open')) };
   out = out.map((it) => {

@@ -389,6 +389,9 @@ function practise(s, use, done, thing) {
 // Going back to a thing is only a wait when there is a real reason in the world for one: food takes time to come back, and post does not come twice in an hour.
 // A bench, a cup, a cafe or a pond is never "cooling down". (The waits still steer what he does by himself, so that he does not go round in a ring.)
 const EATEN = (n) => `you ate at ${n} not long ago, and there is little left there until more comes`;
+// still water that is ice on top (worker/src/ice.js): he cannot get into it. He goes there, and stands on it
+const ON_ICE = { puddle: ['puddle', 'sitting on top of the puddle, which is hard'], pond: ['pond', 'out on the hard top of the pond'], shallows: ['pond', 'looking down through the hard top of the shallows'], lake: ['lake', 'standing on the hard edge of the wide water'] };
+export const iced = (s, place) => (ON_ICE[place] && s && s.ice && s.ice[ON_ICE[place][0]]) || 0;
 const RUNS_OUT = { feed: EATEN, dig: EATEN, forage: EATEN, grub: EATEN, pick: EATEN, comb: EATEN, rootle: EATEN, nap: () => 'you have only just had a nap and are not sleepy', mail: () => 'you looked in the mailbox a little while ago and nothing has come since' };
 export const runsOut = (use) => !!RUNS_OUT[use];
 function thingsHere(s) { return (s.things || []).filter((x) => x && THING_USES[x.kind] && x.state !== 'dead' && (x.at === undefined || x.at <= s.t)); }
@@ -698,7 +701,7 @@ export function refusal(s, intent) {
     if (!canReach(s, intent.place)) return OVER;
     if (u.requires && !s.abilities.includes(u.requires)) return `${PLACES[intent.place].name} is not open to you yet`;
     if ((s.cooldowns[`${intent.place}:${useId}`] || 0) > t && RUNS_OUT[useId]) return RUNS_OUT[useId](PLACES[intent.place].name);
-    if (coldOf(s) >= 1 && ['soak', 'swim'].includes(useId) && !HOT.has(intent.place)) return 'the water is too cold for you, shivering as you are';
+    if (coldOf(s) >= 1 && ['soak', 'swim'].includes(useId) && !HOT.has(intent.place) && !iced(s, intent.place)) return 'the water is too cold for you, shivering as you are';
     if (s.needs.belly >= FULL && (u.restores.belly || 0) >= 18) return 'you are not hungry'; // nobody sits down to eat on a full belly
   } else if (intent.a === 'go') {
     if (!knows(s, intent.place)) return `there is no place called ${intent.place}`;
@@ -1070,12 +1073,14 @@ function buildAct(s, intent, cap = Infinity) {
     addWalk(standAt(place));
     const heap = place === 'antheap', bugs = useId === 'feed' ? (heap ? 'ants' : bugsAt(s, cursor)) : null;
     // in the shallows he eats what he catches, and no more than that
-    const pond = useId === 'forage' ? pondOdds(s) : null, caught = pond ? pondCount({ start: cursor, end: cursor + u.minutes * MIN, odds: pond }, s.seed) : null;
+    const ice = iced(s, place) > 0;
+    const pond = useId === 'forage' && !ice ? pondOdds(s) : null, caught = pond ? pondCount({ start: cursor, end: cursor + u.minutes * MIN, odds: pond }, s.seed) : null;
     let gives = caught ? { ...u.restores, belly: Math.round(5 + 34 * (caught.hits / Math.max(1, caught.tries))) } : u.restores;
     // and anywhere else he eats until he has had enough
     if (['soak', 'swim'].includes(useId) && !HOT.has(place) && coldOf(s) > 0) gives = { ...gives, comfort: Math.round((gives.comfort || 0) * 0.15) }; // cold water does a cold frog no good
     const bite = !caught && (u.restores.belly || 0) >= 18 ? Math.max(0.3, Math.min(1, (100 - s.needs.belly) / u.restores.belly)) : 1;
-    addDo({ ms: Math.round(u.minutes * MIN * bite), extra: { use: useId, place, doing: bugs && !heap ? `${u.doing}, ${BUGS[bugs].eat}` : u.doing, ...(bugs ? { bugs } : {}), ...(heap ? { roam: { x: PLACES.antheap.x, z: PLACES.antheap.z, face: Math.atan2(0.85, 0.99) } } : {}), restores: bite < 1 ? Object.fromEntries(Object.entries(gives).map(([k, v]) => [k, v * bite])) : gives, ...(pond ? { odds: pond } : {}), cooldownKey: `${place}:${useId}`, cooldownMs: u.cooldown * MIN } });
+    if (ice) addDo({ ms: 4 * MIN, extra: { use: 'onice', place, doing: ON_ICE[place][1], restores: { curiosity: 6 }, cooldownKey: `ice:${place}`, cooldownMs: 60 * MIN } });
+    else addDo({ ms: Math.round(u.minutes * MIN * bite), extra: { use: useId, place, doing: bugs && !heap ? `${u.doing}, ${BUGS[bugs].eat}` : u.doing, ...(bugs ? { bugs } : {}), ...(heap ? { roam: { x: PLACES.antheap.x, z: PLACES.antheap.z, face: Math.atan2(0.85, 0.99) } } : {}), restores: bite < 1 ? Object.fromEntries(Object.entries(gives).map(([k, v]) => [k, v * bite])) : gives, ...(pond ? { odds: pond } : {}), cooldownKey: `${place}:${useId}`, cooldownMs: u.cooldown * MIN } });
   } else if (intent.a === 'touch') {
     const th = findThing(s, intent.thing);
     const pat = intent.pattern !== undefined ? (cleanPattern(intent.pattern) || 'x.x.xx..') : null;
@@ -1255,7 +1260,7 @@ function autopilot(s) {
   for (const [pid, p] of Object.entries(PLACES)) {
     for (const uid of Object.keys(p.uses)) {
       const intent = { a: 'use', place: pid };
-      if (refusal(s, intent) || (pid === 'burrow' && inLately(s))) continue;
+      if (refusal(s, intent) || (pid === 'burrow' && inLately(s)) || iced(s, pid)) continue;
       if (pid === 'peak' && !peakDay(s, dark)) continue;
       if (p.west && !farOut(s.pos) && !farDay(s, dark)) continue; // left to himself he does not set out on a long way late, or with a chill on him, or when he wants company or has it
       const u = p.uses[uid];
@@ -1321,7 +1326,7 @@ function instinct(s) {
     if (!best)
     for (const [pid, p] of Object.entries(PLACES)) {
       const intent = { a: 'use', place: pid };
-      if (refusal(s, intent) || (pid === 'burrow' && inLately(s))) continue;
+      if (refusal(s, intent) || (pid === 'burrow' && inLately(s)) || iced(s, pid)) continue;
       const gain = p.uses[firstUse(pid)].restores[need] || 0;
       if (gain < 10) continue;
       const score = need === 'belly' ? appetite(s, pid) - dist(s.pos, p) * 0.35 : gain - dist(s.pos, p) * 0.8;
@@ -1608,7 +1613,7 @@ export function pose(state, now) {
   const prevWalk = [...a.segs].reverse().find((g) => g.k === 'walk' && g.end <= seg.start);
   const by = seg.face || (BESIDE[seg.place] && dist(seg.at, BESIDE[seg.place]) < 0.4 ? PLACES[seg.place] : null); // turned to what he has walked up to
   const yaw = by ? Math.atan2(by.x - seg.at.x, by.z - seg.at.z) : prevWalk ? Math.atan2(prevWalk.to.x - prevWalk.from.x, prevWalk.to.z - prevWalk.from.z) : state.yaw || 0;
-  const modes = { sleep: 'sleep', feed: 'catch', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'nap', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'bench', readbook: 'readbook', forage: 'catch', grub: 'dig', comb: 'dig', rootle: 'dig', wade: 'look', dip: 'soak', pick: 'pick', gather: 'gather', smell: 'smell', tinker: 'tinker', workbench: 'tinker', work: 'tinker', offerings: 'smell', listen: 'think', read: 'readsign', dig: 'dig', gaze: 'mirror', greet: 'talk', play: 'play' };
+  const modes = { sleep: 'sleep', feed: 'catch', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'nap', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'bench', readbook: 'readbook', forage: 'catch', grub: 'dig', comb: 'dig', rootle: 'dig', wade: 'look', onice: 'look', dip: 'soak', pick: 'pick', gather: 'gather', smell: 'smell', tinker: 'tinker', workbench: 'tinker', work: 'tinker', offerings: 'smell', listen: 'think', read: 'readsign', dig: 'dig', gaze: 'mirror', greet: 'talk', play: 'play' };
   const out = {
     ...base,
     x: seg.at.x, z: seg.at.z, yaw,

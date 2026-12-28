@@ -1,6 +1,6 @@
 // Standing on ground that is not level: which way it tips, how a body leans with it, and where each foot comes down. Only drawing.
 // The frog cannot change this file.
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzzzl';
+import { heightAt, inWater, lakeOut, LAKE, WATER_Y } from './terrain.js?v=20261221zzzzzzzzzzzzl';
 // Loose stones that lie on the ground (the stony shore): how high they come, so that whoever goes there stands on them and not in them. The hills themselves know nothing of it
 const CELL = 0.12, heaps = [];
 // list: { x, y, z, sx, sy, sz, ry, rx, rz, flat, r }: a flat slab (a box one across, scaled) or a round stone (a ball of radius r, scaled)
@@ -27,7 +27,10 @@ export function stonesAt(x, z) {
   return 0;
 }
 // what is under a foot there: the ground, or the stones that lie on it
-export const standAt = (x, z) => heightAt(x, z) + stonesAt(x, z);
+// ice that carries him: over the pond and the lake what he stands on is the top of it, and not the bottom
+let pondIce = false, lakeIce = false; export const setIceFloor = (ice) => { pondIce = !!(ice && ice.pond >= 1); lakeIce = !!(ice && ice.lake >= 1); };
+export const onIce = (x, z) => (pondIce || lakeIce) && inWater(x, z) && (lakeOut(x, z) < 0 ? lakeIce : pondIce);
+export const standAt = (x, z) => (onIce(x, z) ? (lakeOut(x, z) < 0 ? LAKE.y : WATER_Y) + 0.015 : heightAt(x, z) + stonesAt(x, z));
 export const slopeAt = (x, z, s = 0.45) => ({ x: (heightAt(x + s, z) - heightAt(x - s, z)) / (2 * s), z: (heightAt(x, z + s) - heightAt(x, z - s)) / (2 * s) });
 // how far he leans: with a gentle slope most of the way, but on a steep one he keeps himself up and does not go over on his face. The slope his body is tipped to
 export const leanOf = (slope, k = 0.6, most = 0.55) => { const s = Math.hypot(slope.x, slope.z), q = s > 1e-4 ? (most * Math.tanh((k * s) / most)) / s : k; return { x: slope.x * q, z: slope.z * q }; };

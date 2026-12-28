@@ -189,7 +189,7 @@ export function makeWilds(THREE, scene, sky) {
   ring(90, { x: P.shore.x + 1.8, z: P.shore.z }, 0.6, 5.6, (x, z, y) => (Math.hypot(x, z) < 21.6 ? null : { x, y: y + 0.07, z, sx: 0.8 + rand(), sz: 2.4 + rand() * 3, ry: rand() * 6, rx: (rand() - 0.5) * 0.08, c: pick([0x4a4a2a, 0x5a4c26, 0x39452c]) }));
 
   // ---- the marsh: still pools, reeds, bulrushes, tussocks ----
-  const poolM = waterMaterial(THREE, { sky, shallow: 0x7d8f78, deep: 0x4b5f55, clear: 0.2, wave: 0.07, foam: 0 });
+  const poolM = waterMaterial(THREE, { sky, shallow: 0x7d8f78, deep: 0x4b5f55, clear: 0.2, wave: 0.07, foam: 0, ice: 'marsh', far: 0.34 });
   // water lies level, so a pool reaches only as far as there is ground to hold it, and does not stand out over a bank
   const holds = (p, a, rim) => { const y = heightAt(p.x, p.z) - 0.05; let q = 0.1; while (q < rim && heightAt(p.x + Math.cos(a) * q, p.z + Math.sin(a) * q) > y) q += 0.04; return q; };
   for (const p of MARSH_POOLS) { if (Math.hypot(p.x, p.z) > 24) continue; const g = new THREE.RingGeometry(0.001, 1, 48, 7); g.rotateX(-Math.PI / 2); const v = g.attributes.position, d = new Float32Array(v.count);

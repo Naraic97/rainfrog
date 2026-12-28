@@ -51,7 +51,7 @@ export function makeWest(THREE, { scene, sky, batch, std, lies, mark, standing, 
   }
 
   // ---- the lake ----
-  const lakeM = waterMaterial(THREE, { sky, shallow: 0x86bdb0, deep: 0x1f5a6e, clear: 0.62, wave: 0.12, scale: 1.5, foam: 0.12 });
+  const lakeM = waterMaterial(THREE, { sky, shallow: 0x86bdb0, deep: 0x1f5a6e, clear: 0.62, wave: 0.12, scale: 1.5, foam: 0.12, ice: 'lake', far: LAKE.deep });
   { const g = new THREE.RingGeometry(0.001, 1, 120, 30), p = g.attributes.position; g.rotateX(-Math.PI / 2); for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), k = Math.hypot(p.getX(i), p.getZ(i)); let rim = 0.8; while (rim < 1.3 && lakeOut(LAKE.x + Math.cos(a) * rim * LAKE.rx, LAKE.z + Math.sin(a) * rim * LAKE.rz) < 0.28) rim += 0.01; p.setXYZ(i, Math.cos(a) * k * rim * LAKE.rx, 0, Math.sin(a) * k * rim * LAKE.rz); } g.computeVertexNormals();
     const m = new THREE.Mesh(withDepth(THREE, g, LAKE.x, LAKE.z, LAKE.y, heightAt), lakeM); m.position.set(LAKE.x, LAKE.y, LAKE.z); m.renderOrder = 1; scene.add(m); lies('lakewater', 'lake', 0.02, 2.4, [{ x: LAKE.x + 1.5, y: LAKE.y, z: LAKE.z + 0.4 }], 1, false, true); }
   // round stones in the shallows and along the edge

@@ -95,6 +95,7 @@ import { nestStep } from './quilloldnest.js';
 import { step as mudStep } from './mud.js';
 import { step as thatchStep } from './thatch.js';
 import { snowStep, marksStep } from './snow.js';
+import { iceStep, meltStep } from './ice.js';
 import { hatStep, habitStep } from './hat.js';
 import { galeStep } from './gale.js';
 import { crossingStep, putOut, airOver } from './crossing.js';
@@ -112,7 +113,7 @@ export const SYSTEMS = [
   ['notice', (sim, m, now) => noticeStep(sim, m, now)],
   ['memory', (sim, m, now) => ({ sim, m: readList(wholeLessons(backfill(unread(dryTests(bowKept(bowMade(unsnapped(falseSparks(burntTree(neverWas(m, now))))))))))) })],
   ['flames', (sim, m) => { const r = noBlankNames(sim, m); return { sim: r.sim, m: keepGoes(countGoes(countCoals(coalThere(benchTrue(trueReasons(hoofBack(stickBack(onShavings(bowBack(saidRight(oldFlames(r.m)))))))))))) }; }],
-  ['snow', (sim, m, now) => snowStep(sim, m, now)], ['marks', (sim, m, now) => marksStep(sim, m, now)],
+  ['snow', (sim, m, now) => snowStep(sim, m, now)], ['ice', (sim, m, now) => iceStep(sim, m, now)], ['ice he took', (sim, m, now) => ({ sim, m: meltStep(m, now) })], ['marks', (sim, m, now) => marksStep(sim, m, now)],
   ['body', (sim, m, now, o) => tick(sim, m, now, o.wake || 0)],
   ['new marks', (sim, m, now) => marksStep(sim, m, now)],
   ['water', (sim, m, now) => waterStep(sim, m, now)],

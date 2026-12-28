@@ -19,6 +19,16 @@ export function runs(THREE, rand) {
   const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
+// ice along both edges of water that runs: thin white shelves with a ragged inner side. rim: how much of each side of it they take, 0 to 1
+export function makeRims(THREE, scene) {
+  const mat = new THREE.MeshStandardMaterial({ color: 0xd9e8ee, roughness: 0.35, transparent: true, opacity: 0.86, side: THREE.DoubleSide }), rough = (v) => { const s = Math.sin(v * 127.1) * 43758.5453; return s - Math.floor(s); }, soft = (v) => { const i = Math.floor(v), f = v - i, u = f * f * (3 - 2 * f); return rough(i) * (1 - u) + rough(i + 1) * u; }; let mesh = null, sig = '';
+  return { set(rim, runs) { // runs: [{ pts, half: how wide it is to each side at a point, up: how high the water stands over the point }]
+    const s = `${Math.round((rim || 0) * 25)}|${runs.map((r) => `${r.pts.length}:${Math.round(r.half(8) * 50)}`)}`; if (s === sig) return; sig = s; if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); mesh = null; } if (!(rim > 0.05)) return;
+    const pos = [], idx = []; runs.forEach((R, n) => { for (const side of [-1, 1]) { let first = true; for (let i = 0; i < R.pts.length - 1; i++) for (let k = 0; k < 4; k++) { const u = k / 4, a = R.pts[i], b = R.pts[i + 1], L = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = (-(b.z - a.z) / L) * side, nz = ((b.x - a.x) / L) * side, w = R.half(i) * (1 - u) + R.half(i + 1) * u, id = i * 4 + k, inn = Math.max(0, w * (1 - rim * (0.5 + 0.9 * soft(id * 0.37 + side * 71 + n * 13) + 0.12 * soft(id * 0.9 + side * 31)))), x = a.x + (b.x - a.x) * u, z = a.z + (b.z - a.z) * u, y = a.y + (b.y - a.y) * u + R.up + 0.012, j = pos.length / 3;
+      pos.push(x + nx * (w + 0.05), y, z + nz * (w + 0.05), x + nx * inn, y, z + nz * inn); if (!first) idx.push(...(side > 0 ? [j - 2, j, j - 1, j - 1, j, j + 1] : [j - 2, j - 1, j, j - 1, j + 1, j])); first = false; } } });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); mesh = new THREE.Mesh(g, mat); mesh.renderOrder = 2; scene.add(mesh); } };
+}
+export const streamHalf = (level) => (i) => (0.3 + 0.24 * level) * (0.85 + 0.2 * Math.sin(i * 1.7)) * Math.min(1, 0.35 + i / 5), brookHalf = (i) => 0.42 * (0.85 + 0.2 * Math.sin(i * 1.7)) * Math.min(1, 0.4 + i / 5);
 export function makeStream(THREE, scene) {
   let seed = 77; const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const beds = []; let left = Infinity;
@@ -36,7 +46,7 @@ export function makeStream(THREE, scene) {
     set(flow, channels) {
       const s = `${Math.round((flow || 0) * 20)}|${JSON.stringify(channels || [])}`; if (s === sig) return; sig = s; level = flow || 0;
       if (water) { scene.remove(water); water.geometry.dispose(); water = null; }
-      if (level > 0.02) { water = strip(THREE, STREAM.map((p) => ({ x: p.x, y: p.y - 0.09 + 0.12 * level, z: p.z })), (i) => (0.3 + 0.24 * level) * (0.85 + 0.2 * Math.sin(i * 1.7)) * Math.min(1, 0.35 + i / 5), mat); scene.add(water); }
+      if (level > 0.02) { water = strip(THREE, STREAM.map((p) => ({ x: p.x, y: p.y - 0.09 + 0.12 * level, z: p.z })), streamHalf(level), mat); scene.add(water); }
       dug.clear();
       for (const ch of channels || []) { const p = (ch.pts || []).map((q) => ({ x: q.x, y: heightAt(q.x, q.z) + 0.025, z: q.z })); if (p.length < 2) continue; dug.add(strip(THREE, p, 0.24, mud)); const wet = p.slice(0, Math.max(0, ch.wet || 0)); if (wet.length > 1) dug.add(strip(THREE, wet.map((q) => ({ ...q, y: q.y + 0.02 })), 0.15, chMat)); }
     },

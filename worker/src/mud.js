@@ -6,6 +6,7 @@ import { airAt, weather1, kindOf, wetOf } from './weathering.js';
 import { alight } from './fire.js';
 import { outcome } from './heat.js';
 import { soilAt } from './water.js';
+import { shut } from './ice.js';
 import { isShelter } from './crafts.js';
 import { SCREEN, upSoFar } from './shelter.js';
 import { rotation } from '../../docs/shapes.js';
@@ -14,7 +15,7 @@ const H = 3600_000, KEEP = 400, r2 = (v) => Math.round(v * 100) / 100, clamp = (
 // ---- where it is ----
 const BED = { marsh: 0.7, shallows: 0.55, pond: 0.5, puddle: 0.32, stream: 0.4, lake: 0.45 }, BLACK = ['marsh', 'shallows', 'pond'], ENOUGH = 0.42;
 // how much there is to be had at a place just now, 0 to 1. Anywhere else there is only what heavy rain has made of the path
-export function mudAt(m, place) { if (place === 'springs') return 0.75; if ((life.PLACES[place] || {}).isle) return 0; const s = m.stream || {}, g = Number.isFinite(s.ground) ? s.ground : 0.4; if (place === 'stream' && !s.on) return g > 0.75 ? 0.45 : 0; return BED[place] ? clamp(BED[place] + 0.45 * g, 0, 1) : ['burrow', 'workshop', 'cafe', 'nook', 'shore', 'sands', 'ridge', 'peak', 'heath'].includes(place) ? 0 : g > 0.75 ? 0.45 : 0; }
+export function mudAt(m, place) { if (place === 'springs') return 0.75; if (shut(m, place)) return 0; if ((life.PLACES[place] || {}).isle) return 0; const s = m.stream || {}, g = Number.isFinite(s.ground) ? s.ground : 0.4; if (place === 'stream' && !s.on) return g > 0.75 ? 0.45 : 0; return BED[place] ? clamp(BED[place] + 0.45 * g, 0, 1) : ['burrow', 'workshop', 'cafe', 'nook', 'shore', 'sands', 'ridge', 'peak', 'heath'].includes(place) ? 0 : g > 0.75 ? 0.45 : 0; }
 export const MUD = /\bmud\b/i, isMud = (i) => !!i && !i.fired && kindOf(i.name).id === 'mud' && !/\b(stick|wood|from under the mud)\b/i.test(i.name || '');
 export const isBricks = (i) => !!i && i.bricks > 0, lumpsOf = (i) => (isBricks(i) ? i.bricks / 4 : i.lumps || 1);
 const CARRY = /\b(bowls?|cups?|pots?|jars?|jugs?|basins?|buckets?|baskets?|creels?|bark|hides?|leather|dish(?:es)?|troughs?|gourds?|bag|pouch|big (?:flat )?lea(?:f|ves)|slate|shells?|mat)\b/i, FULL = (i) => i.holds || i.sea || i.brew || i.lid, DIGS = /\b(shovel|spade|trowel|scoop|antler|hoe|flat stone|slab|pointed stick|sharp stick|shell)\b/i;
@@ -25,6 +26,7 @@ const towerEarth = (items) => { const by = carrier(items), lumps = by ? 4 : 2; r
 // what he comes away with. Wet mud in bare hands is one good lump by the time he has got anywhere
 export function scoop(m, place, items) {
   if (place === 'mounds') return towerEarth(items);
+  if (shut(m, place)) return { fact: 'The mud was under the ice. Where it came up to the bank it was as hard as a stone, with splinters of ice all through it.' };
   const a = mudAt(m, place); if (a < ENOUGH) return { fact: (life.PLACES[place] || {}).isle || ['burrow', 'workshop', 'cafe', 'nook', 'shore', 'sands', 'ridge', 'peak'].includes(place) ? 'There is no mud here to take.' : BED[place] && (m.stream || {}).ground < 0.25 ? 'What was mud has baked hard here. It has split into plates with their edges curled up, and it came away as dust.' : 'The ground here is only earth. It crumbled in his hand and fell through.' };
   const by = carrier(items), dig = (items || []).some((i) => DIGS.test(i.name || '')), black = BLACK.includes(place), lumps = by ? (a > 0.75 ? 4 : 3) : dig && a > 0.75 ? 2 : 1;
   return { item: { name: black ? 'some black mud' : place === 'springs' ? 'some warm yellow mud' : 'some brown mud', note: `${black ? 'Black, fine and slippery, with a smell of old leaves.' : place === 'springs' ? 'Smooth as cream and still warm. It colours whatever it touches.' : 'Brown and heavy, with grit in it.'} ${lumps > 2 ? `As much as the ${bare(by.name)} would hold.` : lumps > 1 ? 'Two good lumps of it.' : 'One lump, as much as stayed in his hands.'}`, traits: ['soft', 'wet', 'sticky', 'heavy'], wet: a > 0.85 ? 84 : 76, lumps, ...(black ? { rich: true } : {}) },
