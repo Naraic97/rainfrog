@@ -7762,3 +7762,63 @@ test('what he found lying about he can set down, use and draw on like anything e
   assert.deepEqual((await lay('p7 | burrow | to dry')).m.pack.length, 3); assert.equal(B.inPack('p5', [{ id: 'o5' }, { id: 'w5' }]), 'p5'); assert.equal(B.inPack('p5', [{ id: 'p5' }, { id: 'o5' }]), 'p5'); assert.equal(B.inPack('ground', pack), 'ground');
   assert.equal(brain.readReply('=== THOUGHT ===\nx\n=== USE ===\nw45 | here | a marker').use.item, 'w45'); assert.deepEqual(A.parseDraw('w45 | o115, p106 | the rain over the hill'), { on: 'w45', ids: ['o115', 'p106'], what: 'the rain over the hill' });
 });
+
+// ---------- marks that stand for something ----------
+{
+  const A = await import('./src/art.js'), S = await import('./src/signs.js'), P = await import('./src/plainmarks.js'), St = await import('./src/steady.js'), { cleanMarks } = await import('../docs/art.js');
+  const T0 = 1_800_000_000_000, at = (x, z) => ({ ...life.initialState(T0, 5), act: null, queue: [], pos: { x, z } }), home = at(life.HOME.x, life.HOME.z), off = at(life.HOME.x + 20, life.HOME.z), blank = { pack: [], out: [], art: [], events: [], workshop: { items: [] } };
+  const never = async () => { throw new Error('nobody is asked'); };
+  const made = async (line, sim = home, m = blank, ask = never) => A.drawStep(sim, { ...m, pendingDraw: { r: A.parseDraw(line), at: T0 } }, T0, {}, ask);
+  test('he may say what a picture means to him, and need not', () => {
+    assert.deepEqual(A.parseDraw('wall | claws | the pond at night'), { on: 'wall', ids: [], what: 'the pond at night' });
+    const r = A.parseDraw('wall | claws | the pond | and the hill | Meaning: where <b>it | was cold'); assert.equal(r.what, 'the pond and the hill'); assert.equal(r.meaning, 'where bit was cold');
+    assert.equal(A.parseDraw('wall | claws | two rings\n| meaning: the owl').meaning, 'the owl'); assert.equal(A.parseDraw(`wall | claws | two rings | meaning: ${'x'.repeat(400)}`).meaning.length, 160);
+    for (const no of ['meaning:', 'meaning: none', 'meaning: what it means to you']) assert.ok(!('meaning' in A.parseDraw(`wall | claws | two rings | ${no}`)), no);
+  });
+  test('plain marks are just what he says they are, and nobody draws them for him', async () => {
+    assert.equal(P.countOf(P.readPlain('three short lines')), 3); assert.equal(P.sayPlain(P.readPlain('Two dots, a ring and 4 notches in a row.')), 'two dots, a ring and four notches');
+    for (const no of ['the hill with rain coming over it', 'lines', 'three frogs', 'a ring round the moon', 'forty lines', '99 lines', 'three lines like rain']) assert.equal(P.readPlain(no), null, no);
+    const m = await made('wall | claws | three short lines | meaning: my own'); assert.equal(m.art[0].marks.length, 3); assert.equal(m.art[0].meaning, 'my own'); assert.equal(m.art[0].title, 'Three short lines'); assert.equal(cleanMarks(m.art[0].marks, 90, 1).length, 3);
+    for (const w of ['32 squares', '32 spirals', '32 zigzags', '32 crosses']) { const k = P.plainMarks(P.readPlain(w)); assert.equal(cleanMarks(k, 200, 1).length, k.length, w); assert.ok(k.every((x) => x.p.flat().every((v) => v > 0 && v < 100)), w); }
+  });
+  test('a picture that does not come off leaves no record, and an ordinary one is as it was', async () => {
+    let n = 0; const bad = await made('wall | claws | the pond at night | meaning: cold', home, blank, async () => { n++; return { text: 'no' }; }); assert.equal(n, 1); assert.equal(bad.art.length, 0); assert.equal(bad.pendingDraw.n, 1);
+    const marks = [1, 2, 3].map((i) => ({ t: 'line', p: [[i, 1], [i * 9, 50]], w: 2, c: 0 })), ok = async () => ({ text: JSON.stringify({ title: 'Pond', marks, mine: 'Dark.' }) });
+    const m = await made('wall | claws | the pond at night', home, blank, ok); assert.equal(m.art[0].what, 'the pond at night'); assert.ok(!('meaning' in m.art[0]) && !('plain' in m.art[0])); assert.equal(S.recordAt(home, m, T0, m.art[0].id), null);
+  });
+  test('what a mark means is known only where it is, while it can be made out', async () => {
+    const m = await made('wall | claws | two rings | meaning: the owl'), id = m.art[0].id, one = (x) => ({ ...m, art: [{ ...m.art[0], ...x }] });
+    assert.deepEqual(S.recordAt(home, m, T0, id), { id, shape: 'two rings', meaning: 'the owl' }); assert.equal(S.recordAt(off, m, T0, id), null); assert.equal(S.recordAt(home, one({ gone: true }), T0, id), null); assert.equal(S.recordAt(home, one({ fade: 0.3 }), T0, id), null);
+    const g = one({ on: 'ground', x: off.pos.x + 1, z: off.pos.z }); assert.ok(S.recordAt(off, g, T0, id)); assert.equal(S.recordAt(home, g, T0, id), null);
+    const i = one({ on: 'item' }), it = { id: 'p1', name: 'a stone', art: id }; assert.equal(S.recordAt(off, i, T0, id), null); assert.ok(S.recordAt(off, { ...i, pack: [it] }, T0, id)); assert.equal(S.recordAt(off, { ...i, out: [{ ...it, x: 0, z: 0 }] }, T0, id), null);
+    const shed = at(life.PLACES.workshop.x, life.PLACES.workshop.z), w = { ...i, workshop: { items: [{ ...it, where: 'shelf' }] } }; assert.equal(!!S.recordAt(shed, w, T0, id), life.inShed(shed.pos)); assert.equal(S.recordAt(off, w, T0, id), null);
+  });
+  test('he goes and looks, and then he knows it; he is not told it otherwise, and no more is asked of the model', async () => {
+    const m0 = { ...brain.emptyMind(T0), ...(await made('wall | claws | two rings | meaning: the grey owl sat there')), started: T0 - 1e8 }, id = m0.art[0].id, said = (m, s = off, t = T0) => brain.buildPrompt(s, m, t, 1, '');
+    assert.match(said(m0).user, /stands for something/); assert.doesNotMatch(said(m0).user + said(m0).system, /grey owl/); assert.match(said(m0).system, /=== MARKS ===/); assert.doesNotMatch(said({ ...m0, art: [] }).system, /=== MARKS ===/);
+    const r = brain.readReply(`=== THOUGHT ===\nI will look.\n=== MARKS ===\nlook | ${id}\n=== PLAN ===\nwander`).marks, k = S.want(off, m0, r, T0); assert.deepEqual(k.steps[0], { a: 'go', place: 'burrow' });
+    const still = S.markStep(off, k.m, T0 + 60_000); assert.equal(still, k.m, 'not until he is there'); const n = S.markStep(home, k.m, T0 + 120_000); assert.equal(n.pendingMark, null); assert.match(said(n, home, T0 + 180_000).user, /grey owl sat there/); assert.doesNotMatch(said(n, home, T0 + 3 * 3600_000).user, /grey owl/); assert.doesNotMatch(JSON.stringify(n.events), /grey owl/);
+    assert.equal(S.markStep(off, k.m, T0 + 3 * 3600_000).pendingMark, null, 'and he gives it up in the end');
+  });
+  test('his legs take him to it, on the wall and on the ground', async () => {
+    for (const [line, from] of [['wall | claws | two rings | meaning: x y', home], ['ground | claws | two rings | meaning: x y', at(3, 4)]]) {
+      const m0 = await made(line, from), k = S.want(at(-4, 5), m0, S.readMarks(`look | ${m0.art[0].id}`), T0); assert.ok(!k.problem, k.problem); let sim = { ...at(-4, 5), t: T0, needs: { belly: 90, rest: 90, social: 90, curiosity: 90, comfort: 90 }, queue: k.steps }, m = k.m;
+      for (let i = 1; i <= 25 && m.pendingMark; i++) { sim = life.advance(sim, T0 + i * 60_000).state; m = S.markStep(sim, m, T0 + i * 60_000); } assert.ok(m.looked, line);
+    }
+  });
+  test('he can add to a mark, change what it means, and rub it out', async () => {
+    const say = (m, l, s = home) => { const k = S.want(s, m, S.readMarks(l), T0 + 1000); return k.problem ? k : S.markStep(s, k.m, T0 + 2000); }, m0 = await made('wall | claws | three short lines | meaning: one thing'), id = m0.art[0].id;
+    const a = say(m0, `add | ${id} | claws | one short line`); assert.equal(a.art.length, 1); assert.equal(a.art[0].what, 'four short lines'); assert.equal(a.art[0].title, 'Four short lines'); assert.equal(a.art[0].marks.length, 4); assert.deepEqual(a.art[0].marks.slice(0, 3), m0.art[0].marks); assert.equal(a.art[0].meaning, 'one thing');
+    assert.match(say(a, `add | ${id} | claws | the moon over the hill`).problem, /only plain marks/); assert.match(say(a, `add | ${id} | claws | 30 dots`).problem, /not the room/); assert.match(say(a, `add | ${id} | p9 | a dot`).problem, /not in your pack/); assert.match(say(a, 'look | azzzzzzzz').problem, /^MARKS: you have made nothing/);
+    const coal = say({ ...a, pack: [{ id: 'p1', name: 'A lump of charcoal', at: T0 }] }, `add | ${id} | p1 | a dot`); assert.equal(coal.art[0].colours.length, 2); assert.equal(coal.art[0].marks.at(-1).c, 1);
+    assert.equal(say(a, `means | ${id} | another thing`).art[0].meaning, 'another thing');
+    const r = say(a, `rub out | ${id}`); assert.equal(r.art[0].gone, true); assert.equal(S.recordAt(home, r, T0, id), null);
+    const st = { ...m0, pack: [{ id: 'p1', name: 'A flat stone with a picture on it', art: id }], art: [{ ...m0.art[0], on: 'item', surface: 'stone' }] }; assert.match(say(st, `rub out | ${id}`).problem, /cut into/); const soft = say({ ...st, art: [{ ...st.art[0], scratch: false }] }, `rub out | ${id}`); assert.equal(soft.pack[0].name, 'A flat stone'); assert.ok(!soft.pack[0].art);
+  });
+  test('a picture that is still there is not dropped to make room', async () => {
+    const m0 = await made('wall | claws | two rings'), a = m0.art[0], many = (n, x = () => ({})) => Array.from({ length: n }, (_, i) => ({ ...a, id: `aold${1000 + i}`, on: 'ground', x: 0, z: 0, ...x(i) }));
+    const full = many(A.KEEP_ART, (i) => (i === 5 || i === 9 ? { gone: true } : {})), m = await made('ground | claws | two rings', off, { ...blank, art: full }); assert.equal(m.art.length, A.KEEP_ART); assert.equal(m.art[0].id, 'aold1000'); assert.ok(!m.art.some((x) => x.id === 'aold1005')); assert.ok(m.art.some((x) => x.id === 'aold1009'));
+    assert.match(A.canDraw({ ...blank, art: many(A.KEEP_ART) }, A.parseDraw('ground | claws | two rings'), T0).error, /rub one out/);
+    const big = { ...blank, art: many(30, (i) => ({ gone: i < 3 })), thoughts: Array.from({ length: 150 }, () => ({ text: 'x'.repeat(2000) })) }, f = St.fit(big, 250_000).m; assert.equal(f.art.length, 27); assert.ok(f.thoughts.length < 150);
+  });
+}

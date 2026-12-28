@@ -20,6 +20,7 @@ import { leaner } from './lean.js';
 import { run, runAsync, mend, fit } from './steady.js';
 import { noteStore } from './gauge.js';
 import { drawStep, artWeather } from './art.js';
+import { markStep } from './signs.js';
 import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead, quillReflect, tidyBench, routeNotes, whisperFrog, WHISPER } from './quill.js';
 import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep, designOwnStep, handThingStep, followWant, overhearWant, overhearNote, followHear, followNote, followEnd, buildStep, shrineStep } from './workshop.js';
 
@@ -110,6 +111,7 @@ export class Frog {
     await slot('art weather', (a, b) => artWeather(b, now));
     if (allowThink) await slot('looking back', (a, b) => lookBack(a, b, now, env, ask));
     if (allowThink) await slot('drawing', (a, b) => drawStep(a, b, now, env, ask));
+    await slot('marks', (a, b) => markStep(a, b, now));
     // sitting at the cafe it really looks something up, and the page shows what is on its screen
     await slot('first call', (a, b) => offerFirstCall(a, b, now));
     await slot('cafe', (a, b) => browseStep(a, b, now, undefined, env));

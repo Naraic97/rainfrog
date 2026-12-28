@@ -51,6 +51,7 @@ import * as weathering from './weathering.js';
 import { backShown } from './firemind.js';
 import { hlsClip } from './hls.js';
 import * as artwork from './art.js';
+import * as signs from './signs.js';
 import { soilAt, soilWord, digChannel, waterLines } from './water.js';
 import { bookFor, spines } from '../../engine/books.mjs';
 import * as lab from './lab.js';
@@ -661,7 +662,8 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     ...(labOpened(m) && now - (m.codeAt || 0) >= LAB_EVERY_MS ? ['=== CODE ===  (optional: write a small program on your slate. The first line is its name, then the program on the lines under it. Use a name you already have to change that program. You will see what it printed or where it went wrong)', 'a short name\nprint("hello")'] : []),
     ...(now - (m.tryAt || 0) >= trial.TRY_EVERY_MS && !m.pendingTry && !(m.tryNext || []).length ? [`=== TRY ===  (${now - (m.tryAt || 0) > 3 * 3600_000 && !(m.warm < 46) ? 'you have not tried anything for a good while. ' : ''}do something with your hands and see what comes of it. This is for anything at all: pull, bend, rub, scrape, dig, tie, wet, press, knock together. There is no list of what is allowed, and you do not need to have read how. A try is for something: a thing you need, a thing you are making, or a question you really want the answer to. If you could not say what it is for, leave this out. If your thought says you mean to try a thing, write it here: this is how it happens. You can write up to three goes, one line each, and you do them one after another, each going on from how the last came out. Up to five things in each: from your pack, your workshop or lying about the island, by id (you do not have to pick them up first), something you have just made by its name, or anything out on the island by its name: something you made, a place, the ground, a tree (by its mark, like t12), the water. If it is somewhere else you walk there first. The island decides what happens. Write: the things, then | then what you hope to make or find out)`, 'p1, o4 | what I mean to do with them, and what it is for | because (only if you picked one of them for something you know of it)\n(another go, if you have one in mind)'] : []),
     ...(unnamed(sim) ? [`=== NAME ===  (optional: you have found a place that nobody has named: ${life.PLACES[unnamed(sim)].look}. What will you call it? A few plain words)`, 'what you call it'] : []),
-    ...(now - (m.drawAt || 0) >= artwork.DRAW_EVERY_MS && !m.pendingDraw ? ['=== DRAW ===  (optional: make a picture, of anything you have seen, felt, dreamed or thought up. You can draw on the wall of your burrow, on the ground, or on something in your pack that has a flat enough face. Use whatever leaves a mark, or your claws. Write: what you draw on (wall, ground, or a pack id) | what you draw with (pack ids, or claws) | what you want it to show, as clearly as you can see it in your head)', 'wall | claws | what it shows'] : []),
+    ...(now - (m.drawAt || 0) >= artwork.DRAW_EVERY_MS && !m.pendingDraw ? ['=== DRAW ===  (optional: make a picture, of anything you have seen, felt, dreamed or thought up. You can draw on the wall of your burrow, on the ground, or on something in your pack that has a flat enough face. Use whatever leaves a mark, or your claws. Write: what you draw on (wall, ground, or a pack id) | what you draw with (pack ids, or claws) | what you want it to show, as clearly as you can see it in your head. It can be a picture, or only plain marks. If it stands for something to you that you want to keep with it, you can put that at the very end, after | meaning: and most often there is no need to)', 'wall | claws | what it shows'] : []),
+    ...signs.SECTION(m),
     ...tunes.playSection(sim, m, now),
     ...(knap.flintIn(m) ? ['=== STRIKE ===  (optional: knock your flint with a harder stone and see what comes of it. It may give you something, or it may not. Write: yes)', 'yes'] : []),
     ...(shelf.carriedButton(m) ? ['=== PRESS ===  (optional: press the rain frog sound button in your pocket and listen. A label on it says it is a rain frog in the wild. Write: yes)', 'yes'] : []),
@@ -726,7 +728,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   { const p = life.pose(sim, now), raw = (m.creations || []).filter((c) => clay.isRaw(c) && c.clayLook && Math.hypot(c.x - p.x, c.z - p.z) < 3.6).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)).slice(0, 4); if (raw.length && !p.sleeping) parts.push(`Clay things of yours close by: ${raw.map((c) => `[${c.id}] ${c.name}: ${c.clayLook}${c.cover ? `, with ${c.cover.name} over it` : ''}`).join('; ')}.`); }
   for (const l of fungi.fungiLines(m, now)) parts.push(l);
   for (const l of boughs.boughLines(m, now)) parts.push(l);
-  for (const l of artwork.artLines(m)) parts.push(l);
+  for (const l of [...artwork.artLines(m), ...signs.markLines(sim, m, now)]) parts.push(l);
   part('books');
   if (sim.abilities.includes('library')) for (const l of shelfLines(m, spines(now), now)) parts.push(l);
   part('radio, bits and set-aside things');
@@ -828,7 +830,7 @@ export function readReply(text, maxSteps = 5) {
   const took = section('TOOK').replace(/\s+/g, ' ').trim().slice(0, 420);
   const twist = /^\s*(yes|twist)/i.test(section('TWIST').split('\n')[0]);
   const tryReqs = trial.parseTries(section('TRY')), tryReq = tryReqs[0] || null;
-  const draw = artwork.parseDraw(section('DRAW')), play = tunes.readPlay(section('PLAY'));
+  const draw = artwork.parseDraw(section('DRAW')), play = tunes.readPlay(section('PLAY')), marks = signs.readMarks(section('MARKS'));
   const placeName2 = readName(section('NAME'));
   const codeReq = parseCode(section('CODE'));
   const lookups = mind.parseLookups(section('LOOK UP')), lookup = lookups[0] || null;
@@ -841,7 +843,7 @@ export function readReply(text, maxSteps = 5) {
   const dear = readDear(section('MATTERS TO ME')), taste = parseTaste(section('TASTE')), project = projects.readProject(section('PROJECT')), pad = croakpad.readPad(section('CROAKPAD'));
   const wl = section('WISH').split('\n')[0].split('|').map((x) => x.trim());
   const wish = wl[0] && !/^(none|no|nothing)\b/i.test(wl[0]) && !badWishName(wl[0]) ? { name: cleanName(wl[0]), why: String(wl[1] || '').slice(0, 140) } : null;
-  return { thought, reply, intents, problems, interests, name, make, project, pad, lookup, lookups, draw, play, placeName2, putDown, putWhere, putWhy, puts, picks, pickUp, dear, taste, use, takeApart, press, strike, twist, try: tryReq, tries: tryReqs, code: codeReq, troubled, felt, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
+  return { thought, reply, intents, problems, interests, name, make, project, pad, lookup, lookups, draw, marks, play, placeName2, putDown, putWhere, putWhy, puts, picks, pickUp, dear, taste, use, takeApart, press, strike, twist, try: tryReq, tries: tryReqs, code: codeReq, troubled, felt, took, radioKeep, gather, wish: wish && wish.name ? wish : null };
 }
 
 // call the model. Claude first when there is a key for it, then each Gemini model in turn.
@@ -2269,6 +2271,8 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     if (can.error) problems.push(can.error);
     else { pendingDraw = { r: r.draw, at: now }; next.queue = [...(r.draw.on === 'wall' ? [{ a: 'go', place: 'burrow' }] : []), { a: 'wait', minutes: 6 }, ...(next.queue || [])].slice(0, maxSteps); }
   }
+  // something he made before: he goes to it, and what he does there is done there (signs.js)
+  if (r.marks) { if (r.marks.ids) r.marks = { ...r.marks, ids: r.marks.ids.map((id) => inPack(id, pack)) }; const k = signs.want(next, { ...m, pack, out }, r.marks, now); if (k.problem) problems.push(k.problem); else { m = { ...m, pendingMark: k.m.pendingMark }; next.queue = [...k.steps, ...(next.queue || [])].slice(0, maxSteps); } }
   // the slate: a small program is run in the sealed machine and what it did is kept, shown to him, and shown on the page
   let labNow = m.lab || null, codeAt = m.codeAt || 0;
   if (labOpened({ ...m, creations }) && !(labNow && labNow.open)) {
@@ -2306,7 +2310,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     browsingNow = { ...m.browsing, tookAt: now };
   }
   // what did not work is kept for his next thought, and shows in the day log
-  const shownProblems = problems.filter((x) => /^(MAKE|USE|GATHER|STRIKE|TWIST|TRY|CODE|TAKE APART|PRESS|WISH|PUT DOWN|PICK UP|DRAW|NAME|LOOK UP|PROJECT|CROAKPAD)\b/.test(x)).map((x) => x.replace(/\s+/g, ' ').slice(0, 220)).slice(0, 3);
+  const shownProblems = problems.filter((x) => /^(MAKE|USE|GATHER|STRIKE|TWIST|TRY|CODE|TAKE APART|PRESS|WISH|PUT DOWN|PICK UP|DRAW|MARKS|NAME|LOOK UP|PROJECT|CROAKPAD)\b/.test(x)).map((x) => x.replace(/\s+/g, ' ').slice(0, 220)).slice(0, 3);
   for (const x of shownProblems) events = [...events, { t: now, kind: 'refused', text: x }].slice(-KEEP_EVENTS);
   // making something real-world (a drum, a shelter): read about how it is made at the cafe next, unless it already chose something to read
   // he means to change the station: his hand goes to the dial. If he is sitting at the radio he does it there and then, and does not wait for this sitting to be over

@@ -52,8 +52,9 @@ export function mend(sim0, m0, now) {
 }
 // how much there is to remember. The store holds two million letters in one go: well before that, the oldest talk and history goes
 export const ROOM = 1_300_000;
+// of his pictures, those that are gone from the island go first, and one that is still there is let go of last of all
 export function fit(m, room = ROOM) {
-  let size = JSON.stringify(m).length, cut = 0; const LONG = ['events', 'thoughts', 'talks', 'lessons', 'diary', 'art', 'browse', 'reads', 'heard'];
-  while (size > room && cut < 6) { cut += 1; const o = { ...m }; for (const k of LONG) if (Array.isArray(o[k]) && o[k].length > 20) o[k] = o[k].slice(-Math.ceil(o[k].length * 0.65)); if (o.quill) { o.quill = { ...o.quill }; for (const k of ['talks', 'thoughts', 'journal', 'finds']) if (Array.isArray(o.quill[k]) && o.quill[k].length > 10) o.quill[k] = o.quill[k].slice(-Math.ceil(o.quill[k].length * 0.65)); } m = o; size = JSON.stringify(m).length; }
+  let size = JSON.stringify(m).length, cut = 0; const LONG = ['events', 'thoughts', 'talks', 'lessons', 'diary', 'browse', 'reads', 'heard'];
+  while (size > room && cut < 6) { cut += 1; const o = { ...m }; if (Array.isArray(o.art)) o.art = cut < 5 ? o.art.filter((a) => !a.gone) : o.art.length > 20 ? o.art.slice(-Math.ceil(o.art.length * 0.65)) : o.art; for (const k of LONG) if (Array.isArray(o[k]) && o[k].length > 20) o[k] = o[k].slice(-Math.ceil(o[k].length * 0.65)); if (o.quill) { o.quill = { ...o.quill }; for (const k of ['talks', 'thoughts', 'journal', 'finds']) if (Array.isArray(o.quill[k]) && o.quill[k].length > 10) o.quill[k] = o.quill[k].slice(-Math.ceil(o.quill[k].length * 0.65)); } m = o; size = JSON.stringify(m).length; }
   return { m, size };
 }

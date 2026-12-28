@@ -6,6 +6,7 @@ import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
 import { dress, empty } from './salt.js';
 import { isCoal, rubbed, leftSay } from './coals.js';
+import { readPlain, plainMarks, sayPlain, countOf } from './plainmarks.js';
 
 export const DRAW_EVERY_MS = 40 * 60_000, KEEP_ART = 48, WALL_SPOTS = 17;
 const PIGMENTS = [
@@ -27,23 +28,29 @@ export function surfaceOf(it) {
   if (it.reedpaper) return weathering.wetOf(it) >= 45 ? null : 'paper'; // damp, it would tear
   return null;
 }
-// "the wall | p3, p5 | the rain coming in over the hill" -> { on, with, what }
+// what a mark means to him, in his own words and no more than a line of them. The words the page asks with are not an answer
+export const meant = (t) => { const s = String(t || '').replace(/^\s*meaning\s*:/i, '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 160).trim(); return /^(?:none|nothing|no|n\/a|what it means to you)?[.]?$/i.test(s) ? '' : s; };
+// "the wall | p3, p5 | the rain coming in over the hill" -> { on, with, what }, and what it means to him, if he says so at the end
 export function parseDraw(section) {
-  const l = String(section || '').split('\n')[0].split('|').map((x) => x.trim());
+  const rows = String(section || '').split('\n'), under = (rows[1] || '').replace(/^[\s|]+/, ''), l = rows[0].split('|').map((x) => x.trim()).filter((x, i, all) => x || i < all.length - 1);
+  const k = l.findIndex((x, i) => i > 2 && /^meaning\s*:/i.test(x)), meaning = k > 0 ? meant(l.splice(k).join(' ')) : /^meaning\s*:/i.test(under) ? meant(under) : '';
   if (l.length < 3 || /^(none|no|nothing)\b/i.test(l[0]) || l[2].length < 4) return null;
   const id = (l[0].match(/\b[powsn]\d+\b/i) || [])[0];
   const on = id ? id.toLowerCase() : /\b(wall|burrow|home)\b/i.test(l[0]) ? 'wall' : /\b(ground|earth|mud|sand|soil|floor)\b/i.test(l[0]) ? 'ground' : null;
-  return { on, ids: [...new Set((l[1].match(/\b[powsn]\d+\b/gi) || []).map((x) => x.toLowerCase()))].slice(0, 5), what: l.slice(2).join(' ').replace(/\s+/g, ' ').slice(0, 260) };
+  return { on, ids: [...new Set((l[1].match(/\b[powsn]\d+\b/gi) || []).map((x) => x.toLowerCase()))].slice(0, 5), what: l.slice(2).join(' ').replace(/\s+/g, ' ').slice(0, 260), ...(meaning ? { meaning } : {}) };
 }
-export function canDraw(m, r, now) {
+// `onto`: he is adding to what is there already, and so it needs no bare place and no wait
+export function canDraw(m, r, now, onto = null) {
   const E = (x) => ({ error: `DRAW: ${x}` });
   if (!r.on) return E('say what you are drawing on: the wall of your burrow, the ground, or something in your pack by its id');
-  if (now - (m.drawAt || 0) < DRAW_EVERY_MS) return E('you made a picture a little while ago. Let that one be for a bit.');
+  if (!onto && now - (m.drawAt || 0) < DRAW_EVERY_MS) return E('you made a picture a little while ago. Let that one be for a bit.');
   const pack = m.pack || [], tools = r.ids.filter((x) => x !== r.on).map((x) => pack.find((p) => p.id === x));
   if (tools.some((x) => !x)) return E('one of those things is not in your pack');
   let surface = r.on === 'wall' ? 'earth' : 'ground', item = null;
-  if (r.on !== 'wall' && r.on !== 'ground') { item = pack.find((p) => p.id === r.on); if (!item) return E('that is not in your pack'); surface = surfaceOf(item); if (!surface) return E(`there is nowhere on ${item.name} to draw`); if (item.art) return E(`${item.name} already has a picture on it`); }
-  if (r.on === 'wall' && (m.art || []).filter((a) => a.on === 'wall' && !a.gone).length >= WALL_SPOTS) return E('there is no bare wall left');
+  if (onto) { const it = pack.find((p) => p.art === onto.id); surface = (it && surfaceOf(it)) || onto.surface; }
+  else if (r.on !== 'wall' && r.on !== 'ground') { item = pack.find((p) => p.id === r.on); if (!item) return E('that is not in your pack'); surface = surfaceOf(item); if (!surface) return E(`there is nowhere on ${item.name} to draw`); if (item.art) return E(`${item.name} already has a picture on it`); }
+  if (!onto && (m.art || []).filter((a) => !a.gone).length >= KEEP_ART) return E('there are as many pictures of yours about as you can keep in mind. You could rub one out');
+  if (!onto && r.on === 'wall' && (m.art || []).filter((a) => a.on === 'wall' && !a.gone).length >= WALL_SPOTS) return E('there is no bare wall left. You could rub something out');
   const pig = tools.map((t) => [t, pigmentOf(t)]).filter(([, c]) => c), sharp = tools.find(isSharp);
   const soft = ['earth', 'ground', 'clay', 'leaf'].includes(surface);
   if (!pig.length && !sharp && !soft) return E('nothing you are using leaves a mark on it');
@@ -57,7 +64,7 @@ export function drawPrompt(m, r, can) {
   const n = (m.art || []).length + 1, max = marksAllowed(m), before = (m.art || []).slice(-5).map((a) => `"${a.title}" (${a.what})`).join('; ');
   const system = [
     'You are the hand of a small rain frog making a picture. You draw what he means, in his own way: plain, observed, and a bit wonky, by someone who has only ever seen one small island. Not a cartoon, not clip art, never writing or letters, never a signature.',
-    `This is picture number ${n} of his life. ${n <= 2 ? 'He has hardly done this before: few marks, big and unsure.' : n <= 8 ? 'He is getting the feel of it: shapes are clearer, and he is starting to fill the space.' : 'He has his own way of doing it by now: he plans the whole space, layers marks, and repeats shapes he likes.'} Use between ${Math.min(6, max)} and ${max} marks.`,
+    `This is picture number ${n} of his life. ${n <= 2 ? 'He has hardly done this before: few marks, big and unsure.' : n <= 8 ? 'He is getting the feel of it: shapes are clearer, and he is starting to fill the space.' : 'He has his own way of doing it by now: he plans the whole space, layers marks, and repeats shapes he likes.'} Use between ${r.meaning ? 1 : Math.min(6, max)} and ${max} marks.${r.meaning ? ' It may be a sign and not a picture: if so make just the marks he describes, as many as he says, and nothing else.' : ''}`,
     'The space is 100 wide and 100 tall, 0,0 at the top left. Marks go down in order, later ones on top. Three kinds:',
     '{"t":"line","p":[[x,y],...],"w":2,"c":0} a stroke through the points (curves come out smooth; use 4 to 20 points for a curve), w is thickness 1 to 8',
     '{"t":"fill","p":[[x,y],...],"c":0} a filled shape, points in order round its edge',
@@ -69,12 +76,12 @@ export function drawPrompt(m, r, can) {
     before ? `Pictures he made before: ${before}. This one is its own thing.` : '', (m.interests || []).length ? `What is on his mind lately: ${(m.interests || []).slice(-4).map((i) => i.name).join(', ')}.` : ''].filter(Boolean).join('\n');
   return { system, user };
 }
-export function readDrawing(text, colours, max) {
+export function readDrawing(text, colours, max, least = 3) {
   const raw = String(text || ''), a = raw.indexOf('{'), b = raw.lastIndexOf('}');
   if (a < 0 || b <= a) return null;
   let j; try { j = JSON.parse(raw.slice(a, b + 1)); } catch { return null; }
   const marks = cleanMarks(j.marks, max, colours);
-  if (marks.length < 3) return null;
+  if (marks.length < least) return null;
   const clip = (s, n) => String(s || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
   return { title: clip(j.title, 60) || 'a picture', marks, mine: clip(j.mine, 220) };
 }
@@ -91,18 +98,26 @@ export async function drawStep(sim, m, now, env, ask, fetchFn = fetch, keep = 40
   return { ...hung(sim, m, p.r, can, d, now, keep), pendingDraw: null };
 }
 async function drawn(m, r, can, env, ask, fetchFn) {
+  const l = readPlain(r.what); if (l) { const what = sayPlain(l); return { title: what[0].toUpperCase() + what.slice(1), what, marks: plainMarks(l), mine: '', plain: l, cells: countOf(l) }; } // these are only what he says they are (plainmarks.js)
   const q = drawPrompt(m, r, can), res = await ask(q.system, q.user, env, fetchFn, { design: true, feature: 'art' });
-  return res && res.text ? readDrawing(res.text, can.colours.length, marksAllowed(m)) : null;
+  return res && res.text ? readDrawing(res.text, can.colours.length, marksAllowed(m), r.meaning ? 1 : 3) : null;
 }
+// what he draws with is used up by it, and what he draws on has the picture on it from then on
+export function spent(m, can, id = null) {
+  let ended = null; // what he draws with in charcoal wears away as he does it
+  const pack = (m.pack || []).flatMap((i) => { if (id && can.item && i.id === can.item.id) return [{ ...i, art: id, name: `${i.name} with a picture on it`.slice(0, 80), made: true }]; if (can.pots.includes(i.id)) { const left = i.sea.water - 14; return [left > 4 ? dress(i, { ...i.sea, water: left, paint: { ...i.sea.paint, load: i.sea.paint.load * left / i.sea.water } }) : { ...i, ...empty(i.sea) }]; } if (!can.coals.includes(i.id)) return [i]; const r = rubbed(i); if (r.gone) ended = leftSay(r.it); return r.it ? [r.it] : []; });
+  return { pack, ended };
+}
+// more pictures than are kept: those that are gone from the island go first, the longest gone before the others
+export function keepArt(list, max = KEEP_ART) { let over = list.length - max; return over > 0 ? list.filter((a) => !(a.gone && over-- > 0)) : list; }
 // the picture is there from now on, on what he drew it on
 function hung(sim, m, r, can, d, now, keep) {
   const here = life.pose(sim, now), id = `a${now.toString(36)}`, used = new Set((m.art || []).filter((a) => a.on === 'wall' && !a.gone).map((a) => a.spot));
-  const a = { id, at: now, title: d.title, what: r.what, mine: d.mine, on: can.item ? 'item' : r.on, surface: can.surface, scratch: can.scratch, colours: can.colours, ...(can.lasts && can.pots.length ? { hold: can.lasts.hold, keep: can.lasts.keep } : {}), with: can.tools, marks: d.marks, fade: 0, where: can.item ? `on ${can.item.name}` : r.on === 'wall' ? 'on the wall of his burrow' : 'on the ground' };
+  const a = { id, at: now, title: d.title, what: d.what || r.what, ...(r.meaning ? { meaning: r.meaning } : {}), ...(d.plain ? { plain: d.plain, cells: d.cells } : {}), mine: d.mine, on: can.item ? 'item' : r.on, surface: can.surface, scratch: can.scratch, colours: can.colours, ...(can.lasts && can.pots.length ? { hold: can.lasts.hold, keep: can.lasts.keep } : {}), with: can.tools, marks: d.marks, fade: 0, where: can.item ? `on ${can.item.name}` : r.on === 'wall' ? 'on the wall of his burrow' : 'on the ground' };
   if (a.on === 'wall') a.spot = [...Array(WALL_SPOTS).keys()].find((i) => !used.has(i));
   if (a.on === 'ground') { a.x = Math.round((here.x + 1.2) * 100) / 100; a.z = Math.round((here.z + 0.5) * 100) / 100; }
-  let ended = null; // what he draws with in charcoal wears away as he does it
-  const pack = (m.pack || []).flatMap((i) => { if (can.item && i.id === can.item.id) return [{ ...i, art: id, name: `${i.name} with a picture on it`.slice(0, 80), made: true }]; if (can.pots.includes(i.id)) { const left = i.sea.water - 14; return [left > 4 ? dress(i, { ...i.sea, water: left, paint: { ...i.sea.paint, load: i.sea.paint.load * left / i.sea.water } }) : { ...i, ...empty(i.sea) }]; } if (!can.coals.includes(i.id)) return [i]; const r = rubbed(i); if (r.gone) ended = leftSay(r.it); return r.it ? [r.it] : []; });
-  return { ...m, pack, art: [...(m.art || []), a].slice(-KEEP_ART), drawAt: now, events: [...m.events, { t: now, kind: 'make', label: `made a picture ${a.where}: “${a.title}”`, text: d.mine || null }, ...(ended ? [{ t: now, kind: 'make', label: 'wore a piece of charcoal down to nothing', text: ended }] : [])].slice(-keep) };
+  const { pack, ended } = spent(m, can, id);
+  return { ...m, pack, art: keepArt([...(m.art || []), a]), drawAt: now, events: [...m.events, { t: now, kind: 'make', label: `made ${a.plain ? 'marks' : 'a picture'} ${a.where}: “${a.title}”`, text: d.mine || null }, ...(ended ? [{ t: now, kind: 'make', label: 'wore a piece of charcoal down to nothing', text: ended }] : [])].slice(-keep) };
 }
 // ---- a picture he sets about as a go with his hands ----  "draw the low grass house on the wall with the charcoal" is a picture, and is there afterwards like any other.
 // Drawing a bow, a cord or water is not, and neither is pulling charcoal along the wall only to see whether it leaves a mark.
@@ -143,5 +158,5 @@ export function artWeather(m, now, keep = 400) {
 }
 export function artLines(m) {
   const l = (m.art || []).filter((a) => !a.gone).slice(-6);
-  return [...(l.length ? [`Pictures you have made: ${l.map((a) => `“${a.title}” ${a.where}${(a.with || []).length ? `, done with ${a.with.map((w) => w.replace(/^(?:A|An|The|Some) /, (x) => x.toLowerCase()).replace(/^his /, 'your ')).join(' and ')}` : ''}${a.fade > 0.25 ? ' (fading)' : ''}`).join('; ')}.`] : []), ...(m.pendingDraw ? [`You are about to make a picture: ${m.pendingDraw.r.what}.`] : [])];
+  return [...(l.length ? [`Pictures you have made: ${l.map((a) => `${a.id ? `[${a.id}] ` : ''}“${a.title}” ${a.where}${(a.with || []).length ? `, done with ${a.with.map((w) => w.replace(/^(?:A|An|The|Some) /, (x) => x.toLowerCase()).replace(/^his /, 'your ')).join(' and ')}` : ''}${a.fade > 0.25 ? ' (fading)' : ''}${a.meaning ? ' (it stands for something: you see what when you go and look at it)' : ''}`).join('; ')}.`] : []), ...(m.pendingDraw ? [`You are about to make a picture: ${m.pendingDraw.r.what}.`] : [])];
 }
