@@ -4,11 +4,11 @@
    "key": "higher ground to the west",
    "name": "higher ground to the west",
    "strength": 3,
-   "why": "I want to see whether the ground keeps climbing past the high rocks, and whether a bigger hill gives a view of the whole island.",
+   "why": "I want to see whether the ground keeps climbing past the high rocks. I have wanted this for many wakes and have not gone yet.",
    "first": 171,
    "firstAt": "2026-12-28 06:46 UTC",
-   "last": 174,
-   "mentions": 5,
+   "last": 175,
+   "mentions": 6,
    "history": [
     [
      171,
@@ -29,6 +29,10 @@
     [
      174,
      3
+    ],
+    [
+     175,
+     3
     ]
    ]
   },
@@ -36,11 +40,11 @@
    "key": "charcoal",
    "name": "charcoal",
    "strength": 3,
-   "why": "I want to know how it is made from wood, and what slow burning does to it. The wet pieces need sorting.",
+   "why": "How it is made from wood, and what it does when it is kept dry or wet. The six wet pieces need sorting.",
    "first": 113,
    "firstAt": "2026-12-24 14:03 UTC",
-   "last": 174,
-   "mentions": 37,
+   "last": 175,
+   "mentions": 38,
    "history": [
     [
      113,
@@ -189,6 +193,10 @@
     [
      174,
      3
+    ],
+    [
+     175,
+     3
     ]
    ]
   },
@@ -196,16 +204,12 @@
    "key": "hedgehogs",
    "name": "hedgehogs",
    "strength": 3,
-   "why": "One is visiting now and I am chatting with it. I still want to know more about how they live out in the dark.",
+   "why": "One visited and I enjoyed its company. I still want to know how they live in the dark.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 173,
-   "mentions": 105,
+   "last": 175,
+   "mentions": 106,
    "history": [
-    [
-     126,
-     2
-    ],
     [
      127,
      2
@@ -361,6 +365,10 @@
     [
      173,
      3
+    ],
+    [
+     175,
+     3
     ]
    ]
   },
@@ -459,13 +467,9 @@
    "why": "Four flames so far. The blow on a red point is still untried.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 174,
-   "mentions": 40,
+   "last": 175,
+   "mentions": 41,
    "history": [
-    [
-     134,
-     2
-    ],
     [
      135,
      2
@@ -621,6 +625,10 @@
     [
      174,
      2
+    ],
+    [
+     175,
+     2
     ]
    ]
   },
@@ -631,8 +639,8 @@
    "why": "Its minerals may be worth keeping, but wet ash soaks into clay, so it stays away from the pot.",
    "first": 160,
    "firstAt": "2026-12-27 16:42 UTC",
-   "last": 174,
-   "mentions": 13,
+   "last": 175,
+   "mentions": 14,
    "history": [
     [
      160,
@@ -685,6 +693,10 @@
     [
      174,
      2
+    ],
+    [
+     175,
+     2
     ]
    ]
   },
@@ -695,13 +707,9 @@
    "why": "Waiting for Quill to say which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 172,
-   "mentions": 50,
+   "last": 175,
+   "mentions": 51,
    "history": [
-    [
-     127,
-     3
-    ],
     [
      128,
      3
@@ -856,6 +864,82 @@
     ],
     [
      172,
+     2
+    ],
+    [
+     175,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "maps",
+   "name": "maps",
+   "strength": 2,
+   "why": "I can only draw the island from places I have walked to.",
+   "first": 158,
+   "firstAt": "2026-12-27 10:40 UTC",
+   "last": 175,
+   "mentions": 15,
+   "history": [
+    [
+     158,
+     2
+    ],
+    [
+     159,
+     2
+    ],
+    [
+     160,
+     3
+    ],
+    [
+     161,
+     2
+    ],
+    [
+     162,
+     2
+    ],
+    [
+     162,
+     2
+    ],
+    [
+     164,
+     2
+    ],
+    [
+     165,
+     2
+    ],
+    [
+     166,
+     2
+    ],
+    [
+     167,
+     2
+    ],
+    [
+     168,
+     2
+    ],
+    [
+     169,
+     2
+    ],
+    [
+     170,
+     2
+    ],
+    [
+     171,
+     2
+    ],
+    [
+     175,
      2
     ]
    ]
@@ -1000,74 +1084,6 @@
     ],
     [
      172,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "maps",
-   "name": "maps",
-   "strength": 2,
-   "why": "I can only draw the island from places I have walked to.",
-   "first": 158,
-   "firstAt": "2026-12-27 10:40 UTC",
-   "last": 171,
-   "mentions": 14,
-   "history": [
-    [
-     158,
-     2
-    ],
-    [
-     159,
-     2
-    ],
-    [
-     160,
-     3
-    ],
-    [
-     161,
-     2
-    ],
-    [
-     162,
-     2
-    ],
-    [
-     162,
-     2
-    ],
-    [
-     164,
-     2
-    ],
-    [
-     165,
-     2
-    ],
-    [
-     166,
-     2
-    ],
-    [
-     167,
-     2
-    ],
-    [
-     168,
-     2
-    ],
-    [
-     169,
-     2
-    ],
-    [
-     170,
-     2
-    ],
-    [
-     171,
      2
     ]
    ]
@@ -5205,12 +5221,12 @@
   {
    "text": "Walk west past the high rocks and see whether the ground keeps climbing.",
    "first": 172,
-   "last": 174
+   "last": 175
   },
   {
    "text": "Sort the wet charcoal on the workshop shelf, keeping the one dry piece apart.",
    "first": 165,
-   "last": 174
+   "last": 175
   }
  ],
  "pastWants": [

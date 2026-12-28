@@ -4,7 +4,8 @@
       { "wave": "triangle", "from": 400, "to": 260, "at": 0, "dur": 0.14, "gain": 0.5 },
       { "wave": "triangle", "from": 330, "to": 170, "at": 0.2, "dur": 0.24, "gain": 0.45 } ] },
     "drip": { "notes": [
-      { "wave": "sine", "from": 700, "to": 300, "at": 0, "dur": 0.2, "gain": 0.35 } ] },
+      { "wave": "sine", "from": 700, "to": 300, "at": 0, "dur": 0.2, "gain": 0.35 },
+      { "wave": "sine", "from": 600, "to": 260, "at": 0.28, "dur": 0.16, "gain": 0.2 } ] },
     "tick": { "notes": [
       { "wave": "triangle", "from": 1200, "to": 900, "at": 0, "dur": 0.05, "gain": 0.3 } ] },
     "puff": { "notes": [

@@ -1,32 +1,6 @@
 {
  "events": [
   {
-   "t": 1798440764042,
-   "kind": "feeling",
-   "label": "began to shiver",
-   "text": "It is in his feet and working upward."
-  },
-  {
-   "t": 1798440764042,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798440797463.1638,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "lying still at the back of the burrow, to get warm",
-   "text": null
-  },
-  {
-   "t": 1798441250452,
-   "kind": "feeling",
-   "label": "stopped shivering",
-   "text": null
-  },
-  {
    "t": 1798441277463.1638,
    "kind": "stay",
    "place": "burrow",
@@ -807,6 +781,32 @@
    "place": "burrow",
    "label": "sitting quietly in the burrow",
    "text": null
+  },
+  {
+   "t": 1798461345670,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch, crunching small beetles",
+   "text": null
+  },
+  {
+   "t": 1798461394472,
+   "kind": "weathered",
+   "label": "went back to a grey felty lump, lying by the bug patch: it is frozen stiff, with ice in it",
+   "text": null
+  },
+  {
+   "t": 1798461959091.1638,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "text": null
+  },
+  {
+   "t": 1798462002106,
+   "kind": "feeling",
+   "label": "began to shiver",
+   "text": "It is in his feet and working upward."
   }
  ]
 }

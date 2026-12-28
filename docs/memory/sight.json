@@ -1,28 +1,28 @@
 {
-  "at": 1798460845670,
-  "x": 6.97,
-  "z": -5.81,
-  "yaw": 2.27,
-  "near": "the burrow",
+  "at": 1798461894020,
+  "x": -4.2,
+  "z": 5.76,
+  "yaw": -0.74,
+  "near": "the bug patch",
   "inCafe": false,
   "views": {
-    "ahead": "A pale, egg-shaped white stone sits in front of a brown wall, with dark lumps clustered on its top. A cream-coloured bowl with a handle rests on a ledge to the left, and a thin blue streak lies on the ledge to the right. Faint drawings of bowls, a glass, and mounds are scratched into the wall, and brown leaves fill the bottom of the picture.",
-    "to your right": "A low, curved brown ledge runs across the middle, with a dark brown wall rising behind it. Brown leaves are heaped in the bottom left and bottom centre. Most of the picture is brown and shadowy.",
-    "behind you": "You are looking through an arch in the brown rock at a snowy scene under a dark blue night sky. White dots, probably falling snow, speckle the sky. Small trees with green tops, a pale snowy hill, and a small dark hut-like shape stand in the distance, and faint tracks run across the snow.",
-    "to your left": "A glass globe sits on a brown base on a ledge to the right. Inside it is a small green tree with a golden tip, and some white specks lie in blue water at the bottom. Brown leaves fill the foreground, and faint thin branch shapes are drawn on the wall behind."
+    "ahead": "The sky is dark blue with small white dots of falling snow. A snowy hill rises ahead, with bare brown and white trees, snow-covered pines, and green bushes with snow on them. A small orange box on a brown base sits beside a round ring of sticks.",
+    "to your right": "The sky is dark blue with scattered white snow dots. A low building with a sign reading \"HOT CAFE\" has string lights along its roof, and a wooden fence stands to the left. Snow-covered pines and bare trees are behind it, and a flat brown mound with snow on top lies in the foreground.",
+    "behind you": "A brown wooden ring stands on a thin stick in the snow, with a small green plant beside it. Shallow footprints lead away across the snow. Behind them are a snowy hill, a few pale buildings, and a willow-like tree on the right under a dark blue sky.",
+    "to your left": "Two large snow-capped pine trees stand on the left, with more pines further back. A thin pale trunk and bare brown trees rise near the middle. The ground is a rounded snowy slope with a few dark grass tufts in the front."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "Close up, the ground is smooth white snow. Green-tipped mounds of snow sit scattered across it, and tall pale trunks stand at the top. A ring of brown twigs lies on the right edge, and a few thin red sticks poke up near the top left. Dark evergreen shapes with snow on them fill the background."
+      "text": "Mostly plain snow fills the lower half of the picture. Two green bushes with snow on top sit in the middle, and a large dark tree trunk stands at the top left. A pale oval patch is at the left edge, and a ring of brown sticks is at the right edge."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A wide, gently sloping snowy ground fills most of the picture, with no clear object in the centre except a tiny pale bump. Small snow-covered green bushes sit on the upper left and centre. A grey wooden shelter with a glowing lamp stands at the left edge, and pale tree trunks rise behind. A few white specks hang in the air on the right."
+      "text": "Almost the whole picture is smooth, empty snow. A tiny pale circle sits near the centre. At the top left is a wooden shelter with a small glowing lamp, and a few bushes and tree trunks are on the hill behind."
     }
   ]
 }
