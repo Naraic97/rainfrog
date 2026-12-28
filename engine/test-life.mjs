@@ -490,13 +490,13 @@ test('hungry, he eats in more than one place, and starving he goes for what fill
   assert.equal(advance(s, s.t + MIN).events.find((x) => x.kind === 'use').place, 'bugpatch');
 });
 
-test('from the hill he sees by day which way things lie and that the ridge is higher, from the ridge that nothing is, and in the dark neither', async () => {
+test('from the hill he sees by day which way things lie and that the ridge is higher, from the ridge that only the mountain is, and in the dark neither', async () => {
   const life = await import('../docs/life.js');
   const { lookAround } = await import('./sight.mjs'), day = Date.parse('2026-12-27T03:00:00Z'), night = Date.parse('2026-12-27T00:10:00Z');
   const at = (p, now, found, kind = 'clear') => lookAround({ ...life.initialState(now, 7), pos: p, found, weather: { kind } }, null, now), hill = life.standAt('hill'), ridge = life.standAt('ridge');
   const known = at(hill, day, ['ridge']); assert.match(known, /the high ridge to the west stands much higher than you do here/); assert.match(known, /the burrow to the north-west/); assert.match(known, /the workshop to the west/);
   assert.match(at(hill, day, []), /a high back of bare rock.* to the west stands much higher/); assert.ok(!/high ridge/.test(at(hill, day, []))); assert.ok(!/heath|wide water|heather/.test(at(hill, day, [])));
-  assert.match(at(ridge, day, ['ridge']), /no ground anywhere round you stands higher than this/);
+  assert.match(at(ridge, day, ['ridge']), /a great grey mountain, all bare rock, to the north stands far higher/); assert.match(at(ridge, day, ['ridge']), /a narrow path that starts up the side/); assert.match(at(hill, day, ['ridge'], 'rain'), /its top gone in the cloud/); assert.ok(!/high peak/.test(at(hill, day, ['ridge'])));
   assert.match(at(hill, night, ['ridge']), /dark, and you cannot make out how the land lies/); assert.ok(!/stands much higher/.test(at(hill, night, ['ridge'])));
   assert.match(at(hill, day, ['ridge'], 'fog'), /except fog/); assert.ok(!/up high/.test(at({ x: 1, z: 2 }, day, ['ridge'])));
 });

@@ -23,7 +23,7 @@ export const PEAK_WAY = Array.from({ length: 151 }, (_, i) => { const u = i / 15
 const PEAK_FOOT = 9.9, wayWide = (k) => (k > 115 ? 0.3 : 0.5), offPeak = (p) => Math.hypot(p.x - PEAK.x, p.z - PEAK.z);
 export function onWay(p) { let d = Infinity, k = 0; for (let i = 0; i < 151; i++) { const q = PEAK_WAY[i], e = (q.x - p.x) ** 2 + (q.z - p.z) ** 2; if (e < d) { d = e; k = i; } } return { d: Math.sqrt(d), k, y: PEAK_WAY[k].y }; }
 // (the first stretch of the way stands on a bank of its own, and he does not climb up that either: he gets on where it starts)
-const steepAt = (p) => { const r = offPeak(p); if (r > 11.3) return false; const w = onWay(p); return w.d > wayWide(w.k) && (r < PEAK_FOOT || (w.k > 3 && w.k < 30 && w.d < 1.75)); };
+export const steepAt = (p) => { const r = offPeak(p); if (r > 11.3) return false; const w = onWay(p); return w.d > wayWide(w.k) && (r < PEAK_FOOT || (w.k > 3 && w.k < 30 && w.d < 1.75)); };
 const footOf = (p, by = 0.1) => { const r = offPeak(p) || 1, to = (k) => ({ x: PEAK.x + (p.x - PEAK.x) * k / r, z: PEAK.z + (p.z - PEAK.z) * k / r }), q = to(PEAK_FOOT + by); return steepAt(q) ? to(11.3 + by) : q; };
 // how far up it he is: 0 anywhere else, and 1 on the top
 export const upPeak = (p) => (p && Number.isFinite(p.x) && offPeak(p) < PEAK_FOOT ? (onWay(p).y - PEAK_WAY[0].y) / (PEAK.h - PEAK_WAY[0].y) : 0);

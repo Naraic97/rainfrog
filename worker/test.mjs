@@ -4854,7 +4854,7 @@ test('sound and music has steps of its own, each shown by something he has reall
   assert.ok(!has({ id: 'p9', name: 'a bone flute with three holes', note: 'He blows across the end.', src: { by: 'you' } }).has('blown'), 'a thing he was given is not his making');
   assert.ok(done({ ...base, music: { tunes: [{ id: 't1', name: 'Rain', plays: 1 }] } }).has('tune')); assert.ok(!done({ ...base, music: { tunes: [{ id: 't1', name: 'Rain', plays: 1 }] } }).has('heart')); assert.ok(done({ ...base, music: { tunes: [{ id: 't1', name: 'Rain', plays: 6 }] } }).has('heart'));
   assert.ok(done({ ...base, mudBeds: [{ x: 1, z: 1, until: T1 }] }).has('blackmud')); assert.ok(has({ id: 'p9', name: 'a reed basket', tarred: 1 }).has('tarred'));
-  const sim = { ...life.initialState(T1, 1337), found: ['stream'] }, W = J.places(sim, base, T1); assert.deepEqual(W.count, [1, 13]); assert.equal(W.list.find((p) => p.id === 'stream').been, true); assert.equal(J.places({ ...sim, found: ['marsh'] }, base, T1).list.find((p) => p.id === 'marsh').way, 'south of the middle');
+  const sim = { ...life.initialState(T1, 1337), found: ['stream'] }, W = J.places(sim, base, T1); assert.deepEqual(W.count, [1, 14]); assert.equal(W.list.find((p) => p.id === 'stream').been, true); assert.equal(J.places({ ...sim, found: ['marsh'] }, base, T1).list.find((p) => p.id === 'marsh').way, 'south of the middle');
   for (const id of life.WILDS.filter((k) => !life.PLACES[k].thing)) assert.ok(J.places({ ...sim, found: life.WILDS }, base, T1).list.some((p) => p.id === id && p.has.length), id);
   const P = J.paths(base, T1, sim); for (const p of P) { assert.ok(p.use.length, p.id); for (const u of p.use) for (const n of u.where) assert.ok(n, u.what); } const stone = P.find((p) => p.id === 'stone'); assert.ok(P.find((p) => p.id === 'wood').helps.some((h) => h.path === 'Stone'), 'glue and tar hold an edge on'); assert.equal(stone.use.find((u) => u.what === 'slate').known, false);
 });
@@ -7263,4 +7263,35 @@ test('what he put on the shelf wet he sees dry, once, and is told how it was', a
   for (let i = 1; i <= 24 * 12; i++) m = W.weatherAll(m, air, T0 + i * 300_000, null); assert.equal(told().length, 0, 'not from elsewhere'); assert.match(m.workshop.items[0].seen.text, /wet/);
   const at = T0 + 25 * 3600_000; m = W.weatherAll(m, air, at, 'workshop'); assert.equal(told().length, 1); assert.match(told()[0].label, /six pieces of charcoal: dry and light/);
   m = W.weatherAll(m, air, at + 600_000, 'workshop'); assert.equal(told().length, 1, 'once'); assert.match(sh.promptLines(m, at).join(' '), /charcoal: dry and light/); assert.doesNotMatch(sh.promptLines(m, at + 13 * 3600_000).join(' '), /put on your workshop shelves wet/);
+});
+
+test('the mountain is climbed by its path and no other way, and Quill keeps to the foot of it', () => {
+  const W = life.PEAK_WAY, len = (a, l) => l.reduce((n, p, i) => n + Math.hypot(p.x - (i ? l[i - 1] : a).x, p.z - (i ? l[i - 1] : a).z), 0);
+  for (const from of ['burrow', 'wood', 'heath']) { const a = life.PLACES[from], l = life.route(a, life.PLACES.peak); assert.ok(len(a, l) > 60, `${from}: not straight up the side`); assert.ok(Math.hypot(l.at(-1).x - life.PLACES.peak.x, l.at(-1).z - life.PLACES.peak.z) < 0.1);
+    let p = a; for (const q of l) { const d = Math.hypot(q.x - p.x, q.z - p.z); for (let i = 1; i < d / 0.2; i++) { const z = { x: p.x + (q.x - p.x) * i * 0.2 / d, z: p.z + (q.z - p.z) * i * 0.2 / d }; assert.ok(!life.steepAt(z) || life.onWay(z).d < 0.7, `${from}: up the steep`); } p = q; } }
+  for (let a = 0; a < 6.2; a += 0.5) { const p = { x: life.PEAK.x + Math.cos(a) * 5, z: life.PEAK.z + Math.sin(a) * 5 }; assert.ok(!life.steepAt(life.clearSpot(p))); assert.ok(Math.hypot(life.slimSpot(p).x - life.PEAK.x, life.slimSpot(p).z - life.PEAK.z) > 9.5); }
+  assert.equal(life.upPeak(life.PLACES.ridge), 0); assert.ok(life.upPeak(W[149]) > 0.95);
+});
+test('it is colder and windier up the mountain, dry under the overhang, and no colder anywhere else', async () => {
+  const { feel } = await import('./src/warmth.js'), now = Date.parse('2026-12-28T14:50:00Z'), w = { kind: 'partly', tempC: 6, windKmh: 14 }, at = (p) => feel({ ...life.initialState(now, 7), pos: p, weather: w }, { events: [], weather: w }, now).f;
+  assert.ok(at(life.PLACES.ridge) - at(life.PLACES.peak) > 6); assert.ok(at(life.SHELTERS.peak) > at(life.PLACES.peak)); assert.equal(at(life.PLACES.ridge), at({ x: 2, z: 3 })); assert.equal(life.peakAir(life.PLACES.hill, w), w);
+});
+test('from the top he sees how it all lies, in cloud nothing, and only the top counts as finding it', async () => {
+  const { peakLines, peakStep } = await import('./src/peak.js'), now = Date.parse('2026-12-28T14:50:00Z'), S = (p, kind, found = ['ridge']) => ({ ...life.initialState(now, 7), pos: p, act: null, found, weather: { kind, tempC: 5, windKmh: 9 } }), top = life.PLACES.peak;
+  const clear = peakLines(S(top, 'clear'), {}, now).join(' '), grey = peakLines(S(top, 'rain'), {}, now).join(' '); assert.match(clear, /water the whole way about it/); assert.match(clear, /the high ridge/); assert.match(clear, /never stood on: .*still water/); assert.match(grey, /in the cloud/); assert.ok(!/still water/.test(grey));
+  assert.deepEqual(peakLines(S(life.PLACES.hill, 'clear'), {}, now), []);
+  let r = peakStep(S(top, 'rain'), { events: [] }, now); assert.ok(!r.m.peak.view && r.m.peak.top); r = peakStep(S(top, 'clear'), r.m, now + 60_000); assert.ok(r.m.peak.view); assert.equal(r.m.events.filter((e) => /whole island at once/.test(e.label)).length, 1); r = peakStep(S(top, 'clear'), r.m, now + 120_000); assert.equal(r.m.events.filter((e) => /whole island/.test(e.label)).length, 1);
+  r = peakStep(S(life.PEAK_WAY[70], 'clear'), { events: [] }, now); r = peakStep(S({ x: 0, z: 0 }, 'clear'), r.m, now + 60_000); assert.match(r.m.events.at(-1).label, /turned back on the mountain/);
+});
+test('snow comes to the top of the mountain first, goes last, and is gone in summer', async () => {
+  const { snowStep, lieAt } = await import('./src/snow.js'), run = (iso) => { const t = Date.parse(iso); return snowStep({ ...life.initialState(t, 7), pos: { x: 0, z: 0 } }, { events: [] }, t); };
+  const jan = run('2027-01-20T12:00:00Z'), jul = run('2027-07-20T12:00:00Z'); assert.ok(jan.snow.top > 0.03); assert.ok(jan.snow.top >= jan.snow.deep); assert.equal(jul.snow.top, 0); assert.ok(lieAt(jan, life.PLACES.peak) >= jan.snow.top); assert.equal(lieAt(jan, life.PLACES.hill), jan.snow.deep);
+});
+test('the hare is there by chance alone, bolts when he comes at it, and is no secret given away', async () => {
+  const { hareStep, hareLines, coatOf } = await import('./src/hare.js'), { folkPublic } = await import('./src/folk.js'), now = Date.parse('2026-12-28T14:30:00Z'), at = (k, t = now) => ({ ...life.initialState(t, 7), act: null, pos: { x: life.PEAK_WAY[k].x, z: life.PEAK_WAY[k].z }, weather: { kind: 'clear', tempC: 3, windKmh: 5 } }), M = { events: [], hap: { n: 1 }, lying: [], hare: { day: Math.floor(now / 864e5), last: 0 } };
+  let free = now; while (life.visitorAt(free, 1337)) free += 600_000;
+  const go = (roll) => { let r = hareStep(at(60, free), { ...M, hare: { ...M.hare, day: Math.floor(free / 864e5) } }, free, () => roll); return hareStep(r.sim, r.m, free + 1000, () => roll); };
+  assert.ok(!go(0.9).sim.stray); const r = go(0.01); assert.equal(r.sim.stray.kind, 'hare'); assert.equal(r.sim.stray.coat, 'white'); assert.equal(coatOf(Date.parse('2027-07-01')), 'brown'); assert.match(hareLines(r.sim, r.m, free + 1000).join(' '), /two long ears/);
+  assert.equal(life.callerAt(r.sim, free + 1000) && life.callerAt(r.sim, free + 1000).kind === 'hare', null); // it is not somebody to go up to and greet
+  assert.ok(!folkPublic(life.initialState(now, 7), { folk: {} }, now).some((f) => f.kind === 'hare'));
 });

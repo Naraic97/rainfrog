@@ -170,7 +170,7 @@ function peak(x, z, h) {
   // buttresses and gullies down the sides, a broken edge to every bit of it, and the beds of the rock standing out as steps
   const rough = smooth(0.7, 2.4, r), rib = (k, o) => 1 - 2 * Math.abs(Math.sin(a * k * 0.5 + o)), q = Math.max(0, r * (1 - rough * (0.15 * rib(5, 0.4 + r * 0.05) + 0.07 * rib(11, 1.9 - r * 0.12)))), fold = (v) => 1 - 2 * Math.abs(Math.sin(v)), crag = rough * smooth(PEAK.r, PEAK.r - 2, r) * (0.3 * fold(x * 0.95 + z * 0.6 + 0.5 * Math.sin(z * 0.8)) * fold(z * 0.9 - x * 0.35) + 0.13 * fold(x * 2.1 - z * 1.7) + 0.06 * fold(x * 3.3 + z * 4.1));
   const raw = peakSide(q) + crag, beds = 6.2832 / 0.82, own = raw - 0.85 * rough * smooth(0.9, 1.8, raw) * Math.sin(raw * beds + 0.5 * Math.sin(x * 0.8 - z * 0.6)) / beds, low = Math.min(1, own / 2.5); h = h * (1 - low) + own + Math.max(0, 0.25 * low);
-  const w = peakWay(x, z), worn = 0.16 * Math.sin(w.k * 0.9) + 0.1 * Math.sin(w.k * 2.3 + 1), k = (1 - smooth(0.5, 1.1, w.d + worn)) * smooth(0, 9, w.k); h = h * (1 - k) + (w.y + 0.12) * k;
+  const w = peakWay(x, z), worn = 0.15 * Math.sin(x * 2.1 + z * 1.3) + 0.09 * Math.sin(x * 3.7 - z * 4.3), k = (1 - smooth(0.5, 1.02, w.d + worn)) * smooth(0, 9, w.k); h = h * (1 - k) + (w.y + 0.12) * k;
   // under the overhang the path widens into a level place, cut back into the side
   const s = SHELTERS.peak, e = Math.hypot(x - s.x, z - s.z), lvl = 1 - smooth(1.05, 1.6, e); return lvl > 0 ? h * (1 - lvl) + (PEAK_WAY[117].y + 0.12) * lvl : h;
 }
