@@ -63,7 +63,7 @@ import { air, blow, windy, makeDrift } from './breeze.js?v=20261221zzzzzzzzzzzzo
 import './picture.js?v=20261221zzzzzzzzzzzzo';
 import { treeSpots, fireSpots } from './plantspots.js?v=20261221zzzzzzzzzzzzo';
 import { makeSnow } from './snowlie.js?v=20261221zzzzzzzzzzzzo';
-import { makeTracks, roundPeak } from './peak.js?v=20261221zzzzzzzzzzzzo';
+import { makeTracks, roundPeak, hazePeak } from './peak.js?v=20261221zzzzzzzzzzzzo';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -78,6 +78,7 @@ const nowMs = () => Date.now() + clockShift;
 const scene = new THREE.Scene();
 const sky = new THREE.Color(0xdfe6dc);
 scene.background = sky;
+hazePeak(THREE); // the mountain is paled by the air between, so that it stands further off
 scene.fog = new THREE.Fog(sky, 26, 58);
 
 const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);

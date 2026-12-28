@@ -44,6 +44,15 @@ export function makeTracks(THREE, scene) {
     mesh.count = n; scene.add(mesh);
   } };
 }
+// Far things are paler: the air between, with whatever is in it, takes on the colour of the sky. The island is small, so it is told to do this to the mountain alone, from well before the
+// plain fog would. Nothing changes close to, or looking down on the whole island from high up.
+export function hazePeak(THREE) {
+  const C = THREE.ShaderChunk, f = (v) => v.toFixed(2);
+  C.fog_pars_vertex += '\n#ifdef USE_FOG\n varying vec3 vHazeAt;\n#endif';
+  C.fog_vertex += '\n#ifdef USE_FOG\n vHazeAt = (mvPosition.xyz - viewMatrix[3].xyz) * mat3(viewMatrix);\n#endif';
+  C.fog_pars_fragment += '\n#ifdef USE_FOG\n varying vec3 vHazeAt;\n#endif';
+  C.fog_fragment += `\n#ifdef USE_FOG\n if (fogNear < 100.0) gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, 0.74 * (1.0 - smoothstep(${f(PEAK.r - 1)}, ${f(PEAK.r + 2)}, distance(vHazeAt.xz, vec2(${f(PEAK.x)}, ${f(PEAK.z)})))) * smoothstep(9.0, 28.0, vFogDepth));\n#endif`;
+}
 // how much further round the view has to go so that the mountain is not in front of what is looked at: 0 nearly everywhere. was: how much it was, so that it does not jump from one side to the other
 export function roundPeak(at, yaw, dist, pitch, was = 0) {
   if (Math.hypot(at.x - PEAK.x, at.z - PEAK.z) > PEAK.r + dist + 1) return 0; const flat = dist * Math.cos(pitch), up = dist * Math.sin(pitch);
