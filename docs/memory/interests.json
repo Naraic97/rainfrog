@@ -4,11 +4,11 @@
    "key": "charcoal",
    "name": "charcoal",
    "strength": 3,
-   "why": "Dry pieces burn clean and wet ones smear. The dry piece stays apart from the wet ones on the shelf.",
+   "why": "Dry charcoal leaves a mark, and there may be more lying about the island. Sorting the shelf tonight, keeping the dry piece apart.",
    "first": 113,
    "firstAt": "2026-12-24 14:03 UTC",
-   "last": 167,
-   "mentions": 28,
+   "last": 168,
+   "mentions": 30,
    "history": [
     [
      113,
@@ -121,6 +121,14 @@
     [
      167,
      3
+    ],
+    [
+     167,
+     3
+    ],
+    [
+     168,
+     3
     ]
    ]
   },
@@ -216,11 +224,11 @@
    "key": "maps",
    "name": "maps",
    "strength": 2,
-   "why": "I can only draw the island from places I have walked to. I want to see from higher ground to the west, then work out where the places sit.",
+   "why": "I can only draw the island from places I have walked to. Going west to look from higher ground, then I can place the places.",
    "first": 158,
    "firstAt": "2026-12-27 10:40 UTC",
-   "last": 167,
-   "mentions": 10,
+   "last": 168,
+   "mentions": 11,
    "history": [
     [
      158,
@@ -261,6 +269,10 @@
     [
      167,
      2
+    ],
+    [
+     168,
+     2
     ]
    ]
   },
@@ -271,8 +283,8 @@
    "why": "Four flames so far, all from the notch. The blow on a red point is still untried.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 167,
-   "mentions": 33,
+   "last": 168,
+   "mentions": 34,
    "history": [
     [
      134,
@@ -405,6 +417,10 @@
     [
      167,
      2
+    ],
+    [
+     168,
+     2
     ]
    ]
   },
@@ -415,13 +431,9 @@
    "why": "Waiting for Quill to say which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 167,
-   "mentions": 47,
+   "last": 168,
+   "mentions": 48,
    "history": [
-    [
-     124,
-     3
-    ],
     [
      125,
      3
@@ -577,6 +589,10 @@
     [
      167,
      2
+    ],
+    [
+     168,
+     2
     ]
    ]
   },
@@ -587,8 +603,8 @@
    "why": "Its minerals may be worth keeping. Wet ash soaks into clay, so it stays away from the pot.",
    "first": 160,
    "firstAt": "2026-12-27 16:42 UTC",
-   "last": 167,
-   "mentions": 7,
+   "last": 168,
+   "mentions": 8,
    "history": [
     [
      160,
@@ -617,6 +633,10 @@
     [
      167,
      2
+    ],
+    [
+     168,
+     2
     ]
    ]
   },
@@ -627,8 +647,8 @@
    "why": "The fire at the front needs dry sticks through the wet.",
    "first": 131,
    "firstAt": "2026-12-25 18:31 UTC",
-   "last": 167,
-   "mentions": 30,
+   "last": 168,
+   "mentions": 31,
    "history": [
     [
      131,
@@ -748,6 +768,10 @@
     ],
     [
      167,
+     2
+    ],
+    [
+     168,
      2
     ]
    ]
@@ -3035,13 +3059,9 @@
    "why": "Quill lives near. I want to ask him about their coverings.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 167,
-   "mentions": 99,
+   "last": 168,
+   "mentions": 100,
    "history": [
-    [
-     115,
-     2
-    ],
     [
      116,
      2
@@ -3197,6 +3217,10 @@
     [
      167,
      1
+    ],
+    [
+     168,
+     1
     ]
    ]
   },
@@ -3207,8 +3231,8 @@
    "why": "It comes to the water. I keep out of its way.",
    "first": 119,
    "firstAt": "2026-12-25 00:24 UTC",
-   "last": 167,
-   "mentions": 35,
+   "last": 168,
+   "mentions": 36,
    "history": [
     [
      119,
@@ -3348,6 +3372,10 @@
     ],
     [
      167,
+     1
+    ],
+    [
+     168,
      1
     ]
    ]
@@ -5029,12 +5057,12 @@
   {
    "text": "find out whether there is higher ground to the west, and look out from it",
    "first": 165,
-   "last": 167
+   "last": 168
   },
   {
    "text": "dry the wet charcoal on the workshop shelf, apart from the dry piece",
    "first": 165,
-   "last": 167
+   "last": 168
   }
  ],
  "pastWants": [

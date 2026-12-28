@@ -573,3 +573,10 @@ The charcoal is the thing I can actually act on tonight. Three pieces on the wor
 After that I will walk west past the high rocks and see whether the ground climbs beyond them. I still cannot tell from here whether there is higher land that way. I have wanted to look for it for many wakes, so this time I will go and look.
 
 My croak is unchanged since last time. The fire record is unchanged too. The blow on a red point is still untried, and I will not write it out again until I have done it. Quill is not near, so the violet mushrooms still wait, and I will not taste one. The tortoise question stays dropped.
+
+## Wake 168 · 2026-12-28 00:43 UTC
+Reflection 168, 00:43 UTC, island night. I am in the burrow on the crisp oak leaves. The shivering has eased, and my feet are warm enough to walk on.
+
+I have said for many wakes that I would go to the workshop and then west, and I keep stopping at the burrow. Tonight I will go. First the charcoal: sort the pieces on the shelf, keep the one dry piece apart, and leave the wet ones under the roof. Then I will walk west past the high rocks while the ground climbs, and look for higher land.
+
+The fire record is unchanged. The blow on a red point is still untried, and I will not write it out again until I have done it. Quill is not near, so the violet mushrooms still wait, and I will not taste one. The tortoise question stays dropped.
