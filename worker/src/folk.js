@@ -16,6 +16,7 @@ export const FOLK = {
   crab: { name: 'the crab with the furry claws', re: /\bcrabs?\b/i, about: 'Hardly ever seen, and always by itself. Broad and greenish, with a brush of dark fur round each claw, and one claw bigger than the other. It walks up out of the water sideways, stays a little, and goes.' },
   turtle: { name: 'the turtle with the ridged back', re: /\bturtles?\b/i, about: 'Enormous, dark and slow, with pale spots all over and long ridges down a back like wet leather. There is a pink mark on the top of its head. It belongs to the open sea, and almost never comes out of it.' },
   terrapin: { name: 'the terrapin with the notched shell', re: /\bterrapins?\b/i, about: 'Low and dark, flecked with yellow, with a stripy neck longer than anybody expects and a notch in the edge of its shell. It lives down in the pond mud and only comes up for a really sunny day, so it is hardly ever met.' },
+  hare: { name: 'the hare with the torn ear', re: /\bhares?\b/i, about: 'Lives high up on the mountain and is hardly ever there to be seen. It turns white for the winter and brown for the summer, all but the black tips of its ears, and there is a piece out of the left one. It sits so still that it is taken for a stone, and then it is gone.' },
   stranger: { name: 'the round one with the pale brow', re: /\b(?:round one|pale brow)\b/i, about: 'Another rain frog. It lives by itself on the far side of the sea, in a hole under the tall canes, and never crosses the water. Dark and round, with a pale mark over the brow. On a rare still night its call carries all the way over.' },
   owl: { name: 'the owl with the pale face', re: /\bowls?\b/i, about: 'Comes some nights without a sound, sits in a tree, and turns its whole head to look. It hunts mice.' },
 };
@@ -68,6 +69,11 @@ const ACTS = {
     { id: 'look', when: (c) => c.d < 4, go: () => ({ say: 'turned its whole great head to look at him, and went on looking for a long time', bond: 6 }) },
     { id: 'fell', when: (c) => c.d < 5 && c.lying < 9, go: () => ({ say: 'shook itself, and something that had been caught behind its neck for a very long way fell off on the sand', bond: 4, lie: { of: 'pumice', name: 'a pale grey stone full of tiny holes', note: 'It weighs next to nothing, and one side of it is worn to the shape of somebody\'s neck. No stone here is like it.', model: { v: 1, parts: [{ shape: 'sphere', size: [0.3, 0.18, 0.26], pos: [0, 0.09, 0], color: '#a9a8a2' }, ...Array.from({ length: 9 }, (_, i) => ({ shape: 'sphere', size: [0.03, 0.025, 0.03], pos: [Math.cos(i * 2.4) * 0.1, 0.155 - (i % 3) * 0.015, Math.sin(i * 2.4) * 0.085], color: '#77766f' }))] } } }) },
     { id: 'sand', when: (c) => c.d < 7, go: () => ({ say: 'threw a flipperful of sand over its own back and then lay still', bond: 2 }) },
+  ],
+  hare: [
+    { id: 'nose', when: (c) => c.d < 6, go: () => ({ say: 'did not move at all, except for its nose', bond: 3 }) },
+    { id: 'ear', when: (c) => c.d < 6, go: () => ({ say: 'turned one long ear toward him and kept the other on something else', bond: 3 }) },
+    { id: 'foot', when: (c) => c.d < 7, go: () => ({ say: 'licked one enormous back foot, slowly, from the heel to the toes', bond: 2 }) },
   ],
   terrapin: [
     { id: 'sun', when: (c) => c.d < 6, go: () => ({ say: 'stretched its neck and all four legs out to the sun as far as they would go, and shut its eyes', bond: 3 }) },
@@ -140,5 +146,5 @@ export function folkLines(sim, m, now) {
 }
 // The one who lives over the sea is not spoken of here until he has met it
 export function folkPublic(sim, m, now) {
-  const v = life.visitorAt(now, (sim && sim.seed) || 1337), w = life.strayAt(sim, now); return Object.keys(FOLK).filter((k) => k !== 'stranger' || ((m.folk || {})[k] || none()).visits || (w && w.kind === k)).map((k) => { const r = (m.folk || {})[k] || none(); return { kind: k, name: first(FOLK[k].name), about: FOLK[k].about, visits: r.visits, bond: Math.round(r.bond), stage: knows(r.bond, r.visits), quill: r.visits ? quillOn(r.quill || 0) : null, first: r.first || null, last: r.last || null, here: k === 'owl' ? !!owlAt(now, (sim && sim.seed) || 1337, m.trees || {}) : !!((v && v.kind === k) || (w && w.kind === k)), moments: r.moments.slice(-6).reverse().map(({ at, text, seen }) => ({ at, text, seen })), said: r.said || null, quillSaid: r.quillSaid || null, ...mindPublic(r, k, now) }; });
+  const v = life.visitorAt(now, (sim && sim.seed) || 1337), w = life.strayAt(sim, now); return Object.keys(FOLK).filter((k) => !['stranger', 'hare'].includes(k) || ((m.folk || {})[k] || none()).visits || (w && w.kind === k)).map((k) => { const r = (m.folk || {})[k] || none(); return { kind: k, name: first(FOLK[k].name), about: FOLK[k].about, visits: r.visits, bond: Math.round(r.bond), stage: knows(r.bond, r.visits), quill: r.visits ? quillOn(r.quill || 0) : null, first: r.first || null, last: r.last || null, here: k === 'owl' ? !!owlAt(now, (sim && sim.seed) || 1337, m.trees || {}) : !!((v && v.kind === k) || (w && w.kind === k)), moments: r.moments.slice(-6).reverse().map(({ at, text, seen }) => ({ at, text, seen })), said: r.said || null, quillSaid: r.quillSaid || null, ...mindPublic(r, k, now) }; });
 }

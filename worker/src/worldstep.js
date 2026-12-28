@@ -81,6 +81,7 @@ import { brewStep, tipsyStep, quillSips } from './brew.js';
 import { folkStep, owlStep, hearsay } from './folk.js';
 import { strayStep } from './stray.js';
 import { peakStep } from './peak.js';
+import { hareStep } from './hare.js';
 import { shoreStep, turtleStep } from './tides.js';
 import { stockStep, mealStep } from './stock.js';
 import { placeNear } from './trial.js';
@@ -182,6 +183,7 @@ export const SYSTEMS = [
   ['friends', (sim, m, now, o) => friendStep(sim, m, now, o.rnd)],
   ['far frog', (sim, m, now, o) => farStep(sim, m, now, o.rnd)],
   ['peak', (sim, m, now) => peakStep(sim, m, now)],
+  ['hare', (sim, m, now, o) => hareStep(sim, m, now, o.rnd)],
   ['stray', (sim, m, now, o) => strayStep(sim, m, now, o.rnd)],
   ['turtle', (sim, m, now, o) => turtleStep(sim, m, now, o.rnd)],
   ['company', (sim, m, now) => companyStep(sim, m, now)],

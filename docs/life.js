@@ -588,7 +588,7 @@ export function quillNear(s, t) { if (!s || !s.qctx || ashore(s.pos) || atSail(s
 export const bondWith = (s, kind) => Math.max(0, Math.min(100, Number(((s && s.bonds) || {})[kind]) || 0));
 export const companyOf = (s, kind) => (kind === 'stranger' ? 35 : 25) + Math.min(10, bondWith(s, kind) / 7.8);
 export const atSail = (s) => !!(s && s.act && s.act.kind === 'sail'); // out on the water
-export const callerAt = (s, t) => { if (atSail(s)) return null; if (ashore(s && s.pos)) { const w = strayAt(s, t); return w && w.isle && dist(w, s.pos) < 11 ? w : null; } const w = strayAt(s, t), v = (w && !w.isle ? w : null) || visitorAt(t, s.seed || 1337); return v && v.kind === 'hedgehog' && quillAway((s.qctx || {}).doing, t) ? null : v; }; // whoever comes by comes to the home island
+export const callerAt = (s, t) => { if (atSail(s)) return null; if (ashore(s && s.pos)) { const w = strayAt(s, t); return w && w.isle && dist(w, s.pos) < 11 ? w : null; } const w = strayAt(s, t), v = (w && !w.isle && w.kind !== 'hare' ? w : null) || visitorAt(t, s.seed || 1337); return v && v.kind === 'hedgehog' && quillAway((s.qctx || {}).doing, t) ? null : v; }; // whoever comes by comes to the home island
 
 // ---------- feelings ----------
 

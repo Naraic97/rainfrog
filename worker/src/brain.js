@@ -91,6 +91,7 @@ import { climate } from './climate.js';
 import { hearingLines } from './hearing.js';
 import { snowLines, snowPublic, marksPublic } from './snow.js';
 import { peakLines, atTop } from './peak.js';
+import { hareLines, harePublic } from './hare.js';
 import { folkLines, owlLines, folkPublic } from './folk.js';
 import { missedLines } from './friends.js';
 import { companyLines } from './company.js';
@@ -693,7 +694,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   if (m.pendingTry) parts.push(`You are on your way to ${m.pendingTry.fetch ? m.pendingTry.spot : m.pendingTry.tree ? 'a tree' : m.pendingTry.spot ? m.pendingTry.spot : placeName(m.pendingTry.place)}${m.pendingTry.fetch ? ',' : ''} to try something: ${m.pendingTry.req.intent}.`);
   parts.push(homeLine(m));
   for (const l of snowLines(sim, m, now)) parts.push(l);
-  for (const l of [...galeLines(sim, m, now), ...wildLines(sim, m, now), ...peakLines(sim, m, now)]) parts.push(l);
+  for (const l of [...galeLines(sim, m, now), ...wildLines(sim, m, now), ...peakLines(sim, m, now), ...hareLines(sim, m, now)]) parts.push(l);
   for (const l of [...waterLines(sim, m, now), ...fresh.thirstLines(m), ...fish.fishLines(sim, m, now)]) parts.push(l);
   for (const l of [...foundLines(m), ...shoreLines(sim, m, now), ...stockHere(sim, m, now), ...lookLines(m, now)]) parts.push(l);
   for (const l of [...mudwork.mudLines(sim, m, now), ...paint.paintLines(sim, m, now), ...nettles.nettleLines(sim, m, now), ...leaves.leafLines(sim, m, now), ...thatch.thatchLines(sim, m, now), ...larder.larderLines(m, now), ...campLines(sim, m, now), ...crossing.seaLines(sim, m, now)]) parts.push(l);
@@ -2315,7 +2316,7 @@ export function publicState(sim, m, now) {
       return { id: `item${e.t}`, at: e.t, item: true, text: `${mm[1]}, left ${mm[2] === 'in your pack' ? 'in his pack' : 'on the offer table'}${it.note ? `: ${it.note}` : ''}`, seenAt: e.t, reaction: null };
     })].sort((a, b) => a.at - b.at),
     name: m.name || null,
-    weather: m.weather || null, snow: snowPublic(m), marks: marksPublic(m),
+    weather: m.weather || null, snow: snowPublic(m), marks: marksPublic(m), hare: harePublic(m, now),
     creations: (m.creations || []).slice(-30).map((c) => asMade(thatch.view(mudwork.view(drums.view(c))))),
     interests: (m.interests || []).filter((i) => !mind.isEmptyAnswer(i.name)), projects: projects.projectsPublic(m, now),
     skills: skillsOf(sim, m),

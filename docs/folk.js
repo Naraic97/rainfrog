@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { heightAt, openIsle } from './terrain.js?v=20261221zzzzzzzzzzzzk';
 import { makeStance, standAt } from './stance.js?v=20261221zzzzzzzzzzzzk';
 import { owlAt } from './owl.js?v=20261221zzzzzzzzzzzzk';
-import { clearSpot, openGround as openHome, ashore } from './life.js?v=20261221zzzzzzzzzzzzk';
+import { clearSpot, openGround as openHome, ashore, onWay, PEAK_WAY } from './life.js?v=20261221zzzzzzzzzzzzk';
 import { NONE, feelOf, watching, passage, flies } from './visitfeel.js?v=20261221zzzzzzzzzzzzk';
 const openGround = (x, z) => (ashore({ x, z }) ? openIsle(x, z) : openHome(x, z));
 const std = (c, r = 0.85, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...o }), V = (x, y, z) => new THREE.Vector3(x, y, z), ink = new THREE.MeshBasicMaterial({ color: 0x2a1c12, side: THREE.BackSide });
@@ -131,6 +131,16 @@ export const BODY = {
     return { g, tick(t, k) { const F = k.f || NONE, low = Math.min(1, Math.max(F.still, F.hunch * 0.5, F.jolt)), up = F.wary * (1 - low); legs.forEach(([l, s, i]) => { const w = t * 9 + i * 1.7 + (s > 0 ? 0 : Math.PI), on = Math.max(0.05, k.go); l.rotation.z = Math.sin(w) * 0.2 * on; l.position.y = -0.02 + Math.max(0, Math.cos(w)) * 0.02 * on; }); B.position.y = 0.17 - 0.06 * low + 0.02 * up + Math.sin(t * 1.4) * 0.004 + Math.abs(Math.sin(t * 9)) * 0.01 * k.go; B.rotation.z = Math.sin(t * 4.5) * 0.03 * k.go;
       B.rotation.y = (k.look || 0) * 0.3 * (k.lookK || 0) * (1 - k.go); const wave = k.go < 0.2 && low < 0.2 && up < 0.2 && Math.sin(t * 0.4) > 0.35 - 0.5 * F.ease ? Math.sin(t * 2.6) : 0; arms.forEach(({ a, fing, s }) => { const w = Math.max(0, wave * s); a.rotation.x = -w * 0.75 - up * 0.85; a.rotation.y = -s * (0.12 - 0.3 * up + 0.3 * low); fing.forEach((f, i) => { f.rotation.y = (i ? -1 : 1) * (0.1 + (0.5 + 0.5 * Math.sin(t * 1.9 + s)) * 0.16 + w * 0.25 + up * 0.3); }); }); eyes.forEach((e, i) => { e.rotation.z = Math.sin(t * 0.8 + i * 1.9) * 0.22; e.rotation.x = Math.max(Math.sin(t * 2.2 + i) > 0.96 ? 1.1 : 0, 1.2 * low); }); } };
   },
+  // a mountain hare: long hind legs folded under it, a round back, long ears with black tips and a piece out of the left one. Its coat goes by the time of year (v.coat)
+  hare(v = {}) {
+    const g = new THREE.Group(), B = new THREE.Group(); g.add(B); const white = std(0xf0eee8, 1), brown = std(0x8a7156, 1), pale = std(0xe9e3d6, 1), back = v.coat === 'white' ? white : brown, side = v.coat === 'brown' ? brown : white, blk = std(0x1a1512, 0.8), inn = std(0xc9a596, 0.9), nose = std(0x5a4038, 0.6);
+    B.add(ball(0.2, back, 0, 0.27, -0.12, [0.92, 1.02, 1.12]), ball(0.17, side, 0, 0.27, 0.07, [0.88, 1.05, 1.0]), ball(0.11, pale, 0, 0.2, 0.17, [0.9, 1.1, 0.7], 0), ball(0.065, white, 0, 0.19, -0.35, [1, 1, 0.8]));
+    for (const s of [1, -1]) { B.add(ball(0.13, side, s * 0.12, 0.17, -0.11, [0.62, 1.05, 1.15]), ball(0.05, pale, s * 0.13, 0.04, 0.0, [0.8, 0.62, 2.6]), tube([V(s * 0.07, 0.22, 0.15), V(s * 0.075, 0.1, 0.2), V(s * 0.072, 0.035, 0.24)], 0.034, side), ball(0.034, pale, s * 0.072, 0.03, 0.26, [0.9, 0.7, 1.4], 0)); }
+    const H = new THREE.Group(); H.position.set(0, 0.45, 0.18); B.add(H); H.add(ball(0.115, back, 0, 0.02, 0.01, [0.88, 0.95, 1.12]), ball(0.075, side, 0, -0.02, 0.1, [0.92, 0.82, 1.05]), ball(0.016, nose, 0, 0.005, 0.176, [1.3, 0.8, 0.8], 0)); const eyes = [1, -1].map((s) => { const e = eye(0.026, s * 0.09, 0.045, 0.055); H.add(e); return e; });
+    const ears = [1, -1].map((s) => { const e = new THREE.Group(), long = s > 0 ? 0.27 : 0.3; e.position.set(s * 0.045, 0.1, -0.03); e.add(ball(0.05, back, 0, long * 0.5, 0, [0.82, long * 10.6, 0.46]), ball(0.036, inn, 0, long * 0.48, 0.014, [0.7, long * 11, 0.4], 0), ball(0.033, blk, 0, long * 0.93, 0, [0.9, 1.5, 0.62], 0)); if (s > 0) e.children[2].position.x = -0.012; H.add(e); return [e, s]; });
+    return { g, tick(t, k) { const F = k.f || NONE, low = Math.min(1, Math.max(F.still, F.jolt, F.hunch * 0.35)), hop = k.go * Math.abs(Math.sin(t * 9)), up = F.wary * (1 - low) * (1 - k.go); B.position.y = 0.22 * hop + 0.004 * Math.sin(t * 5); B.rotation.x = k.go * 0.35 * Math.cos(t * 9) * (Math.sin(t * 9) > 0 ? 1 : -1) * 0.6; B.scale.set(1, 1 - 0.14 * low + 0.05 * up, 1 + 0.22 * k.go); H.position.y = 0.45 - 0.06 * low + 0.04 * up; H.rotation.y = (k.look || 0) * 0.5 * (k.lookK || 0) * (1 - k.go); H.children[2].position.y = 0.005 + 0.004 * Math.sin(t * 13) * (Math.sin(t * 0.8) > -0.3 ? 1 : 0);
+      ears.forEach(([e, s]) => { e.rotation.x = -0.18 - 0.95 * Math.max(low, k.go); e.rotation.z = -s * (0.12 + 0.1 * up); e.rotation.y = s * 0.5 * Math.max(0, Math.sin(t * 0.5 + s)); }); eyesTo(eyes, blink(t, 0.35)); } };
+  },
   // a leatherback: no plates, a back like wet leather with long ridges down it, pale spots all over, enormous front flippers, and the pink mark on its head
   turtle() {
     const g = new THREE.Group(), B = new THREE.Group(); B.position.y = 0.2; g.add(B); const hide = std(0x2c3841, 0.5), dark = std(0x212a32, 0.55), ridge = std(0x3d4c57, 0.45), pale = std(0xc9d3d4, 0.8), belly = std(0xb8b4ac, 0.85), pink = std(0xd98f8d, 0.8), L = 0.68, W = 0.44, H = 0.29, taper = (z) => Math.pow(Math.max(0, 1 - ((z - 0.06) / L) ** 2), 0.55) * (z < 0 ? 1 - 0.32 * (z / L) ** 2 : 1);
@@ -166,7 +176,7 @@ export const BODY = {
   },
 };
 // how far each goes from where it settled, and how it goes about it
-const GAIT = { snail: [0.7, 0.012], moth: [1.2, 0.5], robin: [1.5, 0.23], beetle: [1.0, 0.11], mouse: [1.4, 0.2], toad: [0.6, 0.05], crab: [0.5, 0.09], turtle: [0.35, 0.03], stranger: [0.8, 0.09], terrapin: [0.25, 0.04] };
+const GAIT = { snail: [0.7, 0.012], moth: [1.2, 0.5], robin: [1.5, 0.23], beetle: [1.0, 0.11], mouse: [1.4, 0.2], toad: [0.6, 0.05], crab: [0.5, 0.09], turtle: [0.35, 0.03], stranger: [0.8, 0.09], terrapin: [0.25, 0.04], hare: [0.02, 1.3] };
 const SINKS = 0.02; // how far they go into it
 export function makeVisitors(scene, life) {
   const stance = makeStance(THREE);
@@ -175,13 +185,22 @@ export function makeVisitors(scene, life) {
   const slot = () => ({ group: null, kind: null, x: 0, z: 0, yaw: 0 }), main = slot(), stray = slot(), bodies = new Map();
   const sight = (cur, w, t, dt) => { const want = w ? Math.atan2(Math.sin(Math.atan2(w.x - cur.x, w.z - cur.z) - cur.yaw), Math.cos(Math.atan2(w.x - cur.x, w.z - cur.z) - cur.yaw)) : 0, k = 1 - Math.exp(-dt * 6); cur.lookK += ((w ? 1 : 0) - cur.lookK) * k; if (w) cur.look += (Math.max(-1.4, Math.min(1.4, want)) - cur.look) * k; };
   const ease = (cur, F, dt) => { for (const n in F) cur.f[n] += (F[n] - cur.f[n]) * (1 - Math.exp(-dt * (F[n] > cur.f[n] ? (n === 'jolt' ? 22 : 7) : n === 'jolt' ? 7 : 1.6))); };
+  // the hare sits on the path up the mountain until somebody comes at it, or until it has had enough. Then it goes up the path in long leaps and is gone round the side of it
+  function runner(o, cur, v, now, t, dt, frog, e) {
+    const d = frog ? Math.hypot(frog.x - cur.x, frog.z - cur.z) : Infinity; if (!cur.run && (now > v.end - 5000 || (d < 3 && frog.moving))) { cur.run = now; cur.k0 = onWay(cur.at).k; cur.dir = frog && onWay(frog).k > cur.k0 ? -1 : 1; }
+    const F = feelOf('hare', { bond: 0, frogD: d, frogMoving: !!(frog && frog.moving), clap: e.thunderAt ? now - e.thunderAt : -1, wet: e.wet, tempC: 10 }); ease(cur, F, dt); sight(cur, d < 9 ? frog : null, t, dt); const u = cur.run ? (now - cur.run) / 1000 : 0, gone = u > 4.2;
+    if (cur.run) { const k = Math.max(0, Math.min(149.9, cur.k0 + cur.dir * u * 8)), i = Math.floor(k), a = PEAK_WAY[i], b = PEAK_WAY[i + 1]; cur.x = a.x + (b.x - a.x) * (k - i); cur.z = a.z + (b.z - a.z) * (k - i); cur.yaw = Math.atan2((b.x - a.x) * cur.dir, (b.z - a.z) * cur.dir); } else if (cur.go < 0.01 && !cur.sat) { cur.sat = true; cur.yaw = frog ? Math.atan2(frog.x - cur.x, frog.z - cur.z) + 0.7 : 0; }
+    cur.go += ((cur.run ? 1 : 0) - cur.go) * Math.min(1, dt * 10); const up = e.snowUp ? Math.max(0, e.snowUp(cur.x, cur.z) - SINKS) : 0; stance.stand(cur.b.g, cur.x, cur.z, cur.yaw, cur.tip = cur.tip || { x: 0, z: 0 }, dt, 0.6, 0.2); cur.b.g.position.y += up; cur.b.g.visible = !gone; cur.b.g.scale.setScalar(1.35 * Math.max(0.01, Math.min(1, (4.2 - u) / 0.6)));
+    cur.b.tick(t, { go: cur.go, f: cur.f, look: cur.look, lookK: cur.lookK }); o.group = gone ? null : cur.b.g; o.kind = gone ? null : 'hare'; o.x = cur.x; o.z = cur.z; o.yaw = cur.yaw; o.moving = !!cur.run; o.flying = false; return v;
+  }
   // e: what else is so just now { quill, heron, bonds, thunderAt, wet, tempC, snowUp: how much higher the snow has made the ground somewhere }
   function move(o, v, now, t, dt, seed, frog, e = {}) {
     let cur = bodies.get(o) || null; try {
       if (!v || !BODY[v.kind]) { if (cur) { scene.remove(cur.b.g); cur = null; } o.group = null; o.kind = null; return v; } // the hedgehog is Quill, who is drawn by himself (quill.js)
-      if (!cur || cur.id !== v.id) { if (cur) scene.remove(cur.b.g); const b = BODY[v.kind](), at = clearSpot({ x: v.x, z: v.z }); b.g.scale.setScalar(1.35); const h = hit.clone(); h.visible = false; h.position.y = 0.3; b.g.add(h); scene.add(b.g); cur = { id: v.id, b, at, x: at.x, z: at.z, yaw: 0, go: 0, shy: 0, look: 0, lookK: 0, f: { ...NONE } }; }
+      if (!cur || cur.id !== v.id) { if (cur) scene.remove(cur.b.g); const b = BODY[v.kind](v), at = clearSpot({ x: v.x, z: v.z }); b.g.scale.setScalar(1.35); const h = hit.clone(); h.visible = false; h.position.y = 0.3; b.g.add(h); scene.add(b.g); cur = { id: v.id, b, at, x: at.x, z: at.z, yaw: 0, go: 0, shy: 0, look: 0, lookK: 0, f: { ...NONE } }; }
       if (cur.vx !== v.x || cur.vz !== v.z) { cur.vx = v.x; cur.vz = v.z; cur.at = clearSpot({ x: v.x, z: v.z }); } // one that knows him may move along with him (worker/src/friends.js)
       // it goes from one spot to the next, and waits a while at each. Where to comes from the clock, so everybody sees the same
+      if (v.kind === 'hare') return runner(o, cur, v, now, t, dt, frog, e);
       const [reach, sp] = GAIT[v.kind], leg = Math.floor(now / 14000), r = (k) => life.rnd(seed, leg * 60000, 900 + k), a = r(1) * 6.283, d = Math.sqrt(r(2)) * reach, P = passage(v, now), dist = (p) => (p ? Math.hypot(p.x - cur.x, p.z - cur.z) : Infinity), frogD = dist(frog), met = frogD < 1.9, bond = (e.bonds || {})[v.kind] || 0;
       const F = feelOf(v.kind, { bond, frogD, frogMoving: !!(frog && frog.moving), heronD: dist(e.heron), clap: e.thunderAt ? now - e.thunderAt : -1, wet: e.wet, tempC: e.tempC }); ease(cur, F, dt); const eyeOn = watching({ x: cur.x, z: cur.z, frog, quill: e.quill, heron: e.heron, leaving: P.leaving }, t); sight(cur, eyeOn, t, dt);
       let tx = cur.at.x + Math.cos(a) * d, tz = cur.at.z + Math.sin(a) * d; const aside = (n) => { const u = n / (frogD || 1), x = frog.x + (cur.x - frog.x) * u, z = frog.z + (cur.z - frog.z) * u; if (openGround(x, z)) { tx = x; tz = z; return true; } return false; }, frozen = F.still > 0.4 || F.jolt > 0;

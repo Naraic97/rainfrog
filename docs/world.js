@@ -63,6 +63,7 @@ import { air, blow, windy, makeDrift } from './breeze.js?v=20261221zzzzzzzzzzzzk
 import './picture.js?v=20261221zzzzzzzzzzzzk';
 import { treeSpots, fireSpots } from './plantspots.js?v=20261221zzzzzzzzzzzzk';
 import { makeSnow } from './snowlie.js?v=20261221zzzzzzzzzzzzk';
+import { makeTracks } from './peak.js?v=20261221zzzzzzzzzzzzk';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -100,7 +101,7 @@ let waterFx = null; try { waterFx = makeWaterFx(THREE, scene, sky); } catch (e) 
 const flora = makeFlora(THREE, scene);
 const forest = makeTrees(THREE, scene, windy), litter = makeLitter(THREE, scene, TREES), drift = makeDrift(scene); addSolids(flora.solids); addSolids(wilds.solids); addSolids(forest.solids);
 
-const outdoors = scene.children.filter((o) => (o.isMesh || o.isGroup) && o !== ground && o !== rim), snow = makeSnow(scene, ground); // whatever has been put up so far stands out of doors, and snow lies on it
+const outdoors = scene.children.filter((o) => (o.isMesh || o.isGroup) && o !== ground && o !== rim), snow = makeSnow(scene, ground), hareMarks = makeTracks(THREE, scene); // whatever has been put up so far stands out of doors, and snow lies on it
 const stance = makeStance(THREE), shadow = makeGroundShadow(THREE, 1.35 * 0.7), tipped = { x: 0, z: 0 };
 scene.add(shadow);
 
@@ -190,7 +191,7 @@ async function loadSnapshot() {
         if (d && good(d.sim)) {
           if (nowMs() - heardAt > 45_000) shownAt = null; heardAt = nowMs(); // the first word of him, or the first after the page was put away: he is simply where he is
           sim = d.sim; lastAdvance = 0; life.applyNames(sim); stream.set(d.stream ? d.stream.level : 0, d.stream ? d.stream.channels : []);
-          snow.sync(viewSnow || d.snow, d.marks); creations.sync(d.creations); brood = d.brood || []; pondFx.standing(d.reeds); if (Number.isFinite(d.nettles)) flora.cut(d.nettles); setStock(d.stock); hands = d.hands || null; hearth = d; forest.set(d.trees, nowMs()); litter.sync(d.litter);
+          snow.sync(viewSnow || d.snow, d.marks); hareMarks.sync((d.hare || {}).tracks); creations.sync(d.creations); brood = d.brood || []; pondFx.standing(d.reeds); if (Number.isFinite(d.nettles)) flora.cut(d.nettles); setStock(d.stock); hands = d.hands || null; hearth = d; forest.set(d.trees, nowMs()); litter.sync(d.litter);
           flora.clear([...(d.creations || []), ...(d.out || [])].filter((c) => c && Number.isFinite(c.x) && c.kind !== 'plant' && c.kind !== 'flower'));
           creations.syncArt(d.art); home.setArt(d.art);
           shaken.at = Math.max(0, ...(d.pack || []).map((x) => x.shaken || 0));

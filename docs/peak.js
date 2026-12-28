@@ -1,7 +1,7 @@
 // The high peak in the north-west (terrain.js has its shape): the colour of its rock, what lies on it, and the slab that juts out over the path. (The snow on it comes and goes with the weather: snowlie.js.) Plain scenery from a fixed seed,
 // given as it lies now. The frog cannot change this file.
 import { heightAt, peakWay, PEAK } from './terrain.js?v=20261221zzzzzzzzzzzzk';
-import { SHELTERS } from './life.js?v=20261221zzzzzzzzzzzzk';
+import { SHELTERS, PEAK_WAY } from './life.js?v=20261221zzzzzzzzzzzzk';
 import { windy } from './breeze.js?v=20261221zzzzzzzzzzzzk';
 const ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 export const onPeak = (x, z) => Math.hypot(x - PEAK.x, z - PEAK.z) < PEAK.r + 1;
@@ -31,4 +31,16 @@ export function makePeak(THREE, { batch, std, stoneG, grassG }) {
     const put = (g, t) => { const o = new THREE.Mesh(g, std(t.c, { flatShading: true })); o.position.set(t.x, t.y, t.z); o.rotation.set(t.rx, Math.PI / 2 - out + (t.turn || 0), 0, 'YXZ'); o.castShadow = o.receiveShadow = true; over.add(o); };
     put(slab(3.2, 0.85, 3.2, 1), { ...at(0, -0.75, 2.1), rx: 0.08, c: 0x918f8a }); put(slab(2.4, 0.8, 2.1, 4), { ...at(-0.25, -1.25, 2.72), rx: 0.14, turn: 0.15, c: 0x9b9994 }); }
   return { solids, over };
+}
+// the marks the hare left in the snow along the path (worker/src/hare.js says where they start): two long ones side by side in front, two small ones behind, and then a leap
+export function makeTracks(THREE, scene) {
+  let mesh = null, sig = null;
+  return { sync(T) {
+    const k0 = T ? T.k : null; if (k0 === sig) return; sig = k0; if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); mesh = null; } if (k0 === null) return;
+    const g = new THREE.CircleGeometry(1, 14); g.rotateX(-Math.PI / 2); mesh = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: 0x8fa3bd, roughness: 1, transparent: true, opacity: 0.75, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }), 40); mesh.frustumCulled = false; mesh.renderOrder = 1;
+    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), T3 = new THREE.Quaternion(), P = new THREE.Vector3(), N = new THREE.Vector3(), S = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0); let n = 0;
+    for (let j = 0; j < 10; j++) { const k = Math.min(148, k0 + j * 2.1), i = Math.floor(k), a = PEAK_WAY[i], b = PEAK_WAY[i + 1], yaw = Math.atan2(b.x - a.x, b.z - a.z), x0 = a.x + (b.x - a.x) * (k - i), z0 = a.z + (b.z - a.z) * (k - i), c = Math.cos(yaw), s = Math.sin(yaw);
+      for (const [u, v, w, l] of [[0.09, 0.16, 0.045, 0.13], [-0.09, 0.16, 0.045, 0.13], [0.02, -0.1, 0.035, 0.05], [-0.015, -0.26, 0.035, 0.05]]) { const x = x0 + u * c + v * s, z = z0 - u * s + v * c, e = 0.1; N.set(heightAt(x - e, z) - heightAt(x + e, z), 2 * e, heightAt(x, z - e) - heightAt(x, z + e)).normalize(); T3.setFromUnitVectors(up, N); Q.setFromAxisAngle(up, yaw).premultiply(T3); M.compose(P.set(x, heightAt(x, z) + 0.015, z), Q, S.set(w, 1, l)); mesh.setMatrixAt(n++, M); } }
+    mesh.count = n; scene.add(mesh);
+  } };
 }
