@@ -1,10 +1,10 @@
 // The six places the island's rules know about. Their positions come from life.js, so the frog walks to what it sees.
-import { blades, boulder, foliage, layOn, lump } from '../handmade.js?v=20261221zzzzzzzzzzzzk';
-import { between } from '../gathering.js?v=20261221zzzzzzzzzzzzk';
-import { thinsEach } from '../thinned.js?v=20261221zzzzzzzzzzzzk';
-import { PLACES, CAFE } from '../life.js?v=20261221zzzzzzzzzzzzk';
-import { heightAt } from '../terrain.js?v=20261221zzzzzzzzzzzzk';
-import { makeCafeRoof } from '../caferoof.js?v=20261221zzzzzzzzzzzzk';
+import { blades, boulder, foliage, layOn, lump } from '../handmade.js?v=20261221zzzzzzzzzzzzl';
+import { between } from '../gathering.js?v=20261221zzzzzzzzzzzzl';
+import { thinsEach } from '../thinned.js?v=20261221zzzzzzzzzzzzl';
+import { PLACES, CAFE } from '../life.js?v=20261221zzzzzzzzzzzzl';
+import { heightAt } from '../terrain.js?v=20261221zzzzzzzzzzzzl';
+import { makeCafeRoof } from '../caferoof.js?v=20261221zzzzzzzzzzzzl';
 
 export default function (ctx) {
   const { THREE, scene } = ctx;
