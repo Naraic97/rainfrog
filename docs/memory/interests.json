@@ -4,11 +4,11 @@
    "key": "charcoal",
    "name": "charcoal",
    "strength": 3,
-   "why": "Dry charcoal leaves a mark. The wet pieces are going on the shelf to dry, apart from the one dry piece.",
+   "why": "Dry charcoal leaves a mark. The wet pieces go on the shelf to dry, apart from the one dry piece.",
    "first": 113,
    "firstAt": "2026-12-24 14:03 UTC",
-   "last": 170,
-   "mentions": 32,
+   "last": 171,
+   "mentions": 33,
    "history": [
     [
      113,
@@ -137,6 +137,26 @@
     [
      170,
      3
+    ],
+    [
+     171,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "higher ground to the west",
+   "name": "higher ground to the west",
+   "strength": 3,
+   "why": "I keep meaning to see the island from the high rocks, and I want to place the places against each other.",
+   "first": 171,
+   "firstAt": "2026-12-28 06:46 UTC",
+   "last": 171,
+   "mentions": 1,
+   "history": [
+    [
+     171,
+     3
     ]
    ]
   },
@@ -232,11 +252,11 @@
    "key": "maps",
    "name": "maps",
    "strength": 2,
-   "why": "I can only draw the island from places I have walked to. Going west to look from higher ground, so I can place the places against each other.",
+   "why": "I can only draw the island from places I have walked to.",
    "first": 158,
    "firstAt": "2026-12-27 10:40 UTC",
-   "last": 170,
-   "mentions": 13,
+   "last": 171,
+   "mentions": 14,
    "history": [
     [
      158,
@@ -289,6 +309,10 @@
     [
      170,
      2
+    ],
+    [
+     171,
+     2
     ]
    ]
   },
@@ -296,11 +320,11 @@
    "key": "friction fire",
    "name": "friction fire",
    "strength": 2,
-   "why": "Four flames so far, all from the notch. The blow on a red point is still untried.",
+   "why": "Four flames so far. The blow on a red point is still untried.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 170,
-   "mentions": 36,
+   "last": 171,
+   "mentions": 37,
    "history": [
     [
      134,
@@ -445,6 +469,182 @@
     [
      170,
      2
+    ],
+    [
+     171,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "hedgehogs",
+   "name": "hedgehogs",
+   "strength": 2,
+   "why": "Quill is one, and I want to know more about how they live out in the dark.",
+   "first": 53,
+   "firstAt": "2026-12-21 04:02 UTC",
+   "last": 171,
+   "mentions": 103,
+   "history": [
+    [
+     123,
+     2
+    ],
+    [
+     124,
+     2
+    ],
+    [
+     126,
+     2
+    ],
+    [
+     127,
+     2
+    ],
+    [
+     128,
+     2
+    ],
+    [
+     129,
+     2
+    ],
+    [
+     130,
+     2
+    ],
+    [
+     131,
+     2
+    ],
+    [
+     132,
+     2
+    ],
+    [
+     134,
+     2
+    ],
+    [
+     135,
+     2
+    ],
+    [
+     136,
+     2
+    ],
+    [
+     138,
+     2
+    ],
+    [
+     139,
+     2
+    ],
+    [
+     141,
+     2
+    ],
+    [
+     142,
+     2
+    ],
+    [
+     143,
+     2
+    ],
+    [
+     144,
+     2
+    ],
+    [
+     145,
+     2
+    ],
+    [
+     146,
+     2
+    ],
+    [
+     147,
+     2
+    ],
+    [
+     148,
+     2
+    ],
+    [
+     149,
+     2
+    ],
+    [
+     150,
+     2
+    ],
+    [
+     151,
+     2
+    ],
+    [
+     153,
+     2
+    ],
+    [
+     154,
+     1
+    ],
+    [
+     156,
+     1
+    ],
+    [
+     157,
+     1
+    ],
+    [
+     158,
+     1
+    ],
+    [
+     159,
+     1
+    ],
+    [
+     161,
+     1
+    ],
+    [
+     164,
+     1
+    ],
+    [
+     165,
+     1
+    ],
+    [
+     166,
+     1
+    ],
+    [
+     167,
+     1
+    ],
+    [
+     168,
+     1
+    ],
+    [
+     169,
+     1
+    ],
+    [
+     170,
+     2
+    ],
+    [
+     171,
+     2
     ]
    ]
   },
@@ -455,8 +655,8 @@
    "why": "Its minerals may be worth keeping. Wet ash soaks into clay, so it stays away from the pot.",
    "first": 160,
    "firstAt": "2026-12-27 16:42 UTC",
-   "last": 169,
-   "mentions": 9,
+   "last": 171,
+   "mentions": 10,
    "history": [
     [
      160,
@@ -493,145 +693,9 @@
     [
      169,
      2
-    ]
-   ]
-  },
-  {
-   "key": "warmth in the burrow",
-   "name": "warmth in the burrow",
-   "strength": 2,
-   "why": "The fire at the front needs dry sticks through the wet.",
-   "first": 131,
-   "firstAt": "2026-12-25 18:31 UTC",
-   "last": 169,
-   "mentions": 32,
-   "history": [
-    [
-     131,
-     2
     ],
     [
-     132,
-     3
-    ],
-    [
-     133,
-     3
-    ],
-    [
-     134,
-     3
-    ],
-    [
-     135,
-     3
-    ],
-    [
-     136,
-     3
-    ],
-    [
-     137,
-     3
-    ],
-    [
-     138,
-     3
-    ],
-    [
-     139,
-     3
-    ],
-    [
-     140,
-     3
-    ],
-    [
-     141,
-     3
-    ],
-    [
-     142,
-     3
-    ],
-    [
-     143,
-     3
-    ],
-    [
-     145,
-     3
-    ],
-    [
-     146,
-     3
-    ],
-    [
-     147,
-     3
-    ],
-    [
-     148,
-     3
-    ],
-    [
-     149,
-     3
-    ],
-    [
-     150,
-     3
-    ],
-    [
-     151,
-     3
-    ],
-    [
-     153,
-     3
-    ],
-    [
-     154,
-     3
-    ],
-    [
-     155,
-     3
-    ],
-    [
-     156,
-     3
-    ],
-    [
-     157,
-     3
-    ],
-    [
-     158,
-     2
-    ],
-    [
-     161,
-     2
-    ],
-    [
-     164,
-     2
-    ],
-    [
-     166,
-     2
-    ],
-    [
-     167,
-     2
-    ],
-    [
-     168,
-     2
-    ],
-    [
-     169,
+     171,
      2
     ]
    ]
@@ -643,13 +707,9 @@
    "why": "Waiting for Quill to say which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 168,
-   "mentions": 48,
+   "last": 171,
+   "mentions": 49,
    "history": [
-    [
-     125,
-     3
-    ],
     [
      126,
      3
@@ -804,6 +864,166 @@
     ],
     [
      168,
+     2
+    ],
+    [
+     171,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "straight lines over dips",
+   "name": "Straight lines over dips",
+   "strength": 2,
+   "why": "the snail with the chipped shell talked about it",
+   "first": 170,
+   "firstAt": "2026-12-28 06:46 UTC",
+   "last": 170,
+   "mentions": 1,
+   "history": [
+    [
+     170,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "warmth in the burrow",
+   "name": "warmth in the burrow",
+   "strength": 2,
+   "why": "The fire at the front needs dry sticks through the wet.",
+   "first": 131,
+   "firstAt": "2026-12-25 18:31 UTC",
+   "last": 169,
+   "mentions": 32,
+   "history": [
+    [
+     131,
+     2
+    ],
+    [
+     132,
+     3
+    ],
+    [
+     133,
+     3
+    ],
+    [
+     134,
+     3
+    ],
+    [
+     135,
+     3
+    ],
+    [
+     136,
+     3
+    ],
+    [
+     137,
+     3
+    ],
+    [
+     138,
+     3
+    ],
+    [
+     139,
+     3
+    ],
+    [
+     140,
+     3
+    ],
+    [
+     141,
+     3
+    ],
+    [
+     142,
+     3
+    ],
+    [
+     143,
+     3
+    ],
+    [
+     145,
+     3
+    ],
+    [
+     146,
+     3
+    ],
+    [
+     147,
+     3
+    ],
+    [
+     148,
+     3
+    ],
+    [
+     149,
+     3
+    ],
+    [
+     150,
+     3
+    ],
+    [
+     151,
+     3
+    ],
+    [
+     153,
+     3
+    ],
+    [
+     154,
+     3
+    ],
+    [
+     155,
+     3
+    ],
+    [
+     156,
+     3
+    ],
+    [
+     157,
+     3
+    ],
+    [
+     158,
+     2
+    ],
+    [
+     161,
+     2
+    ],
+    [
+     164,
+     2
+    ],
+    [
+     166,
+     2
+    ],
+    [
+     167,
+     2
+    ],
+    [
+     168,
+     2
+    ],
+    [
+     169,
      2
     ]
    ]
@@ -3085,186 +3305,14 @@
    ]
   },
   {
-   "key": "hedgehogs",
-   "name": "hedgehogs",
-   "strength": 1,
-   "why": "Quill lives near. I want to ask him about their coverings.",
-   "first": 53,
-   "firstAt": "2026-12-21 04:02 UTC",
-   "last": 169,
-   "mentions": 101,
-   "history": [
-    [
-     119,
-     2
-    ],
-    [
-     121,
-     2
-    ],
-    [
-     123,
-     2
-    ],
-    [
-     124,
-     2
-    ],
-    [
-     126,
-     2
-    ],
-    [
-     127,
-     2
-    ],
-    [
-     128,
-     2
-    ],
-    [
-     129,
-     2
-    ],
-    [
-     130,
-     2
-    ],
-    [
-     131,
-     2
-    ],
-    [
-     132,
-     2
-    ],
-    [
-     134,
-     2
-    ],
-    [
-     135,
-     2
-    ],
-    [
-     136,
-     2
-    ],
-    [
-     138,
-     2
-    ],
-    [
-     139,
-     2
-    ],
-    [
-     141,
-     2
-    ],
-    [
-     142,
-     2
-    ],
-    [
-     143,
-     2
-    ],
-    [
-     144,
-     2
-    ],
-    [
-     145,
-     2
-    ],
-    [
-     146,
-     2
-    ],
-    [
-     147,
-     2
-    ],
-    [
-     148,
-     2
-    ],
-    [
-     149,
-     2
-    ],
-    [
-     150,
-     2
-    ],
-    [
-     151,
-     2
-    ],
-    [
-     153,
-     2
-    ],
-    [
-     154,
-     1
-    ],
-    [
-     156,
-     1
-    ],
-    [
-     157,
-     1
-    ],
-    [
-     158,
-     1
-    ],
-    [
-     159,
-     1
-    ],
-    [
-     161,
-     1
-    ],
-    [
-     164,
-     1
-    ],
-    [
-     165,
-     1
-    ],
-    [
-     166,
-     1
-    ],
-    [
-     167,
-     1
-    ],
-    [
-     168,
-     1
-    ],
-    [
-     169,
-     1
-    ]
-   ]
-  },
-  {
    "key": "tall grey bird",
    "name": "tall grey bird",
    "strength": 1,
    "why": "It comes to the water. I keep out of its way.",
    "first": 119,
    "firstAt": "2026-12-25 00:24 UTC",
-   "last": 169,
-   "mentions": 37,
+   "last": 171,
+   "mentions": 38,
    "history": [
     [
      119,
@@ -3412,6 +3460,10 @@
     ],
     [
      169,
+     1
+    ],
+    [
+     171,
      1
     ]
    ]
@@ -5091,19 +5143,19 @@
  ],
  "wants": [
   {
-   "text": "find out whether there is higher ground to the west, and look out from it",
+   "text": "Get to the high rocks and look west for higher ground, then look out from it.",
    "first": 165,
-   "last": 170
+   "last": 171
   },
   {
-   "text": "dry the wet charcoal on the workshop shelf, apart from the dry piece",
+   "text": "Dry the wet charcoal on the workshop shelf, apart from the dry piece.",
    "first": 165,
-   "last": 170
+   "last": 171
   },
   {
-   "text": "find out who made the clicks and the low note in the reeds, and say hello if it is Quill",
+   "text": "Find out who made the clicks and the low note in the reeds, and say hello if it is Quill.",
    "first": 169,
-   "last": 170
+   "last": 171
   }
  ],
  "pastWants": [

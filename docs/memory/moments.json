@@ -130,5 +130,29 @@
   "kind": "make",
   "label": "went to where six pieces of charcoal lay in the ash and gathered it up",
   "text": "Six pieces of charcoal: wet and black, coming off on everything."
+ },
+ {
+  "t": 1798433252038.8767,
+  "kind": "walk",
+  "label": "having a look round, beyond the tree",
+  "text": null
+ },
+ {
+  "t": 1798433949646,
+  "kind": "feeling",
+  "label": "began to shiver",
+  "text": "It is in his feet and working upward."
+ },
+ {
+  "t": 1798434088517,
+  "kind": "feeling",
+  "label": "got badly on edge",
+  "text": "It was being out in the storm."
+ },
+ {
+  "t": 1798435131893.7612,
+  "kind": "walk",
+  "label": "having a look round, by the flat tapping stone",
+  "text": null
  }
 ]

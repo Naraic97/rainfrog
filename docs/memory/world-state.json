@@ -1,15 +1,15 @@
 {
- "t": 1798433143535,
+ "t": 1798440374080,
  "pos": {
-  "x": 6.97,
-  "z": -5.81
+  "x": 5.856210137381787,
+  "z": -4.881575451676927
  },
- "yaw": 2.265675706419477,
+ "yaw": -0.8759169471703165,
  "needs": {
-  "belly": 80.35900273407238,
-  "rest": 68.95296220006745,
-  "social": 23.784208849951494,
-  "curiosity": 99.25568030632856,
+  "belly": 52.39548277878382,
+  "rest": 89.05770806953295,
+  "social": 48.2973424334299,
+  "curiosity": 100,
   "comfort": 100
  },
  "cooldowns": {
@@ -18,8 +18,8 @@
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798397397394.857,
   "wander": 1798411374407.309,
-  "think": 1798420035116.4172,
-  "workshop:workbench": 1798425216691.2102,
+  "think": 1798438091726.8242,
+  "workshop:workbench": 1798434114300.409,
   "bugpatch:feed": 1798435656502.1638,
   "cafe:browse": 1798363176583.126,
   "greet:v332985": 1798130866265.7139,
@@ -30,21 +30,21 @@
   "burrow:nap": 1798245529443.631,
   "shrine:offerings": 1798401230256.5396,
   "touch:cmxudcq9e": 1798146048015.2517,
-  "explore": 1798429397150.3765,
+  "explore": 1798438657838.4272,
   "stray:southeast": 1798663344862.4094,
-  "stray": 1798446702150.3765,
+  "stray": 1798455962838.4272,
   "stray:east": 1798906113615.7244,
   "stray:north": 1798901478768.6743,
   "puddle:soak": 1798367072083.1902,
   "greet:v332993": 1798174461607.6558,
   "touch:cmy1feug8": 1798177645489.9434,
-  "mailbox:mail": 1798390544405.7258,
+  "mailbox:mail": 1798436263550.0403,
   "wood:rootle": 1798325528079.5095,
   "greet:v332995": 1798185177589.6562,
   "nook:readbook": 1798366431566.6868,
   "stray:southwest": 1798710586454.0747,
   "shore:comb": 1798224939942.2556,
-  "burrow:in": 1798434562416.174,
+  "burrow:in": 1798441590234.6665,
   "greet:v333011": 1798271519456.5881,
   "stray:northeast": 1798813133516.05,
   "greet:v333018": 1798312469179.4229,
@@ -57,80 +57,150 @@
   "greet:fr29972849": 1798382811957.2422,
   "greet:v333032": 1798388056227.7275,
   "ridge:lookout": 1798404147244.8284,
-  "stray:west": 1798947092150.3765,
+  "stray:west": 1798956352838.4272,
   "heath:pick": 1798432034372.0078,
   "greet:v333038": 1798418774642.3926,
   "greet:v333040": 1798428648530.8118,
-  "greet:fr29973747": 1798437934543.843
+  "greet:fr29973747": 1798437934543.843,
+  "greet:v333044": 1798450306161.894
  },
  "queue": [
   {
    "a": "use",
+   "place": "bugpatch"
+  },
+  {
+   "a": "go",
    "place": "workshop"
   },
   {
    "a": "explore",
    "dir": "west"
+  },
+  {
+   "a": "say",
+   "text": "Quill, are you out in the reeds?"
   }
  ],
  "recent": [
-  "use:bugpatch",
-  "go",
-  "go",
   "explore",
   "go",
   "go",
   "go",
-  "go"
+  "greet",
+  "go",
+  "go",
+  "use:shallows"
  ],
  "act": {
-  "kind": "stay",
-  "place": "burrow",
+  "kind": "use",
+  "place": "shallows",
   "segs": [
    {
     "k": "walk",
-    "start": 1798433082416.174,
-    "end": 1798433083624.5073,
+    "start": 1798440090234.6665,
+    "end": 1798440091692.9998,
     "from": {
-     "x": 6.97,
-     "z": -5.81
-    },
-    "to": {
      "x": 5.856210137381787,
      "z": -4.881575451676927
+    },
+    "to": {
+     "x": 4.511980992842564,
+     "z": -3.7610630657697697
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798440091692.9998,
+    "end": 1798440093336.2954,
+    "from": {
+     "x": 4.511980992842564,
+     "z": -3.7610630657697697
+    },
+    "to": {
+     "x": 3.8000000000000007,
+     "z": -5.6000000000000005
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798440093336.2954,
+    "end": 1798440094872.8862,
+    "from": {
+     "x": 3.8000000000000007,
+     "z": -5.6000000000000005
+    },
+    "to": {
+     "x": 4.200000000000001,
+     "z": -7.4
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798440094872.8862,
+    "end": 1798440100214.6113,
+    "from": {
+     "x": 4.200000000000001,
+     "z": -7.4
+    },
+    "to": {
+     "name": "the pond shallows",
+     "x": 8.07,
+     "z": -12.51,
+     "uses": {
+      "forage": {
+       "doing": "hunting tadpoles and water beetles in the shallows",
+       "minutes": 8,
+       "cooldown": 60,
+       "restores": {
+        "belly": 24,
+        "curiosity": 12,
+        "comfort": 3
+       }
+      }
+     }
     }
    },
    {
     "k": "do",
-    "start": 1798433083624.5073,
-    "end": 1798433563624.5073,
+    "start": 1798440100214.6113,
+    "end": 1798440580214.6113,
     "at": {
-     "x": 5.856210137381787,
-     "z": -4.881575451676927
+     "name": "the pond shallows",
+     "x": 8.07,
+     "z": -12.51,
+     "uses": {
+      "forage": {
+       "doing": "hunting tadpoles and water beetles in the shallows",
+       "minutes": 8,
+       "cooldown": 60,
+       "restores": {
+        "belly": 24,
+        "curiosity": 12,
+        "comfort": 3
+       }
+      }
+     }
     },
     "planned": 480000,
-    "use": "stay",
-    "what": "door",
-    "place": "burrow",
-    "doing": "sitting in the mouth of the burrow, watching the rain",
-    "face": {
-     "x": 0.8249524821064105,
-     "z": -0.6876576644244254
-    },
+    "use": "forage",
+    "place": "shallows",
+    "doing": "hunting tadpoles and water beetles in the shallows",
     "restores": {
-     "comfort": 10,
-     "curiosity": 5
+     "belly": 17,
+     "curiosity": 12,
+     "comfort": 3
     },
-    "cooldownKey": "burrow:in",
-    "cooldownMs": 1500000
+    "odds": 0.4,
+    "cooldownKey": "shallows:forage",
+    "cooldownMs": 3600000
    }
   ],
-  "start": 1798433082416.174,
-  "end": 1798433563624.5073,
+  "start": 1798440090234.6665,
+  "end": 1798440580214.6113,
   "intent": {
-   "a": "stay",
-   "what": "door",
-   "said": "warming up and listening to the storm"
+   "a": "use",
+   "place": "shallows"
   }
  },
  "seed": 1337,
@@ -144,16 +214,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798432541149,
-  "kind": "storm",
-  "code": 95,
-  "tempC": 0.5,
-  "rainMm": 4.83,
-  "windKmh": 22,
-  "windFrom": 211,
+  "at": 1798439961782,
+  "kind": "snow",
+  "code": 73,
+  "tempC": -0.4,
+  "rainMm": 1.74,
+  "windKmh": 25,
+  "windFrom": 209,
   "cloud": 100,
-  "day": true,
-  "humidity": 98,
+  "day": false,
+  "humidity": 99,
   "own": true
  },
  "things": [
@@ -187,11 +257,12 @@
    "z": -11.681,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798433088426,
+   "watered": 1798440332159,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
-   "sawLook": "full grown, with flowers"
+   "sawLook": "full grown, with flowers",
+   "bitten": 1
   },
   {
    "id": "cmxx51r2h",
@@ -582,14 +653,14 @@
    "z": 5.26,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798433088426,
+   "watered": 1798440332159,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 127.91035649104312,
+   "grown": 128.99690943030603,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798433088426,
+   "grownAt": 1798440332159,
    "sawLook": "a small bush of thin upright shoots, too young to spare more than one or two",
    "bitten": 2
   },
@@ -1765,10 +1836,6 @@
    "name": "drum sounds"
   },
   {
-   "key": "clay setting",
-   "name": "clay setting"
-  },
-  {
    "key": "rawhide and drum skins",
    "name": "rawhide and drum skins"
   },
@@ -1815,6 +1882,10 @@
   {
    "key": "missing reeds and hats",
    "name": "Missing reeds and hats"
+  },
+  {
+   "key": "hedgehogs",
+   "name": "hedgehogs"
   },
   {
    "key": "friction fire",
@@ -1865,6 +1936,10 @@
    "name": "violet mushrooms"
   },
   {
+   "key": "straight lines over dips",
+   "name": "Straight lines over dips"
+  },
+  {
    "key": "wood ash",
    "name": "wood ash"
   },
@@ -1904,18 +1979,27 @@
  "flow": 1,
  "qctx": {
   "home": null,
-  "doing": null
+  "doing": {
+   "kind": "follow",
+   "where": "shore",
+   "x": 23.37,
+   "z": 6.37,
+   "start": 1798439897065,
+   "end": 1798440524548.492,
+   "mode": "sniff",
+   "label": "following a smell"
+  }
  },
  "ate": [
-  "heath",
   "berrybush",
   "heath",
   "bugpatch",
   "heath",
-  "bugpatch"
+  "bugpatch",
+  "shallows"
  ],
  "fireAt": null,
- "chill": 65,
+ "chill": 50,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -1928,7 +2012,7 @@
   "heath",
   "lake"
  ],
- "strain": 27,
+ "strain": 37,
  "walls": [
   {
    "x": -4.16,
@@ -1974,14 +2058,15 @@
   "owl": 5,
   "mouse": 46,
   "toad": 24,
-  "snail": 21
+  "snail": 28
  },
  "stray": null,
- "rainAt": 1798432966437,
+ "rainAt": 1798440204753,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798432473031,
+  "at": 1798440326937,
   "words": [
+   "lonely",
    "uneasy"
   ]
  },
@@ -1993,8 +2078,7 @@
    "p94",
    "p92",
    "p93",
-   "p69",
-   "w19"
+   "p69"
   ],
   "bed": "the flat mat of crisp oak leaves pressed",
   "damp": false,
@@ -2006,29 +2090,29 @@
  },
  "spaced": 1,
  "trod": {
-  "0,-1": 1798433082416.174,
-  "-2,0": 1798432565143.9639,
+  "0,-1": 1798440090234.6665,
+  "-2,0": 1798439085043.6306,
   "1,-2": 1798395220840.3538,
   "-1,0": 1798430256502.1638,
-  "-1,-2": 1798400930256.5396,
+  "-1,-2": 1798439506161.894,
   "0,0": 1798377256227.7275,
   "1,-1": 1798382019599.7996,
   "0,1": 1798352795418.867,
   "-2,-2": 1798427985971.2734,
   "-3,0": 1798410683563.0425,
   "-2,-1": 1798417848530.8118,
-  "-1,1": 1798417596338.0789,
+  "-1,1": 1798435190435.2927,
   "1,0": 1798420734282.704,
   "1,1": 1798381845314.2344,
-  "-3,-1": 1798425019658.2966,
+  "-3,-1": 1798437651524.2966,
   "-1,-4": 1798383088768.6743,
-  "0,-2": 1798385376625.2314,
+  "0,-2": 1798433314020.321,
   "3,0": 1798387723615.7244,
   "-1,-1": 1798422975638.636,
   "-1,-3": 1798432521851.3254,
   "-2,-4": 1798392379084.597,
-  "-4,-1": 1798428724928.745,
-  "-5,-1": 1798425333779.3613,
+  "-4,-1": 1798437968838.4272,
+  "-5,-1": 1798434229970.1833,
   "-3,-2": 1798428022386.9368,
   "-4,-2": 1798428059386.9368,
   "-4,0": 1798410894407.309
@@ -2068,12 +2152,6 @@
    "key": "drum sounds",
    "name": "drum sounds",
    "xp": 406.7,
-   "level": 5
-  },
-  {
-   "key": "clay setting",
-   "name": "clay setting",
-   "xp": 356.6,
    "level": 5
   },
   {
@@ -2149,6 +2227,12 @@
    "level": 3
   },
   {
+   "key": "hedgehogs",
+   "name": "hedgehogs",
+   "xp": 39.2,
+   "level": 2
+  },
+  {
    "key": "friction fire",
    "name": "friction fire",
    "xp": 39,
@@ -2221,6 +2305,12 @@
    "level": 0
   },
   {
+   "key": "straight lines over dips",
+   "name": "Straight lines over dips",
+   "xp": 0,
+   "level": 0
+  },
+  {
    "key": "wood ash",
    "name": "wood ash",
    "xp": 0,
@@ -2239,5 +2329,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798433148910
+ "plannedAt": 1798440385448
 }
