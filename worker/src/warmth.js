@@ -11,13 +11,14 @@ import { bedWarmth, wetUnder } from './bedding.js';
 import { beats } from '../../docs/chat.js';
 import * as quiet from './quiet.js';
 import { keepsOff, isHat, isWorn } from './hat.js';
+import { roofChill } from './roof.js';
 const H = 3600_000, clamp = (v) => Math.max(0, Math.min(100, v)), near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), hot = (p) => life.ashore(p) && near(p, life.PLACES.springs) < 3;
 const DOOR = /\b(door|screen|flap|curtain|hurdle|shutter|(?:woven|wattle) panel)\b/i, WRAP = /\b(cloak|cape|blanket|wrap|coat|shawl|jacket|jerkin|tunic|vest|poncho|robe)\b/i, BITS = /\b(hat|hood|cap to wear|scarf|mittens?|gloves?|boots?|shoes?|socks?|leggings)\b/i;
 export function feel(sim, m, now) {
   const p = life.pose(sim, now), w = life.peakAir(p, sim.weather) || {}, t = Number.isFinite(w.tempC) ? w.tempC : 10, away = life.ashore(p), roof = away ? null : life.underRoof(p), cave = away ? near(p, life.PLACES.hollow) < 2.4 : !!roof, home = life.inHome(p) || (p.sleeping && !p.away), shed = life.inShed(p) || life.inCafe(p, 0) || cave, at = home ? life.HOME : p, why = {};
   let f = home ? 7 + (t - 7) * 0.45 : t - (life.daylight(now) < 0.3 ? 1.5 : 0) - (shed ? 0 : (Number(w.windKmh) || 0) / 13);
   if (home) { why.bed = bedWarmth(m); // only what is under him, and as much as there is of it
-    why.door = 2.5 * Math.max(0, ...[...(m.creations || []), ...(m.out || [])].filter((o) => (DOOR.test(o.name || '') || forHome(o)) && near(o, life.HOME) < life.HOME.r + 2.7).map((o) => upSoFar(o) * (1 + 0.7 * tight(o)))); f += why.bed + why.door; }
+    why.door = 2.5 * Math.max(0, ...[...(m.creations || []), ...(m.out || [])].filter((o) => (DOOR.test(o.name || '') || forHome(o)) && near(o, life.HOME) < life.HOME.r + 2.7).map((o) => upSoFar(o) * (1 + 0.7 * tight(o)))); f += why.bed + why.door; if (roofChill(m)) { why.damp = roofChill(m); f -= why.damp; } }
   // in the mouth of the burrow he is half out in it: off his bedding, and the wind and the wet reach him. Further in it is as warm as ever (x.deep)
   const deep = f; if (home && !p.sleeping && life.inMouth(p)) { const out = t - (life.daylight(now) < 0.3 ? 1.5 : 0) - (Number(w.windKmh) || 0) / 13 - (w.kind === 'storm' ? 3.5 : ['rain', 'snow'].includes(w.kind) ? 2 : 0); f -= why.bed; f += Math.min(0, out - f) * 0.35; why.mouth = 1; why.bed = 0; }
   if (home) { /* walls round him */ }
