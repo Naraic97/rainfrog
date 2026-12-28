@@ -18,6 +18,8 @@ PROMPT_PROFILE = "1"
 MEMORY_ARCHIVE = "1"
 # Independent switch: keep indexing handwork but do not alter live thoughts until recall is approved.
 MEMORY_RECALL = "0"
+# One-time, rate-limited rebuild of existing v2 handwork postings; no thought or recall changes.
+MEMORY_REINDEX_V2 = "1"
 # tried in order; the first one that answers is used
 # used first when an ANTHROPIC_API_KEY secret exists
 CLAUDE_FAST_MODEL = "claude-haiku-5-5"

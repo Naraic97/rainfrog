@@ -46,6 +46,12 @@ export function noteArchive(h, stats, now) {
   d.archive = { ...(d.archive || {}) }; for (const k of ['written', 'failed', 'bytes', 'indexed', 'indexFailed']) add(d.archive, k, num(stats[k]));
 }
 
+// Cumulative checkpoint totals, not daily sums. No archive text, keys or cursor are reported.
+export function noteReindex(h, p, now) {
+  const d = today(h, dayOf(now));
+  d.reindex = { epoch: num(p.epoch), status: ['running', 'retry', 'done'].includes(p.status) ? p.status : 'unknown', scanned: num(p.scanned), eligible: num(p.eligible), skipped: num(p.skipped), indexWrites: num(p.indexWrites), failures: num(p.failures), doneAt: p.doneAt == null ? null : num(p.doneAt) };
+}
+
 // dollars for a million tokens, as listed in December 2026. MODEL_PRICES (JSON, the same shape) puts others in their place without touching the code.
 // in: read fresh, kept: read from what was remembered, put: put by for an hour, out: written
 export const PRICES = { 'claude-haiku-5-5': { in: 0.1, kept: 0.01, put: 0.2, out: 0.5 }, 'claude-sonnet-5-6': { in: 2, kept: 0.1, put: 4, out: 10 } };
