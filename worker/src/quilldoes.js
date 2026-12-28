@@ -21,7 +21,7 @@ export function atIt(q, kind, text = null) {
 // what he dragged home or out to his other place: it stayed, it came down again, or there was none
 const count = (l) => (l || []).reduce((a, b) => a + b.n, 0);
 export function builtShown(before, after, idea, came) {
-  const at = (after.built || []).find((b) => { const o = (before.built || []).find((x) => x.kind === b.kind && x.side === b.side); return b.n > (o ? o.n : 0); }), held = count(after.built) > count(before.built) || (after.den || 1) > (before.den || 1);
+  const at = (after.built || []).find((b) => { const o = (before.built || []).find((x) => x.kind === b.kind && x.side === b.side); return b.n > (o ? o.n : 0) || !!o && b.at !== o.at; }), held = !!at || count(after.built) > count(before.built) || (after.den || 1) > (before.den || 1);
   const part = at ? { name: at.use, kind: at.kind } : idea && idea.kind ? { name: idea.use, kind: idea.kind } : null; if (!part) return null;
   return { act: 'build', parts: [part], ...(at ? { side: at.side } : {}), end: held ? 'held' : /none worth the carrying|shut hard with frost/.test(came) ? 'none' : 'fell' };
 }

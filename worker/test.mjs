@@ -3209,19 +3209,33 @@ test("Quill's home is what he chose to bring to it, and it has to stand up", asy
   assert.equal(H.readIdea('none'), null); assert.equal(H.readIdea(''), null);
   let q = { den: 1, idea: H.readIdea('long sticks | over | a lid') };
   let r = H.work(q, 1); assert.match(r.came, /nothing to lean on/); assert.ok(!(r.q.built || []).length); assert.equal(r.q.idea, null);
-  for (const t of ['a mossy log | left | for leaning on', 'bark | right | x', 'sticks | over | lid', 'ferns | over | keeps the drips off']) { r = H.work({ ...r.q, idea: H.readIdea(t) }, 2); assert.match(r.came, /stayed/, t); }
+  for (const t of ['a mossy log | left | for leaning on', 'bark | right | x', 'sticks | over | lid', 'ferns | over | keeps the drips off']) { r = H.work({ ...r.q, idea: H.readIdea(t) }, 2, {}, () => 0.99); assert.match(r.came, /stayed/, t); }
   assert.deepEqual(r.q.built.map((b) => b.kind + ' ' + b.side), ['log left', 'bark right', 'sticks over', 'reeds over']);
   assert.match(H.work({ ...r.q, idea: H.readIdea('stones | over | heavy') }, 3).came, /into his bed/);
   assert.match(H.work({ ...r.q, idea: H.readIdea('a chandelier | over | posh') }, 3).came, /none that he could shift/);
-  for (let k = 0; k < 6; k++) r = H.work({ ...r.q, idea: H.readIdea('moss | inside | soft') }, 4);
+  for (let k = 0; k < 6; k++) r = H.work({ ...r.q, idea: H.readIdea('moss | inside | soft') }, 4, {}, () => 0.99);
   assert.equal(r.q.built.at(-1).n, 4); assert.match(r.came, /no room/);
   assert.match(H.homeLine(r.q), /lying across the back/);
   // nothing he lays over it stands up in the air, and more than a little of it slides off, until he can tie and the frog has a shelter
-  const P = await import('./src/quilllearn.js'), over = (q, c) => H.work({ ...q, idea: H.readIdea('sticks | over | lid') }, 5, c), n = (q) => q.built.filter((b) => b.side === 'over').reduce((x, b) => x + b.n, 0); let o = over(r.q); assert.equal(n(o.q), 3); assert.ok(o.q.built.every((b) => !b.up)); o = over(o.q); assert.match(o.came, /slid down/); assert.equal(n(o.q), 3);
+  const P = await import('./src/quilllearn.js'), over = (q, c) => H.work({ ...q, idea: H.readIdea('sticks | over | lid') }, 5, c), n = (q) => q.built.filter((b) => b.side === 'over').reduce((x, b) => x + b.n, 0); let o = H.work({ ...r.q, idea: H.readIdea('sticks | over | lid') }, 5, {}, () => 0.99); assert.equal(n(o.q), 3); assert.ok(o.q.built.every((b) => !b.up)); o = H.work({ ...o.q, idea: H.readIdea('sticks | over | lid') }, 5, {}, () => 0.99); assert.match(o.came, /slid down/); assert.equal(n(o.q), 3);
   const tied = { paws: { tie: { n: 9, ok: 4 } } }; assert.ok(!P.raises({}, { crafted: { house: 1 } }) && !P.raises(tied, {}) && P.raises(tied, { crafted: { house: 1 } })); o = over(o.q, { raises: true }); assert.ok(o.q.built.some((b) => b.side === 'over' && b.up)); assert.match(o.came, /over the top/);
   // levering at the ground is digging, and what was once put into his walls for it is taken out
   const D = await import('./src/quilldoes.js'), lever = 'Drag a long dry stick in my mouth from the hedge bottom to the frozen bank by the old nest and lever at the frost'; assert.ok(D.meansToDig(lever)); assert.ok(!D.meansToDig('carry a flat stone home and lean it on the back'));
   assert.deepEqual(H.tidy({ built: [{ kind: 'sticks', use: 'long dry stick', side: 'inside', n: 1, how: `${lever}.` }, { kind: 'moss', use: 'moss', side: 'inside', n: 1, how: 'soft' }] }).built.map((b) => b.kind), ['moss']);
+});
+
+test('Quill can stand sticks up over his nest, crooked at first, and gets further with it the more it has come off', async () => {
+  const H = await import('./src/quillhome.js'), P = await import('./src/quilllearn.js'), C = await import('./src/quillcamp.js'), D = await import('./src/quilldoes.js'); let t = 10;
+  const go = (q, what, r, c = {}) => H.work({ ...q, idea: H.readIdea(`${what} | over | lid`) }, ++t, c, () => r), over = (q, k = 'sticks') => q.built.find((b) => b.side === 'over' && b.kind === k), base = { den: 2, built: [{ kind: 'log', use: 'a log', side: 'back', n: 1, how: '' }, { kind: 'sticks', use: 'sticks', side: 'over', n: 2, how: '' }] };
+  let r = go(base, 'sticks', 0.1); assert.match(r.came, /stood there by itself/); assert.deepEqual([r.q.paws.prop.n, over(r.q).lean], [0, undefined], 'he has only noticed it');
+  assert.ok(H.work({ ...base, idea: H.readIdea('moss | inside | soft') }, 9, {}, () => 0.1).q.paws.prop, 'or while he is busy with something else');
+  const before = r.q; r = go(before, 'sticks', 0.9); assert.match(r.came, /fell the other way/); assert.ok(!over(r.q).lean); assert.equal(D.builtShown(before, r.q, { use: 'sticks', kind: 'sticks' }, r.came).end, 'fell');
+  const b2 = r.q; r = go(b2, 'sticks', 0.1); assert.ok(over(r.q).lean); assert.equal(over(r.q).n, 1); assert.equal(D.builtShown(b2, r.q, { use: 'sticks', kind: 'sticks' }, r.came).end, 'held'); assert.match(H.homeLine(r.q), /crooked, leaning on each other/);
+  assert.match(go(r.q, 'moss', 0.1).came, /straight through/); r = go(r.q, 'sticks', 0.1); assert.equal(over(r.q).n, 2); r = go(r.q, 'bracken', 0.1); assert.ok(over(r.q, 'reeds').lean);
+  for (let i = 0; i < 8; i++) r = go(r.q, 'sticks', 0.1); assert.equal(over(r.q).n, 2, 'no further than that before the frog has a shelter'); r = go(r.q, 'sticks', 0.1, { house: true }); assert.equal(over(r.q).n, 3); assert.ok(!over(r.q).up && !P.raises(r.q, { crafted: { house: 1 } }), 'posts and a roof are another matter');
+  assert.ok(P.learningPublic(r.q).some((l) => l.way === 'prop')); assert.match(P.knowsHow(r.q), /lean on each other/); assert.doesNotMatch(P.waysLine(r.q), /lean/);
+  // out at his other place it is the same paws that learn, and what is there can be seen
+  const q = { ...base, paws: { prop: { n: 3, ok: 0, at: 1 } }, camp: { place: 'wood', x: 1, z: 1, visits: 5, nights: 0, ...base } }, b = C.build(q, 20, {}, () => 0.1); assert.equal(b.q.paws.prop.ok, 1); assert.ok(!b.q.camp.paws); assert.ok(C.campPublic(b.q).camp.built.some((x) => x.lean)); assert.match(C.slept(b.q, 21, { wet: true }).came, /straight between them/);
 });
 
 test('sea water leaves its salt behind, by sun or by fire, and salt does what salt does', async () => {

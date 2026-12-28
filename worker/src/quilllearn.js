@@ -10,12 +10,14 @@ const WAYS = {
   gnaw: { frog: 'carve', say: 'gnawing things to a shape', re: /stick|twig|bark|root|reed|stalk|stem|bramble|wood/i, first: 'An end stuck out, and he bit it off. The bitten end was thinner than it had been, and it went in where the rest would not.' },
   tie: { frog: 'knot', say: 'winding a long stalk round things so that it catches', re: /grass|reed|rush|stalk|stem|bramble|ivy|vine|straw|hay|bracken/i, first: 'A long bit had gone round the rest and caught under itself. He pulled at it, and it pulled back.' },
 };
+// The first of building: sticks that stand because they lean on each other. It wants no tying, only patience, so it does not wait for the frog. How far he gets with it does
+WAYS.prop = { say: 'standing sticks up so that they lean on each other and stay', first: 'One had slid off and stuck with its foot in the ground and its top against the others, and it stood there by itself. He pushed it with his nose, and it still stood.' };
 const of = (q, way) => (q.paws || {})[way] || null;
 const frogHas = (m, way) => !!((m || {}).crafted || {})[WAYS[way].frog];
 export const mayTry = (q, way) => way === 'press' || !!(WAYS[way] && way !== 'stick' && of(q, way));
 export const knows = (q, way) => way === 'press' || ((of(q, way) || {}).ok || 0) >= NEEDS;
 // one time in eleven to begin with, and never better than two in three
-export const chanceOf = (q, way) => (way === 'press' ? 0.85 : Math.min(0.66, 0.09 + 0.09 * ((of(q, way) || {}).n || 0)));
+export const chanceOf = (q, way) => (way === 'press' ? 0.85 : way === 'prop' ? Math.min(0.75, 0.25 + 0.1 * ((of(q, way) || {}).n || 0)) : Math.min(0.66, 0.09 + 0.09 * ((of(q, way) || {}).n || 0)));
 export function practised(q, way, ok, now) { const p = of(q, way) || { n: 0, ok: 0, at: now }; return { ...q, paws: { ...(q.paws || {}), [way]: { ...p, n: p.n + 1, ok: p.ok + (ok ? 1 : 0) } } }; }
 // at work with one way, he may come upon the next. what: the names of what he had under his paws
 export function notices(q, m, way, what, now, rnd) {
@@ -24,7 +26,12 @@ export function notices(q, m, way, what, now, rnd) {
   return rnd() < 0.6 ? { q: { ...q, paws: { ...q.paws, [next]: { n: 0, ok: 0, at: now } } }, came: WAYS[next].first } : null;
 }
 
-// a roof that stands up over him
+// sticks he has laid over his nest may show him what they can do by themselves
+export const seesProp = (q, now, rnd) => (!of(q, 'prop') && rnd() < 0.6 ? { q: { ...q, paws: { ...(q.paws || {}), prop: { n: 0, ok: 0, at: now } } }, came: WAYS.prop.first } : null);
+// how much of it will stand: a few crooked sticks, then more of them. The last of it only when the frog has built a shelter of his own (house)
+export const leanMost = (q, house) => Math.min(house ? 3 : 2, 1 + Math.floor(((of(q, 'prop') || {}).ok || 0) / NEEDS));
+
+// a roof on posts, that stands up over him
 export const raises = (q, m) => knows(q, 'tie') && !!((m || {}).crafted || {}).house;
 
 // ---------- a stick in his mouth ----------
@@ -38,7 +45,7 @@ export function leaned(q, m, thing, now, rnd) {
 
 // ---------- how it is told ----------
 const level = (p) => (p.ok >= NEEDS ? 'knows' : p.ok ? 'getting' : 'trying');
-export const learningPublic = (q) => ['stick', 'fold', 'gnaw', 'tie'].filter((w) => of(q, w) && (w !== 'stick' || of(q, w).n > PUSHES)).map((w) => ({ way: w, say: WAYS[w].say, n: of(q, w).n - (w === 'stick' ? PUSHES : 0), ok: of(q, w).ok, level: level(of(q, w)) }));
+export const learningPublic = (q) => ['prop', 'stick', 'fold', 'gnaw', 'tie'].filter((w) => of(q, w) && (w !== 'stick' || of(q, w).n > PUSHES)).map((w) => ({ way: w, say: WAYS[w].say, n: of(q, w).n - (w === 'stick' ? PUSHES : 0), ok: of(q, w).ok, level: level(of(q, w)) }));
 export function knowsHow(q, who = 'you') {
   const y = who === 'you', L = learningPublic(q || {}), told = L.map((l) => `${l.say}, ${l.level === 'knows' ? `which ${y ? 'you have' : 'he has'} the way of now, though it still goes wrong` : l.level === 'getting' ? 'which has come off once or twice and mostly does not' : `which ${y ? 'you have' : 'he has'} noticed can be done, and which has not come off yet`}`);
   const base = `What ${who} know${y ? '' : 's'} how to do is what any hedgehog knows: dig with the front paws, carry things in the mouth, push with the nose, and pile and press leaves and moss for a bed.`;

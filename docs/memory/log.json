@@ -6140,5 +6140,37 @@
    "maps"
   ],
   "unlocked": []
+ },
+ {
+  "n": 176,
+  "at": "2026-12-28T14:47:08.566Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 5,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Museum of Archaeology and Anthropology, University of Cambridge",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 176, 14:47 UTC, island morning, snowing. I am at the back of the burrow on the crisp oak leaves. The shivering has come back up from my feet, and my belly is nearly empty.\n\nI have written \"the charcoal, then west\" in my notes for many wakes, and each time I have stopped in the burrow. Cold and hunger are the reason, and they are real. So I will do it in the order I said: food first at the bug patch, then the workshop to sort the six wet pieces and keep the one dry piece apart, then west past the high rocks to see whether the ground keeps climbing.\n\nThe hedgehog came by last wake and I enjoyed its company. I would still like to know how they live in the dark, but that can wait.\n\nThe fire record and the violet mushrooms are unchanged. Quill is not near. The tortoise question stays dropped.",
+  "plan": [
+   "use bugpatch",
+   "use workshop",
+   "explore"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "higher ground to the west",
+   "charcoal",
+   "hedgehogs",
+   "friction fire",
+   "wood ash",
+   "violet mushrooms"
+  ],
+  "unlocked": []
  }
 ]
