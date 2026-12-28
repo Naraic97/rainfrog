@@ -47,7 +47,7 @@ function brokenOff(talk, now) {
   return null;
 }
 export function warmthStep(sim, m, now, keep = 400) {
-  const p = life.pose(sim, now), wading = (['soak', 'swim'].includes(p.mode) && !hot(p)) || Math.hypot(p.x - life.PLACES.puddle.x, p.z - life.PLACES.puddle.z) < 1.5; if (wading) m = { ...m, dipAt: now }; // sitting quietly in the puddle is still sitting in the puddle
+  const p = life.pose(sim, now), wading = (['soak', 'swim'].includes(p.mode) && !hot(p)) || (Math.hypot(p.x - life.PLACES.puddle.x, p.z - life.PLACES.puddle.z) < 1.5 && !life.iced(sim, 'puddle')); if (wading) m = { ...m, dipAt: now }; // sitting quietly in the puddle is still sitting in the puddle
   const x = feel(sim, m, now), aim = clamp((x.f + 4) * 6.25), was = Number.isFinite(m.warm) ? m.warm : 70, dt = Math.min(1, (now - (m.warmAt || now)) / H), v = was + (aim - was) * (1 - Math.exp(-dt * (aim > was ? 3.2 : 1.5 * bitter(aim))));
   let events = m.events || [], needs = sim.needs, sim2 = sim, cold = m.coldNow || null; const say = (label, text = null) => { events = [...events, { t: now, kind: 'feeling', label, text }].slice(-keep); };
   const gentle = isSick(m, now) || (m.trip && !m.trip.over) ? 0.4 : 1, bite = Math.max(0, 38 - v) / 38 * gentle;

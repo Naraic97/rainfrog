@@ -1,16 +1,16 @@
 // The land behind the high ridge: the open heath with the leaning stone, the lake with its two brooks and the old alder, and the rough ground all along the coast from there round to the wood
 // and the marsh. Plain scenery from fixed seeds, given as it lies now (terrain.js has the shape of the ground). The frog cannot change this file.
-import { nearestLast, thins } from './thinned.js?v=20261221zzzzzzzzzzzzm';
-import { windy } from './breeze.js?v=20261221zzzzzzzzzzzzm';
-import { PLACES } from './life.js?v=20261221zzzzzzzzzzzzm';
-import { waterMaterial, withDepth } from './water.js?v=20261221zzzzzzzzzzzzm';
-import { inland, narrow } from './widen.js?v=20261221zzzzzzzzzzzzm';
-import { strip, runs } from './stream.js?v=20261221zzzzzzzzzzzzm';
-import { foliage } from './handmade.js?v=20261221zzzzzzzzzzzzm';
-import { leafOn } from './leaves.js?v=20261221zzzzzzzzzzzzm';
-import { makePeak, onPeak } from './peak.js?v=20261221zzzzzzzzzzzzm';
-import { TREES } from './trees.js?v=20261221zzzzzzzzzzzzm';
-import { heightAt, streamAt, lakeOut, brookAt, BROOKS, LAKE, ISLET, HEATH, LEANER, ALDER } from './terrain.js?v=20261221zzzzzzzzzzzzm';
+import { nearestLast, thins } from './thinned.js?v=20261221zzzzzzzzzzzzn';
+import { windy } from './breeze.js?v=20261221zzzzzzzzzzzzn';
+import { PLACES } from './life.js?v=20261221zzzzzzzzzzzzn';
+import { waterMaterial, withDepth } from './water.js?v=20261221zzzzzzzzzzzzn';
+import { inland, narrow } from './widen.js?v=20261221zzzzzzzzzzzzn';
+import { strip, runs } from './stream.js?v=20261221zzzzzzzzzzzzn';
+import { foliage } from './handmade.js?v=20261221zzzzzzzzzzzzn';
+import { leafOn } from './leaves.js?v=20261221zzzzzzzzzzzzn';
+import { makePeak, onPeak } from './peak.js?v=20261221zzzzzzzzzzzzn';
+import { TREES } from './trees.js?v=20261221zzzzzzzzzzzzn';
+import { heightAt, streamAt, lakeOut, brookAt, BROOKS, LAKE, ISLET, HEATH, LEANER, ALDER } from './terrain.js?v=20261221zzzzzzzzzzzzn';
 const near = (x, z, p) => Math.hypot(x - p.x, z - p.z), ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // the thin sandy ways over the heath: they come up from under the ridge, meet by the leaning stone and go on toward the sea and down to the brook
 const WAYS = [[[-26.8, -4.4], [-29, -5.4], [HEATH.x, HEATH.z], [-34.2, -8.6], [-35.4, -11.4]], [[HEATH.x, HEATH.z], [-32.8, -3], [-31, -0.6], [-30.6, 2]], [[-34.2, -8.6], [-31.4, -10.8], [-28.6, -12.4]]];
@@ -51,7 +51,7 @@ export function makeWest(THREE, { scene, sky, batch, std, lies, mark, standing, 
   }
 
   // ---- the lake ----
-  const lakeM = waterMaterial(THREE, { sky, shallow: 0x86bdb0, deep: 0x1f5a6e, clear: 0.62, wave: 0.12, scale: 1.5, foam: 0.12 });
+  const lakeM = waterMaterial(THREE, { sky, shallow: 0x86bdb0, deep: 0x1f5a6e, clear: 0.62, wave: 0.12, scale: 1.5, foam: 0.12, ice: 'lake', far: LAKE.deep });
   { const g = new THREE.RingGeometry(0.001, 1, 120, 30), p = g.attributes.position; g.rotateX(-Math.PI / 2); for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), k = Math.hypot(p.getX(i), p.getZ(i)); let rim = 0.8; while (rim < 1.3 && lakeOut(LAKE.x + Math.cos(a) * rim * LAKE.rx, LAKE.z + Math.sin(a) * rim * LAKE.rz) < 0.28) rim += 0.01; p.setXYZ(i, Math.cos(a) * k * rim * LAKE.rx, 0, Math.sin(a) * k * rim * LAKE.rz); } g.computeVertexNormals();
     const m = new THREE.Mesh(withDepth(THREE, g, LAKE.x, LAKE.z, LAKE.y, heightAt), lakeM); m.position.set(LAKE.x, LAKE.y, LAKE.z); m.renderOrder = 1; scene.add(m); lies('lakewater', 'lake', 0.02, 2.4, [{ x: LAKE.x + 1.5, y: LAKE.y, z: LAKE.z + 0.4 }], 1, false, true); }
   // round stones in the shallows and along the edge
