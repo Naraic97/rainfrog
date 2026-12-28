@@ -80,8 +80,9 @@ export function renderArt(view, L, el, ago) {
   for (const a of list) {
     const e = el('div', 'entry'), c = document.createElement('canvas'); c.width = 640; c.height = 480; c.style.cssText = 'width:100%;max-width:460px;border-radius:6px;display:block;margin:.3em 0'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', a.title || 'a picture');
     try { paint(c, a); } catch (err) { /* leave it blank */ }
-    e.append(el('h3', '', a.title || 'Untitled'), c, el('p', 'quiet', `${ago(a.at)}, ${a.where}, ${a.scratch ? 'scratched with' : 'with'} ${(a.with || []).join(' and ') || 'his claws'}.${a.gone ? ' It is gone now.' : a.fade > 0.25 ? ' The rain is taking it.' : ''}`));
+    e.append(el('h3', '', a.title || 'Untitled'), c, el('p', 'quiet', `${ago(a.at)}, ${a.where}, ${a.scratch ? 'scratched with' : 'with'} ${(a.with || []).join(' and ') || 'his claws'}.${a.rubbed ? ' He has rubbed it out.' : a.gone ? ' It is gone now.' : a.fade > 0.25 ? ' The rain is taking it.' : ''}`));
     if (a.mine) e.append(el('p', '', `“${a.mine}”`));
+    if (a.meaning) e.append(el('p', '', `What it means to him: “${a.meaning}”`));
     view.append(e);
   }
 }

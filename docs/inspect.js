@@ -66,7 +66,7 @@ function itemInfo(id, L) {
 }
 function artInfo(id, L) {
   const a = (L.art || []).find((x) => x.id === id); if (!a) return { title: 'A picture', now: ['It has faded away.'], rows: [], single: true };
-  return { title: a.title ? `“${a.title}”` : 'A picture', art: a, now: [a.mine || a.what || '', a.with ? `Made with ${Array.isArray(a.with) ? a.with.join(' and ') : a.with}.` : '', a.fade > 0.25 ? 'It is fading.' : ''].filter(Boolean), rows: a.at || a.t ? [[a.at || a.t, `made it ${{ wall: 'on the wall of his burrow', ground: 'on the ground' }[a.on] || 'on something of his'}`]] : [], single: true };
+  return { title: a.title ? `“${a.title}”` : 'A picture', art: a, now: [a.mine || a.what || '', a.meaning ? `What it means to him: “${a.meaning}”` : '', a.with ? `Made with ${Array.isArray(a.with) ? a.with.join(' and ') : a.with}.` : '', a.fade > 0.25 ? 'It is fading.' : ''].filter(Boolean), rows: a.at || a.t ? [[a.at || a.t, `made it ${{ wall: 'on the wall of his burrow', ground: 'on the ground' }[a.on] || 'on something of his'}`]] : [], single: true };
 }
 // a piece of flint is drawn again once it has got smaller
 const sizeSig = (m) => (!m ? '' : `${m.big ? `:${m.big},${m.n || 0}` : ''}${(m.parts || []).filter((p) => p.shape === 'chip').map((p) => `:${p.size}`).join('')}`);
