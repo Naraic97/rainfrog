@@ -10,10 +10,10 @@ import { foliage } from './handmade.js?v=20261221zzzzzzzzzzzzs';
 import { leafOn } from './leaves.js?v=20261221zzzzzzzzzzzzs';
 import { makePeak, onPeak } from './peak.js?v=20261221zzzzzzzzzzzzs';
 import { TREES } from './trees.js?v=20261221zzzzzzzzzzzzs';
-import { heightAt, streamAt, lakeOut, brookAt, BROOKS, LAKE, ISLET, HEATH, LEANER, ALDER } from './terrain.js?v=20261221zzzzzzzzzzzzs';
+import { heightAt, streamAt, lakeOut, brookAt, BROOKS, RILLS, FALLS, SINK, LAKE, ISLET, HEATH, LEANER, ALDER } from './terrain.js?v=20261221zzzzzzzzzzzzs';
 const near = (x, z, p) => Math.hypot(x - p.x, z - p.z), ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // the thin sandy ways over the heath: they come up from under the ridge, meet by the leaning stone and go on toward the sea and down to the brook
-const WAYS = [[[-26.8, -4.4], [-29, -5.4], [HEATH.x, HEATH.z], [-34.2, -8.6], [-35.4, -11.4]], [[HEATH.x, HEATH.z], [-32.8, -3], [-31, -0.6], [-30.6, 2]], [[-34.2, -8.6], [-31.4, -10.8], [-28.6, -12.4]]];
+const WAYS = [[[-26.8, -4.4], [-31.4, -5], [HEATH.x, HEATH.z], [-38.7, -7.2], [-39.9, -10]], [[HEATH.x, HEATH.z], [-37.3, -1.6], [-35.5, 0.8], [-35.2, 3.6]], [[-38.7, -7.2], [-35.9, -9.4], [-33.1, -11]]];
 export function heathWay(x, z) { let d = 9; for (const W of WAYS) for (let i = 0; i < W.length - 1; i++) { const [ax, az] = W[i], [bx, bz] = W[i + 1], dx = bx - ax, dz = bz - az, u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); d = Math.min(d, Math.hypot(x - ax - dx * u, z - az - dz * u)); } return d + 0.12 * Math.sin(x * 2.3 + z * 1.9); }
 const heathy = (x, z) => 1 - ease(4.6, 7.6, Math.hypot(x - HEATH.x, (z - HEATH.z) * 0.74) + 0.4 * Math.sin(x * 1.3 + z * 0.7));
 // the colour of the ground there (multiplies the grass green)
@@ -76,6 +76,18 @@ export function makeWest(THREE, { scene, sky, batch, std, lies, mark, standing, 
   const beds = BROOKS.flatMap((B) => some(130, 400, () => { const k = rand() * (B.length - 1.01), i = Math.floor(k), a = B[i], b = B[i + 1], L = Math.hypot(b.x - a.x, b.z - a.z) || 1, o = (rand() - 0.5) * 1.3, x = a.x + (b.x - a.x) * (k - i) - ((b.z - a.z) / L) * o, z = a.z + (b.z - a.z) * (k - i) + ((b.x - a.x) / L) * o; return lakeOut(x, z) < -0.3 ? null : at(x, z, { sx: 0.5 + rand() * rand() * 1.7, sy: 0.4 + rand() * 0.3, sz: 0.5 + rand() * 0.8, ry: rand() * 6, c: pick(greys) }); })); batch(peb, std(0xffffff), beds, true); lies('cobbles', 'lake', 0.05, 0.16, beds, 5, false, true);
   const tex = runs(THREE, rand), brookM = new THREE.MeshStandardMaterial({ map: tex, transparent: true, opacity: 0.86, roughness: 0.16, metalness: 0.08 });
   for (const B of BROOKS) scene.add(strip(THREE, B.map((p) => ({ x: p.x, y: p.y - 0.03, z: p.z })), (i) => 0.42 * (0.85 + 0.2 * Math.sin(i * 1.7)) * Math.min(1, 0.4 + i / 5), brookM));
+  // ---- off the mountain: thin threads over the rock, the fall where two of them meet, and the pool it drops into ----
+  const down = (L, n = 14) => L.slice(1).flatMap((b, i) => Array.from({ length: n }, (_, k) => { const a = L[i], u = k / n, x = a.x + (b.x - a.x) * u, z = a.z + (b.z - a.z) * u; return { x, z, y: heightAt(x, z) + 0.09 }; }));
+  for (const R of RILLS) scene.add(strip(THREE, down(R), (i) => 0.13 + 0.03 * Math.sin(i * 1.1), brookM));
+  // (it leaps clear of the rock where the face falls back, and lies over the ribs of it where they stand out)
+  const drop = down([FALLS.lip, FALLS.pool], 30), y0 = drop[0].y, y1 = heightAt(FALLS.pool.x, FALLS.pool.z) + 0.1; for (let i = 0; i < drop.length; i++) { const u = i / (drop.length - 1); drop[i].y = Math.max(drop[i].y + 0.16, y0 + (y1 - y0) * u * u); }
+  scene.add(strip(THREE, drop, (i) => 0.26 + 0.008 * i + 0.04 * Math.sin(i * 1.7), new THREE.MeshStandardMaterial({ map: tex, color: 0xeaf6fa, emissive: 0x6d8a94, emissiveIntensity: 0.35, transparent: true, opacity: 0.94, roughness: 0.2, side: THREE.DoubleSide })));
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(0.95, 18).rotateX(-Math.PI / 2), brookM); pool.position.set(FALLS.pool.x, heightAt(FALLS.pool.x, FALLS.pool.z) + 0.07, FALLS.pool.z); scene.add(pool);
+  // where it goes under: dark wet stones round a hole in the bed
+  const sink = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), std(0x55585a, { flatShading: true }), 7); for (let i = 0; i < 7; i++) { const a = 0.5 + i * 0.75, x = SINK.x + Math.cos(a) * 0.55, z = SINK.z + Math.sin(a) * 0.55, k = 0.17 + 0.05 * Math.sin(i * 2.3); sink.setMatrixAt(i, new THREE.Matrix4().makeScale(k, k * 0.7, k).setPosition(x, heightAt(x, z) + k * 0.2, z)); } scene.add(sink);
+  const froth = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: 0xf4fbfd, emissive: 0x8aa4ad, emissiveIntensity: 0.3, roughness: 0.6 }), 26), M = new THREE.Matrix4(), Q = new THREE.Quaternion();
+  for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.09 * Math.sqrt(i), x = FALLS.pool.x + Math.cos(a) * r, z = FALLS.pool.z - 0.25 + Math.sin(a) * r * 0.55, k = 0.13 - i * 0.003; froth.setMatrixAt(i, M.compose(new THREE.Vector3(x, heightAt(x, z) + 0.1, z), Q, new THREE.Vector3(k, k * 0.6, k))); }
+  scene.add(froth);
 
   // ---- the rough ground along the new coast ----
   const fresh = (x, z) => { const p = narrow(x, z); return Math.hypot(p.x, p.z) > 22.6; }, anywhere = (lo) => { const a = rand() * 6.283, r = Math.sqrt(rand()) * 32.4, x = -5 + Math.cos(a) * r, z = Math.sin(a) * r; return inland(x, z) > lo && !(x > 14 && Math.abs(z) < 19) && fresh(x, z) && dry(x, z) ? [x, z] : null; };

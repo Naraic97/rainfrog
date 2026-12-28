@@ -6569,7 +6569,7 @@ test('what never was is taken out of his record once, and what he wanted to try 
 
 test('the island is round, the east of it is as it was, and the heath and the lake lie on dry ground out west', async () => {
   const T = await import('../docs/terrain.js'), S = await import('../docs/standing.js');
-  for (let a = 0; a < 6.28; a += 0.05) { const at = (r) => T.heightAt(life.LAND.x + Math.cos(a) * r, life.LAND.z + Math.sin(a) * r); assert.ok(at(36.5) < T.SEA_Y, `sea all round, ${a}`); if (Math.abs(a - 1.36) > 0.12 && Math.abs(a - 2.13) > 0.12) assert.ok(at(29) > T.SEA_Y || T.lakeOut(life.LAND.x + Math.cos(a) * 29, life.LAND.z + Math.sin(a) * 29) < 0, `land all round, ${a}`); }
+  for (let a = 0; a < 6.28; a += 0.05) { const at = (r) => T.heightAt(life.LAND.x + Math.cos(a) * r, life.LAND.z + Math.sin(a) * r); assert.ok(at(life.LAND.r + 0.7) < T.SEA_Y, `sea all round, ${a}`); if (Math.abs(a - 1.36) > 0.12 && Math.abs(a - 2.13) > 0.12) assert.ok(at(29) > T.SEA_Y || T.lakeOut(life.LAND.x + Math.cos(a) * 29, life.LAND.z + Math.sin(a) * 29) < 0, `land all round, ${a}`); }
   for (const id of ['shore', 'sands']) { const p = life.PLACES[id], q = life.DRAWN[id]; assert.ok(Math.abs(T.heightAt(p.x, p.z) - T.drawn.heightAt(q.x, q.z)) < 0.02, id); }
   for (const id of ['heath', 'lake']) { const p = life.standAt(id), h = T.heightAt(p.x, p.z); assert.ok(h > 0 && h < 1.2, `${id} ${h}`); assert.ok(life.farOut(p)); assert.ok(!life.DRAWN[id]); const c = life.SHELTERS[id]; assert.ok(S.STANDING.every(([x, z, r]) => Math.hypot(x - c.x, z - c.z) > Math.min(r, 0.75)), `there is room in the shelter at ${id}`); }
   for (const id of ['burrow', 'pond', 'cafe', 'ridge', 'marsh', 'wood', 'shore', 'sands']) assert.ok(!life.farOut(life.standAt(id)), id);
@@ -6578,7 +6578,7 @@ test('the island is round, the east of it is as it was, and the heath and the la
 
 test('a long way out he stops to look at new ground, goes quicker once he knows it, and does not set out empty, worn out or shivering', () => {
   const t = Date.parse('2026-12-27T01:30:00Z'), full = { belly: 80, rest: 80, social: 80, curiosity: 60, comfort: 80 }, base = { ...life.initialState(t, 7), found: ['ridge', 'heath', 'lake'], needs: full, pos: { x: 6, z: -3.5 }, weather: { kind: 'clear', tempC: 8, windKmh: 5 } }, trip = (s, i) => life.advance({ ...s, queue: [i] }, t + 1000).state.act, mins = (a) => (a.end - a.start) / 60_000;
-  for (const [place, most] of [['heath', 9], ['lake', 6]]) {
+  for (const [place, most] of [['heath', 10], ['lake', 6]]) {
     const first = trip(base, { a: 'go', place }), halts = first.segs.filter((g) => g.halt); assert.ok(halts.length >= 1 && mins(first) < most, `${place} ${mins(first)}`);
     const s = life.advance({ ...base, queue: [{ a: 'go', place }] }, first.end + 1000).state; for (const h of halts) assert.ok(life.trodLately(s, h.at)); const again = trip({ ...base, trod: { ...s.trod, [life.squareOf(life.standAt(place))]: t } }, { a: 'go', place }); assert.ok(mins(again) < mins(first) * 0.5, `${place} again ${mins(again)}`);
     assert.equal(trip({ ...base, pos: life.standAt(place) }, { a: 'use', place: 'burrow' }).segs.filter((g) => g.halt).length, 0); // and straight home
@@ -7613,6 +7613,16 @@ test('a try that sows seeds goes through with other things in his pack', async (
   const B = await import('./src/brain.js'), at = (x, z) => ({ ...life.initialState(T0), pos: { x, z }, weather: { kind: 'overcast', tempC: 8 } }), seeds = { id: 'p1', name: 'three small hard seeds', note: '', at: T0, uses: 0 }, flint = { id: 'p2', name: 'a flint', note: '', at: T0, uses: 0 }, m = { ...B.emptyMind(T0), pack: [seeds, flint], creations: [], lessons: [] };
   const r = await B.resolveTry(at(1, 2), m, { ids: ['p1'], intent: 'press the seeds into the soil' }, T0, {}, null, async () => { throw new Error('off'); });
   assert.ok(!r.problem, r.problem); assert.deepEqual(r.m.pack.map((i) => i.id), ['p2']); assert.equal(r.m.creations.length, 1);
+});
+
+test('the stream begins as a waterfall on the mountain, and he is told of it only when he stands below it', async () => {
+  const { waterStep, waterLines } = await import('./src/water.js'), T = await import('../docs/terrain.js'), life = await import('../docs/life.js'), at = Date.now();
+  assert.ok(!life.steepAt(T.FALLS.foot), 'he can get there');
+  const B = T.BROOKS[2]; assert.ok(Math.hypot(B.at(-1).x - T.SINK.x, B.at(-1).z - T.SINK.z) < 0.1 && B[0].y > B.at(-1).y, 'it runs down to where it sinks among the stones');
+  for (const [a, b] of [[T.RILLS[0], T.RILLS[1]]]) assert.ok(Math.hypot(a.at(-1).x - b.at(-1).x, a.at(-1).z - b.at(-1).z) < 0.01, 'the two threads meet at the top of the fall');
+  const here = { ...life.initialState(at), pos: { ...T.FALLS.foot }, act: null }, away = { ...here, pos: { x: 5, z: -4 } };
+  assert.doesNotMatch(waterLines(away, {}, at).join(' '), /old ice/); assert.match(waterLines(here, {}, at).join(' '), /old ice/);
+  const m = waterStep(here, { events: [] }, at).m; assert.ok(m.source); assert.equal(waterStep(here, m, at + 3600_000).m.events.filter((e) => /waterfall/.test(e.label)).length, 1);
 });
 
 {

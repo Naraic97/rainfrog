@@ -90,7 +90,7 @@ export const TREES = [...HOME_TREES.map((t, i) => ({ ...t, id: `t${i + 1}` })), 
 // the trees of the deep wood are not so tall that a mountain looks small beside them
 for (const t of TREES) if (t.big) for (const k of ['s', 'thick', 'tall']) t[k] *= 0.72;
 // none on the bare rock of the high peak, nor in the middle of the way up it
-{ const gone = TREES.filter((t) => near(t.x, t.z, PEAK) < PEAK.r + 1 && (t.y > 4 || peakWay(t.x, t.z).d < 0.95)); for (const t of gone) TREES.splice(TREES.indexOf(t), 1); }
+{ const gone = TREES.filter((t) => (near(t.x, t.z, PEAK) < PEAK.r + 1 && (t.y > 4 || peakWay(t.x, t.z).d < 0.95)) || (t.kind !== "beech" && near(t.x, t.z, PEAK) < PEAK.r + 2.2) || near(t.x, t.z, ALDER) < 1.6); for (const t of gone) TREES.splice(TREES.indexOf(t), 1); } // (the foot of the mountain is kept clear, to walk round)
 export const treeById = (id) => TREES.find((t) => t.id === id) || null;
 
 // ---------- how they look ----------

@@ -12,7 +12,7 @@ import { wildFrogStep } from './wildfrog.js';
 import { lookBack } from './trip.js';
 import { worldStep } from './worldstep.js';
 import { save, saveStep, listSaves, restore } from './saves.js';
-import { spaced } from '../../docs/widen.js';
+import { spaced, stretched } from '../../docs/widen.js';
 import { lookOver } from './watcher.js';
 import { journeyPublic } from './journey.js';
 import { folkTalk } from './minds.js';
@@ -57,6 +57,8 @@ export class Frog {
     let m = (await s.get('mind')) || emptyMind();
     // the land was spaced out: all that is his is moved along with it, once, and a copy of how it was is kept (docs/widen.js)
     if (sim && !(sim.spaced && m.spaced)) { await save(s, sim, m, Date.now(), 'before'); sim = spaced(sim); m = spaced(m); await s.put('sim', sim); await s.put('mind', m); }
+    // later the west was given more room, and what lay round the mountain, the lake and the heath went with it
+    if (sim && !(sim.stretched && m.stretched)) { await save(s, sim, m, Date.now(), 'before'); sim = stretched(sim); m = stretched(m); await s.put('sim', sim); await s.put('mind', m); }
     const base = this.env.PAGES_BASE;
     const file = await getJson(`${base}/memory/world-state.json`);
     const wakeInfo = await getJson(`${base}/memory/state.json`);
