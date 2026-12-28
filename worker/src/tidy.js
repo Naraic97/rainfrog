@@ -26,11 +26,14 @@ export function feelFor(m, said) {
   return { ...m, pack: (m.pack || []).map((i) => ({ ...put(i), weighed: true })), out: by.size ? (m.out || []).map((i) => (i.wild ? i : put(i))) : m.out, ...(by.size && m.workshop ? { workshop: { ...m.workshop, items: m.workshop.items.map(put) } } : {}) };
 }
 export const askDear = (m) => ((m.pack || []).length ? ['=== MATTERS TO ME ===  (optional: things in your pack that matter to you, whatever your reason. What matters to you goes home with you to the burrow. What you want to have on you wherever you go stays on you. When you are not using them, materials and everything else go on a shelf in the workshop, where you can always fetch them. One line for each)', 'p1 | burrow, with me, or no if it does not matter any more | why, in a few words'] : []);
-const headOf = (n) => (lower(n).replace(/^.*\b(?:pieces?|scraps?|lumps?|bits?|bundles?|heaps?|tufts?|flakes?|pads?|sheets?|loops?|few) of /, '').replace(/\b(?:of|with|in|on|from|tied|lashed|called)\b.*$/, '').match(/[a-z]+/g) || []).at(-1) || '';
+const headOf = (n) => (lower(n).split(',')[0].replace(/^.*\b(?:pieces?|scraps?|lumps?|bits?|bundles?|heaps?|tufts?|flakes?|pads?|sheets?|loops?|few) of /, '').replace(/\b(?:of|with|in|on|from|tied|lashed|called)\b.*$/, '').match(/[a-z]+/g) || []).at(-1) || '';
+// of what he is at over many days, what it needs now: what it is, what he lacks for it, and the last thing he did if that was a short while ago. Everything he ever tried for it is written down
+// there as well, and once that counted he kept every cup, chip and peg of it on him for good
+const nowIn = (p, now) => [p.name, p.next, ...(p.lacks || []).filter((l) => !l.got && !l.done).map((l) => l.text), ...(p.steps || []).slice(-1).filter((s) => now - s.at < IDLE).map((s) => s.did)].filter(Boolean).join(' ');
 // what he has no use for in what he is doing now
 // sorting: he has sat down at home to go through his pack, so what he put in it an hour ago is weighed up as well
 export function idle(m, now, sorting = false) {
-  const pack = m.pack || [], t = (m.thoughts || []).at(-1), said = lower([t && now - t.at < 2 * H ? t.text : '', ...openOnes(m).map((p) => JSON.stringify(p))].join(' ')), busy = JSON.stringify([m.pendingTry || 0, m.tryNext || [], m.pendingDraw || 0, m.hands || 0]);
+  const pack = m.pack || [], t = (m.thoughts || []).at(-1), said = lower([t && now - t.at < 2 * H ? t.text : '', ...openOnes(m).map((p) => nowIn(p, now))].join(' ')), busy = JSON.stringify([m.pendingTry || 0, m.tryNext || [], m.pendingDraw || 0, m.hands || 0]);
   const wait = sorting ? 0.5 * H : pack.length >= roomOf(m) - 1 ? H : IDLE;
   return pack.filter((i) => { const h = headOf(i.name).replace(/s$/, ''); return i.weighed && !(i.dear && i.dear.on) && !i.sewn && !isCarrier(i) && !i.ember && !i.flame && now - Math.max(i.at || 0, i.tookAt || 0, i.lastUsedAt || 0) > wait && !busy.includes(`"${i.id}"`) && !(h.length > 2 && new RegExp(`\\b${h}s?\\b`).test(said)); });
 }

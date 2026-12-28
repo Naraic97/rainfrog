@@ -7454,3 +7454,19 @@ test('a go at the fire is played as the spinning it was, and wet charcoal is not
   const old = { t: 1, ids: ['p2', 'p5'], names: ['a lump of clay', 'a pale stick, very light'], intent, what, sc: { act: 'dip', n: 0, hard: 1, end: 'same', work: S.asWas(pack[2]), tool: S.asWas(clay) } }; seen(S.scenesPublic({ pack: [...pack, clay], tries: [old] })[0]);
   const F = await import('./src/flames.js'), m = { pack: [...pack, clay] }, q = F.asFire(m, { ids: ['p2', 'p5'], intent }); seen(S.sceneOf(m, q, q.ids.map((id) => m.pack.find((i) => i.id === id)), { what }));
 });
+
+test('what a fire stands on: a bare damp stone cracks, a bed of clay saves it and bakes, and the replay shows both', async () => {
+  const Ft = await import('./src/footing.js'), L = await import('./src/legs.js'), TN = await import('../docs/turns.js'), I = (id, name, o = {}) => ({ id, name, note: '', at: T0, uses: 0, wet: 5, ...o }), stone = I('a', 'a smooth flat stone', { wet: 60 }), clay = I('b', 'a lump of clay'), peg = I('c', 'rough wooden pegs'), pale = I('d', 'a pale stick, very light'), bow = I('e', 'a small strung bow'), kit = [stone, clay, peg, pale, bow];
+  const both = 'spin the peg in the notch of the pale stick with the bow, on the flat stone with a bed of clay under it';
+  assert.deepEqual([Ft.footing(both, kit).stone, Ft.footing(both, kit).bed.of], [stone, 'clay']); assert.equal(Ft.footing('spin the peg with the bow, the flat stone pressed on top of it', kit), null); assert.equal(Ft.footing(both, [peg, pale, bow]), null, 'what he has not got is not there');
+  assert.equal(Ft.footing('spin the peg on the flat stone without a bed of clay', kit).bed, undefined);
+  const legs = L.legsOf(both, kit, 'It smoked.'), P = TN.posed({ at: 5, legs, mood: 'curious' }, { leg: 0, part: 'do', h: 0.3, i: 1, n: 5, go: 1 }, 1); assert.equal(legs.at(-1).work.id, 'd'); assert.ok(P.put.slab.y < P.put.bed.y && P.put.bed.y < P.put.id.y, 'the stone lowest, the clay on it, and the wood on that');
+  const fire = (foot) => ({ id: 'f1', x: 1, z: 1, state: 'flames', fuel: 2, burnt: 1.2, at: T0, on: Ft.under(foot).on }), bare = fire({ stone }), bedded = fire({ stone, bed: { of: 'clay', item: clay } });
+  const bang = Ft.stoneStep(bare, 1, -1, () => 0.1); assert.ok(bang.bang && bang.f.on.split && bang.f.fuel < 2); assert.ok(!Ft.stoneStep(bedded, 1, -1, () => 0).bang); assert.ok(!Ft.stoneStep(fire({ stone: { ...stone, wet: 5 } }), 0.5, 12, () => 0.1).bang, 'a dry stone mostly holds');
+  const names = (f) => Ft.cooled({ ...f, state: 'out' }, T0).left.map((i) => i.name); assert.equal(names(bang.f).length, 2); assert.ok(names(bang.f).every((n) => /half/.test(n))); assert.deepEqual(names(bedded), ['a smooth flat stone', 'a flat crust of baked clay']); assert.equal(Ft.cooled({ ...bedded, state: 'out' }, T0).f.on, undefined, 'and only once');
+});
+
+test('what he once used for a long project does not stay in his pack for good', async () => {
+  const Ty = await import('./src/tidy.js'), old = T0 - 30 * 3600_000, it = (id, name) => ({ id, name, note: '', at: old, uses: 1, weighed: true }), p = { id: 'k1', name: 'a steady fire from the bow drill', is: 'open', at: old, lacks: [], steps: [{ at: old, did: 'spin the peg in the stone cup', came: 'the flint chips lay there', made: [] }] }, m = { pack: [it('p1', 'stone cup'), it('p2', 'a few flint chips'), it('p3', 'a small strung bow')], projects: { n: 1, list: [p] }, thoughts: [] };
+  assert.deepEqual(Ty.idle(m, T0).map((i) => i.id), ['p1', 'p2'], 'the bow belongs to what he is at'); assert.deepEqual(Ty.idle({ ...m, projects: { n: 1, list: [{ ...p, steps: [{ ...p.steps[0], at: T0 - 600_000 }] }] } }, T0).map((i) => i.id), ['p2'], 'and so does the cup, if he was using it just now');
+});
