@@ -80,19 +80,37 @@ test('food that was just eaten is gone for a while, but nothing else makes him w
 
 test('it sleeps because it is tired, at night, and not by the clock', () => {
   const at = (h, rest) => ({ ...initialState(Date.UTC(2026, 11, 18, 12) + h * 15 * MIN, 1, []), needs: { belly: 90, rest, social: 90, curiosity: 90, comfort: 90 } }); // h: the hour on the island
-  assert.equal(sleepy(at(12.8, 95)), false, 'not in the middle of the day with nothing wrong'); assert.equal(sleepy(at(12.8, 50)), false); assert.equal(sleepy(at(12.8, 15)), true, 'worn out'); assert.equal(sleepy(at(23.5, 95)), false, 'not when he is not tired, night or no'); assert.equal(sleepy(at(23.5, 70)), true);
-  let s = at(23.2, 65); const r = advance(s, s.t + 6 * MIN).state, p = pose(r, s.t + 6 * MIN);
+  assert.equal(sleepy(at(12.8, 95)), false, 'not in the middle of the day with nothing wrong'); assert.equal(sleepy(at(12.8, 50)), false); assert.equal(sleepy(at(12.8, 15)), true, 'worn out'); assert.equal(sleepy(at(23.5, 95)), false, 'not when he is not tired, night or no'); assert.equal(sleepy(at(23.5, 70)), false, 'rested even deep into night'); assert.equal(sleepy(at(23.5, 60)), false); assert.equal(sleepy(at(23.5, 59)), true);
+  assert.equal(sleepy(at(21, 55)), false); assert.equal(sleepy(at(21, 51)), true);
+  const withPlan = (rest, a = 'work') => ({ ...at(23.5, rest), queue: [{ a, x: 2, z: 3 }] });
+  assert.equal(sleepy(withPlan(50)), false, 'may finish a concrete plan first'); assert.equal(sleepy(withPlan(44)), true, 'even work cannot stave off real tiredness'); assert.equal(sleepy(withPlan(50, 'wait')), true, 'idle waiting is not a reason to put sleep off');
+  assert.equal(sleepy({ ...at(23.5, 55), queue: [{ a: 'go', place: 'burrow' }] }), true);
+  assert.equal(sleepy({ ...at(23.5, 40), needs: { ...at(23.5, 40).needs, belly: 5 } }), false, 'extreme hunger still comes first');
+  let s = at(23.2, 55); const r = advance(s, s.t + 6 * MIN).state, p = pose(r, s.t + 6 * MIN);
   assert.equal(p.sleeping, true); assert.equal(p.mode, 'sleep'); assert.match(p.label, /asleep/); approx(p.x, PLACES.burrow.x, 1e-6);
   const later = advance(r, s.t + 20 * MIN).state; assert.equal(pose(later, s.t + 20 * MIN).sleeping, false); assert.ok(later.needs.rest > 90);
   assert.equal(sleepFor(99), 10 * MIN); assert.equal(sleepFor(0), 24 * MIN);
-  // over some days: about once a night, and never by day unless he is worn out
-  s = initialState(Date.UTC(2026, 11, 18, 14), 7, []); let sleeps = [], was = false; for (let t = s.t; t < Date.UTC(2026, 11, 21, 14); t += MIN) { s = advance(s, t).state; const on = !!(s.act && s.act.kind === 'sleep'); if (on && !was) sleeps.push([t, s.needs.rest, daylight(t)]); was = on; }
-  assert.ok(sleeps.length >= 7 && sleeps.length <= 16, String(sleeps.length)); assert.ok(sleeps.every(([, rest, day]) => rest < 79 && (day < 0.3 || rest < 22)), JSON.stringify(sleeps));
+  // A full sleep can restore more than one island day's drain. He may skip a night
+  // rather than sleep just because it is dark; verify the actual rest reserve too.
+  s = initialState(Date.UTC(2026, 11, 18, 14), 7, []); let sleeps = [], wakes = [], was = false, lowest = 100;
+  for (let t = s.t; t < Date.UTC(2026, 11, 21, 14); t += MIN) {
+    const prior = s.needs.rest; s = advance(s, t).state; const on = s.act?.kind === 'sleep';
+    if (on && !was) sleeps.push([t, prior, daylight(t)]);
+    if (!on && was) wakes.push(s.needs.rest);
+    lowest = Math.min(lowest, s.needs.rest); was = on;
+  }
+  assert.ok(sleeps.length >= 4 && sleeps.length <= 9, String(sleeps.length));
+  assert.ok(sleeps.every(([, rest, day]) => rest < 61 && (day < 0.3 || rest < 23)), JSON.stringify(sleeps));
+  assert.ok(lowest > 35, 'he never gets worn out in ordinary life');
+  assert.ok(wakes.every((rest) => rest >= 90), JSON.stringify(wakes));
+  // In the reported state he is lonely but well rested: his next action is not sleep.
+  const lonely = { ...at(23.5, 86), needs: { ...at(23.5, 86).needs, social: 21 }, queue: [{ a: 'use', place: 'mailbox' }] };
+  assert.equal(advance(lonely, lonely.t + 1000).state.act.kind, 'use');
 });
 
 test('tired at night, he goes to bed when he has finished what he is at', () => {
   const start = Date.UTC(2026, 11, 18, 11, 40, 0);
-  const s = initialState(start, 1, []); s.needs.rest = 73;
+  const s = initialState(start, 1, []); s.needs.rest = 55;
   s.queue = [{ a: 'wait', minutes: 15 }];
   const r = advance(s, Date.UTC(2026, 11, 18, 12, 0, 0)).state;
   void r; assert.equal(pose(advance(s, start + 4 * MIN).state, start + 4 * MIN).sleeping, false, 'he finishes first'); assert.equal(pose(advance(s, start + 10 * MIN).state, start + 10 * MIN).sleeping, true);

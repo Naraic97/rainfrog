@@ -449,11 +449,21 @@ export function partOfDay(t) {
   if (h >= 17.5 && h < 20) return 'dusk';
   return 'night';
 }
-// He sleeps because he is tired, and night is when it comes over him: by day he has to be worn out for it. No clock sends him to bed.
+// Night makes sleep more appealing, but a rested frog is not sent to bed by the clock.
+// The body and the words used in his prompt agree on what well rested means.
+export const WELL_RESTED = 60;
+const SLEEP_SHOULDER = 52, SLEEP_WHILE_BUSY = 45, SLEEP_WORN_OUT = 22;
+const purposefulNext = (s) => {
+  const q = (s.queue || []).find((x) => x && !['say', 'think'].includes(x.a));
+  return !!q && !q.idle && !q.warmup && ['go', 'use', 'walk', 'explore', 'touch', 'play', 'greet', 'work', 'snack'].includes(q.a) && q.place !== 'burrow';
+};
 export function sleepy(s) {
   const h = minutesOfDay(s.t) / 60, rest = s.needs.rest;
   if (s.needs.belly < 12 && rest > 6) return false; // an empty belly keeps him up
-  return rest < (h >= 23 || h < 5 ? 78 : h >= 20.5 || h < 5.5 ? 72 : 22);
+  const threshold = h >= 23 || h < 5 ? WELL_RESTED : h >= 20.5 || h < 5.5 ? SLEEP_SHOULDER : SLEEP_WORN_OUT;
+  // At an action boundary he may finish his intended business before bed.
+  // Once he is properly tired, or has no worthwhile next step, sleep comes first.
+  return rest < (purposefulNext(s) ? Math.min(threshold, SLEEP_WHILE_BUSY) : threshold);
 }
 // the more tired he is the longer it is, from ten real minutes to twenty-four
 export const sleepFor = (rest) => Math.round(Math.max(10, Math.min(24, (100 - rest) / 3))) * MIN;

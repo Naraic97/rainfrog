@@ -642,7 +642,7 @@ const hhmm = (t) => new Date(t).toISOString().slice(11, 16);
 export function feels(needs = {}) {
   const n = (k) => (Number.isFinite(needs[k]) ? needs[k] : 60), out = [];
   if (n('belly') < 18) out.push('You are very hungry and it is hard to think of much else'); else if (n('belly') < 40) out.push('You are hungry, and there is not much in your belly'); else if (n('belly') < 58) out.push('What you ate last has gone down, and you could eat again'); else if (n('belly') >= life.FULL) out.push('Your belly is comfortably full; you are not hungry'); else out.push('You have enough in your belly for now');
-  if (n('rest') < 18) out.push('Your eyes keep closing by themselves'); else if (n('rest') < 38) out.push('You are tired'); else if (n('rest') >= 60) out.push('You are awake and well rested');
+  if (n('rest') < 18) out.push('Your eyes keep closing by themselves'); else if (n('rest') < 38) out.push('You are tired'); else if (n('rest') >= life.WELL_RESTED) out.push('You are awake and well rested'); else out.push('You have been awake for a while; you can still do things, but you could rest later');
   if (n('comfort') < 18) out.push('Your skin is tight and sore and nowhere feels right'); else if (n('comfort') < 38) out.push('Your skin feels a bit dry and uncomfortable');
   if (n('social') < 18) out.push('It has been very quiet, and you are lonely'); else if (n('social') < 40) out.push('You miss company; it has been too quiet and you would like someone to be with');
   if (n('curiosity') < 38) out.push('You feel restless and would like something to hold your attention');
