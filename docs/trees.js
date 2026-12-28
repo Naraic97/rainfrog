@@ -7,7 +7,7 @@ import { narrow, moved, inland } from './widen.js?v=20261221zzzzzzzzzzzzc';
 import { sheds, leafOn, turned, buds, catkins, leafShape, AUTUMN } from './leaves.js?v=20261221zzzzzzzzzzzzc';
 import { branches } from './branches.js?v=20261221zzzzzzzzzzzzc';
 const { heightAt, plainHeight, sandy, nearWater, underBuilding, STREAM } = drawn; // the dice were thrown on the first drawing of the island, so that every tree is still the same tree. They are moved to where they stand now at the end (TREES)
-export const AIR = { blob: { lean: 0.17, flutter: 0.022 }, strand: { lean: 0.17, hang: 0.34, up: -1 }, cone: { lean: 0.06, hang: 0.3, flutter: 0.012 } }; // what of a tree gives in the wind (breeze.js)
+export const AIR = { blob: { lean: 0.17, flutter: 0.022 }, strand: { lean: 0.17, hang: 0.34, up: -1 }, bare: { hang: 0.17, up: -1 }, tail: { hang: 0.05, up: -1 }, cone: { lean: 0.06, hang: 0.3, flutter: 0.012 } }; // what of a tree gives in the wind (breeze.js)
 // the paths people (and frogs) wear: from the middle to each place that is used
 export const PATHS = [['burrow'], ['bugpatch'], ['puddle'], ['hill'], ['mailbox'], ['pond']].map(([id]) => ({ a: { x: 0, z: 0 }, b: PLACES[id] })).concat([{ a: { x: 0, z: 0 }, b: CAFE.doorOut }]); // the cafe path ends at its door
 export function pathDistance(x, z) {
@@ -72,7 +72,7 @@ export const WILD_TREES = (() => {
 for (let i = 0; i < WILD_TREES.length; i++) wildDice(); // (one throw each that used to pick their greens)
 export const TREES = [...HOME_TREES.map((t, i) => ({ ...t, id: `t${i + 1}` })), ...WILD_TREES.map((t, i) => ({ ...t, id: `t${i + 47}` }))].filter((t) => !t.off).map((t) => {
   const kind = kindFor(t, Number(t.id.slice(1))), k = KINDS[kind], s = kind === 'hazel' ? Math.min(t.s, 1.25) : t.s, up = kind === 'hazel' ? 0 : kind === 'yew' || kind === 'willow' ? t.up * 0.6 : t.up;
-  return { ...moved(t), kind, s, up, thick: 0.26 * s * k.wide, tall: (k.h + up) * s };
+  const at = moved(t); return { ...at, y: groundAt(at.x, at.z), kind, s, up, thick: 0.26 * s * k.wide, tall: (k.h + up) * s };
 });
 // and on the ground that was not on that drawing, given as they stand now, with dice of their own: the wood goes on to the north, willows and birches stand by the lake and along the
 // brooks, a few small pines and birches on the heath where the wind lets them, and here and there one between
@@ -143,7 +143,7 @@ export function burnMarks(t, b, ground) {
 }
 export function makeTrees(THREE, scene, windy = null) {
   const up = (g) => { g.translate(0, 0.5, 0); return g; };
-  const geos = { trunk: up(new THREE.CylinderGeometry(0.085, 0.135, 1, 14)), limb: up(new THREE.CylinderGeometry(0.028, 0.048, 1, 6)), blob: leafy(THREE, [[0, 0, 0, 0.6]], 84, 0.15, 3), cone: lit(THREE, new THREE.ConeGeometry(0.55, 0.95, 16, 3), 0.62, 1.12), strand: new THREE.CylinderGeometry(0.026, 0.006, 1, 5).translate(0, -0.5, 0), ring: new THREE.CylinderGeometry(0.1335, 0.1345, 0.022, 9, 1, true, 0, 2.2), stump: up(new THREE.CylinderGeometry(0.125, 0.14, 1, 11)), face: new THREE.CylinderGeometry(0.112, 0.112, 1, 11), wedge: new THREE.SphereGeometry(1, 9, 6), twig: up(new THREE.CylinderGeometry(0.72, 1, 1, 5, 1, true)), bud: new THREE.OctahedronGeometry(1), leaf: leafShape(THREE) };
+  const geos = { trunk: up(new THREE.CylinderGeometry(0.085, 0.135, 1, 14)), limb: up(new THREE.CylinderGeometry(0.028, 0.048, 1, 6)), blob: leafy(THREE, [[0, 0, 0, 0.6]], 84, 0.15, 3), cone: lit(THREE, new THREE.ConeGeometry(0.55, 0.95, 16, 3), 0.62, 1.12), strand: new THREE.CylinderGeometry(0.026, 0.006, 1, 5).translate(0, -0.5, 0), ring: new THREE.CylinderGeometry(0.1335, 0.1345, 0.022, 9, 1, true, 0, 2.2), stump: up(new THREE.CylinderGeometry(0.125, 0.14, 1, 11)), face: new THREE.CylinderGeometry(0.112, 0.112, 1, 11), wedge: new THREE.SphereGeometry(1, 9, 6), twig: up(new THREE.CylinderGeometry(0.72, 1, 1, 5, 1, true)), bud: new THREE.OctahedronGeometry(1), bare: new THREE.CylinderGeometry(0.026, 0.006, 1, 5).translate(0, -0.5, 0), tail: new THREE.CylinderGeometry(0.026, 0.006, 1, 5).translate(0, -0.5, 0), leaf: leafShape(THREE) };
   for (const k of Object.keys(geos)) if (!geos[k].attributes.color) white(THREE, geos[k]);
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, vertexColors: true, side: THREE.DoubleSide }), airy = {}, look = new Map(TREES.map((t) => [t.id, parts(t)])); if (windy) for (const k of Object.keys(AIR)) airy[k] = windy(mat.clone(), AIR[k]);
   const m = new THREE.Matrix4(), tm = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3(), ax = new THREE.Vector3(), col = new THREE.Color(), col2 = new THREE.Color();
@@ -151,6 +151,7 @@ export function makeTrees(THREE, scene, windy = null) {
   // the ones that shed: their leaves turn, come away the thick of it first and then one by one until there is none, and the bare wood under them shows (branches.js). In spring buds, then leaves
   const mixc = (a, b, k) => col.set(a).lerp(col2.set(b), Math.min(1, Math.max(0, k))).getHex(), sixHours = (now) => Math.floor((now > 1e11 ? now : Date.now()) / 21600_000), wood = new Map();
   const TWIG = { willow: 0xb59a4a, birch: 0x5a3f3a }, BUD = { ash: 0x2a2624, lime: 0xa23f36, beech: 0x9a6238, oak: 0x94663c, birch: 0x7a5a3c, hazel: 0x8f9a4c, willow: 0xb08a3c }, YOUNG = 0xa4c659, some = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+  // the twigs hold still in the wind, so what hangs from the end of one swings from there ('bare', and 'tail' for a hazel's) and is not blown along with the leaves
   function crown(t, all, when, size, add) {
     const on = leafOn(t.kind, when), turn = turned(t.kind, when), leafC = (all.find((x) => x.geo === 'blob') || {}).c, small = 1 / t.s; if (on < 0.98 && !wood.has(t.id)) wood.set(t.id, branches(t.kind, t.id, all)); const B = wood.get(t.id);
     all.forEach((x, i) => {
@@ -163,9 +164,9 @@ export function makeTrees(THREE, scene, windy = null) {
     for (const x of B.wood) add(t, x, size);
     B.tips.forEach(({ p: [x, y, z], d }, i) => {
       const R = (k) => some(i + 1, k), a = R(1) * G;
-      if (TWIG[t.kind]) { const long = t.kind === 'willow' ? 0.35 + 0.5 * R(2) : 0.12 + 0.2 * R(2); add(t, { geo: 'strand', x, y, z, sx: 0.24, sy: Math.min(long, y - 0.12), sz: 0.24, c: mixc(TWIG[t.kind], turn > 0 ? AUTUMN[t.kind] : leafC, on) }, size); }
+      if (TWIG[t.kind]) { const long = t.kind === 'willow' ? 0.35 + 0.5 * R(2) : 0.12 + 0.2 * R(2); add(t, { geo: 'bare', x, y, z, sx: 0.24, sy: Math.min(long, y - 0.12), sz: 0.24, c: mixc(TWIG[t.kind], turn > 0 ? AUTUMN[t.kind] : leafC, on) }, size); }
       if (bud && on < 0.6) { const b = (0.009 + 0.011 * bud) * small ** 0.5, c = mixc(BUD[t.kind], YOUNG, green); for (let k = 0; k < 2; k++) add(t, { geo: 'bud', x: x - d[0] * 0.07 * k, y: y - d[1] * 0.07 * k, z: z - d[2] * 0.07 * k, sx: b, sy: b * 1.9, sz: b, ry: Math.atan2(-d[2], d[0]), rz: -Math.acos(Math.max(-1, Math.min(1, d[1]))), c }, size); }
-      if (tail > 0.02 && t.kind === 'hazel' && R(4) < 0.6) for (let k = 0; k < 2; k++) add(t, { geo: 'strand', x: x + 0.02 * k, y, z: z - 0.015 * k, sx: 0.5, sy: (0.05 + 0.13 * tail) * (0.8 + 0.4 * R(5 + k)), sz: 0.5, c: mixc(0x8f7d55, 0xe0cc58, gold) }, size);
+      if (tail > 0.02 && t.kind === 'hazel' && R(4) < 0.6) for (let k = 0; k < 2; k++) add(t, { geo: 'tail', x: x + 0.02 * k, y, z: z - 0.015 * k, sx: 0.5, sy: (0.05 + 0.13 * tail) * (0.8 + 0.4 * R(5 + k)), sz: 0.5, c: mixc(0x8f7d55, 0xe0cc58, gold) }, size);
       if (tail > 0.02 && t.kind === 'willow') for (let k = 0; k < 2; k++) add(t, { geo: 'bud', x: x + 0.012, y: y - 0.1 - 0.13 * k, z, sx: 0.017 * tail, sy: 0.03 * tail, sz: 0.017 * tail, c: mixc(0xd9dad4, 0xe6d35a, gold) }, size);
       for (let k = 0; k < 8; k++) if (on > 0.02 + 0.85 * R(10 + k)) { const u = 0.045 * k, open = Math.min(1, 0.4 + on), l = 0.125 * small ** 0.4 * (0.75 + 0.5 * R(20 + k)) * (turn > 0 ? 1 : open); add(t, { geo: 'leaf', x: x - d[0] * u + 0.13 * (R(30 + k) - 0.5), y: y - d[1] * u - 0.02, z: z - d[2] * u + 0.13 * (R(40 + k) - 0.5), sx: l * (t.kind === 'willow' ? 0.45 : 1), sy: l, sz: l * (t.kind === 'willow' ? 1.5 : 1), rx: 0.5 + 0.9 * R(50 + k), ry: a + k * 1.7, c: mixc(mixc(leafC, YOUNG, turn > 0 ? 0 : 1 - on), AUTUMN[t.kind], turn) }, size); }
     });
@@ -173,11 +174,12 @@ export function makeTrees(THREE, scene, windy = null) {
   // a pine or a yew out in the open has branches down to the ground, so he keeps further off; in the wood they start over his head
   const solids = TREES.map((t) => ({ x: t.x, z: t.z, r: t.kind === 'hazel' ? 0.28 : t.thick * 0.62 + 0.06 + (!t.big && (t.kind === 'yew' || t.kind === 'pine') ? 0.35 : 0), id: t.id, r0: 0, home: Math.hypot(t.x, t.z) < 15.4 }));
   const tall = TREES.map((t) => ({ x: t.x, z: t.z, r: t.big ? 0.16 * t.s : 0.62 * t.s, id: t.id, top: t.y + t.tall + 0.5 * t.s })); for (const o of [...solids, ...tall]) { o.r0 = o.r; o.x0 = o.x; }
+  // (measured on the ground as it is now, not as it was first drawn: that once pulled the hazel stems down and out from under their own twigs)
   // on a bank the foot of the trunk goes down to the ground on the low side: how far, in the tree's own measure
-  const deep = new Map(TREES.map((t) => { const r = 0.15 * t.s * KINDS[t.kind].wide; let d = 0; for (let i = 0; i < 8; i++) d = Math.max(d, t.y - heightAt(t.x + Math.cos(i * 0.785) * r, t.z + Math.sin(i * 0.785) * r)); return [t.id, d / t.s]; }));
-  const rooted = (t, x) => { if (!(x.geo === 'trunk' || x.geo === 'stump' || x.geo === 'limb') || x.y > 0.05) return x; const d = deep.get(t.id) || 0; if (Math.abs(x.rz || 0) > 0.35) return { ...x, y: x.y + (heightAt(t.x + x.x * t.s, t.z + x.z * t.s) - t.y) / t.s }; return d > 0.01 ? { ...x, y: x.y - d, sy: x.sy + d } : x; };
+  const deep = new Map(TREES.map((t) => { const r = 0.15 * t.s * KINDS[t.kind].wide; let d = 0; for (let i = 0; i < 8; i++) d = Math.max(d, t.y - groundAt(t.x + Math.cos(i * 0.785) * r, t.z + Math.sin(i * 0.785) * r)); return [t.id, d / t.s]; }));
+  const rooted = (t, x) => { if (!(x.geo === 'trunk' || x.geo === 'stump' || x.geo === 'limb') || x.y > 0.05) return x; const d = deep.get(t.id) || 0; if (Math.abs(x.rz || 0) > 0.35) return { ...x, y: x.y + (groundAt(t.x + x.x * t.s, t.z + x.z * t.s) - t.y) / t.s }; if (d <= 0.01) return x; const l = -(x.rz || 0), a = x.ry || 0, k = Math.tan(l) * d; return { ...x, x: x.x - Math.cos(a) * k, y: x.y - d, z: x.z + Math.sin(a) * k, sy: x.sy + d / Math.cos(l) }; }; // it is made longer along its own line, so that the top of it stays where the twigs begin
   // a felled one lies along the ground where it fell, up the bank or down it
-  const fallen = (t, dir) => { const L = t.tall * 0.75; return 1.53 - Math.atan((heightAt(t.x + Math.sin(dir) * L, t.z + Math.cos(dir) * L) - t.y) / L); };
+  const fallen = (t, dir) => { const L = t.tall * 0.75; return 1.53 - Math.atan((groundAt(t.x + Math.sin(dir) * L, t.z + Math.cos(dir) * L) - t.y) / L); };
   function draw(now) {
     let lists = {}; const add = (t, part0, size, tilt, dir) => { const part = tilt ? part0 : rooted(t, part0); // tilt: how far over it has gone, toward dir
       const z = size * t.s; tm.compose(p.set(t.x, t.y - 0.02, t.z), tilt ? q.setFromAxisAngle(ax.set(Math.cos(dir), 0, -Math.sin(dir)), tilt) : q.identity(), s.set(z, z, z));
@@ -190,7 +192,7 @@ export function makeTrees(THREE, scene, windy = null) {
       if (!S || !S.down) {
         const b = burntBy(S, when), put = b ? (o, x, size) => { const y = scorched(o, x, b); if (y) add(o, y, size); } : add;
         if (sheds(t.kind)) stand(t, all, put, b ? `${t.id}/${b.k.toFixed(2)}` : t.id); else for (const x of all) put(t, x, 1);
-        if (b) for (const x of burnMarks(t, b, (dx, dz) => (heightAt(t.x + dx * t.s, t.z + dz * t.s) - t.y + 0.022) / t.s)) add(t, x, 1);
+        if (b) for (const x of burnMarks(t, b, (dx, dz) => (groundAt(t.x + dx * t.s, t.z + dz * t.s) - t.y + 0.022) / t.s)) add(t, x, 1);
         if (S && S.cut > 0.02) { const d = 0.135 * K.wide, a = S.side || 0, k = Math.min(1, S.cut); add(t, { geo: 'wedge', x: Math.sin(a) * d * 0.52, y: 0.3 / t.s + 0.1, z: Math.cos(a) * d * 0.52, sx: d * 0.6, sy: 0.03 + 0.1 * k, sz: d * 0.6, c: K.heart }, 1); }
         if (S && S.bare) { const a = (S.side || 0) + 0.9, d = 0.12 * K.wide; add(t, { geo: 'wedge', x: Math.sin(a) * d * 0.62, y: 0.62, z: Math.cos(a) * d * 0.62, sx: d * 0.75, sy: 0.2, sz: d * 0.75, c: K.heart }, 1); }
         if (S && S.low) { const a = S.low.side || 0, d = 0.135 * K.wide, n = Math.min(3, S.low.n || 1); add(t, { geo: 'wedge', x: Math.sin(a) * d * 0.56, y: 0.13 + 0.03 * n, z: Math.cos(a) * d * 0.56, sx: d * 0.62, sy: 0.07 + 0.035 * n, sz: d * 0.62, c: K.under || 0x8a5a38 }, 1); } // the bark is off low down, and what was under it is darker and redder than the wood
