@@ -28,3 +28,37 @@ export function minutesSetting(raw, fallback, min = 1, max = 60) {
   const n = Number(raw);
   return Number.isFinite(n) && n >= min && n <= max ? n : fallback;
 }
+
+// One thought's asking, measured part by part, for the Worker's log (PROMPT_PROFILE = "1"). gauge.js keeps the day's sums by section; this says which single parts were the longest that time.
+// Only the fixed names below, section names from the code (marks, as gauge.js has them) and numbers ever come out of here: never a word of what was asked. Letters, not billed tokens
+const PROFILE_LABELS = [
+  [/^What your own hands have found out/, 'first-hand lessons'],
+  [/^What you took from pages/, 'reading lessons'],
+  [/^What you have heard people talk about/, 'radio lessons'],
+  [/^What a friend told you/, 'friend lessons'],
+  [/^Your last (?:live )?thought/, 'recent thoughts'],
+  [/^What you have just been reading/, 'current reading'],
+  [/^Before that, in the same sitting/, 'earlier reading'],
+  [/^Looking back over your own goes|^You have gone at something like this/, 'experiment comparison'],
+  [/^What you want:|^What you are interested in/, 'interests and wants'],
+  [/^What you have set aside to see/, 'pending experiments'],
+  [/^Older things you found out/, 'recalled lessons'],
+  [/^Clay things of yours/, 'nearby clay'],
+  [/^Everything you make is built/, 'material stock'],
+  [/^What your hands can do alone/, 'craft capabilities'],
+  [/^Someone left you /, 'visitor notes'],
+  [/^Things you have made:/, 'creations'],
+  [/^Your latest journal entry/, 'journal'],
+];
+export const PROFILE_MOST = 12;
+export function promptProfile(system, steady, parts, marks = []) {
+  const blocks = parts.map((part, i) => {
+    const text = String(part ?? ''), within = marks.filter(([from]) => from <= i).at(-1);
+    return { label: (PROFILE_LABELS.find(([re]) => re.test(text)) || [])[1] || (within && within[1]) || `part ${i + 1}`, chars: text.length, index: i + 1 };
+  });
+  const dynamicSystemChars = system.length - steady.length, userChars = parts.join('\n\n').length;
+  return {
+    systemChars: system.length, stableChars: steady.length, dynamicSystemChars, userChars, dynamicChars: dynamicSystemChars + userChars, parts: blocks.length,
+    largest: [{ label: 'dynamic system instructions', chars: dynamicSystemChars, index: 0 }, ...blocks].sort((a, b) => b.chars - a.chars).slice(0, PROFILE_MOST),
+  };
+}

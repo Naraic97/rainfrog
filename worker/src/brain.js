@@ -3,7 +3,7 @@
 
 import { K } from '../../docs/widen.js';
 import { placed as placedSteps, spotFor, groundAt } from './wherever.js';
-import { noteTokens, effortFor, keptFor, minutesSetting } from './tokens.js';
+import { noteTokens, effortFor, keptFor, promptProfile, minutesSetting } from './tokens.js';
 import * as gauge from './gauge.js';
 import { scenesPublic, standing, upTo } from './scenes.js';
 import * as sight from '../../engine/sight.mjs';
@@ -792,6 +792,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   part('where each thing is');
   parts.push(whereAll(m, roomOf(m)));
   if (!fog) parts.push(...packLines(m));
+  if (env.PROMPT_PROFILE === '1') console.log('rainfrog.prompt_profile', JSON.stringify(promptProfile(system, steady, parts, marks))); // names and sizes only, never the words
   return { system, steady, user: parts.join('\n\n'), sizes: gauge.sizesOf(steady, system, parts, marks) };
 }
 
