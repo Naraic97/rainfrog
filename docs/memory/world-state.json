@@ -1,28 +1,28 @@
 {
- "t": 1798469229126,
+ "t": 1798476941497,
  "pos": {
-  "name": "the workshop",
-  "x": -11.56,
-  "z": 3.23,
+  "name": "the burrow",
+  "x": 6.97,
+  "z": -5.81,
   "uses": {
-   "workbench": {
-    "doing": "working at the workbench",
-    "minutes": 8,
-    "cooldown": 5,
+   "nap": {
+    "doing": "napping in the burrow",
+    "minutes": 30,
+    "cooldown": 90,
     "restores": {
-     "curiosity": 22,
-     "comfort": 4
+     "rest": 35,
+     "comfort": 10
     }
    }
   }
  },
- "yaw": -1.1604991811485852,
+ "yaw": 2.265675706419477,
  "needs": {
-  "belly": 43.58977675899638,
-  "rest": 77.60365493738853,
-  "social": 64.59625138930815,
-  "curiosity": 100,
-  "comfort": 99.1635625
+  "belly": 50.016850300846585,
+  "rest": 79.70584844984637,
+  "social": 62.69858101893764,
+  "curiosity": 88.79781598171655,
+  "comfort": 100
  },
  "cooldowns": {
   "berrybush:pick": 1798412902988.2808,
@@ -30,8 +30,8 @@
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798444180214.6113,
   "wander": 1798457767455.6372,
-  "think": 1798468267319.2102,
-  "workshop:workbench": 1798468001363.6306,
+  "think": 1798471225403.2102,
+  "workshop:workbench": 1798475225103.8767,
   "bugpatch:feed": 1798467359091.1638,
   "cafe:browse": 1798363176583.126,
   "greet:v332985": 1798130866265.7139,
@@ -42,9 +42,9 @@
   "burrow:nap": 1798245529443.631,
   "shrine:offerings": 1798401230256.5396,
   "touch:cmxudcq9e": 1798446559716.5574,
-  "explore": 1798446921905.3625,
+  "explore": 1798473848541.5198,
   "stray:southeast": 1798663344862.4094,
-  "stray": 1798464226905.3625,
+  "stray": 1798491153541.5198,
   "stray:east": 1798906113615.7244,
   "stray:north": 1798901478768.6743,
   "puddle:soak": 1798367072083.1902,
@@ -56,7 +56,7 @@
   "nook:readbook": 1798366431566.6868,
   "stray:southwest": 1798710586454.0747,
   "shore:comb": 1798224939942.2556,
-  "burrow:in": 1798470528381,
+  "burrow:in": 1798477090843.1428,
   "greet:v333011": 1798271519456.5881,
   "stray:northeast": 1798813133516.05,
   "greet:v333018": 1798312469179.4229,
@@ -69,7 +69,7 @@
   "greet:fr29972849": 1798382811957.2422,
   "greet:v333032": 1798388056227.7275,
   "ridge:lookout": 1798446836382.567,
-  "stray:west": 1798964616905.3625,
+  "stray:west": 1798991543541.5198,
   "heath:pick": 1798450188423.3853,
   "greet:v333038": 1798418774642.3926,
   "greet:v333040": 1798428648530.8118,
@@ -77,7 +77,8 @@
   "greet:v333044": 1798450306161.894,
   "greet:v333046": 1798462359544.9578,
   "greet:v333047": 1798465796551.9976,
-  "greet:v333048": 1798474058583.7717
+  "greet:v333048": 1798474058583.7717,
+  "greet:v333050": 1798484284726.3967
  },
  "queue": [
   {
@@ -94,55 +95,58 @@
   }
  ],
  "recent": [
-  "use:burrow",
   "go",
-  "think",
-  "use:workshop",
+  "greet",
   "use:workshop",
   "go",
   "go",
-  "think"
+  "go",
+  "use:puddle",
+  "go"
  ],
  "act": {
-  "kind": "think",
-  "place": null,
+  "kind": "stay",
+  "place": "burrow",
   "segs": [
    {
     "k": "do",
-    "start": 1798469065403.2102,
-    "end": 1798469425403.2102,
+    "start": 1798476549158.7878,
+    "end": 1798477029158.7878,
     "at": {
-     "name": "the workshop",
-     "x": -11.56,
-     "z": 3.23,
+     "name": "the burrow",
+     "x": 6.97,
+     "z": -5.81,
      "uses": {
-      "workbench": {
-       "doing": "working at the workbench",
-       "minutes": 8,
-       "cooldown": 5,
+      "nap": {
+       "doing": "napping in the burrow",
+       "minutes": 30,
+       "cooldown": 90,
        "restores": {
-        "curiosity": 22,
-        "comfort": 4
+        "rest": 35,
+        "comfort": 10
        }
       }
      }
     },
-    "planned": 360000,
-    "use": "think",
-    "doing": "sitting and thinking",
+    "planned": 480000,
+    "use": "stay",
+    "what": "lie",
+    "place": "burrow",
+    "doing": "lying still at the back of the burrow, to get warm",
     "restores": {
-     "curiosity": 8
+     "comfort": 10
     },
-    "cooldownKey": "think",
-    "cooldownMs": 1800000,
-    "text": "\"Six wet charcoal pieces on the shelf: which ones are drying, and is the one dry piece kept apart?\""
+    "cooldownKey": "burrow:in",
+    "cooldownMs": 1500000
    }
   ],
-  "start": 1798469065403.2102,
-  "end": 1798469425403.2102,
+  "start": 1798476549158.7878,
+  "end": 1798477029158.7878,
   "intent": {
-   "a": "think",
-   "text": "\"Six wet charcoal pieces on the shelf: which ones are drying, and is the one dry piece kept apart?\""
+   "a": "stay",
+   "what": "lie",
+   "minutes": 8,
+   "warmup": true
   }
  },
  "seed": 1337,
@@ -156,16 +160,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798468918615,
-  "kind": "overcast",
-  "code": 3,
-  "tempC": 1.1,
+  "at": 1798476334282,
+  "kind": "partly",
+  "code": 2,
+  "tempC": -0.9,
   "rainMm": 0,
-  "windKmh": 32,
-  "windFrom": 199,
-  "cloud": 85,
-  "day": true,
-  "humidity": 76,
+  "windKmh": 11,
+  "windFrom": 177,
+  "cloud": 51,
+  "day": false,
+  "humidity": 80,
   "own": true
  },
  "things": [
@@ -199,7 +203,7 @@
    "z": -11.681,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798469224291,
+   "watered": 1798476887632,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -595,14 +599,14 @@
    "z": 5.26,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798469224291,
+   "watered": 1798476887632,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 133.33055456132544,
+   "grown": 134.4713073482809,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798469224291,
+   "grownAt": 1798476887632,
    "sawLook": "a small bush of thin upright shoots, too young to spare more than one or two",
    "bitten": 2
   },
@@ -1896,6 +1900,10 @@
    "name": "violet mushrooms"
   },
   {
+   "key": "the wobble between notes",
+   "name": "The wobble between notes"
+  },
+  {
    "key": "curls",
    "name": "Curls"
   }
@@ -1924,31 +1932,39 @@
   "heath": 6
  },
  "gear": null,
- "flow": 1,
+ "flow": 0.95,
  "qctx": {
   "home": null,
   "doing": {
-   "kind": "campsleep",
-   "where": "camp",
-   "x": -6.59,
-   "z": -26.08,
-   "start": 1798465719149,
-   "end": 1798472469114.065,
-   "mode": "sleep",
-   "out": true,
-   "label": "asleep in his second nest, under the big trees"
+   "kind": "nest",
+   "where": "hedge",
+   "x": -16.39,
+   "z": -5.47,
+   "start": 1798476760492,
+   "end": 1798477483167.4636,
+   "mode": "forage",
+   "label": "dragging leaves home",
+   "use": {
+    "act": "build",
+    "parts": [
+     {
+      "name": "dry leaves",
+      "kind": "leaves"
+     }
+    ]
+   }
   }
  },
  "ate": [
-  "bugpatch",
   "shallows",
   "bugpatch",
   "heath",
   "bugpatch",
+  "bugpatch",
   "bugpatch"
  ],
  "fireAt": null,
- "chill": 53,
+ "chill": 40,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -1961,7 +1977,7 @@
   "heath",
   "lake"
  ],
- "strain": 7,
+ "strain": 13,
  "walls": [
   {
    "x": -4.16,
@@ -2004,7 +2020,7 @@
  ],
  "bonds": {
   "moth": 38,
-  "robin": 13,
+  "robin": 20,
   "owl": 5,
   "mouse": 46,
   "toad": 24,
@@ -2014,36 +2030,36 @@
  "rainAt": 1798468857977,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798468547381,
+  "at": 1798475833219,
   "words": [
-   "cold"
+   "hopeful"
   ]
  },
  "bookRest": 0,
  "indoors": {
   "pack": [
-   "p87",
    "p95",
    "p94",
-   "p92",
-   "p93"
+   "p93",
+   "p87",
+   "p92"
   ],
   "bed": "the flat mat of crisp oak leaves pressed",
   "damp": false,
   "read": null
  },
- "stayed": "bed",
+ "stayed": "lie",
  "names": {
   "stream": "the running water"
  },
  "spaced": 1,
  "trod": {
-  "0,-1": 1798469028381,
-  "-2,0": 1798469065403.2102,
+  "0,-1": 1798476549158.7878,
+  "-2,0": 1798475976401,
   "1,-2": 1798440580214.6113,
   "-1,0": 1798461959091.1638,
   "-1,-2": 1798454996551.9976,
-  "0,0": 1798453791021.3323,
+  "0,0": 1798474084726.3967,
   "1,-1": 1798382019599.7996,
   "0,1": 1798352795418.867,
   "-2,-2": 1798427985971.2734,
@@ -2052,25 +2068,26 @@
   "-1,1": 1798435190435.2927,
   "1,0": 1798420734282.704,
   "1,1": 1798381845314.2344,
-  "-3,-1": 1798445936382.567,
+  "-3,-1": 1798474965952.8962,
   "-1,-4": 1798383088768.6743,
   "0,-2": 1798451589544.9578,
   "3,0": 1798387723615.7244,
   "-1,-1": 1798422975638.636,
   "-1,-3": 1798432521851.3254,
   "-2,-4": 1798392379084.597,
-  "-4,-1": 1798457287455.6372,
-  "-5,-1": 1798444289410.4863,
+  "-4,-1": 1798472875915.989,
+  "-5,-1": 1798473153541.5198,
   "-3,-2": 1798428022386.9368,
   "-4,-2": 1798428059386.9368,
   "-4,0": 1798456937340,
   "-5,0": 1798457071231.7744
  },
+ "warmTo": 58,
  "skills": [
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 895.02,
+   "xp": 899.02,
    "level": 5
   },
   {
@@ -2278,11 +2295,17 @@
    "level": 0
   },
   {
+   "key": "the wobble between notes",
+   "name": "The wobble between notes",
+   "xp": 0,
+   "level": 0
+  },
+  {
    "key": "curls",
    "name": "Curls",
    "xp": 0,
    "level": 0
   }
  ],
- "plannedAt": 1798469235841
+ "plannedAt": 1798476952091
 }

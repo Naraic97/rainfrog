@@ -7295,3 +7295,53 @@ test('the hare is there by chance alone, bolts when he comes at it, and is no se
   assert.equal(life.callerAt(r.sim, free + 1000) && life.callerAt(r.sim, free + 1000).kind === 'hare', null); // it is not somebody to go up to and greet
   assert.ok(!folkPublic(life.initialState(now, 7), { folk: {} }, now).some((f) => f.kind === 'hare'));
 });
+
+test('in the cold his own fires come back to him, now and then, with his own note about bark and nothing he was never told', async () => {
+  const F = await import('./src/fire.js'), M = await import('./src/firemind.js'), H = 3600_000, at = (warm, tempC = -1) => [{ ...life.initialState(T0), pos: { x: life.HOME.x, z: life.HOME.z }, act: null, queue: [], needs: { belly: 70, rest: 70, social: 60, curiosity: 60, comfort: 60 }, weather: { kind: 'snow', tempC, windKmh: 10 } }, { ...brain.emptyMind(T0), warm, fireEver: T0 - 50 * H, flames: [{ at: T0 - 40 * H, did: 'spin the short stick in the notch of the hoof with the strung bow, with the shavings beneath', took: 'shavings' }],
+    pack: [{ id: 'p1', name: 'a small strung bow', wet: 30 }], workshop: { nextId: 9, items: [{ id: 'o1', name: 'a soft brown hoof with a notch' }] }, lessons: [{ at: 1, by: 'page', text: 'Camp-Lore: green birch bark burns like tar paper.' }, { at: 2, by: 'page', text: 'Shelters: Lay bark in overlapping rows.' }, { at: 3, by: 'hands', text: 'peel bark: it came off' }] }];
+  let [sim, m] = at(44), l = F.fireLines(sim, m, T0).join('\n'); assert.match(l, /With the cold in you, the fires you had come back/); assert.match(l, /small strung bow \(on you, /); assert.match(l, /hoof with a notch \(in the workshop\)/); assert.match(l, /You have no shavings now/); assert.match(l, /burns like tar paper/); assert.doesNotMatch(l, /overlapping|peel bark/); assert.doesNotMatch(l, /\b(you (?:could|should|might)|try)\b/i);
+  const back = (s, x, t = T0) => M.fireBack(s, x, t); assert.ok(!back(...at(70)), 'not when he is warm'); assert.ok(!back(...at(44, 9)), 'nor on a mild day'); assert.ok(!back(...at(15)), 'nor shaking too hard to think');
+  assert.ok(!back(sim, { ...m, flames: [] }), 'never had one, so nothing to remember'); assert.ok(!back(sim, { ...m, fires: [{ id: 'f1', x: 1, z: 1, state: 'embers' }] })); assert.ok(!back(sim, { ...m, tries: [{ t: T0 - H, intent: 'spin the peg with the bow for a flame' }] }), 'nor right after a go');
+  assert.equal(M.barkNotes({ lessons: [] }).length, 0); assert.doesNotMatch(F.fireLines(sim, { ...m, lessons: [] }, T0).join('\n'), /bark/, 'he is not told what he has not read');
+  const told = []; for (let t = T0; t < T0 + 48 * H; t += 12 * 60_000) { const s = { ...sim, weather: sim.weather }; if (life.pose(s, t).sleeping) continue; if (back(s, m, t)) { told.push((t - T0) / H); m = M.backShown(s, m, t); } } assert.ok(told.length >= 3 && told.length <= 7, String(told));
+  const n = m.fireBack.n; assert.ok(n >= 3); const g = { ...m, tries: [{ t: T0 + 49 * H, intent: 'spin the peg with the bow for a flame' }] }; assert.ok(back(sim, g, T0 + 52.1 * H) || life.pose(sim, T0 + 52.1 * H).sleeping);
+});
+
+test('birch bark takes a glow even damp, and other bark does not', async () => {
+  const F = await import('./src/fire.js'); assert.ok(F.tinderOf({ name: 'a curl of birch bark', wood: 'birch', wet: 50 }) > 0.7); assert.ok(F.tinderOf({ name: 'a sheet of birch bark', wet: 50 }) > 0.7, 'given to him, too'); assert.equal(F.tinderOf({ name: 'a double bark cord', wood: 'birch', wet: 50 }), 0); assert.equal(F.tinderOf({ name: 'a piece of rough grey bark', wood: 'oak', wet: 50 }), 0);
+});
+
+test('a chill does not put the fire he has taken on out of his head, and shivering does', async () => {
+  const { P, T, H, sim, say, base } = await projKit(), take = (name, why) => say(base, { set: 'keep', name, why }).m, go = (m, warm) => P.projectLines(sim, { ...m, warm }, T + 3 * H).length;
+  const list = (name) => ({ ...base, projects: { n: 1, list: [{ id: 'k1', name, why: null, is: 'open', at: T, over: null, steps: [], lacks: [], count: 0 }] } });
+  assert.equal(go(list('get a flame and keep a steady fire'), 42), 1); assert.equal(go(list('get a flame and keep a steady fire'), 30), 0); assert.equal(go(list('a clay bowl that holds water'), 42), 0); assert.equal(go(list('a clay bowl that holds water'), 70), 1);
+});
+
+test('wet charcoal in frost: after some hours he can tell that it is no drier, and in milder air it dries', async () => {
+  const W = await import('./src/weathering.js'), H = 3600_000, coal = { id: 'p1', name: 'six pieces of charcoal', note: '', at: 1, uses: 0, wet: 85, peak: 90 }, run = (air, hours, near = 'workshop') => { let m = { ...brain.emptyMind(T0), weather: air, weatheredAt: T0, pack: [], out: [], workshop: { nextId: 9, items: [{ ...coal, where: 'shelf' }] } }; for (let i = 0; i <= hours * 12; i++) m = W.weatherAll(m, air, T0 + i * 300_000, near); return [m, T0 + hours * H]; };
+  const frost = { kind: 'snow', tempC: -2, humidity: 94, windKmh: 6 }; assert.equal(W.stillWetLines(...run(frost, 2)).length, 0, 'too soon to tell');
+  const [m, t] = run(frost, 3.5), l = W.stillWetLines(m, t); assert.equal(l.length, 1); assert.match(l[0], /six pieces of charcoal \(in the workshop\): as wet as about 14 hours ago/); assert.match(l[0], /In this cold the wet stays/); assert.doesNotMatch(l[0], /fire|should|could/);
+  assert.equal(W.stillWetLines(...run(frost, 6, null)).length, 0, 'not without looking at it'); assert.equal(W.stillWetLines(...run({ kind: 'clear', tempC: 9, humidity: 65, windKmh: 20 }, 6)).length, 0);
+});
+
+test('chilled at home, he means to go to the workshop and try there: the go is kept, and not refused because the stick is on the shelf there', async () => {
+  const H = life.HOME, stick = { id: 'o32', name: 'a pale stick, very light', wood: 'willow', wet: 14, where: 'shelf' }, sim = { ...life.initialState(T0, 1337), t: T0, act: null, queue: [], pos: { x: H.x, z: H.z }, weather: { kind: 'overcast', tempC: 1, windKmh: 18 }, needs: { belly: 80, rest: 85, social: 80, curiosity: 80, comfort: 60 } };
+  const m = { ...brain.emptyMind(T0), warm: 44, warmAt: T0, packNext: 9, pack: [{ id: 'p5', name: 'a small strung bow', wood: 'hazel', wet: 20 }], workshop: { nextId: 40, items: [stick, { id: 'o33', name: 'rough wooden pegs', where: 'shelf', wet: 15 }] } };
+  const say = (plan) => { net({ model: () => ({ status: 200, body: okBody(reply('I will try the fire at the workshop.', `${plan}\n=== TRY ===\no32, o33, p5 | spin the peg in the notch of the pale stick with the strung bow, to see if it smokes`)) }) }); return brain.think(sim, m, T0 + 2000, 9, {}, env()); };
+  const a = await say('use workshop\ngo ridge'); assert.ok(a.m.pendingTry, 'he is on his way to it'); assert.ok(['o32', 'o33'].includes(a.m.pendingTry.fetch)); assert.doesNotMatch((a.m.lastProblems || []).join(' '), /not here with you/);
+  const b = await say('stay in\ngo workshop'); assert.ok(b.m.pendingTry); const c = await say('go ridge\ngo workshop'); assert.equal(c.m.pendingTry || null, null, 'somewhere else first: he notices, as before');
+  // and he does get to it: both off the shelf, and the go is made
+  let S = { ...a.sim, act: null, pos: { x: life.PLACES.workshop.x, z: life.PLACES.workshop.z } }, M = a.m; net({ model: () => ({ status: 200, body: okBody(JSON.stringify({ what_happens: 'It grew warm.', used_up: [], worn: [], new_items: [] })) }) });
+  for (let i = 1; i < 8 && M.pendingTry; i++) { const p = M.pendingTry; S = { ...S, act: null, pos: { x: p.x ?? life.PLACES[p.place].x, z: p.z ?? life.PLACES[p.place].z } }; ({ sim: S, m: M } = await brain.tryStep(S, M, T0 + i * 120_000, env())); }
+  assert.equal(M.pendingTry || null, null); const t = (M.tries || []).at(-1); assert.ok(t, 'the go was made'); assert.match(t.intent, /spin the peg/); assert.ok((t.names || []).some((n) => /pale stick/.test(n)));
+});
+
+test('a stick he names for a fire go is taken off the shelf for it, and he does not spin on a stone instead', async () => {
+  const Fl = await import('./src/flames.js'), F = await import('./src/fire.js'), W = life.PLACES.workshop, stone = { id: 'p87', name: 'a smooth flat stone' }, bow = { id: 'p92', name: 'a small strung bow', wood: 'hazel', wet: 20 }, pale = { id: 'o109', name: 'a pale stick, very light', note: 'There is a notch in one side', wood: 'willow', wet: 14, where: 'shelf' }, pegs = { id: 'o106', name: 'rough wooden pegs', where: 'shelf', wet: 15 };
+  const m = { ...brain.emptyMind(T0), warm: 60, packNext: 99, pack: [stone, bow], workshop: { nextId: 200, items: [pale, pegs, { id: 'o3', name: 'a pale shell', where: 'shelf' }] } }, req = { ids: ['p87', 'p92'], intent: 'lay a bed of clay on the flat stone, set the pale stick on it, and spin the steadier peg in its notch with the small strung bow, to see whether a spark comes and it smokes' };
+  assert.deepEqual(Fl.withShelved(m, req).ids, ['p87', 'p92', 'o109', 'o106']); assert.equal(Fl.withShelved(m, { ids: ['p87'], intent: 'tie the pale stick to the stone' }).ids.length, 1, 'only for fire'); assert.deepEqual(Fl.withShelved({ ...m, pack: [...m.pack, { id: 'p1', name: 'a hard peg' }] }, req).ids, ['p87', 'p92', 'o109'], 'one on him will do');
+  const sim = { ...life.initialState(T0, 1337), t: T0, act: null, queue: [], pos: { x: W.x, z: W.z } }; let far = 0; for (let i = 0; i < 200; i++) { const r = F.work(m, sim, req, [stone, bow, pale, pegs], [], sim.pos, T0); if (r && Fl.howFar(r.fact) > 1) far++; } assert.ok(far > 20, String(far));
+  net({ model: () => ({ status: 200, body: okBody(reply('I will try the fire.', `go workshop\n=== TRY ===\np87, p92 | ${req.intent}`)) }) }); const a = await brain.think(sim, m, T0 + 2000, 9, {}, env()); let S = a.sim, M = a.m;
+  for (let i = 1; i < 8 && M.pendingTry; i++) { const p = M.pendingTry; S = { ...S, act: null, pos: { x: p.x ?? life.PLACES[p.place].x, z: p.z ?? life.PLACES[p.place].z } }; ({ sim: S, m: M } = await brain.tryStep(S, M, T0 + i * 120_000, env())); }
+  const t = (M.tries || []).at(-1); assert.ok(t); assert.ok((t.names || []).some((n) => /pale stick/.test(n)), JSON.stringify(t.names)); assert.ok((t.names || []).some((n) => /pegs?/.test(n)));
+});

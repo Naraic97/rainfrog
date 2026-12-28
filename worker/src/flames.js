@@ -7,16 +7,26 @@ const name = (i) => String((i && i.name) || '');
 const SPUN = /\b(rub\w*|drill\w*|spin\w*|twirl\w*|bow)\b/i, WANTS = /\b(smok\w*|fire|flames?|ember\w*|glow\w*|red (?:point|glow)|tinder|alight|catch\w*)\b/i, CORDS = /\b(into|make|making|for)\b[^.;,]{0,24}\b(cord|thread|string|twine|yarn|rope)\b/i;
 export const forFire = (req) => { const s = String((req && req.intent) || ''); return (SPUN.test(s) || twirls(s)) && WANTS.test(s) && !CORDS.test(s); };
 // ---- what he speaks of ----
-const PARTS = [
+export const PARTS = [
   ['shavings', /\b(shavings?|curls)\b/i], ['grass', /\b(grass|hay|straw)\b/i], ['moss', /\bmoss\b/i], ['fluff', /\b(fluff|thistledown)\b/i], ['bark', /\bbark\b/i], ['leaves', /\b(leaf|leaves)\b/i], ['fibres', /\bfib(?:re|er)s?\b/i],
   ['hoof', /\bhoof\b/i], ['peg', /\bpegs?\b(?! (?:press|holder))/i], ['short stick', /\bshort (?:[\w-]+ )?(?:sticks?|pieces? of stick)\b/i, /\bshort\b.*\bsticks?\b/i], ['bow', /\bbow\b/i],
 ];
-const LOOSE = new Set(['shavings', 'grass', 'moss', 'fluff', 'bark', 'leaves', 'fibres']), GETS = /\b(scrap\w*|shav(?:e|ing) (?!s)|whittl\w*|peel\w*|cut\w*|gather\w*|fetch\w*|find\w*|without|no more|instead of)\b/i;
+export const LOOSE = new Set(['shavings', 'grass', 'moss', 'fluff', 'bark', 'leaves', 'fibres']), GETS = /\b(scrap\w*|shav(?:e|ing) (?!s)|whittl\w*|peel\w*|cut\w*|gather\w*|fetch\w*|find\w*|without|no more|instead of)\b/i;
 // what is on him and named in what he means to do is in his hands with the rest
 export function withNamed(m, req, items) {
   if (!forFire(req)) return items; const out = [...items];
   for (const [, said, is = said] of PARTS) if (out.length < MAX_TRY_ITEMS + 1 && said.test(req.intent) && !out.some((i) => is.test(name(i)))) { const i = (m.pack || []).find((x) => is.test(name(x)) && !out.includes(x)); if (i) out.push(i); }
   return out;
+}
+// and what he names that is on a shelf in the workshop belongs to the go as well: he fetches it, or takes it down if he is there. Otherwise he spins the wood on whatever he
+// happens to have on him, and is told that it came to nothing
+const calledSo = (i) => name(i).split(/,| with /i)[0].replace(/^(?:an?|the|some|his|my) /i, '').trim().toLowerCase();
+export function withShelved(m, req) {
+  if (!req || !forFire(req)) return req; const said = String(req.intent).toLowerCase(), shelf = ((m.workshop || {}).items || []).filter((i) => ['shelf', 'bench'].includes(i.where) && !i.button), all = [...(m.pack || []), ...shelf, ...(m.out || [])], ids = [...(req.ids || [])], has = (is) => all.some((i) => (ids.includes(i.id) || (m.pack || []).includes(i)) && is(i));
+  const add = (is) => { const i = ids.length < MAX_TRY_ITEMS && !has(is) && shelf.find(is); if (i) ids.push(i.id); };
+  for (const i of shelf) { const c = calledSo(i); if (c.includes(' ') && new RegExp(`\\b${c.replace(/[^a-z0-9 ]/g, '.')}\\b`).test(said)) add((x) => calledSo(x) === c); }
+  for (const [w, re, is = re] of PARTS) if (re.test(said) && !(LOOSE.has(w) && GETS.test(said))) add((i) => is.test(name(i)));
+  return ids.length > (req.ids || []).length ? { ...req, ids } : req;
 }
 // the go as it is made: his words with the names of things in them, and everything that he speaks of and has on him in his hands
 export function inHand(m, req) {

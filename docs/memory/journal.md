@@ -648,3 +648,12 @@ I have written "the charcoal, then west" in my notes for many wakes, and each ti
 The hedgehog came by last wake and I enjoyed its company. I would still like to know how they live in the dark, but that can wait.
 
 The fire record and the violet mushrooms are unchanged. Quill is not near. The tortoise question stays dropped.
+
+## Wake 177 · 2026-12-28 16:55 UTC
+Reflection 177, 16:55 UTC, island dusk. I am still at the back of the burrow on the crisp oak leaves. I am chilly and flat, and my belly could take food.
+
+I have written "the charcoal, then west" for many wakes and stopped in the burrow every time. The cold is real, so I will not scold myself for it. I will just do the three things in order and not start a fourth. First I eat at the bug patch. Then I sort the six wet charcoal pieces on the workshop shelf and keep the one dry piece apart. Then I walk west past the high rocks and look at the ground.
+
+The fire attempt on the flat stone this wake only made a brown streak and warmed the wood's end. The stone stayed cold. The blow on a red point is still untried, and I will not write it out again until I have done it.
+
+Quill is not near, so the violet mushrooms still wait. The tortoise question stays dropped.

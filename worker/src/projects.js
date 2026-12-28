@@ -115,16 +115,18 @@ export function keen(p, now) {
 
 // ---- when it comes back to him
 // food, water, cold, sleep and danger come first: nothing is said of it then
-const pressed = (sim, m, now) => { const n = sim.needs || {}; return n.belly < 35 || n.rest < 22 || (m.warm ?? 70) < 46 || (m.water ?? 72) < 30 || heron.alarmed(m, now) || foggy(m, now); };
+const pressed = (sim, m, now, cold = 46) => { const n = sim.needs || {}; return n.belly < 35 || n.rest < 22 || (m.warm ?? 70) < cold || (m.water ?? 72) < 30 || heron.alarmed(m, now) || foggy(m, now); };
+const WARMS = /\b(?:fires?|flames?|embers?|warm\w*|cold)\b/i;
 const gap = (p) => Math.min(12 * H, 2 * H * 2 ** Math.min(3, p.shown || 0)); // left alone, it comes back less and less
 export function coming(sim, m, now) {
-  if (pressed(sim, m, now)) return []; const P = box(m), out = [];
-  for (const p of P.list.filter(isOpen)) {
+  // a chill puts the rest out of his head, but not what he took on to be warm: that it goes with. Shivering puts out everything
+  const chilled = pressed(sim, m, now); if (chilled && pressed(sim, m, now, life.SHIVERS)) return []; const P = box(m), out = [];
+  for (const p of P.list.filter((x) => isOpen(x) && (!chilled || WARMS.test(`${x.name} ${x.why || ''}`)))) {
     const since = now - (p.shownAt || 0), why = keen(p, now) ? 'keen' : p.fit && p.fit.at > (p.shownAt || 0) ? 'fits' : (P.wokeAt || 0) > (p.shownAt || 0) && now - P.wokeAt < 2 * H ? 'woke' : (p.steps || []).some((s) => s.at > (p.shownAt || 0)) && since > 10 * MIN ? 'went on' : since >= gap(p) ? 'quiet' : null;
     if (why) out.push({ p, why });
   }
   // what he set aside comes to mind when something turns up that has to do with it, or now and then on waking, one at a time
-  const A = P.list.filter((p) => p.is === 'aside'), a = A.find((p) => p.fit && p.fit.at > (p.shownAt || 0)) || (!out.length && (P.wokeAt || 0) > now - 2 * H && now - (P.backAt || 0) > BACK_EVERY ? A.filter((p) => now - p.over > BACK_EVERY).sort((x, y) => (x.shownAt || 0) - (y.shownAt || 0))[0] : null);
+  if (chilled) return out; const A = P.list.filter((p) => p.is === 'aside'), a = A.find((p) => p.fit && p.fit.at > (p.shownAt || 0)) || (!out.length && (P.wokeAt || 0) > now - 2 * H && now - (P.backAt || 0) > BACK_EVERY ? A.filter((p) => now - p.over > BACK_EVERY).sort((x, y) => (x.shownAt || 0) - (y.shownAt || 0))[0] : null);
   if (a) out.push({ p: a, why: 'aside' }); return out;
 }
 export function shown(sim, m, now) {
