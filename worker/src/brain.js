@@ -2193,7 +2193,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   if (r.try) {
     const m0 = { ...m, pack, creations, out, ...(shelfed ? { workshop: shelfed } : {}) }, off = crossing.overThere(next, m0, trial.byName(m0, r.try), now), can = off ? { error: off } : trial.canTry(m0, trial.byName(m0, r.try), now);
     const w0 = shelfed || btn.workshop || m.workshop, mt = { ...m, pack, creations, ...(w0 ? { workshop: w0 } : {}) };
-    const here = life.pose(next, now), aim = can.error ? null : aimTry(next, mt, r.try, now), lack = aim && quiet.notHere(next, mt, aim, now);
+    const here = life.pose(next, now), aim = can.error ? null : aimTry(next, mt, r.try, now), lack = aim && quiet.notHere(next, mt, aim, now, r.intents);
     if (can.error) problems.push(can.error);
     else if (lack) { problems.push(lack.problem); m = { ...m, lacked: lack.lacked }; }
     else if (aim) {

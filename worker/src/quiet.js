@@ -40,7 +40,11 @@ const KINDS = [['something with a sharp edge', EDGE], ['cord to tie with', (i) =
 export const tool = (i) => EDGE(i) || /\b(?:needle|awl|scraper|hammerstone|drill|charcoal|bone point)\b/i.test(i.name || '');
 const shelved = (m) => ((m.workshop || {}).items || []).filter((i) => ['shelf', 'bench'].includes(i.where) && !i.button);
 // home, and what he means to work with is on a shelf at the workshop. He notices, and thinks again. If he means it all the same, he goes back for it
-export function notHere(sim, m, aim, now) {
+// If the workshop is where he is off to next by his own plan, there is nothing to think again about: he said that he would do it there
+const OFF = new Set(['workshop', 'workbench']), PLACED = new Set(['go', 'use', 'walk', 'explore', 'sleepout']);
+export const offThere = (plan) => OFF.has(((plan || []).find((i) => i && PLACED.has(i.a)) || {}).place);
+export function notHere(sim, m, aim, now, plan = []) {
+  if (offThere(plan)) return null;
   const p = life.pose(sim, now), f = aim.pend && aim.pend.fetch, it = f && trial.onShelf(m, f); if (!it || !life.inHome(p) || !(m.warm < 52)) return null;
   if (m.lacked && m.lacked.name === it.name && now - m.lacked.at < 2 * H) return null;
   return { problem: `TRY: you are in at home, and ${the(it.name)} is not here with you. It is on the shelf in the workshop`, lacked: { name: it.name, at: now } };

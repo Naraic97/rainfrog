@@ -7292,3 +7292,15 @@ test('wet charcoal in frost: after some hours he can tell that it is no drier, a
   const [m, t] = run(frost, 3.5), l = W.stillWetLines(m, t); assert.equal(l.length, 1); assert.match(l[0], /six pieces of charcoal \(in the workshop\): as wet as about 14 hours ago/); assert.match(l[0], /In this cold the wet stays/); assert.doesNotMatch(l[0], /fire|should|could/);
   assert.equal(W.stillWetLines(...run(frost, 6, null)).length, 0, 'not without looking at it'); assert.equal(W.stillWetLines(...run({ kind: 'clear', tempC: 9, humidity: 65, windKmh: 20 }, 6)).length, 0);
 });
+
+test('chilled at home, he means to go to the workshop and try there: the go is kept, and not refused because the stick is on the shelf there', async () => {
+  const H = life.HOME, stick = { id: 'o32', name: 'a pale stick, very light', wood: 'willow', wet: 14, where: 'shelf' }, sim = { ...life.initialState(T0, 1337), t: T0, act: null, queue: [], pos: { x: H.x, z: H.z }, weather: { kind: 'overcast', tempC: 1, windKmh: 18 }, needs: { belly: 80, rest: 85, social: 80, curiosity: 80, comfort: 60 } };
+  const m = { ...brain.emptyMind(T0), warm: 44, warmAt: T0, packNext: 9, pack: [{ id: 'p5', name: 'a small strung bow', wood: 'hazel', wet: 20 }], workshop: { nextId: 40, items: [stick, { id: 'o33', name: 'rough wooden pegs', where: 'shelf', wet: 15 }] } };
+  const say = (plan) => { net({ model: () => ({ status: 200, body: okBody(reply('I will try the fire at the workshop.', `${plan}\n=== TRY ===\no32, o33, p5 | spin the peg in the notch of the pale stick with the strung bow, to see if it smokes`)) }) }); return brain.think(sim, m, T0 + 2000, 9, {}, env()); };
+  const a = await say('use workshop\ngo ridge'); assert.ok(a.m.pendingTry, 'he is on his way to it'); assert.ok(['o32', 'o33'].includes(a.m.pendingTry.fetch)); assert.doesNotMatch((a.m.lastProblems || []).join(' '), /not here with you/);
+  const b = await say('stay in\ngo workshop'); assert.ok(b.m.pendingTry); const c = await say('go ridge\ngo workshop'); assert.equal(c.m.pendingTry || null, null, 'somewhere else first: he notices, as before');
+  // and he does get to it: both off the shelf, and the go is made
+  let S = { ...a.sim, act: null, pos: { x: life.PLACES.workshop.x, z: life.PLACES.workshop.z } }, M = a.m; net({ model: () => ({ status: 200, body: okBody(JSON.stringify({ what_happens: 'It grew warm.', used_up: [], worn: [], new_items: [] })) }) });
+  for (let i = 1; i < 8 && M.pendingTry; i++) { const p = M.pendingTry; S = { ...S, act: null, pos: { x: p.x ?? life.PLACES[p.place].x, z: p.z ?? life.PLACES[p.place].z } }; ({ sim: S, m: M } = await brain.tryStep(S, M, T0 + i * 120_000, env())); }
+  assert.equal(M.pendingTry || null, null); const t = (M.tries || []).at(-1); assert.ok(t, 'the go was made'); assert.match(t.intent, /spin the peg/); assert.ok((t.names || []).some((n) => /pale stick/.test(n)));
+});
