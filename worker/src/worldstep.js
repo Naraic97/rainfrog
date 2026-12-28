@@ -31,6 +31,7 @@ import { fireStep, stormStep } from './fire.js';
 import { warmthStep } from './warmth.js';
 import { clayStep } from './claywear.js';
 import { rememberKnot } from './carry.js';
+import { seedsLaid } from './sow.js';
 import { rememberMat, rememberFur } from './bedding.js';
 import { carried, dryPad, noGlass } from './knots.js';
 import { handsStep } from './hands.js';
@@ -206,6 +207,6 @@ export const SYSTEMS = [
   ['his pack', (sim, m, now) => tidyStep(sim, m, now, freeHomeSpot)],
   ['clear ground', (sim, m, now) => clearStep(sim, m, now)],
   // time and weather work on what he carries and what he has left lying about
-  ['weathering', (sim, m, now) => { const p = life.pose(sim, now); return noGlass(dryPad(carried(rememberKnot(weatherAll(rememberFur(rememberMat(m, now), now), m.weather, now, placeNear(life.PLACES, p.x, p.z, 3.5), undefined, life.inCafe(p, 0) ? 'warmroom' : life.inHome(p) || life.inShed(p)))))); }],
+  ['weathering', (sim, m, now) => { const p = life.pose(sim, now); return noGlass(dryPad(carried(rememberKnot(weatherAll(rememberFur(rememberMat(seedsLaid(m, now), now), now), m.weather, now, placeNear(life.PLACES, p.x, p.z, 3.5), undefined, life.inCafe(p, 0) ? 'warmroom' : life.inHome(p) || life.inShed(p)))))); }],
 ];
 export function worldStep(sim, m, now, o = {}) { let s = { sim, m }; const opt = { rnd: Math.random, ...o }; for (const [name, fn] of SYSTEMS) s = run(s, name, now, (a, b) => fn(a, b, now, opt)); return s; }
