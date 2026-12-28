@@ -1,15 +1,15 @@
 // Trees, boulders and flower patches scattered over the terrain, plus worn dirt paths between the places.
 // Plain scenery from fixed seeds, so every visitor sees the same island.
-import { REEDS } from './reeds.js?v=20261221zzzzzzzzzzzzc';
-import { NETTLES, DOCKS } from './nettles.js?v=20261221zzzzzzzzzzzzc';
-import { boulder } from './handmade.js?v=20261221zzzzzzzzzzzzc';
-import { drawn, heightAt as groundAt, underBuilding as built } from './terrain.js?v=20261221zzzzzzzzzzzzc';
-import { plantParts, plantMaterial, wind, FLOWERS } from './plants.js?v=20261221zzzzzzzzzzzzc';
-import { wide } from './widen.js?v=20261221zzzzzzzzzzzzc';
-import { PLACES, CAFE } from './life.js?v=20261221zzzzzzzzzzzzc';
+import { REEDS } from './reeds.js?v=20261221zzzzzzzzzzzzd';
+import { NETTLES, DOCKS } from './nettles.js?v=20261221zzzzzzzzzzzzd';
+import { boulder } from './handmade.js?v=20261221zzzzzzzzzzzzd';
+import { drawn, heightAt as groundAt, underBuilding as built } from './terrain.js?v=20261221zzzzzzzzzzzzd';
+import { plantParts, plantMaterial, wind, FLOWERS } from './plants.js?v=20261221zzzzzzzzzzzzd';
+import { wide } from './widen.js?v=20261221zzzzzzzzzzzzd';
+import { PLACES, CAFE } from './life.js?v=20261221zzzzzzzzzzzzd';
 
-import { pathDistance, free, homeDice } from './trees.js?v=20261221zzzzzzzzzzzzc';
-import { lieOn } from './resting.js?v=20261221zzzzzzzzzzzzc';
+import { pathDistance, free, homeDice } from './trees.js?v=20261221zzzzzzzzzzzzd';
+import { lieOn } from './resting.js?v=20261221zzzzzzzzzzzzd';
 export { pathDistance };
 const { heightAt, underBuilding } = drawn, put = (l) => l.forEach((t) => Object.assign(t, wide(t.x, t.z))); // thrown on the first drawing of the island, and then moved to where they are now
 
