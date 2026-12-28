@@ -28,8 +28,29 @@ export function caughtStep(sim, m, now, keep = 400) {
   return { ...m, caught: { list, out, dry: [...dry].filter((id) => wood.some((o) => o.id === id)) }, ...(events !== m.events ? { events } : {}) };
 }
 const when = (t, now) => (now - t < 3 * H ? 'Not long ago' : now - t < DAY ? 'Earlier' : now - t < 2 * DAY ? 'A day or so ago' : 'Some days ago');
+// what has happened more than once, apart: the same trouble within a few hours is one time, not two. Only the count is told, and nothing of what it means
+export function recurringCaught(list, now) {
+  const episodes = (list || []).filter((x) => x && Number.isFinite(x.t) && now - x.t > 5 * MIN && now - x.t < 10 * DAY).sort((a, b) => a.t - b.t);
+  const counts = {};
+  for (const kind of ['cold', 'wet']) {
+    let last = -Infinity, n = 0, latest = 0;
+    for (const e of episodes.filter((x) => x.kind === kind)) {
+      if (e.t - last < 6 * H) continue; // the same episode is not counted again
+      last = e.t; latest = e.t; n++;
+    }
+    if (n >= 2) counts[kind] = { n, latest };
+  }
+  const hit = Object.entries(counts).sort((a, b) => b[1].latest - a[1].latest)[0];
+  if (!hit) return '';
+  const [kind, { n }] = hit;
+  return kind === 'cold'
+    ? `On ${n} separate occasions you remember lately, you began shivering while still away from home.`
+    : `On ${n} separate occasions you remember lately, wood you had left dry was soaked when you came back to it.`;
+}
 export function caughtLines(sim, m, now) {
   const p = life.pose(sim, now), w = sim.weather || m.weather || {}; if (p.sleeping) return [];
   const cold = (Number.isFinite(w.tempC) && w.tempC < 5) || (m.warm ?? 70) < 52; if (!cold) return [];
-  return ((m.caught || {}).list || []).filter((x) => now - x.t < 10 * DAY && now - x.t > 5 * MIN).slice(-3).map((x) => `${when(x.t, now)}: ${x.text}`);
+  const list = (m.caught || {}).list || [], pattern = recurringCaught(list, now);
+  const details = list.filter((x) => now - x.t < 10 * DAY && now - x.t > 5 * MIN).slice(pattern ? -2 : -3).map((x) => `${when(x.t, now)}: ${x.text}`);
+  return pattern ? [pattern, ...details] : details;
 }

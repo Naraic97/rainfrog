@@ -7404,6 +7404,18 @@ test('he remembers getting cold before he got home and finding wood soaked, as w
   const indoors = C.caughtStep(at(life.HOME.x, life.HOME.z), { warm: 30, coldNow: { at: now }, events: [], caught: { out: { at: now - 5 * MIN } } }, now); assert.equal(indoors.caught.list.length, 0, 'cold at home is not being caught out');
 });
 
+test('what has caught him out on separate occasions comes back as a count, in no more lines than before', async () => {
+  const C = await import('./src/caughtout.js'), now = Date.parse('2027-01-10T12:00:00Z'), H = 3600_000, D = 24 * H, e = (kind, ago) => ({ t: now - ago, kind, text: `${kind} ${ago / H}.` }), R = (l) => C.recurringCaught(l, now);
+  for (const none of [undefined, null, [], [null, {}], [e('cold', D)], [e('cold', D), e('wet', 2 * D)], [e('cold', D), e('cold', D + 5 * H)], [e('cold', D), e('cold', 11 * D)], [e('cold', D), e('cold', 60_000)]]) assert.equal(R(none), '');
+  assert.match(R([e('cold', D), e('cold', D + 6 * H)]), /^On 2 separate occasions .* shivering while still away from home\.$/);
+  assert.match(R([e('cold', D), e('cold', 3 * D), e('cold', 2 * D)]), /^On 3 /, 'the order they are kept in does not matter');
+  assert.match(R([e('cold', 4 * D), e('cold', 3 * D), e('wet', 2 * D), e('wet', D)]), /wood you had left dry was soaked/, 'the one that happened last');
+  const sim = { ...life.initialState(now, 7), pos: { x: -6, z: 8 }, act: null, queue: [], weather: { kind: 'overcast', tempC: -1 } }, say = (list, s = sim, warm = 60) => C.caughtLines(s, { warm, caught: { list } }, now);
+  const four = [e('cold', 4 * D), e('cold', 3 * D), e('wet', 2 * D), e('cold', D)], got = say(four); assert.equal(got.length, 3); assert.match(got[0], /^On 3 separate/); assert.match(got[1], /wet 48/); assert.match(got[2], /cold 24/);
+  assert.equal(say([e('cold', 3 * D), e('wet', 2 * D)]).length, 2, 'once each is told as it always was'); assert.deepEqual(C.caughtLines(sim, { warm: 60 }, now), [], 'a mind from before any of this');
+  assert.deepEqual(say(four, { ...sim, weather: { tempC: 12 } }, 80), [], 'not on a mild day'); assert.doesNotMatch(got.join(' '), /\b(should|could|next time|because|means?|try|need)\b/i);
+});
+
 test('the roof of his home gets wet with long rain and thaw, not with a shower, and dries again', async () => {
   const R = await import('./src/roof.js'), rain = { kind: 'rain', rainMm: 2, tempC: 6, windKmh: 10 }, fine = { kind: 'clear', rainMm: 0, tempC: 9, windKmh: 12 };
   const after = (r, w, hours, melted = 0) => { for (let h = 0; h < hours; h++) r = R.soak(r, w, melted, 1); return r; };
