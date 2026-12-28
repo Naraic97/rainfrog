@@ -9,7 +9,7 @@ import { makeRoofDamp } from './roofdamp.js?v=20261221zzzzzzzzzzzzt';
 export const WALL_AT = [[0, 1.1], [0.45, 1.1], [-0.45, 1.1], [0.9, 1.1], [-0.9, 1.1], [1.35, 1.1], [-1.35, 1.1], [1.8, 1.1], [-1.8, 1.1], [0.3, 1.78], [-0.3, 1.78], [0.9, 1.78], [-0.9, 1.78], [1.5, 1.78], [-1.5, 1.78], [2.25, 1.1], [-2.25, 1.1]];
 // how far out the wall is, this high up. Above the ledge there is room left for the pictures that hang there
 const wallAt = (y) => Math.pow(Math.cos(Math.asin(Math.min(0.99, Math.max(0, y) / 2.36))), 0.8) * (HOME.r - 0.19) - (y > 0.64 ? 0.13 : 0.03);
-const DEEP = 0.52, EDGE = HOME.r - 0.83; // how deep a thing on the ledge may be, and where the ledge begins for what stands on the floor
+const LEDGE_IN = HOME.r - 0.78, LEDGE_OUT = HOME.r - 0.24, LEDGE_HEIGHT = 0.42, LEDGE_TOP = LEDGE_HEIGHT + 0.05, EDGE = HOME.r - 0.83; // how deep a thing on the ledge may be, and where the ledge begins for what stands on the floor
 // What stands on the ledge or the floor of his home is moved in until it is clear of the wall, made a little smaller if it is deeper than the ledge, and moved along if it stands in
 // what is next to it. Only on the page, and only by a hand's breadth: where he put it stays as it was
 export function settleIn(THREE, groups) {
@@ -18,10 +18,43 @@ export function settleIn(THREE, groups) {
     const p = g.position; if (Math.hypot(p.x - HOME.x, p.z - HOME.z) > HOME.r - 0.2 || p.y < base - 0.1) continue;
     if (!g.userData.put) {
       const r = Math.hypot(p.x - HOME.x, p.z - HOME.z), a = Math.atan2(p.x - HOME.x, p.z - HOME.z), up = p.y - base > 0.3; if (r < 0.9) { g.userData.put = { free: true }; continue; }
-      const shape = () => { let over = -9, r0 = 9, r1 = 0, a0 = 0, a1 = 0; g.updateMatrixWorld(true); g.traverse((o) => { const P = o.isMesh && o.geometry.attributes.position; if (P) for (let k = 0; k < (o.isInstancedMesh ? o.count : 1); k++) { if (o.isInstancedMesh) o.getMatrixAt(k, m4); for (let i = 0; i < P.count; i++) {
-        v.fromBufferAttribute(P, i); if (o.isInstancedMesh) v.applyMatrix4(m4); v.applyMatrix4(o.matrixWorld); const x = v.x - HOME.x, z = v.z - HOME.z, d = Math.hypot(x, z), t = turn(Math.atan2(x, z) - a); over = Math.max(over, d - (up ? wallAt(v.y - base) : EDGE)); r0 = Math.min(r0, d); r1 = Math.max(r1, d); a0 = Math.min(a0, t); a1 = Math.max(a1, t); } } }); return { over, r0, r1, a0, a1 }; };
-      let s = shape(); if (up && s.r1 - s.r0 > DEEP) { g.userData.fit = Math.max(0.6, DEEP / (s.r1 - s.r0)); g.scale.multiplyScalar(g.userData.fit); s = shape(); }
-      const to = r - Math.max(0, Math.min(0.45, s.over)); g.userData.put = { r: to, a, up, yaw: g.rotation.y, a0: s.a0 * (r / to), a1: s.a1 * (r / to) };
+      const shape = () => { let over = -9, r0 = 9, r1 = 0, a0 = 0, a1 = 0, y0 = Infinity; g.updateMatrixWorld(true); g.traverse((o) => { const P = o.isMesh && o.geometry.attributes.position; if (P) for (let k = 0; k < (o.isInstancedMesh ? o.count : 1); k++) { if (o.isInstancedMesh) o.getMatrixAt(k, m4); for (let i = 0; i < P.count; i++) {
+        v.fromBufferAttribute(P, i); if (o.isInstancedMesh) v.applyMatrix4(m4); v.applyMatrix4(o.matrixWorld); const x = v.x - HOME.x, z = v.z - HOME.z, d = Math.hypot(x, z), t = turn(Math.atan2(x, z) - a); over = Math.max(over, d - (up ? wallAt(v.y - base) : EDGE)); r0 = Math.min(r0, d); r1 = Math.max(r1, d); a0 = Math.min(a0, t); a1 = Math.max(a1, t); y0 = Math.min(y0, v.y); } } }); return { over, r0, r1, a0, a1, y0 }; };
+      if (up) {
+        // The render-only clearance adjustment must not pull a ledge object out over the floor.
+        // Try its original orientation and a quarter turn (long sticks can lie along the ledge).
+        // Fit the whole footprint between the shelf's inner edge and its back, not just its depth.
+        const scale = g.scale.clone(), yaw = g.rotation.y, mid = (LEDGE_IN + LEDGE_OUT) / 2, oldY = p.y;
+        const radius = (r) => { p.x = HOME.x + Math.sin(a) * r; p.z = HOME.z + Math.cos(a) * r; };
+        const at = (angle, f) => {
+          g.rotation.y = angle; g.scale.copy(scale).multiplyScalar(f); p.y = oldY; let r = mid; radius(r);
+          let s = shape(); if (Number.isFinite(s.y0)) p.y += base + LEDGE_TOP - s.y0;
+          s = shape();
+          // Prefer the middle of the shelf, but allow a small adjustment within it for wall clearance.
+          for (let i = 0; i < 2; i++) {
+            const out = Math.max(s.over, s.r1 - (LEDGE_OUT - 0.015)), into = LEDGE_IN + 0.015 - s.r0;
+            if (out <= 0 && into <= 0) break;
+            if (out > 0 && into > 0) break;
+            r += out > 0 ? -out - 0.003 : into + 0.003; radius(r); s = shape();
+          }
+          return { ...s, r };
+        };
+        const fits = (s) => s.r0 >= LEDGE_IN + 0.015 && s.r1 <= LEDGE_OUT - 0.015 && s.over <= 0;
+        let best = null;
+        for (const angle of [yaw, yaw + Math.PI / 2]) {
+          let lo = 0, hi = 1;
+          if (fits(at(angle, 1))) lo = 1;
+          else for (let i = 0; i < 9; i++) { const f = (lo + hi) / 2; if (fits(at(angle, f))) lo = f; else hi = f; }
+          if (!best || lo > best.f) best = { angle, f: lo };
+          if (lo === 1) break;
+        }
+        const f = Math.max(1 / 512, best.f), s = at(best.angle, f);
+        g.userData.fit = f;
+        g.userData.put = { r: s.r, a, up, yaw: best.angle, a0: s.a0, a1: s.a1 };
+      } else {
+        const s = shape(), to = r - Math.max(0, Math.min(0.45, s.over));
+        g.userData.put = { r: to, a, up, yaw: g.rotation.y, a0: s.a0 * (r / to), a1: s.a1 * (r / to) };
+      }
     }
     if (!g.userData.put.free) on.push({ g, ...g.userData.put, at: turn(g.userData.put.a - back) });
   }
@@ -85,7 +118,7 @@ export function makeHome(THREE, scene) {
   };
   // the turf bulges in and out, so the foot of the wall is only there once the roof has gone: under it, it would poke through
   const foot = ring(R - 0.24, R - 0.06, 0.62, 0.46, Math.PI * 2 - 0.46, std(0x7d664e)); g.add(foot);
-  g.add(ring(R - 0.78, R - 0.24, 0.42, 1.0, Math.PI * 2 - 1.0, std(0x957a5c)));
+  g.add(ring(LEDGE_IN, LEDGE_OUT, LEDGE_HEIGHT, 1.0, Math.PI * 2 - 1.0, [std(0xa58a68), std(0x72563d)]));
   const glow = new THREE.PointLight(0xffd9a6, 0, 5.5, 1.4); glow.position.set(0, 1.9, 0.2); g.add(glow);
 
   // the inside of the dome stays when the roof goes, all of it: it is only there from the inside, so whichever way he is looked in on, the near side is open and the far wall goes right up over him

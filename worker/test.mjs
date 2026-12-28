@@ -2217,6 +2217,25 @@ test('TRY: parsing, checks, and the judge reply is cleaned before it touches his
   assert.equal(o2.pack.length, 8);
 });
 
+test('completed handwork eases restlessness without manufacturing a catch or rewarding stale plans', async () => {
+  const sim = life.initialState(T0); sim.needs = { ...sim.needs, curiosity: 25 };
+  const m = { ...brain.emptyMind(), pack: [{ id: 'p1', name: 'a smooth pebble', at: 1, uses: 0 }], packNext: 2 };
+  const req = { ids: ['p1'], intent: 'scratch a pattern into the pebble with my claw' };
+  const judge = JSON.stringify({ what_happens: 'The claw slid along the pebble without leaving a mark.', used_up: [], worn: [], new_items: [], got: false });
+  net({ model: () => ({ status: 200, body: okBody(judge) }) });
+  const first = await brain.resolveTry(sim, m, req, T0, env(), null); assert.ok(!first.problem, first.problem);
+  assert.equal(first.needs.curiosity, 32, 'a real unsuccessful experiment can be interesting');
+  assert.equal(first.needs.belly, sim.needs.belly); assert.equal(first.needs.comfort, sim.needs.comfort); assert.equal(first.needs.social, sim.needs.social); assert.equal(first.needs.rest, sim.needs.rest);
+  const t = T0 + 60 * 60_000, again = await brain.resolveTry({ ...sim, needs: first.needs }, first.m, req, t, env(), null); assert.ok(!again.problem, again.problem);
+  assert.equal(again.needs.curiosity, first.needs.curiosity, 'same method and same result is not fresh discovery');
+  const old = { needs: sim.needs, tries: first.m.tries }, last = first.m.tries.at(-1), changed = { m: { tries: [...old.tries, { ...last, t, what: 'A thin white line remained where he scratched it.' }] }, needs: sim.needs };
+  assert.equal(brain.handworkCuriosity(old, changed, t).curiosity, 28, 'a new result from the same experiment is still interesting');
+  assert.equal(brain.handworkCuriosity(old, { ...changed, needs: { ...sim.needs, curiosity: 40 } }, t).curiosity, 40, 'never stack a separate reward on a larger existing effect');
+  assert.equal(brain.handworkCuriosity(old, { m: first.m, needs: sim.needs }, t).curiosity, 25, 'an unchanged record is not a completed go');
+  net({ model: () => ({ status: 500, body: 'x' }) });
+  const refused = await brain.resolveTry(sim, m, req, T0, env(), null); assert.ok(refused.problem); assert.deepEqual(refused.needs, sim.needs);
+});
+
 test('a live think that says TRY asks the island, applies what it says, feeds a hungry frog a little, and a quiet island costs him nothing', async () => {
   assert.ok(brain.readReply('=== THOUGHT ===\nhm\n=== TRY ===\np1, p2 | to see what they do together').try);
   const judge = '{"what_happens":"The green stick bent, but the vine slid off the end.","used_up":[],"worn":["p1"],"new_items":[{"name":"a crude bent stick","note":"it springs back, but weakly","traits":["springy","long"]}],"effect":{"belly":40},"catch":"a water beetle"}';
@@ -6180,6 +6199,24 @@ test('nothing in his home goes into the ledge, the wall or what is next to it', 
   const far = (g) => { g.updateMatrixWorld(true); const P = g.children[0].geometry.attributes.position, v = new THREE.Vector3(), a = []; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(g.children[0].matrixWorld); a.push(Math.hypot(v.x - H.x, v.z - H.z)); } return Math.max(...a); };
   all.slice(0, 4).forEach((g) => { assert.ok(far(g) < H.r - 0.2, `${far(g)}`); assert.ok(g.position.distanceTo(new THREE.Vector3(H.x, g.position.y, H.z)) > 1.5); }); assert.ok(far(all[4]) < H.r - 0.8);
   assert.ok(all[0].position.distanceTo(all[1].position) > 1.05);
+  // A long radial stick used to be moved inward until part of it floated over the floor.
+  const stick = thing(3, 0.11, 0.13, 1.7), others = [stick, thing(1, 0.36, 0.3, 0.36), thing(4, 0.5, 0.7, 0.7)];
+  settleIn(THREE, others);
+  const vertices = (g) => { g.updateMatrixWorld(true); const P = g.children[0].geometry.attributes.position, pts = []; for (let i = 0; i < P.count; i++) pts.push(new THREE.Vector3().fromBufferAttribute(P, i).applyMatrix4(g.children[0].matrixWorld)); return pts; };
+  for (const g of others) {
+    const pts = vertices(g), radii = pts.map((p) => Math.hypot(p.x - H.x, p.z - H.z));
+    assert.ok(Math.min(...radii) >= H.r - 0.78, 'nothing overhangs the floor');
+    assert.ok(Math.max(...radii) <= H.r - 0.24, 'nothing overhangs the back of the ledge');
+    assert.ok(Math.abs(Math.min(...pts.map((p) => p.y)) - (base + 0.47)) < 0.001, 'the object actually rests on the ledge');
+  }
+  assert.ok(stick.userData.fit > 0.6, 'a long stick turns along the shelf instead of shrinking to a speck');
+  const saved = others.map((g) => g.position.clone()); settleIn(THREE, others);
+  others.forEach((g, i) => assert.ok(g.position.distanceTo(saved[i]) < 0.02));
+  const { makeHandling } = await import('../docs/handling.js'), scene = new THREE.Scene(), drawing = new THREE.Group(), handling = makeHandling(THREE, scene, () => drawing), p = life.homeSpot(3), hands = { id: 'p1', act: 'put', at: T0, ...p };
+  handling.update(0, hands, { use: 'work', hold: 'p1', u: 0.2 }, { x: H.x, y: base, z: H.z }, 0, stick);
+  const placed = handling.update(2, hands, { use: 'work', hold: 'p1', u: 0.6199 }, { x: H.x, y: base, z: H.z }, 0, stick);
+  assert.ok(placed.show); assert.ok(drawing.position.distanceTo(stick.position) < 0.005, 'the hand animation lands on the fitted model');
+  assert.ok(drawing.scale.distanceTo(stick.scale) < 0.005); assert.ok(drawing.quaternion.angleTo(stick.quaternion) < 0.005);
 });
 
 const DAYTIME = Array.from({ length: 48 }, (_, i) => T0 + i * 900_000).find((t) => life.daylight(t) > 0.8 && life.daylight(t + 3600_000) > 0.8);
