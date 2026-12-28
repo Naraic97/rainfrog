@@ -7968,7 +7968,19 @@ test('bounded archived handwork recall uses its own index, not other minds, and 
 });
 
 test('memory keyword postings are bounded, keep both older and newer records, and avoid rewriting on replay', async () => {
-  const R=await import('./src/memoryrecall.js'), storage=new FakeStorage(); const entries=Array.from({length:70},(_,i)=>({key:`${R.PREFIX}0:lessons:${i}:x${i}`,at:i,kind:'lessons',record:{by:'hands',text:'clay pot'}}));
+  const R=await import('./src/memoryrecall.js'), storage=new FakeStorage(); const entries=Array.from({length:70},(_,i)=>({key:`${R.PREFIX}0:lessons:${i}:x${i}`,at:i,kind:'lessons',record:{by:'hands',text:`clay pot number ${i}`}}));
   const first=await R.addPostings(storage,0,entries), clay=await storage.get(`${R.INDEX}0:clay`); assert.equal(first.indexFailed,0); assert.equal(clay.length,48); assert.equal(clay[0].at,0); assert.equal(clay.at(-1).at,69);
   assert.equal((await R.addPostings(storage,0,entries)).indexed,0,'deterministic index cap and idempotent writes');
+});
+
+test('memory search words come from what happened, reach the end of a long try, and count a repeated memory once', async () => {
+  const R = await import('./src/memoryrecall.js'), storage = new FakeStorage();
+  const go = (i, record) => ({ key: `${R.PREFIX}0:goes:${i}:x${i}`, at: i, kind: 'goes', record });
+  const long = { did: 'bent the green willow into a hoop and tied it with nettle cord', end: 'the hoop held its shape overnight but the knot slipped' };
+  await R.addPostings(storage, 0, [go(1, long)]);
+  assert.equal(await storage.get(`${R.INDEX}0:saw`), undefined, 'the label is not a saw');
+  for (const term of ['knot', 'slipp']) assert.equal((await storage.get(`${R.INDEX}0:${term}`)).length, 1, term);
+  const lesson = (i) => ({ key: `${R.PREFIX}0:lessons:${i}:y${i}`, at: i, kind: 'lessons', record: { by: 'hands', times: i, text: 'wet clay slumped' } });
+  await R.addPostings(storage, 0, [lesson(2), lesson(5)]); await R.addPostings(storage, 0, [lesson(9), lesson(3)]);
+  const posts = await storage.get(`${R.INDEX}0:clay`); assert.equal(posts.length, 1); assert.equal(posts[0].at, 9, 'the newest copy stands for it');
 });
