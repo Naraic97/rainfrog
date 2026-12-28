@@ -1,5 +1,5 @@
 // Run with: node --test worker/test.mjs
-import test from 'node:test';
+import test from './shard.mjs';
 import assert from 'node:assert/strict';
 import * as life from '../docs/life.js';
 import * as brain from './src/brain.js';
@@ -2881,9 +2881,12 @@ test('Quill never gets to the blue-stained ones before he has seen them and thou
   const HR = 3600_000, dice = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
   const calm = { kind: 'clear', windKmh: 5, tempC: 9, rainMm: 0 }, gale = { kind: 'overcast', windKmh: 48, tempC: 7, rainMm: 0 };
   const month = (w, seed, days = 20) => { const rnd = dice(seed); let t = T0, sim = L.initialState(t, 7), m = { events: [], out: [] }; const of = {}, at = []; for (let i = 0; i < days * 48; i++) { t += HR / 2; sim = L.advance(sim, t).state; const n = m.hap ? m.hap.n : 1; m = H.happenStep(sim, { ...m, weather: w }, t, rnd); if (m.hap.n > n) { const l = [...(m.lying || []), ...(m.out || [])].find((q) => q.id === `w${n}`); of[l.of] = (of[l.of] || 0) + 1; at.push(t); } } return { of, at, m, sim, t }; };
-  test('nothing happens without its cause, never more than two a day, and a nest only once', () => {
+  test('a nest comes down in a gale, and only once', () => { // (by itself, since a month takes long to live through)
+    const nests = [12, 13, 14, 15].map((k) => month(gale, k).of.nest || 0); assert.ok(nests.every((n) => n <= 1) && nests.some((n) => n === 1), nests.join());
+  });
+  test('nothing happens without its cause, and never more than two a day', () => {
     const c = month(calm, 11), g = month(gale, 12); for (const id of ['nest', 'branch', 'cones', 'reed', 'drift', 'ice', 'washed-flint', 'magic']) assert.equal(c.of[id], undefined, id);
-    const nests = [12, 13, 14, 15].map((k) => month(gale, k).of.nest || 0); assert.ok(nests.every((n) => n <= 1) && nests.some((n) => n === 1), nests.join()); assert.ok(g.of.branch >= 1 && !g.of.magic && !g.of.ice); for (const x of g.at) assert.ok(g.at.filter((y) => y > x - 24 * HR && y <= x).length <= 2);
+    assert.ok(g.of.branch >= 1 && !g.of.magic && !g.of.ice); for (const x of g.at) assert.ok(g.at.filter((y) => y > x - 24 * HR && y <= x).length <= 2);
     for (const h of H.HAPPENS) assert.ok(h.name && h.note.length > 20 && h.model.length > 1 && !/\b(for|use|could be used|good to)\b [a-z]+ing\b/.test(h.note), h.id);
   });
   test('he only knows of it once he has passed close by, and can pick it up', () => {
@@ -7592,4 +7595,9 @@ test('the prompt profile changes nothing that is asked, calls nobody, and lets o
 test('the settings that go out with the Worker', async () => {
   const toml = (await import('node:fs')).readFileSync(new URL('./wrangler.toml', import.meta.url), 'utf8'), v = (k) => (toml.match(new RegExp(`^${k} = "(.*)"$`, 'm')) || [])[1];
   assert.deepEqual(['THINK_EVERY_MIN', 'MAX_THINKS_PER_DAY', 'IDLE_THINK_EVERY_MIN', 'QUILL_THINK_EVERY_MIN', 'PROMPT_PROFILE'].map(v), ['12', '120', '8', '12', '1']);
+});
+test('a try that sows seeds goes through with other things in his pack', async () => {
+  const B = await import('./src/brain.js'), at = (x, z) => ({ ...life.initialState(T0), pos: { x, z }, weather: { kind: 'overcast', tempC: 8 } }), seeds = { id: 'p1', name: 'three small hard seeds', note: '', at: T0, uses: 0 }, flint = { id: 'p2', name: 'a flint', note: '', at: T0, uses: 0 }, m = { ...B.emptyMind(T0), pack: [seeds, flint], creations: [], lessons: [] };
+  const r = await B.resolveTry(at(1, 2), m, { ids: ['p1'], intent: 'press the seeds into the soil' }, T0, {}, null, async () => { throw new Error('off'); });
+  assert.ok(!r.problem, r.problem); assert.deepEqual(r.m.pack.map((i) => i.id), ['p2']); assert.equal(r.m.creations.length, 1);
 });

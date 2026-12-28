@@ -1,0 +1,28 @@
+name: test
+# Runs on every branch, so that a mistake is found before it is merged and not while the Worker is being put out.
+on:
+  push:
+    paths: ['worker/**', 'engine/**', 'docs/**', '!docs/memory/**', 'scripts/**', '.github/workflows/test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sh scripts/test.sh
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node --test engine/test.mjs engine/test-life.mjs engine/test-mind.mjs engine/test-recap.mjs

@@ -32,9 +32,14 @@ const WHOLE = [
 ].map(([x, z, a, b, of = [[x, z, a, b]]]) => ({ x, z, of }));
 const FAR = 45; // the land over the water stays where it was
 // how much each of them holds of the ground at a spot. One that holds it altogether leaves nothing for the others, so they never add up to more than the whole
+// (which of them reach into each square of the ground is kept, so that only those are looked at: this is asked millions of times)
+const EDGE = 1 + Math.ceil(Math.max(...WHOLE.flatMap((c) => c.of.map(([x, z, , b]) => Math.max(Math.abs(x), Math.abs(z)) + b)))), WIDTH = 2 * EDGE, SQUARES = new Array(WIDTH * WIDTH), NOTHING = [0, 0];
+const reaching = (i, j) => WHOLE.filter((c) => c.of.some(([x, z, , b]) => Math.hypot(Math.max(i - x, 0, x - i - 1), Math.max(j - z, 0, z - j - 1)) <= b + 1e-6));
 function pull(x, z) {
+  const i = Math.floor(x), j = Math.floor(z); if (!(i >= -EDGE && i < EDGE && j >= -EDGE && j < EDGE)) return NOTHING;
+  const at = (j + EDGE) * WIDTH + i + EDGE, here = SQUARES[at] || (SQUARES[at] = reaching(i, j)); if (!here.length) return NOTHING;
   let sx = 0, sz = 0; const near = [];
-  for (const c of WHOLE) {
+  for (const c of here) {
     let free = 1; for (const [cx, cz, a, b] of c.of) { const d2 = (x - cx) ** 2 + (z - cz) ** 2; if (d2 >= b * b) continue; const t = Math.min(1, Math.max(0, (b - Math.sqrt(d2)) / (b - a))); free *= 1 - t * t * (3 - 2 * t); }
     if (free < 1) near.push([x - c.x, z - c.z, 1 - free]);
   }

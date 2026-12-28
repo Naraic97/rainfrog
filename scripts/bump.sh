@@ -1,4 +1,5 @@
 #!/bin/sh
+# Not needed any more: scripts/stamp.mjs puts the version on when the page is published. Bumping by hand only makes branches clash when they are merged.
 # Bump the cache-busting version on every local import in docs/ (modules and things), and on world.js / ui.js in index.html.
 # usage: sh scripts/bump.sh   (finds the current version itself and moves it forward by one letter)
 set -e

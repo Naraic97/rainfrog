@@ -1746,7 +1746,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   let needs = { ...sim.needs };
   if (brewed) { o = { ...o, pack: o.pack.map((i) => (brewed.edit[i.id] ? { ...i, ...(fresh.isFresh(i) ? { sea: undefined } : {}), ...brewed.edit[i.id] } : i)) }; if (brewed.belly) needs.belly = Math.min(100, needs.belly + brewed.belly); if (brewed.dose) o = brew.drank(o, now, brewed.dose, brewed.drink); if (brewed.quill) o = brew.quillDrinks(o, now, brewed.quill); }
   if (salted) {
-    o = { ...o, pack: o.pack.map((i) => { const g = t.made.some((x) => x.id === i.id) && salted.made.find((x) => x.name === i.name); return g ? { ...i, salt: g.salt, model: g.model, wet: g.wet, ...(g.kept || {}) } : salted.edit[i.id] ? { ...i, ...salted.edit[i.id] } : i; }) };
+    o = { ...o, pack: o.pack.map((i) => { const g = t.made.some((x) => x.id === i.id) && salted.made.find((x) => x.name === i.name); return g ? { ...i, salt: g.salt, model: g.model, wet: g.wet, ...(g.kept || {}) } : (salted.edit || {})[i.id] ? { ...i, ...(salted.edit || {})[i.id] } : i; }) };
     if (salted.plant) { const q = salted.plant; o = { ...o, creations: o.creations.map((c) => (c.id !== q.id ? c : q.fresh || q.fed ? { ...c, ...(q.fresh ? { watered: now } : {}), ...(q.fed ? { fed: q.fed } : {}) } : q.salted ? salt.plantSalted(c, now, q.salted) : c)) }; }
     if (salted.sown) o = { ...o, creations: [...(o.creations || []), salted.sown] };
     if (salted.patch) o = { ...o, creations: o.creations.map((c) => (c.id === salted.patch.id ? { ...c, ...salted.patch } : c)) }; if (salted.bed) o = { ...o, mudBeds: [...(o.mudBeds || []), salted.bed].slice(-6) };

@@ -1,12 +1,12 @@
 # rainfrog
 
-A small 3D rain frog that wakes up four times a day, remembers what it wrote down, and changes its own little 3D world. Visitors can drag to look around it.
+A small 3D rain frog that wakes up about every two hours, remembers what it wrote down, and changes its own little 3D world. Visitors can drag to look around it.
 
 Nobody told it what to like. It starts with a body (`docs/frog.js`, which it cannot change), a plain island (`docs/world.js`), a page (`docs/index.html`), an empty journal and empty notes. What it becomes depends on what it chooses to do.
 
 ## How it works
 
-1. GitHub wakes it four times a day (06:17, 11:43, 17:17 and 22:43 UTC; the free Gemini tier allows 20 requests a day, so this leaves plenty of room) (and whenever you press "Run workflow").
+1. The Worker wakes it every two hours (`WAKE_EVERY_HOURS`). GitHub's own timer tries eight times a day as a spare, and does nothing if it was awake in the last hour. You can also press "Run workflow".
 2. `engine/wake.mjs` shows a free language model the frog's notes, recent journal and its files, and asks what the frog does.
 3. The reply is checked before anything is saved.
 4. The page is then opened in a real headless browser. If it errors, is missing a file or comes up blank, the frog's file changes from that wake are undone (its journal and notes stay).
@@ -64,14 +64,15 @@ The first uses a fake model and a local stand-in server, so it needs no network 
 
 `worker/` holds a Cloudflare Worker with one Durable Object. Its alarm ticks the frog's body every minute using the same `docs/life.js` as the page, and every ~12 minutes while the frog is awake and low on plans it asks a fast model for a thought and its next steps. The page reads it at `/state` (address in `docs/config.json`). It cannot change the repo; the wakes still do all building. The wake reads the Worker's live body and thoughts when it is reachable, and carries on from its own files when it is not.
 
-Set up: repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (and the existing `GEMINI_API_KEY`), then the `mind` workflow deploys it. Test with `node --test worker/test.mjs`.
+Set up: repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (and the existing `GEMINI_API_KEY`), then the `mind` workflow deploys it. Test with `sh scripts/test.sh`, which shares the tests out over four processes (`node --test worker/test.mjs` runs the same ones in a row, and `SHARD=2/4` in front of it runs one part). The `test` workflow runs them on every branch.
+
+There is no page version to bump: `scripts/stamp.mjs` puts one on everything the page loads just before it is published, made from what is in the files.
 
 ## Weather, making things, and which model
 
 - **Weather.** The always-on part reads real weather for a spot in the West Midlands from Open-Meteo (free, no key) every half hour. `docs/life.js` uses it: rain suits the frog and draws it to the puddle, cold and heat wear its comfort down, and shelter helps. `docs/weather.js` draws rain, snow, fog and a greyer sky. `?weather=rain` previews it. Change the place with `WEATHER_LAT` / `WEATHER_LON` in `worker/wrangler.toml`.
 - **Making things live.** In a live thought the frog may set down one small thing (flower, mushroom, cairn, lantern, sign, bench, chime or mound) every 90 minutes, up to 30. It is plain data validated by the Worker and drawn by `docs/creations.js`, so nothing it writes can add code. It also picks its own name live, once, and can note new interests.
 - **Which model.** With an `ANTHROPIC_API_KEY` secret the frog uses Claude (reflections: `CLAUDE_MODEL` repository variable, default `claude-haiku-5-5`; live thoughts: `CLAUDE_FAST_MODEL` in `worker/wrangler.toml`). Gemini stays as the fallback. The Anthropic API is billed per use and is separate from a Claude chat subscription.
-- **Reflections** now run eight times a day (every three hours).
 
 ## The day log, the diary and handing it things
 

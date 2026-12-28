@@ -14,6 +14,7 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 function freshRepo(wakes = 0) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'frogmind-'));
   for (const d of ['docs', 'engine', 'offerings']) fs.cpSync(path.join(REPO, d), path.join(dir, d), { recursive: true, filter: (s) => !s.includes('node_modules') });
+  fs.writeFileSync(path.join(dir, 'docs/config.json'), '{ "mindUrl": "http://127.0.0.1:9" }'); // never the real frog, who is out there and has lived
   const mem = path.join(dir, 'docs/memory');
   for (const f of fs.readdirSync(mem)) fs.rmSync(path.join(mem, f), { recursive: true, force: true });
   fs.writeFileSync(path.join(mem, 'state.json'), JSON.stringify({ born: wakes ? '2026-12-01' : null, wakes, name: null }));

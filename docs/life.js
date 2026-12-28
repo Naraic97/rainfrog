@@ -670,6 +670,8 @@ export function initialState(now, seed = 1337, abilities = []) {
 }
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+// dist(a, b) < r, for where it is asked very often: the squares settle it, and only when it is too close to call is it measured out
+const nearer = (a, b, r) => { const dx = a.x - b.x, dz = a.z - b.z, d2 = dx * dx + dz * dz, r2 = r * r; return d2 < r2 * (1 - 1e-12) || (d2 <= r2 * (1 + 1e-12) && Math.hypot(dx, dz) < r); };
 export const clampIsland = (p) => {
   const c = midOf(p), dx = p.x - c.x, dz = p.z - c.z, r = Math.hypot(dx, dz);
   return r > c.r ? { x: c.x + (dx / r) * c.r, z: c.z + (dz / r) * c.r } : p;
@@ -926,11 +928,11 @@ function reach() {
 export function slimSpot(p) {
   if (offPeak(p) < PEAK_FOOT || steepAt(p)) p = footOf(p, 0.3); // Quill keeps to the foot of the mountain
   const good = (q) => reach()[cellAt(q)] === 1 && GROWN_SLIM.every((c) => (c.x - q.x) ** 2 + (c.z - q.z) ** 2 >= c.r * c.r);
-  if (ashore(p) || inHome(p) || inCafe(p, 0) || inland(p.x, p.z) < 0 || good(p) || GROWN_SLIM.every((c) => dist(c, p) >= c.r + 0.3)) return p;
+  if (ashore(p) || inHome(p) || inCafe(p, 0) || inland(p.x, p.z) < 0 || good(p) || !GROWN_SLIM.some((c) => nearer(c, p, c.r + 0.3))) return p;
   const out = Math.max(13.9 * K, Math.hypot(p.x, p.z) + 0.5); // and from the hedge he is not sent out to the far side of it
   for (let r = 0.1; r < 4; r += 0.1) for (let k = 0; k < 24; k++) { const q = { x: p.x + Math.cos(k * 0.2618) * r, z: p.z + Math.sin(k * 0.2618) * r }; if (Math.hypot(q.x, q.z) <= out && good(q)) return q; } return p;
 }
-function mark(g, c, v) { const n = Math.ceil(c.r / CELL), m = cellAt(c); for (let j = -n; j <= n; j++) for (let k = -n; k <= n; k++) { const i = m + j * SPAN + k; if (i >= 0 && i < g.length && g[i] < v && g[i] !== STEEP && dist(spotOf(i), c) < c.r) g[i] = v; } }
+function mark(g, c, v) { const n = Math.ceil(c.r / CELL), m = cellAt(c); for (let j = -n; j <= n; j++) for (let k = -n; k <= n; k++) { const i = m + j * SPAN + k; if (i >= 0 && i < g.length && g[i] < v && g[i] !== STEEP && nearer(spotOf(i), c, c.r)) g[i] = v; } }
 // does the straight way from a to b keep clear of every one of these? Asked very often, so it is plain sums (the same as in `passes`)
 function allPass(list, a, b) {
   const dx = b.x - a.x, dz = b.z - a.z, L = dx * dx + dz * dz || 1e-9;
@@ -964,7 +966,7 @@ function amongThings(a, b, also = [], slim = false) {
   const line = [b]; for (let i = from[e]; i !== s && i >= 0; i = from[i]) line.unshift(spotOf(i)); line.unshift(a);
   // (only what lies near the way is looked at, and it goes on from each spot for as long as the straight line holds)
   const hard = line.map((p, n) => n > 0 && n < line.length - 1 && g[cellAt(p)] >= 8), out = [];
-  const beside = all.filter((c) => line.some((p, n) => n % 4 === 0 && dist(c, p) < c.r + 3)), sees = (p, q) => allPass(beside, p, q) && allPass(all, p, q) && openWay(p, q) && besidePeak(p, q);
+  const beside = all.filter((c) => line.some((p, n) => n % 4 === 0 && nearer(c, p, c.r + 3))), sees = (p, q) => allPass(beside, p, q) && allPass(all, p, q) && openWay(p, q) && besidePeak(p, q);
   for (let i = 0; i < line.length - 1;) {
     let to = i + 1; for (let k = i + 2, miss = 0; k < line.length && miss < 12 && !hard[k - 1]; k++) if (sees(line[i], line[k])) { to = k; miss = 0; } else miss++;
     if (to === i + 1) while (to < line.length - 1 && hard[to] && dist(line[i], line[to]) < 0.8) to++;
@@ -974,7 +976,7 @@ function amongThings(a, b, also = [], slim = false) {
 }
 // when he is only going somewhere to be there, the nearest open ground to it will do, rather than the middle of a thicket
 export function openSpot(p) {
-  const good = (q) => GROWN.every((c) => dist(c, q) >= c.r) && MADE.every((c) => dist(c, q) >= c.r) && dist(clearSpot(q), q) < 0.02 && dist(clampIsland(q), q) < 0.02; if (ashore(p) || good(p)) return p;
+  const good = (q) => !GROWN.some((c) => nearer(c, q, c.r)) && !MADE.some((c) => nearer(c, q, c.r)) && dist(clearSpot(q), q) < 0.02 && dist(clampIsland(q), q) < 0.02; if (ashore(p) || good(p)) return p;
   for (let r = 0.3; r < 5; r += 0.3) for (let k = 0; k < 16; k++) { const q = { x: p.x + Math.cos(k * 0.3927) * r, z: p.z + Math.sin(k * 0.3927) * r }; if (good(q)) return q; } return p;
 }
 // `also`: more round things to keep clear of, such as somebody who stands in the way. `slim`: for a body as narrow as Quill's
