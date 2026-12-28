@@ -1,16 +1,16 @@
 // The land further out: a stony shore, a deep wood, a marsh and a high ridge, the rough ground between them, and the sea all round.
 // Plain scenery from fixed seeds. Nearly everything is drawn in batches, so it costs a phone little, and what is out of view costs nothing.
-import { nearestLast, thins } from './thinned.js?v=20261221zzzzzzzzzzzzm';
-import { boulder, blades, foliage } from './handmade.js?v=20261221zzzzzzzzzzzzm';
-import { windy } from './breeze.js?v=20261221zzzzzzzzzzzzm';
-import { wildDice } from './trees.js?v=20261221zzzzzzzzzzzzm';
-import { PLACES as NOW, DRAWN } from './life.js?v=20261221zzzzzzzzzzzzm';
-import { waterDisc, waterMaterial, setTide } from './water.js?v=20261221zzzzzzzzzzzzm';
-import { wide, narrow, moved, K, LAND, inland } from './widen.js?v=20261221zzzzzzzzzzzzm';
-import { drawn, heightAt as groundAt, SEA_Y, seaAt, coastOut, PEAK, peakWay } from './terrain.js?v=20261221zzzzzzzzzzzzm';
-import { makeWest, westTint } from './west.js?v=20261221zzzzzzzzzzzzm';
-import { layStones } from './stance.js?v=20261221zzzzzzzzzzzzm';
-import { lieOn, reachOf, givesWay } from './resting.js?v=20261221zzzzzzzzzzzzm';
+import { nearestLast, thins } from './thinned.js?v=20261221zzzzzzzzzzzzn';
+import { boulder, blades, foliage } from './handmade.js?v=20261221zzzzzzzzzzzzn';
+import { windy } from './breeze.js?v=20261221zzzzzzzzzzzzn';
+import { wildDice } from './trees.js?v=20261221zzzzzzzzzzzzn';
+import { PLACES as NOW, DRAWN } from './life.js?v=20261221zzzzzzzzzzzzn';
+import { waterDisc, waterMaterial, setTide } from './water.js?v=20261221zzzzzzzzzzzzn';
+import { wide, narrow, moved, K, LAND, inland } from './widen.js?v=20261221zzzzzzzzzzzzn';
+import { drawn, heightAt as groundAt, SEA_Y, seaAt, coastOut, PEAK, peakWay } from './terrain.js?v=20261221zzzzzzzzzzzzn';
+import { makeWest, westTint } from './west.js?v=20261221zzzzzzzzzzzzn';
+import { layStones } from './stance.js?v=20261221zzzzzzzzzzzzn';
+import { lieOn, reachOf, givesWay } from './resting.js?v=20261221zzzzzzzzzzzzn';
 // nearly all of it is laid out on the first drawing of the island, where the dice were thrown, and moved to where it is now as it is drawn (batch, lies, mark)
 const { heightAt, sandy, MARSH_POOLS } = drawn, P = DRAWN, near = (x, z, p) => Math.hypot(x - p.x, z - p.z);
 // where a thing on that drawing is now. of: the spot of the clump, or the stone, that it belongs to and keeps by
@@ -189,7 +189,7 @@ export function makeWilds(THREE, scene, sky) {
   ring(90, { x: P.shore.x + 1.8, z: P.shore.z }, 0.6, 5.6, (x, z, y) => (Math.hypot(x, z) < 21.6 ? null : { x, y: y + 0.07, z, sx: 0.8 + rand(), sz: 2.4 + rand() * 3, ry: rand() * 6, rx: (rand() - 0.5) * 0.08, c: pick([0x4a4a2a, 0x5a4c26, 0x39452c]) }));
 
   // ---- the marsh: still pools, reeds, bulrushes, tussocks ----
-  const poolM = waterMaterial(THREE, { sky, shallow: 0x7d8f78, deep: 0x4b5f55, clear: 0.2, wave: 0.07, foam: 0 });
+  const poolM = waterMaterial(THREE, { sky, shallow: 0x7d8f78, deep: 0x4b5f55, clear: 0.2, wave: 0.07, foam: 0, ice: 'marsh', far: 0.34 });
   // water lies level, so a pool reaches only as far as there is ground to hold it, and does not stand out over a bank
   const holds = (p, a, rim) => { const y = heightAt(p.x, p.z) - 0.05; let q = 0.1; while (q < rim && heightAt(p.x + Math.cos(a) * q, p.z + Math.sin(a) * q) > y) q += 0.04; return q; };
   for (const p of MARSH_POOLS) { if (Math.hypot(p.x, p.z) > 24) continue; const g = new THREE.RingGeometry(0.001, 1, 48, 7); g.rotateX(-Math.PI / 2); const v = g.attributes.position, d = new Float32Array(v.count);

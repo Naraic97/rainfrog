@@ -1,5 +1,6 @@
 // What the heron does when it is only being a heron. It keeps to water it can stand in: the shallows of the pond, the stream when it runs, the pools in the marsh. It stands and looks, wades a little,
 // strikes at what swims past and now and then has it, sorts its feathers, rests on one leg, and after a while flies over to the next water. It goes round everything that stands on the island and into nothing.
+import { sealed } from './ice.js';
 import { K } from '../../docs/widen.js';
 import * as life from '../../docs/life.js';
 import { heronAt } from '../../docs/heron-move.js';
@@ -11,12 +12,12 @@ const AHEAD = 110_000; // how far ahead its plan is made: the page may be a minu
 // every spot it can fish from, water by water
 const grid = (c, r, step, ok) => { const out = []; for (let x = -r; x <= r; x += step) for (let z = -r; z <= r; z += step) { const p = r3({ x: c.x + x, z: c.z + z }); if (Math.hypot(x, z) <= r && ok(p)) out.push(p); } return out; };
 const wading = (p) => { const deep = WATER_Y - heightAt(p.x, p.z); return deep > 0.06 && deep < 0.38; };
-const run = (a, b) => STREAM.slice(a, b).map(r3), runs = (m) => !!(m.stream && m.stream.on && m.stream.level > 0.12), always = () => true;
+const run = (a, b) => STREAM.slice(a, b).map(r3), runs = (m) => !!(m.stream && m.stream.on && m.stream.level > 0.12), unfrozen = (k) => (m) => !sealed(m, k); // it cannot fish through ice, and goes to water that runs
 export const WATERS = [
-  { id: 'pond', often: 5, food: ['fish'], on: always, spots: grid(POND, POND.r, 0.3, wading) },
+  { id: 'pond', often: 5, food: ['fish'], on: unfrozen('pond'), spots: grid(POND, POND.r, 0.3, wading) },
   { id: 'stream', often: 4, food: ['shrimps', 'crayfish'], on: runs, spots: run(41, 80) }, // the open reach of it, down through the meadow to the marsh
   { id: 'bend', often: 1, food: ['shrimps'], on: runs, spots: run(25, 29) },
-  ...MARSH_POOLS.filter((p) => p.r > 0.9 && Math.hypot(p.x, p.z) < 23 * K).map((p, i) => ({ id: `pool${i}`, often: 1, food: [], on: always, spots: grid(p, p.r * 0.55, 0.25, always) })),
+  ...MARSH_POOLS.filter((p) => p.r > 0.9 && Math.hypot(p.x, p.z) < 23 * K).map((p, i) => ({ id: `pool${i}`, often: 1, food: [], on: unfrozen('marsh'), spots: grid(p, p.r * 0.55, 0.25, () => true) })),
 ];
 const grown = new Map(); // what grows never moves, so each spot is looked at once
 const clearOfTrees = (p) => { const k = `${r2(p.x)},${r2(p.z)}`; if (!grown.has(k)) { if (grown.size > 4000) grown.clear(); grown.set(k, STANDING.every(([x, z, r]) => Math.hypot(x - p.x, z - p.z) >= r)); } return grown.get(k); };
@@ -24,7 +25,7 @@ const open = (p) => clearOfTrees(p) && life.openSpot(p) === p; // nothing that g
 // on the way somewhere it may brush closer: the way round a thing goes right along the edge of the room a body needs, and its legs are thin
 export const passable = (p, slack = 0.15) => STANDING.every(([x, z, r]) => Math.hypot(x - p.x, z - p.z) >= r - slack) && d2(life.clearSpot(p), p) < slack && !life.inShed(p) && !life.inHome(p) && !life.inCafe(p, 0);
 const near = (l, p) => l.reduce((b, s) => { const d = d2(s, p); return !b || d < b.d ? { s, d } : b; }, null);
-export const waterOf = (p, m) => { let best = null; for (const w of WATERS) { if (!w.on(m)) continue; const n = near(w.spots, p); if (!best || n.d < best.d) best = { w, ...n }; } return best; };
+export const waterOf = (p, m) => { let best = null; for (const w of WATERS) { if (!w.on(m)) continue; const n = near(w.spots, p); if (!best || n.d < best.d) best = { w, ...n }; } return best || { w: WATERS[0], ...near(WATERS[0].spots, p) }; };
 export const gapTo = (p, m) => waterOf(p, m).d;
 const samples = (a, b) => { const n = Math.max(1, Math.ceil(d2(a, b) / 0.2)); return Array.from({ length: n }, (_, i) => ({ x: a.x + ((b.x - a.x) * (i + 1)) / n, z: a.z + ((b.z - a.z) * (i + 1)) / n })); };
 export const openBetween = (a, b) => samples(a, b).every((p) => !life.inShed(p) && !life.inHome(p) && !life.inCafe(p, 0));

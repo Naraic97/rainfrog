@@ -1,7 +1,7 @@
 // What is on the computer at the cafe, or in the book he has open in the nook. The frog cannot change this file.
-import { showBook, shutBook } from './bookview.js?v=20261221zzzzzzzzzzzzm';
-import { screenOf } from './readfx.js?v=20261221zzzzzzzzzzzzm';
-import { writing, showPad, shutPad } from './croakpad.js?v=20261221zzzzzzzzzzzzm';
+import { showBook, shutBook } from './bookview.js?v=20261221zzzzzzzzzzzzn';
+import { screenOf } from './readfx.js?v=20261221zzzzzzzzzzzzn';
+import { writing, showPad, shutPad } from './croakpad.js?v=20261221zzzzzzzzzzzzn';
 let cafeKey = '', cafeTyper = 0;
 // the cafe screen: when it sits at the computer, show what it searched for and what it is reading
 export function showCafe(cafeEl, el, live, atScreen, reading = false) {
