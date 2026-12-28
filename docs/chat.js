@@ -22,7 +22,7 @@ export function beats(lines, start = 0) {
 // the conversation at this moment: who is saying what, how, and how far into it he is
 export function makeTalk() {
   let key = null, list = [];
-  return (talk, now) => { if (!talk) return null; const k = `${talk.start}`; if (k !== key) { key = k; list = beats(talk.lines, talk.start); } const b = list.find((x) => now >= x.at && now < x.until); return b ? { ...b, u: (now - b.at) / (b.until - b.at), ms: now - b.at } : null; };
+  return (talk, now) => { if (!talk) return null; const k = `${talk.start}:${(talk.lines || []).length}`; if (k !== key) { key = k; list = beats(talk.lines, talk.start); } const b = list.find((x) => now >= x.at && now < x.until); return b ? { ...b, u: (now - b.at) / (b.until - b.at), ms: now - b.at } : null; };
 }
 // one voice on its own: a new text is begun at the beginning and shown to its end, even when what set it off has gone by then
 export function makeReader() {

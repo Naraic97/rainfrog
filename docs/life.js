@@ -1174,17 +1174,19 @@ const STAYS = [
 // which of them he means, in his own words. Anything else is simply sitting
 export const stayKind = (text) => (STAYS.find(([, re]) => re.test(String(text || ''))) || ['sit'])[0];
 const doorSpot = () => ({ x: HOME.x - HOME.ox * 1.45, z: HOME.z - HOME.oz * 1.45 }), bedSpot = () => ({ x: HOME.x - HOME.ox * 0.95, z: HOME.z - HOME.oz * 0.95 });
+// he is sitting right in the mouth of the burrow, half out of it, and not further in
+export const inMouth = (p) => inHome(p) && (HOME.x - p.x) * HOME.ox + (HOME.z - p.z) * HOME.oz > 1.2;
 export function stayPlan(s, what, idle = false, put = false) {
   const I = s.indoors || {}, w = weatherInfo(s.weather) || {}, chill = Number.isFinite(s.chill) ? s.chill : 70;
   if (what === 'pack' && !(I.pack || []).length && !put) what = 'sit';
   if (what === 'think' && idle && !I.read) what = 'sit';
   const doing = { pack: put ? 'putting his things away in the burrow' : 'looking over what he is carrying', bed: I.bed ? `turning over ${I.bed} where he sleeps` : 'smoothing the earth where he sleeps', think: I.read ? `sitting in the burrow, thinking over what he read in ${I.read}` : 'sitting in the burrow, thinking',
     door: `sitting in the mouth of the burrow, ${w.kind === 'snow' ? 'watching the snow' : w.wet ? 'watching the rain' : daylight(s.t) < 0.25 ? 'looking out at the dark' : 'looking out'}`, sit: 'sitting quietly in the burrow', lie: 'lying still at the back of the burrow, to get warm' }[what];
-  return { what, doing, at: what === 'door' ? doorSpot() : what === 'bed' ? bedSpot() : { x: HOME.x, z: HOME.z }, face: what === 'door' ? { x: HOME.x - HOME.ox * 8, z: HOME.z - HOME.oz * 8 } : what === 'bed' ? homeSpot('bed') : null, minutes: idle ? 4 : chill < WARMED ? STAY_COLD_MIN : STAY_MIN };
+  return { what, doing, at: what === 'door' ? doorSpot() : what === 'bed' ? bedSpot() : { x: HOME.x, z: HOME.z }, face: what === 'door' ? { x: HOME.x - HOME.ox * 8, z: HOME.z - HOME.oz * 8 } : what === 'bed' ? homeSpot('bed') : null, minutes: idle ? 4 : chill < warmTo(s) ? STAY_COLD_MIN : STAY_MIN };
 }
 // left to himself he takes one or another of them, and not the one he has just done
 export function quietChoice(s) {
-  const I = s.indoors || {}, all = ['door', 'door', 'sit', 'sit', ...((I.pack || []).length ? ['pack'] : []), ...(I.damp ? ['bed'] : []), ...(I.read ? ['think', 'think'] : [])], some = all.filter((k) => k !== s.stayed); return some[Math.floor(rnd(s.seed, s.t, 71) * some.length)];
+  const I = s.indoors || {}, all = ['door', 'door', 'sit', 'sit', ...((I.pack || []).length ? ['pack'] : []), ...(I.damp ? ['bed'] : []), ...(I.read ? ['think', 'think'] : [])], cold = Number.isFinite(s.warmTo) && s.chill < s.warmTo, some = all.filter((k) => k !== s.stayed && !(cold && k === 'door')); return some[Math.floor(rnd(s.seed, s.t, 71) * some.length)];
 }
 
 // the weather nudges where it likes to be: out in the wet, in the burrow when it is cold
@@ -1207,10 +1209,11 @@ function appetite(s, pid) {
 }
 
 // a chill on him and a cold day out: with nothing of his own in mind he stays in where it is warmer, or goes there, until it has gone off. Hunger comes first
-const CHILLED = 46, WARMED = 52;
+// How warm is warm enough to go out again: more than usual on a bitter day, when it goes out of him in minutes (s.warmTo, set by worker/src/warmth.js)
+const CHILLED = 46, WARMED = 52, warmTo = (s) => (Number.isFinite(s.warmTo) ? s.warmTo : WARMED);
 function warmFirst(s) {
   const c = Number.isFinite(s.chill) ? s.chill : 70, home = inHome(s.pos);
-  if (c >= (home ? WARMED : CHILLED) || ashore(s.pos) || s.needs.belly < INSTINCT.belly || !s.weather || !(Number(s.weather.tempC) < 9) || (s.fireAt && dist(s.pos, s.fireAt) < 5)) return null;
+  if (c >= (home ? warmTo(s) : CHILLED) || ashore(s.pos) || s.needs.belly < INSTINCT.belly || !s.weather || !(Number(s.weather.tempC) < 9) || (s.fireAt && dist(s.pos, s.fireAt) < 5)) return null;
   if (home) return { a: 'stay', what: c < SHIVERS ? 'lie' : quietChoice(s), idle: true }; // shivering he only lies still
   return { a: 'work', x: HOME.x, z: HOME.z, minutes: 1.5, idle: true, doing: 'back in the burrow, out of the cold' };
 }
