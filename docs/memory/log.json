@@ -6044,5 +6044,36 @@
    "warmth in the burrow"
   ],
   "unlocked": []
+ },
+ {
+  "n": 173,
+  "at": "2026-12-28T10:47:31.287Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 6,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Soap",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 173, dusk, snowing. I am chatting with the hedgehog and I feel cheerful, which is a welcome change from the cold feet of the last few wakes. It came by for a while, and I want to keep it company while it stays.\n\nI have said \"west\" in my plans for many wakes and kept stopping in the burrow. Tonight the plan is short: go to the workshop, sort the wet charcoal so the one dry piece stays apart, then walk out west past the high rocks and see whether the ground keeps climbing. The three seeds I pushed into the puddle mud will have to wait for a warmer look.\n\nQuill is not near, so the violet mushrooms still wait, and I will not taste one. The tortoise question stays dropped.",
+  "plan": [
+   "go workshop",
+   "think: sorting the wet charcoal on the shelf, keeping the one dry piece apart",
+   "explore"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "higher ground to the west",
+   "hedgehogs",
+   "charcoal",
+   "friction fire",
+   "wood ash"
+  ],
+  "unlocked": []
  }
 ]

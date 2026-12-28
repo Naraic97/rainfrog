@@ -1,5 +1,5 @@
 {
- "t": 1798447627430,
+ "t": 1798454851442,
  "pos": {
   "name": "the burrow",
   "x": 6.97,
@@ -18,11 +18,11 @@
  },
  "yaw": 2.265675706419477,
  "needs": {
-  "belly": 57.023950620492926,
-  "rest": 76.11766517969293,
-  "social": 33.245482499621495,
-  "curiosity": 95.6168611111111,
-  "comfort": 100
+  "belly": 75.87440067982992,
+  "rest": 64.93398041319152,
+  "social": 66.99424741593971,
+  "curiosity": 100,
+  "comfort": 99.5641508758545
  },
  "cooldowns": {
   "berrybush:pick": 1798412902988.2808,
@@ -30,9 +30,9 @@
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798444180214.6113,
   "wander": 1798411374407.309,
-  "think": 1798438091726.8242,
-  "workshop:workbench": 1798434114300.409,
-  "bugpatch:feed": 1798435656502.1638,
+  "think": 1798454680079.8945,
+  "workshop:workbench": 1798450875047.2043,
+  "bugpatch:feed": 1798454724853.8303,
   "cafe:browse": 1798363176583.126,
   "greet:v332985": 1798130866265.7139,
   "greet:quill": 1798165328937.4507,
@@ -50,13 +50,13 @@
   "puddle:soak": 1798367072083.1902,
   "greet:v332993": 1798174461607.6558,
   "touch:cmy1feug8": 1798177645489.9434,
-  "mailbox:mail": 1798436263550.0403,
+  "mailbox:mail": 1798453571736.1736,
   "wood:rootle": 1798325528079.5095,
   "greet:v332995": 1798185177589.6562,
   "nook:readbook": 1798366431566.6868,
   "stray:southwest": 1798710586454.0747,
   "shore:comb": 1798224939942.2556,
-  "burrow:in": 1798448873355.2466,
+  "burrow:in": 1798456246838.2102,
   "greet:v333011": 1798271519456.5881,
   "stray:northeast": 1798813133516.05,
   "greet:v333018": 1798312469179.4229,
@@ -74,16 +74,17 @@
   "greet:v333038": 1798418774642.3926,
   "greet:v333040": 1798428648530.8118,
   "greet:fr29973747": 1798437934543.843,
-  "greet:v333044": 1798450306161.894
+  "greet:v333044": 1798450306161.894,
+  "greet:v333046": 1798462359544.9578
  },
  "queue": [
   {
-   "a": "use",
-   "place": "burrow"
+   "a": "go",
+   "place": "workshop"
   },
   {
-   "a": "use",
-   "place": "bugpatch"
+   "a": "think",
+   "text": "sorting the wet charcoal on the shelf, keeping the one dry piece apart"
   },
   {
    "a": "explore",
@@ -92,23 +93,23 @@
  ],
  "recent": [
   "go",
+  "go",
   "think",
   "go",
-  "use:ridge",
-  "explore",
-  "use:heath",
-  "use:ridge",
-  "go"
+  "go",
+  "use:workshop",
+  "go",
+  "greet"
  ],
  "act": {
-  "kind": "stay",
-  "place": "burrow",
+  "kind": "greet",
+  "place": null,
   "segs": [
    {
-    "k": "do",
-    "start": 1798447373355.2466,
-    "end": 1798447853355.2466,
-    "at": {
+    "k": "walk",
+    "start": 1798454746838.2102,
+    "end": 1798454748088.2102,
+    "from": {
      "name": "the burrow",
      "x": 6.97,
      "z": -5.81,
@@ -124,25 +125,61 @@
       }
      }
     },
-    "planned": 480000,
-    "use": "stay",
-    "what": "lie",
-    "place": "burrow",
-    "doing": "lying still at the back of the burrow, to get warm",
-    "restores": {
-     "comfort": 10
+    "to": {
+     "x": 5.817803590394952,
+     "z": -4.849560812079579
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798454748088.2102,
+    "end": 1798454749504.877,
+    "from": {
+     "x": 5.817803590394952,
+     "z": -4.849560812079579
     },
-    "cooldownKey": "burrow:in",
-    "cooldownMs": 1500000
+    "to": {
+     "x": 4.511980992842564,
+     "z": -3.7610630657697697
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798454749504.877,
+    "end": 1798454756551.9976,
+    "from": {
+     "x": 4.511980992842564,
+     "z": -3.7610630657697697
+    },
+    "to": {
+     "x": -0.5191644657608929,
+     "z": -10.558174392173504
+    }
+   },
+   {
+    "k": "do",
+    "start": 1798454756551.9976,
+    "end": 1798454996551.9976,
+    "at": {
+     "x": -0.5191644657608929,
+     "z": -10.558174392173504
+    },
+    "planned": 240000,
+    "use": "greet",
+    "doing": "chatting with the hedgehog",
+    "restores": {
+     "social": 35,
+     "curiosity": 10
+    },
+    "cooldownKey": "greet:v333047",
+    "cooldownMs": 10800000,
+    "visitor": "v333047"
    }
   ],
-  "start": 1798447373355.2466,
-  "end": 1798447853355.2466,
+  "start": 1798454746838.2102,
+  "end": 1798454996551.9976,
   "intent": {
-   "a": "stay",
-   "what": "lie",
-   "minutes": 8,
-   "warmup": true
+   "a": "greet"
   }
  },
  "seed": 1337,
@@ -156,16 +193,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798447323139,
+  "at": 1798454729062,
   "kind": "snow",
   "code": 73,
-  "tempC": 0.7,
-  "rainMm": 1.47,
-  "windKmh": 27,
-  "windFrom": 205,
+  "tempC": -0.8,
+  "rainMm": 1.85,
+  "windKmh": 31,
+  "windFrom": 204,
   "cloud": 100,
-  "day": true,
-  "humidity": 92,
+  "day": false,
+  "humidity": 99,
   "own": true
  },
  "things": [
@@ -199,7 +236,7 @@
    "z": -11.681,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798447567952,
+   "watered": 1798454789529,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -595,14 +632,14 @@
    "z": 5.26,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798447567952,
+   "watered": 1798454789529,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 130.08224346824542,
+   "grown": 131.16542545091727,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798447567952,
+   "grownAt": 1798454789529,
    "sawLook": "a small bush of thin upright shoots, too young to spare more than one or two",
    "bitten": 2
   },
@@ -1828,6 +1865,10 @@
    "name": "Missing reeds and hats"
   },
   {
+   "key": "what things are worth",
+   "name": "What things are worth"
+  },
+  {
    "key": "hedgehogs",
    "name": "hedgehogs"
   },
@@ -1838,10 +1879,6 @@
   {
    "key": "charcoal",
    "name": "charcoal"
-  },
-  {
-   "key": "what things are worth",
-   "name": "What things are worth"
   },
   {
    "key": "shelters",
@@ -1860,6 +1897,10 @@
    "name": "rain frog call"
   },
   {
+   "key": "hemp and cannabis seeds",
+   "name": "hemp and cannabis seeds"
+  },
+  {
    "key": "maps",
    "name": "maps"
   },
@@ -1868,20 +1909,12 @@
    "name": "knots and lashing"
   },
   {
-   "key": "hemp and cannabis seeds",
-   "name": "hemp and cannabis seeds"
+   "key": "higher ground to the west",
+   "name": "higher ground to the west"
   },
   {
    "key": "glass bottles",
    "name": "Glass bottles"
-  },
-  {
-   "key": "violet mushrooms",
-   "name": "violet mushrooms"
-  },
-  {
-   "key": "wood ash",
-   "name": "wood ash"
   },
   {
    "key": "green shining wood in the dark",
@@ -1892,12 +1925,16 @@
    "name": "Straight lines over dips"
   },
   {
-   "key": "curls",
-   "name": "Curls"
+   "key": "violet mushrooms",
+   "name": "violet mushrooms"
   },
   {
-   "key": "higher ground to the west",
-   "name": "higher ground to the west"
+   "key": "wood ash",
+   "name": "wood ash"
+  },
+  {
+   "key": "curls",
+   "name": "Curls"
   }
  ],
  "tended": {
@@ -1927,27 +1964,18 @@
  "flow": 1,
  "qctx": {
   "home": null,
-  "doing": {
-   "kind": "trip",
-   "where": "ridge",
-   "x": -25.39,
-   "z": -4.34,
-   "start": 1798440575225,
-   "end": 1798451305046.4238,
-   "mode": "sniff",
-   "label": "off on a long way round, further than usual"
-  }
+  "doing": null
  },
  "ate": [
-  "bugpatch",
   "heath",
   "bugpatch",
   "shallows",
   "bugpatch",
-  "heath"
+  "heath",
+  "bugpatch"
  ],
  "fireAt": null,
- "chill": 48,
+ "chill": 47,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -1960,7 +1988,7 @@
   "heath",
   "lake"
  ],
- "strain": 32,
+ "strain": 13,
  "walls": [
   {
    "x": -4.16,
@@ -2003,18 +2031,19 @@
  ],
  "bonds": {
   "moth": 38,
+  "robin": 13,
   "owl": 5,
   "mouse": 46,
   "toad": 24,
   "snail": 28
  },
  "stray": null,
- "rainAt": 1798447384438,
+ "rainAt": 1798454600777,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798446222961,
+  "at": 1798453677290,
   "words": [
-   "cold"
+   "cheerful"
   ]
  },
  "bookRest": 0,
@@ -2025,7 +2054,8 @@
    "p94",
    "p92",
    "p93",
-   "p69"
+   "p69",
+   "w52"
   ],
   "bed": "the flat mat of crisp oak leaves pressed",
   "damp": false,
@@ -2037,12 +2067,12 @@
  },
  "spaced": 1,
  "trod": {
-  "0,-1": 1798447373355.2466,
-  "-2,0": 1798444361368.11,
+  "0,-1": 1798454746838.2102,
+  "-2,0": 1798453512725.2102,
   "1,-2": 1798440580214.6113,
-  "-1,0": 1798430256502.1638,
-  "-1,-2": 1798439506161.894,
-  "0,0": 1798377256227.7275,
+  "-1,0": 1798449324853.8303,
+  "-1,-2": 1798451771736.1736,
+  "0,0": 1798453791021.3323,
   "1,-1": 1798382019599.7996,
   "0,1": 1798352795418.867,
   "-2,-2": 1798427985971.2734,
@@ -2053,7 +2083,7 @@
   "1,1": 1798381845314.2344,
   "-3,-1": 1798445936382.567,
   "-1,-4": 1798383088768.6743,
-  "0,-2": 1798433314020.321,
+  "0,-2": 1798451589544.9578,
   "3,0": 1798387723615.7244,
   "-1,-1": 1798422975638.636,
   "-1,-3": 1798432521851.3254,
@@ -2080,13 +2110,13 @@
   {
    "key": "rain drops",
    "name": "rain drops",
-   "xp": 496.52,
+   "xp": 499.52,
    "level": 5
   },
   {
    "key": "rain drums",
    "name": "rain drums",
-   "xp": 482.12,
+   "xp": 485.12,
    "level": 5
   },
   {
@@ -2140,7 +2170,7 @@
   {
    "key": "tortoise under water",
    "name": "tortoise under water",
-   "xp": 133,
+   "xp": 136,
    "level": 4
   },
   {
@@ -2152,7 +2182,7 @@
   {
    "key": "following the split bark smell",
    "name": "Following the split-bark smell",
-   "xp": 110.4,
+   "xp": 113.4,
    "level": 4
   },
   {
@@ -2170,8 +2200,14 @@
   {
    "key": "missing reeds and hats",
    "name": "Missing reeds and hats",
-   "xp": 55,
+   "xp": 58,
    "level": 3
+  },
+  {
+   "key": "what things are worth",
+   "name": "What things are worth",
+   "xp": 44,
+   "level": 2
   },
   {
    "key": "hedgehogs",
@@ -2189,12 +2225,6 @@
    "key": "charcoal",
    "name": "charcoal",
    "xp": 36,
-   "level": 2
-  },
-  {
-   "key": "what things are worth",
-   "name": "What things are worth",
-   "xp": 33,
    "level": 2
   },
   {
@@ -2218,7 +2248,13 @@
   {
    "key": "rain frog call",
    "name": "rain frog call",
-   "xp": 18.5,
+   "xp": 21.5,
+   "level": 1
+  },
+  {
+   "key": "hemp and cannabis seeds",
+   "name": "hemp and cannabis seeds",
+   "xp": 17,
    "level": 1
   },
   {
@@ -2234,15 +2270,27 @@
    "level": 1
   },
   {
-   "key": "hemp and cannabis seeds",
-   "name": "hemp and cannabis seeds",
-   "xp": 6,
-   "level": 0
+   "key": "higher ground to the west",
+   "name": "higher ground to the west",
+   "xp": 8,
+   "level": 1
   },
   {
    "key": "glass bottles",
    "name": "Glass bottles",
    "xp": 6,
+   "level": 0
+  },
+  {
+   "key": "green shining wood in the dark",
+   "name": "green shining wood in the dark",
+   "xp": 5.5,
+   "level": 0
+  },
+  {
+   "key": "straight lines over dips",
+   "name": "Straight lines over dips",
+   "xp": 3,
    "level": 0
   },
   {
@@ -2258,29 +2306,11 @@
    "level": 0
   },
   {
-   "key": "green shining wood in the dark",
-   "name": "green shining wood in the dark",
-   "xp": 2.5,
-   "level": 0
-  },
-  {
-   "key": "straight lines over dips",
-   "name": "Straight lines over dips",
-   "xp": 0,
-   "level": 0
-  },
-  {
    "key": "curls",
    "name": "Curls",
    "xp": 0,
    "level": 0
-  },
-  {
-   "key": "higher ground to the west",
-   "name": "higher ground to the west",
-   "xp": 0,
-   "level": 0
   }
  ],
- "plannedAt": 1798447639492
+ "plannedAt": 1798454858848
 }
