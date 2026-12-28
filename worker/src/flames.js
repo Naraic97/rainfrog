@@ -18,6 +18,16 @@ export function withNamed(m, req, items) {
   for (const [, said, is = said] of PARTS) if (out.length < MAX_TRY_ITEMS + 1 && said.test(req.intent) && !out.some((i) => is.test(name(i)))) { const i = (m.pack || []).find((x) => is.test(name(x)) && !out.includes(x)); if (i) out.push(i); }
   return out;
 }
+// and what he names that is on a shelf in the workshop belongs to the go as well: he fetches it, or takes it down if he is there. Otherwise he spins the wood on whatever he
+// happens to have on him, and is told that it came to nothing
+const calledSo = (i) => name(i).split(/,| with /i)[0].replace(/^(?:an?|the|some|his|my) /i, '').trim().toLowerCase();
+export function withShelved(m, req) {
+  if (!req || !forFire(req)) return req; const said = String(req.intent).toLowerCase(), shelf = ((m.workshop || {}).items || []).filter((i) => ['shelf', 'bench'].includes(i.where) && !i.button), all = [...(m.pack || []), ...shelf, ...(m.out || [])], ids = [...(req.ids || [])], has = (is) => all.some((i) => (ids.includes(i.id) || (m.pack || []).includes(i)) && is(i));
+  const add = (is) => { const i = ids.length < MAX_TRY_ITEMS && !has(is) && shelf.find(is); if (i) ids.push(i.id); };
+  for (const i of shelf) { const c = calledSo(i); if (c.includes(' ') && new RegExp(`\\b${c.replace(/[^a-z0-9 ]/g, '.')}\\b`).test(said)) add((x) => calledSo(x) === c); }
+  for (const [w, re, is = re] of PARTS) if (re.test(said) && !(LOOSE.has(w) && GETS.test(said))) add((i) => is.test(name(i)));
+  return ids.length > (req.ids || []).length ? { ...req, ids } : req;
+}
 // the go as it is made: his words with the names of things in them, and everything that he speaks of and has on him in his hands
 export function inHand(m, req) {
   const has = [...(m.pack || []), ...((m.workshop || {}).items || []), ...(m.out || [])], intent = saidPlain(req.intent, has), r = { ...req, intent, ...(req.why ? { why: saidPlain(req.why, has) } : {}) }, items = (req.ids || []).map((id) => has.find((i) => i.id === id)); if (items.some((i) => !i)) return r;
