@@ -32,14 +32,26 @@ const SLEEP = /\bwhere (?:i|he) (?:\w+ )?(?:sleep|lie|rest|nap|curl)\w*|\b(?:sle
 const NOT = /\b(?:do not|don't|not|never|off|instead of|away from)\b[^,.;]*$/i;
 const says = (re, t) => { const x = re.exec(t); return !!x && !NOT.test(t.slice(0, x.index)); };
 const meant = (t) => (says(SLEEP, t) ? 'bed' : says(LEDGE, t) ? 'ledge' : says(FLOOR, t) ? 'floor' : null);
-export const whereabouts = (where, why = '') => meant(String(where || '')) || meant(String(why || ''));
+// "By the back wall" names a sheltered part of the room, not the floor. Prefer the ledge there,
+// but allow another spot nearby if no ledge space remains. An explicitly named surface always wins.
+const BACK = /\b(?:back|rear) wall\b|\b(?:against|along|by|beside|near) (?:the |my )?(?:back|rear) of (?:the |my )?(?:burrow|home)\b/i;
+export const whereabouts = (where, why = '') => meant(String(where || '')) || (says(BACK, String(where || '')) ? 'back' : null) || meant(String(why || ''));
 // the first free bit of it: on the floor at the back things lie close together, one half over the next; soft things that go on the floor go there
 const LAID = [[0, 0], [0.34, -0.1], [-0.34, -0.1], [0.24, 0.2], [-0.24, 0.2], [0, 0.16], [0.17, -0.32], [-0.17, -0.32], [0, 0.35]];
+const occupying = (out, creations, it) => [...(out || []), ...(creations || [])].filter((o) => o && !o.gone && !o.dismantleAt && o !== it && !(it && it.id != null && o.id === it.id) && whereIn(o));
+// All callers count the same usable floor and ledge spots; a vanished or dismantled thing takes no room.
+export function freeSpots(want, out, creations, it = null) {
+  const all = occupying(out, creations, it), order = want === 'ledge' ? [0, 1, 2, 3, 4, 5, 6] : want === 'back' ? [11, 12, 7, 8, 9, 10] : [7, 8, 9, 10, 11, 12];
+  return order.map(life.homeSpot).filter((p) => !all.some((o) => near(o, p) < 0.4));
+}
+export function roomIn(out, creations) {
+  return { ledge: freeSpots('ledge', out, creations).length, floor: freeSpots('floor', out, creations).length };
+}
 export function spotIn(want, it, out, creations) {
-  const all = [...(out || []), ...(creations || [])].filter((o) => o !== it && o.id !== (it || {}).id && Number.isFinite(o.x)), H = life.HOME;
+  if (want === 'back') return freeSpots('ledge', out, creations, it)[0] || freeSpots('back', out, creations, it)[0] || null;
+  const all = occupying(out, creations, it), H = life.HOME;
   if (want !== 'ledge' && layable(it)) for (const [i, [a, b]] of LAID.entries()) { const p = { x: r2(BED.x - H.oz * a + H.ox * b), z: r2(BED.z + H.ox * a + H.oz * b), y: 0.05 + i * 0.012 }; if (!all.some((o) => near(o, p) < 0.13)) return p; }
-  for (let i = want === 'ledge' ? 0 : 7; i < (want === 'ledge' ? 7 : life.HOME_SPOTS); i++) { const p = life.homeSpot(i); if (!all.some((o) => near(o, p) < 0.4)) return p; }
-  return null;
+  return freeSpots(want, out, creations, it)[0] || null;
 }
 // laying something down in his home as part of something he tries: it is where he laid it afterwards, and not back on the ledge or in his pack
 const LAY = /\b(?:lay|laying|put|putting|spread|spreading|place|placing|set|setting|move|moving|drag|dragging|pull|pulling|slide|sliding|bring|bringing|carry|carrying|pile|piling|heap|heaping|line|lining|tuck|tucking|stuff|stuffing|pad|padding|weave|weaving|cover|covering|make|making)\b/i;
