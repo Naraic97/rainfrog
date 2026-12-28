@@ -7984,3 +7984,53 @@ test('memory search words come from what happened, reach the end of a long try, 
   await R.addPostings(storage, 0, [lesson(2), lesson(5)]); await R.addPostings(storage, 0, [lesson(9), lesson(3)]);
   const posts = await storage.get(`${R.INDEX}0:clay`); assert.equal(posts.length, 1); assert.equal(posts[0].at, 9, 'the newest copy stands for it');
 });
+
+// ---- Interrupted intentions: preserve the choice, not the execution queue ----
+test('interrupted handwork expiry remembers the intention without executing or inventing a result', async () => {
+  const now = T0, req = { ids: ['p1'], intent: 'scrape the willow stick with flint at the workshop' }, sim = { ...life.initialState(now, 1337), pos: life.PLACES.burrow, act: null, queue: [] }, base = { ...brain.emptyMind(), pack: [{ id: 'p1', name: 'willow stick' }], warm: 35 }, pending = { at: now - 41 * 60_000, place: 'workshop', req };
+  const noModel = async () => { throw Error('expiry must not call the model'); };
+  const r = await brain.tryStep(sim, { ...base, pendingTry: pending }, now, {}, noModel);
+  assert.equal(r.m.pendingTry, null); assert.equal(r.m.interruptedTries.length, 1); assert.equal(r.m.interruptedTries[0].text, req.intent); assert.deepEqual(r.m.pack, base.pack); assert.deepEqual(r.sim.queue, []); assert.deepEqual(r.m.tries, base.tries); assert.deepEqual(r.m.events, base.events);
+  assert.doesNotMatch(brain.buildPrompt(sim, r.m, now, 3, {}).user, /Something you had meant to try with your hands/);
+  const comfortable = { ...r.m, warm: 70 };
+  assert.match(brain.buildPrompt(sim, comfortable, now, 3, {}).user, /scrape the willow stick with flint at the workshop.*You may still want to try it, or you may not/);
+  assert.doesNotMatch(brain.buildPrompt(sim, base, now, 3, {}).user, /Something you had meant to try with your hands/);
+});
+
+test('interrupted handwork follow-ups are bounded, deduplicated, and expire', async () => {
+  const now = T0, I = await import('./src/interrupted.js'), sim = life.initialState(now, 1337), base = { ...brain.emptyMind(), warm: 70 }, req = (intent) => ({ intent, ids: ['p1'] }), list = ['test clay in water', 'test clay in water', 'cut willow', 'weave reeds', 'tie string'].map(req);
+  const r = await brain.tryStep(sim, { ...base, tryNextAt: now - 41 * 60_000, tryNext: list }, now, {}, async () => { throw Error('unexpected call'); });
+  assert.deepEqual(r.m.tryNext, []); assert.deepEqual(r.m.interruptedTries.map((x) => x.text), ['test clay in water', 'cut willow', 'weave reeds']); assert.ok(r.m.interruptedTries.every((x) => !('ids' in x)));
+  const copied = JSON.parse(JSON.stringify(r.m)); assert.equal(I.interruptedReminder(sim, copied, now).text, 'test clay in water');
+  const already = { ...copied, tries: [{ t: now + 1000, intent: 'To test clay in water.' }] }; assert.equal(I.interruptedReminder(sim, already, now + 2000).text, 'cut willow');
+  assert.equal(I.interruptedReminder(sim, copied, now + 24 * 3600_000), null);
+  assert.deepEqual(I.interruptedShown(copied, null, now + 24 * 3600_000).interruptedTries, []);
+});
+
+test('interrupted handwork waits in acute unrelated need and does not nag after a successful thought', async () => {
+  const I = await import('./src/interrupted.js'), sim = { ...life.initialState(T0, 1337), needs: { belly: 80, rest: 80, social: 70, comfort: 70, curiosity: 70 } }, base = { ...brain.emptyMind(), warm: 70 }, m = I.rememberInterrupted(base, [{ intent: 'cut a willow stick' }, { intent: 'shape a clay bowl' }], T0 - 41 * 60_000, T0);
+  for (const bad of [{ ...m, warm: 30 }, { ...m, water: 15 }, { ...m, gifts: [{ id: 'g1' }] }, { ...m, tryNext: [{ intent: 'other try' }] }]) assert.equal(I.interruptedReminder(sim, bad, T0), null);
+  for (const needs of [{ ...sim.needs, belly: 15 }, { ...sim.needs, rest: 10 }]) assert.equal(I.interruptedReminder({ ...sim, needs }, m, T0), null);
+  const before = await brain.think(sim, m, T0, 3, {}, env(), async () => new Response('busy', { status: 503 })); assert.deepEqual(before.m.interruptedTries, m.interruptedTries, 'a failed thought did not see it');
+  let calls = 0; const r = await brain.think(sim, m, T0, 3, {}, env(), async (_url, init) => { calls++; assert.match(init.body, /cut a willow stick/); return new Response(okBody(reply('I feel like sitting for a while.', 'wait 5'))); });
+  assert.equal(calls, 1); assert.deepEqual(r.m.interruptedTries.map((x) => x.text), ['shape a clay bowl']); assert.ok(!r.m.pendingTry); assert.ok(!(r.m.tryNext || []).length); assert.ok(!r.m.tries || !r.m.tries.length); assert.doesNotMatch(brain.buildPrompt(sim, r.m, T0 + 1000, 3, {}).user, /Something you had meant to try with your hands, but did not get round to: "cut a willow stick"/);
+});
+
+
+test('interrupted handwork is not silenced by ordinary discomfort and recalls work suited to current needs', async () => {
+  const I = await import('./src/interrupted.js'), sim = { ...life.initialState(T0, 1337), needs: { belly: 80, rest: 80, social: 70, comfort: 70, curiosity: 70 } }, base = { ...brain.emptyMind(), warm: 70 };
+  const m = I.rememberInterrupted(base, [{ intent: 'carve a little picture' }, { intent: 'spin a bow drill to make fire' }, { intent: 'weave a trap to catch fish' }], T0 - 41 * 60_000, T0);
+  const reminder = (s, m) => I.interruptedReminder(s, m, T0)?.text;
+  assert.equal(reminder(sim, m), 'carve a little picture');
+  assert.equal(reminder(sim, { ...m, warm: 49 }), 'carve a little picture', 'slight chill does not silence unrelated curiosity');
+  assert.equal(reminder(sim, { ...m, warm: 40 }), 'spin a bow drill to make fire');
+  assert.equal(reminder(sim, { ...m, warm: 30 }), 'spin a bow drill to make fire', 'shivering does not silence his own fire plan');
+  assert.equal(reminder({ ...sim, needs: { ...sim.needs, belly: 12 } }, m), 'weave a trap to catch fish');
+  assert.equal(reminder({ ...sim, needs: { ...sim.needs, belly: 12 } }, { ...m, warm: 40 }), 'weave a trap to catch fish', 'acute hunger takes precedence over moderate cold');
+  const art = I.rememberInterrupted(base, [{ intent: 'carve a little picture' }], T0 - 41 * 60_000, T0);
+  assert.equal(reminder(sim, { ...art, warm: 40 }), 'carve a little picture', 'moderate discomfort does not suppress all other thoughts');
+  assert.equal(reminder(sim, { ...art, warm: 30 }), undefined, 'acute unrelated need defers the reminder');
+  assert.equal(reminder(sim, { ...m, warm: 30, gifts: [{ id: 'g1' }] }), undefined, 'a note still takes priority');
+  const rest = I.rememberInterrupted(base, [{ intent: 'test the material on the bedrock' }, { intent: 'weave a mat to sleep on' }], T0 - 41 * 60_000, T0);
+  assert.equal(reminder({ ...sim, needs: { ...sim.needs, rest: 10 } }, rest), 'weave a mat to sleep on', 'material and bedrock are not cues for a bed or mat');
+});
