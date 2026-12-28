@@ -67,7 +67,7 @@ import { noteMix, madeOf, stuffNow } from './madeof.js';
 import * as points from './points.js';
 import { toRead, goAndRead, noIdle, answers } from './meant.js';
 import { asFeel } from './feel.js';
-import { asLook, lookLines } from './look.js';
+import { asLook, lookLines, lookOut } from './look.js';
 import { comesBack, readLines, asideLines, cueOf } from './remember.js';
 import * as woods from './woods.js';
 import { plantsPublic } from './plantcards.js';
@@ -1883,7 +1883,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   if (life.atSail(sim)) { for (const k of ['make', 'use', 'takeApart', 'gather', 'strike', 'twist', 'try', 'draw']) r[k] = null; r.tries = []; r.puts = []; r.picks = []; } // out on the water his hands are full
   { const L = lessRadio(r.intents, m, now, !!r.reply && /\b(radio|listen\w*|station|tune)\b/i.test(r.reply)); if (L.cut) { r.intents = L.steps; r.problems.push(`PLAN: ${ENOUGH}`); } }
   { const W = placedSteps(sim, m, r.intents, now); r.intents = W.steps; r.problems.push(...W.problems); }
-  if (r.intents.length) { r.intents = asLook(sim, m, noIdle(r.intents, `${r.thought || ''} ${r.reply || ''}`, sim, m, now), r.thought).map((s) => asFeel(sim, m, tunes.asPlay(sim, m, s, now))); next.queue = stayWarm(sim, r.intents, maxSteps); }
+  if (r.intents.length) { r.intents = lookOut(sim, asLook(sim, m, noIdle(r.intents, `${r.thought || ''} ${r.reply || ''}`, sim, m, now), r.thought), `${r.thought || ''} ${r.reply || ''}`).map((s) => asFeel(sim, m, tunes.asPlay(sim, m, s, now))); next.queue = stayWarm(sim, r.intents, maxSteps); }
   if (r.play) { const b = tunes.begin(sim, m, r.play, now); if (b.problem) r.problems.push(b.problem); else { m = b.m; next.queue = [b.step, ...(next.queue || []).filter((s) => s.a !== 'play')].slice(0, 8); } }
   const read = new Set(unseen(m).map((g) => g.id));
   // it answers a note out loud, so whoever is watching sees the reply as a speech bubble straight away
@@ -2121,22 +2121,22 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     else if (nettles.PLANT.test(g.name)) {
       const got = nettles.pick({ ...m, pack }, g.name, pack.filter((i) => new RegExp(`\\b${String(i.name).split(/\s+/).at(-1).replace(/[^a-z]/gi, '')}\\b`, 'i').test(g.name)), now); m = { ...got.m, pack: m.pack };
       if (got.item) { pack = [...pack, { id: `p${packNext}`, at: now, uses: 0, ...got.item }]; packNext += 1; }
-      gatherAt = now; next.queue = [{ a: 'go', place: g.where }, ...(next.queue || [])].slice(0, maxSteps); add('went to the old log to pick the tall toothed plants', 'make'); events[events.length - 1] = { ...events.at(-1), text: got.fact };
+      gatherAt = now; next.queue = [{ a: 'go', place: g.where, ...(got.item ? { gather: g.name } : {}) }, ...(next.queue || [])].slice(0, maxSteps); add('went to the old log to pick the tall toothed plants', 'make'); events[events.length - 1] = { ...events.at(-1), text: got.fact };
     }
     else if (leaves.asked(g.name, now) && !wildThing(g.where, g.name)) { // dead leaves lie under the tree they fell from, and what he takes is gone from there
       const got = leaves.gather(m, g.where, now);
       if (!got.item) problems.push(`GATHER: ${got.fact}`);
-      else { const { kept, ...it } = got.item; m = { ...m, litter: got.litter }; pack = [...pack, { id: `p${packNext}`, at: now, uses: 0, ...it, ...kept }]; packNext += 1; gatherAt = now; next.queue = [{ a: 'go', place: g.where }, ...(next.queue || [])].slice(0, maxSteps); add(`went to ${gatherAt2(sim)[g.where]} to gather dead leaves`, 'make'); events[events.length - 1] = { ...events.at(-1), text: got.fact }; }
+      else { const { kept, ...it } = got.item; m = { ...m, litter: got.litter }; pack = [...pack, { id: `p${packNext}`, at: now, uses: 0, ...it, ...kept }]; packNext += 1; gatherAt = now; next.queue = [{ a: 'go', place: g.where, gather: g.name }, ...(next.queue || [])].slice(0, maxSteps); add(`went to ${gatherAt2(sim)[g.where]} to gather dead leaves`, 'make'); events[events.length - 1] = { ...events.at(-1), text: got.fact }; }
     }
     else if ((mudwork.MUD.test(g.name) || (g.where === 'mounds' && mudwork.TOWER.test(g.name))) && !/\b(stick|wood)\b/i.test(g.name)) { // it is where water has been, and what he brings home of it depends on what he has to carry it in
       const got = mudwork.gather(m, g.where, pack);
       if (!got.item) problems.push(`GATHER: ${got.fact.replace(/\bhis\b/g, 'your').replace(/\bhe\b/g, 'you')}`);
-      else { pack = [...pack, { id: `p${packNext}`, at: now, uses: 0, ...got.item }]; packNext += 1; gatherAt = now; next.queue = [{ a: 'go', place: g.where }, ...(next.queue || [])].slice(0, maxSteps); add(`went to ${gatherAt2(sim)[g.where]} to gather ${g.where === 'mounds' ? 'hard red earth' : 'mud'}`, 'make'); events[events.length - 1] = { ...events.at(-1), text: got.fact + takes(got.item.lumps || 1) }; }
+      else { pack = [...pack, { id: `p${packNext}`, at: now, uses: 0, ...got.item }]; packNext += 1; gatherAt = now; next.queue = [{ a: 'go', place: g.where, gather: g.name }, ...(next.queue || [])].slice(0, maxSteps); add(`went to ${gatherAt2(sim)[g.where]} to gather ${g.where === 'mounds' ? 'hard red earth' : 'mud'}`, 'make'); events[events.length - 1] = { ...events.at(-1), text: got.fact + takes(got.item.lumps || 1) }; }
     }
     else {
       const min = minerals.gathered(g.where, g.name);
       pack = [...pack, min ? { id: `p${packNext}`, ...min, at: now, uses: 0 } : { id: `p${packNext}`, name: g.name, ...stock.counted(g.name, Math.min(stock.amountIn(g.name), (stock.leftOf(m, g.where, stock.kindOf(g.name)) || { left: 0 }).left)), note: `picked up at ${gatherAt2(sim)[g.where]}${g.where === 'stream' && /\b(stones?|pebbles?|cobbles?|rocks?)\b/i.test(g.name) ? ', worn round and smooth by running water' : ''}${timber.LOOSE.test(g.name) && timber.kindAt(g.where) ? `, fallen from ${timber.WOODS[timber.kindAt(g.where)].look}` : ''}`, ...(timber.LOOSE.test(g.name) && timber.kindAt(g.where) ? { wood: timber.kindAt(g.where) } : {}), at: now, uses: 0 }]; packNext += 1; gatherAt = now;
-      next.queue = [{ a: 'go', place: g.where }, ...(next.queue || [])].slice(0, maxSteps);
+      next.queue = [{ a: 'go', place: g.where, gather: g.name }, ...(next.queue || [])].slice(0, maxSteps);
       add(`went to ${gatherAt2(sim)[g.where]} to gather ${g.name}`, 'make'); { const t = takes().trim(); if (t) events[events.length - 1] = { ...events.at(-1), text: t }; }
       if (/\b(reeds?|rush(?:es)?|bulrush\w*|cattails?)\b/i.test(g.name) && ['pond', 'shallows'].includes(g.where)) m = { ...m, reedCuts: [...reeds.cutsLeft(m.reedCuts, now), now] };
     }

@@ -7100,3 +7100,20 @@ test('charcoal is so many pieces: a fire leaves 3 to 7 by how much wood was on i
   // a picture wears it as marking does
   const ask = async () => ({ text: JSON.stringify({ title: 'rain', marks: [{ t: 'dot', x: 5, y: 5, r: 2, c: 0 }, { t: 'line', p: [[1, 1], [50, 50]], w: 2, c: 0 }, { t: 'line', p: [[9, 1], [50, 50]], w: 2, c: 0 }], mine: 'It is rain.' }) }), dm = { ...brain.emptyMind(T0), pack: [lot(4, { worn: 2 })], pendingDraw: { at: T0, r: { on: 'ground', ids: ['p1'], what: 'the rain' } } }, d = await A.drawStep(life.initialState(T0), dm, T0 + 1000, {}, ask); assert.equal(d.pack[0].bits, 3); assert.match(d.events.at(-1).text, /three pieces of charcoal left/);
 });
+
+test('saying that he will look out from the hill makes him look, and a walk there for something else stays a walk', async () => {
+  const { lookOut } = await import('./src/look.js'), sim = { ...life.initialState(T0) }, go = [{ a: 'go', place: 'hill' }, { a: 'think' }], as = (said, steps = go, s = sim) => lookOut(s, steps, said)[0].a;
+  for (const said of ['I will climb the hill and look out over the island.', 'The mist has gone. I want to go up the hill to see how far the water goes.', 'I will go up the hill. From up there I can look west.']) assert.equal(as(said), 'use', said);
+  for (const said of ['I will fetch the stick I left on the hill.', 'I will not look out from the hill today.', 'I looked out from the hill already.', 'The grass is wet.', '']) assert.equal(as(said), 'go', said);
+  assert.equal(as('I will look out from the hill.', [{ a: 'go', place: 'hill', gather: 'stones' }]), 'go'); assert.equal(as('I will look out from the hill.', go, { ...sim, cooldowns: { 'hill:lookout': T0 + 9e6 }, recent: ['use:hill', 'use:hill', 'use:hill'] }), 'go', 'not over and over');
+  const s = life.advance({ ...sim, act: null, queue: [{ a: 'use', place: 'hill' }] }, T0 + 1000).state; assert.ok(s.act.segs.some((g) => g.use === 'lookout' && g.end - g.start >= 5 * 60_000));
+});
+
+test('gathering is seen: he goes there, stoops and picks it up, and what he has on is what he has with him', async () => {
+  const s = life.advance({ ...life.initialState(T0), act: null, queue: [{ a: 'go', place: 'hill', gather: 'some smooth stones' }] }, T0 + 1000).state, g = s.act.segs.find((x) => x.use === 'gather'); assert.ok(g); const p = life.pose(s, g.start + 5000); assert.equal(p.mode, 'gather'); assert.equal(p.gather, 'some smooth stones'); assert.match(p.label, /^gathering some smooth stones/);
+  const plain = life.advance({ ...life.initialState(T0), act: null, queue: [{ a: 'go', place: 'hill' }] }, T0 + 1000).state; assert.ok(!plain.act.segs.some((x) => x.use === 'gather'));
+  net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\nI need clay.\n=== PLAN ===\nwait 5\n=== GATHER ===\npond | some soft clay\n=== END ===') }) }); const r = await brain.think(life.initialState(T0), brain.emptyMind(), T0, 3, {}, env()); assert.ok(r.sim.queue.some((q) => q.a === 'go' && q.gather) || r.sim.act, JSON.stringify(r.problems));
+  const G = await import('../docs/gathering.js'); for (const k of ['bush', 'low', 'gather', 'lookout']) for (const sort of ['stems', 'lumps']) { let was = null; for (let t = 0; t < 25; t += 0.02) { const P = G.picking(k, t, sort); for (const h of P.hands) if (h) assert.ok(h.every(Number.isFinite)); if (was) P.hands.forEach((h, i) => { if (h && was[i]) assert.ok(Math.hypot(...h.map((v, n) => v - was[i][n])) < 0.2, `${k} ${sort} jumps at ${t}`); }); was = P.hands; } }
+  const { wornOf } = await import('../docs/worn.js'), w = wornOf([{ id: 'a', name: 'a pair of red woolly mittens' }, { id: 'b', name: 'a cloak of moss' }, { id: 'c', name: 'a leather pouch' }]); assert.equal(w.hands.length, 2); assert.equal(w.cloak.id, 'b'); assert.equal(w.pouch.id, 'c');
+  const n = wornOf([{ id: 'a', name: 'a stitched hide mitten' }, { id: 'b', name: 'a bag of seeds' }, { id: 'c', name: 'a scrap of leather' }]); assert.equal(n.hands.length, 1); assert.ok(!n.cloak && !n.pouch);
+});

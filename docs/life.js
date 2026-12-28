@@ -815,7 +815,7 @@ function roundShed(a, b) {
   return best ? [...best.mid, b] : [b];
 }
 // some places are a thing, and he stands beside it to use it: at the long side of the old log, and on the near side of the berry bush
-const BESIDE = { log: wide(12.69, -1.74), berrybush: wide(9.1, 5.2) };
+const BESIDE = { log: wide(12.69, -1.74), berrybush: wide(8.84, 5.05) };
 const TOP = { hill: wide(10.85, 1.81) }; // looking out from the hill is done from the top of it
 export const standAt = (place) => BESIDE[place] || TOP[place] || PLACES[place];
 const LUMPS = [{ x: PLACES.log.x, z: PLACES.log.z, r: 1.42 }, { x: PLACES.berrybush.x, z: PLACES.berrybush.z, r: 1.5 }, { ...stands('shrine', 0.9), r: 0.86 }, { ...stands('radio', 0.9), r: 0.86 }, { ...stands('mailbox', 0.9), r: 0.86 },
@@ -991,6 +991,7 @@ export function besideOf(th, from) {
 }
 // how long he stops on a long walk, in minutes, on new ground and on ground he knows; how far apart, and how far from the middle of home it begins
 const HALT = { every: 6, fresh: 1.5, known: 0.4, from: 18 };
+const GATHER_MS = 50_000;
 function buildAct(s, intent, cap = Infinity) {
   const t = s.t;
   if (intent.a === 'go' && (intent.place === 'cafe' || intent.place === 'nook') && cafeReady(s, intent.place)) intent = { ...intent, a: 'use' };
@@ -1067,7 +1068,8 @@ function buildAct(s, intent, cap = Infinity) {
   } else if (intent.a === 'go') {
     place = intent.place;
     const fresh = PLACES[place].west && !trodLately(s, standAt(place)); addWalk(place === 'pond' ? bank() : standAt(place));
-    addDo({ ms: fresh ? 2 * MIN : 20000, extra: { ...(fresh ? { restores: { curiosity: 16 } } : {}), use: 'look', place, doing: 'having a look around at ' + PLACES[place].name } });
+    if (fresh || !intent.gather) addDo({ ms: fresh ? 2 * MIN : 20000, extra: { ...(fresh ? { restores: { curiosity: 16 } } : {}), use: 'look', place, doing: 'having a look around at ' + PLACES[place].name } });
+    if (intent.gather) addDo({ ms: GATHER_MS, extra: { use: 'gather', place, gather: String(intent.gather).slice(0, 60), doing: `gathering ${String(intent.gather).replace(/^(?:the|his|my)\s+/i, '')}`.slice(0, 70) } }); // he is seen to pick it up, and does not only walk there and back
   } else if (intent.a === 'walk') {
     // anywhere he can see: ground that he has not stood on lately holds him longer than ground he knows
     const to = openSpot(clampIsland({ x: intent.x, z: intent.z })), fresh = !trodLately(s, to); addWalk(to);
@@ -1574,7 +1576,7 @@ export function pose(state, now) {
   const prevWalk = [...a.segs].reverse().find((g) => g.k === 'walk' && g.end <= seg.start);
   const by = seg.face || (BESIDE[seg.place] && dist(seg.at, BESIDE[seg.place]) < 0.4 ? PLACES[seg.place] : null); // turned to what he has walked up to
   const yaw = by ? Math.atan2(by.x - seg.at.x, by.z - seg.at.z) : prevWalk ? Math.atan2(prevWalk.to.x - prevWalk.from.x, prevWalk.to.z - prevWalk.from.z) : state.yaw || 0;
-  const modes = { sleep: 'sleep', feed: 'catch', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'nap', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'bench', readbook: 'readbook', forage: 'catch', grub: 'dig', comb: 'dig', rootle: 'dig', wade: 'look', dip: 'soak', pick: 'reach', smell: 'smell', tinker: 'tinker', workbench: 'tinker', work: 'tinker', offerings: 'smell', listen: 'think', read: 'readsign', dig: 'dig', gaze: 'mirror', greet: 'talk', play: 'play' };
+  const modes = { sleep: 'sleep', feed: 'catch', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'nap', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'bench', readbook: 'readbook', forage: 'catch', grub: 'dig', comb: 'dig', rootle: 'dig', wade: 'look', dip: 'soak', pick: 'pick', gather: 'gather', smell: 'smell', tinker: 'tinker', workbench: 'tinker', work: 'tinker', offerings: 'smell', listen: 'think', read: 'readsign', dig: 'dig', gaze: 'mirror', greet: 'talk', play: 'play' };
   const out = {
     ...base,
     x: seg.at.x, z: seg.at.z, yaw,
@@ -1585,7 +1587,7 @@ export function pose(state, now) {
     text: seg.text && now - seg.start < (seg.use === 'say' ? seg.end - seg.start : 9000) ? seg.text : null,
     sleeping: seg.use === 'sleep',
     use: seg.use,
-    thing: seg.thing || null, ...(seg.play ? { play: { ...seg.play, start: seg.start } } : {}),
+    thing: seg.thing || null, ...(seg.use === 'gather' ? { gather: seg.gather } : {}), ...(seg.use === 'pick' ? { place: seg.place } : {}), ...(seg.play ? { play: { ...seg.play, start: seg.start } } : {}),
     pattern: seg.pattern || null, ...(seg.hail ? { hail: true } : {}), ...(seg.use === 'greet' && (seg.hail || seg.doing === 'chatting with the hedgehog') ? { withQuill: true } : {}), // it is Quill he is saying hello to, and not one of the others
    
   };

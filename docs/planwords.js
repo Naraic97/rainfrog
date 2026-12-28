@@ -20,6 +20,7 @@ export function planWords(step) {
   const { a, place } = step;
   if (a === 'stay') { const t = String(step.said || '').trim().replace(/\bmyself\b/gi, 'himself').replace(/\bmy\b/gi, 'his').replace(/\bme\b/gi, 'him').replace(/\bI\b/g, 'he').replace(/[.\s]+$/, ''); return `stay in at home${t ? `: ${t}` : ''}`; }
   if (a === 'use') return FOR[place] ? FOR[place].replace('@', nameOf(place)) : `go to ${nameOf(place)}`;
+  if (a === 'go' && step.gather) return `gather ${String(step.gather).replace(/^(?:my|the)\s+/i, '')} at ${nameOf(place)}`;
   if (a === 'go') return `go to ${nameOf(place)}`;
   if (a === 'walk') { const b = String(step.by || step.to || '').replace(/\bmy\b/gi, 'his'); return `walk ${/^(between|behind|beyond|past|some|a |north|south|east|west)/.test(b) ? b : `over to ${b || 'somewhere'}`}`; }
   if (a === 'work') return step.doing || 'do something with his hands';

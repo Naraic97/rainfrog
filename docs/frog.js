@@ -6,6 +6,7 @@ import { openOf } from './readfx.js?v=20261221zzzzzzzzzzzzd';
 import { makeOpenBook } from './openbook.js?v=20261221zzzzzzzzzzzzd';
 import { makeHurts } from './hurts.js?v=20261221zzzzzzzzzzzzd';
 import { makeOnBack, makeOnHead } from './wovenbit.js?v=20261221zzzzzzzzzzzzd';
+import { makeWorn } from './worn.js?v=20261221zzzzzzzzzzzzd';
 
 const std = (opts) => new THREE.MeshStandardMaterial({ roughness: 0.85, ...opts });
 
@@ -182,7 +183,7 @@ export function makeFrog() {
     arms.push({ pivot, side, stone, arm, bent });
   }
 
-  const hurts = makeHurts(THREE, body, arms), onBack = makeOnBack(THREE, body), onHead = makeOnHead(THREE, body);
+  const hurts = makeHurts(THREE, body, arms), onBack = makeOnBack(THREE, body), onHead = makeOnHead(THREE, body), worn = makeWorn(THREE, body, arms);
   const mInv = new THREE.Matrix4(), reachTo = new THREE.Vector3(), restDir = new THREE.Vector3(), qReach = new THREE.Quaternion();
   // a hand mirror it can hold up (only seen while it is looking in the mirror)
   const handMirror = new THREE.Group();
@@ -284,6 +285,7 @@ export function makeFrog() {
     readbook: { book: 1, crouch: 0.05, lean: 0.03 },
     bench: { bench: 1, crouch: 0.03 },
     craft: { craft: 1, crouch: 0.1, lean: 0.07 },
+    pick: { crouch: 0.02 }, gather: { crouch: 0.05 }, // his hands go where docs/gathering.js has them
     idle: {},
   };
   const env = (u) => Math.sin(Math.PI * clamp(u, 0, 1));
@@ -340,7 +342,7 @@ export function makeFrog() {
       arm[0].rx += hopS * 0.42 * wad; arm[1].rx -= hopS * 0.42 * wad; arm[0].rz -= 0.2 * wad; arm[1].rz -= 0.2 * wad;
     }
     // a hurt leg: he drops onto the good one and gets off the bad one quickly
-    hurts.set(motion.hurts); onBack.set(motion.pack, cur.sleep > 0.4 || cur.swim > 0.3 || cur.soak > 0.4); onHead.set(motion.pack, cur.sleep > 0.4 || cur.swim > 0.3 || cur.soak > 0.4); const limp = (motion.hurts && motion.hurts.limp) || 0, bad = limp ? ((motion.hurts.now.find((h) => h.part === 'leg') || {}).side === 'left' ? 1 : -1) : 0;
+    hurts.set(motion.hurts); onBack.set(motion.pack, cur.sleep > 0.4 || cur.swim > 0.3 || cur.soak > 0.4); onHead.set(motion.pack, cur.sleep > 0.4 || cur.swim > 0.3 || cur.soak > 0.4); worn.set(motion.pack, cur.swim > 0.3 || cur.soak > 0.4, cur.sleep > 0.4); const limp = (motion.hurts && motion.hurts.limp) || 0, bad = limp ? ((motion.hurts.now.find((h) => h.part === 'leg') || {}).side === 'left' ? 1 : -1) : 0;
     if (limp && wad > 0.02) { const on = Math.max(0, hopC * bad); rollBody -= bad * (0.05 + 0.16 * on) * Math.min(1, 0.5 + limp) * wad; lift -= 0.05 * on * wad; pitchBody += 0.07 * limp * wad; }
     if (kind === 'hop') {
       const u = f.u;

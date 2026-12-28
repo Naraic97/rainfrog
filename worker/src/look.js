@@ -22,6 +22,15 @@ export function asLook(sim, m, steps, thought) {
     const at = life.reachFor(i, life.pose(sim, sim.t || Date.now())); return { a: 'work', x: at.x, z: at.z, face: { x: i.x, z: i.z }, minutes: 1.5, hold: `look:${i.id}`, was: `go ${s.place}`, doing: `looking closely at the ${bare(i.name)}`.slice(0, 60) };
   });
 }
+// Up on a high place to look out from it: he stands on top and looks, and does not only walk up and down again. Only when that is what he said he was going for
+const HIGH = { hill: /\bhill\b/i, ridge: /\b(?:ridge|high (?:bare )?rocks|high ground)\b/i, vents: /\b(?:rim|black hill|vents?)\b/i }, UP = /\b(?:up there|up high|from (?:the )?(?:top|above|there)|higher up|high up)\b/i, NOT_NOW = /\b(?:not|never|no need to|instead of|already|yesterday|tomorrow|earlier)\b|\bhave (?:looked|seen)\b|\b(?:saw|looked)\b/i;
+const OUTWARD = /\blook(?:ing)? (?:(?:right|all|far|carefully|properly) )?(?:out|around|round|about|over|across|down|far|for|toward|towards|west|east|north|south)\b|\b(?:a|good|long|proper) look\b|\blookout\b|\bthe view\b|\b(?:see|watch|spot|find out)\b(?! (?:Quill|him|her)\b)/i;
+export function lookOut(sim, steps, said) {
+  const lines = String(said || '').match(/[^.!?]+[.!?]*/g) || []; return (steps || []).map((s) => {
+    if (s.a !== 'go' || s.gather || !HIGH[s.place]) return s; const n = lines.findIndex((l) => HIGH[s.place].test(l)); if (n < 0) return s;
+    const means = [lines[n], lines[n + 1]].some((l, i) => l && !NOT_NOW.test(l) && OUTWARD.test(l) && (!i || UP.test(l))), use = { ...s, a: 'use' }; return means && !life.refusal(sim, use) ? use : s;
+  });
+}
 export function lookStep(sim, m, now) {
   const g = sim.act && (sim.act.segs || []).find((s) => s.use === 'work' && /^look:/.test(s.hold || '') && now >= s.start + 30_000), k = g && `${g.hold}@${Math.round(g.start)}`; if (!g || m.lookedAt === k) return m;
   const i = lies(m).find((x) => x.id === g.hold.slice(5));
