@@ -8,6 +8,7 @@ import { inland, narrow } from './widen.js?v=20261221zzzzzzzzzzzzk';
 import { strip, runs } from './stream.js?v=20261221zzzzzzzzzzzzk';
 import { foliage } from './handmade.js?v=20261221zzzzzzzzzzzzk';
 import { leafOn } from './leaves.js?v=20261221zzzzzzzzzzzzk';
+import { makePeak, onPeak } from './peak.js?v=20261221zzzzzzzzzzzzk';
 import { TREES } from './trees.js?v=20261221zzzzzzzzzzzzk';
 import { heightAt, streamAt, lakeOut, brookAt, BROOKS, LAKE, ISLET, HEATH, LEANER, ALDER } from './terrain.js?v=20261221zzzzzzzzzzzzk';
 const near = (x, z, p) => Math.hypot(x - p.x, z - p.z), ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -78,8 +79,8 @@ export function makeWest(THREE, { scene, sky, batch, std, lies, mark, standing, 
 
   // ---- the rough ground along the new coast ----
   const fresh = (x, z) => { const p = narrow(x, z); return Math.hypot(p.x, p.z) > 22.6; }, anywhere = (lo) => { const a = rand() * 6.283, r = Math.sqrt(rand()) * 32.4, x = -5 + Math.cos(a) * r, z = Math.sin(a) * r; return inland(x, z) > lo && !(x > 14 && Math.abs(z) < 19) && fresh(x, z) && dry(x, z) ? [x, z] : null; };
-  batch(grassG, windy(std(0xffffff, { side: THREE.DoubleSide }), { hang: 1.05 }), some(820, 9000, () => { const q = anywhere(1.7); if (!q || heathy(...q) > 0.35 || near(...q, PLACES.wood) < 6 || near(...q, PLACES.lake) < 1.4) return null; return at(...q, { sx: 1, sy: 0.6 + rand() * 0.9, rx: (rand() - 0.5) * 0.5, rz: (rand() - 0.5) * 0.5, c: pick([0x86a35f, 0x9aab66, 0x779a5b, 0xb0ad70]) }); }), true);
-  const rocks = some(26, 900, () => { const q = anywhere(1.2); if (!q || near(...q, HEATH) < 3.6 || near(...q, LEANER) < 3.6 || near(...q, PLACES.lake) < 3 || near(...q, ALDER) < 3 || TREES.some((t) => near(...q, t) < 1.9)) return null; const k = 0.35 + rand() * rand() * 1.4; return at(...q, { k, sx: k * (1 + rand() * 0.5), sy: k * (0.7 + rand() * 0.6), sz: k, rx: rand() * 0.4, ry: rand() * 6, rz: rand() * 0.4, c: pick(greys) }); });
+  batch(grassG, windy(std(0xffffff, { side: THREE.DoubleSide }), { hang: 1.05 }), some(820, 9000, () => { const q = anywhere(1.7); if (!q || heathy(...q) > 0.35 || near(...q, PLACES.wood) < 6 || near(...q, PLACES.lake) < 1.4) return null; return at(...q, { sx: 1, sy: 0.6 + rand() * 0.9, rx: (rand() - 0.5) * 0.5, rz: (rand() - 0.5) * 0.5, c: pick([0x86a35f, 0x9aab66, 0x779a5b, 0xb0ad70]) }); }).filter((t) => !(onPeak(t.x, t.z) && t.y > 1.2)), true);
+  const rocks = some(26, 900, () => { const q = anywhere(1.2); if (!q || near(...q, HEATH) < 3.6 || near(...q, LEANER) < 3.6 || near(...q, PLACES.lake) < 3 || near(...q, ALDER) < 3 || TREES.some((t) => near(...q, t) < 1.9)) return null; const k = 0.35 + rand() * rand() * 1.4; return at(...q, { k, sx: k * (1 + rand() * 0.5), sy: k * (0.7 + rand() * 0.6), sz: k, rx: rand() * 0.4, ry: rand() * 6, rz: rand() * 0.4, c: pick(greys) }); }).filter((t) => !onPeak(t.x, t.z)); solids.push(...makePeak(THREE, { batch, std, stoneG, grassG }).solids);
   for (const b of rocks) { b.y += 0.12 * b.k; if (b.k > 0.5) solids.push({ x: b.x, z: b.z, r: 0.45 * b.k }); } batch(stoneG, std(0xffffff, { vertexColors: true }), rocks, true); lies('boulder', 'heath', 0.12, 0.34, rocks, 1, false, true);
   return { solids, update(t, now) { tex.offset.y = (t * 0.5) % 1; const on = leafOn('hazel', now); for (let i = 0; i < leaves.length; i++) { leaves[i].visible = on > (i + 0.5) / leaves.length; } } };
 }

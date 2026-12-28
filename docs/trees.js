@@ -1,7 +1,7 @@
 // Every tree on the island: where it stands, what kind it is, and how it looks, standing, cut into, fallen, or growing back.
 // The same list is used by the page and by the island's own rules (worker/src/timber.js). Plain scenery from fixed seeds. The frog cannot change this file.
 import { leafy, lit, white } from './handmade.js?v=20261221zzzzzzzzzzzzk';
-import { drawn, heightAt as groundAt, lakeOut, brookAt, streamAt, HEATH, ALDER } from './terrain.js?v=20261221zzzzzzzzzzzzk';
+import { drawn, heightAt as groundAt, lakeOut, brookAt, streamAt, HEATH, ALDER, PEAK, peakWay } from './terrain.js?v=20261221zzzzzzzzzzzzk';
 import { DRAWN as PLACES, PLACES as NOW, CAFE_DRAWN as CAFE } from './life.js?v=20261221zzzzzzzzzzzzk';
 import { narrow, moved, inland } from './widen.js?v=20261221zzzzzzzzzzzzk';
 import { sheds, leafOn, turned, buds, catkins, leafShape, AUTUMN } from './leaves.js?v=20261221zzzzzzzzzzzzk';
@@ -87,6 +87,8 @@ export const TREES = [...HOME_TREES.map((t, i) => ({ ...t, id: `t${i + 1}` })), 
     TREES.push({ x, z, y, s, pine: kind === 'pine' || kind === 'yew', rot: roll[3] * 6, up, ...(wood ? { big: true } : {}), id: `t${201 + n++}`, kind, thick: 0.26 * s * k.wide, tall: (k.h + up) * s });
   }
 }
+// none on the bare rock of the high peak, nor in the middle of the way up it
+{ const gone = TREES.filter((t) => near(t.x, t.z, PEAK) < PEAK.r + 1 && (t.y > 2.8 || peakWay(t.x, t.z).d < 0.95)); for (const t of gone) TREES.splice(TREES.indexOf(t), 1); }
 export const treeById = (id) => TREES.find((t) => t.id === id) || null;
 
 // ---------- how they look ----------
