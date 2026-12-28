@@ -56,6 +56,7 @@ const BASE = [
   [/\b(leaf|leaves|frond|petals?)\b/i, ['light', 'soft', 'flat', 'burns']],
   [/\b(seeds?|acorns?|nuts?|berries|berry)\b/i, ['small', 'round', 'hard']],
   [/\b(moss|lichen)\b/i, ['soft', 'soaks', 'light', 'burns']],
+  [/\b(?:gr[ae]y|white|soft|fine|cold|wood) ash$|\b(?:pinch|handful|heap|pile) of ash$|\bashes$/i, ['soft', 'light', 'soaks']],
   [/\b(charcoal|ash|soot)\b/i, ['brittle', 'light', 'rough']],
   [/\b(resin|sap|pitch|gum|wax|tar)\b/i, ['sticky', 'soft']],
   [/\b(water)\b/i, ['wet']],

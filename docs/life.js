@@ -124,7 +124,7 @@ export const PLACES = {
   mounds: { wild: true, isle: true, thing: true, name: 'the red towers', x: 75.7, z: 23.6, look: 'knobbly towers of hard red earth standing among dry yellow grass, some of them twice as tall as you, with thin covered tunnels of the same earth running away over the ground and soft pale insects going in and out, and one old tower that has broken open and has nobody in it', uses: {
     dig: { doing: 'licking up soft pale insects at the foot of a red tower', minutes: 8, cooldown: 60, restores: { belly: 34, curiosity: 8, comfort: 4 } },
   } },
-  antheap: { wild: true, thing: true, name: 'the ant heap', x: 12.8, z: 13, look: 'a low round heap of dry needles, twigs and crumbs of earth, not so high that you cannot see over it, with the whole outside of it moving: ants, thousands of them, and thin dark lines of more ants coming and going through the grass', uses: {
+  antheap: { wild: true, thing: true, name: 'the ant heap', x: 12.8, z: 13, look: 'a low round heap of dry needles, twigs and crumbs of earth, not so high that you cannot see over it, with the whole outside of it moving: ants, thousands of them, and thin dark lines of more ants coming and going through the grass, and a green hill going up on either side of it', uses: {
     feed: { doing: 'licking up ants at the ant heap', minutes: 8, cooldown: 90, restores: { belly: 32, curiosity: 6 } },
   } },
   // and out west behind the high ridge, where the land goes on. west: it was not on the first drawing, so it is given as it lies now
@@ -1101,7 +1101,7 @@ function buildAct(s, intent, cap = Infinity) {
     // a real wander: off one way, a pause to look at something, then on another way. Not round and round the same spot
     const a = ACTIONS.wander, stops = 4, share = Object.fromEntries(Object.entries(a.restores).map(([k, v]) => [k, v / stops])); let way = rnd(s.seed, t, 7) * Math.PI * 2;
     for (let i = 0; i < stops; i++) {
-      const rad = 2 + rnd(s.seed, t, 80 + i) * 3, home = !ashore(at) && Math.hypot(at.x, at.z) < 14 * K, c = home ? { x: 0, z: 0 } : midOf(at), edge = home ? 14 * K : LAND.r - 4, off = (p) => Math.hypot(p.x - c.x, p.z - c.z), r = off(at); let to = { x: at.x + Math.cos(way) * rad, z: at.z + Math.sin(way) * rad };
+      const rad = 2 + rnd(s.seed, t, 80 + i) * 3, home = !ashore(at) && Math.hypot(at.x, at.z) < 14 * K, c = home ? { x: 0, z: 0 } : midOf(at), edge = home ? 14 * K : LAND.r - 3, off = (p) => Math.hypot(p.x - c.x, p.z - c.z), r = off(at); let to = { x: at.x + Math.cos(way) * rad, z: at.z + Math.sin(way) * rad };
       if (off(to) > (c === ISLE ? 10 : edge) && off(to) > r) { way = Math.atan2(c.z - at.z, c.x - at.x) + (rnd(s.seed, t, 90 + i) - 0.5) * 1.6; to = { x: at.x + Math.cos(way) * rad, z: at.z + Math.sin(way) * rad }; } // he turns back before he is at the edge of things
       addWalk(strollTo([0, 0.7, -0.7, 1.4, -1.4, 2.3, -2.3].map((b) => (b ? { x: at.x + Math.cos(way + b) * rad, z: at.z + Math.sin(way + b) * rad } : to)).filter((p, k) => !k || off(p) <= Math.max(c === ISLE ? 10 : edge, r)).map((p) => openSpot(clampIsland(p)))));
       addDo({ ms: (a.minutes * MIN) / stops, extra: { use: 'wander', doing: a.doing, restores: share, ...(i === stops - 1 ? { cooldownKey: 'wander', cooldownMs: a.cooldown * MIN } : {}) } });
