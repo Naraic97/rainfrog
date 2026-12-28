@@ -1,7 +1,8 @@
 // Keep retired experience outside the active mind, without changing what either animal thinks.
 // The separate key per version avoids growing one huge value or requiring an ever-growing index.
-// No archive contents are put in a prompt, returned by /state, or printed in logs.
-export const PREFIX = 'memory:v1:';
+// Archive contents are never returned by /state or printed in logs. Separately gated recall uses only eligible handwork.
+import { PREFIX, epochOf, addPostings } from './memoryrecall.js';
+export { PREFIX };
 const FIELDS = {
   thoughts: (m) => m.thoughts,
   lessons: (m) => m.lessons,
@@ -32,9 +33,9 @@ export function memoryArchive(enabled) {
       }
     },
     async retire(storage, next, now) {
-      const stats = { written: 0, failed: 0, bytes: 0 };
+      const stats = { written: 0, failed: 0, bytes: 0, indexed: 0, indexFailed: 0 };
       if (!enabled) return stats;
-      const todo = [];
+      const todo = [], epoch = epochOf(next), stored = [];
       for (const [kind, lists] of seen) {
         const active = FIELDS[kind](next);
         if (lists.size === 1 && lists.has(active)) continue; // no history change at all
@@ -49,12 +50,13 @@ export function memoryArchive(enabled) {
       for (let i = 0; i < todo.length; i += 16) {
         await Promise.all(todo.slice(i, i + 16).map(async ({ kind, text, at }) => {
           try {
-            const id = await hash(text), key = `${PREFIX}${kind}:${String(at).padStart(13, '0')}:${id}`;
-            const value = { kind, at, archivedAt: now, record: JSON.parse(text) };
-            await storage.put(key, value); stats.written++; stats.bytes += enc.encode(JSON.stringify(value)).length;
+            const id = await hash(text), key = `${PREFIX}${epoch}:${kind}:${String(at).padStart(13, '0')}:${id}`;
+            const value = { kind, epoch, at, archivedAt: now, record: JSON.parse(text) };
+            await storage.put(key, value); stored.push({ ...value, key }); stats.written++; stats.bytes += enc.encode(JSON.stringify(value)).length;
           } catch { stats.failed++; }
         }));
       }
+      Object.assign(stats, await addPostings(storage, epoch, stored));
       return stats;
     },
   };

@@ -20,6 +20,7 @@ import { leaner } from './lean.js';
 import { run, runAsync, mend, fit } from './steady.js';
 import { noteStore, noteArchive } from './gauge.js';
 import { memoryArchive } from './memoryarchive.js';
+import { recall } from './memoryrecall.js';
 import { drawStep, artWeather } from './art.js';
 import { markStep } from './signs.js';
 import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead, quillReflect, tidyBench, routeNotes, whisperFrog, WHISPER } from './quill.js';
@@ -104,7 +105,9 @@ export class Frog {
       const [interests, found, journal, sightFile] = await Promise.all([
         getJson(`${base}/memory/interests.json`), getJson(`${base}/memory/found.json`), getText(`${base}/memory/journal.md`), getJson(`${base}/memory/sight.json`),
       ]);
-      ({ sim, m } = await runAsync({ sim, m }, 'thinking', now, (x, y) => think(x, y, now, wake, { interests, found, journal, sight: sightFile, name: wakeInfo && wakeInfo.name }, this.env)));
+      let recalled = [];
+      try { recalled = await recall(s, sim, m, now, this.env.MEMORY_RECALL === '1'); } catch { console.error('memory recall: unavailable this thought'); }
+      ({ sim, m } = await runAsync({ sim, m }, 'thinking', now, (x, y) => think(x, y, now, wake, { interests, found, journal, sight: sightFile, name: wakeInfo && wakeInfo.name, recalled }, this.env)));
       archive.observe(m);
       // the body may have a new plan: bring it up to the moment before saving
       ({ sim, m } = run({ sim, m }, 'body', now, (x, y) => tick(x, y, Date.now(), wake)));
@@ -146,7 +149,7 @@ export class Frog {
     { const g = mend(sim, m, now); sim = g.sim; m = g.m; const f = fit(m); m = { ...f.m, bytes: f.size }; }
     try {
       const retired = await archive.retire(s, m, now); noteArchive(HEALTH, retired, now);
-      if (retired.failed) console.error('memory archive: some records could not be kept', retired.failed);
+      if (retired.failed || retired.indexFailed) console.error('memory archive: write failures', retired.failed, retired.indexFailed);
     } catch { console.error('memory archive: could not be checked this time'); }
     try { noteStore(HEALTH, m, now); } catch (e) { console.error('his memory was not measured this time', e); }
     m = { ...m, health: healthSnapshot() };

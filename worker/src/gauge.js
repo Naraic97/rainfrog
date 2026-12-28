@@ -42,8 +42,8 @@ export function noteStore(h, m, now) {
 
 // Record only counts and sizes, not the archived words. Old health records work unchanged.
 export function noteArchive(h, stats, now) {
-  if (!(stats.written || stats.failed)) return; const d = today(h, dayOf(now));
-  d.archive = { ...(d.archive || {}) }; for (const k of ['written', 'failed', 'bytes']) add(d.archive, k, num(stats[k]));
+  if (!(stats.written || stats.failed || stats.indexed || stats.indexFailed)) return; const d = today(h, dayOf(now));
+  d.archive = { ...(d.archive || {}) }; for (const k of ['written', 'failed', 'bytes', 'indexed', 'indexFailed']) add(d.archive, k, num(stats[k]));
 }
 
 // dollars for a million tokens, as listed in December 2026. MODEL_PRICES (JSON, the same shape) puts others in their place without touching the code.
