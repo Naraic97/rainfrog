@@ -7601,3 +7601,16 @@ test('a try that sows seeds goes through with other things in his pack', async (
   const r = await B.resolveTry(at(1, 2), m, { ids: ['p1'], intent: 'press the seeds into the soil' }, T0, {}, null, async () => { throw new Error('off'); });
   assert.ok(!r.problem, r.problem); assert.deepEqual(r.m.pack.map((i) => i.id), ['p2']); assert.equal(r.m.creations.length, 1);
 });
+
+test('a talk has room to be thought over and written out; every other asking has the room it had', async () => {
+  const M = await import('./src/minds.js'), sent = [], none = { GEMINI_API_KEY: undefined, ANTHROPIC_API_KEY: 'k', ANTHROPIC_BASE_URL: 'http://claude.test', CLAUDE_FAST_MODEL: 'claude-haiku-5-5' };
+  let T = T0, v; for (; !(v = life.visitorAt(T, 1337)) || !M.hasMind(v.kind); T += 60_000); const K = v.kind.toUpperCase(), at = life.clearSpot({ x: v.x, z: v.z }); T = v.start + 5 * 60_000;
+  const sim = { ...life.initialState(T, 1337), t: T, pos: at, queue: [], act: { kind: 'greet', start: T - 60_000, end: T + 180_000, intent: { a: 'greet' }, segs: [{ k: 'do', use: 'greet', visitor: v.id, start: T - 60_000, end: T + 180_000, at, doing: 'x' }] } };
+  const m = { ...brain.emptyMind(), started: 1, hap: { n: 1 }, lying: [], folk: { [v.kind]: { visits: 2, bond: 10, moments: [], lastId: v.id } } };
+  const said = Array.from({ length: 4 }, (_, i) => `${K}: It is round, ${i} times.\nFROG: Round, and ${i} more?`).join('\n') + '\nTOPIC: going round\nGIST: it says that round is a little more\nSINCE: I will go round again.\nINTERESTS\nround things | 5 | they go on';
+  // it thinks for 3500 before it writes a word, as the small model may, and is cut off where it is told to stop
+  const model = async (u, o) => { const b = JSON.parse(o.body); sent.push(b); const cut = b.max_tokens < 4000; return new Response(JSON.stringify({ content: [{ type: 'thinking', thinking: '' }, ...(cut ? [] : [{ type: 'text', text: said }])], usage: { input_tokens: 10, output_tokens: cut ? b.max_tokens : 3900 }, stop_reason: cut ? 'max_tokens' : 'end_turn' })); };
+  const o = await M.folkTalk(sim, m, T, env(none), model);
+  assert.equal(sent.length, 1, 'said whole the first time'); assert.equal(sent[0].max_tokens, 8000); assert.equal(sent[0].output_config, undefined, 'and thought over as much as ever'); assert.equal(o.m.folkTalk.lines.length, 8); assert.equal(o.m.folkTalk.topic, 'going round');
+  const r = await brain.ask('s', 'u', env(none), model, { job: 'thought' }); assert.equal(sent[1].max_tokens, 3000); assert.equal(r.text, null);
+});
