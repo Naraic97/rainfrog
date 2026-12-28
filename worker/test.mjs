@@ -7517,6 +7517,67 @@ test('melting snow swells the stream over its banks, leaves silt when it drops, 
   assert.equal(waterStep(sim, cold, at + H).m.stream.flood, 0);
 });
 
+
+// ---- what a thought is made of, measured for whoever looks after him (gauge.js)
+test('measuring a thought changes nothing in it, and adds up to the whole of it', async () => {
+  const gauge = await import('./src/gauge.js'), t = Date.parse('2026-12-28T12:00:00Z'), sim = life.initialState(t, 1337), m = brain.emptyMind(t);
+  const r = brain.buildPrompt(sim, m, t, 1, {}, {}), sum = Object.values(r.sizes).reduce((a, b) => a + b, 0);
+  assert.ok(Math.abs(sum - (r.system.length + r.user.length)) <= 2, `${sum} of ${r.system.length + r.user.length}`); assert.ok(!/undefined/.test(Object.keys(r.sizes).join()));
+  const h = {}; gauge.forget(); gauge.noteThought(h, { sizes: r.sizes, text: r.user, why: 'the set time', quiet: true }, t); gauge.noteThought(h, { sizes: r.sizes, text: r.user, why: 'a note', quiet: false }, t);
+  const d = h.gauge['2026-12-28']; assert.equal(d.n, 2); assert.equal(d.quiet, 1); assert.deepEqual(d.why, { 'the set time': 1, 'a note': 1 }); assert.equal(d.same, d.of); assert.equal(d.chars['fixed rules'], 2 * r.steady.length);
+});
+test('the measurements keep a few days only, and name what takes up room in his memory', async () => {
+  const gauge = await import('./src/gauge.js'), h = {}, D = 86400_000, t = Date.parse('2026-12-20T12:00:00Z'); for (let i = 0; i < 9; i++) gauge.noteHabit(h, 'Quill by habit', t + i * D);
+  assert.equal(Object.keys(h.gauge).length, gauge.KEEP_DAYS); const T = t + 8 * D; gauge.noteStore(h, { a: 'x'.repeat(500), b: [1], gone: undefined }, T); assert.equal(Object.keys(h.gauge['2026-12-28'].store.most)[0], 'a');
+  const at = h.gauge['2026-12-28'].store.at; gauge.noteStore(h, { a: '' }, T + 60_000); assert.equal(h.gauge['2026-12-28'].store.at, at);
+  assert.equal(gauge.wasQuiet([{ t: T + 9000, kind: 'go' }], T), true); assert.equal(gauge.wasQuiet([{ t: T + 9000, kind: 'found' }], T), false);
+  assert.equal(gauge.pricesFrom({ MODEL_PRICES: '{"x":{"in":1}}' }).x.in, 1); assert.equal(gauge.pricesFrom({ MODEL_PRICES: 'not so' }), gauge.PRICES);
+});
+test('the page works out what each kind of asking cost, with remembered tokens at their own price', async () => {
+  const { spendingLines, costOf } = await import('../docs/mindviews.js');
+  assert.ok(Math.abs(costOf({ i: 1_000_000, r: 400_000, w: 100_000, o: 100_000 }, { in: 0.1, kept: 0.01, put: 0.2, out: 0.5 }) - 0.124) < 1e-9);
+  const [d] = spendingLines({ tokens: { '2026-12-28': { 'thought|claude-haiku-5-5': { n: 2, i: 44000, o: 2000, c: 1, r: 4400 } } } }, [{ at: '2026-12-28T10:00:00Z', tokens: { i: 30000, o: 3000 } }]);
+  assert.match(d.lines[0], /2 calls/); assert.match(d.lines[1], /22\.0k read and 1\.0k written each, 10% remembered, 1 cut off/); assert.match(d.lines[2], /sitting down to write: 1 times/); assert.deepEqual(spendingLines({}), []);
+});
+
+test('thinking intervals: a setting that is missing or nonsense means the old behaviour', async () => {
+  const { minutesSetting } = await import('./src/tokens.js');
+  assert.equal(minutesSetting('12', 8), 12);
+  for (const x of [undefined, '', 'oops', -1, 'Infinity', '300']) assert.equal(minutesSetting(x, 8), 8);
+});
+
+test('thinking intervals: with nothing new he waits longer, but news, a note and his set time do not wait', () => {
+  const now = Date.parse('2026-12-23T12:00:00Z'), M = 60_000, slow = { maxPerDay: 120, idleEvery: '8' };
+  const sim = { ...life.initialState(now, 1337), queue: [], act: null };
+  const m = { ...brain.emptyMind(), day: '2026-12-23', thinksToday: 30, nextThinkAt: now + 6 * M, thoughts: [{ at: now - 5 * M, text: 'hm' }] };
+  assert.equal(brain.shouldThink(sim, m, now, { maxPerDay: 120 }), true, 'as it was without the setting');
+  assert.equal(brain.shouldThink(sim, m, now, slow), false);
+  assert.equal(brain.shouldThink(sim, { ...m, events: [{ t: now - M, kind: 'weathered', label: 'x' }] }, now, slow), false);
+  assert.equal(brain.shouldThink(sim, { ...m, events: [{ t: now - 9 * M, kind: 'make', label: 'x' }] }, now, slow), false, 'old news');
+  assert.equal(brain.shouldThink(sim, { ...m, events: [{ t: now - M, kind: 'make', label: 'x' }] }, now, slow), true, 'something came of a try');
+  assert.equal(brain.shouldThink(sim, { ...m, thoughts: [{ at: now - 9 * M, text: 'hm' }] }, now, slow), true);
+  assert.equal(brain.shouldThink(sim, { ...m, gifts: [{ id: 'g', at: now, text: 'hello', seenAt: null }] }, now, slow), true);
+  assert.equal(brain.shouldThink(sim, { ...m, nextThinkAt: now }, now, slow), true);
+});
+
+test('thinking intervals: Quill stops to think less often, but his deeds and a whisper do not wait', async () => {
+  const sim = { ...life.initialState(T0, 1337, []), weather: null }, M = 60_000, e = env({ QUILL_THINK_EVERY_MIN: '12' });
+  let calls = 0; const f = async () => { calls++; return new Response(okBody('=== THOUGHT ===\nA lovely day.\n=== END ===')); };
+  const q = (o) => ({ ...brain.emptyMind(), quill: { ...quill.emptyQuill(T0 - 9 * M), ...o } });
+  await quill.quillThink(sim, q({ lastThinkAt: T0 - 9 * M }), T0, e, f); assert.equal(calls, 0, 'too soon for a thought');
+  await quill.quillThink(sim, q({ lastThinkAt: T0 - 9 * M }), T0, env(), f); assert.equal(calls, 1, 'as it was without the setting');
+  await quill.quillThink(sim, q({ lastThinkAt: T0 - 13 * M }), T0, e, f); assert.equal(calls, 2);
+  await quill.quillThink(sim, q({ lastThinkAt: 0, mulledAt: T0 - 2 * M }), T0, e, f); assert.equal(calls, 3, 'a whisper is answered at once');
+  const by = q({ fat: 20, lastThinkAt: T0 - 9 * M, mulledAt: T0 - 9 * M, thoughts: [{ at: T0 - 9 * M, text: 'hm' }] });
+  const r = await quill.quillThink(sim, by, T0, e, f); assert.equal(calls, 3); assert.equal(r.quill.lastThinkAt, T0, 'he goes on with what he does by habit');
+});
+
+test('a try that sows seeds goes through with other things in his pack', async () => {
+  const B = await import('./src/brain.js'), at = (x, z) => ({ ...life.initialState(T0), pos: { x, z }, weather: { kind: 'overcast', tempC: 8 } }), seeds = { id: 'p1', name: 'three small hard seeds', note: '', at: T0, uses: 0 }, flint = { id: 'p2', name: 'a flint', note: '', at: T0, uses: 0 }, m = { ...B.emptyMind(T0), pack: [seeds, flint], creations: [], lessons: [] };
+  const r = await B.resolveTry(at(1, 2), m, { ids: ['p1'], intent: 'press the seeds into the soil' }, T0, {}, null, async () => { throw new Error('off'); });
+  assert.ok(!r.problem, r.problem); assert.deepEqual(r.m.pack.map((i) => i.id), ['p2']); assert.equal(r.m.creations.length, 1);
+});
+
 // ---- long wave, and the stations he comes across ----
 const dirList = (n, from = 0, more = {}) => Array.from({ length: n }, (_, i) => ({ name: `Hill Station ${from + i}`, url_resolved: `https://found.example/s${from + i}`, country: 'Japan', codec: 'MP3', bitrate: 128, tags: 'folk', ...more }));
 const audioReply = () => new Response(new Uint8Array(64), { status: 200, headers: { 'content-type': 'audio/mpeg' } });
@@ -7538,6 +7599,11 @@ test('found stations: 96 of them each get a spot of their own, whatever land the
     assert.ok(!have.some((s) => s.wave === 'LW'));
     assert.deepEqual(dial.spotFor({ name: 'Far Place 3', country }, have), { wave: have[3].wave, freq: have[3].freq }, 'the same one is where it was');
   }
+});
+
+test('directory: adverts for machines are not stations, and lands are called what the rest of the dial calls them', async () => {
+  const l = await rr.searchStations('folk', '', async () => new Response(JSON.stringify([{ ...dirList(1)[0], name: '- - Hill Folk', country: 'The United States Of America' }, { ...dirList(1)[0], name: 'Embla Ollama running P11434' }, { ...dirList(1)[0], name: '***' }, { ...dirList(1)[0], name: 'Moor FM', country: 'The United Kingdom Of Great Britain And Northern Ireland' }]), { status: 200 }));
+  assert.deepEqual(l.map((s) => [s.name, s.country]), [['Hill Folk', 'the United States'], ['Moor FM', 'the United Kingdom']]);
 });
 
 test('directory: when one server is down or talks nonsense the next is asked, and the good one is remembered', async () => {

@@ -9,7 +9,8 @@ import * as weathering from './weathering.js';
 import { plantable } from './weathering.js';
 import { plantedAs } from './brain.js';
 import * as mind from '../../engine/mind.mjs';
-import { hearClip, ask, skillsOf, practiseOn, KEEP_EVENTS, placeCreation, materialsOf, hearRadio, HEAR_PER_DAY, addLesson } from './brain.js';
+import { hearClip, ask, skillsOf, practiseOn, KEEP_EVENTS, placeCreation, materialsOf, hearRadio, HEAR_PER_DAY, addLesson, HEALTH } from './brain.js';
+import { noteHabit } from './gauge.js';
 import { BANDS, broadcast, period, showsOf, showNow, addShow, radioLevel, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, freqOf, tunedTo, pickBand, pickTopic, signalContent, noteListen } from '../../docs/radio.js';
 import { handParts } from './handmodels.js';
 import { woodOf } from './points.js';
@@ -120,7 +121,7 @@ export async function handThingStep(m, now, env, fetchFn = fetch) {
   const put = (patch) => { const f = (i) => (i.id === it.id ? { ...i, ...patch } : i); return { ...m, out: (m.out || []).map(f), pack: (m.pack || []).map(f) }; };
   const hand = stale(it) ? null : handParts(it.name, it.note, woodOf(it), it);
   if (hand) { const model = modelFromText(JSON.stringify({ parts: hand })); if (model) return { ...put({ model, handDrawn: true }), handDesignAt: now }; }
-  const again = !stale(it) && drawnBefore(m, it, MODEL_VERSION); if (again) return { ...put({ model: again }), handDesignAt: now };
+  const again = !stale(it) && drawnBefore(m, it, MODEL_VERSION); if (again) noteHabit(HEALTH, 'drawings used again', now); if (again) return { ...put({ model: again }), handDesignAt: now };
   if (!hasModel(env)) return m;
   const day = Math.floor(now / 86_400_000), used = m.handDesignDay === day ? m.handDesigns || 0 : 0;
   if (used >= 12) return m;

@@ -23,6 +23,9 @@ const SEARCH_TAGS = {
 };
 const COUNTRIES = ['IE', 'JP', 'GR', 'BR', 'KE', 'IN', 'NZ', 'PT', 'AR', 'NO', 'IT', 'MX', 'ES', 'FR', 'DE', 'AU', 'CA', 'ZA', 'SE', 'IS', 'CU', 'JM', 'TR', 'PL', 'CZ', 'NL', 'CL', 'CO', 'GH', 'MA'];
 const BAD = /xmas|christmas|rap\b|hardcore|metal|porn|adult|sex|erotic|trap|drill|gangsta|talk|news|politic|sport|church|relig|prayer|quran|gospel/i;
+// some entries in the directory are not stations at all, but adverts for a machine or a web address
+const NOT_RADIO = /:\/\/|www\.|\bP\d{4,5}\b|ollama|searx|\bproxy\b|\bprompt\b|\binstructions?\b/i;
+const land = (c) => String(c || '').replace(/^The /, 'the ').replace(/^(the )?United States.*/i, 'the United States').replace(/^(the )?United Kingdom.*/i, 'the United Kingdom').slice(0, 40);
 
 const goodUrl = (u) => typeof u === 'string' && u.length < 300 && /^https:\/\/[^\s"'<>]+$/.test(u);
 
@@ -48,9 +51,9 @@ export async function searchStations(tag, countrycode, fetchFn = fetch) {
   const qs = `tag=${encodeURIComponent(tag)}${countrycode ? `&countrycode=${countrycode}` : ''}&hidebroken=true&lastcheckok=1&is_https=true&order=votes&reverse=true&limit=25`;
   const list = await askDirectory(`/json/stations/search?${qs}`, fetchFn);
   return list
-    .filter((s) => goodUrl(s.url_resolved) && /^(MP3|AAC|AAC\+)$/i.test(s.codec || '') && (s.bitrate || 0) >= 48 && s.name && !BAD.test(`${s.name} ${s.tags || ''}`))
+    .filter((s) => goodUrl(s.url_resolved) && /^(MP3|AAC|AAC\+)$/i.test(s.codec || '') && (s.bitrate || 0) >= 48 && s.name && !NOT_RADIO.test(s.name) && !BAD.test(`${s.name} ${s.tags || ''}`))
     .slice(0, 12)
-    .map((s) => ({ name: String(s.name).replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, 60), url: s.url_resolved, country: String(s.country || '').replace(/^The /, 'the ').slice(0, 40), genre: tag }));
+    .map((s) => ({ name: String(s.name).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').replace(/^[^\p{L}\p{N}]+/u, '').trim().slice(0, 60), url: s.url_resolved, country: land(s.country), genre: tag })).filter((s) => s.name);
 }
 
 // some stations send a file number or a code where the song's name should be: that is no name at all
