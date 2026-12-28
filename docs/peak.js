@@ -44,3 +44,9 @@ export function makeTracks(THREE, scene) {
     mesh.count = n; scene.add(mesh);
   } };
 }
+// how much further round the view has to go so that the mountain is not in front of what is looked at: 0 nearly everywhere. was: how much it was, so that it does not jump from one side to the other
+export function roundPeak(at, yaw, dist, pitch, was = 0) {
+  if (Math.hypot(at.x - PEAK.x, at.z - PEAK.z) > PEAK.r + dist + 1) return 0; const flat = dist * Math.cos(pitch), up = dist * Math.sin(pitch);
+  const hid = (a) => { let n = -9; for (let i = 2; i <= 14; i++) { const u = i / 14, x = at.x + Math.sin(a) * flat * u, z = at.z + Math.cos(a) * flat * u; n = Math.max(n, heightAt(x, z) - (at.y - 0.2 + up * u)); } return n > -0.15; };
+  if (!hid(yaw)) return 0; const side = was < 0 ? -1 : 1; for (let o = 0.15; o <= 3.15; o += 0.15) { if (!hid(yaw + side * o)) return side * (o + 0.4); if (Math.abs(was) < 0.1 && !hid(yaw - side * o)) return -side * (o + 0.4); } return 0;
+}

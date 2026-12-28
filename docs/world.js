@@ -63,7 +63,7 @@ import { air, blow, windy, makeDrift } from './breeze.js?v=20261221zzzzzzzzzzzzk
 import './picture.js?v=20261221zzzzzzzzzzzzk';
 import { treeSpots, fireSpots } from './plantspots.js?v=20261221zzzzzzzzzzzzk';
 import { makeSnow } from './snowlie.js?v=20261221zzzzzzzzzzzzk';
-import { makeTracks } from './peak.js?v=20261221zzzzzzzzzzzzk';
+import { makeTracks, roundPeak } from './peak.js?v=20261221zzzzzzzzzzzzk';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -132,7 +132,7 @@ window.rfHolds = () => scene.children.filter((o) => o.userData.inHands && o.visi
 window.rfBody = (who) => (who === 'frog' ? frog.group : who === 'quill' ? quillChar.group : null);
 
 // ---------- looking around ----------
-const view = { yaw: 0.45, pitch: 0.34, dist: 10.5 };
+const view = { yaw: 0.45, pitch: 0.34, dist: 10.5 }; let round = 0, rounded = 0;
 let touched = false, heldUsed = 0; // when he last worked at the thing he has out
 let drag = null, steered = false, seen = null; // steered: somebody is steering in under the trees. seen: how the view was last drawn
 // he takes the view over from just where it is, so that it does not jump
@@ -465,7 +465,8 @@ renderer.setAnimationLoop(() => {
     const d = Math.atan2(Math.sin(look + swing - view.yaw), Math.cos(look + swing - view.yaw));
     view.yaw += d * (1 - Math.exp(-dt * (small || hidden ? 1.3 : 0.45))); // quicker when a tree is standing in front of him
   }
-  const yaw = view.yaw + (touched || peer ? 0 : Math.sin(t * 0.25) * 0.12);
+  const yaw0 = view.yaw + (touched || peer ? 0 : Math.sin(t * 0.25) * 0.12); if (frame20 % 6 === 0 || touched) round = peer || !Number.isFinite(camTarget.y) ? 0 : roundPeak(camTarget, yaw0, dist, pitch, round); rounded += (round - rounded) * (1 - Math.exp(-dt * 3)); // with the mountain in between, the view goes round to where he can be seen
+  const yaw = yaw0 + rounded;
   const cx = camTarget.x + dist * Math.cos(pitch) * Math.sin(yaw), cz = camTarget.z + dist * Math.cos(pitch) * Math.cos(yaw);
   // never dip into a hill: stay above the ground at the camera's own spot
   camera.position.set(cx, Math.max(camTarget.y - 0.2 + dist * Math.sin(pitch), heightAt(cx, cz) + 0.7), cz);
