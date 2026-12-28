@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import { ripple } from './belly.js?v=20261221zzzzzzzzzzzzj';
-import { jolt } from './unsteady.js?v=20261221zzzzzzzzzzzzj';
-import { makeFace } from './face.js?v=20261221zzzzzzzzzzzzj';
-import { openOf } from './readfx.js?v=20261221zzzzzzzzzzzzj';
-import { makeOpenBook } from './openbook.js?v=20261221zzzzzzzzzzzzj';
-import { makeHurts } from './hurts.js?v=20261221zzzzzzzzzzzzj';
-import { makeOnBack, makeOnHead } from './wovenbit.js?v=20261221zzzzzzzzzzzzj';
-import { makeWorn } from './worn.js?v=20261221zzzzzzzzzzzzj';
+import { ripple } from './belly.js?v=20261221zzzzzzzzzzzzk';
+import { jolt } from './unsteady.js?v=20261221zzzzzzzzzzzzk';
+import { makeFace } from './face.js?v=20261221zzzzzzzzzzzzk';
+import { openOf } from './readfx.js?v=20261221zzzzzzzzzzzzk';
+import { makeOpenBook } from './openbook.js?v=20261221zzzzzzzzzzzzk';
+import { makeHurts } from './hurts.js?v=20261221zzzzzzzzzzzzk';
+import { makeOnBack, makeOnHead } from './wovenbit.js?v=20261221zzzzzzzzzzzzk';
+import { makeWorn } from './worn.js?v=20261221zzzzzzzzzzzzk';
 
 const std = (opts) => new THREE.MeshStandardMaterial({ roughness: 0.85, ...opts });
 

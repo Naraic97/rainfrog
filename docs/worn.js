@@ -1,6 +1,6 @@
 // What he has on him, drawn where it is worn: a pouch at his hip on its strap, mittens on his hands, a cloak round his back. What he has with him comes from the island.
 // Only drawing. The frog cannot change this file.
-import { cleanSewn, buildSewn } from './sewnbit.js?v=20261221zzzzzzzzzzzzj';
+import { cleanSewn, buildSewn } from './sewnbit.js?v=20261221zzzzzzzzzzzzk';
 const nm = (i) => String((i && i.name) || ''), bitOf = (i) => cleanSewn(i && i.model && i.model.bit), hex = (c) => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
 const CLOAK = /\b(cloak|cape|blanket|shawl|poncho|robe|coat|jacket|wrap)$/i, MITT = /\b(mittens?|mitts?|gloves?)$/i, POUCH = /\b(pouch|satchel)$/i;
 const STUFF = [[/\b(fur|furry|pelt|sheepskin|rabbit|fox)\b/i, '#8a6a4c', 'fur'], [/\b(leather|hide|skin)\b/i, '#8a5a34', ''], [/\b(moss|mossy)\b/i, '#6f8450', 'fur'], [/\b(lea(?:f|ves)|fern)\b/i, '#75853f', ''], [/\b(reeds?|straw|grass|rush(?:es)?)\b/i, '#b3a263', 'straw'], [/\bbark\b/i, '#7d5b3f', ''], [/\b(wool\w*|knitted|felt)\b/i, '#a59a8a', 'fur']], COLOURS = { red: '#a8433c', blue: '#4b6d8f', green: '#5c7c4c', yellow: '#cfa945', grey: '#8b8b86', gray: '#8b8b86', brown: '#7c5a3d', black: '#35322f', white: '#e4ded1', purple: '#6d527f', orange: '#c47a3c', pink: '#cf8f97' };
