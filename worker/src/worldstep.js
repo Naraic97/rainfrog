@@ -98,6 +98,8 @@ import { snowStep, marksStep } from './snow.js';
 import { iceStep, meltStep } from './ice.js';
 import { hatStep, habitStep } from './hat.js';
 import { galeStep } from './gale.js';
+import { caughtStep } from './caughtout.js';
+import { roofStep } from './roof.js';
 import { crossingStep, putOut, airOver } from './crossing.js';
 const withNeeds = (sim, r) => ({ sim: r.needs === sim.needs ? sim : { ...sim, needs: r.needs }, m: r.m });
 export const SYSTEMS = [
@@ -115,6 +117,7 @@ export const SYSTEMS = [
   ['flames', (sim, m) => { const r = noBlankNames(sim, m); return { sim: r.sim, m: keepGoes(countGoes(countCoals(coalThere(benchTrue(trueReasons(hoofBack(stickBack(onShavings(bowBack(saidRight(oldFlames(r.m)))))))))))) }; }],
   ['snow', (sim, m, now) => snowStep(sim, m, now)], ['ice', (sim, m, now) => iceStep(sim, m, now)], ['ice he took', (sim, m, now) => ({ sim, m: meltStep(m, now) })], ['marks', (sim, m, now) => marksStep(sim, m, now)],
   ['body', (sim, m, now, o) => tick(sim, m, now, o.wake || 0)],
+  ['roof', (sim, m, now) => ({ sim, m: roofStep(sim, m, now) })],
   ['new marks', (sim, m, now) => marksStep(sim, m, now)],
   ['water', (sim, m, now) => waterStep(sim, m, now)],
   ['pellets', (sim, m, now) => ({ sim, m: pelletStep(sim, m, now) })],
@@ -137,6 +140,7 @@ export const SYSTEMS = [
   ['his hat', (sim, m) => ({ sim, m: hatStep(m) })],
   ['the hat in the rain', (sim, m, now) => ({ sim, m: habitStep(sim, m, now) })],
   ['warmth', (sim, m, now) => warmthStep(sim, m, now)],
+  ['caught out', (sim, m, now) => ({ sim, m: caughtStep(sim, m, now) })],
   ['thirst', (sim, m, now) => thirstStep(sim, m, now)],
   ['mushrooms', (sim, m, now, o) => fungiStep(sim, m, now, restingPlace, o.rnd)],
   ['sickness', (sim, m, now) => withNeeds(sim, sickNeeds(sim.needs, m, now))],

@@ -193,7 +193,7 @@ async function loadSnapshot() {
           sim = d.sim; lastAdvance = 0; life.applyNames(sim); stream.set(d.stream ? d.stream.level : 0, d.stream ? d.stream.channels : []);
           snow.sync(viewSnow || d.snow, d.marks); freeze(d); hareMarks.sync((d.hare || {}).tracks); creations.sync(d.creations); brood = d.brood || []; pondFx.standing(d.reeds); if (Number.isFinite(d.nettles)) flora.cut(d.nettles); setStock(d.stock); hands = d.hands || null; hearth = d; forest.set(d.trees, nowMs()); litter.sync(d.litter);
           flora.clear([...(d.creations || []), ...(d.out || [])].filter((c) => c && Number.isFinite(c.x) && c.kind !== 'plant' && c.kind !== 'flower'));
-          creations.syncArt(d.art); home.setArt(d.art);
+          creations.syncArt(d.art); home.setArt(d.art); home.setRoof(d.roof);
           shaken.at = Math.max(0, ...(d.pack || []).map((x) => x.shaken || 0));
           creations.syncSmall(d.out);
           { const h = (d.pack || []).filter((x) => !(x.wv && x.wv.on) && (x.model || x.art || x.name) && nowMs() - Math.max(x.lastUsedAt || 0, x.made ? x.at || 0 : 0) < 5 * 60000).sort((a, b) => Math.max(b.lastUsedAt || 0, b.made ? b.at || 0 : 0) - Math.max(a.lastUsedAt || 0, a.made ? a.at || 0 : 0))[0]; creations.setHeld(h || null); heldUsed = h ? Math.max(h.lastUsedAt || 0, h.made ? h.at || 0 : 0) : 0; }

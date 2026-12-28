@@ -7370,4 +7370,63 @@ test('still water freezes from the edges in, holds him up, keeps him out, and ne
   assert.ok(!['pond'].includes(He.waterOf(P.pond, F).w.id)); assert.ok(He.waterOf(P.pond, { ...F, stream: null }).w); const lay = W.weatherAll({ ...F, weatheredAt: T - H, pack: [], out: [{ id: 'l', name: 'a wet reed', wet: 90, place: 'pond', x: P.pond.x, z: P.pond.z, leftAt: T }] }, F.weather, T, null); assert.ok(!lay.out[0].cold);
   // he is told what is there, and never what to do about it
   const said = [I.iceLines(sim, F, T), I.iceLines(sim, { ...F, ice: at(0.3) }, T), I.iceLines(sim, k, T)].flat().join(' '); assert.match(said, /hard from side to side/); assert.match(said, /black water in the hole/); assert.doesNotMatch(said, /\b(you could|try|should|use a|to drink|break it)\b/i); assert.ok(SYSTEMS.some(([x]) => x === 'ice'));
+
+test('he remembers getting cold before he got home and finding wood soaked, as what happened and with no advice', async () => {
+  const C = await import('./src/caughtout.js'), now = Date.parse('2027-01-10T12:00:00Z'), MIN = 60_000;
+  const at = (x, z) => ({ ...life.initialState(now, 7), pos: { x, z }, act: null, queue: [], weather: { kind: 'overcast', tempC: -1, windKmh: 10, rainMm: 0 } });
+  const far = at(-6, 8), stick = { id: 'p1', name: 'a long dry stick', x: -6.5, z: 8, wet: 10, at2: 'by the log' }, kept = { id: 'p2', name: 'a short stick', x: life.HOME.x, z: life.HOME.z, wet: 10, place: 'burrow' };
+  let m = { warm: 60, events: [], out: [stick, kept] };
+  m = C.caughtStep(far, m, now);
+  m = C.caughtStep(far, { ...m, warm: 34, coldNow: { at: now + 9 * MIN } }, now + 9 * MIN);
+  assert.match(m.caught.list.at(-1).text, /about 9 minutes later you were shivering/);
+  m = C.caughtStep(far, { ...m, out: [{ ...stick, wet: 80 }, kept] }, now + 60 * MIN);
+  assert.match(m.caught.list.at(-1).text, /soaked through\. What you had in your burrow was still dry/);
+  const n = m.caught.list.length; assert.equal(C.caughtStep(far, m, now + 61 * MIN).caught.list.length, n, 'told once');
+  const said = C.caughtLines(far, m, now + 3 * 3600_000).join(' '); assert.match(said, /shivering/); assert.doesNotMatch(said, /\b(should|could|next time|store|pile|keep it|try)\b/i);
+  assert.equal(C.caughtLines({ ...far, weather: { tempC: 12 } }, { ...m, warm: 80 }, now + 3 * 3600_000).length, 0, 'not on a mild day');
+  const indoors = C.caughtStep(at(life.HOME.x, life.HOME.z), { warm: 30, coldNow: { at: now }, events: [], caught: { out: { at: now - 5 * MIN } } }, now); assert.equal(indoors.caught.list.length, 0, 'cold at home is not being caught out');
+});
+
+test('the roof of his home gets wet with long rain and thaw, not with a shower, and dries again', async () => {
+  const R = await import('./src/roof.js'), rain = { kind: 'rain', rainMm: 2, tempC: 6, windKmh: 10 }, fine = { kind: 'clear', rainMm: 0, tempC: 9, windKmh: 12 };
+  const after = (r, w, hours, melted = 0) => { for (let h = 0; h < hours; h++) r = R.soak(r, w, melted, 1); return r; };
+  assert.equal(R.stageOf(after({ damp: 0 }, rain, 4).damp), 0, 'a shower only wets the turf');
+  const wet = after({ damp: 0 }, rain, 40); assert.ok(R.stageOf(wet.damp) >= 2, `it drips after two days of rain (${wet.damp})`);
+  assert.equal(R.stageOf(after(wet, fine, 96).damp), 0, 'and dries in fine weather');
+  const snow = { kind: 'snow', rainMm: 1, tempC: -2, windKmh: 5 }; assert.equal(after({ damp: 0 }, snow, 30).damp, 0, 'snow lies on top');
+  assert.ok(R.stageOf(after({ damp: 0 }, { ...fine, tempC: 7 }, 12, 0.025).damp) >= 1, 'and soaks in when it melts');
+  assert.ok(after({ damp: 0, reeds: 1 }, rain, 40).damp < R.AT[0], 'reeds laid over it shed the rain');
+  assert.ok(after({ damp: 0, mud: 0.66 }, rain, 60).mud < 0.4, 'mud alone washes off');
+});
+
+test('a damp roof is seen and felt at home, wets what lies under the drips, and is never explained to him', async () => {
+  const R = await import('./src/roof.js'), W = await import('./src/warmth.js'), now = Date.parse('2027-01-10T12:00:00Z'), bed = life.homeSpot('bed');
+  const sim = { ...life.initialState(now, 7), pos: { x: life.HOME.x, z: life.HOME.z }, act: null, queue: [], weather: { kind: 'overcast', tempC: 4, windKmh: 8, rainMm: 0 } };
+  const m = { roof: { damp: 0.9, at: now - 3600_000, snow: 0, seen: 0 }, weather: sim.weather, events: [], out: [{ id: 'p1', name: 'a mat of dry oak leaves', ...bed, place: 'burrow', wet: 10 }] };
+  const o = R.roofStep(sim, m, now); assert.equal(o.roof.stage, 3); assert.match(o.events.at(-1).label, /sag/); assert.ok(o.out[0].wet >= 45, 'the bedding is wet through');
+  assert.match(R.roofLines(sim, o, now).join(' '), /hangs low/); assert.doesNotMatch(JSON.stringify([R.roofLines(sim, o, now), o.events]), /\b(clay|mud|reeds|thatch|mend|fix|prop)\b/i);
+  assert.ok(W.feel(sim, o, now).f < W.feel(sim, { ...o, roof: null }, now).f - 2, 'colder in there');
+  assert.equal(R.roofLines({ ...sim, pos: { x: 0, z: 10 } }, o, now).length, 0);
+});
+
+test('what he puts on or under his roof does only what such a thing would', async () => {
+  const R = await import('./src/roof.js'), here = { x: life.PLACES.burrow.x, z: life.PLACES.burrow.z }, m = { roof: { damp: 0.9, stage: 3, at: 0, snow: 0, seen: 3 } };
+  const go = (intent, items) => R.work(m, {}, { intent, on: [] }, items, [], here, 1);
+  const prop = go('stand the long stick under the sagging roof', [{ id: 'p1', name: 'a long straight stick' }]); assert.equal(prop.roof.prop, 1); assert.match(prop.fact, /drops still come/); assert.equal(R.covered(prop.roof), 0);
+  const clay = go('press the clay over the roof where it drips', [{ id: 'p2', name: 'some soft clay', left: 4, wet: 60 }]); assert.ok(clay.roof.clay > 0.8); assert.equal(clay.edit.p2.left, 1);
+  assert.equal(go('put the dry clay on the roof', [{ id: 'p2', name: 'some clay', wet: 5 }]).roof.clay, undefined);
+  assert.equal(go('lay the bundles over the roof', [{ id: 'p3', name: 'four tied bundles of reeds', sheaf: 4 }]).roof.reeds, 1);
+  assert.equal(go('put the leaves on the floor of my burrow', [{ id: 'p4', name: 'some oak leaves' }]), null, 'bedding is not roofing');
+  assert.equal(go('put the mud on the roof of the hut', [{ id: 'p5', name: 'some brown mud' }]), null);
+  assert.equal(R.work(m, {}, { intent: 'press mud on the roof', on: [] }, [{ id: 'p6', name: 'some brown mud' }], [], { x: -10, z: 10 }, 1), null, 'not from across the island');
+});
+
+test('a go at mending his roof takes him home and uses up what he lays there', async () => {
+  const now = T0 + 3600_000, sim = { ...life.initialState(T0, 7), pos: { x: life.PLACES.burrow.x, z: life.PLACES.burrow.z }, act: null, queue: [], weather: { kind: 'rain', tempC: 6, windKmh: 8, rainMm: 1 } };
+  const m = { ...brain.emptyMind(T0), roof: { damp: 0.7, stage: 2, at: T0, snow: 0, seen: 2 }, pack: [{ id: 'p1', name: 'some soft clay', left: 3, wet: 60 }] };
+  const req = { ids: ['p1'], on: [], intent: 'press the clay over the roof where the water comes through' };
+  assert.equal(brain.aimTry({ ...sim, pos: { x: -10, z: 10 } }, m, req, now).pend.place, 'burrow');
+  net({ model: () => ({ status: 200, body: okBody(reply('x', '{"what":"the roof is mended for ever","usedUp":[],"items":[]}')) }) });
+  const { sim: S, m: M } = await brain.tryStep(sim, { ...m, tryNext: [req], tryNextAt: now - 1000 }, now, env());
+  assert.ok(M.roof.clay > 0.8, JSON.stringify(M.tries)); assert.equal(M.pack.length, 0); assert.doesNotMatch(M.tries.at(-1).what, /for ever/); assert.ok(!(M.out || []).length);
 });
