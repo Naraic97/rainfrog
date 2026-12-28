@@ -40,7 +40,7 @@ export const chipHeap = (n) => ({ chips: n, name: n > 1 ? 'a few flint chips' : 
 // how long it is now against a whole lump, or null if it is no loose flint
 export const sizeOf = (i) => (!i || i.tip || i.asm ? null : isChips(i) ? r2(clamp(0.14 + 0.05 * ((i.chips || 2) - 1), 0.14, 0.5)) : isPiece(i) ? r2(cutOf(i) * (1 - SHRINK * wearOf(i))) : isFlint(i) ? lumpSize(i) : null);
 // how much of the stone is left, if it is set in something
-const setLeft = (i) => (i && i.tip ? 1 - SHRINK * tipWear(i.tip) : i && Number.isFinite(i.edge) && /\b(?:flint|obsidian|stone)\b/i.test(nm(i)) && ON_WOOD.test(nm(i)) ? 1 - 0.35 * clamp(1 - i.edge, 0, 1) : null);
+const setLeft = (i) => (i && i.tip ? 1 - SHRINK * tipWear(i.tip) : i && Number.isFinite(i.edge) && /\b(?:flint|obsidian|stone)\b/i.test(nm(i)) && ON_WOOD.test(nm(i)) ? 1 - 0.35 * clamp(1 - i.edge, 0, 1) - 0.08 * (i.honed || 0) : null);
 const SAID = [[0.9, ''], [0.74, 'a little smaller than it was'], [0.6, 'a good deal smaller than it was'], [0, 'worn down to a small bit of what it was']];
 const said = (k) => SAID.find(([a]) => k >= a)[1];
 // what anybody can see of its size, to put after how wet or dry it is

@@ -7404,6 +7404,67 @@ test('he remembers getting cold before he got home and finding wood soaked, as w
   const indoors = C.caughtStep(at(life.HOME.x, life.HOME.z), { warm: 30, coldNow: { at: now }, events: [], caught: { out: { at: now - 5 * MIN } } }, now); assert.equal(indoors.caught.list.length, 0, 'cold at home is not being caught out');
 });
 
+test('what has caught him out on separate occasions comes back as a count, in no more lines than before', async () => {
+  const C = await import('./src/caughtout.js'), now = Date.parse('2027-01-10T12:00:00Z'), H = 3600_000, D = 24 * H, e = (kind, ago) => ({ t: now - ago, kind, text: `${kind} ${ago / H}.` }), R = (l) => C.recurringCaught(l, now);
+  for (const none of [undefined, null, [], [null, {}], [e('cold', D)], [e('cold', D), e('wet', 2 * D)], [e('cold', D), e('cold', D + 5 * H)], [e('cold', D), e('cold', 11 * D)], [e('cold', D), e('cold', 60_000)]]) assert.equal(R(none), '');
+  assert.match(R([e('cold', D), e('cold', D + 6 * H)]), /^On 2 separate occasions .* shivering while still away from home\.$/);
+  assert.match(R([e('cold', D), e('cold', 3 * D), e('cold', 2 * D)]), /^On 3 /, 'the order they are kept in does not matter');
+  assert.match(R([e('cold', 4 * D), e('cold', 3 * D), e('wet', 2 * D), e('wet', D)]), /wood you had left dry was soaked/, 'the one that happened last');
+  const sim = { ...life.initialState(now, 7), pos: { x: -6, z: 8 }, act: null, queue: [], weather: { kind: 'overcast', tempC: -1 } }, say = (list, s = sim, warm = 60) => C.caughtLines(s, { warm, caught: { list } }, now);
+  const four = [e('cold', 4 * D), e('cold', 3 * D), e('wet', 2 * D), e('cold', D)], got = say(four); assert.equal(got.length, 3); assert.match(got[0], /^On 3 separate/); assert.match(got[1], /wet 48/); assert.match(got[2], /cold 24/);
+  assert.equal(say([e('cold', 3 * D), e('wet', 2 * D)]).length, 2, 'once each is told as it always was'); assert.deepEqual(C.caughtLines(sim, { warm: 60 }, now), [], 'a mind from before any of this');
+  assert.deepEqual(say(four, { ...sim, weather: { tempC: 12 } }, 80), [], 'not on a mild day'); assert.doesNotMatch(got.join(' '), /\b(should|could|next time|because|means?|try|need)\b/i);
+});
+
+test('other things that go wrong are kept as he saw them, and come back only when their subject is on his mind', async () => {
+  const C = await import('./src/caughtout.js'), now = Date.parse('2027-01-10T12:00:00Z'), H = 3600_000, D = 24 * H, ev = (t, kind, label, text = null) => ({ t, kind, label, text });
+  const sim = { ...life.initialState(now, 7), pos: { x: -6, z: 8 }, act: null, queue: [], weather: { kind: 'overcast', tempC: 12 } }, rain = 'watched the rain put the fire out';
+  const events = [ev(now - 3 * D, 'fire', rain), ev(now - 3 * D + H, 'fire', 'found the last of the fire gone grey and cold'), ev(now - D, 'fire', rain), ev(now - 2 * D, 'fire', 'saw the flames go down to a red glow'),
+    ev(now - 2 * D, 'found', 'went to where he had left some red berries, and there was nothing there', 'Only crumbs.'), ev(now - 2 * D, 'weathered', 'noticed that some red berries in my pack is now gone bad: soft, dark and sour-smelling'), ev(now - 2 * D, 'weathered', 'went back to an old stick, lying by the log: it is gone bad: soft'),
+    ev(now - 2 * D, 'workshop', 'the flat stone came away from a little hammer'), ev(now - D, 'make', 'tried to cut a reed', 'It split. That was the last of it. It went to bits in his hand, too small to hold.')];
+  let m = C.caughtStep(sim, { warm: 80, events, out: [] }, now); const of = (k) => m.caught.list.filter((x) => x.kind === k);
+  assert.deepEqual(['fire', 'mice', 'spoilt', 'rot', 'loose', 'tool'].map((k) => of(k).length), [2, 1, 1, 0, 1, 1], 'an hour apart is one time, and what was never his is not his trouble'); assert.match(of('mice')[0].text, /^You went to where you had left some red berries/); assert.match(of('tool')[0].text, /bits in your hand/);
+  const l0 = m.caught.list; m = C.caughtStep(sim, m, now + 60_000); assert.deepEqual(m.caught.list, l0, 'read twice, kept once');
+  const say = (o = {}, s = sim) => C.caughtLines(s, { ...m, ...o }, now), th = (text) => ({ thoughts: [{ text }] });
+  assert.deepEqual(say(), []); assert.deepEqual(say(th('I want to sing to the pond.')), []); assert.deepEqual(say(th('I am hungry and want food.')), [], 'once is only once');
+  const got = say(th('I will light a fire tonight.')); assert.equal(got.length, 1); assert.match(got[0], /^On 2 separate occasions .*a fire went out while you were by it\. Earlier|^On 2 separate/); assert.doesNotMatch(got[0], /\b(should|could|next time|because|try|need|he|his)\b/);
+  assert.equal(say({ projects: { n: 1, list: [{ id: 'k1', name: 'keep a fire alive', is: 'open', at: now, steps: [], lacks: [] }] } }).length, 1, 'or what he has taken on'); assert.equal(say({ projects: { n: 1, list: [{ id: 'k1', name: 'keep a fire alive', is: 'gone', at: now, steps: [], lacks: [] }] } }).length, 0);
+  const cold = [4, 3, 2, 1].map((d) => ({ t: now - d * D, kind: 'cold', text: `cold ${d}.` })), full = { ...th('I will light a fire.'), caught: { list: [...cold, ...of('fire')] } }, L = C.caughtLines({ ...sim, weather: { tempC: -2 } }, { ...m, ...full }, now); assert.equal(L.length, 3, 'never more lines than there were'); assert.match(L[0], /shivering/); assert.match(L[2], /fire went out/);
+  let k = { warm: 80, caught: { list: cold } }; for (let i = 0; i < 9; i++) k = C.caughtNow(k, now - 9 * D + i * 7 * H, 'tool', 'x'); assert.equal(k.caught.list.filter((x) => x.kind === 'tool').length, 4); assert.equal(k.caught.list.filter((x) => x.kind === 'cold').length, 4, 'one kind does not crowd out another');
+});
+
+test('a worn edge can be worked again, for as long as there is stone in it, and it cuts again', async () => {
+  const M = await import('./src/mend.js'), Ti = await import('./src/timber.js'), F = await import('./src/flint.js'), stone = { id: 's', name: 'a round grey stone' }, axe = { id: 'a', name: 'a stone axe', note: 'Its edge is chipped and blunt now. Lashed to an ash handle.', traits: ['heavy', 'hard', 'blunt'], edge: 0, at: 5, chose: 'Because it is heavy.' };
+  const go = (intent, items) => M.work({ intent }, items, T0), r = go('to sharpen the axe with the stone', [axe, stone]), after = { ...axe, ...r.edit.a }; assert.ok(r.got); assert.ok(Ti.toolIn([after]).power > 4 * Ti.toolIn([axe]).power); assert.deepEqual([after.id, after.name, after.at, after.chose], ['a', axe.name, 5, axe.chose]); assert.doesNotMatch(after.note, /blunt/); assert.match(after.note, /ash handle/);
+  let a = axe, n = 0, last = 2; for (let x; (x = go('to sharpen the axe', [a, stone])).got; n++) { a = { ...a, ...x.edit.a }; assert.ok(a.edge < last); last = a.edge; a = { ...a, edge: 0 }; } assert.equal(n, M.MOST, 'not for ever');
+  assert.equal(go('to sharpen the axe', [axe]).got, false, 'not with nothing'); assert.equal(go('to sharpen the axe', [{ ...axe, edge: 1 }, stone]), null, 'one that is sharp is left to the judge');
+  const flake = { id: 'f', name: 'a flint flake', cut: 0.5, worn: 4, traits: ['sharp', 'hard', 'brittle'] }; assert.equal(go('to sharpen the stick with the flake', [flake, stone, { id: 'p', name: 'a short stick' }]), null, 'the stick is what he means'); assert.equal(go('to strike the edge of the flake on the stone for a new spark', [flake, stone]), null);
+  const f2 = { ...flake, ...go('to sharpen the flake on the stone', [flake, stone]).edit.f }; assert.ok(F.sizeOf(f2) <= F.sizeOf(flake), 'stone does not grow back'); assert.ok(F.wearOf(f2) < F.wearOf(flake));
+  const spear = { id: 'q', name: 'a flint-tipped spear', note: 'The stone on the end is chipped blunt. Long.', tip: { fast: 0.7, edge: 0, small: false, tie: 'cord', cut: 0.5 }, traits: ['long', 'blunt'] }, s2 = { ...spear, ...go('to sharpen the spear with the stone', [spear, stone]).edit.q }; assert.ok(s2.tip.edge > 3); assert.equal(s2.tip.fast, 0.7); assert.ok(s2.tip.cut < 0.5);
+  const m = M.firstCut({ pack: [after], lessons: [] }, { id: 'a' }, 'The notch is deeper now.', T0); assert.match(m.lessons[0].text, /before that it was blunt.*The notch is deeper now/); assert.equal(M.firstCut(m, { id: 'a' }, 'x', T0), m, 'told once'); assert.doesNotMatch(m.lessons[0].text, /\b(better|success|worth|improved)\b/i);
+  // all the way through his hands, with nobody there to put it into words
+  const at = { ...life.initialState(T0, 7), pos: { x: 1, z: 2 }, act: null }; net({ model: () => ({ status: 200, body: okBody('nothing') }) }); const t = await brain.resolveTry(at, { ...brain.emptyMind(T0), pack: [axe, stone], packNext: 9, lessons: [] }, { ids: ['a', 's'], on: [], intent: 'to sharpen the axe with the stone' }, T0, env(), {}); assert.ok(!t.problem, t.problem); const it = t.m.pack.find((i) => i.id === 'a'); assert.ok(it.edge > 0.9); assert.ok(!it.traits.includes('blunt')); assert.match(t.m.tries.at(-1).what, /it caught/);
+});
+
+test('a loose join can be drawn up or tied over, holds again, and is looked at again later', async () => {
+  const M = await import('./src/mend.js'), P = await import('./src/pieces.js'), part = (name, join) => ({ s: 'stick', c: '#8f8a80', l: 1, t: 1, lies: 'across', was: { name, note: '' }, ...(join ? { join } : {}) });
+  const it = { id: 'h', name: 'a hanger', note: 'His.', at: 3, made: true, wet: 20, asmWet: 40, asm: [part('a grey stick'), part('a short stick', { how: 'tied', by: 'a green vine', on: 0, at: 'end', wet: 70, told: 1 }), part('a red stick', { how: 'tied', by: 'a cord', on: 0, at: 'middle', wet: 14 })] };
+  assert.ok(P.looseness(it.asm[1], it) >= 0.45); const third = P.looseness(it.asm[2], it), go = (intent, ...more) => M.work({ intent }, [it, ...more], T0);
+  const a = { ...it, ...go('to pull the vine on the hanger tight again').edit.h }; assert.ok(P.looseness(a.asm[1], a) < 0.2); assert.equal(P.looseness(a.asm[2], a), third, 'the others are as they were'); assert.deepEqual([a.id, a.name, a.at, a.asm.length], ['h', 'a hanger', 3, 3]); assert.equal(a.asm[1].join.told, undefined);
+  const cord = { id: 'c', name: 'a length of cord', wet: 10 }, r = go('to tie the loose stick back on with the cord', cord), b = { ...it, ...r.edit.h }; assert.deepEqual(r.used, ['c']); assert.equal(b.asm[1].join.by, cord.name); assert.ok(P.looseness(b.asm[1], b) < 0.2);
+  assert.equal(go('to untie the hanger'), null); assert.equal(go('to tie the cord to the hanger', cord), null, 'that is making something of it'); assert.equal(M.work({ intent: 'to tighten the hanger' }, [a], T0), null, 'nothing is loose');
+  const m = { pack: [b], lessons: [] }; assert.equal(M.joinsLater(m, T0 + 3600_000), m); const l = M.joinsLater(m, T0 + 13 * 3600_000); assert.match(l.lessons[0].text, /still does not move/); assert.equal(M.joinsLater(l, T0 + 40 * 3600_000), l, 'once');
+});
+
+test('what he did to his roof or a thatch is put beside how it was, with the weather in between, and not called good or bad', async () => {
+  const R = await import('./src/roof.js'), Th = await import('./src/thatch.js'), H = 3600_000, home = { ...life.initialState(T0, 7), pos: { x: life.HOME.x, z: life.HOME.z }, act: null, queue: [] };
+  const m0 = { events: [], lessons: [], roof: { damp: 0.7, stage: 2, seen: 2, at: T0, snow: 0 } }, w = R.work(m0, home, { intent: 'to press the clay over the roof where it drips' }, [{ id: 'c', name: 'a lump of wet clay', wet: 60, left: 3 }], [], life.HOME, T0); assert.equal(w.roof.mended.was, 2);
+  let m = { ...m0, roof: w.roof, weather: { kind: 'clear', rainMm: 0, tempC: 9, windKmh: 12 } }; for (let i = 1; i < 40 && !m.lessons.length; i++) m = R.roofStep(home, m, T0 + i * H); assert.match(m.lessons[0].text, /Before: water coming through and dripping\. Now: .*There has been no rain in between/); assert.equal(m.roof.mended, undefined);
+  let q = { ...m0, roof: w.roof, weather: { kind: 'rain', rainMm: 2, tempC: 6, windKmh: 5 } }; for (let i = 1; i < 9 && !q.lessons.length; i++) q = R.roofStep(home, q, T0 + i * H); assert.match(q.lessons[0].text, /rained a good deal/); assert.doesNotMatch(q.lessons[0].text + m.lessons[0].text, /\b(better|worse|success|fixed|worked well)\b/i);
+  const c = { id: 'c1', kind: 'own', name: 'a stick shelter', x: 2, z: 3, at: T0, mats: ['sticks'] }, by = { ...home, pos: { x: 2.5, z: 4 } }, wet = { kind: 'rain', rainMm: 2, tempC: 6 }; let t = Th.step(by, { creations: [c], events: [], lessons: [], weather: wet }, T0 + H); assert.equal(t.lessons.length, 0); assert.ok(t.creations[0].rained);
+  t = Th.step(by, { ...t, creations: [{ ...t.creations[0], thatch: { coat: 1, green: 0, wet: 12, at: T0, of: 'reeds' } }] }, T0 + 2 * H); assert.match(t.lessons[0].text, /Before: The rain comes straight in.*Now: The rain runs from one row to the next/); assert.equal(Th.step(by, t, T0 + 3 * H).lessons.length, 1);
+});
+
 test('the roof of his home gets wet with long rain and thaw, not with a shower, and dries again', async () => {
   const R = await import('./src/roof.js'), rain = { kind: 'rain', rainMm: 2, tempC: 6, windKmh: 10 }, fine = { kind: 'clear', rainMm: 0, tempC: 9, windKmh: 12 };
   const after = (r, w, hours, melted = 0) => { for (let h = 0; h < hours; h++) r = R.soak(r, w, melted, 1); return r; };
