@@ -16,11 +16,12 @@ QUILL_THINK_EVERY_MIN = "12"
 PROMPT_PROFILE = "1"
 # Private retirement archive: opt in to store old versions of selected histories; no recall or prompt changes.
 MEMORY_ARCHIVE = "1"
-# Independent switch: keep indexing handwork but do not alter live thoughts until recall is approved.
-MEMORY_RECALL = "0"
+# Recall is approved, but require completed historical recovery and a matching dry run.
+MEMORY_RECALL = "1"
+MEMORY_RECALL_REQUIRE_BACKFILL = "1"
 # One-time, rate-limited rebuild of existing v2 handwork postings; no thought or recall changes.
 MEMORY_REINDEX_V2 = "1"
-# Recover real firsthand handwork from retained full saves. Recall remains independently off.
+# Recover real firsthand handwork from retained full saves. Recall waits for verified recovery.
 MEMORY_BACKFILL_V1 = "1"
 # tried in order; the first one that answers is used
 # used first when an ANTHROPIC_API_KEY secret exists

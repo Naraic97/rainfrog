@@ -18,11 +18,11 @@ import { journeyPublic } from './journey.js';
 import { folkTalk } from './minds.js';
 import { leaner } from './lean.js';
 import { run, runAsync, mend, fit } from './steady.js';
-import { noteStore, noteArchive, noteReindex, noteBackfill } from './gauge.js';
+import { noteStore, noteArchive, noteReindex, noteBackfill, noteRecall } from './gauge.js';
 import { memoryArchive } from './memoryarchive.js';
 import { recall, epochOf } from './memoryrecall.js';
 import { reindexStep } from './memoryreindex.js';
-import { backfillStep } from './memorybackfill.js';
+import { backfillStep, guardedRecall } from './memorybackfill.js';
 import { drawStep, artWeather } from './art.js';
 import { markStep } from './signs.js';
 import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead, quillReflect, tidyBench, routeNotes, whisperFrog, WHISPER } from './quill.js';
@@ -61,9 +61,9 @@ export class Frog {
     let sim = await s.get('sim');
     let m = (await s.get('mind')) || emptyMind();
     // the land was spaced out: all that is his is moved along with it, once, and a copy of how it was is kept (docs/widen.js)
-    if (sim && !(sim.spaced && m.spaced)) { await save(s, sim, m, Date.now(), 'before'); sim = spaced(sim); m = spaced(m); await s.put('sim', sim); await s.put('mind', m); }
+    if (sim && !(sim.spaced && m.spaced)) { await save(s, sim, m, Date.now(), 'before', 'map-spaced'); sim = spaced(sim); m = spaced(m); await s.put('sim', sim); await s.put('mind', m); }
     // later the west was given more room, and what lay round the mountain, the lake and the heath went with it
-    if (sim && !(sim.stretched && m.stretched)) { await save(s, sim, m, Date.now(), 'before'); sim = stretched(sim); m = stretched(m); await s.put('sim', sim); await s.put('mind', m); }
+    if (sim && !(sim.stretched && m.stretched)) { await save(s, sim, m, Date.now(), 'before', 'map-stretched'); sim = stretched(sim); m = stretched(m); await s.put('sim', sim); await s.put('mind', m); }
     const base = this.env.PAGES_BASE;
     const file = await getJson(`${base}/memory/world-state.json`);
     const wakeInfo = await getJson(`${base}/memory/state.json`);
@@ -108,7 +108,12 @@ export class Frog {
         getJson(`${base}/memory/interests.json`), getJson(`${base}/memory/found.json`), getText(`${base}/memory/journal.md`), getJson(`${base}/memory/sight.json`),
       ]);
       let recalled = [];
-      try { recalled = await recall(s, sim, m, now, this.env.MEMORY_RECALL === '1'); } catch { console.error('memory recall: unavailable this thought'); }
+      try {
+        if (this.env.MEMORY_RECALL === '1' && this.env.MEMORY_RECALL_REQUIRE_BACKFILL === '1') {
+          const result = await guardedRecall(s, sim, m, now);
+          recalled = result.lines; noteRecall(HEALTH, result, now);
+        } else recalled = await recall(s, sim, m, now, this.env.MEMORY_RECALL === '1');
+      } catch { console.error('memory recall: unavailable this thought'); }
       ({ sim, m } = await runAsync({ sim, m }, 'thinking', now, (x, y) => think(x, y, now, wake, { interests, found, journal, sight: sightFile, name: wakeInfo && wakeInfo.name, recalled }, this.env)));
       archive.observe(m);
       // the body may have a new plan: bring it up to the moment before saving
