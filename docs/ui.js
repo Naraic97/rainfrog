@@ -164,7 +164,7 @@ function renderMind() {
   if (!lastStatus) { view.append(el('p', 'quiet', 'Waiting for the island to answer.')); return; }
   const needs = { ...lastStatus.needs, ...(live && live.water >= 0 ? { water: live.water } : {}), ...(live && live.warm >= 0 ? { warm: live.warm } : {}) };
   const self = { ...((live && live.sim) || {}), t: Date.now(), needs, strain: live && live.nerves ? live.nerves.v : 0, chill: needs.warm }, mood = moodShown(self), own = feltNow(self);
-  const low = Object.keys(needs).filter((n) => needs[n] < 40).length;
+  const low = Object.keys(needs).filter((n) => needs[n] < (n === 'warm' ? 46 : n === 'water' ? 34 : 40)).length;
   const N = (live && live.nerves) || { v: 0, word: 'calm', why: [] }, stress = N.v;
   const happy = Math.round(((mood + 1) / 2) * 100);
 
@@ -187,7 +187,7 @@ function renderMind() {
     const r = el('div', 'mrow');
     r.append(el('span', '', `${i + 1}. ${NEED_WORDS[n]}`), meter(v, v > 55 ? '#6aa88a' : v > 30 ? '#d6a74f' : '#c9684f'), el('b', '', `${Math.round(v)}`));
     pri.append(r);
-    if (i === 0) pri.append(el('p', 'quiet', n === 'warm' ? `${coldWords(v) ? `He is ${coldWords(v)}` : 'Warm enough'}. The lower it goes the worse he feels: chilly under 46, shivering under 36, very cold under 26, frozen through under 16. Once he shivers he heads for ${FIXES.warm}.` : `${v < 40 ? 'His first priority' : 'Next to run low'}: ${LOW_WORDS[n] || NEED_WORDS[n]}, all used up in ${hoursWords(hrs)} if ignored. He would head for ${FIXES[n]}.`));
+    if (i === 0) pri.append(el('p', 'quiet', n === 'warm' ? `${coldWords(v) ? `He is ${coldWords(v)}` : 'Warm enough'}. The lower it goes the worse he feels: chilly under 46, shivering under 36, very cold under 26, frozen through under 16. Once he shivers he heads for ${FIXES.warm}.` : n === 'water' ? 'His lowest reserve is water. What he needs depends on the weather and whether he is under cover.' : `${v < 40 ? 'His lowest reserve' : 'His lowest bar'}: ${LOW_WORDS[n] || NEED_WORDS[n]}. At the usual rate, ${hoursWords(hrs)} before it runs out without relief. He may seek ${FIXES[n]}, or do something else first.`));
   });
   view.append(pri);
 

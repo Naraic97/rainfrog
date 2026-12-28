@@ -6227,7 +6227,7 @@ test('the book he names is the book he gets, even when he is sitting with anothe
 test('a thought keeps where it was had and the note it answered, so the cafe roof does not turn into the burrow roof', async () => {
   const F = await import('./src/following.js'), MIN = 60_000, note = { id: 'n', at: T0 - 30 * MIN, text: 'Are you ever going to make a roof for the cafe? The rain is coming in', seenAt: T0 - 28 * MIN };
   const t1 = { at: note.seenAt, text: 'There is a roof over me. I will look for the gap.', where: 'in the cafe' }, later = [1, 2, 3].map((i) => ({ at: T0 - i * MIN, text: `I will look along the roof edges for where the rain gets in, ${i}.` })).reverse(), m = { ...brain.emptyMind(T0), gifts: [note], thoughts: [t1] };
-  assert.match(brain.buildPrompt(life.initialState(T0), m, T0, 9, {}, env()).user, /- \(in the cafe, after a note that said “Are you ever going to make a roof for the cafe\?[^”]*”\) There is a roof over me/);
+  assert.match(brain.buildPrompt(life.initialState(T0), m, T0, 9, {}, env()).user, /- \(28 min ago\) \(in the cafe, after a note that said “Are you ever going to make a roof for the cafe\?[^”]*”\) There is a roof over me/);
   assert.deepEqual(F.noteAgain(m, T0), [], 'it is there already'); assert.match(F.noteAgain({ ...m, thoughts: [t1, ...later] }, T0)[0], /Its own words were: “Are you ever going to make a roof for the cafe/);
   assert.deepEqual(F.noteAgain({ ...m, thoughts: [t1, ...later.map((t) => ({ ...t, text: 'The pond is quiet.' }))] }, T0), []);
 });
@@ -8130,4 +8130,54 @@ test('historical memory backfill does not cross a retained legacy restore marker
   await s.put('save:sa:mind',{started,lessons:[{at:started+100,by:'hands',text:'wrong older branch'}]}); await s.put('save:sc:mind',{started,lessons});
   let p=await M.backfillStep(s,m,T0,true); assert.equal(p.copies,1); assert.equal(p.scanned,M.BACKFILL_SCAN); assert.equal(p.active,M.BACKFILL_SCAN); assert.equal(p.imported,0);
   p=await M.backfillStep(s,m,T0+M.BACKFILL_EVERY,true); assert.equal(p.status,'done'); assert.equal(p.scanned,100); assert.equal(p.active,100); assert.equal([...s.m.keys()].filter(k=>k.startsWith(R.PREFIX)).length,0);
+});
+
+// ---- his thoughts and what he actually needs ----
+test('well fed and awake on a cold lonely evening: his thought has current bodily facts, not past hunger', async () => {
+  const M = await import('../engine/mind.mjs');
+  const needs = { belly: 83, social: 28, rest: 72, curiosity: 96, comfort: 100 };
+  assert.match(M.feels(needs), /comfortably full; you are not hungry/);
+  assert.match(M.feels(needs), /awake and well rested/);
+  assert.match(M.feels(needs), /miss company/);
+  assert.match(M.feels({ ...needs, belly: 12 }), /very hungry/);
+  const sim = { ...life.initialState(T0), needs, chill: 44, pos: life.HOME, weather: { kind: 'storm', tempC: -1, windKmh: 25 } };
+  const m = { ...brain.emptyMind(T0), warm: 44, water: 100, thoughts: [{ at: T0 - 4 * 60_000, text: 'My belly is nearly empty.' }] };
+  const p = brain.buildPrompt(sim, m, T0, 10, {});
+  assert.match(p.user, /last live thoughts \(what you felt and intended then, not necessarily how it is now\)/);
+  assert.match(p.user, /\(4 min ago\).*My belly is nearly empty/);
+  assert.match(p.user.split('\n\n').at(-1), /comfortably full; you are not hungry.*miss company.*chilly/);
+  const fetchFn = async () => new Response(okBody(reply('I am chilly, but not hungry.', 'stay in "lie on the leaves"')), { status: 200 });
+  const r = await brain.think(sim, m, T0, 10, {}, env(), fetchFn);
+  assert.deepEqual(r.m.thoughts.at(-1).bodyAt, { ...needs, warm: 44, water: 100 });
+});
+test('a rest on the mat stays a rest, and deliberate bedding work still turns it over', async () => {
+  const M = await import('../engine/mind.mjs'), Q = await import('./src/quiet.js');
+  for (const s of ['lie on the oak leaves and warm up', 'rest on the mat', 'curl up on my bed', 'lying on the bedding']) assert.equal(M.parsePlan(`stay in "${s}"`, 5).intents[0].what, 'lie', s);
+  assert.equal(life.stayKind('turn over the flat mat of crisp oak leaves'), 'bed');
+  assert.equal(life.stayKind('sort my pack'), 'pack');
+  const sim = { ...life.initialState(T0), pos: life.HOME, weather: { kind: 'storm', tempC: -1 } }, mat = { id: 'p1', name: 'a flat mat of crisp oak leaves pressed', place: 'burrow', ...life.homeSpot('bed'), wet: 8 };
+  const m = { ...brain.emptyMind(T0), out: [mat], events: [1, 2].map((n) => ({ t: T0 - n * 60_000, kind: 'stay', label: 'turning over the flat mat of crisp oak leaves where he sleeps' })) };
+  assert.match(Q.homeLines(sim, m, T0).join(' '), /already dry.*will not dry it further/);
+  assert.doesNotMatch(Q.homeLines(sim, { ...m, out: [{ ...mat, wet: 65 }] }, T0).join(' '), /already dry/);
+  const act = life.advance({ ...sim, queue: M.parsePlan('stay in "lie on the mat"', 5).intents }, T0 + 2 * 60_000).state.act;
+  assert.equal(act.intent.what, 'lie'); assert.match(act.segs.at(-1).doing, /lying still/);
+});
+test('when the deep burrow cannot reach the warm target, the achievable target releases warming steps', () => {
+  const w = { kind: 'storm', tempC: -3, windKmh: 25 }, sim = { ...life.initialState(T0), weather: w, pos: life.HOME, queue: [{ a: 'stay', what: 'lie', warmup: true }, { a: 'go', place: 'hill' }] };
+  const m = { ...brain.emptyMind(T0), warm: 45, warmAt: T0 }, x = WA.feel(sim, m, T0), target = WA.warmTo(sim, x);
+  assert.ok(target >= life.SHIVERS && target < 52, `target: ${target}, deep: ${x.deep}`);
+  assert.ok(target < (x.deep + 4) * 6.25, 'the target is physically reachable');
+  assert.equal(WA.warmTo(sim, { home: true, deep: -1 }), life.SHIVERS, 'never release him still shivering');
+  assert.match(WA.warmthLines(sim, m, T0).join(' '), /may not get you properly warm/);
+  const ready = WA.warmthStep(sim, { ...m, warm: target + 0.1 }, T0);
+  assert.deepEqual(ready.sim.queue, [{ a: 'go', place: 'hill' }]);
+});
+test('a declared food errand means eating; visits and gathering are not turned into meals', async () => {
+  const E = await import('./src/errand.js'); const sim = life.initialState(T0);
+  const step = (reason) => E.withReasons(sim, [{ a: 'go', place: 'bugpatch', for: reason }], '', T0)[0];
+  assert.equal(step('eat some beetles').a, 'use');
+  assert.equal(step('get food').a, 'use');
+  assert.equal(step('look at the beetles').a, 'go');
+  assert.equal(step('collect food to store').a, 'go');
+  assert.equal(step('eat some beetles and gather leaves').a, 'go');
 });

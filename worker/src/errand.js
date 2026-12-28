@@ -19,6 +19,10 @@ export function withReasons(sim, steps, thought, now) {
     if (s.a === 'stay') { const back = away; away = false; home = true; at = life.PLACES.burrow; return back && s.said && SETTLE.test(s.said) ? { ...s, for: s.said } : s; }
     const P = life.PLACES[s.place]; if (!['go', 'use'].includes(s.a) || !P) { if (['walk', 'explore', 'wander'].includes(s.a)) { home = false; away = true; } return s; }
     const near = Math.hypot(P.x - at.x, P.z - at.z) < 4 || (s.place === 'burrow' && home); at = P; home = s.place === 'burrow'; if (!home) away = true;
+    // A food errand explicitly meant for eating is the activity, not a look
+    // around followed by forgetting to eat. A materials or sightseeing errand
+    // to exactly the same place remains a go.
+    if (s.a === 'go' && life.isFood(s.place) && /^(?:eat|feed|have (?:a |some )?(?:meal|food|breakfast|supper)|get (?:some )?food)\b/i.test(s.for || '') && !/\b(?:look|collect|gather|save|store|bring|carry)\b/i.test(s.for || '')) return (({ for: _, ...rest }) => ({ ...rest, a: 'use' }))(s);
     if (s.for) return !near && DEED.test(s.for) ? s : (({ for: _, ...rest }) => rest)(s); if (near || home) return s;
     const re = new RegExp(`\\b${word(s.place)}\\b([^]*)`, 'i'), hit = said.find((x) => { const m = re.exec(x); return m && DEED.test(m[1]) && /\b(?:i(?:'ll| will| want to| mean to| am going to| would like to)|then|first|let me)\b/i.test(x) && !/\b(?:can wait|will wait|has to wait|not go|later)\b/i.test(x); }); return hit ? { ...s, words: clip(hit, 240) } : s;
   });

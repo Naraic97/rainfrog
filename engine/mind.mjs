@@ -638,13 +638,13 @@ export async function closeGifts(gifts, wake, env = process.env) {
 const hhmm = (t) => new Date(t).toISOString().slice(11, 16);
 
 // how his body feels, in the words a body has. He is never shown a number or told that anything is full or used up: a creature that sees its
-// own meters starts topping them up instead of living. What is well with him goes unsaid, and wanting to know things is never finished
+// own meters starts topping them up instead of living. Clear signs of satiety and being rested are just as real as hunger and tiredness.
 export function feels(needs = {}) {
   const n = (k) => (Number.isFinite(needs[k]) ? needs[k] : 60), out = [];
-  if (n('belly') < 18) out.push('You are very hungry and it is hard to think of much else'); else if (n('belly') < 40) out.push('You are hungry, and there is not much in your belly'); else if (n('belly') < 58) out.push('What you ate last has gone down, and you could eat again');
-  if (n('rest') < 18) out.push('Your eyes keep closing by themselves'); else if (n('rest') < 38) out.push('You are tired');
+  if (n('belly') < 18) out.push('You are very hungry and it is hard to think of much else'); else if (n('belly') < 40) out.push('You are hungry, and there is not much in your belly'); else if (n('belly') < 58) out.push('What you ate last has gone down, and you could eat again'); else if (n('belly') >= life.FULL) out.push('Your belly is comfortably full; you are not hungry'); else out.push('You have enough in your belly for now');
+  if (n('rest') < 18) out.push('Your eyes keep closing by themselves'); else if (n('rest') < 38) out.push('You are tired'); else if (n('rest') >= 60) out.push('You are awake and well rested');
   if (n('comfort') < 18) out.push('Your skin is tight and sore and nowhere feels right'); else if (n('comfort') < 38) out.push('Your skin feels a bit dry and uncomfortable');
-  if (n('social') < 18) out.push('It has been very quiet, and you are lonely'); else if (n('social') < 38) out.push('You would not mind some company');
+  if (n('social') < 18) out.push('It has been very quiet, and you are lonely'); else if (n('social') < 40) out.push('You miss company; it has been too quiet and you would like someone to be with');
   if (n('curiosity') < 38) out.push('You are restless, and everything near you has been looked at already');
   return out.length ? `${out.join('. ')}.` : 'Nothing about your body is bothering you.';
 }
