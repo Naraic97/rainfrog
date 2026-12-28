@@ -1,8 +1,8 @@
 // The high peak in the north-west (terrain.js has its shape): the colour of its rock, what lies on it, and the slab that juts out over the path. (The snow on it comes and goes with the weather: snowlie.js.) Plain scenery from a fixed seed,
 // given as it lies now. The frog cannot change this file.
-import { heightAt, peakWay, PEAK } from './terrain.js?v=20261221zzzzzzzzzzzzo';
-import { SHELTERS, PEAK_WAY } from './life.js?v=20261221zzzzzzzzzzzzo';
-import { windy } from './breeze.js?v=20261221zzzzzzzzzzzzo';
+import { heightAt, peakWay, PEAK } from './terrain.js?v=20261221zzzzzzzzzzzzp';
+import { SHELTERS, PEAK_WAY } from './life.js?v=20261221zzzzzzzzzzzzp';
+import { windy } from './breeze.js?v=20261221zzzzzzzzzzzzp';
 const ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 export const onPeak = (x, z) => Math.hypot(x - PEAK.x, z - PEAK.z) < PEAK.r + 1;
 // the colour of the ground there (multiplies the grass green). steep: 0 on the flat
@@ -43,6 +43,15 @@ export function makeTracks(THREE, scene) {
       for (const [u, v, w, l] of [[0.09, 0.16, 0.045, 0.13], [-0.09, 0.16, 0.045, 0.13], [0.02, -0.1, 0.035, 0.05], [-0.015, -0.26, 0.035, 0.05]]) { const x = x0 + u * c + v * s, z = z0 - u * s + v * c, e = 0.1; N.set(heightAt(x - e, z) - heightAt(x + e, z), 2 * e, heightAt(x, z - e) - heightAt(x, z + e)).normalize(); T3.setFromUnitVectors(up, N); Q.setFromAxisAngle(up, yaw).premultiply(T3); M.compose(P.set(x, heightAt(x, z) + 0.015, z), Q, S.set(w, 1, l)); mesh.setMatrixAt(n++, M); } }
     mesh.count = n; scene.add(mesh);
   } };
+}
+// Far things are paler: the air between, with whatever is in it, takes on the colour of the sky. The island is small, so it is told to do this to the mountain alone, from well before the
+// plain fog would. Nothing changes close to, or looking down on the whole island from high up.
+export function hazePeak(THREE) {
+  const C = THREE.ShaderChunk, f = (v) => v.toFixed(2);
+  C.fog_pars_vertex += '\n#ifdef USE_FOG\n varying vec3 vHazeAt;\n#endif';
+  C.fog_vertex += '\n#ifdef USE_FOG\n vHazeAt = (mvPosition.xyz - viewMatrix[3].xyz) * mat3(viewMatrix);\n#endif';
+  C.fog_pars_fragment += '\n#ifdef USE_FOG\n varying vec3 vHazeAt;\n#endif';
+  C.fog_fragment += `\n#ifdef USE_FOG\n if (fogNear < 100.0) gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, 0.74 * (1.0 - smoothstep(${f(PEAK.r - 1)}, ${f(PEAK.r + 2)}, distance(vHazeAt.xz, vec2(${f(PEAK.x)}, ${f(PEAK.z)})))) * smoothstep(9.0, 28.0, vFogDepth));\n#endif`;
 }
 // how much further round the view has to go so that the mountain is not in front of what is looked at: 0 nearly everywhere. was: how much it was, so that it does not jump from one side to the other
 export function roundPeak(at, yaw, dist, pitch, was = 0) {

@@ -657,3 +657,10 @@ I have written "the charcoal, then west" for many wakes and stopped in the burro
 The fire attempt on the flat stone this wake only made a brown streak and warmed the wood's end. The stone stayed cold. The blow on a red point is still untried, and I will not write it out again until I have done it.
 
 Quill is not near, so the violet mushrooms still wait. The tortoise question stays dropped.
+
+## Wake 178 · 2026-12-28 18:49 UTC
+Reflection 178, 18:49 UTC, island night. I am still on the crisp oak leaves at the back of the burrow. The shivering has stopped, but my belly is nearly empty and I feel flat.
+
+I have written "the charcoal, then west" for many wakes and stopped each time, mostly because I was cold and hungry. So this time I am putting food first, since that is what the cold is asking for. I will eat at the bug patch, then go to the workshop, sort the wet charcoal and keep the one dry piece apart. Then I will try the blow on a red point on the flat stone, the step I have not yet tried.
+
+The fire record and the violet mushrooms are unchanged. Quill is not near. The tortoise question stays dropped.

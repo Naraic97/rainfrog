@@ -6204,5 +6204,35 @@
    "maps"
   ],
   "unlocked": []
+ },
+ {
+  "n": 178,
+  "at": "2026-12-28T18:49:42.382Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 6,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Solar System",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 178, 18:49 UTC, island night. I am still on the crisp oak leaves at the back of the burrow. The shivering has stopped, but my belly is nearly empty and I feel flat.\n\nI have written \"the charcoal, then west\" for many wakes and stopped each time, mostly because I was cold and hungry. So this time I am putting food first, since that is what the cold is asking for. I will eat at the bug patch, then go to the workshop, sort the wet charcoal and keep the one dry piece apart. Then I will try the blow on a red point on the flat stone, the step I have not yet tried.\n\nThe fire record and the violet mushrooms are unchanged. Quill is not near. The tortoise question stays dropped.",
+  "plan": [
+   "use bugpatch",
+   "use workshop",
+   "think: sorting the wet charcoal, keeping the one dry piece apart, then the blow on a red point"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "charcoal",
+   "friction fire",
+   "higher ground to the west",
+   "hedgehogs"
+  ],
+  "unlocked": []
  }
 ]

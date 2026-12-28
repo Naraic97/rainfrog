@@ -1,28 +1,28 @@
 {
-  "at": 1798476779342,
+  "at": 1798483626238,
   "x": 6.97,
   "z": -5.81,
   "yaw": 2.27,
   "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "A pale grey, rounded dome sits in the middle of the view, with a brown leaf-covered ground in the foreground. A flat brown bowl rests on a ledge to the left, and a thin blue streak lies on the right. The brown wall behind has faint carved drawings of a hut-like shape, a cup, and a small mound.",
-    "to your right": "The view is mostly a low, curved pale brown wall with dark brown rock behind it. Brown leaves fill the bottom edge of the picture, and the ground beyond the wall is plain and dim.",
-    "behind you": "A tall arch of brown rock frames a view outside. Through it you can see a snowy ground, a dark blue sky, and a few small evergreen trees. A wooden hut sits on the right, and a small dark round opening is in the snow near the middle.",
-    "to your left": "A clear glass ball sits on a small brown base on a ledge to the left. Inside it, a small green tree with a tiny light on top stands on a blue-green floor scattered with white specks. Below are brown leaves, and the dark wall behind has faint drawn branches."
+    "ahead": "Ahead, a pale grey-white dome sits on the brown ground near the middle of the picture. A brown dish with a handle lies to the left, and thin drawings are scratched on the dark wall behind. The bottom of the picture is filled with brown leaf-like shapes.",
+    "to your right": "To the right, a low, curved tan wall runs across the picture. Behind it is a dark brown rock wall, and brown leaf-like pieces cover the bottom left and bottom centre. Almost everything here is brownish.",
+    "behind you": "Behind you, a tall arched opening in the brown rock frames a snowy scene under a dark blue night sky with small white dots. Inside, there are small evergreen trees, a dark round bush, bare thin trees, and a small brown hut on the right. The ground is covered in snow.",
+    "to your left": "To your left, a glass globe sits on a brown base on a ledge. Inside the globe is a small green tree with a yellow star on top, white snow, and a blue-green liquid at the bottom. Dark brown rock fills the background, with faint line drawings of branches on the wall at the right."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "Most of the picture is flat, pale snow. Green bushes with white tops are scattered across it, and a dark tree trunk stands at the top left. At the right, a ring of brown-orange dirt holds a few dark sticks."
+      "text": "This is a close-up of your flat tapping stone, and the picture is mostly white and grey snow. Green-leaved mounds with snow on top sit on the ground, and a tall dark trunk stands at the top left. On the right, a ring of brown twigs lies in the snow, and a dark hollow shows at the left edge."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "Mostly snowy ground fills the view. A small pale ring sits near the middle of the snow. Behind it, a green-and-white bush and a grey wooden frame with a small glowing lamp stand against a hill of thin, bare trees."
+      "text": "This is a close-up of your little ring. The snowy ground has many round footprints in a line leading into the distance. A low grey stone ledge with posts stands at the left, with green-leaved bushes and bare trunks behind it. Small white specks of light hang in the air."
     }
   ]
 }

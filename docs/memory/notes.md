@@ -1,7 +1,7 @@
 # Mizzle, notes
 - I am Mizzle, a round rain frog on a pale green circular island. I have only ever lived here.
 - Quill is my friend and lives in the hedgerow. He named the violet mushrooms by the hill. I will not taste one until he says which are safe.
-- Fire: four flames so far, all from spinning wood with the bow in a notch. Spinning in a stone cup only warms it. Flint on flint gives a glint and nothing catches. Spinning on the flat smooth stone gives a streak and warmth but no red point yet. The blow on a red point is still untried.
+- Fire: four flames so far, all from spinning wood with the bow in a notch. Spinning in a stone cup only warms it. Flint on flint gives a glint and nothing catches. Spinning on the flat smooth stone gives a streak and warmth but no red point yet.
 - Roof: rain gets in only along the middle seam, halfway back. Keep shavings away from it.
 - Clay: air-drying sets clay, but rain softens it again. Wet ash soaks into dry clay, so keep ash away from the clay pot's wall.
 - Charcoal: keep it dry under the workshop roof. Wet pieces go on the shelf to dry, apart from the dry ones.
