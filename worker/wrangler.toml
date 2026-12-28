@@ -9,6 +9,9 @@ PAGES_BASE = "https://naraic97.github.io/rainfrog"
 # live thinking: how often it may think, and the most it may think in a day
 THINK_EVERY_MIN = "12"
 MAX_THINKS_PER_DAY = "120"
+# with nothing left to do and nothing new, how soon he thinks again (4 when something has just happened); and the least time between two of Quill's thoughts (his deeds go on every 8)
+IDLE_THINK_EVERY_MIN = "8"
+QUILL_THINK_EVERY_MIN = "12"
 # tried in order; the first one that answers is used
 # used first when an ANTHROPIC_API_KEY secret exists
 CLAUDE_FAST_MODEL = "claude-haiku-5-5"

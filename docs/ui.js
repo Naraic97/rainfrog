@@ -275,7 +275,7 @@ function renderNotes() {
 // how the whole thing runs, for whoever looks after it
 const ADDED = { places: 'the six places', scenery: 'grass and bushes', pebble: 'a pebble', sprout: 'a sprout', raincatcher: 'a rain catcher', rainrings: 'rings where rain falls', raintick: 'the tick of rain', leafdrip: 'drips off leaves', poolrim: 'a rim round the pool', bowlbeads: 'beads of water in a bowl', secondpool: 'a second pool', wetmarks: 'wet marks where he has walked' };
 function renderRunning() {
-  view.replaceChildren(); renderHealth(view, live || {}, el);
+  view.replaceChildren(); renderHealth(view, live || {}, el, data.log);
   const box = el('div', 'entry'); box.append(el('h2', '', 'Files that build the island'));
   for (const t of data.things) { const k = t.replace(/^.*\//, '').replace(/\.js$/, ''), p = el('p', '', ADDED[k] ? `${cap1(ADDED[k])}: ` : ''); p.append(fileLink('docs/' + t)); box.append(p); }
   if (!data.things.length) box.append(el('p', 'quiet', 'None yet.')); view.append(box);

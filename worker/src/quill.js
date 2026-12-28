@@ -2,6 +2,7 @@
 // and visits the frog every few hours. When they meet they really talk, and what they talk about moves both of their interests on.
 // The friendship is a number that grows from talking and fades a little when they do not meet.
 import { whisperLines, WHISPER_MS } from './whisper.js';
+import { minutesSetting } from './tokens.js';
 import { quillSees } from './toadskin.js';
 import { quillLine as quillTrip, phaseOf as tripPhase } from './trip.js';
 import { DEEDS, choices, begin, didLines, coldNose, longWalk } from './quillife.js';
@@ -12,7 +13,8 @@ import { ownLine, doText, sleepText, moveText, talkLines, TOLD, heardOf, meeting
 import { nestPublic } from './quilloldnest.js';
 import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
-import { overlapOf, ask, skillsOf, practiseOn, KEEP_EVENTS, describeVideo } from './brain.js';
+import { overlapOf, ask, skillsOf, practiseOn, KEEP_EVENTS, describeVideo, HEALTH } from './brain.js';
+import { noteHabit } from './gauge.js';
 import { offerItem } from './workshop.js';
 import { stageOf } from './shelf.js';
 import { kindOf } from './weathering.js';
@@ -145,7 +147,9 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
   if (qat(m, now, sim).asleep) return { ...m, quill: { ...q, thinkTryAt: q.doing && q.doing.end > now ? q.doing.end : now + 30 * 60_000 } }; // asleep in his den: the same body clock the page draws (01:00 to 05:00 UTC)
   const could = choices(sim, m, q, now), at = qat(m, now, sim), free = !at.visiting && !(q.doing && now < q.doing.end);
   if (!free && settled(q, now)) return { ...m, quill: { ...q, lastThinkAt: now } }; // in the middle of something, or in company, and nothing new to think about
-  { const k = free ? habit(q, could, DEEDS, now) : null; if (k) return { ...m, quill: begin({ ...q, lastThinkAt: now, thinkTryAt: 0 }, k, sim, now, Math.random, m) }; }
+  { const k = free ? habit(q, could, DEEDS, now) : null; if (k) noteHabit(HEALTH, 'Quill by habit', now); if (k) return { ...m, quill: begin({ ...q, lastThinkAt: now, thinkTryAt: 0 }, k, sim, now, Math.random, m) }; }
+  // what he does goes on as before; only stopping to think again waits a little longer. A whisper, or a trip just over, sets lastThinkAt to 0 and does not wait
+  if (q.lastThinkAt && now - (q.mulledAt || q.lastThinkAt) < minutesSetting(env.QUILL_THINK_EVERY_MIN, THINK_EVERY_MS / 60_000) * 60_000) return m;
   const system = [
     `You are ${q.name}, a small hedgehog who lives in the hedgerow beyond a little island, with a life of your own: you forage, wander, collect, notice things and get curious. You are a bit gruff and shy, warm underneath.`,
     HEDGEHOG, knowsHow(q), `How you sound (said of you by others): ${QUILL_VOICE}.`,
