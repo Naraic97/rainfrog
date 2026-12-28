@@ -61,6 +61,8 @@ import { projectStep } from './projects.js';
 import { bookTryStep } from './frombook.js';
 import { letGo, letGoNone } from './settled.js';
 import { saltStep } from './salt.js';
+import { ashStep } from './ashwater.js';
+import { paintStep } from './paint.js';
 import { setRight } from './bark.js';
 import { roofDown } from './quilldoes.js';
 import * as woods from './woods.js';
@@ -165,6 +167,8 @@ export const SYSTEMS = [
   ['met wishes', (sim, m) => wishStep(m, thingsOf(m).map((i) => i.name))],
   ['drum skins', (sim, m, now) => drumStep(sim, m, now)],
   ['sea water', (sim, m, now) => saltStep(sim, m, now)],
+  ['ash and burnt shells', (sim, m, now) => ({ sim, m: ashStep(sim, m, now) })],
+  ['paint', (sim, m, now) => ({ sim, m: paintStep(sim, m, now) })],
   ['brewing', (sim, m, now, o) => quillSips(sim, brewStep(sim, m, now), now, o.rnd)],
   ['merry', (sim, m, now) => tipsyStep(sim, m, now)],
   ['crafts', (sim, m, now) => craftStep(sim, m, now)],

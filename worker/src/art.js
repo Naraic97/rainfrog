@@ -4,15 +4,16 @@ import { cleanMarks } from '../../docs/art.js';
 import * as weathering from './weathering.js';
 import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
+import { dress, empty } from './salt.js';
 import { isCoal, rubbed, leftSay } from './coals.js';
 
 export const DRAW_EVERY_MS = 40 * 60_000, KEEP_ART = 48, WALL_SPOTS = 17;
 const PIGMENTS = [
-  [/\bcharcoal|\bsoot|\bburnt\b|\bblack ink\b/i, '#2b2724'], [/\bash(es)?\b/i, '#8f8c86'], [/\bchalk\b|white (stone|clay)/i, '#ece8dc'], [/\bochre\b|\brust/i, '#a5532a'],
+  [/\byellow (?:earth|ochre|clay|powder|mud)\b/i, '#c2922e'], [/\bcharcoal|\bsoot|\bburnt\b|\bblack ink\b/i, '#2b2724'], [/\bash(es)?\b/i, '#8f8c86'], [/\bchalk\b|white (stone|clay)/i, '#ece8dc'], [/\bochre\b|\brust|\bred (?:earth|rock|clay|powder|mud)\b/i, '#a5532a'],
   [/\b(black|purple|blue|elder)\w*berr|purple berr/i, '#4b1f52'], [/\bberr(y|ies)\b/i, '#8c2242'], [/\bbuttercup|dandelion/i, '#e3b41c'], [/\bpopp(y|ies)/i, '#d5562c'], [/\bbluebell/i, '#6f67bd'], [/\bcampion/i, '#cf6a92'], [/\b(petals?|flowers?)\b/i, '#c2739b'],
   [/\b(grass|leaf|leaves|moss|nettles?|ferns?)\b/i, '#5d7a38'], [/\bmud\b/i, '#54402d'], [/\bclay\b/i, '#b0683f'],
 ];
-export const pigmentOf = (it) => { if (weathering.kindOf(it.name).id === 'clay' && weathering.wetOf(it) < 18) return null; const p = PIGMENTS.find(([re]) => re.test(it.name)); return p ? p[1] : null; };
+export const pigmentOf = (it) => { if (it.pig) return it.pig.c; if (it.sea) return it.sea.paint && it.sea.water > 4 ? it.sea.paint.c : null; if (weathering.kindOf(it.name).id === 'clay' && weathering.wetOf(it) < 18) return null; const p = PIGMENTS.find(([re]) => re.test(it.name)); return p ? p[1] : null; };
 const isSharp = (it) => weathering.traitsNow(it).includes('sharp');
 // what a thing is like to draw on (null: there is nowhere on it to draw)
 export function surfaceOf(it) {
@@ -48,7 +49,7 @@ export function canDraw(m, r, now) {
   if (!pig.length && !sharp && !soft) return E('nothing you are using leaves a mark on it');
   const DARK = { earth: '#4a3526', ground: '#4d4028', clay: '#6d3f28', leaf: '#3c5226', stone: '#e0ddd2', dryclay: '#8a5c40', bark: '#d9b98c', hide: '#8d6b43', paper: '#a08a5c', wood: '#6b4a28' };
   const scratch = !pig.length, colours = pig.length ? [...new Set(pig.map(([, c]) => c))] : [DARK[surface]];
-  return { surface, item, scratch, colours, coals: pig.map(([t]) => t).filter(isCoal).map((t) => t.id), tools: pig.length ? pig.map(([t]) => t.name) : sharp ? [sharp.name] : ['his claws'], names: pig.map(([t, c]) => `${colours.indexOf(c)}: ${t.name}`) };
+  return { surface, item, scratch, colours, pots: pig.map(([t]) => t).filter((t) => t.sea).map((t) => t.id), lasts: pig.length ? { hold: Math.min(...pig.map(([t]) => (t.sea ? t.sea.paint.bind : 0))), keep: Math.min(...pig.map(([t]) => (t.sea ? t.sea.paint.keep : 1))) } : null, coals: pig.map(([t]) => t).filter(isCoal).map((t) => t.id), tools: pig.length ? pig.map(([t]) => t.name) : sharp ? [sharp.name] : ['his claws'], names: pig.map(([t, c]) => `${colours.indexOf(c)}: ${t.name}`) };
 }
 export const marksAllowed = (m) => Math.min(90, 14 + 5 * (m.art || []).length);
 
@@ -88,11 +89,11 @@ export async function drawStep(sim, m, now, env, ask, fetchFn = fetch, keep = 40
   const q = drawPrompt(m, p.r, can), res = await ask(q.system, q.user, env, fetchFn, { design: true, feature: 'art' }), d = res && res.text ? readDrawing(res.text, can.colours.length, marksAllowed(m)) : null;
   if (!d) return { ...m, pendingDraw: (p.n || 0) >= 2 ? null : { ...p, n: (p.n || 0) + 1, tryAt: now + 3 * 60_000 } };
   const here = life.pose(sim, now), id = `a${now.toString(36)}`, used = new Set((m.art || []).filter((a) => a.on === 'wall' && !a.gone).map((a) => a.spot));
-  const a = { id, at: now, title: d.title, what: p.r.what, mine: d.mine, on: can.item ? 'item' : p.r.on, surface: can.surface, scratch: can.scratch, colours: can.colours, with: can.tools, marks: d.marks, fade: 0, where: can.item ? `on ${can.item.name}` : p.r.on === 'wall' ? 'on the wall of his burrow' : 'on the ground' };
+  const a = { id, at: now, title: d.title, what: p.r.what, mine: d.mine, on: can.item ? 'item' : p.r.on, surface: can.surface, scratch: can.scratch, colours: can.colours, ...(can.lasts && can.pots.length ? { hold: can.lasts.hold, keep: can.lasts.keep } : {}), with: can.tools, marks: d.marks, fade: 0, where: can.item ? `on ${can.item.name}` : p.r.on === 'wall' ? 'on the wall of his burrow' : 'on the ground' };
   if (a.on === 'wall') a.spot = [...Array(WALL_SPOTS).keys()].find((i) => !used.has(i));
   if (a.on === 'ground') { a.x = Math.round((here.x + 1.2) * 100) / 100; a.z = Math.round((here.z + 0.5) * 100) / 100; }
   let ended = null; // what he draws with in charcoal wears away as he does it
-  const pack = (m.pack || []).flatMap((i) => { if (can.item && i.id === can.item.id) return [{ ...i, art: id, name: `${i.name} with a picture on it`.slice(0, 80), made: true }]; if (!can.coals.includes(i.id)) return [i]; const r = rubbed(i); if (r.gone) ended = leftSay(r.it); return r.it ? [r.it] : []; });
+  const pack = (m.pack || []).flatMap((i) => { if (can.item && i.id === can.item.id) return [{ ...i, art: id, name: `${i.name} with a picture on it`.slice(0, 80), made: true }]; if (can.pots.includes(i.id)) { const left = i.sea.water - 14; return [left > 4 ? dress(i, { ...i.sea, water: left, paint: { ...i.sea.paint, load: i.sea.paint.load * left / i.sea.water } }) : { ...i, ...empty(i.sea) }]; } if (!can.coals.includes(i.id)) return [i]; const r = rubbed(i); if (r.gone) ended = leftSay(r.it); return r.it ? [r.it] : []; });
   return { ...m, pack, art: [...(m.art || []), a].slice(-KEEP_ART), drawAt: now, pendingDraw: null, events: [...m.events, { t: now, kind: 'make', label: `made a picture ${a.where}: “${a.title}”`, text: d.mine || null }, ...(ended ? [{ t: now, kind: 'make', label: 'wore a piece of charcoal down to nothing', text: ended }] : [])].slice(-keep) };
 }
 // rain takes a picture off anything it can reach, unless it was scratched into something hard; soft clay that slumps loses it too
@@ -104,7 +105,7 @@ export function artWeather(m, now, keep = 400) {
     if (a.gone || a.on === 'wall') return a;
     const it = a.on === 'item' ? find(a) : null, place = a.on === 'ground' ? 'open' : it && it.place ? it.place : null;
     let gone = a.on === 'item' && (!it || (it.marks || []).includes('slumped')), fade = a.fade || 0;
-    if (place && !gone) { const air = weathering.airAt(m.weather, place), hard = a.scratch && ['stone', 'dryclay', 'bark', 'wood', 'hide'].includes(a.surface); if (!hard) fade += h * (air.water ? 0.6 : air.rain * 0.16) + (a.on === 'ground' ? h * 0.02 : 0); if (fade >= 1) gone = true; }
+    if (place && !gone) { const air = weathering.airAt(m.weather, place), hard = a.scratch && ['stone', 'dryclay', 'bark', 'wood', 'hide'].includes(a.surface); if (!hard) fade += h * (air.water ? 0.6 : air.rain * 0.16) * (1 - 0.9 * (a.hold || 0)) + h * 0.012 * life.daylight(now) * (1 - (a.keep ?? 1)) + (a.on === 'ground' ? h * 0.02 : 0); if (fade >= 1) gone = true; }
     if (gone) events.push({ t: now, kind: 'weathered', label: a.on === 'ground' || fade >= 1 ? `the picture “${a.title}” has washed away` : `the picture “${a.title}” is gone with the thing it was on`, text: null });
     return gone ? { ...a, fade: Math.min(1, fade), gone: true } : fade !== a.fade ? { ...a, fade: Math.round(fade * 1000) / 1000 } : a;
   });

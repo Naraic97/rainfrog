@@ -9,6 +9,7 @@ import { traitsOf, cleanTraits } from './props.js';
 import { seen as knotSeen } from './knots.js';
 import { holdsText } from './larder.js';
 import { tarText } from './tar.js';
+import { paintText } from './liquids.js';
 import { under } from './thatch.js';
 import { givenLook } from './given.js';
 import { isWorn } from './hat.js';
@@ -207,7 +208,7 @@ export function feelOf(item) {
 // what has not dried right through is never called dry, so that a thing does not say two things of itself
 const ALL_DRY = ['stone', 'iron', 'salt', 'pot'];
 const honest = (item) => { const c = stateOf(item), w = wetOf(item); return !item.sea && !item.brew && w >= 22 && /^dry\b/.test(c.text) && !ALL_DRY.includes(kindOf(item.name).id) ? { ...c, text: c.text.replace(/^dry\b/, 'nearly dry') } : c; };
-export function conditionOf(item) { const c = honest(item), k = `${(item.smoked || 0) > 0.5 && c.key !== 'rotten' ? ', dark on the outside and smelling of smoke' : ''}${tarText(item)}${knotSeen(item) || ''}${sizeSaid(item)}${item.holds ? holdsText(item) : ''}`; return k ? { ...c, text: c.text + k } : c; }
+export function conditionOf(item) { const c = honest(item), k = `${(item.smoked || 0) > 0.5 && c.key !== 'rotten' ? ', dark on the outside and smelling of smoke' : ''}${tarText(item)}${paintText(item)}${knotSeen(item) || ''}${sizeSaid(item)}${item.holds ? holdsText(item) : ''}`; return k ? { ...c, text: c.text + k } : c; }
 function stateOf(item) {
   if (item.sea) return { key: item.sea.water > 4 ? 'brine' : 'crusted', text: String(item.note || 'full of water').replace(/^[A-Z]/, (x) => x.toLowerCase()).replace(/\.$/, ''), add: item.sea.water > 4 ? ['wet'] : [], drop: item.sea.water > 4 ? ['dry', 'burns'] : [] };
   if (item.brew) return { key: 'brew', text: String((item.brew.given ? givenLook(item.brew) : item.note) || 'wet and still').replace(/^[A-Z]/, (x) => x.toLowerCase()).replace(/\.$/, ''), add: item.brew.given ? ['heavy', 'hard'] : ['wet'], drop: item.brew.given ? ['soft', 'springy', 'burns', 'wet'] : ['dry', 'burns'] };

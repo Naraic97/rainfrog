@@ -7117,3 +7117,55 @@ test('gathering is seen: he goes there, stoops and picks it up, and what he has 
   const { wornOf } = await import('../docs/worn.js'), w = wornOf([{ id: 'a', name: 'a pair of red woolly mittens' }, { id: 'b', name: 'a cloak of moss' }, { id: 'c', name: 'a leather pouch' }]); assert.equal(w.hands.length, 2); assert.equal(w.cloak.id, 'b'); assert.equal(w.pouch.id, 'c');
   const n = wornOf([{ id: 'a', name: 'a stitched hide mitten' }, { id: 'b', name: 'a bag of seeds' }, { id: 'c', name: 'a scrap of leather' }]); assert.equal(n.hands.length, 1); assert.ok(!n.cloak && !n.pouch);
 });
+
+test('ash water: it clears, bites, cleans what the fire blackened and feeds a plant, and too much of it scorches', async () => {
+  const A = await import('./src/ashwater.js'), F = await import('./src/fish.js'), sim = { ...life.initialState(T0), weather: { kind: 'overcast', tempC: 12 } }, at = { ...life.PLACES.hill }, m = { events: [], pack: [], out: [] }, go = (intent, items, targets = [], p = at) => A.work(m, sim, { intent, on: [] }, items, targets, p, T0);
+  const ash = { id: 'p1', name: 'a heap of soft grey ash', burnt: 11 }, cup = { id: 'p2', name: 'a stone cup of water', sea: { pot: 'stone cup', water: 100, salt: 0, fresh: true, at: T0 } };
+  const r = go('stir some ash into the water and see if it cleans things', [ash, cup]); assert.ok(r.edit.p2.sea.ash, 'going into the water comes first'); assert.match(r.edit.p2.name, /cloudy ash water/); assert.equal(r.edit.p1.burnt, 6.5); assert.ok(!r.edit.p2.sea.fresh);
+  let w = { ...m, weather: sim.weather, out: [{ ...r.edit.p2, id: 'p2', x: at.x, z: at.z, place: 'hill' }] }; w = A.ashStep({ ...sim, pos: at, act: null }, w, T0 + 3600_000); assert.match(w.out[0].name, /of ash water$/); assert.match(w.out[0].note, /slippery/);
+  const full = { ...w.out[0], id: 'p2' }, pot = { id: 'p3', name: 'fired clay pot', fired: true, note: 'Red. Smoked black outside. It rings.' }, c = go('scrub the pot with it', [full, pot]); assert.ok(!/Smoked/.test(c.edit.p3.note)); assert.match(c.edit.p3.note, /It rings\. It has been rubbed clean/); assert.ok(c.edit.p2.sea.water < full.sea.water);
+  assert.match(go('scrub the pot with ash', [ash, pot]).fact, /dry/, 'dry ash only slides about'); assert.ok(go('drink a little', [full]).comfort < 0);
+  const plant = { type: 'made', id: 'c1', c: { id: 'c1', kind: 'plant', species: 'flax' } }, good = go('pour it round the plant', [full], [plant]).plant; assert.ok(good.fresh && good.fed && !good.fed.burn); assert.equal(F.fedRate({ fed: good.fed }, T0 + 20 * 3600_000), 1.45);
+  assert.ok(go('pour it on again', [full], [{ ...plant, c: { ...plant.c, fed: good.fed } }]).plant.fed.burn, 'twice running is too much'); assert.ok(go('tip all the ash on the plant', [ash], [plant]).plant.fed.burn);
+  assert.ok(A.goodOf({ ...ash, dampH: 200 }) < 0.4, 'the rain has had the good of old ash'); assert.ok(!A.isAsh({ name: 'a straight stick of ash' })); assert.ok(!A.isAsh({ name: 'a stick', wood: 'ash' }));
+  assert.equal(go('put ash over the embers', [ash], [{ type: 'fire', id: 'f1' }]), null, 'covering a fire is settled elsewhere'); assert.equal(go('rub ash into it', [ash, { id: 'p9', name: 'a pad of soft brown felt', felt: {} }]), null);
+  const dry = go('scrape it out', [{ ...full, sea: { ...full.sea, water: 2 } }]); assert.ok(dry.made[0].kept.potash); assert.ok(A.isAsh({ name: dry.made[0].name, potash: 1 }));
+});
+
+test('burnt shells: water makes them hiss and burn bare hands, the paste goes on white and sets, and rain finds them where they lie', async () => {
+  const A = await import('./src/ashwater.js'), sim = { ...life.initialState(T0), weather: { kind: 'overcast' } }, at = { ...life.PLACES.hill }, m = { events: [], pack: [], out: [] }, go = (intent, items, targets = [], p = at) => A.work(m, sim, { intent, on: [] }, items, targets, p, T0);
+  const q = { id: 'p1', name: 'some light white crumbling lumps' }, cup = { id: 'p2', name: 'stone cup of water', sea: { pot: 'stone cup', water: 100, salt: 0, fresh: true, at: T0 } };
+  const r = go('drop the lumps in the water', [q, cup]); assert.match(r.fact, /hissed/); assert.equal(r.made[0].kept.putty, 4); assert.ok(!r.stung); assert.equal(r.edit.p2.name, 'stone cup');
+  const b = go('hold them in the puddle water to wet them', [q], [], { ...life.PLACES.puddle }); assert.equal(b.stung.hurts.at(-1).kind, 'burn'); assert.equal(go('look at the lumps', [q]), null);
+  const paste = { id: 'p5', ...r.made[0], putty: 4 }, wall = { type: 'made', id: 'c2', c: { id: 'c2', kind: 'build', done: true, name: 'wall', daub: { coat: 1, cracked: true } } }, w = go('spread the white paste over the wall', [paste], [wall]); assert.equal(w.patch.painted.a, 1); assert.equal(w.patch.daub.cracked, false); assert.ok(w.used.includes('p5'));
+  let o = A.ashStep(sim, { ...m, weather: { kind: 'rain', rainMm: 2, tempC: 10 }, out: [{ ...q, x: at.x, z: at.z, place: 'hill' }] }, T0); assert.equal(o.out[0].name, 'some fine white powder'); assert.ok(o.out[0].slaked);
+  o = A.ashStep(sim, { ...m, pack: [paste] }, T0); o = A.ashStep(sim, o, T0 + 61 * 3600_000); assert.equal(o.pack[0].name, 'a hard white lump');
+  // a great fire on the shore leaves some, and a small one none
+  const fire = (hot) => { let n = { ...m, hap: { n: 1 }, lying: [], fires: [{ id: 'f1', x: life.PLACES.shore.x, z: life.PLACES.shore.z, state: 'flames', hot }] }; for (let i = 0; i < 9; i++) n = A.ashStep(sim, n, T0 + i * 600_000); return A.ashStep(sim, { ...n, fires: n.fires.map((f) => ({ ...f, state: 'out' })) }, T0 + 6e6).lying; }; assert.equal(fire(800).length, 1); assert.equal(fire(500).length, 0);
+});
+
+test('colour: juice fades, earth lasts, dust rubs off unless something holds it, and ash turns berries blue-green', async () => {
+  const P = await import('./src/paint.js'), L = await import('./src/liquids.js'), art = await import('./src/art.js'), sim = { ...life.initialState(T0), weather: { kind: 'overcast' } }, at = { ...life.PLACES.hill }, m = { events: [], pack: [], out: [] }, go = (intent, items, targets = [], p = at) => P.work(m, sim, { intent, on: [] }, items, targets, p, T0);
+  const cup = { id: 'p1', name: 'stone cup' }, wet = { id: 'p1', name: 'stone cup of water', sea: { pot: 'stone cup', water: 45, salt: 0, fresh: true, at: T0 } }, berries = { id: 'p2', name: 'a handful of berries' }, earth = { id: 'p3', name: 'some red earth' }, stone = { id: 'p4', name: 'a smooth flat stone' };
+  const ink = go('crush the berries in the cup to make a colour', [berries, cup]); assert.match(ink.edit.p1.name, /ink$/); assert.equal(ink.edit.p1.sea.paint.keep, 0.35); assert.equal(go('crush the berries in the cup', [berries, cup]), null, 'what he does not mean for colour is left to the brewing');
+  const blue = go('stir ash into it', [{ ...ink.edit.p1, id: 'p1' }, { id: 'p8', name: 'a pinch of soft grey ash' }]); assert.equal(L.colourWord(blue.edit.p1.sea.paint.c), 'blue-green');
+  const dust = go('grind the red earth to a fine powder', [earth, stone]); assert.equal(dust.made[0].name, 'some fine red powder'); assert.match(go('grind the red earth to a fine powder', [earth]).fact, /would not get any smaller/);
+  const rough = go('stir the red earth into the water for paint', [earth, wet]), fine = go('stir the powder into the water for paint', [{ id: 'p6', ...dust.made[0], ...dust.made[0].kept }, wet]); assert.ok(rough.edit.p1.sea.paint.grit); assert.ok(!fine.edit.p1.sea.paint.grit); assert.match(fine.edit.p1.name, /red paint$/); assert.match(go('mix red earth for paint', [earth, cup]).fact, /dry/);
+  const paint = { ...fine.edit.p1, id: 'p1' }, on = (thing, pot = paint) => go('paint it red all over', [pot, thing]).edit[thing.id].painted, slab = on(stone), hide = on({ id: 'p7', name: 'a piece of rawhide' }); assert.ok(hide.hold > slab.hold);
+  const egg = go('stir the egg in', [paint, { id: 'p9', name: 'a small blue egg' }]), held = on(stone, { ...egg.edit.p1, id: 'p1' }); assert.ok(held.hold > 0.9);
+  const rain = { rain: 2 }; assert.equal(P.worn(slab, rain, 0, 8), null); assert.ok(P.worn(held, rain, 0, 8).a > 0.7); assert.equal(P.worn(held, { rain: 0 }, 1, 500).a, held.a, 'light does nothing to earth'); assert.equal(P.worn({ a: 1, hold: 1, keep: 0.2, c: '#8c2242' }, { rain: 0 }, 1, 60), null); assert.ok(P.worn(slab, rain, 0, 8, true).hold === 1, 'baked in it stays');
+  assert.equal(art.pigmentOf(paint), paint.sea.paint.c); assert.equal(art.pigmentOf(wet), null); assert.match(L.paintText({ painted: held }), /painted red/);
+  const S = await import('./src/salt.js'); for (const s of [paint.sea, blue.edit.p1.sea, { ...paint.sea, water: 2 }]) assert.ok(S.potModel(null, s).parts.some((q) => q.liq));
+});
+
+test('in a real go the ash, the cup and the paint end up as they should, and he is told of what he painted', async () => {
+  net({ model: () => ({ status: 200, body: okBody('{"what_happens":"x","used_up":["p1","p2"],"worn":[],"new_items":[{"name":"soap","note":"n","traits":["soft"]}],"effect":{},"catch":""}') }) });
+  const h = life.PLACES.hill, sim = { ...life.initialState(T0), pos: { x: h.x, z: h.z }, act: null, queue: [{ a: 'think' }] }, cup = { id: 'p2', name: 'stone cup of water', at: 1, uses: 0, sea: { pot: 'stone cup', water: 60, salt: 0, fresh: true, at: T0 } };
+  const base = { ...brain.emptyMind(), warm: 70, packNext: 9, pack: [{ id: 'p1', name: 'a handful of soft grey ash', burnt: 5, at: 1, uses: 0 }, cup] };
+  const run = async (m, ids, intent, t) => (await brain.resolveTry(sim, { ...m, tryAt: 0 }, { ids, intent, on: [] }, t, env(), null)).m;
+  const a = await run(base, ['p1', 'p2'], 'stir the ash into the water in the cup', T0 + 60_000); assert.ok(a.pack.find((i) => i.id === 'p2').sea.ash, JSON.stringify(a.pack)); assert.ok(!a.pack.some((i) => i.name === 'soap')); assert.match(a.tries.at(-1).what, /went grey/);
+  const own = { id: 'c1', kind: 'own', name: 'little ring', x: h.x + 0.5, z: h.z, at: 1, mats: ['sticks'], model: { v: 3, parts: [{ shape: 'torus', size: [0.4, 0.1, 0.4], pos: [0, 0.1, 0], mat: 'sticks', color: '#7a5a3a' }] } };
+  const b = await brain.resolveTry(sim, { ...base, creations: [own], pack: [{ id: 'p3', name: 'some red earth', at: 1, uses: 0 }, cup] }, { ids: ['p3', 'p2'], intent: 'stir the red earth into the water to make paint', on: [] }, T0 + 60_000, env(), null); assert.match(b.m.pack.find((i) => i.id === 'p2').name, /red paint/);
+  const c = await brain.resolveTry(sim, { ...b.m, tryAt: 0 }, { ids: ['p2'], intent: 'paint the little ring red', on: ['little ring'] }, T0 + 2e6, env(), null), ring = c.m.creations[0]; assert.ok(ring.painted, c.m.tries.at(-1).what); assert.equal(brain.publicState(sim, c.m, T0 + 2e6).creations[0].painted.c, ring.painted.c);
+  const P = await import('./src/paint.js'); assert.match(P.paintLines(sim, c.m, T0 + 2e6)[0], /little ring is painted/);
+});

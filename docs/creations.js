@@ -233,6 +233,20 @@ function buildMirrorStand() {
 }
 
 const WILT = new THREE.Color(0x8a7440);
+// colour he has put on a thing: over whatever it is made of, and thinner as the rain and the light take it. What lies inside a pot is not painted with it
+const paintKey = (o) => (o && o.painted ? `${o.painted.c}${Math.round(o.painted.a * 6)}` : '');
+function coloured(g, P) {
+  if (!P || !/^#[0-9a-f]{6}$/i.test(P.c || '')) return g; const c = new THREE.Color(P.c), k = Math.min(0.92, Math.max(0, Number(P.a) || 0) * 0.92);
+  // many things carry their colour point by point (a wall stone by stone): there the paint goes over each point, and only its light and dark still shows through
+  const over = (at, base) => { const n = at.clone(), q = new THREE.Color(), light = (i) => (at.getX(i) + at.getY(i) + at.getZ(i)) / 3; let mean = 0; for (let i = 0; i < at.count; i++) mean += light(i) / at.count; for (let i = 0; i < at.count; i++) { const f = Math.min(1.15, 0.7 + 0.3 * light(i) / (mean || 1)); q.setRGB(at.getX(i), at.getY(i), at.getZ(i)).multiply(base).lerp(new THREE.Color(c.r * f, c.g * f, c.b * f), k); n.setXYZ(i, q.r, q.g, q.b); } return n; };
+  g.traverse((x) => {
+    if (!x.isMesh || !x.material) return; const first = Array.isArray(x.material) ? x.material[0] : x.material, points = !Array.isArray(x.material) && !!first.color && !(first.transparent && first.opacity < 1), each = points && x.isInstancedMesh && !!x.instanceColor, by = points && !each && first.vertexColors && !!x.geometry.attributes.color;
+    if (each) x.instanceColor = over(x.instanceColor, first.color); else if (by) { x.geometry = x.geometry.clone(); x.geometry.setAttribute('color', over(x.geometry.attributes.color, first.color)); }
+    const one = (m) => { if (!m.color || m.transparent && m.opacity < 1) return m; const n = m.clone(); if (each || by) n.color.set(0xffffff); else n.color.lerp(c, k); if ('roughness' in n) n.roughness = P.lime ? 0.95 : Math.max(0.7, n.roughness); if (n.emissive && k > 0.4 && !P.lime) n.metalness = 0; return n; };
+    x.material = Array.isArray(x.material) ? x.material.map(one) : one(x.material);
+  });
+  return g;
+}
 
 const CROP_RIPE = { barley: 100, flax: 88, elder: 190, apple: 330, hop: 150, hemp: 36, greypoppy: 70 }; // good hours until each is ripe (worker/src/crops.js)
 const LOOK = { clay: 0xa8694a, mud: 0x5d4a38, hide: 0xcdb48c, leather: 0x7a5236, fibre: 0x6f8f4c, withy: 0x8a8f50, wood: 0x8a6a45, seed: 0xb79a62, stone: 0x92928a, grass: 0x8fae5c, moss: 0x5c8a47, food: 0x7b3b5a, feather: 0xe9e4d6, flower: 0x8bb06a, cord: 0xcdbb8c };
@@ -257,6 +271,7 @@ export function makeCreations(scene) {
       const msig = c.kind === 'own' && c.model && c.model.parts ? c.model.parts.map((q) => `${q.color || ''}${q.mat || ''}${(q.size || [])[0]}${(q.pos || [])[1]}`).join('') + `|${c.x},${c.z},${c.up || 0}|${c.clay ? `${Math.round((c.clay.slump || 0) * 4)},${c.clay.wet > 42},${!!c.clay.cracked},${!!c.cover}` : ''}|${c.thatch ? c.coated : ''}` : '';
       if (items.has(c.id) && c.kind === 'own' && c.model && items.get(c.id).msig !== msig) { scene.remove(items.get(c.id).g); items.delete(c.id); }
       if (items.has(c.id) && c.kind === 'own' && c.model && !items.get(c.id).designed) { scene.remove(items.get(c.id).g); items.delete(c.id); }
+      if (items.has(c.id) && items.get(c.id).paint !== paintKey(c)) { scene.remove(items.get(c.id).g); items.delete(c.id); }
       // a structure that has grown since last time is drawn again from its parts
       if (items.has(c.id) && c.kind === 'build' && ((c.stage || 0) !== items.get(c.id).stage || (c.coated || '') !== items.get(c.id).coated || (Number.isFinite(c.yaw) && Math.hypot(items.get(c.id).g.position.x - c.x, items.get(c.id).g.position.z - c.z) > 0.3))) { scene.remove(items.get(c.id).g); items.delete(c.id); }
       // a willow is drawn again each time it has grown a little
@@ -265,6 +280,7 @@ export function makeCreations(scene) {
       const g = BUILD[c.kind](c);
       if (c.thatch) layOver(THREE, g, c.thatch, hash(c.id));
       if (c.clay) weathered(g, c);
+      if (c.painted) coloured(g, c.painted);
       if (Number.isFinite(c.yaw) && c.kind === 'build') g.scale.multiplyScalar(1.65); // what stands by his door is the size of his door
       const room = Math.hypot(c.x - HOME.x, c.z - HOME.z) < HOME.r;
       g.position.set(c.x, room ? heightAt(HOME.x, HOME.z) + HOME.lift + (Number(c.y) || 0.04) : standAt(c.x, c.z) + liftOf(c), c.z);
@@ -272,7 +288,7 @@ export function makeCreations(scene) {
       if (!room && !liftOf(c) && !g.userData.fixed && !['plant', 'flower', 'mushroom'].includes(c.kind)) (c.kind === 'own' || c.kind === 'cairn' || c.kind === 'mound' ? settle : c.kind === 'build' && isLow(THREE, g) ? follow : found)(THREE, g, c.x, c.z, g.rotation.y, c.kind === 'own' && isStiff(c.name));
       g.visible = false;
       scene.add(g);
-      items.set(c.id, { cond: c.cond, species: c.species, grown: c.grown, willow: g.userData.willow, dis: Number(c.dismantleAt) || 0, firstColor: c.model && c.model.parts && c.model.parts.length ? (c.model.parts.find((q) => q.mat === 'clay' || q.mat === 'mud') || c.model.parts[0]).color : null, msig, designed: !!g.userData.designed, stage: g.userData.stage || 0, coated: c.coated || '', g, at: Number(c.at) || 0, madeAt: Number(c.madeAt) || Number(c.at) || 0, watered: Number(c.watered) || 0, kind: c.kind });
+      items.set(c.id, { paint: paintKey(c), cond: c.cond, species: c.species, grown: c.grown, willow: g.userData.willow, dis: Number(c.dismantleAt) || 0, firstColor: c.model && c.model.parts && c.model.parts.length ? (c.model.parts.find((q) => q.mat === 'clay' || q.mat === 'mud') || c.model.parts[0]).color : null, msig, designed: !!g.userData.designed, stage: g.userData.stage || 0, coated: c.coated || '', g, at: Number(c.at) || 0, madeAt: Number(c.madeAt) || Number(c.at) || 0, watered: Number(c.watered) || 0, kind: c.kind });
     }
     for (const [id, it] of items) if (!ids.has(id)) { scene.remove(it.g); items.delete(id); }
     tidyHome();
@@ -387,12 +403,13 @@ export function makeCreations(scene) {
     else g = lumpOf(o);
     const wet = ['slumped', 'soaked', 'wet', 'loosened', 'green', 'swollen'].includes(o.state), rot = o.state === 'rotten', pale = o.state === 'dry' && (o.kind === 'clay' || o.kind === 'mud');
     g.traverse((x) => { if (!x.material || !x.material.color) return; if (wet) { x.material.color.multiplyScalar(0.74); x.material.roughness = 0.35; } else if (pale) x.material.color.lerp(new THREE.Color(0xe2cdb6), 0.35); else if (rot) x.material.color.lerp(new THREE.Color(0x3d3524), 0.6); else if (o.state === 'dry' && ['fibre', 'grass', 'flower'].includes(o.kind)) x.material.color.lerp(new THREE.Color(0xa68c55), 0.6); });
+    if (o.painted) coloured(g, o.painted);
     if (o.state === 'slumped') g.scale.y *= 0.45;
     if (growing(o)) g.traverse((x) => { const at = x.userData.grow; if (at) { x.position.set(...at.p); x.rotation.set(...at.r); } }); // still on the wood it came up out of: one ear above another, not loose
     return g;
   }
   const growing = (o) => !!(o.grows && o.x === o.grows.x && o.z === o.grows.z);
-  const sig = (o) => `${growing(o) ? 1 : 0}|${o.up || 0}|${o.laid ? 1 : 0}|${o.art && artById.get(o.art) ? artSig(artById.get(o.art)) : ''}|${o.y || 0}|${o.state || ''}|${o.kind || ''}|${o.model && o.model.parts ? o.model.parts.length : 0}|${o.model && (o.model.rope || o.model.pot || o.model.lump || o.model.bit) ? JSON.stringify(o.model.rope || o.model.pot || o.model.lump || o.model.bit) : ''}|${o.model && o.model.big || ''}${o.model && (o.model.parts || []).filter((p) => p.shape === 'chip').map((p) => p.size[0]) || ''}|${o.x},${o.z}|${o.sunk || 0}`;
+  const sig = (o) => `${paintKey(o)}|${o.model && (o.model.parts || []).filter((p) => p.liq).map((p) => p.color) || ''}|${growing(o) ? 1 : 0}|${o.up || 0}|${o.laid ? 1 : 0}|${o.art && artById.get(o.art) ? artSig(artById.get(o.art)) : ''}|${o.y || 0}|${o.state || ''}|${o.kind || ''}|${o.model && o.model.parts ? o.model.parts.length : 0}|${o.model && (o.model.rope || o.model.pot || o.model.lump || o.model.bit) ? JSON.stringify(o.model.rope || o.model.pot || o.model.lump || o.model.bit) : ''}|${o.model && o.model.big || ''}${o.model && (o.model.parts || []).filter((p) => p.shape === 'chip').map((p) => p.size[0]) || ''}|${o.x},${o.z}|${o.sunk || 0}`;
   function syncSmall(list) {
     const ids = new Set(), spots = [];
     for (const o0 of Array.isArray(list) ? list : []) {
