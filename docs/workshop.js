@@ -1,9 +1,10 @@
 // The workshop (a little open-fronted shed with a bench and shelves, and a table for things people leave) and the radio on its crate.
 // Drawn here, from what the always-on part says is on the bench and what the radio is doing. The frog cannot change this file.
-import { PLACES } from './life.js?v=20261221zzzzzzzzzzzzg';
-import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzzzg';
-import { isBow } from './turns.js?v=20261221zzzzzzzzzzzzg';
-import { buildModel } from './shapes.js?v=20261221zzzzzzzzzzzzg';
+import { PLACES } from './life.js?v=20261221zzzzzzzzzzzzh';
+import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzzzh';
+import { isBow } from './turns.js?v=20261221zzzzzzzzzzzzh';
+import { buildModel } from './shapes.js?v=20261221zzzzzzzzzzzzh';
+import { makeShedRoof } from './caferoof.js?v=20261221zzzzzzzzzzzzh';
 
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const PALETTE = [0xb5533c, 0xd0a84a, 0x5a8c7b, 0x6f78b3, 0xa86fa0, 0x8f8f86, 0xc9784a, 0x4d6e4f];
@@ -21,7 +22,7 @@ export function makeNotes(THREE, parent, n = 6, spread = 1) {
 
 export function makeWorkshop(THREE, scene) {
   const std = (color, rough = 0.85, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, ...extra });
-  const wood = std(0x8a6a48), dark = std(0x5b432e), roofM = std(0x6b4a3a), tin = std(0x9aa3a6, 0.5, { metalness: 0.4 });
+  const wood = std(0x8a6a48), dark = std(0x5b432e), tin = std(0x9aa3a6, 0.5, { metalness: 0.4 });
   const out = (p, d) => { const r = Math.hypot(p.x, p.z) || 1; return { x: p.x + (p.x / r) * d, z: p.z + (p.z / r) * d, ox: p.x / r, oz: p.z / r }; };
   const box = (parent, w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); parent.add(m); return m; };
 
@@ -36,8 +37,7 @@ export function makeWorkshop(THREE, scene) {
   box(hut, 0.1, 1.7, 2.2, wood, -1.35, 0.9, 0); // sides
   box(hut, 0.1, 1.7, 2.2, wood, 1.35, 0.9, 0);
   for (const sx of [-1.35, 1.35]) box(hut, 0.12, 1.9, 0.12, dark, sx, 0.95, 1.05); // front posts
-  const roof = box(hut, 3.2, 0.1, 2.7, std(0x6b4a3a, 0.85, { transparent: true, opacity: 0.35, depthWrite: false }), 0, 1.95, 0.05); // see-through, so the bench can be seen from above
-  roof.rotation.x = -0.14;
+  makeShedRoof(THREE, hut, wood, dark); // shingles, like the cafe's. It clears away when it hides him or somebody looks in at the shelves
   // bench along the back, two shelves above it
   box(hut, 2.3, 0.1, 0.7, dark, 0, 0.82, -0.62);
   for (const sx of [-1, 1]) box(hut, 0.1, 0.78, 0.6, dark, sx * 1.05, 0.4, -0.62);
@@ -81,17 +81,22 @@ export function makeWorkshop(THREE, scene) {
   const sizeOf = (it) => { const n = it.name || '', long = /\b(sticks?|branch(?:es)?|rods?|poles?|canes?|reeds?|withies|vines?|stems?|spear|bow)\b/i.test(n) && (isBow(it) || !/\b(small|short|split|drum)\b/i.test(n)), tiny = /\b(seeds?|pips?|beads?|berr(?:y|ies)|nuts?|feather|leaf|tooth|shell)\b/i.test(n); return it.where === 'shelf' ? (long ? 0.4 : tiny ? 0.2 : 0.29) : it.where === 'offered' ? (long ? 0.86 : tiny ? 0.24 : 0.5) : long ? 0.6 : tiny ? 0.2 : 0.36; };
   let sig = '';
   function setItems(items) {
-    const s = items.map((i) => i.id + i.where + (i.model ? (i.model.rope || i.model.pot || i.model.lump || i.model.bit ? JSON.stringify(i.model.rope || i.model.pot || i.model.lump || i.model.bit) : `m${(i.model.parts || []).length},${i.model.big || ''}${i.model.n || ''}${(i.model.parts || []).filter((p) => p.shape === 'chip').map((p) => p.size[0])}`) : '')).join('|');
+    const s = items.map((i) => i.id + i.where + (i.pile || '') + (i.model ? (i.model.rope || i.model.pot || i.model.lump || i.model.bit ? JSON.stringify(i.model.rope || i.model.pot || i.model.lump || i.model.bit) : `m${(i.model.parts || []).length},${i.model.big || ''}${i.model.n || ''}${(i.model.parts || []).filter((p) => p.shape === 'chip').map((p) => p.size[0])}`) : '')).join('|');
     if (s === sig) return; sig = s;
     shown.clear();
     for (const g of [hut, tableG]) for (const c of [...g.children]) if (c.userData.item) g.remove(c);
-    const used = { bench: 0, shelf: 0, offered: 0 };
+    const used = { bench: 0, shelf: 0, offered: 0 }, piles = new Map(), size = new THREE.Box3();
     for (const it of items) {
-      const slot = spots[it.where] && spots[it.where][used[it.where]++];
+      // things of the same kind lie one on another in one place (worker/src/piles.js says which)
+      const pile = it.pile && it.where === 'shelf' ? piles.get(it.pile) : null, slot = pile ? pile.slot : spots[it.where] && spots[it.where][used[it.where]++];
       if (!slot) continue;
       if ((it.model && it.model.parts) || it.name) try {
         const mm = buildModel(THREE, it.model, sizeOf(it), it.name || '');
         mm.position.set(slot.x, slot.y, slot.z);
+        if (it.pile && it.where === 'shelf') {
+          const p = pile || { slot, n: 0, y: 0 }, high = size.setFromObject(mm).max.y - slot.y, side = p.n % 2 ? 1 : -1; piles.set(it.pile, p);
+          mm.position.set(slot.x + side * 0.03, slot.y + p.y, slot.z + ((p.n % 3) - 1) * 0.025); p.n++; p.y = Math.min(0.2, p.y + high * 0.6);
+        }
         mm.rotation.y = (hash(it.id) % 360) * 0.0174;
         mm.userData.item = it.id;
         slot.g.add(mm);

@@ -1,18 +1,18 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import { bodyFirst } from './bodyfirst.js?v=20261221zzzzzzzzzzzzg';
-import * as life from './life.js?v=20261221zzzzzzzzzzzzg';
-import { growth } from './growth.js?v=20261221zzzzzzzzzzzzg';
-import { portrait } from './portrait.js?v=20261221zzzzzzzzzzzzg';
+import { bodyFirst } from './bodyfirst.js?v=20261221zzzzzzzzzzzzh';
+import * as life from './life.js?v=20261221zzzzzzzzzzzzh';
+import { growth } from './growth.js?v=20261221zzzzzzzzzzzzh';
+import { portrait } from './portrait.js?v=20261221zzzzzzzzzzzzh';
 import * as THREE from 'three';
-import { plantParts, plantMaterial, KINDS as GROWN } from './plants.js?v=20261221zzzzzzzzzzzzg';
-import { treeById, burntBy } from './trees.js?v=20261221zzzzzzzzzzzzg';
-import { REEDS } from './reeds.js?v=20261221zzzzzzzzzzzzg';
-import { NETTLES } from './nettles.js?v=20261221zzzzzzzzzzzzg';
-import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzzzzzzg';
-import { noteParts, howSaid, noticed, clayNow, happenedAt } from './itemwords.js?v=20261221zzzzzzzzzzzzg';
-import { paint } from './art.js?v=20261221zzzzzzzzzzzzg';
-import { watchButton } from './mindviews.js?v=20261221zzzzzzzzzzzzg';
+import { plantParts, plantMaterial, KINDS as GROWN } from './plants.js?v=20261221zzzzzzzzzzzzh';
+import { treeById, burntBy } from './trees.js?v=20261221zzzzzzzzzzzzh';
+import { REEDS } from './reeds.js?v=20261221zzzzzzzzzzzzh';
+import { NETTLES } from './nettles.js?v=20261221zzzzzzzzzzzzh';
+import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzzzzzzh';
+import { noteParts, howSaid, noticed, clayNow, happenedAt } from './itemwords.js?v=20261221zzzzzzzzzzzzh';
+import { paint } from './art.js?v=20261221zzzzzzzzzzzzh';
+import { watchButton } from './mindviews.js?v=20261221zzzzzzzzzzzzh';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
@@ -56,7 +56,7 @@ const BROKE = (o) => /\bpieces of\b/i.test(o.name || '') && /^(?:[^.]*\. )*Broke
 function itemInfo(id, L) {
   const rows = [], now = [], lies = (L.out || []).find((x) => x.id === id), mine = lies ? null : (L.pack || []).find((x) => x.id === id), kept = lies || mine ? null : ((L.workshop && L.workshop.items) || []).find((x) => x.id === id), o = lies || mine || kept; if (!o) return { title: 'Something small', now: ['It has gone from here.'], rows, single: true };
   const told = !!(o.src && o.src.by && o.src.by !== 'unknown'); const plain = noteParts(o).plain; if (plain) now.push(cap(plain)); if (o.now && !(o.feel && (o.now === o.feel.dry || o.now === `${o.feel.dry} and light`))) now.push(`Right now ${/^(?:two|three|four|five|six|some|a few) /i.test(o.name || '') ? 'they are' : 'it is'} ${o.now.replace(/\bit snaps\b/, /^(?:two|three|four|five|six|some|a few) /i.test(o.name || '') ? 'they snap' : 'it snaps').replace(/\bit breaks\b/, /^(?:two|three|four|five|six|some|a few) /i.test(o.name || '') ? 'they break' : 'it breaks')}.`); now.push(BROKE(o) ? 'It was one stick, and it broke in two while he was working with it.' : o.madeOf && o.madeOf.how ? o.madeOf.how : told ? cap(`${fromWhom(o.src, L)}.`) : ''); if (lies && /^q\d+-/.test(id)) now[now.length - 1] = `It belongs to ${(L.quill && L.quill.name) || 'Quill'}, and lies by his nest.`;
-  if (lies) now.push(o.why ? `Why it is here: “${o.why}”` : o.home ? `It is ${o.place || 'in the burrow'}. He has not said why he keeps it here.` : o.place ? `It is lying ${String(o.place).replace(/\byour\b/g, 'his').replace(/\byou\b/g, 'he')}.` : /^q\d+-/.test(id) ? '' : 'It is lying on the ground. He has not picked it up yet.'); else if (kept) now.push({ bench: 'It is on his workbench.', shelf: 'It is on a shelf in the workshop.', offered: 'It is waiting at the shrine. He has not made up his mind about it.' }[kept.where] || ''); else now.push(o.wv && o.wv.on ? 'He is wearing it.' : 'He is carrying it with him.');
+  if (lies) now.push(o.why ? `Why it is here: “${o.why}”` : o.home ? `It is ${o.place || 'in the burrow'}. He has not said why he keeps it here.` : o.place ? `It is lying ${String(o.place).replace(/\byour\b/g, 'his').replace(/\byou\b/g, 'he')}.` : /^q\d+-/.test(id) ? '' : 'It is lying on the ground. He has not picked it up yet.'); else if (kept) now.push({ bench: 'It is on his workbench.', shelf: kept.pile ? 'It is on a shelf in the workshop, in a pile with others like it.' : 'It is on a shelf in the workshop.', offered: 'It is waiting at the shrine. He has not made up his mind about it.' }[kept.where] || ''); else now.push(o.wv && o.wv.on ? 'He is wearing it.' : 'He is carrying it with him.');
   if (o.full) now.push('There is something in it.'); if (o.leftAt && !o.wild) rows.push([o.leftAt, `${/^where\b/.test(o.place || '') ? 'laid' : 'put'} it ${o.place || (o.home ? 'in the burrow' : 'down here')}`]); const key = String(o.name || '').toLowerCase().replace(/^(a|an|the|some)\s+/, '').slice(0, 16);
   // what he tried with it comes with what came of it, whatever he called it at the time. Reaching for it is left out, since he is said to have picked it up
   // "came across" is only for how he first found it: never for a thing he made or was given, and not for a later one of the same name

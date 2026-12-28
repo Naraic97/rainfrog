@@ -1,5 +1,6 @@
 // What happens at the workshop bench and at the radio. Both only happen while the body is really there doing it,
 // so what the page shows (and what it hears) is what the frog is doing.
+import { pilesOf } from './piles.js';
 import { roomOf } from './sewing.js';
 import { joinsPublic } from './pieces.js';
 import { stuffNow } from './madeof.js';
@@ -560,7 +561,7 @@ export async function radioStep(sim, m, now, env, o = {}) {
 
 // ---------- for the page ----------
 export function workshopPublic(sim, m, now) {
-  const w = m.workshop || emptyWorkshop(m.started || 0);
+  const w = m.workshop || emptyWorkshop(m.started || 0), piles = pilesOf(w.items);
   const r = m.radio || emptyRadio();
   const level = radioLevel(r.listens);
   const act = sim.act;
@@ -568,7 +569,7 @@ export function workshopPublic(sim, m, now) {
   const entry = (e) => ({ at: e.at, band: e.band, station: e.station, country: e.country, title: e.title, thought: e.thought, heard: e.heard, solved: e.solved });
   return {
     voice: m.voice || null,
-    workshop: { items: w.items.map((i) => ({ ...look(i), note: noteNow(i), ...(i.asm ? { joins: joinsPublic(i), asm: undefined } : {}), mix: undefined, mixHow: undefined, madeOf: stuffNow(i) || undefined, now: weathering.conditionOf(i).text, feel: weathering.feelOf(i) })), history: w.history.slice(-10) },
+    workshop: { items: w.items.map((i) => ({ ...look(i), ...(piles.has(i.id) ? { pile: piles.get(i.id) } : {}), note: noteNow(i), ...(i.asm ? { joins: joinsPublic(i), asm: undefined } : {}), mix: undefined, mixHow: undefined, madeOf: stuffNow(i) || undefined, now: weathering.conditionOf(i).text, feel: weathering.feelOf(i) })), history: w.history.slice(-10) },
     radio: {
       level, words: LEVEL_WORDS[level - 1], listens: r.listens, next: untilNext(r.listens),
       keep: r.keep && r.keep.until > now ? { until: r.keep.until } : null,
