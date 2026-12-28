@@ -1,11 +1,6 @@
 // The Radio tab: what is on, every station his radio can pick up, what he has made of what he heard, and the bits he saved. The frog cannot change this file.
-<<<<<<< HEAD
-import { BANDS, LEVEL_AT, LEVEL_WORDS } from './radio.js?v=20261221zzzzzzzzzzzzr';
-import { STATIONS, WAVES, dialText, bandOfStation, longwaveNote } from './dial.js?v=20261221zzzzzzzzzzzzr';
-=======
 import { BANDS, LEVEL_AT, LEVEL_WORDS } from './radio.js?v=20261221zzzzzzzzzzzzs';
-import { STATIONS, WAVES, dialText, bandOfStation } from './dial.js?v=20261221zzzzzzzzzzzzs';
->>>>>>> origin/main
+import { STATIONS, WAVES, dialText, bandOfStation, longwaveNote } from './dial.js?v=20261221zzzzzzzzzzzzs';
 const cap = (t) => { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); }, list = (l) => (l.length < 2 ? l[0] || '' : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`), land = (c) => cap(String(c || '').replace(/^the /, ''));
 const his = (t) => t.replace(/\bitself\b/g, 'himself').replace(/\bits\b/g, 'his').replace(/\bit\b/g, 'he').replace(/^has built/, 'has put up'), more = new Set(), FIRST = 12;
 let set = null;
