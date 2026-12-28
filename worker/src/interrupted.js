@@ -29,7 +29,7 @@ export function rememberInterrupted(m, requests, plannedAt, now) {
 const NEEDS = [
   { value: (n, m) => m.warm ?? 70, low: 46, urgent: life.SHIVERS, words: /\b(?:fire|fires|flame\w*|ember\w*|warm\w*|heat\w*|cold|hearth|tinder|windbreak\w*|wind ?screen\w*|shelter\w*|draught\w*|draft\w*|roof\w*|bedding|insulat\w*|blanket\w*)\b/i },
   { value: (n) => n.belly, low: 35, urgent: 20, words: /\b(?:food|eat\w*|feed\w*|hungry|hunger|forag\w*|hunt\w*|fish\w*|grub\w*|berr\w*|edible|meal\w*|catch\w*)\b/i },
-  { value: (n) => n.rest, low: 22, urgent: 12, words: /\b(?:sleep\w*|rest\w*|bed\w*|nest\w*|mat\w*|cushion\w*)\b/i },
+  { value: (n) => n.rest, low: 22, urgent: 12, words: /\b(?:sleep(?:s|ing|y)?|rest(?:s|ed|ing)?|bed(?:s|ding)?|nest(?:s|ing)?|mat(?:s|ting)?|cushion(?:s|ed|ing)?)\b/i },
   { value: (n, m) => m.water ?? 72, low: 30, urgent: 20, words: /\b(?:drink\w*|water|thirst\w*|soak\w*|rainwater|puddle\w*)\b/i },
 ];
 

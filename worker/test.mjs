@@ -8019,4 +8019,6 @@ test('interrupted handwork is not silenced by ordinary discomfort and recalls wo
   assert.equal(reminder(sim, { ...art, warm: 40 }), 'carve a little picture', 'moderate discomfort does not suppress all other thoughts');
   assert.equal(reminder(sim, { ...art, warm: 30 }), undefined, 'acute unrelated need defers the reminder');
   assert.equal(reminder(sim, { ...m, warm: 30, gifts: [{ id: 'g1' }] }), undefined, 'a note still takes priority');
+  const rest = I.rememberInterrupted(base, [{ intent: 'test the material on the bedrock' }, { intent: 'weave a mat to sleep on' }], T0 - 41 * 60_000, T0);
+  assert.equal(reminder({ ...sim, needs: { ...sim.needs, rest: 10 } }, rest), 'weave a mat to sleep on', 'material and bedrock are not cues for a bed or mat');
 });
