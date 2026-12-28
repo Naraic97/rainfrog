@@ -1,6 +1,6 @@
 // The high peak in the north-west (terrain.js has its shape): the colour of its rock, what lies on it, and the slab that juts out over the path. (The snow on it comes and goes with the weather: snowlie.js.) Plain scenery from a fixed seed,
 // given as it lies now. The frog cannot change this file.
-import { heightAt, peakWay, PEAK } from './terrain.js?v=20261221zzzzzzzzzzzzs';
+import { heightAt, peakWay, PEAK, RILLS } from './terrain.js?v=20261221zzzzzzzzzzzzs';
 import { SHELTERS, PEAK_WAY } from './life.js?v=20261221zzzzzzzzzzzzs';
 import { windy } from './breeze.js?v=20261221zzzzzzzzzzzzs';
 const ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -19,7 +19,7 @@ export function makePeak(THREE, { batch, std, stoneG, grassG }) {
   const spot = () => { const a = rand() * 6.283, r = 1.4 + Math.sqrt(rand()) * (PEAK.r - 0.8), x = PEAK.x + Math.cos(a) * r, z = PEAK.z + Math.sin(a) * r; return { x, z, y: heightAt(x, z), way: peakWay(x, z).d }; };
   const greys = [0x8d8c8e, 0x9b9996, 0x747579, 0xa5a19b, 0x67686d];
   // blocks that have come off it, thickest at the foot, and a few that stand out of the snow
-  const blocks = some(150, 4000, () => { const p = spot(); if (p.way < 1.15 || Math.hypot(p.x - SHELTERS.peak.x, p.z - SHELTERS.peak.z) < 1.7 || p.y < 0.3 || rand() < p.y / 18) return null; let k = 0.2 + rand() * rand() * 0.85; if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => p.y - heightAt(p.x + dx * 0.45 * k, p.z + dz * 0.45 * k) > 0.55 * k + 0.1)) k *= 0.35; if (k > 0.5 && p.way < 1.75 + 0.45 * k) k = 0.48; /* the big ones leave him room to go by */ return { ...p, k, y: p.y + 0.1 * k, sx: k * (1 + rand() * 0.5), sy: k * (0.7 + rand() * 0.7), sz: k, rx: rand() * 0.5, ry: rand() * 6, rz: rand() * 0.5, c: pick(greys) }; });
+  const blocks = some(150, 4000, () => { const p = spot(); if (p.way < 1.15 || Math.hypot(p.x - PEAK.x + 1.1, p.z - PEAK.z - 7) < 1.8 || Math.hypot(p.x - SHELTERS.peak.x, p.z - SHELTERS.peak.z) < 1.7 || p.y < 0.3 || rand() < p.y / 18) return null; let k = 0.2 + rand() * rand() * 0.85; if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => p.y - heightAt(p.x + dx * 0.45 * k, p.z + dz * 0.45 * k) > 0.55 * k + 0.1)) k *= 0.35; if (k > 0.5 && p.way < 1.75 + 0.45 * k) k = 0.48; /* the big ones leave him room to go by */ return { ...p, k, y: p.y + 0.1 * k, sx: k * (1 + rand() * 0.5), sy: k * (0.7 + rand() * 0.7), sz: k, rx: rand() * 0.5, ry: rand() * 6, rz: rand() * 0.5, c: pick(greys) }; });
   for (const b of blocks) if (b.k > 0.5) solids.push({ x: b.x, z: b.z, r: 0.45 * b.k }); batch(stoneG, std(0xffffff, { vertexColors: true }), blocks, true);
   const scree = some(700, 8000, () => { const p = spot(); return p.way < 0.35 || p.y < 0.5 || p.y > 12 ? null : { ...p, y: p.y + 0.02, sx: 0.04 + rand() * rand() * 0.14, sy: 0.04 + rand() * 0.06, sz: 0.05 + rand() * 0.08, ry: rand() * 6, c: pick(greys) }; }); batch(stoneG, std(0xffffff, { vertexColors: true }), scree, true);
   // short dry grass in the cracks, as far up as anything grows
@@ -30,6 +30,8 @@ export function makePeak(THREE, { batch, std, stoneG, grassG }) {
     const slab = (w, h, d, n) => { const g = new THREE.BoxGeometry(w, h, d, 5, 2, 5), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i), j = (a) => 0.09 * Math.sin(X * 3.1 * a + Y * 5.3 + Z * 4.7 * a + n * a), edge = Math.max(0, Z / d + 0.1), k = 1 - 0.35 * (2 * X / w) ** 4 * edge; p.setXYZ(i, X * k + j(1), Y * (1 - 0.75 * edge) + j(1.7) * 0.8, Z * (1 - 0.16 * (2 * X / w) ** 2) + j(2.3)); } g.computeVertexNormals(); return g; };
     const put = (g, t) => { const o = new THREE.Mesh(g, std(t.c, { flatShading: true })); o.position.set(t.x, t.y, t.z); o.rotation.set(t.rx, Math.PI / 2 - out + (t.turn || 0), 0, 'YXZ'); o.castShadow = o.receiveShadow = true; over.add(o); };
     put(slab(3.2, 0.85, 3.2, 1), { ...at(0, -0.75, 2.1), rx: 0.08, c: 0x918f8a }); put(slab(2.4, 0.8, 2.1, 4), { ...at(-0.25, -1.25, 2.72), rx: 0.14, turn: 0.15, c: 0x9b9994 }); }
+  // the old ice the water comes from: grey-white, dirty at its edges, lying in shaded clefts high on the south face
+  batch(new THREE.IcosahedronGeometry(0.5, 1), std(0xffffff, { roughness: 0.25, flatShading: true }), RILLS.slice(0, 2).flatMap(([q]) => Array.from({ length: 12 }, (_, i) => { const a = i * 2.4, r = 0.17 * Math.sqrt(i), x = q.x + Math.cos(a) * r, z = q.z + Math.sin(a) * r * 0.7, k = 1.1 - i * 0.05; return { x, z, y: heightAt(x, z) + 0.05, sx: k, sy: k * 0.34, sz: k * 0.8, ry: a, c: i % 4 === 3 ? 0xa9b4b8 : i % 2 ? 0xd4ecf4 : 0xeaf7fb }; })));
   return { solids, over };
 }
 // the marks the hare left in the snow along the path (worker/src/hare.js says where they start): two long ones side by side in front, two small ones behind, and then a leap

@@ -2,7 +2,7 @@
 // When much snow melts at once, or rain keeps on falling on ground that can hold no more, the stream comes over its banks and the marsh spreads. When the water drops it leaves silt
 // behind, and for some days things come up thickly (stock.js). He is told only what he sees of it.
 import { airAt, kindOf } from './weathering.js';
-import { STREAM, streamAt, heightAt, POND, MARSH_POOLS, lakeOut, brookAt } from '../../docs/terrain.js';
+import { STREAM, streamAt, heightAt, POND, MARSH_POOLS, lakeOut, brookAt, FALLS } from '../../docs/terrain.js';
 import * as life from '../../docs/life.js';
 const clamp = (v) => Math.min(1, Math.max(0, v)), r2 = (v) => Math.round(v * 100) / 100, HOUR = 3600_000;
 export const BURST = 5; // how much rain has to have gone into the ground before the spring under the rocks breaks out
@@ -29,6 +29,8 @@ export function waterStep(sim, m, now, keep = 400) {
   let out = m.out, events = m.events || [];
   const p = life.pose(sim, now), near = (id) => Math.hypot(life.PLACES[id].x - p.x, life.PLACES[id].z - p.z) < 3.5, say = (label) => { events = [...events, { t: now, kind: 'weathered', label, text: null }].slice(-keep); };
   if (flood >= 0.3 && (s.flood || 0) < 0.3 && (near('stream') || near('marsh')) && !p.sleeping) say('the water came up over its banks');
+  // the first time he comes on the old ice where the stream begins (nothing tells him it is there)
+  let source = m.source; if (!source && !p.sleeping && !life.atSail(sim) && Math.hypot(FALLS.foot.x - p.x, FALLS.foot.z - p.z) < 3.2) { source = now; events = [...events, { t: now, kind: 'found', label: 'found where the running water comes from: a waterfall on the steep of the mountain', text: 'Two thin streams come down from old ice high up, meet, and drop into a pool.' }].slice(-keep); }
   // a light thing left in running water does not stay: it goes down to the marsh. A flood takes what lies near the banks as well
   out = (out || []).map((i) => {
     if (!i.carried && !i.setAt && ((i.place === 'stream' && level > 0.12 && now - (i.leftAt || now) > 0.7 * HOUR) || (flood >= 0.3 && Number.isFinite(i.x) && streamAt(i.x, i.z).d < 0.8 + 1.4 * flood)) && FLOATS.has(kindOf(i.name).id)) { const q = MARSH_POOLS[1]; return { ...i, place: 'marsh', x: r2(q.x - 0.9), z: r2(q.z + 0.4), carried: true }; }
@@ -36,7 +38,7 @@ export function waterStep(sim, m, now, keep = 400) {
     if (i.carried && near('marsh')) { say(`found ${i.name} lying at the edge of a pool, a long way from where I left it`); const { carried, lost, ...rest } = i; return { ...rest, at2: 'at the edge of a pool', leftAt: now }; }
     return i;
   });
-  return { sim: { ...sim, flow: r2(level) }, m: { ...m, stream, ...(m.out ? { out } : {}), events, channels: runWater(m.channels, stream) } };
+  return { sim: { ...sim, flow: r2(level) }, m: { ...m, stream, ...(m.out ? { out } : {}), events, ...(source ? { source } : {}), channels: runWater(m.channels, stream) } };
 }
 // how far the water gets along each channel: it comes in at the first end, and stops where the floor of the channel stands higher than it does
 export const DEEP = 0.3;
@@ -88,6 +90,7 @@ export function waterLines(sim, m, now) {
     else if (banks && s.silt && now - s.silt < 3 * 24 * HOUR) out.push('A skin of fine wet silt lies over the grass where the water was, and the stems are all laid one way.');
     if (banks && s.flush > 0.35 && !(s.flood >= 0.2) && ((m.weather || {}).tempC ?? 8) > 4) out.push('New shoots are coming up thickly along here.');
   }
+  if (Math.hypot(FALLS.foot.x - p.x, FALLS.foot.z - p.z) < 4.5) out.push('Above, two thin streams come down the rock from old ice, grey and white in a shaded cleft, meet, and fall into a pool. The water runs on from there.');
   for (const c of m.channels || []) if (Math.hypot(c.pts.at(-1).x - p.x, c.pts.at(-1).z - p.z) < 5) out.push(`The channel you dug is ${c.wet >= c.pts.length ? 'full of water to its end' : c.wet > 1 ? 'wet only part of the way' : 'dry'}.`);
   return out;
 }

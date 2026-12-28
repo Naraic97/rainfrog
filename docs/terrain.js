@@ -158,8 +158,8 @@ export const lakeOut = (x, z) => { const dx = (x - LAKE.x) / LAKE.rx, dz = (z - 
 export const LEANER = { x: NOW.heath.x - 1.9, z: NOW.heath.z - 1.5, r: 1.1 }, ALDER = { x: NOW.lake.x + 2.3, z: NOW.lake.z - 1.9 };
 // a brook: smooth through the points, each step of it a little lower than the last. [x, z, how high the water stands there]
 const course = (L) => { const at = (i) => L[Math.max(0, Math.min(L.length - 1, i))], out = []; for (let i = 0; i < L.length - 1; i++) for (let k = 0; k < 7; k++) { const t = k / 7, [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)], f = (j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3); out.push({ x: f(0), z: f(1), y: b[2] + (c[2] - b[2]) * t }); } out.push({ x: L.at(-1)[0], z: L.at(-1)[1], y: L.at(-1)[2] }); return out; };
-export const BROOKS = [course([[-32.9, -0.66, 0.62], [-33.5, 1.74, 0.46], [-34.6, 4.14, 0.34], [-34.8, 6.78, 0.24], [-33.9, 9.42, 0.14], [-33.7, 12.18, 0.06]]), course([[-30.81, 19.8, 0.05], [-30.17, 21.7, -0.02], [-31.2, 22.9, -0.1], [-30.3, 24.9, -0.2], [-29.2, 27.1, -0.32], [-28.6, 29.3, -0.43], [-28, 31.5, -0.45]])];
-export const brookAt = (x, z) => { let best = { d: 99, y: 0, k: 0, n: 0 }; if (x > -23 || x < -46 || z < -3 || z > 40) return best; BROOKS.forEach((B, n) => { const s = streamAt(x, z, B); if (s.d < best.d) best = { ...s, n }; }); return best; };
+export const BROOKS = [course([[-35.3, -20.8, 1.3], [-36.2, -16, 1.05], [-35.2, -10.5, 0.85], [-33.7, -4.8, 0.7], [-32.9, -0.66, 0.62], [-33.5, 1.74, 0.46], [-34.6, 4.14, 0.34], [-34.8, 6.78, 0.24], [-33.9, 9.42, 0.14], [-33.7, 12.18, 0.06]]), course([[-30.81, 19.8, 0.05], [-30.17, 21.7, -0.02], [-31.2, 22.9, -0.1], [-30.3, 24.9, -0.2], [-29.2, 27.1, -0.32], [-28.6, 29.3, -0.43], [-28, 31.5, -0.45]]), course([[-26.55, -14.6, 1.95], [-26.3, -13, 1.6], [-25.4, -11.8, 1.15], [-24.8, -11.2, 0.85]])];
+export const brookAt = (x, z) => { let best = { d: 99, y: 0, k: 0, n: 0 }; if (x > -18 || x < -46 || z < -24 || z > 40) return best; BROOKS.forEach((B, n) => { const s = streamAt(x, z, B); if (s.d < best.d) best = { ...s, n }; }); return best; };
 // The high peak in the north-west: bare rock, more than four times as high as the high ridge that runs up to its foot and one narrow way that winds up round it to a small level top.
 export { PEAK, PEAK_WAY };
 const peakSide = (r) => PEAK.h * (1 - Math.min(1, Math.max(0, r - 0.6) / (PEAK.r - 0.6))) ** 1.35;
@@ -174,8 +174,22 @@ function peak(x, z, h) {
   // under the overhang the path widens into a level place, cut back into the side
   const s = SHELTERS.peak, e = Math.hypot(x - s.x, z - s.z), lvl = 1 - smooth(1.05, 1.6, e); return lvl > 0 ? h * (1 - lvl) + (PEAK_WAY[117].y + 0.12) * lvl : h;
 }
+// The mountain does not stand by itself: uneven shoulders of rock run out from it, the longest down into the high ridge. [x, z, how high the crest stands, how wide]
+const SHOULDERS = [[[-24, -17.5, 4.2, 2.6], [-23, -13.8, 2.6, 2.2], [-23.2, -11, 1.3, 3], [-23.8, -7, 2.2, 2]], [[-22, -20, 3.6, 2.6], [-18.6, -22.4, 2, 2.2], [-15.6, -24, 0.3, 1.8]], [[-30, -25, 3.2, 2.4], [-33, -27.4, 1.8, 2.2], [-36, -28.6, 0.2, 1.8]]];
+function shoulders(x, z, h) {
+  if (x > -11 || z > 1 || z < -31) return h; let top = h;
+  for (const L of SHOULDERS) for (let i = 0; i < L.length - 1; i++) { const [ax, az, ah, aw] = L[i], [bx, bz, bh, bw] = L[i + 1], dx = bx - ax, dz = bz - az, u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))), d = Math.hypot(ax + dx * u - x, az + dz * u - z), w = (aw + (bw - aw) * u) * (1 + 0.22 * Math.sin(x * 1.1 - z * 0.7) + 0.12 * Math.sin(x * 2.3 + z * 1.9));
+    if (d < w * 2.2) top = Math.max(top, (ah + (bh - ah) * u) * (1 + 0.14 * Math.sin(x * 1.7 + z * 1.3)) * Math.exp(-1.3 * (d / w) ** 2)); }
+  return top;
+}
+// The stream's beginning, high on the steep face: two threads of water come from old ice in a shaded cleft, meet, and go over a drop into a pool. The other side of the mountain sheds its water west, past the heath to the lake.
+const round = (a, r) => ({ x: PEAK.x + Math.cos(a) * r, z: PEAK.z + Math.sin(a) * r });
+export const RILLS = [[[1.3, 3.3], [1.47, 4.2], [1.64, 5.1], [1.72, 5.9]], [[2.22, 3.3], [2.02, 4.2], [1.83, 5.1], [1.72, 5.9]], [[3.25, 4.6], [3.05, 6.4], [3.12, 8.4], [3.0, 10.2]]].map((L) => L.map(([a, r]) => round(a, r)));
+// (at the saddle it sinks among the stones, and comes up again as the spring at the head of the stream)
+export const SINK = { x: -24.8, z: -11.2 };
+export const FALLS = { lip: round(1.72, 5.9), pool: round(1.72, 7.7), foot: round(1.69, 11.4) };
 function west(x, z, h) {
-  h = peak(x, z, h); if (x > -15) return h; const roll = 0.09 * Math.sin(x * 0.9 + 0.4) * Math.cos(z * 0.8) + 0.06 * Math.sin(x * 1.7 - z * 1.3);
+  h = peak(x, z, shoulders(x, z, h)); if (x > -15) return h; const roll = 0.09 * Math.sin(x * 0.9 + 0.4) * Math.cos(z * 0.8) + 0.06 * Math.sin(x * 1.7 - z * 1.3);
   // the heath: a broad low back, humped, that falls away to the sea
   const d = Math.hypot(x - HEATH.x, (z - HEATH.z) * 0.72), up = 1 - smooth(2.2, 7.4, d); if (up > 0) { const flat = smooth(1, 2.6, Math.hypot(x - HEATH.x, z - HEATH.z)) * smooth(0.6, 2, Math.hypot(x - LEANER.x, z - LEANER.z)); h = Math.max(h, 0) * (1 - 0.35 * up) + up * (0.62 + flat * (roll * 1.6 + 0.1)); }
   // two low rises behind the lake, so that it lies in a hollow

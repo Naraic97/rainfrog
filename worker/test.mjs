@@ -7580,3 +7580,13 @@ test('a try that sows seeds goes through with other things in his pack', async (
   const r = await B.resolveTry(at(1, 2), m, { ids: ['p1'], intent: 'press the seeds into the soil' }, T0, {}, null, async () => { throw new Error('off'); });
   assert.ok(!r.problem, r.problem); assert.deepEqual(r.m.pack.map((i) => i.id), ['p2']); assert.equal(r.m.creations.length, 1);
 });
+
+test('the stream begins as a waterfall on the mountain, and he is told of it only when he stands below it', async () => {
+  const { waterStep, waterLines } = await import('./src/water.js'), T = await import('../docs/terrain.js'), life = await import('../docs/life.js'), at = Date.now();
+  assert.ok(!life.steepAt(T.FALLS.foot), 'he can get there');
+  const B = T.BROOKS[2]; assert.ok(Math.hypot(B.at(-1).x - T.SINK.x, B.at(-1).z - T.SINK.z) < 0.1 && B[0].y > B.at(-1).y, 'it runs down to where it sinks among the stones');
+  for (const [a, b] of [[T.RILLS[0], T.RILLS[1]]]) assert.ok(Math.hypot(a.at(-1).x - b.at(-1).x, a.at(-1).z - b.at(-1).z) < 0.01, 'the two threads meet at the top of the fall');
+  const here = { ...life.initialState(at), pos: { ...T.FALLS.foot }, act: null }, away = { ...here, pos: { x: 5, z: -4 } };
+  assert.doesNotMatch(waterLines(away, {}, at).join(' '), /old ice/); assert.match(waterLines(here, {}, at).join(' '), /old ice/);
+  const m = waterStep(here, { events: [] }, at).m; assert.ok(m.source); assert.equal(waterStep(here, m, at + 3600_000).m.events.filter((e) => /waterfall/.test(e.label)).length, 1);
+});
