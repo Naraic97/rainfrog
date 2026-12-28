@@ -146,13 +146,32 @@ CURATED.faraway.push(...UK.filter((u) => !CURATED.faraway.some((x) => x.name ===
 // two that keep the spot they really have on FM: LBC in London, and Greatest Hits Radio in the West Midlands
 CURATED.faraway.push(GLOBAL('LBC', 'LBCLondon', 'talk'), U('Greatest Hits Radio', 'https://stream-mz.planetradio.co.uk/net2national.aac', 'oldies'));
 
+// Long wave. Each sits on the frequency it really has, or had: `lw` says which. Whatever became of the transmitter, the station itself still
+// sends its programmes over the internet, and that is what is heard here. (Dates checked December 2026.)
+const L = (freq, name, url, country, genre, active, lw) => ({ ...S(name, url, country, genre), lw: { freq, active, text: lw } });
+const LONGWAVE = [
+  L(153, 'Radio Romania Antena Satelor', 'https://stream4.srr.ro:8443/antena-satelor', 'Romania', 'folk', true, 'still sent out on long wave, from Bod'),
+  L(162, 'France Inter', 'https://icecast.radiofrance.fr/franceinter-midfi.mp3', 'France', 'talk', false, 'was on long wave until the end of 2016'),
+  L(171, 'Médi 1', 'https://cdn.live.easybroadcast.io/live/83_medi1radio-maghreb_8s9i4bn/playlist.m3u8', 'Morocco', 'eclectic', false, 'was on long wave until September 2026'),
+  L(183, 'Europe 1', 'https://stream.europe1.fr/europe1.mp3', 'France', 'talk', false, 'was on long wave until the end of 2019'),
+  L(216, 'RMC France', 'https://audio.bfmtv.com/rmcradio_128.mp3', 'France', 'talk', false, 'was on long wave until March 2020'),
+  L(225, 'Polskie Radio Jedynka', 'https://stream11.polskieradio.pl/pr1/pr1.sdp/playlist.m3u8', 'Poland', 'talk', true, 'still sent out on long wave, from Solec Kujawski'),
+  L(243, 'DR P1', 'https://live-icy.gss.dr.dk/A/A03H.mp3', 'Denmark', 'talk', false, 'was on long wave until the end of 2023'),
+  L(252, 'Radio Algérie Chaîne 3', 'https://webradio1.tda.dz:8001/Chaine3_64K.mp3', 'Algeria', 'eclectic', true, 'still sent out on long wave, from Tipaza'),
+  L(270, 'Czech Radio Radiožurnál', 'https://rozhlas.stream/radiozurnal_aac_128.aac', 'the Czech Republic', 'talk', false, 'was on long wave until the end of 2021'),
+];
+CURATED.faraway.push(...LONGWAVE);
+// what became of a station's place on long wave, for whoever is looking at the list
+const LW_TEXT = { 'BBC Radio 4': { freq: 198, active: false, text: 'was on long wave until June 2026' }, ...Object.fromEntries(LONGWAVE.map((s) => [s.name, s.lw])) };
+export const longwaveNote = (name) => LW_TEXT[name] || null;
+
 export const WAVES = {
   LW: { name: 'LW', unit: 'kHz', min: 153, max: 279, step: 1, lock: 3 },
   MW: { name: 'MW', unit: 'kHz', min: 531, max: 1602, step: 9, lock: 8 },
   FM: { name: 'FM', unit: 'MHz', min: 87.5, max: 108, step: 0.1, lock: 0.15 },
   SW: { name: 'SW', unit: 'MHz', min: 5.9, max: 21.5, step: 0.05, lock: 0.1 },
 };
-const REAL = { 'BBC Radio 4': ['LW', 198], 'BBC World Service': ['MW', 648], LBC: ['FM', 97.3], 'Greatest Hits Radio': ['FM', 105.2] };
+const REAL = { 'BBC Radio 4': ['LW', 198], 'BBC World Service': ['MW', 648], LBC: ['FM', 97.3], 'Greatest Hits Radio': ['FM', 105.2], ...Object.fromEntries(LONGWAVE.map((s) => [s.name, ['LW', s.lw.freq]])) };
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 // which wave a station is on
 const BASE_ONLY = new Set(['music', 'history', 'nature', 'sky', 'deep'].flatMap((b) => CURATED[b].map((s) => s.name)));
@@ -176,13 +195,31 @@ export const STATIONS = UNIQUE.map((s) => {
 });
 // a station that sat where one with a real spot belongs moves up to the free end of the dial
 { const real = STATIONS.filter((s) => s.wave === 'FM' && REAL[s.name]), fm = STATIONS.filter((s) => s.wave === 'FM'); let end = Math.max(...fm.map((s) => s.freq)); for (const s of fm) if (!REAL[s.name] && real.some((r) => Math.abs(r.freq - s.freq) < 0.25)) { end = Math.round((end + 0.4) * 10) / 10; s.freq = end; } }
-// a station from the open directory has no fixed spot: it gets one from its name, on a finer grid so it rarely lands on another
-export function freqFor(s) {
-  const known = STATIONS.find((x) => x.name === s.name);
+// Stations he comes across in the open directory. Each gets a spot of its own the first time and keeps it (it is stored with the station), and it never
+// sits on another: the place its name points to if that is free, or the nearest free one after it. One from abroad comes in on short wave, as they all do.
+export const MAX_DISCOVERIES = 96;
+const GRID = { FM: { from: 87.6, step: 0.1, n: 204, gap: 0.2, dp: 1 }, SW: { from: 5.95, step: 0.05, n: 311, gap: 0.1, dp: 2 }, MW: { from: 531, step: 9, n: 120, gap: 9, dp: 0 } };
+const at = (g, k) => Number((g.from + k * g.step).toFixed(g.dp)), keyOf = (n) => String(n || '').trim().toLowerCase();
+const named = (name, extra) => STATIONS.find((x) => x.name === name) || extra.find((x) => keyOf(x.name) === keyOf(name));
+const atHome = (s) => !s.country || /^(the )?united kingdom/i.test(s.country);
+// where a name points to on the dial, taken or not
+const pointsTo = (s) => (atHome(s) ? { wave: 'FM', freq: 88.05 + (hash(s.name) % 398) * 0.05 } : { wave: 'SW', freq: 5.95 + (hash(s.name) % 270) * 0.05 });
+const freeOn = (wave, near, all) => {
+  const g = GRID[wave], held = all.filter((x) => (x.wave || 'FM') === wave).map((x) => x.freq), first = Math.min(g.n - 1, Math.max(0, Math.round((near - g.from) / g.step)));
+  for (let k = 0; k < g.n; k++) { const f = at(g, (first + k) % g.n); if (held.every((h) => Math.abs(h - f) >= g.gap - 1e-6)) return { wave, freq: f }; }
+  return null;
+};
+export function spotFor(s, extra = []) {
+  const known = named(s.name, extra); if (known) return { wave: known.wave, freq: known.freq };
+  const p = pointsTo(s), all = [...STATIONS, ...extra], other = p.wave === 'FM' ? 'SW' : 'FM';
+  return freeOn(p.wave, p.freq, all) || freeOn('MW', 531 + 9 * (hash(s.name) % 120), all) || freeOn(other, GRID[other].from + (hash(s.name) % GRID[other].n) * GRID[other].step, all);
+}
+// a station that is on neither list still has a place its name points to
+export function freqFor(s, extra = []) {
+  const known = named(s.name, extra);
   if (known) return { wave: known.wave, freq: known.freq };
-  // one from another country comes in on short wave, like the rest of them
-  if (s.country && !/^(the )?united kingdom/i.test(s.country)) { let f = 5.95 + (hash(s.name) % 270) * 0.05; for (let k = 0; k < 20 && STATIONS.some((x) => x.wave === 'SW' && Math.abs(x.freq - f) < 0.11); k++) f += 0.05; return { wave: 'SW', freq: Math.round(f * 100) / 100 }; }
-  return { wave: 'FM', freq: Math.round((88.05 + (hash(s.name) % 398) * 0.05) * 100) / 100 };
+  if (!atHome(s)) { let f = pointsTo(s).freq; for (let k = 0; k < 20 && STATIONS.some((x) => x.wave === 'SW' && Math.abs(x.freq - f) < 0.11); k++) f += 0.05; return { wave: 'SW', freq: Math.round(f * 100) / 100 }; }
+  return { wave: 'FM', freq: Math.round(pointsTo(s).freq * 100) / 100 };
 }
 export const dialText = (wave, freq) => `${wave === 'FM' ? Number(freq).toFixed(1) : wave === 'SW' ? Number(freq).toFixed(2) : Math.round(freq)} ${WAVES[wave].unit} ${wave}`;
 // what the dial is on at a given setting: a station if it is within the lock range, otherwise null (static)

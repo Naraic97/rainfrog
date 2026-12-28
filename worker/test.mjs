@@ -1358,9 +1358,9 @@ test('dial: every station has one fixed spot, Radio 4 is on 198 kHz long wave, a
   const fm = dial.STATIONS.filter((s) => s.wave === 'FM').map((s) => s.freq).sort((a, b) => a - b);
   for (let i = 1; i < fm.length; i++) assert.ok(fm[i] - fm[i - 1] >= 0.29, `stations are spread out ${fm[i - 1]} ${fm[i]}`);
   assert.equal(dial.stationAtDial('LW', 199).name, 'BBC Radio 4');
-  assert.equal(dial.stationAtDial('LW', 230), null, 'between stations is static');
+  assert.equal(dial.stationAtDial('LW', 234), null, 'between stations is static');
   assert.equal(dial.stationAtDial('FM', fm[3]).freq, fm[3]);
-  assert.ok(dial.signalAt('LW', 198) > 0.99 && dial.signalAt('LW', 230) === 0);
+  assert.ok(dial.signalAt('LW', 198) > 0.99 && dial.signalAt('LW', 234) === 0);
   assert.equal(dial.dialText('LW', 198), '198 kHz LW'); assert.equal(dial.dialText('FM', 93.5), '93.5 MHz FM');
 });
 
@@ -7613,4 +7613,100 @@ test('a talk has room to be thought over and written out; every other asking has
   const o = await M.folkTalk(sim, m, T, env(none), model);
   assert.equal(sent.length, 1, 'said whole the first time'); assert.equal(sent[0].max_tokens, 8000); assert.equal(sent[0].output_config, undefined, 'and thought over as much as ever'); assert.equal(o.m.folkTalk.lines.length, 8); assert.equal(o.m.folkTalk.topic, 'going round');
   const r = await brain.ask('s', 'u', env(none), model, { job: 'thought' }); assert.equal(sent[1].max_tokens, 3000); assert.equal(r.text, null);
+});
+
+// ---- long wave, and the stations he comes across ----
+const dirList = (n, from = 0, more = {}) => Array.from({ length: n }, (_, i) => ({ name: `Hill Station ${from + i}`, url_resolved: `https://found.example/s${from + i}`, country: 'Japan', codec: 'MP3', bitrate: 128, tags: 'folk', ...more }));
+const audioReply = () => new Response(new Uint8Array(64), { status: 200, headers: { 'content-type': 'audio/mpeg' } });
+const seededRnd = (n = 7) => () => { n = (n * 9301 + 49297) % 233280; return n / 233280; };
+
+test('long wave: every station sits on the frequency it really has or had, the closed ones say so, and nothing that was on the dial has moved', async () => {
+  const want = { 153: 'Radio Romania Antena Satelor', 162: 'France Inter', 171: 'Médi 1', 183: 'Europe 1', 198: 'BBC Radio 4', 216: 'RMC France', 225: 'Polskie Radio Jedynka', 243: 'DR P1', 252: 'Radio Algérie Chaîne 3', 270: 'Czech Radio Radiožurnál' };
+  assert.equal(dial.STATIONS.filter((s) => s.wave === 'LW').length, 10);
+  for (const [f, n] of Object.entries(want)) { assert.equal(dial.stationAtDial('LW', Number(f)).name, n); const lw = dial.longwaveNote(n); assert.equal(lw.freq, Number(f)); assert.equal(lw.active, [153, 225, 252].includes(Number(f)), n); assert.match(lw.text, lw.active ? /^still/ : /^was on long wave until/); }
+  assert.equal(dial.longwaveNote('FIP'), null);
+  const { readFileSync } = await import('node:fs'), was = JSON.parse(readFileSync(new URL('./fixtures/dial-spots.json', import.meta.url), 'utf8'));
+  assert.equal(was.length, 153); for (const [n, w, f] of was) { const s = dial.STATIONS.find((x) => x.name === n); assert.deepEqual([s && s.wave, s && s.freq], [w, f], n); }
+});
+
+test('found stations: 96 of them each get a spot of their own, whatever land they are from, and nobody loses theirs', () => {
+  for (const country of ['Japan', 'the United Kingdom', '']) {
+    const have = []; for (let i = 0; i < dial.MAX_DISCOVERIES; i++) { const s = { name: `Far Place ${i}`, country }; const p = dial.spotFor(s, have); assert.ok(p, `${country} ${i}`); have.push({ ...s, ...p }); }
+    for (const s of [...have, ...dial.STATIONS]) { assert.equal(dial.stationAtDial(s.wave, s.freq, have).name, s.name); assert.equal(dial.stationAtDial(s.wave, parseFloat(dial.dialText(s.wave, s.freq)), have).name, s.name, 'and by the number that is shown'); const w = dial.WAVES[s.wave]; assert.ok(s.freq >= w.min && s.freq <= w.max); }
+    assert.ok(!have.some((s) => s.wave === 'LW'));
+    assert.deepEqual(dial.spotFor({ name: 'Far Place 3', country }, have), { wave: have[3].wave, freq: have[3].freq }, 'the same one is where it was');
+  }
+});
+
+test('directory: adverts for machines are not stations, and lands are called what the rest of the dial calls them', async () => {
+  const l = await rr.searchStations('folk', '', async () => new Response(JSON.stringify([{ ...dirList(1)[0], name: '- - Hill Folk', country: 'The United States Of America' }, { ...dirList(1)[0], name: 'Embla Ollama running P11434' }, { ...dirList(1)[0], name: '***' }, { ...dirList(1)[0], name: 'Moor FM', country: 'The United Kingdom Of Great Britain And Northern Ireland' }]), { status: 200 }));
+  assert.deepEqual(l.map((s) => [s.name, s.country]), [['Hill Folk', 'the United States'], ['Moor FM', 'the United Kingdom']]);
+});
+
+test('directory: when one server is down or talks nonsense the next is asked, and the good one is remembered', async () => {
+  const asked = []; let bad = [0, 1];
+  const f = async (u) => { const k = rr.MIRRORS.findIndex((m) => String(u).startsWith(m)); asked.push(k); if (bad.includes(k)) { if (k % 2) return new Response('{"oops":1}', { status: 200 }); throw new Error('down'); } return new Response(JSON.stringify(dirList(3)), { status: 200 }); };
+  assert.equal((await rr.searchStations('folk', 'JP', f)).length, 3); assert.ok(asked.includes(2));
+  asked.length = 0; await rr.searchStations('folk', 'JP', f); assert.deepEqual(asked, [2]);
+  bad = [0, 1, 2]; await assert.rejects(rr.searchStations('folk', 'JP', f));
+  bad = [1, 2]; await rr.searchStations('folk', 'JP', f);
+});
+
+test('found stations: at most four in an hour, each tried first, none twice, and 96 kept with what he has heard never lost', async () => {
+  let n = 0, tried = []; const f = async (u) => { if (/radio-browser/.test(u)) { n += 20; return new Response(JSON.stringify([...dirList(20, n), { ...dirList(1)[0], name: 'FIP', url_resolved: 'https://other.example/fip' }]), { status: 200 }); } tried.push(u); return /[05]$/.test(u) ? new Response('gone', { status: 404 }) : audioReply(); };
+  const rnd = seededRnd(), o = { bands: ['music', 'faraway'], far: true }; let r = { ...radio.emptyRadio(), listens: 30 };
+  let found = 0; for (let i = 0; i < 6; i++) { const d = await rr.discover(r, T0 + i * 60_000, rnd, f, o); r = d.radio; found += d.fresh.length; assert.ok(d.fresh.every((s) => d.real.has(s.name))); }
+  assert.equal(found, 4); assert.equal(rr.findsLeft(r, T0 + 10 * 60_000), 0); assert.equal(rr.findsLeft(r, T0 + 2 * 3600_000), 4);
+  const asked = tried.length; await rr.discover(r, T0 + 20 * 60_000, rnd, f, o); assert.equal(tried.length, asked, 'nothing is asked for once the hour is used up');
+  const first = r.discoveries[0], spots = () => new Map(r.discoveries.map((s) => [s.name, `${s.wave}${s.freq}`])); r = { ...r, tuned: { [first.name]: [2, T0] } };
+  let before = spots(); for (let h = 2; h < 60; h++) { r = (await rr.discover(r, T0 + h * 3600_000 + h * 1000, rnd, f, o)).radio; const now = spots(); for (const [k, v] of before) if (now.has(k)) assert.equal(now.get(k), v, 'a station never moves'); before = now; assert.ok(r.discoveries.length <= 96); }
+  assert.equal(r.discoveries.length, 96); assert.ok(r.discoveries.some((s) => s.name === first.name)); assert.ok(!r.discoveries.some((s) => s.name === 'FIP'));
+  assert.equal(new Set(r.discoveries.map((s) => `${s.wave}${s.freq}`)).size, 96); assert.equal(new Set(r.discoveries.map((s) => s.url)).size, 96);
+  // all heard: nothing is thrown away, and no more are taken in
+  const all = { ...r, tuned: Object.fromEntries(r.discoveries.map((s) => [s.name, [1, T0]])) }, d = await rr.discover(all, T0 + 90 * 3600_000, rnd, f, o); assert.deepEqual(d.radio.discoveries, r.discoveries);
+  // without the better aerial only what is sent from near by turns up
+  const urls = []; await rr.discover(radio.emptyRadio(), T0, rnd, async (u) => { urls.push(String(u)); return new Response('[]', { status: 200 }); }, { bands: ['music'], far: false }); assert.ok(urls.length && urls.every((u) => /countrycode=GB/.test(u)));
+});
+
+test('a found station that will not play is left alone a while, longer each time, and is forgiven when it answers', () => {
+  let r = { ...radio.emptyRadio(), discoveries: [{ name: 'Far Hum', url: 'https://x.example/h', wave: 'SW', freq: 6.1, band: 'music', at: T0 }] };
+  r = rr.noteAnswer(r, { name: 'Far Hum' }, false, T0); assert.ok(rr.resting(r.discoveries[0], T0 + 3600_000)); assert.ok(!rr.resting(r.discoveries[0], T0 + 7 * 3600_000));
+  const twice = rr.noteAnswer(r, { name: 'Far Hum' }, false, T0); assert.ok(twice.discoveries[0].restUntil > r.discoveries[0].restUntil);
+  assert.equal(rr.noteAnswer(twice, { name: 'Far Hum' }, true, T0).discoveries[0].fails, undefined); assert.equal(rr.noteAnswer(r, { name: 'FIP' }, false, T0), r);
+});
+
+test('playlists: a live one is a station, a dead, finished or false one is not, and a dropped first knock is tried again', async () => {
+  const pages = { 'https://p.example/a/playlist.m3u8': '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nchunks.m3u8', 'https://p.example/a/chunks.m3u8': '#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:6,\n1.aac\n#EXTINF:6,\n2.aac', 'https://p.example/old.m3u8': '#EXTM3U\n#EXTINF:6,\n1.aac\n#EXT-X-ENDLIST', 'https://p.example/empty.m3u8': '#EXTM3U\n#EXT-X-TARGETDURATION:6', 'https://p.example/lost.m3u8': '#EXTM3U\n#EXTINF:6,\nnone.aac', 'https://p.example/false.m3u8': '<html>sorry</html>' };
+  for (const type of ['application/vnd.apple.mpegurl', 'application/x-mpegURL', 'audio/mpegurl', 'text/plain', 'application/octet-stream']) {
+    const got = [], f = async (u) => { got.push(u); return pages[u] ? new Response(pages[u], { status: 200, headers: { 'content-type': type } }) : /none/.test(u) ? new Response('', { status: 404 }) : audioReply(); };
+    const ok = await rr.probe({ name: 'P', url: 'https://p.example/a/playlist.m3u8' }, f); assert.equal(ok && ok.name, 'P', type); assert.equal(got.at(-1), 'https://p.example/a/2.aac', 'the newest piece is really fetched');
+    for (const k of ['old', 'empty', 'lost', 'false', 'missing']) assert.equal(await rr.probe({ name: k, url: `https://p.example/${k}.m3u8` }, async (u) => (/missing/.test(u) ? new Response('', { status: 404 }) : f(u))), null, `${k} ${type}`);
+  }
+  let knocks = 0; assert.ok(await rr.probe({ name: 'K', url: 'https://k.example/x' }, async () => { knocks += 1; if (knocks === 1) throw new TypeError('reset'); return audioReply(); }));
+  const at = []; const other = await rr.probeAny(dial.STATIONS.find((s) => s.name === 'Europe 1'), async (u) => { at.push(u); return /lmn\.fm/.test(u) ? audioReply() : new Response('', { status: 503 }); }); assert.match(other.url, /lmn\.fm/); assert.equal(other.name, 'Europe 1');
+});
+
+test('what he had on lately is taken from the record itself: not over and over, but a favourite comes round again', () => {
+  const log = ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((station, i) => ({ station, at: T0 + i }));
+  const r = { ...radio.emptyRadio(), log, recent: [{ station: 'Z' }], tuned: { C: [5, T0], G: [9, T0] }, shut: { S: T0 + 1000, Old: T0 - 1 }, house: { station: { name: 'H' } } };
+  const l = ws.recentStations(r, T0); for (const n of ['G', 'F', 'E', 'D', 'B', 'S', 'H']) assert.ok(l.includes(n), n); for (const n of ['A', 'Z', 'Old', 'C']) assert.ok(!l.includes(n), n);
+  assert.deepEqual(ws.recentStations(null), []); assert.deepEqual(ws.recentStations(radio.emptyRadio()), []);
+});
+
+test('at the dial: stations he has never met turn up among the others, he can stop on one, keep it, and go back to it by name or number', async () => {
+  const act = { start: T0 - 1000, end: T0 + 20 * 60_000, segs: [{ k: 'do', use: 'listen', at: { x: 0, z: 0 }, start: T0 - 1000, end: T0 + 20 * 60_000 }] }, sim = { ...life.initialState(T0, 1337), act }, key = { ANTHROPIC_API_KEY: 'x' };
+  const said = { content: [{ type: 'text', text: 'It hums.\nNOTABLE: no' }] };
+  const f = async (u) => (/anthropic/.test(String(u)) ? new Response(JSON.stringify(said), { status: 200 }) : /radio-browser/.test(String(u)) ? new Response(JSON.stringify(dirList(8)), { status: 200 }) : audioReply());
+  const before = { listens: 36, counts: { music: 9, history: 12 }, periods: { morning: { music: 4 } }, found: ['faraway'], catalogue: [{ at: 1, band: 'music', title: 'x' }], log: [{ at: T0 - 9e6, station: 'FIP', band: 'music', wave: 'FM', freq: 90 }], tuned: { FIP: [4, T0 - 9e6] }, now: null, programme: null, level: 5, plays: { 'music:jazz': 2 }, likes: {} };
+  let seen = ''; const o = { rnd: seededRnd(3), fetchFn: f, hearFn: false, nowFn: false, tuneFn: async (s, u) => { seen = u; return { text: `TUNE: ${u.split('\n').find((x) => /Hill Station/.test(x)).slice(2).split(': ')[0]}` }; } };
+  const m = await ws.radioStep(sim, { ...brain.emptyMind(T0), radio: before }, T0, key, o), R = m.radio, last = R.log.at(-1);
+  assert.match(last.station, /^Hill Station/); assert.ok(R.discoveries.length >= 1 && R.discoveries.length <= 4); const mine = R.discoveries.find((s) => s.name === last.station); assert.deepEqual([last.wave, last.freq], [mine.wave, mine.freq]);
+  // nothing he had is lost
+  assert.equal(R.listens, 37); assert.deepEqual(R.tuned.FIP, before.tuned.FIP); assert.equal(Object.values(R.counts).reduce((a, b) => a + b), 22); assert.ok(R.counts.history >= 12); assert.deepEqual(R.catalogue[0], before.catalogue[0]); assert.deepEqual(R.log[0], before.log[0]); assert.deepEqual(R.plays['music:jazz'], 2);
+  const pub = ws.workshopPublic(sim, m, T0 + 1000).radio; assert.equal(pub.discoveries.length, R.discoveries.length); assert.deepEqual(Object.keys(pub.discoveries[0]).sort(), ['at', 'band', 'country', 'freq', 'genre', 'name', 'url', 'wave']);
+  const S = await import('./src/spots.js'); assert.equal(S.dialWish(`I will tune to ${mine.name} again.`, R.discoveries).name, mine.name); assert.equal(S.dialWish(`I will turn the dial to ${mine.freq} ${mine.wave}.`, R.discoveries).name, mine.name); assert.equal(S.dialWish(`I will tune to ${mine.name} again.`), null);
+  const later = T0 + 5 * 3600_000, act2 = { start: later, end: later + 6e5, segs: [{ ...act.segs[0], start: later, end: later + 6e5 }] };
+  const back = await ws.radioStep({ ...sim, act: act2 }, { ...m, radio: { ...R, now: null }, dial: { wave: mine.wave, freq: mine.freq, at: later } }, later, key, o); assert.equal(back.radio.log.at(-1).station, mine.name); assert.equal(back.radio.tuned[mine.name][0], 2); assert.deepEqual(back.radio.discoveries, R.discoveries);
+  // the directory being down changes nothing for him
+  const down = await ws.radioStep(sim, { ...brain.emptyMind(T0), radio: before }, T0, key, { ...o, fetchFn: async (u) => { if (/radio-browser/.test(String(u))) throw new Error('down'); return f(u); }, tuneFn: async (s, u) => ({ text: `TUNE: ${u.split('\n').find((x) => /^- /.test(x)).slice(2).split(': ')[0]}` }) }); assert.ok(down.radio.log.at(-1).station); assert.ok(!(down.radio.discoveries || []).length);
 });
