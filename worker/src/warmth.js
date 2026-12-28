@@ -43,6 +43,75 @@ export function warmTo(sim, x) {
 export const stayWarm = (sim, steps, max = 8) => { const held = (sim.queue || []).filter((q) => q.warmup); return held.length ? [...held, ...steps].slice(0, max + held.length) : steps; };
 // he is small, and near freezing it goes out of him quicker: up to twice as fast. In milder weather nothing changes
 const bitter = (aim) => 1 + Math.max(0, Math.min(1, (life.SHIVERS - aim) / 16));
+// An estimate for ordinary trips near home only. The outer island involves stops
+// on rough ground and crossings, so never apply this quick-walk estimate there.
+// Use the same routed walk and speed as life, not straight-line distance.
+export function roundTripSeconds(sim, from, to) {
+  if (![from?.x, from?.z, to?.x, to?.z].every(Number.isFinite) || !life.sameSide(from, to) || life.ashore(from) || life.farOut(from) || life.farOut(to)) return null;
+  life.setWalls(sim.walls);
+  const slow = Math.min(1, Math.max(0.3, Number(sim.slow) || 1));
+  let total = 0;
+  for (const [start, end] of [[from, to], [to, from]]) {
+    let at = start;
+    for (const q of life.route(start, end)) {
+      // No mountain or outer-island estimates. Allow a little extra for
+      // obstacles, rough footing and the few seconds at the door.
+      if (life.farOut(q) || life.upPeak(q) > 0) return null;
+      const d = near(at, q);
+      if (d > 0.3) total += Math.max(1, d / (life.SPEED * slow)) * 1.5;
+      at = q;
+    }
+  }
+  return Math.ceil(total);
+}
+
+export function coldWindow(sim, m, now) {
+  const w = sim.weather || {};
+  if (!Number.isFinite(w.tempC) || !Number.isFinite(m.warm)) return null;
+  // Assume continuously exposed, with no fire, shelter, dry wraps or other
+  // bonuses. This is deliberately conservative, not a promise about weather.
+  const f = w.tempC - (life.daylight(now) < 0.3 ? 1.5 : 0) - (Number(w.windKmh) || 0) / 13
+    - (w.kind === 'storm' ? 3.5 : ['rain', 'snow'].includes(w.kind) ? 2 : 0)
+    - (now - (m.dipAt || 0) < 25 * 60_000 ? 3 : 0);
+  const aim = clamp((f + 4) * 6.25), reserve = life.SHIVERS + 8;
+  if (aim >= reserve) return null;
+  const minutesTo = (threshold) => m.warm <= threshold ? 0 : aim >= threshold ? Infinity : (60 / (1.5 * bitter(aim))) * Math.log((m.warm - aim) / (threshold - aim));
+  return { minutes: minutesTo(life.SHIVERS), reserveMinutes: minutesTo(reserve) };
+}
+
+const timeWords = (seconds) => seconds < 60 ? `about ${Math.max(5, Math.ceil(seconds / 5) * 5)} seconds` : `about ${Math.ceil(seconds / 60)} minutes`;
+export function shortTripLines(sim, m, now) {
+  const p = life.pose(sim, now), out = [];
+  if (p.sleeping || life.ashore(p) || life.atSail(sim)) return out;
+  if ((sim.abilities || []).includes('mirror')) {
+    out.push('Your hand mirror is on its stand at its own spot near the middle of the island. It is a place you can go to and look in, not a possession you can pick up or move into the burrow.');
+  }
+  const window = coldWindow(sim, m, now);
+  if (!life.inHome(p) || !window) return out;
+  if (window.reserveMinutes < 1) {
+    out.push('At your present warmth you have little warmth to spare for going out. If a useful errand must wait, you can keep it in mind and reconsider when you are warmer or the weather eases.');
+    return out;
+  }
+  const base = ['workshop', 'mailbox', 'shrine', 'bugpatch', 'hill', 'log', 'puddle'];
+  if ((sim.abilities || []).includes('mirror')) base.unshift('mirror');
+  const trips = base.filter(id => life.knows(sim, id)).flatMap(id => {
+    const seconds = roundTripSeconds(sim, p, life.standAt(id));
+    return seconds == null ? [] : [`${life.PLACES[id].name}: ${timeWords(seconds)}${id === 'mirror' ? ' (looking in it takes another four minutes)' : ''}`];
+  });
+  // Name a few real belongings, prioritising ones he cares about or has
+  // recently left out, without confusing wild finds or missing items with his.
+  const items = (m.out || []).filter(i => !i.gone && !i.wild && Number.isFinite(i.x) && Number.isFinite(i.z) && !life.inHome(i) && i.name)
+    .filter(i => !life.ashore(i) && !life.farOut(i))
+    .sort((a, b) => Number(!!b.dear) - Number(!!a.dear) || (b.leftAt || 0) - (a.leftAt || 0)).slice(0, 4).flatMap(i => {
+      const seconds = roundTripSeconds(sim, p, i);
+      return seconds == null ? [] : [`${i.name} [${i.id}]: ${timeWords(seconds + 24)} to fetch and bring back`];
+    });
+  const time = Math.floor(window.reserveMinutes);
+  out.push(`At today's cold and wind, you have roughly ${time} minute${time === 1 ? '' : 's'} outside before your spare warmth is used up, if you stay out in the open. That is a rough guide, not a promise; wet feet, a storm or difficult ground can change things. A short trip to bring something useful back is different from staying out there for a long while. You do not need to be perfectly warm to do something worthwhile, and you can come back inside to warm yourself afterwards.`);
+  if (trips.length) out.push('Rough walking time from here to a familiar spot and back into the burrow, before any time spent there: ' + trips.join('; ') + '.');
+  if (items.length) out.push('A few of your things outside, including a little time to pick them up: ' + items.join('; ') + '.');
+  return out;
+}
 // whoever is speaking gets to the end of what they are saying, and the rest is not said: how the talk stands then, and when that is
 function brokenOff(talk, now) {
   for (let n = 1; n <= talk.lines.length; n++) { const until = beats(talk.lines.slice(0, n), talk.start).at(-1)?.until; if (until > now) return { until, lines: talk.lines.slice(0, n) }; }
@@ -98,5 +167,5 @@ export function warmthLines(sim, m, now) {
   if (x.home && !x.why.mouth && x.f < 5.5) out.push(`It is cold in your home.${x.why.door ? '' : ' You can feel the air moving in at the open door.'}`);
   if (x.home && !x.why.mouth && v < WARMED && clamp((x.f + 4) * 6.25) < WARMED) out.push('Even after lying still, this spot may not get you properly warm in this weather. The burrow keeps the wind off, but it does not make heat by itself.');
   if (m.night && m.night.bad && now - m.night.at < 3 * H) out.push('You slept badly last night because of the cold.');
-  return out;
+  return [...out, ...shortTripLines(sim, m, now)];
 }
