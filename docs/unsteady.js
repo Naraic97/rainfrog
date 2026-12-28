@@ -1,6 +1,6 @@
 // What is seen and heard of him when the ground will not keep still for him: the way his feet go, the jumps in his chest, and the wind that comes up.
 // It follows from how far gone he is and the clock alone, so everybody watching sees the same. The frog cannot change this file.
-import { rnd } from './life.js?v=20261221zzzzzzzzzzzze';
+import { rnd } from './life.js?v=20261221zzzzzzzzzzzzf';
 const clamp = (v) => Math.min(1, Math.max(0, v)), BOUT = 75_000, MIN = 60_000;
 export const farGone = (T) => (!T || T.phase === 'sore' ? 0 : T.phase === 'glow' ? 0.08 : T.phase === 'merry' ? 0.4 : T.phase === 'wobbly' ? 0.85 : 1);
 // Hiccups come in bouts, one every three to five seconds, and then leave him alone for a bit. Burps come one at a time, most of them soon after a drink with bubbles in it
