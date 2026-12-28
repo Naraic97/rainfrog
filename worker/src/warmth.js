@@ -30,8 +30,8 @@ export function feel(sim, m, now) {
   { const g = ovenWarm(m, at) * (home ? 0.3 : 1); if (g > (why.fire || 0)) { why.oven = g; why.fire = g; } }
   return { f: f + (why.fire || 0), deep: deep + (why.fire || 0), home, sleeping: !!p.sleeping, why, t };
 }
-export const WARMED = 52, WARM_THROUGH = 65;
-// on a bitter day he stays in until he is warm right through, or as near to it as his burrow will bring him: out there it would be gone again in minutes
+export const WARMED = 52, WARM_THROUGH = 58;
+// on a bitter day he stays in until he has some warmth to spare, or as near to it as his burrow will bring him: out there it would be gone again in minutes. Not longer than that: kept in until 65 he was lonely and bored, and shivered no less
 export function warmTo(sim, x) {
   const w = sim.weather || {}, out = (Number.isFinite(w.tempC) ? w.tempC : 10) - (Number(w.windKmh) || 0) / 13; if (out >= 1) return WARMED;
   return x.home ? Math.max(WARMED, Math.min(WARM_THROUGH, clamp((x.deep + 4) * 6.25) - 4)) : WARM_THROUGH;
