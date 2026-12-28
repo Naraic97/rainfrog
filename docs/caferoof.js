@@ -1,5 +1,6 @@
 // The cafe's roof: old wooden shingles on a gentle pitch, dark as the beams, with moss where it stays damp. In the rain it goes darker, drops hop on it and run off the
-// eaves. It clears away while he is inside or the view looks through it, so that he can always be seen. Only drawing, no data. The frog cannot change this file.
+// eaves. It clears away while he is inside or the view looks through it, so that he can always be seen. The workshop's roof
+// is here too, made the same way. Only drawing, no data. The frog cannot change this file.
 import { CAFE, HOME, SHED } from './life.js?v=20261221zzzzzzzzzzzzg';
 import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzzzg';
 import { lump } from './handmade.js?v=20261221zzzzzzzzzzzzg';
@@ -27,7 +28,53 @@ export function roofInWay(eye, to, frog) {
   return false;
 }
 
-let roof = null;
+// The workshop's roof slopes one way, from the open front down to the back wall. These are in the shed's own measures: z runs from the back to the front
+const SHED_W = 3.2, BACK = -1.36, FRONT = 1.44, LEAN = 0.22, LONG = (FRONT - BACK) / Math.cos(LEAN);
+export const shedRoofAt = (z) => 1.76 + (z + 1.05) * Math.tan(LEAN); // its underside: it rests on the back wall
+const shedLocal = (p) => ({ x: (p.x - SHED.x) * SHED.oz - (p.z - SHED.z) * SHED.ox, z: -(p.x - SHED.x) * SHED.ox - (p.z - SHED.z) * SHED.oz }), shedY = heightAt(SHED.x, SHED.z);
+// it is only in the way when it really hides what is looked at. Mizzle works in front of it, so from most sides it stays
+export function shedRoofInWay(eye, to) {
+  const a = shedLocal(to), b = shedLocal(eye);
+  if (Math.abs(a.x) < 1.4 && Math.abs(a.z) < 1.1 && to.y - shedY < 2.3) return true; // looking in at the shelves
+  for (let i = 1; i < 60; i++) { const k = i / 60, x = a.x + (b.x - a.x) * k, z = a.z + (b.z - a.z) * k, y = to.y + (eye.y - to.y) * k - shedY, h = shedRoofAt(z); if (Math.abs(x) < SHED_W / 2 + 0.3 && z > BACK - 0.2 && z < FRONT + 0.1 && y > h - 0.5 && y < h + 0.6) return true; }
+  return false;
+}
+
+let roof = null, shed = null;
+export function makeShedRoof(THREE, hut, wood, dark) {
+  const bar = (to, mat, w, h, d, x, y, z, rx = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.rotation.x = rx; to.add(m); return m; };
+  const mid = (FRONT + BACK) / 2;
+  // what always stands: the beam on the front posts, the rafters, and boards that close the side walls up to the slope
+  bar(hut, dark, 2.94, 0.09, 0.1, 0, shedRoofAt(1.05) - 0.07, 1.05); for (const x of [-1.35, 1.35]) bar(hut, dark, 0.12, shedRoofAt(1.05) - 1.88, 0.12, x, (shedRoofAt(1.05) + 1.86) / 2, 1.05); // slim, so that the top shelf can be seen under it
+  for (const x of [-1.35, -0.45, 0.45, 1.35]) bar(hut, dark, 0.07, 0.07, LONG - 0.12, x, shedRoofAt(mid) - 0.03, mid, -LEAN);
+  for (const x of [-1.35, 1.35]) for (let i = 0; i < 9; i++) { const z = -1.1 + ((i + 0.5) * 2.09) / 9, h = shedRoofAt(z) - 1.75; if (h > 0.02) bar(hut, wood, 0.08, h, 2.09 / 9 - 0.012, x, 1.75 + h / 2, z); }
+
+  // what clears away: boards underneath, shingles over them, moss low down at the back
+  const top = new THREE.Group(); top.position.set(0, shedRoofAt(FRONT), FRONT); top.rotation.x = -LEAN; hut.add(top); // in here z is 0 at the high front edge and goes down to -LONG
+  const mats = [], fades = (o) => { const m = new THREE.MeshStandardMaterial({ roughness: 0.95, transparent: true, ...o }); mats.push(m); return m; };
+  const old = fades({ color: 0xffffff }), moss = fades({ color: 0xffffff, roughness: 1 }), under = fades({ color: 0x6b4c39 }), trim = fades({ color: 0x5b432e });
+  bar(top, under, SHED_W - 0.06, 0.03, LONG - 0.04, 0, 0.02, -LONG / 2);
+  const PATCHES = [[-1.1, 2.3, 0.5], [0.3, 2.55, 0.42], [1.25, 1.9, 0.45], [-0.5, 1.2, 0.26], [-1.4, 0.7, 0.24]], damp = (x, d) => Math.max(0, ...PATCHES.map(([px, pd, r]) => 1 - Math.hypot(x - px, d - pd) / (r * 1.5)));
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), E = new THREE.Euler(), C = new THREE.Color(), base = new THREE.Color(0x6a5140), grey = new THREE.Color(0x978775), green = new THREE.Color(0x5d6b38);
+  const ROWS = 8, COLS = 12, step = LONG / ROWS, w = SHED_W / COLS, list = [];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS + (r % 2); c++) { // every other row starts with a half one, so the joints never line up
+    const a = Math.max(-SHED_W / 2, -SHED_W / 2 + (c - (r % 2) / 2) * w), b = Math.min(SHED_W / 2, -SHED_W / 2 + (c + 1 - (r % 2) / 2) * w); list.push({ r, x: (a + b) / 2, wide: (b - a) * 0.95 });
+  }
+  const shingles = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), old, list.length);
+  list.forEach(({ r, x, wide }, n) => {
+    const long = step * 1.4, d = Math.min(LONG - long / 2 + 0.05, (r + 0.68) * step) + (seed(n, 2) - 0.5) * 0.05;
+    P.set(x, 0.075, -d); E.set(0.09 + (seed(n, 3) - 0.5) * 0.03, (seed(n, 4) - 0.5) * 0.05, 0); shingles.setMatrixAt(n, M.compose(P, Q.setFromEuler(E), S.set(wide, 0.035, long)));
+    shingles.setColorAt(n, C.copy(base).lerp(grey, 0.1 + 0.6 * seed(n, 5) * seed(n, 6)).multiplyScalar(0.85 + 0.35 * seed(n, 7)).lerp(green, 0.5 * Math.min(1, damp(x, d) * 1.6)));
+  });
+  top.add(shingles);
+  const tufts = []; PATCHES.forEach(([px, pd, r], k) => { for (let i = 0; i < 44 * r; i++) { const a = seed(i, k + 11) * 6.283, q = r * Math.sqrt(seed(i, k + 31)), x = px + Math.cos(a) * q, d = pd + Math.sin(a) * q; if (Math.abs(x) < SHED_W / 2 - 0.08 && d < LONG - 0.08) tufts.push([x, d, (0.07 + 0.08 * seed(i, k + 51)) * (1.25 - (q / r) * 0.6), i + k * 40]); } });
+  const cushions = new THREE.InstancedMesh(lump(THREE, 1, 0.42, 1, { amp: 0.12, s: 3, w: 10, h: 7, freq: 2 }), moss, tufts.length);
+  tufts.forEach(([x, d, r, n], i) => { P.set(x, 0.1, -d); E.set(0, seed(n, 8) * 6, 0); cushions.setMatrixAt(i, M.compose(P, Q.setFromEuler(E), S.set(r, r * 0.8, r * 0.85))); cushions.setColorAt(i, C.set([0x5f7a34, 0x6f8a3c, 0x4f6a34, 0x7c9145][n % 4])); });
+  top.add(cushions);
+  bar(top, trim, SHED_W + 0.06, 0.15, 0.05, 0, 0.045, 0.01); for (const x of [-1, 1]) bar(top, trim, 0.05, 0.13, LONG, (x * SHED_W) / 2, 0.04, -LONG / 2); // a board along the front edge and down each side
+  shed = { top, mats, bare: mats.map((m) => m.color.clone()), wet: 0, k: null };
+  return shed;
+}
 export function makeCafeRoof(THREE, group, dark) {
   const wood = new THREE.MeshStandardMaterial({ color: dark, roughness: 0.9 });
   const bar = (to, mat, w, h, d, x, y, z, rx = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.rotation.x = rx; to.add(m); return m; };
@@ -69,12 +116,16 @@ export function makeCafeRoof(THREE, group, dark) {
   return roof;
 }
 
+// one roof: darker when wet, and clearing away or coming back softly
+function look(R, dt, wet, inWay) {
+  R.wet += (wet - R.wet) * (1 - Math.exp(-dt * (wet > R.wet ? 0.8 : 0.06))); if (R.wet < 0.02 && !wet) R.wet = 0;
+  const want = inWay ? 0 : 1; if (R.k === null) R.k = want; R.k += (want - R.k) * (1 - Math.exp(-dt * 4)); if (Math.abs(want - R.k) < 0.01) R.k = want;
+  R.top.visible = R.k > 0; R.mats.forEach((m, i) => { m.opacity = R.k; m.color.copy(R.bare[i]).multiplyScalar(1 - 0.28 * R.wet); m.roughness = 0.95 - 0.35 * R.wet; });
+}
 // t, dt: the clock. rain: how hard, 0 to about 1.4. The eaves go on dripping for a while after it stops
 export function updateCafeRoof(t, dt, rain, eye, to, frog) {
-  const R = roof; if (!R) return;
-  const wet = Math.min(1, rain); R.wet += (wet - R.wet) * (1 - Math.exp(-dt * (wet > R.wet ? 0.8 : 0.06))); if (R.wet < 0.02 && !wet) R.wet = 0;
-  const want = roofInWay(eye, to, frog) ? 0 : 1; if (R.k === null) R.k = want; R.k += (want - R.k) * (1 - Math.exp(-dt * 4)); if (Math.abs(want - R.k) < 0.01) R.k = want;
-  R.top.visible = R.k > 0; R.mats.forEach((m, i) => { m.opacity = R.k; m.color.copy(R.bare[i]).multiplyScalar(1 - 0.28 * R.wet); m.roughness = 0.95 - 0.35 * R.wet; });
+  const wet = Math.min(1, rain); if (shed) look(shed, dt, wet, shedRoofInWay(eye, to));
+  const R = roof; if (!R) return; look(R, dt, wet, roofInWay(eye, to, frog));
   const { drips, hops } = R; drips.m.visible = R.wet > 0; hops.m.visible = wet > 0 && R.k > 0.5;
   if (drips.m.visible) { for (let i = 0; i < drips.n; i++) {
     const c = t * (0.7 + 0.5 * seed(i, 1)) + seed(i, 2) * 5, n = Math.floor(c), k = (c - n) * 1.4, y = EAVE - 0.03 - 4.4 * k * k, show = y > 0.05 && seed(i, n % 50) < R.wet, j = i * 6;

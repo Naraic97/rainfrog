@@ -19,6 +19,8 @@ export const BEARS = {
 export function drySnap(i) { const w = i.wood ? [i.wood] : woodsOf(i), one = w && w.length && w.every((x) => x === w[0]) && BEARS[w[0]]; if (one) return `and ${one[1]}`; return w && w.length && w.some((x) => (BEARS[x] || [])[0] !== 'breaks') && w.every((x) => BEARS[x]) ? 'and no two of them bend alike' : 'and it snaps clean'; }
 // which ones he takes: the ones he described, or else whichever come first to hand
 function choose(woods, k, say) { const left = [...woods], got = []; while (got.length < k && left.length) { let at = left.findIndex((w) => TREES[w][3].test(say) && !got.includes(w)); if (at < 0) at = (String(say).length * 7 + got.length * 3) % left.length; got.push(left.splice(at, 1)[0]); } return { got, left }; }
+// the tree that a plain stick, or a loose lot of them, came off. null when it is something else, or when they are off different trees
+export function plainWood(i) { const l = isLot(i) ? woodsOf(i) : i && TREES[i.wood] && TREES[i.wood][0] === i.name ? [i.wood] : null; return l && l.length && TREES[l[0]] && l.every((w) => w === l[0]) ? l[0] : null; }
 export const tieOf = (i) => (/\b(cord|fib(?:re|er)s?|strands?)\b/i.test(`${i.name || ''} ${i.note || ''}`) ? 'cord' : 'twine');
 // ---- how they look ---- (about 1 unit long, lying down)
 const PALE = ['#c9a878', '#b8946a', '#d2b688', '#ab8558'], BARKY = ['#6d5440', '#7a614a', '#5c4735'], TWINE = '#c8b284';

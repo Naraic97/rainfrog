@@ -7185,3 +7185,24 @@ test('in a real go the ash, the cup and the paint end up as they should, and he 
   const c = await brain.resolveTry(sim, { ...b.m, tryAt: 0 }, { ids: ['p2'], intent: 'paint the little ring red', on: ['little ring'] }, T0 + 2e6, env(), null), ring = c.m.creations[0]; assert.ok(ring.painted, c.m.tries.at(-1).what); assert.equal(brain.publicState(sim, c.m, T0 + 2e6).creations[0].painted.c, ring.painted.c);
   const P = await import('./src/paint.js'); assert.match(P.paintLines(sim, c.m, T0 + 2e6)[0], /little ring is painted/);
 });
+
+test('things of the same kind lie in one pile on the shelf and take one place, and each is still itself', async () => {
+  const P = await import('./src/piles.js'), SH = await import('./src/shelf.js'), S = await import('./src/sticks.js'), found = { by: 'found', at: 1 }, on = (id, name, o = {}) => ({ id, name, note: '', where: 'shelf', from: 'pack', at: 1, looked: 0, ignored: 0, src: found, ...o });
+  const coal = [on('a', 'seven pieces of charcoal', { bits: 7 }), on('b', 'a small piece of charcoal', { bits: 1, done: [{ at: 1, now: 'blunter' }] })], birch = [on('c', S.ofTree('birch').name, { wood: 'birch' }), on('d', 'four loose sticks', { n: 4, woods: ['birch', 'birch', 'birch', 'birch'], loose: true })], oak = on('e', S.ofTree('oak').name, { wood: 'oak' });
+  const chips = [on('f', 'a pinch of flint chips', { chips: 3, made: true }), on('g', 'a pinch of flint chips', { chips: 2, made: true })], feathers = [on('h', 'a long grey feather'), on('i', 'two long grey feathers'), on('j', 'a long grey feather', { done: [{ at: 1, now: 'smeared with clay' }] })];
+  const all = [...coal, ...birch, oak, ...chips, ...feathers], piles = P.pilesOf(all), same = (...ids) => new Set(ids.map((x) => piles.get(x))).size === 1 && piles.has(ids[0]);
+  assert.ok(same('a', 'b')); assert.ok(same('c', 'd')); assert.ok(same('f', 'g')); assert.ok(same('h', 'i')); assert.ok(!piles.has('e') && !piles.has('j'), 'another wood, and a thing he has worked on, lie by themselves'); assert.equal(P.placesTaken(all), 6);
+  // what he made, was given, or cares about keeps its own place, and so does what is not on the shelf
+  for (const o of [{ made: true }, { src: { by: 'you' } }, { dear: { on: true } }, { where: 'bench' }]) assert.equal(P.pileKind(on('x', 'a long grey feather', o)), null);
+  assert.equal(P.placesTaken(Array.from({ length: P.IN_PILE + 1 }, (_, i) => on(`k${i}`, 'three pieces of charcoal', { bits: 3 }))), 2, 'a pile only gets so high');
+  // on a full shelf there is still room on a pile, and none for anything else
+  const full = [...coal, ...Array.from({ length: SH.MAX_SHELF - 1 }, (_, i) => on(`z${i}`, `thing ${i}`, { src: { by: 'you' } }))]; assert.equal(P.placesTaken(full), SH.MAX_SHELF); assert.ok(P.fits(full, SH.MAX_SHELF, on('n', 'two pieces of charcoal', { bits: 2 }))); assert.ok(!P.fits(full, SH.MAX_SHELF, oak)); assert.ok(!P.fits(full, SH.MAX_SHELF));
+  const w = { items: [...full, { ...on('p1', 'two pieces of charcoal', { bits: 2 }), where: 'bench' }, { ...oak, where: 'bench' }], history: [], nextId: 99 }; assert.ok(!SH.applyDecision(w, SH.parseDecision('ACTION: collect\nITEM: p1'), 5).error); assert.match(SH.applyDecision(w, SH.parseDecision('ACTION: collect\nITEM: e1'), 5).error || '', /./);
+  assert.match(SH.promptLines({ workshop: { items: all, history: [], nextId: 1 }, pack: [] }, 5).join(' '), /in one pile: \[a\] seven pieces of charcoal.* and \[b\] a small piece of charcoal/); // he is told, with the id of each
+});
+
+test('the roof of the workshop stays unless it hides him or the shelves are looked at', async () => {
+  const { shedRoofInWay } = await import('../docs/caferoof.js'), S = life.SHED, W = life.PLACES.workshop, yaw = Math.atan2(-S.ox, -S.oz), eye = (a, pitch, d = 9) => ({ x: W.x + d * Math.cos(pitch) * Math.sin(yaw + a), y: 0.8 + d * Math.sin(pitch), z: W.z + d * Math.cos(pitch) * Math.cos(yaw + a) }), him = { x: W.x, y: 1, z: W.z };
+  for (const a of [0, 0.8, -0.8, 1.5, -1.5]) for (const p of [0.35, 0.8, 1.2]) assert.ok(!shedRoofInWay(eye(a, p), him), `${a} ${p}`);
+  assert.ok(shedRoofInWay(eye(Math.PI, 0.6), him)); assert.ok(shedRoofInWay(eye(0, 0.34, 6), { x: S.x, y: 1.9, z: S.z }));
+});

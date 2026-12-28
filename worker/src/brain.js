@@ -13,6 +13,7 @@ import * as mind from '../../engine/mind.mjs';
 import { galeLines, blowing } from './gale.js';
 import { nearWater, heightAt, STREAM } from '../../docs/terrain.js';
 import * as shelf from './shelf.js';
+import { fits, piledUp } from './piles.js';
 import * as knap from './knap.js';
 import * as carry from './carry.js';
 import * as knots from './knots.js';
@@ -2023,11 +2024,11 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
         if (!moved++) inHands('put', it, { x, z, y: spot && spot.y, up: top && top.up }, it.was ? it.was.id : it.id);
         laid[at2] = [...(laid[at2] || []), it.name];
       }
-    } else if (w0.items.filter((i) => i.where === 'shelf').length >= shelf.MAX_SHELF) { if (!problems.includes('PUT DOWN: the shelf is full')) problems.push('PUT DOWN: the shelf is full'); }
+    } else if (!fits(w0.items, shelf.MAX_SHELF, it)) { if (!problems.includes('PUT DOWN: the shelf is full')) problems.push('PUT DOWN: the shelf is full'); }
     else {
       pack = pack.filter((p) => p.id !== it.id);
       shelfed = { ...w0, nextId: w0.nextId + 1, items: [...w0.items, { ...it, id: `o${w0.nextId}`, from: 'pack', where: 'shelf', at: now, looked: 0, ignored: 0 }] };
-      shelved.push(it.name);
+      shelved.push(`${it.name}${piledUp(shelfed.items, shelfed.items.at(-1).id) ? ' (with the others like it)' : ''}`);
     }
   }
   for (const [at, names] of Object.entries(laid)) add(`left ${listed(names)} ${at}`, 'make');
@@ -2063,7 +2064,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   // what he carries in his arms to where he wants it needs no room in his pack
   const haul = r.gather && r.gather.lay ? leaveSpot(r.gather.lay, creations, sim.found, m.fires, sim, now) : null, before = pack, arms = haul ? 1 : 0, planned = next.queue || [];
   if (r.gather && r.gather.lay && !haul && pack.length >= roomOf({ pack })) { problems.push(`GATHER: your pack is full, and you could not tell where "${r.gather.lay}" would be, so you left it`); r.gather = null; }
-  else if (haul && (haul.id === 'workshop' ? ((shelfed || btn.workshop || m.workshop || {}).items || []).filter((i) => i.where === 'shelf').length >= shelf.MAX_SHELF : haul.id !== 'burrow' && weathering.leftOut(out).length >= weathering.MAX_OUT)) { problems.push(`GATHER: there is no room left for it ${haul.at}, so you left it`); r.gather = null; }
+  else if (haul && (haul.id === 'workshop' ? !fits((shelfed || btn.workshop || m.workshop || {}).items, shelf.MAX_SHELF) : haul.id !== 'burrow' && weathering.leftOut(out).length >= weathering.MAX_OUT)) { problems.push(`GATHER: there is no room left for it ${haul.at}, so you left it`); r.gather = null; }
   // what lies there and does not grow: charcoal in the ash of a fire, a feather, a cone (pickings.js)
   if (r.gather && !life.atSail(sim)) {
     const g = r.gather, here0 = life.pose(sim, now), P = gatherAt2(sim)[g.where] && life.PLACES[g.where], at = P || spotFor(sim, m, g.said, now), got = lyingThere(m, out, g, at && Number.isFinite(at.x) ? at : null, here0, !gatherable(g.name));

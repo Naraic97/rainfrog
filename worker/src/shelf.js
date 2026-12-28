@@ -7,6 +7,7 @@ import { frequenciesIn } from './spots.js';
 import * as weathering from './weathering.js';
 import * as present from './present.js';
 import * as hat from './hat.js';
+import { fits, byPile, placesTaken } from './piles.js';
 // The workshop and the radio, as plain rules with no network. Objects only get onto the bench because someone offers them
 // (plus a few it starts with); what happens to them is the frog's own choice.
 import { BANDS, radioLevel, LEVEL_AT, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, period } from '../../docs/radio.js';
@@ -79,7 +80,7 @@ export function addOffer(w, name, note, now) {
   const item = { id, name: nm, note: nt, from: 'visitor', where: 'offered', at: now, looked: 0, ignored: 0 };
   // things long since put away on the shelf make way for new ones, oldest first, so the table never stays closed for good
   let items = [...w.items, item];
-  while (items.length > MAX_SHELF + 24) { const i = items.findIndex((x) => x.where === 'shelf'); if (i < 0) break; items = items.filter((_, j) => j !== i); }
+  while (placesTaken(items) + items.filter((x) => x.where !== 'shelf').length > MAX_SHELF + 24) { const i = items.findIndex((x) => x.where === 'shelf'); if (i < 0) break; items = items.filter((_, j) => j !== i); }
   return { w: { ...w, nextId: w.nextId + 1, items }, item };
 }
 
@@ -181,7 +182,7 @@ export function applyDecision(w, d, now) {
       return { w: { ...w, items, nextId, history: [...w.history, log(sentence)].slice(-KEEP_HISTORY) }, sentence, made };
     }
     case 'collect':
-      if (byWhere({ items }, 'shelf').length >= MAX_SHELF) return { error: 'the shelves are full' };
+      if (!fits(items.filter((i) => i.id !== item.id), MAX_SHELF, item)) return { error: 'the shelves are full' };
       set(item.id, { where: 'shelf' }); sentence = `put ${item.name} on a shelf to keep`; break;
     case 'give away': drop(item.id); sentence = `gave away ${item.name}${res ? `. ${res}` : ''}`; break;
     case 'ignore': {
@@ -223,8 +224,8 @@ export function promptLines(m, now) {
     const bits = [];
     if (b.bench.length) bits.push(`${b.bench.length} on the bench`);
     if (b.shelf.length) bits.push(`${b.shelf.length} kept on the shelves`);
-    const kept = keptList(w).slice(-(MAX_SHELF + MAX_BENCH));
-    if (kept.length) bits.push(`there, with the id of each: ${kept.map((i) => { const c = weathering.traitsNow(i).slice(0, 4).join(', '); return `[${i.id}] ${i.name}${c ? ` (${c})` : ''}`; }).join('; ')}`);
+    const kept = byPile(keptList(w)).slice(-(MAX_SHELF + MAX_BENCH));
+    if (kept.length) bits.push(`there, with the id of each: ${kept.map((g) => { const one = (i) => { const c = weathering.traitsNow(i).slice(0, 4).join(', '); return `[${i.id}] ${i.name}${c ? ` (${c})` : ''}`; }; return g.length > 1 ? `in one pile: ${g.map(one).join(' and ')}` : one(g[0]); }).join('; ')}`);
     out.push(`Your workshop (use workshop): ${bits.join(', ') || 'the bench is empty'}. At the bench you choose what to do with things: look closely, take apart, repair, change, combine, keep, give away or leave alone. `);
     if (b.offered.length) out.push(`Waiting at the offering shrine, and not in your pack yet (use shrine), ${b.offered.length > 1 ? `${b.offered.length} things have` : 'a thing has'} appeared: ${b.offered.join('; ')}. Someone left ${b.offered.length > 1 ? 'them' : 'it'} for you. Walk over and look, then you can carry it to the workshop, keep it in your pack, plant it, use it, or leave it.`);
   }

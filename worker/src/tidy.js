@@ -5,6 +5,7 @@ import * as bedding from './bedding.js';
 import * as weathering from './weathering.js';
 import * as carry from './carry.js';
 import * as shelf from './shelf.js';
+import { fits, piledUp } from './piles.js';
 import { roomOf } from './sewing.js';
 import { isCarrier } from './basket.js';
 import { openOnes } from './projects.js';
@@ -41,7 +42,7 @@ export function tidyStep(sim, m, now, spotFor) {
   if (shed) {
     rest = idle(m, now).filter((i) => !i.dear && !i.homeTool); if (!rest.length) return m;
     let w = m.workshop || shelf.emptyWorkshop(m.started || 0), pack = m.pack; const done = [];
-    for (const i of rest) { if (w.items.filter((x) => x.where === 'shelf').length >= shelf.MAX_SHELF) break; const { weighed, tookAt, ...it } = i; pack = pack.filter((x) => x !== i); w = { ...w, nextId: w.nextId + 1, items: [...w.items, { ...it, id: `o${w.nextId}`, from: 'pack', where: 'shelf', at: now, looked: 0, ignored: 0 }] }; done.push(i.name); }
+    for (const i of rest) { if (!fits(w.items, shelf.MAX_SHELF, i)) continue; const { weighed, tookAt, ...it } = i; pack = pack.filter((x) => x !== i); w = { ...w, nextId: w.nextId + 1, items: [...w.items, { ...it, id: `o${w.nextId}`, from: 'pack', where: 'shelf', at: now, looked: 0, ignored: 0 }] }; done.push(`${i.name}${piledUp(w.items, w.items.at(-1).id) ? ' (with the others like it)' : ''}`); }
     if (!done.length) return m;
     return { sim: { ...sim, queue: (sim.queue || []).filter((q) => q.doing !== STEP) }, m: { ...m, pack, workshop: w, events: [...(m.events || []), { t: now, kind: 'make', label: `put ${listed(done)} away on the workshop shelf, to have room in my pack`, text: null }].slice(-400) } };
   }
@@ -58,6 +59,6 @@ export function tidyStep(sim, m, now, spotFor) {
   }
   // with little room left, and nothing else to do, he takes what he has no use for over to the workshop
   if (roomOf(m) - m.pack.length >= ROOM || now - (m.tidyAt || 0) < EVERY || !free(sim, m) || !['sit', 'idle', 'think'].includes(p.mode) || (m.warm < 52) || Math.min(sim.needs.belly, sim.needs.rest) < 30) return m;
-  if (((m.workshop || {}).items || []).filter((x) => x.where === 'shelf').length >= shelf.MAX_SHELF || !idle(m, now).some((i) => !i.dear && !i.homeTool)) return m;
+  if (!idle(m, now).some((i) => !i.dear && !i.homeTool && fits((m.workshop || {}).items, shelf.MAX_SHELF, i))) return m;
   return { sim: { ...sim, queue: [{ a: 'work', x: W.x, z: W.z, minutes: 2, doing: STEP }] }, m: { ...m, tidyAt: now } };
 }
