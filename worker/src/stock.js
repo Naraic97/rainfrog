@@ -113,7 +113,7 @@ export function takeFor(m, at, spec, now, near = []) {
 // ---- how it comes back ----
 export function rates(m) {
   const w = m.weather || {}, wind = Number(w.windKmh) || 0, t = Number(w.tempC), warm = clamp(((Number.isFinite(t) ? t : 8) - 1) / 11, 0.08, 1), storm = w.kind === 'storm';
-  return { sea: storm || wind >= 40 ? 2 : wind >= 26 ? 1 : 0, flood: clamp((((m.stream || {}).level || 0) - 0.5) * 2), wind: wind >= 34 ? 2 : wind >= 22 ? 1 : 0.08, rain: ['rain', 'storm'].includes(w.kind) ? 1 : w.kind === 'drizzle' ? 0.5 : 0, grow: warm, slow: warm };
+  return { sea: storm || wind >= 40 ? 2 : wind >= 26 ? 1 : 0, flood: clamp((((m.stream || {}).level || 0) - 0.5) * 2 + 2 * ((m.stream || {}).flood || 0)), wind: wind >= 34 ? 2 : wind >= 22 ? 1 : 0.08, rain: ['rain', 'storm'].includes(w.kind) ? 1 : w.kind === 'drizzle' ? 0.5 : 0, grow: warm * (1 + 2 * ((m.stream || {}).flush || 0)), slow: warm }; // (what grows comes on fast after a flood or a thaw)
 }
 export function stockStep(m, at, now, keep = 400) {
   const was = m.stockAt; if (!m.stock || !Object.keys(m.stock).length) return was ? { ...m, stockAt: undefined } : m; if (!was) return { ...m, stockAt: now }; const h = Math.min(6, (now - was) / H); if (h < 0.1) return m;

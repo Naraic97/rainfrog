@@ -192,7 +192,7 @@ async function loadSnapshot() {
       if (d) {
         if (d && good(d.sim)) {
           if (nowMs() - heardAt > 45_000) shownAt = null; heardAt = nowMs(); // the first word of him, or the first after the page was put away: he is simply where he is
-          sim = d.sim; lastAdvance = 0; life.applyNames(sim); stream.set(d.stream ? d.stream.level : 0, d.stream ? d.stream.channels : []);
+          sim = d.sim; lastAdvance = 0; life.applyNames(sim); stream.set(d.stream ? d.stream.level : 0, d.stream ? d.stream.channels : []); stream.after(viewFlood || d.stream, nowMs());
           snow.sync(viewSnow || d.snow, d.marks); freeze(d); hareMarks.sync((d.hare || {}).tracks); creations.sync(d.creations); brood = d.brood || []; pondFx.standing(d.reeds); if (Number.isFinite(d.nettles)) flora.cut(d.nettles); setStock(d.stock); hands = d.hands || null; hearth = d; forest.set(d.trees, nowMs()); litter.sync(d.litter);
           flora.clear([...(d.creations || []), ...(d.out || [])].filter((c) => c && Number.isFinite(c.x) && c.kind !== 'plant' && c.kind !== 'flower'));
           creations.syncArt(d.art); home.setArt(d.art); home.setRoof(d.roof);
@@ -288,6 +288,8 @@ const viewWeatherKind = new URLSearchParams(location.search).get('weather');
 const rims = makeRims(THREE, scene), viewIce = params.get('ice') === null ? null : (() => { const s = { h: Number(params.get('ice')) || 0, snow: Number(params.get('icesnow')) || 0 }; return { rim: Number(params.get('rim')) || 0, puddle: s, marsh: s, pond: params.get('hole') ? { ...s, hole: { x: Number(params.get('hole').split(',')[0]), z: Number(params.get('hole').split(',')[1]) } } : s, lake: s }; })();
 function freeze(d) { const ice = viewIce || d.ice; setIce(ice); setIceFloor(viewIce ? { pond: viewIce.pond.h, lake: viewIce.lake.h } : (d.sim || {}).ice); const level = d.stream ? d.stream.level : 0; rims.set((ice && ice.rim) || 0, [...(level > 0.02 ? [{ pts: STREAM, half: streamHalf(level), up: -0.09 + 0.12 * level }] : []), ...BROOKS.map((pts) => ({ pts, half: brookHalf, up: -0.03 }))]); }
 const viewSnow = params.get('snow') === null ? null : { deep: Number(params.get('snow')) || 0, fallen: 1, wet: Number(params.get('wet')) || 0, top: Number(params.get('top')) || 0 }; if (viewSnow) snow.sync(viewSnow, null); // ?snow=0.2 to look at snow of that depth (and &top=0.2 for the high peak)
+// ?flood=1, or ?silt=1, or ?flush=1, to look at the stream over its banks and at what it leaves
+const viewFlood = ['flood', 'silt', 'flush'].some((k) => params.get(k)) ? { flood: Number(params.get('flood')) || 0, silt: params.get('silt') ? Date.now() : 0, flush: Number(params.get('flush')) || 0 } : null; if (viewFlood) queueMicrotask(() => { stream.set(1, []); stream.after(viewFlood, Date.now()); });
 const viewWeather = viewWeatherKind ? { kind: viewWeatherKind, tempC: viewWeatherKind === 'snow' ? -1 : 8, windKmh: Number(new URLSearchParams(location.search).get('wind')) || 10 } : null; // ?weather=rain to preview
 // the great wind (worker/src/gale.js) is over all the other weather while it lasts, and there is no seeing far in it
 const inGale = () => !!hearth.gale && nowMs() < hearth.gale, weatherNow = () => viewWeather || (inGale() ? { ...(sim.weather || {}), kind: 'rain', windKmh: 48 } : sim.weather);

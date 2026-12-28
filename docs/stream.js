@@ -1,7 +1,7 @@
 // The stream: its stony bed, and the water when there is any. How much there is comes from the real rain (worker/src/water.js).
 // Channels he has dug are drawn here too. The frog cannot change this file.
 import { nearestLast, thins } from './thinned.js?v=20261221zzzzzzzzzzzzo';
-import { STREAM, streamAt, heightAt } from './terrain.js?v=20261221zzzzzzzzzzzzo';
+import { STREAM, streamAt, heightAt, MARSH_POOLS } from './terrain.js?v=20261221zzzzzzzzzzzzo';
 import { lieOn } from './resting.js?v=20261221zzzzzzzzzzzzo';
 export function streamTint(c, x, z) { if (x > 6 || z < -6) return; const d = streamAt(x, z).d; if (d < 1.5) { const k = Math.min(1, (1.5 - d) / 0.9) * 0.8, s = d < 0.6; c.r += ((s ? 0.92 : 0.8) - c.r) * k; c.g += ((s ? 0.78 : 0.88) - c.g) * k; c.b += ((s ? 0.78 : 0.6) - c.b) * k; } }
 // a flat strip along some points: [{ x, y, z }], so wide
@@ -13,8 +13,8 @@ export function strip(THREE, pts, w, material) {
   const m = new THREE.Mesh(geo, material); material.side = THREE.DoubleSide; return m;
 }
 // running water, seen from above
-export function runs(THREE, rand) {
-  const c = document.createElement('canvas'); c.width = 64; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#7fb4c0'; g.fillRect(0, 0, 64, 256);
+export function runs(THREE, rand, fill = '#7fb4c0') {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 256; const g = c.getContext('2d'); g.fillStyle = fill; g.fillRect(0, 0, 64, 256);
   for (let i = 0; i < 90; i++) { g.strokeStyle = rand() > 0.45 ? `rgba(255,255,255,${0.1 + rand() * 0.4})` : `rgba(60,110,125,${0.1 + rand() * 0.25})`; g.lineWidth = 0.8 + rand() * 2; const x = 4 + rand() * 56, y = rand() * 256, l = 10 + rand() * 46; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + (rand() - 0.5) * 12, y + l / 2, x + (rand() - 0.5) * 6, y + l); g.stroke(); }
   const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
@@ -40,7 +40,26 @@ export function makeStream(THREE, scene) {
   const tex = runs(THREE, rand);
   const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, opacity: 0.88, roughness: 0.16, metalness: 0.08 }), chMat = mat.clone(), mud = new THREE.MeshStandardMaterial({ color: 0x5d4a37, roughness: 1 });
   let water = null, sig = '', level = 0, dug = new THREE.Group(); scene.add(dug);
+  // ---- after much melting: the water over the banks and the marsh spread, then silt where it was, then new growth (worker/src/water.js)
+  const muddy = runs(THREE, rand, '#a98a5e'), brown = new THREE.MeshStandardMaterial({ map: muddy, transparent: true, opacity: 0.86, roughness: 0.2 }), silt = new THREE.MeshStandardMaterial({ color: 0x8c7454, transparent: true, opacity: 0.7, roughness: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+  // spots on both banks and round the pools, always the same ones
+  let a1 = 5081; const r1 = () => { a1 = (a1 * 16807) % 2147483647; return a1 / 2147483647; };
+  const bank = () => { if (r1() < 0.65) { const k = 3 + r1() * (STREAM.length - 5), a = STREAM[Math.floor(k)], b = STREAM[Math.floor(k) + 1], L = Math.hypot(b.x - a.x, b.z - a.z) || 1, o = (r1() < 0.5 ? -1 : 1) * (0.55 + r1() * 1.1); return { x: a.x + (b.x - a.x) * (k % 1) - ((b.z - a.z) / L) * o, z: a.z + (b.z - a.z) * (k % 1) + ((b.x - a.x) / L) * o }; }
+    const q = MARSH_POOLS[Math.floor(r1() * MARSH_POOLS.length)], an = r1() * 6.283, d = q.r * (0.95 + r1() * 0.8); return { x: q.x + Math.cos(an) * d, z: q.z + Math.sin(an) * d }; };
+  const scatter = (geo, mat, n, size, lift) => { const im = new THREE.InstancedMesh(geo, mat, n), o = new THREE.Object3D(); for (let i = 0; i < n; i++) { const p = bank(), [sx, sy] = size(r1); o.position.set(p.x, heightAt(p.x, p.z) + lift, p.z); o.rotation.set(0, r1() * 6.283, 0); o.scale.set(sx, sy, sx * (0.6 + r1() * 0.6)); o.updateMatrix(); im.setMatrixAt(i, o.matrix); } im.count = 0; im.frustumCulled = false; scene.add(im); return im; };
+  const flat = new THREE.CircleGeometry(1, 9); flat.rotateX(-Math.PI / 2); const blade = new THREE.ConeGeometry(0.5, 1, 4); blade.translate(0, 0.5, 0);
+  const skins = scatter(flat, silt, 380, (r) => [0.14 + r() * 0.36, 1], 0.015), shoots = scatter(blade, new THREE.MeshStandardMaterial({ color: 0x8fce4a, roughness: 0.8 }), 900, (r) => [0.05 + r() * 0.05, 0.09 + r() * 0.16], 0), blooms = scatter(new THREE.IcosahedronGeometry(0.5, 0), new THREE.MeshStandardMaterial({ color: 0xf6e27a, roughness: 0.7 }), 140, (r) => [0.05 + r() * 0.05, 0.06], 0.14);
+  let spread = null, was = '';
+  const after = (S, now) => {
+    const f = (S && S.flood) || 0, age = S && S.silt ? (now - S.silt) / 86400_000 : 9, mud = f > 0.05 ? 0 : Math.max(0, Math.min(1, (6 - age) / 3)), up = f > 0.2 ? 0 : (S && S.flush) || 0, sig2 = `${Math.round(f * 10)}|${Math.round(mud * 10)}|${Math.round(up * 10)}`;
+    if (sig2 === was) return; was = sig2; skins.count = Math.round(380 * mud); shoots.count = Math.round(900 * up); blooms.count = Math.round(140 * Math.max(0, up - 0.3) / 0.7);
+    if (spread) { scene.remove(spread); spread.traverse((o) => o.geometry && o.geometry.dispose()); spread = null; } if (!(f > 0.05)) return;
+    spread = new THREE.Group(); spread.add(strip(THREE, STREAM.map((p) => ({ x: p.x, y: p.y - 0.01 + 0.09 * f, z: p.z })), (i) => streamHalf(1)(i) * (1 + 2.4 * f), brown));
+    for (const q of MARSH_POOLS) { const o = new THREE.Mesh(new THREE.CircleGeometry(q.r * (1 + 0.85 * f), 26), brown); o.rotation.x = -Math.PI / 2; o.position.set(q.x, heightAt(q.x + q.r * 1.3, q.z) + 0.02 + 0.03 * f, q.z); spread.add(o); }
+    scene.add(spread);
+  };
   return {
+    after,
     get level() { return level; },
     spots: () => beds.slice(0, left).filter((_, i) => i % 3 === 0).map((b) => ({ id: 'plant:cobbles@stream', x: b.x, y: heightAt(b.x, b.z), z: b.z, h: 0.05, r: 0.16 })), // for pointing at them
     set(flow, channels) {
@@ -50,6 +69,6 @@ export function makeStream(THREE, scene) {
       dug.clear();
       for (const ch of channels || []) { const p = (ch.pts || []).map((q) => ({ x: q.x, y: heightAt(q.x, q.z) + 0.025, z: q.z })); if (p.length < 2) continue; dug.add(strip(THREE, p, 0.24, mud)); const wet = p.slice(0, Math.max(0, ch.wet || 0)); if (wet.length > 1) dug.add(strip(THREE, wet.map((q) => ({ ...q, y: q.y + 0.02 })), 0.15, chMat)); }
     },
-    update(t, at) { tex.offset.y = (t * (0.28 + 0.5 * level)) % 1; return level > 0.02 ? Math.max(0, 1 - Math.max(0, streamAt(at.x, at.z).d - 1) / 8) * (0.35 + 0.65 * level) : 0; },
+    update(t, at) { tex.offset.y = (t * (0.28 + 0.5 * level + (spread ? 0.5 : 0))) % 1; muddy.offset.y = tex.offset.y; return level > 0.02 ? Math.max(0, 1 - Math.max(0, streamAt(at.x, at.z).d - 1) / 8) * (0.35 + 0.65 * level) : 0; },
   };
 }

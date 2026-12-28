@@ -7445,3 +7445,19 @@ test('new notes wait in his head until he types them at the cafe, and only then 
   assert.equal(pad.padStep(m, { start: now + 1 }, seg, now + 1).busy, false); // and not typed twice
   assert.match(pad.want(m, pad.readPad('write | My notes\nmine'), now).problem, /My notes/);
 });
+
+test('melting snow swells the stream over its banks, leaves silt when it drops, and brings things up', async () => {
+  const { waterStep, waterLines } = await import('./src/water.js'), life = await import('../docs/life.js'), { rates } = await import('./src/stock.js');
+  const H = 3600_000, at = Date.now(), sim = life.initialState(at), warm = { kind: 'clear', tempC: 6, rainMm: 0, windKmh: 8 };
+  let m = { events: [], weather: warm, snow: { deep: 0.32, top: 0.3 }, stream: { soak: 8, level: 0.3, on: true, ground: 0.5, at, rainAt: at } }, deep = 0.32, t = at, most = 0;
+  m = waterStep(sim, m, t).m; // (the first look: nothing has melted yet)
+  for (let i = 0; i < 16; i++) { t += H; deep = Math.max(0, deep - 0.026); m = waterStep(sim, { ...m, snow: { deep, top: deep } }, t).m; most = Math.max(most, m.stream.flood); }
+  assert.ok(most > 0.6, `it flooded (${most})`); assert.equal(m.stream.level, 1); assert.ok(m.stream.flush > 0.5); assert.ok(rates(m).grow > rates({ weather: warm }).grow * 1.8);
+  const bank = { ...sim, pos: { x: life.PLACES.marsh.x, z: life.PLACES.marsh.z }, act: null };
+  assert.match(waterLines(bank, m, t).join(' '), /over its banks/);
+  for (let i = 0; i < 72; i++) { t += H; m = waterStep(sim, m, t).m; }
+  assert.equal(m.stream.flood, 0); assert.ok(m.stream.silt); assert.ok(m.stream.level < 1);
+  // snow that only settles in a frost brings no water down
+  let cold = { events: [], weather: { kind: 'clear', tempC: -4 }, snow: { deep: 0.4, top: 0.4 }, stream: { soak: 8, level: 0.3, on: true, ground: 0.5, at, rainAt: at, deep: 0.5, top: 0.5 } };
+  assert.equal(waterStep(sim, cold, at + H).m.stream.flood, 0);
+});
