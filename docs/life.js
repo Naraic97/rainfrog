@@ -1199,6 +1199,9 @@ function sleepAct(s) {
 // quiet things there are to do in there. What there is to do comes from what he really has (s.indoors, set by worker/src/quiet.js).
 export const TIRED = 45, STAY_MIN = 8, STAY_COLD_MIN = 12;
 const STAYS = [
+  // A rest on the bedding is not a task to turn the bedding over. Match a stated
+  // resting action at the start; an actual bedding task below still wins when asked.
+  ['lie', /^(?:(?:to|just|quietly|now|first)\s+)*(?:lie|lying|lay down|rest(?:ing)?|curl(?:ing)? up|settle(?: down)?|settling down)\b/i],
   ['pack', /\b(?:pack|sort\w*|tidy\w*|put\w* (?:\w+ ){0,3}away|go(?:ing)? (?:over|through) (?:my|his|the) things|my things|(?:his|her) things)\b/i],
   ['bed', /\b(?:bed(?:ding)?|mat|leaves|fur|where i sleep|sleeping place)\b/i],
   ['door', /\b(?:doors?|doorway|mouth|look(?:ing)? out|watch\w*|rain|snow|wind|sky|listen\w*|outside)\b/i],

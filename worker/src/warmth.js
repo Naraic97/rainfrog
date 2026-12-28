@@ -34,8 +34,10 @@ export function feel(sim, m, now) {
 export const WARMED = 52, WARM_THROUGH = 58;
 // on a bitter day he stays in until he has some warmth to spare, or as near to it as his burrow will bring him: out there it would be gone again in minutes. Not longer than that: kept in until 65 he was lonely and bored, and shivered no less
 export function warmTo(sim, x) {
-  const w = sim.weather || {}, out = (Number.isFinite(w.tempC) ? w.tempC : 10) - (Number(w.windKmh) || 0) / 13; if (out >= 1) return WARMED;
-  return x.home ? Math.max(WARMED, Math.min(WARM_THROUGH, clamp((x.deep + 4) * 6.25) - 4)) : WARM_THROUGH;
+  const w = sim.weather || {}, out = (Number.isFinite(w.tempC) ? w.tempC : 10) - (Number(w.windKmh) || 0) / 13, target = out >= 1 ? WARMED : WARM_THROUGH;
+  // Do not wait for an impossible temperature in a cold burrow. Stay above
+  // the shivering threshold even if passive shelter alone cannot reach it.
+  return x.home ? Math.max(life.SHIVERS, Math.min(target, clamp((x.deep + 4) * 6.25) - 4)) : target;
 }
 // a new plan does not send him out again while he is still getting warm: it waits until he is (warmthStep lets go of it)
 export const stayWarm = (sim, steps, max = 8) => { const held = (sim.queue || []).filter((q) => q.warmup); return held.length ? [...held, ...steps].slice(0, max + held.length) : steps; };
@@ -94,6 +96,7 @@ export function warmthLines(sim, m, now) {
   if (x.why.mouth && x.deep - x.f > 2) out.push(`You are in the mouth of your burrow, and the cold${life.windWord(sim.weather) ? ' and the wind come' : ' comes'} in on you there. Further in it is stiller, and not so cold.`);
   if (x.home && !x.why.mouth && x.t < 12) out.push(x.why.bed >= 2.8 ? 'What lies on the floor where you sleep is dry, and you do not feel the cold of the earth through it.' : x.why.bed >= 1.2 ? 'What lies on the floor where you sleep is dry. It takes the worst of the cold off you, and some still comes up through it.' : x.why.bed ? 'There is something soft and dry on the floor where you sleep. One small part of your belly is warm on it, and the rest is on the cold earth.' : wetUnder(m) ? 'What lies on the floor where you sleep is wet, and the cold comes up through it into your belly.' : 'The floor where you sleep is bare earth, and you feel the cold of it coming up into your belly.');
   if (x.home && !x.why.mouth && x.f < 5.5) out.push(`It is cold in your home.${x.why.door ? '' : ' You can feel the air moving in at the open door.'}`);
+  if (x.home && !x.why.mouth && v < WARMED && clamp((x.f + 4) * 6.25) < WARMED) out.push('Even after lying still, this spot may not get you properly warm in this weather. The burrow keeps the wind off, but it does not make heat by itself.');
   if (m.night && m.night.bad && now - m.night.at < 3 * H) out.push('You slept badly last night because of the cold.');
   return out;
 }
