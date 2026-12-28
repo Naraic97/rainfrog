@@ -1,15 +1,15 @@
 {
- "t": 1798483782502,
+ "t": 1798490957129,
  "pos": {
-  "x": 6.97,
-  "z": -5.81
+  "x": 5.856210137381787,
+  "z": -4.881575451676927
  },
- "yaw": 2.265675706419477,
+ "yaw": -0.8759169471703165,
  "needs": {
-  "belly": 36.35829010811756,
-  "rest": 95.29666313132225,
-  "social": 44.9268046009302,
-  "curiosity": 92.77858146972652,
+  "belly": 41.463012148136926,
+  "rest": 84.16369722979708,
+  "social": 30.311633606541733,
+  "curiosity": 100,
   "comfort": 100
  },
  "cooldowns": {
@@ -18,9 +18,9 @@
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798444180214.6113,
   "wander": 1798457767455.6372,
-  "think": 1798471225403.2102,
+  "think": 1798490788847.5857,
   "workshop:workbench": 1798480082855.374,
-  "bugpatch:feed": 1798467359091.1638,
+  "bugpatch:feed": 1798490223450.1638,
   "cafe:browse": 1798363176583.126,
   "greet:v332985": 1798130866265.7139,
   "greet:quill": 1798165328937.4507,
@@ -28,7 +28,7 @@
   "stream:dip": 1798135757426,
   "log:grub": 1798348223713.2412,
   "burrow:nap": 1798245529443.631,
-  "shrine:offerings": 1798482684728.5396,
+  "shrine:offerings": 1798490314687.2234,
   "touch:cmxudcq9e": 1798446559716.5574,
   "explore": 1798473848541.5198,
   "stray:southeast": 1798663344862.4094,
@@ -44,7 +44,7 @@
   "nook:readbook": 1798366431566.6868,
   "stray:southwest": 1798710586454.0747,
   "shore:comb": 1798224939942.2556,
-  "burrow:in": 1798485229279,
+  "burrow:in": 1798492369600.3728,
   "greet:v333011": 1798271519456.5881,
   "stray:northeast": 1798813133516.05,
   "greet:v333018": 1798312469179.4229,
@@ -75,72 +75,120 @@
   },
   {
    "a": "use",
-   "place": "workshop"
+   "place": "burrow"
+  },
+  {
+   "a": "wait",
+   "minutes": 3
   },
   {
    "a": "think",
-   "text": "sorting the wet charcoal, keeping the one dry piece apart, then the blow on a red point"
+   "text": "My hands are warm enough again. The stick at the shrine can come in once the hoof is down."
   }
  ],
  "recent": [
   "go",
   "go",
+  "think",
   "go",
   "go",
   "go",
   "go",
-  "use:workshop",
   "go"
  ],
  "act": {
-  "kind": "stay",
-  "place": "burrow",
+  "kind": "use",
+  "place": "shrine",
   "segs": [
    {
     "k": "walk",
-    "start": 1798483729279,
-    "end": 1798483730279,
+    "start": 1798490869600.3728,
+    "end": 1798490871058.706,
     "from": {
-     "x": 6.97,
-     "z": -5.81
+     "x": 5.856210137381787,
+     "z": -4.881575451676927
     },
     "to": {
-     "x": 6.240275607250136,
-     "z": -5.201721847650401
+     "x": 4.511980992842564,
+     "z": -3.7610630657697697
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798490871058.706,
+    "end": 1798490877920.2727,
+    "from": {
+     "x": 4.511980992842564,
+     "z": -3.7610630657697697
+    },
+    "to": {
+     "x": -2,
+     "z": -8.8
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798490877920.2727,
+    "end": 1798490881684.5789,
+    "from": {
+     "x": -2,
+     "z": -8.8
+    },
+    "to": {
+     "name": "the offering shrine",
+     "x": -5.48,
+     "z": -11.68,
+     "uses": {
+      "offerings": {
+       "doing": "looking over what was left at the shrine",
+       "minutes": 4,
+       "cooldown": 5,
+       "restores": {
+        "curiosity": 14,
+        "comfort": 4
+       }
+      }
+     }
     }
    },
    {
     "k": "do",
-    "start": 1798483730279,
-    "end": 1798484210279,
+    "start": 1798490881684.5789,
+    "end": 1798491121684.5789,
     "at": {
-     "x": 6.240275607250136,
-     "z": -5.201721847650401
+     "name": "the offering shrine",
+     "x": -5.48,
+     "z": -11.68,
+     "uses": {
+      "offerings": {
+       "doing": "looking over what was left at the shrine",
+       "minutes": 4,
+       "cooldown": 5,
+       "restores": {
+        "curiosity": 14,
+        "comfort": 4
+       }
+      }
+     }
     },
-    "planned": 480000,
-    "use": "stay",
-    "what": "bed",
-    "place": "burrow",
-    "doing": "turning over the flat mat of crisp oak leaves pressed where he sleeps",
-    "face": {
-     "x": 7.22,
-     "z": -6.02,
-     "y": 0.06
-    },
+    "planned": 240000,
+    "use": "offerings",
+    "place": "shrine",
+    "doing": "looking over what was left at the shrine",
     "restores": {
-     "comfort": 10,
-     "curiosity": 5
+     "curiosity": 14,
+     "comfort": 4
     },
-    "cooldownKey": "burrow:in",
-    "cooldownMs": 1500000
+    "cooldownKey": "shrine:offerings",
+    "cooldownMs": 300000
    }
   ],
-  "start": 1798483729279,
-  "end": 1798484210279,
+  "start": 1798490869600.3728,
+  "end": 1798491121684.5789,
   "intent": {
-   "a": "stay",
-   "what": "bed",
-   "said": "lying still at the back of the burrow until the cold leaves my feet"
+   "a": "use",
+   "place": "shrine",
+   "for": "pick up Quill's grey stick"
   }
  },
  "seed": 1337,
@@ -154,15 +202,15 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798483163271,
+  "at": 1798490610249,
   "kind": "snow",
   "code": 73,
-  "tempC": -1.5,
-  "rainMm": 1.32,
-  "windKmh": 26,
-  "windFrom": 158,
+  "tempC": -0.2,
+  "rainMm": 2.22,
+  "windKmh": 37,
+  "windFrom": 155,
   "cloud": 100,
-  "day": false,
+  "day": true,
   "humidity": 99,
   "own": true
  },
@@ -197,7 +245,7 @@
    "z": -11.681,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798483733132,
+   "watered": 1798490925444,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -593,14 +641,14 @@
    "z": 5.26,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798483733132,
+   "watered": 1798490925444,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 135.4899696257141,
+   "grown": 136.568806733547,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798483733132,
+   "grownAt": 1798490925444,
    "sawLook": "a small bush of thin upright shoots, too young to spare more than one or two",
    "bitten": 2
   },
@@ -1719,6 +1767,24 @@
    "designOk": true,
    "designRev": 6,
    "designTries": 0
+  },
+  {
+   "id": "cmy7np2hhs",
+   "kind": "plant",
+   "name": "three small hard seeds",
+   "x": 5.782,
+   "z": 5.56,
+   "at": 1798485273557,
+   "madeAt": 1798485273557,
+   "watered": 1798490925444,
+   "near": "the puddle",
+   "from": "o121",
+   "species": "elder",
+   "grown": 0,
+   "sodden": true,
+   "bog": 1.5699686111111113,
+   "grownAt": 1798490925444,
+   "cond": "ok"
   }
  ],
  "xp": {
@@ -1862,20 +1928,20 @@
    "name": "hemp and cannabis seeds"
   },
   {
-   "key": "maps",
-   "name": "maps"
-  },
-  {
-   "key": "knots and lashing",
-   "name": "knots and lashing"
-  },
-  {
    "key": "green shining wood in the dark",
    "name": "green shining wood in the dark"
   },
   {
+   "key": "maps",
+   "name": "maps"
+  },
+  {
    "key": "wood ash",
    "name": "wood ash"
+  },
+  {
+   "key": "knots and lashing",
+   "name": "knots and lashing"
   },
   {
    "key": "higher ground to the west",
@@ -1930,35 +1996,26 @@
  "qctx": {
   "home": null,
   "doing": {
-   "kind": "camp",
+   "kind": "move",
    "where": "camp",
-   "x": -7.84,
-   "z": -25.25,
-   "start": 1798482608954,
-   "end": 1798484990198.4624,
+   "x": -5.41,
+   "z": -27,
+   "start": 1798485880951,
+   "end": 1798491085167.3787,
    "mode": "forage",
-   "label": "building his second nest, under the big trees",
-   "use": {
-    "act": "build",
-    "parts": [
-     {
-      "name": "dry oak leaves from the drift under the thorn",
-      "kind": "leaves"
-     }
-    ]
-   }
+   "label": "moving house, one mouthful at a time"
   }
  },
  "ate": [
-  "bugpatch",
   "heath",
+  "bugpatch",
   "bugpatch",
   "bugpatch",
   "bugpatch",
   "bugpatch"
  ],
  "fireAt": null,
- "chill": 60,
+ "chill": 43,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -1971,7 +2028,7 @@
   "heath",
   "lake"
  ],
- "strain": 8,
+ "strain": 30,
  "walls": [
   {
    "x": -4.16,
@@ -2021,50 +2078,49 @@
   "snail": 37
  },
  "stray": null,
- "rainAt": 1798483611313,
+ "rainAt": 1798490855154,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798483231519,
+  "at": 1798490916032,
   "words": [
-   "cold",
-   "hopeful"
+   "cold"
   ]
  },
  "bookRest": 0,
  "indoors": {
   "pack": [
-   "p95",
-   "p94",
-   "p93",
    "p92",
    "p104",
    "p87",
    "p102",
-   "p103"
+   "p103",
+   "p105",
+   "p106",
+   "o115"
   ],
   "bed": "the flat mat of crisp oak leaves pressed",
   "damp": false,
   "read": null
  },
- "stayed": "bed",
+ "stayed": "door",
  "names": {
   "stream": "the running water"
  },
  "spaced": 1,
  "trod": {
-  "0,-1": 1798483729279,
-  "-2,0": 1798481785014,
+  "0,-1": 1798490869600.3728,
+  "-2,0": 1798489757986.2102,
   "1,-2": 1798440580214.6113,
-  "-1,0": 1798461959091.1638,
-  "-1,-2": 1798482384728.5396,
+  "-1,0": 1798484823450.1638,
+  "-1,-2": 1798490014687.2234,
   "0,0": 1798474084726.3967,
-  "1,-1": 1798482425349.1423,
+  "1,-1": 1798488988847.5857,
   "0,1": 1798352795418.867,
   "-2,-2": 1798427985971.2734,
   "-3,0": 1798410683563.0425,
   "-2,-1": 1798417848530.8118,
   "-1,1": 1798435190435.2927,
-  "1,0": 1798420734282.704,
+  "1,0": 1798487864687.8374,
   "1,1": 1798381845314.2344,
   "-3,-1": 1798474965952.8962,
   "-1,-4": 1798383088768.6743,
@@ -2082,11 +2138,12 @@
  },
  "warmTo": 58,
  "ice": {},
+ "stretched": 1,
  "skills": [
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 911.02,
+   "xp": 915.02,
    "level": 5
   },
   {
@@ -2182,7 +2239,7 @@
   {
    "key": "charcoal",
    "name": "charcoal",
-   "xp": 60,
+   "xp": 68,
    "level": 3
   },
   {
@@ -2246,27 +2303,27 @@
    "level": 1
   },
   {
+   "key": "green shining wood in the dark",
+   "name": "green shining wood in the dark",
+   "xp": 15.5,
+   "level": 1
+  },
+  {
    "key": "maps",
    "name": "maps",
    "xp": 14,
    "level": 1
   },
   {
+   "key": "wood ash",
+   "name": "wood ash",
+   "xp": 12.5,
+   "level": 1
+  },
+  {
    "key": "knots and lashing",
    "name": "knots and lashing",
    "xp": 12.4,
-   "level": 1
-  },
-  {
-   "key": "green shining wood in the dark",
-   "name": "green shining wood in the dark",
-   "xp": 11.5,
-   "level": 1
-  },
-  {
-   "key": "wood ash",
-   "name": "wood ash",
-   "xp": 8.5,
    "level": 1
   },
   {
@@ -2306,5 +2363,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798483789256
+ "plannedAt": 1798490968249
 }

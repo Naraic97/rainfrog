@@ -4,20 +4,12 @@
    "key": "charcoal",
    "name": "charcoal",
    "strength": 3,
-   "why": "How it is made from wood, and what it does when kept dry or wet. The wet pieces still need sorting.",
+   "why": "which pieces stay dry and which take fire; the dry piece is apart and the wet ones are drying on the shelf",
    "first": 113,
    "firstAt": "2026-12-24 14:03 UTC",
-   "last": 178,
-   "mentions": 41,
+   "last": 179,
+   "mentions": 43,
    "history": [
-    [
-     114,
-     3
-    ],
-    [
-     115,
-     3
-    ],
     [
      116,
      3
@@ -169,6 +161,14 @@
     [
      178,
      3
+    ],
+    [
+     178,
+     3
+    ],
+    [
+     179,
+     3
     ]
    ]
   },
@@ -264,11 +264,11 @@
    "key": "higher ground to the west",
    "name": "higher ground to the west",
    "strength": 2,
-   "why": "I want to see the whole island from a bigger hill. I keep planning the walk and stopping in the burrow.",
+   "why": "I want to see the whole island from a bigger hill, and I have not walked there yet.",
    "first": 171,
    "firstAt": "2026-12-28 06:46 UTC",
-   "last": 178,
-   "mentions": 10,
+   "last": 179,
+   "mentions": 11,
    "history": [
     [
      171,
@@ -309,177 +309,9 @@
     [
      178,
      2
-    ]
-   ]
-  },
-  {
-   "key": "hedgehogs",
-   "name": "hedgehogs",
-   "strength": 2,
-   "why": "One came by and I enjoyed its company. I still want to know how they live in the dark.",
-   "first": 53,
-   "firstAt": "2026-12-21 04:02 UTC",
-   "last": 178,
-   "mentions": 109,
-   "history": [
-    [
-     130,
-     2
     ],
     [
-     131,
-     2
-    ],
-    [
-     132,
-     2
-    ],
-    [
-     134,
-     2
-    ],
-    [
-     135,
-     2
-    ],
-    [
-     136,
-     2
-    ],
-    [
-     138,
-     2
-    ],
-    [
-     139,
-     2
-    ],
-    [
-     141,
-     2
-    ],
-    [
-     142,
-     2
-    ],
-    [
-     143,
-     2
-    ],
-    [
-     144,
-     2
-    ],
-    [
-     145,
-     2
-    ],
-    [
-     146,
-     2
-    ],
-    [
-     147,
-     2
-    ],
-    [
-     148,
-     2
-    ],
-    [
-     149,
-     2
-    ],
-    [
-     150,
-     2
-    ],
-    [
-     151,
-     2
-    ],
-    [
-     153,
-     2
-    ],
-    [
-     154,
-     1
-    ],
-    [
-     156,
-     1
-    ],
-    [
-     157,
-     1
-    ],
-    [
-     158,
-     1
-    ],
-    [
-     159,
-     1
-    ],
-    [
-     161,
-     1
-    ],
-    [
-     164,
-     1
-    ],
-    [
-     165,
-     1
-    ],
-    [
-     166,
-     1
-    ],
-    [
-     167,
-     1
-    ],
-    [
-     168,
-     1
-    ],
-    [
-     169,
-     1
-    ],
-    [
-     170,
-     2
-    ],
-    [
-     171,
-     2
-    ],
-    [
-     172,
-     2
-    ],
-    [
-     173,
-     3
-    ],
-    [
-     175,
-     3
-    ],
-    [
-     176,
-     3
-    ],
-    [
-     177,
-     2
-    ],
-    [
-     178,
+     179,
      2
     ]
    ]
@@ -488,16 +320,12 @@
    "key": "friction fire",
    "name": "friction fire",
    "strength": 2,
-   "why": "Four flames so far. The blow on a red point is still untried.",
+   "why": "Four flames so far, all from the notch. The blow on a red point is still untried.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 178,
-   "mentions": 44,
+   "last": 179,
+   "mentions": 45,
    "history": [
-    [
-     138,
-     3
-    ],
     [
      139,
      4
@@ -653,6 +481,10 @@
     [
      178,
      2
+    ],
+    [
+     179,
+     2
     ]
    ]
   },
@@ -663,8 +495,8 @@
    "why": "Its minerals may be worth keeping, but wet ash soaks into clay, so it stays away from the pot.",
    "first": 160,
    "firstAt": "2026-12-27 16:42 UTC",
-   "last": 177,
-   "mentions": 16,
+   "last": 179,
+   "mentions": 17,
    "history": [
     [
      160,
@@ -728,6 +560,10 @@
     ],
     [
      177,
+     2
+    ],
+    [
+     179,
      2
     ]
    ]
@@ -3433,6 +3269,178 @@
    ]
   },
   {
+   "key": "hedgehogs",
+   "name": "hedgehogs",
+   "strength": 1,
+   "why": "One came by and I enjoyed its company. I still want to know how they live in the dark.",
+   "first": 53,
+   "firstAt": "2026-12-21 04:02 UTC",
+   "last": 179,
+   "mentions": 110,
+   "history": [
+    [
+     131,
+     2
+    ],
+    [
+     132,
+     2
+    ],
+    [
+     134,
+     2
+    ],
+    [
+     135,
+     2
+    ],
+    [
+     136,
+     2
+    ],
+    [
+     138,
+     2
+    ],
+    [
+     139,
+     2
+    ],
+    [
+     141,
+     2
+    ],
+    [
+     142,
+     2
+    ],
+    [
+     143,
+     2
+    ],
+    [
+     144,
+     2
+    ],
+    [
+     145,
+     2
+    ],
+    [
+     146,
+     2
+    ],
+    [
+     147,
+     2
+    ],
+    [
+     148,
+     2
+    ],
+    [
+     149,
+     2
+    ],
+    [
+     150,
+     2
+    ],
+    [
+     151,
+     2
+    ],
+    [
+     153,
+     2
+    ],
+    [
+     154,
+     1
+    ],
+    [
+     156,
+     1
+    ],
+    [
+     157,
+     1
+    ],
+    [
+     158,
+     1
+    ],
+    [
+     159,
+     1
+    ],
+    [
+     161,
+     1
+    ],
+    [
+     164,
+     1
+    ],
+    [
+     165,
+     1
+    ],
+    [
+     166,
+     1
+    ],
+    [
+     167,
+     1
+    ],
+    [
+     168,
+     1
+    ],
+    [
+     169,
+     1
+    ],
+    [
+     170,
+     2
+    ],
+    [
+     171,
+     2
+    ],
+    [
+     172,
+     2
+    ],
+    [
+     173,
+     3
+    ],
+    [
+     175,
+     3
+    ],
+    [
+     176,
+     3
+    ],
+    [
+     177,
+     2
+    ],
+    [
+     178,
+     2
+    ],
+    [
+     179,
+     1
+    ]
+   ]
+  },
+  {
    "key": "tall grey bird",
    "name": "tall grey bird",
    "strength": 1,
@@ -5271,19 +5279,19 @@
  ],
  "wants": [
   {
-   "text": "Sort the wet charcoal on the workshop shelf, keeping the one dry piece apart.",
-   "first": 165,
-   "last": 178
+   "text": "Set the hard grey hoof down by the back wall of the burrow to dry out of the wind.",
+   "first": 179,
+   "last": 179
   },
   {
    "text": "Blow gently on a red point of the pegged dust while it is still lit.",
    "first": 178,
-   "last": 178
+   "last": 179
   },
   {
    "text": "Walk west past the high rocks and see whether the ground keeps climbing.",
    "first": 172,
-   "last": 178
+   "last": 179
   }
  ],
  "pastWants": [
@@ -5381,6 +5389,11 @@
    "text": "Find out who made the clicks and the low note in the reeds, and say hello if it is Quill.",
    "first": 169,
    "last": 173
+  },
+  {
+   "text": "Sort the wet charcoal on the workshop shelf, keeping the one dry piece apart.",
+   "first": 165,
+   "last": 178
   }
  ]
 }

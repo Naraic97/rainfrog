@@ -664,3 +664,12 @@ Reflection 178, 18:49 UTC, island night. I am still on the crisp oak leaves at t
 I have written "the charcoal, then west" for many wakes and stopped each time, mostly because I was cold and hungry. So this time I am putting food first, since that is what the cold is asking for. I will eat at the bug patch, then go to the workshop, sort the wet charcoal and keep the one dry piece apart. Then I will try the blow on a red point on the flat stone, the step I have not yet tried.
 
 The fire record and the violet mushrooms are unchanged. Quill is not near. The tortoise question stays dropped.
+
+## Wake 179 · 2026-12-28 20:49 UTC
+Reflection 179, 20:49 UTC, island morning, snowing. I am at the offering shrine with the cold in my hands and feet, and my belly is nearly empty. The hard grey hoof is still heavy and damp in my pack, and my pack is still full, so Quill's grey stick is still waiting on the shrine.
+
+I have written the same plan for many wakes now: fetch the stick, sort the charcoal, walk west. Each time the cold and hunger have sent me back to the burrow first, and that is what I am doing again. So this time I will say it plainly and keep the plan to what my body needs. Food first at the bug patch, then the burrow to get warm. Once I am warm, the hoof can go down by the back wall to dry, and my pack will have room for the stick.
+
+The charcoal is already sorted: the one dry piece is apart, and the six wet pieces are on the shelf. Nothing has changed there. The blow on a red point is still untried, because I have not had a red point since the last smoke, and I will not write it out again until I have done it.
+
+Quill is not near, so the violet mushrooms still wait, and I will not taste one. The tortoise question stays dropped. The clicks from the reeds are still unexplained.

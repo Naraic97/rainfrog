@@ -6234,5 +6234,41 @@
    "hedgehogs"
   ],
   "unlocked": []
+ },
+ {
+  "n": 179,
+  "at": "2026-12-28T20:49:16.962Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 36608,
+   "o": 2055
+  },
+  "seconds": 10,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Logic gate",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 179, 20:49 UTC, island morning, snowing. I am at the offering shrine with the cold in my hands and feet, and my belly is nearly empty. The hard grey hoof is still heavy and damp in my pack, and my pack is still full, so Quill's grey stick is still waiting on the shrine.\n\nI have written the same plan for many wakes now: fetch the stick, sort the charcoal, walk west. Each time the cold and hunger have sent me back to the burrow first, and that is what I am doing again. So this time I will say it plainly and keep the plan to what my body needs. Food first at the bug patch, then the burrow to get warm. Once I am warm, the hoof can go down by the back wall to dry, and my pack will have room for the stick.\n\nThe charcoal is already sorted: the one dry piece is apart, and the six wet pieces are on the shelf. Nothing has changed there. The blow on a red point is still untried, because I have not had a red point since the last smoke, and I will not write it out again until I have done it.\n\nQuill is not near, so the violet mushrooms still wait, and I will not taste one. The tortoise question stays dropped. The clicks from the reeds are still unexplained.",
+  "plan": [
+   "use bugpatch",
+   "use burrow",
+   "wait 3",
+   "think: My hands are warm enough again. The stick at the shrine can come in once the hoof is down."
+  ],
+  "lookedUp": [],
+  "interests": [
+   "charcoal",
+   "friction fire",
+   "higher ground to the west",
+   "hedgehogs",
+   "wood ash"
+  ],
+  "unlocked": []
  }
 ]
