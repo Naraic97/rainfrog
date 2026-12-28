@@ -20,7 +20,11 @@ export function settleIn(THREE, groups) {
       const r = Math.hypot(p.x - HOME.x, p.z - HOME.z), a = Math.atan2(p.x - HOME.x, p.z - HOME.z), up = p.y - base > 0.3; if (r < 0.9) { g.userData.put = { free: true }; continue; }
       const shape = () => { let over = -9, r0 = 9, r1 = 0, a0 = 0, a1 = 0; g.updateMatrixWorld(true); g.traverse((o) => { const P = o.isMesh && o.geometry.attributes.position; if (P) for (let k = 0; k < (o.isInstancedMesh ? o.count : 1); k++) { if (o.isInstancedMesh) o.getMatrixAt(k, m4); for (let i = 0; i < P.count; i++) {
         v.fromBufferAttribute(P, i); if (o.isInstancedMesh) v.applyMatrix4(m4); v.applyMatrix4(o.matrixWorld); const x = v.x - HOME.x, z = v.z - HOME.z, d = Math.hypot(x, z), t = turn(Math.atan2(x, z) - a); over = Math.max(over, d - (up ? wallAt(v.y - base) : EDGE)); r0 = Math.min(r0, d); r1 = Math.max(r1, d); a0 = Math.min(a0, t); a1 = Math.max(a1, t); } } }); return { over, r0, r1, a0, a1 }; };
-      let s = shape(); if (up && s.r1 - s.r0 > DEEP) { g.userData.fit = Math.max(0.6, DEEP / (s.r1 - s.r0)); g.scale.multiplyScalar(g.userData.fit); s = shape(); }
+      let s = shape();
+      // Long things can lie along the curved ledge instead of pointing out over the floor.
+      // Only turn when this makes the real model significantly shallower; keep other objects' pose.
+      if (up && s.r1 - s.r0 > DEEP) { const yaw = g.rotation.y; g.rotation.y += Math.PI / 2; const across = shape(); if (across.r1 - across.r0 < (s.r1 - s.r0) * 0.8) s = across; else { g.rotation.y = yaw; s = shape(); } }
+      if (up && s.r1 - s.r0 > DEEP) { g.userData.fit = Math.max(0.6, DEEP / (s.r1 - s.r0)); g.scale.multiplyScalar(g.userData.fit); s = shape(); }
       const to = r - Math.max(0, Math.min(0.45, s.over)); g.userData.put = { r: to, a, up, yaw: g.rotation.y, a0: s.a0 * (r / to), a1: s.a1 * (r / to) };
     }
     if (!g.userData.put.free) on.push({ g, ...g.userData.put, at: turn(g.userData.put.a - back) });
