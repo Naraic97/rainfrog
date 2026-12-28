@@ -537,3 +537,21 @@ test('from the hill he sees by day which way things lie and that the ridge is hi
   assert.match(at(hill, night, ['ridge']), /dark, and you cannot make out how the land lies/); assert.ok(!/stands much higher/.test(at(hill, night, ['ridge'])));
   assert.match(at(hill, day, ['ridge'], 'fog'), /except fog/); assert.ok(!/up high/.test(at({ x: 1, z: 2 }, day, ['ridge'])));
 });
+
+
+test('burrow-mouth status and weather words describe actual snow during a cold storm', async () => {
+  const life = await import('../docs/life.js');
+  const s = fresh(), cold = { kind: 'storm', tempC: -1, windKmh: 38 }, warm = { ...cold, tempC: 5 };
+  s.weather = cold;
+  assert.match(life.stayPlan(s, 'door').doing, /watching the snow/);
+  assert.match(life.weatherSentence(cold), /snowstorm/);
+  assert.match(life.stayPlan({ ...s, weather: { kind: 'snow', tempC: -1 } }, 'door').doing, /watching the snow/);
+  assert.match(life.stayPlan({ ...s, weather: warm }, 'door').doing, /watching the rain/);
+  assert.match(life.weatherSentence(warm), /stormy/);
+  s.act = { kind: 'stay', segs: [{ k: 'do', start: T0, end: T0 + MIN, at: { ...s.pos }, use: 'stay', what: 'door', doing: 'sitting in the mouth of the burrow, watching the rain' }] };
+  assert.match(life.pose(s, T0 + 1).label, /watching the snow/);
+  s.weather = warm;
+  assert.match(life.pose(s, T0 + 1).label, /watching the rain/);
+  s.weather = { kind: 'clear', tempC: 5 };
+  assert.match(life.pose(s, T0 + 1).label, /looking out/);
+});
