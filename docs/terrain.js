@@ -161,10 +161,10 @@ const course = (L) => { const at = (i) => L[Math.max(0, Math.min(L.length - 1, i
 export const BROOKS = [course([[-28.3, 0.2, 0.62], [-28.9, 2.2, 0.46], [-30, 4.2, 0.34], [-30.2, 6.4, 0.24], [-29.3, 8.6, 0.14], [-29.1, 10.9, 0.06]]), course([[-26.6, 17.1, 0.05], [-26.1, 19, -0.02], [-26.6, 21, -0.1], [-25.7, 23, -0.2], [-24.6, 25.2, -0.32], [-24, 27.4, -0.43], [-23.4, 29.6, -0.45]])];
 export const brookAt = (x, z) => { let best = { d: 99, y: 0, k: 0, n: 0 }; if (x > -18 || x < -36 || z < -3 || z > 33) return best; BROOKS.forEach((B, n) => { const s = streamAt(x, z, B); if (s.d < best.d) best = { ...s, n }; }); return best; };
 // The high peak in the north-west: bare rock, more than twice as high as the high ridge, with a spur that comes down to that ridge and one narrow way that winds up round it to a small level top.
-export const PEAK = { x: -22.3, z: -18.4, r: 8, h: 8.6 };
+export const PEAK = { x: -22.3, z: -18.4, r: 8.8, h: 12 };
 const peakSide = (r) => PEAK.h * (1 - Math.min(1, Math.max(0, r - 0.6) / (PEAK.r - 0.6))) ** 1.2;
 // the way up, not quite one and a half times round: it sets out from the spur, goes by the sea side, and comes out on the top
-export const PEAK_WAY = Array.from({ length: 91 }, (_, i) => { const u = i / 90, a = 1.45 + u * Math.PI * 2.8, r = 7.1 - 6.5 * u; return { x: PEAK.x + Math.cos(a) * r, z: PEAK.z + Math.sin(a) * r, y: 1.75 + (PEAK.h - 1.75) * u ** 1.45 }; });
+export const PEAK_WAY = Array.from({ length: 91 }, (_, i) => { const u = i / 90, a = 1.45 + u * Math.PI * 2.8, r = 7.8 - 7.2 * u; return { x: PEAK.x + Math.cos(a) * r, z: PEAK.z + Math.sin(a) * r, y: 1.75 + (PEAK.h - 1.75) * u ** 1.45 }; });
 export const peakWay = (x, z) => streamAt(x, z, PEAK_WAY);
 function peak(x, z, h) {
   const dx = x - PEAK.x, dz = z - PEAK.z, r = Math.hypot(dx, dz); if (r > 12.5) return h; const a = Math.atan2(dz, dx);
