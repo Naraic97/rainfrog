@@ -20,3 +20,5 @@ await Promise.all(HOSTS.map(async (h) => { try { const r = await fetch(`https://
 for (const q of ['name=antena%20satelor', 'name=medi%201', 'name=europe%201&countrycode=FR', 'name=polskie%20radio%20program%201', 'name=jedynka', 'name=P1&countrycode=DK', 'name=chaine%203&countrycode=DZ', 'countrycode=DZ', 'name=radio%C5%BEurn%C3%A1l', 'name=france%20inter']) {
   for (const h of HOSTS) { try { const r = await fetch(`https://${h}.api.radio-browser.info/json/stations/search?${q}&limit=12&order=votes&reverse=true`, { headers: UA, signal: AbortSignal.timeout(9000) }); if (!r.ok) continue; for (const s of await r.json()) console.log('ALT', q, '|', s.name, '|', s.url_resolved, '|', s.codec, s.bitrate, s.hls, 'ok', s.lastcheckok); break; } catch (e) { /* next */ } }
 }
+const PL = [11, 12, 13, 14, 15, 16, 80, 85, 90].flatMap((n) => [`https://stream${n}.polskieradio.pl/pr1/pr1.sdp/playlist.m3u8`]).concat(['https://stream3.polskieradio.pl:8951/;.mp3', 'https://mp3.polskieradio.pl:8951/;', 'https://stream3.polskieradio.pl:8901/', 'https://mp3.polskieradio.pl/;', 'https://stream11.polskieradio.pl/live/pr1.sdp/playlist.m3u8']);
+for (const u of PL) await look('PL', u);
