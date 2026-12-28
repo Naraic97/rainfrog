@@ -1,9 +1,11 @@
 // Croakpad: somewhere to write on the computer at the cafe. He decides what goes in it and what each file is called, and nothing here says what to write or that he ought to.
+// His own notes are kept there too: what he writes for them when he sits and thinks (engine/wake.mjs) stays in his head until he types it here, and only then replaces the old ones.
 // What he wants written waits in his head until he is next at the screen, and then he types it. The day's notes he writes anyway are typed up in a file of their own.
 // None of it asks the model for anything more: his own writing comes with a thought he was having, and the notes are the diary he has already written.
 import { clip } from '../../engine/mind.mjs';
 const S = 1000, MIN = 60 * S;
-export const MAX_FILES = 10, MAX_TEXT = 1600, MAX_ONCE = 700, MAX_WAIT = 3, DAYS = 'My days';
+export const MAX_FILES = 10, MAX_TEXT = 1600, MAX_ONCE = 700, MAX_WAIT = 3, DAYS = 'My days', NOTES = 'My notes';
+const waiting = (m) => { const w = m.notesWaiting; return w && w.text && w.at > ((m.pad && m.pad.typed && m.pad.typed.at) || 0) ? w : null; };
 const EMPTY = { files: [], wait: [] };
 const box = (m) => ({ ...EMPTY, ...(m.pad || {}) });
 const bare = (n) => String(n || '').toLowerCase().replace(/\.(?:txt|doc|md)$/, '').replace(/^(?:the|a|an|my)\s+/, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -30,6 +32,7 @@ export function want(m, r, now) {
   if (b.wait.some((w) => w.do === r.do && same(w.name, r.name) && w.text === r.text)) return { m };
   if (b.wait.length >= MAX_WAIT) return no('you have as much as you can hold in your head to type already. It waits for you at the cafe');
   const coming = b.wait.filter((w) => !b.files.some((f) => same(f.name, w.name)) && ['write', 'over'].includes(w.do)), known = had || coming.find((w) => same(w.name, r.name));
+  if (same(r.name, NOTES) && r.do !== 'open') return no(`“${NOTES}” is where your notes are kept, and they are typed up as they are. Give this one another name`);
   if (same(r.name, DAYS) && r.do !== 'open') return no(`“${DAYS}” is the file your days are typed up in. Give this one another name`);
   if (['open', 'rub', 'rename'].includes(r.do) && !known && !same(r.name, DAYS)) return no(`there is no file called “${r.name}”`);
   if (r.do === 'rename' && (same(r.to, DAYS) || b.files.some((f) => f !== had && same(f.name, r.to)))) return no(`there is a file called “${r.to}” already`);
@@ -46,9 +49,13 @@ const notesDue = (m) => { const d = (m.diary || []).at(-1); return d && d.text &
 export function padStep(m, act, seg, now, keep = 400) {
   const b = box(m), on = b.on, mine = on && on.actStart === act.start;
   if (mine && now < on.until) return { m, busy: true };
-  const next = b.wait[0], d = notesDue(m), n = mine ? (on.n || 1) : 0; if ((!next && !d) || n >= 3) return { m, busy: false };
+  const own = waiting(m), next = b.wait[0], d = notesDue(m), n = mine ? (on.n || 1) : 0; if ((!own && !next && !d) || n >= 3) return { m, busy: false };
   const say = (label, text) => [...(m.events || []), { t: now, kind: 'pad', label, ...(text ? { text } : {}) }].slice(-keep), fits = (len) => now + lasts(len) + 10 * S <= seg.end;
   const sit = (o, len) => ({ actStart: act.start, at: now, for: lasts(len), until: now + lasts(len) + 8 * S, n: n + 1, ...o });
+  if (own) { // his notes come first. They are long, and his hands go over them no longer than a page would take
+    const len = Math.min(600, own.text.length); if (!fits(len)) return { m, busy: false };
+    return { busy: true, m: { ...m, events: say('typed up his notes on the cafe computer'), pad: { ...b, typed: { at: own.at, text: own.text }, on: sit({ name: NOTES, text: own.text, from: 0 }, len) } } };
+  }
   if (!next) {
     if (!fits(d.text.length)) return { m, busy: false };
     return { busy: true, m: { ...m, events: say(`typed up his day in “${DAYS}” on the cafe computer`), pad: { ...b, noted: d.at, on: sit({ name: DAYS, text: d.text, from: 0 }, d.text.length) } } };
@@ -69,10 +76,13 @@ export function padStep(m, act, seg, now, keep = 400) {
 export function padLines(m, now) {
   const b = box(m), out = [];
   if (b.files.length || b.noted) out.push(`Your files in Croakpad on the cafe computer: ${[...b.files.map((f) => `“${f.name}” (begins: ${clip(f.text.replace(/\s+/g, ' '), 50)})`), ...(b.noted ? [`“${DAYS}”, where your days are typed up`] : [])].join('; ')}.`);
+  if (waiting(m)) out.push('You have new notes in your head that are not typed up yet. You can only change your notes at the computer in the cafe: until you next sit at it, the old ones stay as they are.');
   if (b.wait.length) out.push(`You have this in your head to do in Croakpad the next time you are at the cafe screen: ${b.wait.map((w) => `${{ write: 'write in', over: 'write over', open: 'open', rename: 'rename', rub: 'rub out' }[w.do]} “${w.name}”`).join(', ')}.`);
   if (b.on && b.on.read && now - b.on.at < 30 * MIN) out.push(`You have just read your file “${b.on.name}” again. It says:\n${b.on.text}`);
   return out;
 }
 
 // what the page is shown: his files, and what he is typing or has just typed
-export const padPublic = (m) => { const b = box(m); return b.files.length || b.noted || b.on ? { files: b.files, noted: b.noted || 0, on: b.on || null, days: DAYS } : null; };
+// (his notes: the ones kept, or the ones just typed until the next wake has put them away)
+const notesShown = (m) => { const t = box(m).typed, w = m.notesWaiting; return t && w && t.at >= w.at ? t.text : String(m.savedNotes || '').trim(); };
+export const padPublic = (m) => { const b = box(m), own = notesShown(m); return b.files.length || b.noted || b.on || own ? { files: b.files, noted: b.noted || 0, on: b.on || null, days: DAYS, typed: (b.typed && b.typed.at) || 0, ...(own ? { own: { name: NOTES, text: own } } : {}) } : null; };

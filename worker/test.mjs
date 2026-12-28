@@ -7486,3 +7486,17 @@ test('bark comes off a stick as that tree\'s bark does, and the stick is pale an
   assert.equal(Pl.work({ intent: 'peel the bark off the birch tree with the stick' }, [st('birch')]), null); assert.equal(Pl.work({ intent: 'peel the bark off the stick' }, [{ ...st('birch'), ...e }]), null, 'only once'); assert.equal(Pl.work({ intent: 'spin the stick on the bark' }, [st('birch')]), null);
   const air = { temp: 10, drying: 1, rain: 0, rest: 8 }; assert.ok(Wt.weather1({ ...st('hazel'), peeled: true }, air, 1).wet < Wt.weather1(st('hazel'), air, 1).wet);
 });
+
+test('new notes wait in his head until he types them at the cafe, and only then take the place of the old', async () => {
+  const pad = await import('./src/croakpad.js'), now = Date.now();
+  const act = { start: now }, seg = { end: now + 5 * 60_000 };
+  let m = { events: [], savedNotes: '- the old ones', notesWaiting: { at: now - 1000, text: '- the new ones' } };
+  assert.equal(pad.padPublic(m).own.text, '- the old ones');
+  assert.match(pad.padLines(m, now).join('\n'), /not typed up yet\. You can only change your notes at the computer in the cafe/);
+  const p = pad.padStep(m, act, seg, now);
+  assert.equal(p.busy, true); m = p.m;
+  assert.deepEqual([pad.padPublic(m).own.text, pad.padPublic(m).typed, m.pad.on.name], ['- the new ones', now - 1000, 'My notes']);
+  assert.doesNotMatch(pad.padLines(m, now).join('\n'), /not typed up yet/);
+  assert.equal(pad.padStep(m, { start: now + 1 }, seg, now + 1).busy, false); // and not typed twice
+  assert.match(pad.want(m, pad.readPad('write | My notes\nmine'), now).problem, /My notes/);
+});

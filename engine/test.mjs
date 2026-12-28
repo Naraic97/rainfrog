@@ -32,7 +32,7 @@ function wake(dir, reply) {
   const mock = path.join(dir, 'mock.txt');
   fs.writeFileSync(mock, reply);
   const out = execFileSync(process.execPath, [path.join(dir, 'engine/wake.mjs')], {
-    env: { PATH: process.env.PATH, REPO_ROOT: dir, PROVIDER: 'mock', MOCK_FILE: mock, MOCK_DUMP: path.join(dir, 'shown.txt'), NO_DRIFT: '1' },
+    env: { PATH: process.env.PATH, REPO_ROOT: dir, PROVIDER: 'mock', MOCK_FILE: mock, MOCK_DUMP: path.join(dir, 'shown.txt'), NO_DRIFT: '1', NO_MIND: '1' },
     encoding: 'utf8',
   });
   return out;

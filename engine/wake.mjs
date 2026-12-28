@@ -297,6 +297,7 @@ function buildUserMessage(ctx, budget) {
   const wroteAt = state.notesAt || state.notesFrom || state.at, notesOld = wroteAt ? Math.max(1, Math.round((now - wroteAt) / 3600_000)) : 0;
   if (feedback.trim()) parts.push(`## What happened to your last wake\n${feedback.trim()}`);
   parts.push(`## Your notes\n${mind.freshNotes(notes, ctx.heardSpots).trim() || '(empty)'}\n(Written ${notesOld ? `${notesOld} hours ago` : 'a while ago'}. A question in them may have been answered since: what you have found out is further down.)${notes.trim() && notesOld >= OLD_NOTES_H ? `\nIt is ${notesOld} hours since you last rewrote them. They stay just as they are until you do, and you can rewrite them whenever you like, under === NOTES ===.` : ''}`);
+  if (ctx.waiting) parts.push(`## Written for your notes, not typed up yet\n${mind.freshNotes(ctx.waiting, ctx.heardSpots).trim()}\n(This is still only in your head. You can change your notes only at the computer in the cafe: once you have sat at it, these replace the ones above. A new notes rewrite takes the place of this one.)`);
   if (ctx.body) parts.push(`## Your body and the island\n${ctx.body}`);
   if (ctx.recap) parts.push(ctx.recap);
   if (ctx.interestsText) parts.push(`## Your interests and wants, as you have recorded them\n${ctx.interestsText}`);
@@ -526,7 +527,12 @@ async function main() {
 
   const issueGifts = await mind.fetchGifts();
   const fileOfferings = readOfferings();
+  // his notes are kept on the computer at the cafe. What he writes for them waits in his head until he has typed it there (worker/src/croakpad.js); once he has, it replaces the old ones
+  const waitFile = path.join(MEM, 'notes-new.json'), island = !process.env.NO_MIND && !!(process.env.MIND_URL || (readJson(path.join(ROOT, 'docs/config.json'), null) || {}).mindUrl);
+  let waiting = readJson(waitFile, null);
+  if (waiting && live && live.pad && live.pad.typed >= waiting.at) { fs.writeFileSync(path.join(MEM, 'notes.md'), waiting.text + '\n'); fs.rmSync(waitFile); waiting = null; }
   const ctx = {
+    waiting: waiting ? waiting.text : '',
     state,
     now,
     notes: read(path.join(MEM, 'notes.md')),
@@ -646,7 +652,8 @@ async function main() {
   if (notesBlock) {
     let t = mind.freshNotes(notesBlock.text, null).trim();
     if (t.length > LIMITS.notesChars) { t = t.slice(0, LIMITS.notesChars); feedback.push(`notes: cut to ${LIMITS.notesChars} characters, so keep them shorter`); }
-    fs.writeFileSync(path.join(MEM, 'notes.md'), t + '\n');
+    if (island) writeJson(waitFile, { at: nowMs, text: t }); // typed up when he is next at the cafe
+    else fs.writeFileSync(path.join(MEM, 'notes.md'), t + '\n');
     writeJson(momentsFile, []);
   }
   else if (ctx.notes) { const t = mind.freshNotes(ctx.notes, null).trim(); if (t && t !== ctx.notes.trim()) fs.writeFileSync(path.join(MEM, 'notes.md'), t + '\n'); }

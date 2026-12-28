@@ -70,7 +70,8 @@ function reflect(dir, reply, port) {
 test('he is told until he has written his notes, and his notes are only ever changed by him', async () => {
   const life = await import('../docs/life.js'), now = Date.now(), ago = (min) => now - min * 60_000;
   let events = [{ t: ago(30), kind: 'make', label: 'pushed the clay drum back into plain clay and took it up', text: 'It gave way.' }, { t: ago(25), kind: 'make', label: 'pushed the clay bench back into plain clay and took it up', text: 'It gave way.' }];
-  const s = http.createServer((q, r) => { r.setHeader('Content-Type', 'application/json'); r.end(JSON.stringify({ now, sim: life.initialState(ago(1), 1337, ['cafe']), events, thoughts: [] })); });
+  let typed = 0;
+  const s = http.createServer((q, r) => { r.setHeader('Content-Type', 'application/json'); r.end(JSON.stringify({ now, sim: life.initialState(ago(1), 1337, ['cafe']), events, thoughts: [], pad: { typed } })); });
   await new Promise((r) => s.listen(0, r)); const port = s.address().port;
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'recap-')); for (const k of ['docs', 'engine', 'offerings']) fs.cpSync(path.join(REPO, k), path.join(d, k), { recursive: true });
   const M = (f) => path.join(d, 'docs/memory', f), told = /You pushed 2 of your clay things back/;
@@ -80,7 +81,14 @@ test('he is told until he has written his notes, and his notes are only ever cha
     assert.equal(fs.readFileSync(M('notes.md'), 'utf8'), '- Does firm clay go soft again?\n');
     events = []; // the live record has moved on
     assert.match(await reflect(d, '=== JOURNAL ===\nhi\n=== NOTES ===\n- mine\n=== END ===', port), told);
-    assert.equal(fs.readFileSync(M('notes.md'), 'utf8'), '- mine\n');
+    // what he wrote is still in his head: the notes at the cafe are the old ones until he has typed it there
+    assert.equal(fs.readFileSync(M('notes.md'), 'utf8'), '- Does firm clay go soft again?\n');
+    const held = JSON.parse(fs.readFileSync(M('notes-new.json'), 'utf8')); assert.equal(held.text, '- mine');
+    assert.match(await reflect(d, '=== JOURNAL ===\nhi\n=== END ===', port), /not typed up yet\n- mine/);
+    assert.equal(fs.readFileSync(M('notes.md'), 'utf8'), '- Does firm clay go soft again?\n');
+    typed = held.at;
+    assert.doesNotMatch(await reflect(d, '=== JOURNAL ===\nhi\n=== END ===', port), /not typed up yet/);
+    assert.equal(fs.readFileSync(M('notes.md'), 'utf8'), '- mine\n'); assert.equal(fs.existsSync(M('notes-new.json')), false);
     const after = await reflect(d, '=== JOURNAL ===\nhi\n=== END ===', port); assert.doesNotMatch(after, told); assert.doesNotMatch(after, /since you last rewrote them/);
     // notes that have been left a long time: he is told how old they are, and only that
     fs.writeFileSync(M('state.json'), JSON.stringify({ born: '2026-12-18', wakes: 23, name: 'Moss', at: ago(60), notesFrom: ago(13 * 60) }));

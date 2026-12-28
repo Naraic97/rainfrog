@@ -55,7 +55,7 @@ Use these markers, each on its own line. Only the journal is needed.
 === JOURNAL ===
 (what you did, noticed or thought, in your own words)
 === NOTES ===
-(optional: your whole notes file, rewritten. It replaces the old one. Notes are for what stays true: what you have worked out, and what you want to remember. Where your things are is always told to you fresh, so leave it out.)
+(optional: your whole notes file, rewritten. They are kept on the computer at the cafe and you can only change them there, so this stays in your head until you next sit at it and type it in, and then replaces the old ones. Notes are for what stays true: what you have worked out, and what you want to remember. Where your things are is always told to you fresh, so leave it out.)
 === NAME ===
 (optional: a name for yourself, one line)
 === PLAN ===
