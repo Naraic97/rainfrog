@@ -1101,7 +1101,7 @@ function buildAct(s, intent, cap = Infinity) {
   } else if (intent.a === 'go') {
     place = intent.place;
     const fresh = PLACES[place].west && !trodLately(s, standAt(place)); addWalk(place === 'pond' ? bank() : standAt(place));
-    if (fresh || !intent.gather) addDo({ ms: fresh ? 2 * MIN : 20000, extra: { ...(fresh ? { restores: { curiosity: 16 } } : {}), use: 'look', place, doing: 'having a look around at ' + PLACES[place].name } });
+    if (fresh || !intent.gather) addDo({ ms: fresh || intent.for || intent.words ? 2 * MIN : 20000, /* (come for something, he stops long enough to think of it) */ extra: { ...(fresh ? { restores: { curiosity: 16 } } : {}), use: 'look', place, doing: 'having a look around at ' + PLACES[place].name } });
     if (intent.gather) addDo({ ms: GATHER_MS, extra: { use: 'gather', place, gather: String(intent.gather).slice(0, 60), doing: `gathering ${String(intent.gather).replace(/^(?:the|his|my)\s+/i, '')}`.slice(0, 70) } }); // he is seen to pick it up, and does not only walk there and back
   } else if (intent.a === 'walk') {
     // anywhere he can see: ground that he has not stood on lately holds him longer than ground he knows
