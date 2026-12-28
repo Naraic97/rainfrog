@@ -7240,3 +7240,27 @@ test('on a bitter day he stays in until he is warm through, and in the mouth of 
   const door = { ...base, weather: bitter, pos: out, act: { kind: 'stay', place: 'burrow', start: T0 - 1, end: T0 + 4e5, intent: { a: 'stay', what: 'door' }, segs: [{ k: 'do', start: T0 - 1, end: T0 + 4e5, at: out, use: 'stay', what: 'door' }] } }, r = WA.warmthStep(door, { ...m, warm: 35 }, T0); assert.equal(r.sim.act, null); assert.equal(r.sim.queue[0].what, 'lie');
   assert.match(WA.warmthLines(door, { ...m, warm: 50 }, T0).join(' '), /in the mouth of your burrow/);
 });
+
+test('a picture he sets about as a go with his hands is really there, and is no failure', async () => {
+  const A = await import('./src/art.js'), J = await import('./src/journey.js'), S = await import('./src/story.js'), on = (intent, items = [], x = {}) => A.sketchOf({ ids: items.map((i) => i.id), intent, ...x }, items);
+  const r = on('draw a low grass house with stalks at the eaves on the burrow wall beside his grass house picture'); assert.equal(r.on, 'wall'); assert.match(r.what, /low grass house/);
+  assert.equal(on('I will sketch the heron on the wall with the charcoal, to see how it looks').what, 'the heron on the wall'); assert.equal(on('make a picture of the pond on the ground').on, 'ground'); assert.equal(on('draw the hill', [], { on: ['wall'] }).on, 'wall');
+  assert.equal(on('draw the hill on the flat stone', [{ id: 'p1', name: 'a flat stone' }]).on, 'p1');
+  for (const t of ['hold the charcoal against the wall of the burrow to see whether it leaves a clean mark', 'draw the charcoal along the wall to see if it marks', 'draw the bow back and forth on the ground', 'draw a line on the wall to see if it stays', 'draw out one stick on the ground', 'scratch the dry wall seam on the wall'.replace('scratch', 'scrape'), 'draw water in the stone cup']) assert.equal(on(t), null, t);
+  const marks = [1, 2, 3, 4].map((i) => ({ t: 'line', p: [[i, 1], [i * 9, 50]], w: 2, c: 0 })); let asked = 0; net({ model: () => { asked++; return { status: 200, body: okBody(JSON.stringify({ title: 'Grass house again', marks, mine: 'It is blacker.' })) }; } });
+  const stand = (p) => ({ ...life.initialState(T0), pos: { x: p.x, z: p.z }, act: null, queue: [{ a: 'think' }] }), W = life.PLACES.workshop, coal = { id: 'o5', name: 'a small piece of charcoal', note: 'black', where: 'shelf', from: 'pack', looked: 0, ignored: 0, at: 1, uses: 0 };
+  const m = { ...brain.emptyMind(), warm: 70, drawAt: T0 - 300_000, pack: [], packNext: 9, out: [], workshop: { nextId: 60, items: [coal] } }, req = { ids: ['o5'], intent: 'draw a low grass house on the burrow wall' };
+  const a = brain.aimTry(stand(life.HOME), m, req, T0); assert.equal(a.pend.fetch, 'o5', 'the charcoal is fetched first');
+  const b = await brain.tryStep(stand(W), { ...m, pendingTry: a.pend }, T0 + 60_000, env()); assert.equal(b.m.pendingTry.place, 'burrow', 'and the wall is at home'); assert.equal((b.m.art || []).length, 0);
+  const d = await brain.tryStep(stand(life.HOME), b.m, T0 + 120_000, env()); assert.equal(asked, 1); assert.equal(d.m.art.length, 1); assert.equal(d.m.art[0].on, 'wall'); assert.equal(d.m.art[0].scratch, false); assert.equal(d.m.pendingTry, null); assert.equal(d.m.pack[0].worn, 1, 'the charcoal wears once');
+  const t = d.m.tries.at(-1); assert.equal(t.got, true); assert.equal(J.failed(t), false); assert.equal(S.ofTry(t), null, 'the picture has its own line in the story');
+});
+
+test('what he put on the shelf wet he sees dry, once, and is told how it was', async () => {
+  const W = await import('./src/weathering.js'), sh = await import('./src/shelf.js'), air = { kind: 'overcast', tempC: 2, humidity: 72, windKmh: 30 }, coal = (wet) => ({ id: 'o1', name: 'six pieces of charcoal', note: '', where: 'shelf', at: 1, uses: 0, wet, peak: 80 });
+  let m = { ...brain.emptyMind(T0), weather: air, weatheredAt: T0, workshop: { nextId: 9, items: [coal(80), { ...coal(12), id: 'o2', name: 'a dry stick', peak: 0 }] } }, n = 0; const told = () => m.events.filter((e) => /workshop shelf/.test(e.label));
+  m = W.weatherAll(m, air, T0 + 60_000, 'workshop'); assert.equal(told().length, 0); assert.match(sh.promptLines(m, T0).join(' '), /put on your workshop shelves wet[^]*six pieces of charcoal: wet/); assert.ok(!m.workshop.items[1].seen);
+  for (let i = 1; i <= 24 * 12; i++) m = W.weatherAll(m, air, T0 + i * 300_000, null); assert.equal(told().length, 0, 'not from elsewhere'); assert.match(m.workshop.items[0].seen.text, /wet/);
+  const at = T0 + 25 * 3600_000; m = W.weatherAll(m, air, at, 'workshop'); assert.equal(told().length, 1); assert.match(told()[0].label, /six pieces of charcoal: dry and light/);
+  m = W.weatherAll(m, air, at + 600_000, 'workshop'); assert.equal(told().length, 1, 'once'); assert.match(sh.promptLines(m, at).join(' '), /charcoal: dry and light/); assert.doesNotMatch(sh.promptLines(m, at + 13 * 3600_000).join(' '), /put on your workshop shelves wet/);
+});

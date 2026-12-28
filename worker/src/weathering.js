@@ -286,6 +286,18 @@ export function noticed(before, item) {
   return c;
 }
 
+// only what has been wet, and shows it. dryAt: when he first saw that it had dried
+export function onShelfSeen(it, now) {
+  if (it.sea || it.brew || DULL.has(kindOf(it.name).id) || !(Math.max(it.peak || 0, wetOf(it)) >= 45)) return null;
+  const c = conditionOf(it), old = it.seen, dry = wetOf(it) < 22, news = !!old && WORTH.has(c.key) && (old.key !== c.key || (dry && !old.dryAt));
+  return { news, seen: { key: c.key, text: c.text, at: now, ...(dry ? { dryAt: (old && old.dryAt) || now } : {}) } };
+}
+const DRY_NEWS = 12 * HOUR;
+export function shelfSeenLines(items, now) {
+  const l = (items || []).filter((i) => i.where === 'shelf' && !i.button && i.seen && i.seen.text && (!i.seen.dryAt || now - i.seen.dryAt < DRY_NEWS)); if (!l.length) return [];
+  return [`Things that were put on your workshop shelves wet, and how each was when you last saw it there:\n${l.slice(-8).map((i) => `- [${i.id}] ${i.name}: ${i.seen.text}`).join('\n')}`];
+}
+
 // ---------- everything he owns, brought up to now ----------
 // In his pack he feels a thing change as it happens. What he has left somewhere he only knows about when he goes back to it: until then `seen`
 // keeps how it was when he last looked. `near` is the place he is at. Returns the mind, with an event for each change he notices.
@@ -311,6 +323,11 @@ export function weatherAll(m, w, now, near, keep = 400, roof = false) {
       if (!f) return step(it, it.place === 'fire' ? 'open' : liesAt(it), under(m, it, w));
       const n = step(it, it.place === 'burrow' ? 'burrow' : 'fire'); return kindOf(it.name).id === 'food' || it.fungus || it.cooked ? { ...n, smoked: Math.min(1, Math.round(((it.smoked || 0) + hours * ISLAND_HOURS * 0.07) * 1000) / 1000) } : n;
     });
+  }
+  // what he laid on a shelf wet he sees again whenever he is there, and he sees when it has dried
+  if (workshop && near === 'workshop') {
+    const now2 = []; const items = workshop.items.map((it) => { const r = it.button || it.where !== 'shelf' ? null : onShelfSeen(it, now); if (!r) return it; if (r.news) now2.push(`${it.name}: ${r.seen.text}`); return { ...it, seen: r.seen }; });
+    if (items.some((it, i) => it !== workshop.items[i])) workshop = { ...workshop, items }; if (now2.length) say(`looked along the workshop shelf. ${now2.join('; ')}`);
   }
   // what nobody has come across yet gets rained on like everything else, and so do the things Quill keeps out by his nest. Only the wet of it: nothing is spoilt before it is found
   let lying = m.lying, quill = m.quill;
