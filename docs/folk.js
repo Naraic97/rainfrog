@@ -13,14 +13,24 @@ const tube = (pts, r, m, taper = 0) => { const c = new THREE.CatmullRomCurve3(pt
 const eye = (r, x, y, z, big = true) => { const g = new THREE.Group(); g.position.set(x, y, z); g.add(ball(r, std(big ? 0x17120e : 0xffffff, 0.2), 0, 0, 0, [1, 1, 1], big ? 0 : 1.08)); g.add(ball(r * 0.32, std(0xffffff, 0.2), r * 0.3 * Math.sign(x || 1), r * 0.45, r * 0.72, [1, 1, 1], 0)); return g; };
 // how it feels comes in k.f (visitfeel.js), and where it is looking in k.look (to the side, from straight ahead) by k.lookK
 const mix = (a, b, u) => a + (b - a) * u, eyesTo = (E, u) => E.forEach((e) => { e.scale.y = Math.max(0.12, u); }), blink = (t, n = 0.9) => (Math.sin(t * n) > 0.988 ? 0.1 : 1);
+// a snail's shell: one tube wound up on itself, half as wide with every turn, so that each turn lies against the next and there is nothing to see through. It stands on its edge, the point of it to one side, and ends in a mouth that looks down in front
+const coil = () => {
+  const N = 170, K = 18, turns = 3.6, end = 2.2, C = { y: 0.22, z: -0.035 }, at = (f) => { const a = end - (1 - f) * turns * 6.28319, r = 0.145 * Math.exp((f - 1) * 2.45); return { x: 0.02 + (0.145 - r) * 0.42, y: C.y + Math.cos(a) * r, z: C.z + Math.sin(a) * r, w: r * 0.44 + 0.002, a }; };
+  const shell = new THREE.Color(0xa8683a), band = new THREE.Color(0x5f3a22), pale = new THREE.Color(0xc98d55), c = new THREE.Color(), idx = [];
+  for (let i = 0; i < N; i++) for (let j = 0; j < K; j++) { const a = i * K + j, b = i * K + ((j + 1) % K); idx.push(a, a + K, b, b, a + K, b + K); }
+  const make = (fat) => { const pos = [], col = []; for (let i = 0; i <= N; i++) { const q = at(i / N), w = q.w + fat; for (let j = 0; j < K; j++) { const b = (j / K) * 6.28319, u = Math.cos(b), v = Math.sin(b); pos.push(q.x - 0.02 + v * w * 1.12, q.y + Math.cos(q.a) * u * w, q.z + Math.sin(q.a) * u * w); // u: out from the middle, v: to the side
+        c.copy(shell).lerp(pale, 0.3 * (0.5 + 0.5 * Math.sin(i * 1.9))).lerp(band, Math.min(1, 0.9 * Math.exp(-(((Math.abs(v) - 0.72) / 0.2) ** 2)) * (u > -0.2 ? 1 : 0) + 0.6 * Math.max(0, -u))); col.push(c.r, c.g, c.b); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; };
+  const e = at(1), t = at(1 - end / (turns * 6.28319)); return { geo: make(0), line: make(0.005), lip: { ...e, x: e.x - 0.02 }, top: t.y + t.w };
+};
 // every body faces +z. tick(t, k): t the time, k: { go: 0..1 moving, near: 0..1 the frog is close }
 export const BODY = {
   snail() {
     const g = new THREE.Group(), skin = std(0xcdb393, 0.45), shell = std(0xa8683a, 0.4), band = std(0x5f3a22, 0.45), foot = ball(0.12, skin, 0, 0.055, 0.02, [0.72, 0.42, 2.25]); g.add(foot);
     const front = new THREE.Group(); g.add(front); const neck = tube([V(0, 0.06, 0.16), V(0, 0.12, 0.25), V(0, 0.18, 0.3)], 0.06, skin, 0.15); front.add(neck, ball(0.062, skin, 0, 0.185, 0.31, [1, 0.95, 1.1]));
-    const pts = []; for (let i = 0; i <= 60; i++) { const u = i / 60, a = u * 15.2, r = 0.145 * Math.pow(1 - u, 0.85) + 0.004; pts.push(V(u * 0.075, 0.2 + Math.cos(a) * r, -0.03 + Math.sin(a) * r)); }
-    const G = new THREE.Group(); for (const s of [1, -1]) { const w = tube(pts.map((p) => V(p.x * s, p.y, p.z)), 0.062, shell, 0.86), b = tube(pts.map((p) => V((p.x + 0.02) * s, p.y, p.z)), 0.047, band, 0.86); G.add(w, b); } g.add(G);
-    const chip = ball(0.028, std(0xeee2cb), 0.05, 0.345, 0.03, [1, 0.7, 1.4], 0); G.add(chip); // the mark it is known by
+    const { geo, line, lip, top } = coil(), G = new THREE.Group(), mouth = new THREE.Mesh(new THREE.CircleGeometry(lip.w, 22), std(0x3a2417, 0.7, { side: THREE.DoubleSide })); mouth.position.set(lip.x, lip.y, lip.z); mouth.lookAt(lip.x, lip.y - Math.sin(lip.a), lip.z + Math.cos(lip.a));
+    G.add(new THREE.Mesh(geo, std(0xffffff, 0.42, { vertexColors: true, side: THREE.DoubleSide })), new THREE.Mesh(line, ink), mouth); g.add(G, ball(0.07, skin, 0, 0.09, 0.075, [0.85, 0.7, 1.25], 0)); // the shell sits on its back, and it comes out from under the mouth of it
+    const chip = ball(0.024, std(0xeee2cb), 0.03, top - 0.012, -0.01, [1, 0.6, 1.4], 0); G.add(chip); // the mark it is known by
     const horns = [-1, 1].map((s) => { const h = new THREE.Group(); h.position.set(s * 0.028, 0.215, 0.32); h.add(tube([V(0, 0, 0), V(s * 0.02, 0.06, 0.02), V(s * 0.035, 0.115, 0.03)], 0.011, skin, 0.3), ball(0.018, std(0x2a1c12, 0.3), s * 0.036, 0.12, 0.031, [1, 1, 1], 0)); front.add(h); return h; });
     return { g, tick(t, k) { foot.scale.z = 2.25 + Math.sin(t * 1.6) * 0.12 * k.go; const F = k.f || NONE, pull = Math.min(1, Math.max(k.shy || 0, F.jolt, F.still, F.wary, F.hunch * 0.6)); front.position.set(0, -0.05 * pull, -0.17 * pull); front.scale.setScalar(1 - 0.3 * pull); front.rotation.y = (k.look || 0) * 0.45 * (k.lookK || 0) * (1 - pull); front.rotation.x = -0.16 * F.glad; foot.scale.z *= 1 - 0.18 * pull; horns.forEach((h, i) => { h.scale.setScalar(Math.max(0.15, 1 - pull) * (1 + 0.25 * F.glad)); h.rotation.z = Math.sin(t * 0.9 + i * 2) * 0.18; h.rotation.x = Math.sin(t * 0.7 + i) * 0.15; }); G.rotation.z = Math.sin(t * 0.8) * 0.035; } };
   },
@@ -157,6 +167,7 @@ export const BODY = {
 };
 // how far each goes from where it settled, and how it goes about it
 const GAIT = { snail: [0.7, 0.012], moth: [1.2, 0.5], robin: [1.5, 0.23], beetle: [1.0, 0.11], mouse: [1.4, 0.2], toad: [0.6, 0.05], crab: [0.5, 0.09], turtle: [0.35, 0.03], stranger: [0.8, 0.09], terrapin: [0.25, 0.04] };
+const SINKS = 0.02; // how far they go into it
 export function makeVisitors(scene, life) {
   const stance = makeStance(THREE);
   let owl = null, turn = 0; const out = { owl: null, group: null, kind: null, x: 0, z: 0, yaw: 0 };
@@ -164,7 +175,7 @@ export function makeVisitors(scene, life) {
   const slot = () => ({ group: null, kind: null, x: 0, z: 0, yaw: 0 }), main = slot(), stray = slot(), bodies = new Map();
   const sight = (cur, w, t, dt) => { const want = w ? Math.atan2(Math.sin(Math.atan2(w.x - cur.x, w.z - cur.z) - cur.yaw), Math.cos(Math.atan2(w.x - cur.x, w.z - cur.z) - cur.yaw)) : 0, k = 1 - Math.exp(-dt * 6); cur.lookK += ((w ? 1 : 0) - cur.lookK) * k; if (w) cur.look += (Math.max(-1.4, Math.min(1.4, want)) - cur.look) * k; };
   const ease = (cur, F, dt) => { for (const n in F) cur.f[n] += (F[n] - cur.f[n]) * (1 - Math.exp(-dt * (F[n] > cur.f[n] ? (n === 'jolt' ? 22 : 7) : n === 'jolt' ? 7 : 1.6))); };
-  // e: what else is so just now { quill, heron, bonds, thunderAt, wet, tempC }
+  // e: what else is so just now { quill, heron, bonds, thunderAt, wet, tempC, snowUp: how much higher the snow has made the ground somewhere }
   function move(o, v, now, t, dt, seed, frog, e = {}) {
     let cur = bodies.get(o) || null; try {
       if (!v || !BODY[v.kind]) { if (cur) { scene.remove(cur.b.g); cur = null; } o.group = null; o.kind = null; return v; } // the hedgehog is Quill, who is drawn by himself (quill.js)
@@ -179,10 +190,10 @@ export function makeVisitors(scene, life) {
       const dx = tx - cur.x, dz = tz - cur.z, far = Math.hypot(dx, dz), go = far > 0.05 && !frozen && (back || beside || P.off > 0 || !(met && v.kind !== 'moth')) && !P.leaving && !(v.kind === 'moth' && F.hunch > 0.5 && !P.off);
       if (far > 6) { cur.x = tx; cur.z = tz; } else if (go) { const s = Math.min(far, sp * 2.4 * dt * (v.kind === 'mouse' || v.kind === 'turtle' ? 2 : 1) * (P.off > 0 && flies(v.kind) ? 2 : 1)); cur.x += (dx / far) * s; cur.z += (dz / far) * s; }
       const toFrog = frog && Math.atan2(frog.x - cur.x, frog.z - cur.z), want = (back || (P.leaving && frogD < 6) || (met && !P.off)) && frog ? toFrog : go ? Math.atan2(dx, dz) + (v.kind === 'crab' ? Math.PI / 2 : 0) : cur.yaw; if (!frozen) cur.yaw += Math.atan2(Math.sin(want - cur.yaw), Math.cos(want - cur.yaw)) * Math.min(1, dt * (v.kind === 'snail' ? 0.8 : v.kind === 'turtle' ? 0.5 : 5)); cur.go += ((go ? 1 : 0) - cur.go) * Math.min(1, dt * 6); cur.shy += ((met && frog.moving && bond < 50 ? 0.8 : 0) - cur.shy) * Math.min(1, dt * 1.5);
-      const y = standAt(cur.x, cur.z); cur.b.g.position.set(cur.x, y, cur.z);
+      const snowUp = e.snowUp ? Math.max(0, e.snowUp(cur.x, cur.z) - SINKS) : 0, y = standAt(cur.x, cur.z) + snowUp; cur.b.g.position.set(cur.x, y, cur.z); // they are light, and go about on top of the snow
       // the heron has it in its beak, crossways, and then lets it fall
       const G = v.held, inBeak = !!(G && e.beak && now >= G.from && now < G.to); if (inBeak) { cur.fell = { x: e.beak.x, y: e.beak.y, z: e.beak.z, at: G.to }; cur.b.g.position.set(e.beak.x, e.beak.y - 0.24, e.beak.z); cur.yaw = e.beak.yaw + Math.PI / 2; } else if (cur.fell && now - cur.fell.at < 700) { const u = Math.max(0, (now - cur.fell.at) / 700), h = cur.fell.y - 0.24 - y; cur.b.g.position.set(cur.fell.x + (cur.x - cur.fell.x) * u, y + h * (1 - u * u), cur.fell.z + (cur.z - cur.fell.z) * u); }
-      const W = v.kind === 'toad' && e.ooze && now >= e.ooze.at && now < e.ooze.until ? e.ooze : null; cur.white = (cur.white || 0) + ((W ? Math.max(0.35, W.k) * Math.min(1, (e.ooze.until - now) / 300000) : 0) - (cur.white || 0)) * (1 - Math.exp(-dt * 0.8)); const tight = inBeak || (G && now >= G.to && now - G.to < 90000) ? 1 : 0; cur.tight = (cur.tight || 0) + (tight - (cur.tight || 0)) * (1 - Math.exp(-dt * 4)); if (v.kind === 'moth' || inBeak || (cur.fell && now - cur.fell.at < 700)) stance.lean(cur.b.g, cur.yaw, { x: 0, z: 0 }, 0); else stance.stand(cur.b.g, cur.x, cur.z, cur.yaw, cur.tip = cur.tip || { x: 0, z: 0 }, dt, 0.9, v.kind === 'turtle' ? 0.6 : 0.2); // on its feet, whichever way the ground goes
+      const W = v.kind === 'toad' && e.ooze && now >= e.ooze.at && now < e.ooze.until ? e.ooze : null; cur.white = (cur.white || 0) + ((W ? Math.max(0.35, W.k) * Math.min(1, (e.ooze.until - now) / 300000) : 0) - (cur.white || 0)) * (1 - Math.exp(-dt * 0.8)); const tight = inBeak || (G && now >= G.to && now - G.to < 90000) ? 1 : 0; cur.tight = (cur.tight || 0) + (tight - (cur.tight || 0)) * (1 - Math.exp(-dt * 4)); if (v.kind === 'moth' || inBeak || (cur.fell && now - cur.fell.at < 700)) stance.lean(cur.b.g, cur.yaw, { x: 0, z: 0 }, 0); else { stance.stand(cur.b.g, cur.x, cur.z, cur.yaw, cur.tip = cur.tip || { x: 0, z: 0 }, dt, 0.9, v.kind === 'turtle' ? 0.6 : 0.2); cur.b.g.position.y += snowUp; } // on its feet, whichever way the ground goes
       cur.b.g.scale.setScalar(Math.max(0.01, 1.35 * P.size));
       cur.b.tick(t, { ooze: cur.white, tight: cur.tight, go: inBeak ? 0 : cur.go, shy: cur.shy, f: cur.f, look: cur.look, lookK: cur.lookK, off: flies(v.kind) ? P.off : 0, rest: v.kind === 'moth' && !P.off && (F.hunch > 0.5 || r(3) < 0.3) && cur.go < 0.2, sing: !frozen && F.hunch < 0.5 && ((v.kind === 'robin' && r(4) < 0.35) || (['toad', 'stranger'].includes(v.kind) && r(4) < 0.25)) });
       o.group = cur.b.g; o.kind = v.kind; o.x = cur.x; o.z = cur.z; o.yaw = cur.yaw; o.moving = go; o.flying = P.off > 0 && flies(v.kind); return v;
