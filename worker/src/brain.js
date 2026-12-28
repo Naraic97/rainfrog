@@ -106,7 +106,7 @@ import { companyLines } from './company.js';
 import { craftsPublic, madeByHim, isShelter } from './crafts.js';
 import { honest } from '../../docs/matter.js';
 import { atWork, busyWith, workingOn, WORK_MIN } from './working.js';
-import { readMoves, moveIds, whereAll, packLines } from './belongings.js';
+import { readMoves, moveIds, inPack, whereAll, packLines } from './belongings.js';
 import { askDear, readDear, feelFor } from './tidy.js';
 import * as reeds from '../../docs/reeds.js';
 import * as mechanics from './mechanics.js';
@@ -816,7 +816,7 @@ export function readReply(text, maxSteps = 5) {
   const make = parseMake(section('MAKE'));
   const useLine = section('USE').split('\n')[0].split('|').map((x) => x.trim());
   const purpose = String(useLine.slice(3).join(' ')).replace(/\s+/g, ' ').trim().slice(0, 140);
-  const use = useLine[0] && /^p\d+$/i.test(useLine[0]) ? { item: useLine[0].toLowerCase(), where: (useLine[1] || 'here').toLowerCase().replace(/^near\s+/, '').replace(/^the\s+/, '').trim(), name: cleanName(useLine[2] || ''), ...(purpose ? { purpose } : {}) } : null;
+  const use = useLine[0] && /^[powsn]\d+$/i.test(useLine[0]) ? { item: useLine[0].toLowerCase(), where: (useLine[1] || 'here').toLowerCase().replace(/^near\s+/, '').replace(/^the\s+/, '').trim(), name: cleanName(useLine[2] || ''), ...(purpose ? { purpose } : {}) } : null;
   const taLine = section('TAKE APART').split('\n')[0].split('|')[0].trim();
   const takeApart = taLine && !/^(none|no|nothing)\b/i.test(taLine) ? taLine : null;
   const radioL = section('RADIO').split('\n')[0].trim().toLowerCase();
@@ -1997,7 +1997,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   // using something from the pack: seeds are planted and used up; anything else becomes something of his own and is kept
   let pack = m.pack || [];
   if (r.use) {
-    const it = pack.find((p) => p.id === r.use.item);
+    r.use.item = inPack(r.use.item, pack); const it = pack.find((p) => p.id === r.use.item);
     if (!it) problems.push(`USE: there is nothing in your pack with the id ${r.use.item}`);
     else {
       const seedy = weathering.plantable(it) && !/\b(basket|bow|weave|weaving|woven|rack|frame|ring|hoop|fence|trap)\b/i.test(`${r.use.name || ''} ${r.use.purpose || ''}`);
@@ -2264,6 +2264,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   // a picture: he goes to where he means to make it, and it is made there (art.js)
   let pendingDraw = m.pendingDraw || null;
   if (r.draw) {
+    r.draw = { ...r.draw, on: inPack(r.draw.on, pack), ids: r.draw.ids.map((id) => inPack(id, pack)) };
     const can = artwork.canDraw({ ...m, pack }, r.draw, now);
     if (can.error) problems.push(can.error);
     else { pendingDraw = { r: r.draw, at: now }; next.queue = [...(r.draw.on === 'wall' ? [{ a: 'go', place: 'burrow' }] : []), { a: 'wait', minutes: 6 }, ...(next.queue || [])].slice(0, maxSteps); }

@@ -7729,3 +7729,13 @@ test('at the dial: stations he has never met turn up among the others, he can st
   // the directory being down changes nothing for him
   const down = await ws.radioStep(sim, { ...brain.emptyMind(T0), radio: before }, T0, key, { ...o, fetchFn: async (u) => { if (/radio-browser/.test(String(u))) throw new Error('down'); return f(u); }, tuneFn: async (s, u) => ({ text: `TUNE: ${u.split('\n').find((x) => /^- /.test(x)).slice(2).split(': ')[0]}` }) }); assert.ok(down.radio.log.at(-1).station); assert.ok(!(down.radio.discoveries || []).length);
 });
+
+test('what he found lying about he can set down, use and draw on like anything else he carries (the hoof he could not lay by the back wall)', async () => {
+  const B = await import('./src/belongings.js'), A = await import('./src/art.js'), hoof = { id: 'o115', name: 'a hard grey hoof off a dead tree', wet: 95, at: T0 - 1e6 }, pack = [{ id: 'p106', name: 'a small piece of charcoal', at: T0 - 1e6 }, hoof, { id: 'w45', name: 'a smooth white pebble', at: T0 - 1e6 }], home = { ...life.initialState(T0), pos: { ...life.HOME } };
+  const lay = async (line, more = {}) => { net({ model: () => ({ status: 200, body: okBody(`=== THOUGHT ===\nIt can dry by the wall.\n=== PLAN ===\nstay in: warming up\n=== PUT DOWN ===\n${line}\n=== END ===`) }) }); return brain.think(home, { ...brain.emptyMind(T0), started: T0 - 1e8, pack, packNext: 107, ...more }, T0, 3, {}, env()); };
+  for (const id of ['o115', 'p115']) { const r = await lay(`${id} | the back wall of the burrow | to dry`); assert.deepEqual(r.m.pack.map((i) => i.id), ['p106', 'w45'], id); const it = r.m.out.find((i) => i.id === 'o115'); assert.equal(it.place, 'burrow'); assert.ok(!(r.m.events || []).some((e) => /not in your pack/.test(e.text || ''))); }
+  const both = await lay('w45, o115 | workshop | to keep'); assert.deepEqual(both.m.pack.map((i) => i.id), ['p106']);
+  // a number that fits nothing, or two things, is never guessed at
+  assert.deepEqual((await lay('p7 | burrow | to dry')).m.pack.length, 3); assert.equal(B.inPack('p5', [{ id: 'o5' }, { id: 'w5' }]), 'p5'); assert.equal(B.inPack('p5', [{ id: 'p5' }, { id: 'o5' }]), 'p5'); assert.equal(B.inPack('ground', pack), 'ground');
+  assert.equal(brain.readReply('=== THOUGHT ===\nx\n=== USE ===\nw45 | here | a marker').use.item, 'w45'); assert.deepEqual(A.parseDraw('w45 | o115, p106 | the rain over the hill'), { on: 'w45', ids: ['o115', 'p106'], what: 'the rain over the hill' });
+});
