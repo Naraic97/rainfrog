@@ -45,6 +45,23 @@ export function makeDen(THREE, scene, heightAt) {
     for (let k = 0; k < (p.kind === 'reeds' ? 26 : p.kind === 'moss' ? 12 : 7) * n; k++) { const a = at(), d = 0.62 + r() * 0.34, y = top + 0.1 + r() * 0.06; if (p.kind === 'reeds') span(b, on(a, d, y), on(a + (r() - 0.5) * 0.9, d + 0.3, y - 0.12), 0.014); else if (p.kind === 'moss') b.put(on(a, d, y), turn(0, r() * 6, 0), V(0.11, 0.05, 0.1)); else if (p.kind === 'flowers') b.put(on(a, d, y), turn(r(), r() * 6, 0), V(0.035, 0.03, 0.035)); else b.put(on(a, d, y), turn(-1.4 + r() * 0.3, 0, r() * 6), V(0.8, 1.4, 1)); }
     b.end(true);
   }
+  // Sticks that stand because they lean on each other, over the back half of the nest: two with their feet to either side, and the rest behind. Nothing is tied, so no two meet
+  // quite in the same place, and the ends stick out past where they cross. A stick at the back stands on whatever he has put there
+  let round = []; const HEAD = [0, 0.82, 0.96, 1.04];
+  const foot = (a) => { const b = round.find((x) => ['back', 'left', 'right'].includes(x.side) && ['log', 'stones', 'earth'].includes(x.kind) && Math.abs(Math.atan2(Math.sin(a - SIDE[x.side]), Math.cos(a - SIDE[x.side]))) < 0.62), y = !b ? -0.04 : b.kind === 'log' ? 0.27 + 0.27 * (Math.min(3, b.n) - 1) : b.kind === 'stones' ? 0.12 * Math.min(3, b.n) : 0.1; const d = b ? 1.04 : 1.2; return V(Math.sin(a) * d, Math.min(0.55, y), Math.cos(a) * d); };
+  function leans(p, r, n, pal) {
+    const s = round.find((b) => b.side === 'over' && b.lean && b.kind === 'sticks') || { n: 1 }, m = Math.max(1, Math.min(3, s.n)), top = V(0.03, HEAD[m], -0.1);
+    const lie = (a, f, out) => { const e = top.clone().lerp(foot(a), f); e.x += Math.sin(a) * out; e.z += Math.cos(a) * out; e.y += out * 0.8; return e; }, back = (w) => Math.PI + (r() - 0.5) * w;
+    if (p.kind === 'sticks') {
+      const b = batch(G.stick, white, pal, r), A = [1.12, -1.16, 2.9, 3.75, 2.2, 4.25, 3.3, 2.55, 3.95, 1.85, 4.5, 3.1, 2.35, 3.55].slice(0, [0, 4, 9, 14][m]);
+      A.forEach((a, i) => { const f = foot(a + (r() - 0.5) * 0.12), side = (i % 2 ? 1 : -1) * (0.03 + r() * 0.035), t = V(top.x + Math.cos(a) * side, top.y + (r() - 0.5) * 0.06, top.z - Math.sin(a) * side), past = t.clone().sub(f).multiplyScalar(0.1 + r() * 0.16); span(b, f, t.add(past), (i < 3 ? 0.032 : 0.02 + r() * 0.01)); }); b.end(true); return;
+    }
+    if (p.kind === 'bark') { const b = batch(G.slab, thin, pal, r); for (let k = 0; k < 2 + n * 2; k++) { const a = back(1.7), f = 0.45 + r() * 0.35, d = top.clone().sub(foot(a)).normalize(), across = V(Math.cos(a), 0, -Math.sin(a)), out = across.clone().cross(d).normalize(), q = lie(a, f, 0.05).addScaledVector(out, -0.09); b.put(q, new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(across, d, out)).multiply(turn(0, 0, (r() - 0.5) * 0.4)), V(0.2, 0.42 + r() * 0.16, 0.14)); } b.end(true); return; }
+    const flat = (a) => { const d = top.clone().sub(foot(a)).normalize(), across = V(Math.cos(a), 0, -Math.sin(a)), out = across.clone().cross(d).normalize(); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(d, out, across.negate())); };
+    const kind = p.kind === 'moss' ? G.blob : p.kind === 'reeds' ? G.blade : p.kind === 'flowers' ? G.stone : G.leaf, b = batch(kind, p.kind === 'feathers' ? thin : white, pal, r);
+    for (let k = 0; k < (p.kind === 'reeds' ? 46 : p.kind === 'moss' ? 26 : 8) * n; k++) { const a = back(2.3), f = 0.25 + r() * 0.5, q = lie(a, f, 0.045); if (p.kind === 'reeds') span(b, q, lie(a + (r() - 0.5) * 0.35, Math.min(1, f + 0.34), 0.055), 0.015); else if (p.kind === 'moss') b.put(q, flat(a), V(0.11 + r() * 0.04, 0.035, 0.1 + r() * 0.04)); else if (p.kind === 'flowers') b.put(q, turn(r(), r() * 6, 0), V(0.035, 0.03, 0.035)); else b.put(q, new THREE.Quaternion().setFromAxisAngle(Y, a).multiply(turn(-0.8, 0, 0)), V(0.8, 1.4, 1)); }
+    b.end(true);
+  }
   // the frame: forked posts in the ground all round, with the way in left open between two of them, and sticks from one fork to the next for the roof to lie on
   function posts(rafters) {
     const r = dice(71), b = batch(G.stick, white, PAL.sticks, r), A = [0.62, 1.52, 2.55, 3.65, 4.75, 5.66], rim = (a, y) => V(Math.sin(a) * 1.0, y, Math.cos(a) * 1.0);
@@ -57,6 +74,7 @@ export function makeDen(THREE, scene, heightAt) {
     // a place along his side: the way in is always left open
     const spot = () => { let t = (r() - 0.5) * 1.42; if (p.side === 'front') t = (r() < 0.5 ? -1 : 1) * (0.56 + r() * 0.3); return at + t; };
     const on = (a, d, y) => V(Math.sin(a) * d, y, Math.cos(a) * d), dome = (a, k) => on(a, k * 0.88, 1.2 - 0.42 * k * k);
+    if (p.side === 'over' && p.lean && !p.up && !round.some((b) => b.side === 'over' && b.up)) { leans(p, r, n, pal); return; }
     if (p.side === 'over' && !p.up) { laid(p, r, n, pal); return; }
     if (p.side === 'over') {
       if (p.kind === 'sticks') { const b = batch(G.stick, white, pal, r); for (let k = 0; k < 9 + n * 6; k++) { const a = k * 0.83 + r() * 0.3; if (k % 3 < 2) { span(b, on(a, 1.02, 0.62), on(a + 0.2, 0.1, 1.27 + r() * 0.05), 0.022 + r() * 0.012); } else { const f = 0.45 + r() * 0.4; span(b, dome(a, f), dome(a + 0.9, f), 0.018); } } b.end(true); return; }
@@ -91,10 +109,10 @@ export function makeDen(THREE, scene, heightAt) {
   return {
     group: den,
     draw(Q) {
-      if (!Q || !Q.denAt) return; const wear = (Q.nest && Q.nest.wear) || 0, gone = !!(Q.nest && Q.nest.gone), built = (Array.isArray(Q.built) ? Q.built : []).filter((b, i, l) => !wear || wear < (b.side === 'over' ? 0.25 : 0.4 + 0.45 * ((i + 1) / l.length))), k = `${gone ? 'gone' : wear}|${Q.den}|${Q.denAt.x}|${Q.denAt.z}|${built.map((b) => `${b.kind}${b.side}${b.n}${b.up ? 'u' : ''}`).join()}|${Q.store || 0}`; if (k === key) return; key = k;
+      if (!Q || !Q.denAt) return; const wear = (Q.nest && Q.nest.wear) || 0, gone = !!(Q.nest && Q.nest.gone), built = (Array.isArray(Q.built) ? Q.built : []).filter((b, i, l) => !wear || wear < (b.side === 'over' ? 0.25 : 0.4 + 0.45 * ((i + 1) / l.length))), k = `${gone ? 'gone' : wear}|${Q.den}|${Q.denAt.x}|${Q.denAt.z}|${built.map((b) => `${b.kind}${b.side}${b.n}${b.up ? 'u' : b.lean ? 'l' : ''}`).join()}|${Q.store || 0}`; if (k === key) return; key = k;
       for (const m of [...den.children]) { den.remove(m); if (m.isInstancedMesh) m.dispose(); else m.geometry.dispose(); }
       den.position.set(Q.denAt.x, heightAt(Q.denAt.x, Q.denAt.z), Q.denAt.z); den.rotation.y = Math.atan2(-Q.denAt.x, -Q.denAt.z); on0 = { x: Q.denAt.x, z: Q.denAt.z, y: den.position.y, c: Math.cos(den.rotation.y), s: Math.sin(den.rotation.y) };
-      if (gone) return; lean = leanOf(built); nest(Q.den || 1, wear); { const over = built.filter((b) => b.side === 'over' && b.up); if (over.length) posts(!over.some((b) => b.kind === 'sticks')); } built.slice(0, 18).forEach((p, i) => { try { piece(p, i); } catch (e) { /* one thing that will not draw does not take the rest with it */ } });
+      if (gone) return; lean = leanOf(built); round = built; nest(Q.den || 1, wear); { const over = built.filter((b) => b.side === 'over' && b.up); if (over.length) posts(!over.some((b) => b.kind === 'sticks')); } built.slice(0, 18).forEach((p, i) => { try { piece(p, i); } catch (e) { /* one thing that will not draw does not take the rest with it */ } });
       if (Q.store) store();
     },
   };

@@ -137,7 +137,7 @@ export function deedStep(sim, m, now, give, rnd = Math.random) {
   let q = makeStale(m.quill || {}, now); if (!m.quill || !q.doing) return m;
   // called away, or gone to bed: he drops it, and nothing comes of it
   if (now < q.doing.end) { const at = life.quillAt(now, sim.seed || 1337, { home: life.quillLives(q), doing: q.doing }); return at.doing || now < q.doing.start ? m : { ...m, quill: { ...q, doing: null, lastThinkAt: 0, thinkTryAt: 0, ...(q.doing.kind === 'own' && q.doing.text && !(q.plan && !q.plan.done) ? { plan: { text: q.doing.text, at: now } } : {}) } }; } // and goes back to it afterwards
-  const o = q.doing, d = DEEDS[o.kind], c = { ...cond(sim, m, q, now), where: o.where, raises: raises(q, m) }; let out = m;
+  const o = q.doing, d = DEEDS[o.kind], c = { ...cond(sim, m, q, now), where: o.where, raises: raises(q, m), house: !!((m.crafted || {}).house) }; let out = m;
   // what he builds with is fetched from where it lies, and is gone from there
   c.fetch = (kind, word) => { const r = fetchStuff(out, kind, word, now, o.where === 'camp' || livesOut(q) ? (q.camp || {}).place : null); if (!r.got) return false; out = r.m; if (kind === 'leaves' && !r.dry) c.wet = true; return true; };
   // the leaves he drags home come from under a tree, and are gone from there. Where none lie, or only sodden ones, his nest is no better for the walk
