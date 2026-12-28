@@ -3,6 +3,7 @@
 import { pictureFlat, artSig } from './art.js?v=20261221zzzzzzzzzzzzl';
 import { HOME } from './life.js?v=20261221zzzzzzzzzzzzl';
 import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzzzl';
+import { makeRoofDamp } from './roofdamp.js?v=20261221zzzzzzzzzzzzl';
 
 // where on the wall there is room for a picture: the angle round from the back, and how high. The first ones are where they always were, then on round toward the door, then a row above
 export const WALL_AT = [[0, 1.1], [0.45, 1.1], [-0.45, 1.1], [0.9, 1.1], [-0.9, 1.1], [1.35, 1.1], [-1.35, 1.1], [1.8, 1.1], [-1.8, 1.1], [0.3, 1.78], [-0.3, 1.78], [0.9, 1.78], [-0.9, 1.78], [1.5, 1.78], [-1.5, 1.78], [2.25, 1.1], [-2.25, 1.1]];
@@ -100,6 +101,7 @@ export function makeHome(THREE, scene) {
     const roots = new THREE.Group(); dome.add(roots); const eye = new THREE.Vector3(); dome.children[0].onBeforeRender = (r0, s0, cam) => { eye.setFromMatrixPosition(cam.matrixWorld); g.worldToLocal(eye); roots.visible = eye.z < Math.hypot(eye.x, eye.z) * 0.35; }; // looked in on through the door, they are not in the way
     for (let k = 0; k < 2; k++) roots.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p, i) => new THREE.Vector3(p.x + 0.03 * Math.sin(i * 1.3 + k * 2.4), p.y + 0.03 * Math.cos(i * 1.7 + k * 2), p.z - k * 0.04))), 60, 0.085 - k * 0.03, 6), std(k ? 0x5c4430 : 0x6d5138)));
   }
+  const damp = makeRoofDamp(THREE, { out: roof, dome, R, H, lump });
   const walls = new Map();
   function setArt(list) {
     const live = (list || []).filter((a) => a.on === 'wall' && !a.gone);
@@ -112,6 +114,7 @@ export function makeHome(THREE, scene) {
   let see = 1;
   // open: he is inside, so the roof goes; a soft light stands in for the eyes getting used to the dark
   function update(dt, x, z, daylight) {
+    damp.update(dt);
     const inside = Math.hypot(x - HOME.x, z - HOME.z) < R - 0.35;
     see += ((inside ? 0 : 1) - see) * (1 - Math.exp(-dt * 3.2));
     const o = see > 0.99 ? 1 : see;
@@ -121,5 +124,5 @@ export function makeHome(THREE, scene) {
   }
   // his pictures on the wall, where they are, and whether the roof is off so that anything in here can be seen
   const pictures = () => (see > 0.5 ? [] : [...walls].map(([id, w]) => { const v = w.m.getWorldPosition(new THREE.Vector3()); return { id: `art:${id}`, x: v.x, y: v.y, z: v.z, r: 0.42 }; }));
-  return { outside: roof, pictures, get open() { return see < 0.5; }, update, setArt, lookIn: (x, z) => (walls.size && Math.hypot(x - HOME.x, z - HOME.z) < R - 0.35 ? Math.atan2(-HOME.ox, -HOME.oz) + 0.5 : null) };
+  return { outside: roof, setRoof: damp.set, pictures, get open() { return see < 0.5; }, update, setArt, lookIn: (x, z) => (walls.size && Math.hypot(x - HOME.x, z - HOME.z) < R - 0.35 ? Math.atan2(-HOME.ox, -HOME.oz) + 0.5 : null) };
 }
