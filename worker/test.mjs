@@ -7575,6 +7575,27 @@ test('thinking intervals: Quill stops to think less often, but his deeds and a w
   const r = await quill.quillThink(sim, by, T0, e, f); assert.equal(calls, 3); assert.equal(r.quill.lastThinkAt, T0, 'he goes on with what he does by habit');
 });
 
+test('the prompt profile changes nothing that is asked, calls nobody, and lets out names and sizes only', async () => {
+  const { promptProfile, PROFILE_MOST } = await import('./src/tokens.js'), SECRET = 'zanzibar marmalade', log = console.log, said = [];
+  const sim = life.initialState(T0, 1337, ['cafe']), m = { ...brain.emptyMind(T0), gifts: [{ id: 'g', at: T0, text: SECRET, seenAt: null }], thoughts: [{ at: T0 - 60_000, text: SECRET }], lessons: [{ at: T0, by: 'hand', text: SECRET }], browsing: { at: T0, title: SECRET, extract: SECRET.repeat(40) } };
+  const memory = { journal: SECRET, interests: { interests: [{ name: SECRET, strength: 3, last: 1 }], wants: [{ text: SECRET }] } }, keys = { ANTHROPIC_API_KEY: 'sk-private' };
+  const realFetch = globalThis.fetch; let calls = 0; const random = Math.random; let off, on, other;
+  globalThis.fetch = async () => { calls++; return new Response(''); }; console.log = (...a) => said.push(a); Math.random = () => 0.5;
+  try { off = brain.buildPrompt(sim, m, T0, 3, memory, env(keys)); other = brain.buildPrompt(sim, m, T0, 3, memory, env({ ...keys, PROMPT_PROFILE: 'yes' })); assert.equal(said.length, 0, 'off unless it is "1"'); on = brain.buildPrompt(sim, m, T0, 3, memory, env({ ...keys, PROMPT_PROFILE: '1' })); }
+  finally { console.log = log; globalThis.fetch = realFetch; Math.random = random; }
+  assert.deepEqual(on, off); assert.deepEqual(other, off); assert.equal(calls, 0); assert.ok(on.user.includes(SECRET));
+  assert.equal(said.length, 1); assert.equal(said[0][0], 'rainfrog.prompt_profile'); assert.doesNotMatch(said[0].join(' '), /zanzibar|marmalade|sk-private/);
+  const p = JSON.parse(said[0][1]); assert.equal(p.systemChars, on.system.length); assert.equal(p.stableChars, on.steady.length); assert.equal(p.userChars, on.user.length); assert.equal(p.dynamicChars, on.system.length - on.steady.length + on.user.length);
+  assert.ok(p.parts > PROFILE_MOST); assert.equal(p.largest.length, 12); assert.deepEqual(p.largest.map((x) => x.chars), p.largest.map((x) => x.chars).sort((a, b) => b - a));
+  assert.ok(p.largest.some((x) => x.label === 'current reading')); assert.ok(p.largest.every((x) => !/^part \d/.test(x.label)), 'each part goes by a name');
+  assert.equal(promptProfile('ab', 'a', ['Someone left you a note: hush', 'hush']).largest.find((x) => x.index === 2).label, 'part 2');
+  // what is remembered between askings is cut at the same place as before
+  const { keptFor } = await import('./src/tokens.js'); assert.deepEqual(keptFor(on.system, on.steady), keptFor(off.system, off.steady)); assert.equal(keptFor(on.system, on.steady)[0].cache_control.ttl, '1h');
+});
+test('the settings that go out with the Worker', async () => {
+  const toml = (await import('node:fs')).readFileSync(new URL('./wrangler.toml', import.meta.url), 'utf8'), v = (k) => (toml.match(new RegExp(`^${k} = "(.*)"$`, 'm')) || [])[1];
+  assert.deepEqual(['THINK_EVERY_MIN', 'MAX_THINKS_PER_DAY', 'IDLE_THINK_EVERY_MIN', 'QUILL_THINK_EVERY_MIN', 'PROMPT_PROFILE'].map(v), ['12', '120', '8', '12', '1']);
+});
 test('a try that sows seeds goes through with other things in his pack', async () => {
   const B = await import('./src/brain.js'), at = (x, z) => ({ ...life.initialState(T0), pos: { x, z }, weather: { kind: 'overcast', tempC: 8 } }), seeds = { id: 'p1', name: 'three small hard seeds', note: '', at: T0, uses: 0 }, flint = { id: 'p2', name: 'a flint', note: '', at: T0, uses: 0 }, m = { ...B.emptyMind(T0), pack: [seeds, flint], creations: [], lessons: [] };
   const r = await B.resolveTry(at(1, 2), m, { ids: ['p1'], intent: 'press the seeds into the soil' }, T0, {}, null, async () => { throw new Error('off'); });
