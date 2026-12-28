@@ -7345,3 +7345,19 @@ test('a stick he names for a fire go is taken off the shelf for it, and he does 
   for (let i = 1; i < 8 && M.pendingTry; i++) { const p = M.pendingTry; S = { ...S, act: null, pos: { x: p.x ?? life.PLACES[p.place].x, z: p.z ?? life.PLACES[p.place].z } }; ({ sim: S, m: M } = await brain.tryStep(S, M, T0 + i * 120_000, env())); }
   const t = (M.tries || []).at(-1); assert.ok(t); assert.ok((t.names || []).some((n) => /pale stick/.test(n)), JSON.stringify(t.names)); assert.ok((t.names || []).some((n) => /pegs?/.test(n)));
 });
+
+test('he remembers getting cold before he got home and finding wood soaked, as what happened and with no advice', async () => {
+  const C = await import('./src/caughtout.js'), now = Date.parse('2027-01-10T12:00:00Z'), MIN = 60_000;
+  const at = (x, z) => ({ ...life.initialState(now, 7), pos: { x, z }, act: null, queue: [], weather: { kind: 'overcast', tempC: -1, windKmh: 10, rainMm: 0 } });
+  const far = at(-6, 8), stick = { id: 'p1', name: 'a long dry stick', x: -6.5, z: 8, wet: 10, at2: 'by the log' }, kept = { id: 'p2', name: 'a short stick', x: life.HOME.x, z: life.HOME.z, wet: 10, place: 'burrow' };
+  let m = { warm: 60, events: [], out: [stick, kept] };
+  m = C.caughtStep(far, m, now);
+  m = C.caughtStep(far, { ...m, warm: 34, coldNow: { at: now + 9 * MIN } }, now + 9 * MIN);
+  assert.match(m.caught.list.at(-1).text, /about 9 minutes later you were shivering/);
+  m = C.caughtStep(far, { ...m, out: [{ ...stick, wet: 80 }, kept] }, now + 60 * MIN);
+  assert.match(m.caught.list.at(-1).text, /soaked through\. What you had in your burrow was still dry/);
+  const n = m.caught.list.length; assert.equal(C.caughtStep(far, m, now + 61 * MIN).caught.list.length, n, 'told once');
+  const said = C.caughtLines(far, m, now + 3 * 3600_000).join(' '); assert.match(said, /shivering/); assert.doesNotMatch(said, /\b(should|could|next time|store|pile|keep it|try)\b/i);
+  assert.equal(C.caughtLines({ ...far, weather: { tempC: 12 } }, { ...m, warm: 80 }, now + 3 * 3600_000).length, 0, 'not on a mild day');
+  const indoors = C.caughtStep(at(life.HOME.x, life.HOME.z), { warm: 30, coldNow: { at: now }, events: [], caught: { out: { at: now - 5 * MIN } } }, now); assert.equal(indoors.caught.list.length, 0, 'cold at home is not being caught out');
+});

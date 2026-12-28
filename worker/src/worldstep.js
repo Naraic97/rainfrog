@@ -97,6 +97,7 @@ import { step as thatchStep } from './thatch.js';
 import { snowStep, marksStep } from './snow.js';
 import { hatStep, habitStep } from './hat.js';
 import { galeStep } from './gale.js';
+import { caughtStep } from './caughtout.js';
 import { crossingStep, putOut, airOver } from './crossing.js';
 const withNeeds = (sim, r) => ({ sim: r.needs === sim.needs ? sim : { ...sim, needs: r.needs }, m: r.m });
 export const SYSTEMS = [
@@ -136,6 +137,7 @@ export const SYSTEMS = [
   ['his hat', (sim, m) => ({ sim, m: hatStep(m) })],
   ['the hat in the rain', (sim, m, now) => ({ sim, m: habitStep(sim, m, now) })],
   ['warmth', (sim, m, now) => warmthStep(sim, m, now)],
+  ['caught out', (sim, m, now) => ({ sim, m: caughtStep(sim, m, now) })],
   ['thirst', (sim, m, now) => thirstStep(sim, m, now)],
   ['mushrooms', (sim, m, now, o) => fungiStep(sim, m, now, restingPlace, o.rnd)],
   ['sickness', (sim, m, now) => withNeeds(sim, sickNeeds(sim.needs, m, now))],
