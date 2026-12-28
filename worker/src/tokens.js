@@ -22,3 +22,9 @@ export function drawnBefore(m, it, version) {
   const like = [...(m.pack || []), ...(m.out || []), ...((m.workshop && m.workshop.items) || [])].find((o) => o.id !== it.id && !own(o) && o.model && o.model.v === version && (o.model.parts || []).length && (o.wood || null) === (it.wood || null) && bare(o.name) === bare(it.name) && bare(o.note) === bare(it.note));
   return like ? structuredClone(like.model) : null;
 }
+
+// a number of minutes out of the settings; missing or nonsense means the old behaviour
+export function minutesSetting(raw, fallback, min = 1, max = 60) {
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= min && n <= max ? n : fallback;
+}

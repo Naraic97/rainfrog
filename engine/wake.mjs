@@ -371,6 +371,7 @@ async function postJson(url, headers, body) {
   }
 }
 
+let spent = null; // what the last answer used, for the record in log.json and the page's Mind tab
 const PROVIDERS = {
   compat: {
     // Any OpenAI-style chat endpoint (OpenRouter, Groq, Mistral, a local server...).
@@ -399,6 +400,7 @@ const PROVIDERS = {
         { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
         { model: process.env.CLAUDE_MODEL || 'claude-haiku-5-5', max_tokens: 12000, system, messages: [{ role: 'user', content: user }] },
       );
+      if (j.usage) spent = { i: (j.usage.input_tokens || 0) + (j.usage.cache_read_input_tokens || 0) + (j.usage.cache_creation_input_tokens || 0), o: j.usage.output_tokens || 0 };
       return (j.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');
     },
   },
@@ -718,6 +720,7 @@ async function main() {
     at: now.toISOString(),
     status: 'woke',
     model: usedLabel,
+    ...(spent ? { tokens: spent } : {}),
     seconds: Math.round((Date.now() - started) / 1000),
     attempts: tried.map((t) => t.slice(0, 200)),
     drift: ctx.drift ? ctx.drift.title : null,
