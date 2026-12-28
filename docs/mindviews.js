@@ -291,7 +291,8 @@ export function spendingLines(h, log = []) {
       lines.push(`What set them off: ${Object.entries(g.why || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ')}. Nothing had happened since the last one: ${g.quiet || 0}.`);
     }
     if (g && g.habit) lines.push(`Done without asking: ${Object.entries(g.habit).map(([k, n]) => `${k} ${n}`).join(', ')}.`);
-    if (g && g.store) lines.push(`His memory: ${short(g.store.all)} letters of the 1.3m where the oldest is let go. Most room: ${Object.entries(g.store.most).slice(0, 5).map(([k, n]) => `${k} ${short(n)}`).join(', ')}.`);
+    if (g && g.store) lines.push(`His memory: ${short(g.store.all)} letters of the 1.3m where the oldest is let go.${Number.isFinite(g.store.utf8Bytes) ? ` Measured JSON size: ${short(g.store.utf8Bytes)} UTF-8 bytes.` : ''} Most room: ${Object.entries(g.store.most).slice(0, 5).map(([k, n]) => `${k} ${short(n)}`).join(', ')}.`);
+    if (g && g.archive) lines.push(`Retired memory records written: ${g.archive.written || 0}; ${short(g.archive.bytes || 0)} bytes written; failed: ${g.archive.failed || 0}. Handwork index writes: ${g.archive.indexed || 0}; failed: ${g.archive.indexFailed || 0}.`);
     out.push({ day, lines });
   }
   return out;

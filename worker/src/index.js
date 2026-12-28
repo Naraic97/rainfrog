@@ -18,7 +18,9 @@ import { journeyPublic } from './journey.js';
 import { folkTalk } from './minds.js';
 import { leaner } from './lean.js';
 import { run, runAsync, mend, fit } from './steady.js';
-import { noteStore } from './gauge.js';
+import { noteStore, noteArchive } from './gauge.js';
+import { memoryArchive } from './memoryarchive.js';
+import { recall } from './memoryrecall.js';
 import { drawStep, artWeather } from './art.js';
 import { markStep } from './signs.js';
 import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead, quillReflect, tidyBench, routeNotes, whisperFrog, WHISPER } from './quill.js';
@@ -88,9 +90,10 @@ export class Frog {
     loadHealth((await s.get('mind') || {}).health);
     const now = Date.now();
     let { sim, m, wake, file, wakeInfo } = await this.load();
+    const archive = memoryArchive(this.env.MEMORY_ARCHIVE === '1'); archive.observe(m);
     m = refreshWeather(m, now);
     ({ sim, m } = worldStep(sim, m, now, { wake }));
-    ({ sim, m } = adoptWakePlan(sim, m, file));
+    ({ sim, m } = adoptWakePlan(sim, m, file)); archive.observe(m);
     // GitHub's timer can miss runs, so with a token it starts a wake itself every few hours
     if (wakeDue(m, now, this.env)) {
       const err = await dispatchWake(this.env);
@@ -102,11 +105,15 @@ export class Frog {
       const [interests, found, journal, sightFile] = await Promise.all([
         getJson(`${base}/memory/interests.json`), getJson(`${base}/memory/found.json`), getText(`${base}/memory/journal.md`), getJson(`${base}/memory/sight.json`),
       ]);
-      ({ sim, m } = await runAsync({ sim, m }, 'thinking', now, (x, y) => think(x, y, now, wake, { interests, found, journal, sight: sightFile, name: wakeInfo && wakeInfo.name }, this.env)));
+      let recalled = [];
+      try { recalled = await recall(s, sim, m, now, this.env.MEMORY_RECALL === '1'); } catch { console.error('memory recall: unavailable this thought'); }
+      ({ sim, m } = await runAsync({ sim, m }, 'thinking', now, (x, y) => think(x, y, now, wake, { interests, found, journal, sight: sightFile, name: wakeInfo && wakeInfo.name, recalled }, this.env)));
+      archive.observe(m);
       // the body may have a new plan: bring it up to the moment before saving
       ({ sim, m } = run({ sim, m }, 'body', now, (x, y) => tick(x, y, Date.now(), wake)));
     }
-    const env = this.env, slot = async (name, fn) => { ({ sim, m } = await runAsync({ sim, m }, name, now, fn)); };
+    archive.observe(m);
+    const env = this.env, slot = async (name, fn) => { ({ sim, m } = await runAsync({ sim, m }, name, now, fn)); archive.observe(m); };
     if (allowThink) await slot('trying', (a, b) => tryStep(a, b, now, env));
     await slot('art weather', (a, b) => artWeather(b, now));
     if (allowThink) await slot('looking back', (a, b) => lookBack(a, b, now, env, ask));
@@ -140,6 +147,10 @@ export class Frog {
     await slot('tidying', (a, b) => tidyCreations(fillLooks(tidyBench(slumpTile(restoreClay(tidyClay(a, b, now), now), now), now))));
     // look it all over before it is kept
     { const g = mend(sim, m, now); sim = g.sim; m = g.m; const f = fit(m); m = { ...f.m, bytes: f.size }; }
+    try {
+      const retired = await archive.retire(s, m, now); noteArchive(HEALTH, retired, now);
+      if (retired.failed || retired.indexFailed) console.error('memory archive: write failures', retired.failed, retired.indexFailed);
+    } catch { console.error('memory archive: could not be checked this time'); }
     try { noteStore(HEALTH, m, now); } catch (e) { console.error('his memory was not measured this time', e); }
     m = { ...m, health: healthSnapshot() };
     await s.put('sim', sim);

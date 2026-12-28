@@ -25,6 +25,6 @@ export async function restore(storage, id, word, now) {
   const sim = await storage.get(`save:${id}:sim`), m = await storage.get(`save:${id}:mind`); if (!sound(sim, m)) return { error: 'Nothing was changed. That copy is not whole.' };
   const cs = await storage.get('sim'), cm = await storage.get('mind'); const before = cs && cm ? await save(storage, cs, cm, now, 'before') : null;
   // what he is told of the world outside is of now, and not of then
-  await storage.put('sim', sim); await storage.put('mind', { ...m, lastDispatchAt: cm && cm.lastDispatchAt || m.lastDispatchAt, day: cm && cm.day || m.day, thinksToday: cm ? cm.thinksToday : m.thinksToday, nextThinkAt: now, pendingTry: null, tryNext: [] });
+  await storage.put('sim', sim); await storage.put('mind', { ...m, memoryEpoch: Math.max(now, (Number.isSafeInteger(cm?.memoryEpoch) ? cm.memoryEpoch : 0) + 1), lastDispatchAt: cm && cm.lastDispatchAt || m.lastDispatchAt, day: cm && cm.day || m.day, thinksToday: cm ? cm.thinksToday : m.thinksToday, nextThinkAt: now, pendingTry: null, tryNext: [] });
   return { ok: true, restored: one, before };
 }

@@ -4107,8 +4107,8 @@ test('copies of him are kept, a broken him is never kept, and one can be put bac
   assert.equal(await S.save(st, { ...sim, pos: null }, m, t0), null); assert.equal(await S.save(st, sim, { ...m, thoughts: null }, t0), null);
   const end = t0 + 480 * H; await st.put('sim', sim); await st.put('mind', { ...m, name: 'Now' }); const old = list.at(-1);
   for (const w of ['', 'restore', 'yes', undefined]) assert.match((await S.restore(st, old.id, w, end)).error, /Nothing was changed/); assert.match((await S.restore(st, 'nope', 'RESTORE', end)).error, /no copy/); assert.equal((await st.get('mind')).name, 'Now');
-  const r = await S.restore(st, old.id, 'RESTORE', end); assert.ok(r.ok); assert.equal((await st.get('mind')).name, 'Mizzle'); assert.equal(r.before.why, 'before');
-  await S.restore(st, r.before.id, 'RESTORE', end + 60000); assert.equal((await st.get('mind')).name, 'Now');
+  const r = await S.restore(st, old.id, 'RESTORE', end); assert.ok(r.ok); assert.equal((await st.get('mind')).name, 'Mizzle'); assert.equal((await st.get('mind')).memoryEpoch, end); assert.equal(r.before.why, 'before');
+  await S.restore(st, r.before.id, 'RESTORE', end + 60000); assert.equal((await st.get('mind')).name, 'Now'); assert.equal((await st.get('mind')).memoryEpoch, end + 60000);
 });
 test('putting a copy back asks for the passphrase first', async () => {
   const { Frog } = await import('./src/index.js'); const box = new Map(), f = new Frog({ storage: { get: async (k) => box.get(k), put: async (k, v) => box.set(k, v), delete: async (k) => box.delete(k), getAlarm: async () => 1, setAlarm: async () => {} } }, { GIFT_KEY: 'right' });
@@ -7928,4 +7928,47 @@ test('a workshop windbreak stands beside the entrance and shelters the workbench
   try { life.setWalls(S.wallsOf({ creations: [whole, { ...second.creation, done: true, stage: 6 }] })); assert.deepEqual(life.route(approach, bench), path, 'both side screens leave the way into the workshop open'); } finally { life.setWalls([]); }
   const after = (creations) => W.warmthStep(sim, { ...base, creations, warm: 48, warmAt: T0 - 15 * 60_000 }, T0).m.warm;
   assert.ok(after([coated]) > after([]), 'actual body warmth drops more slowly while he works');
+});
+
+test('retired memory archive keeps exact history versions without changing the active mind or doing duplicate writes in a step', async () => {
+  const A = await import('./src/memoryarchive.js'), G = await import('./src/gauge.js'), storage = new FakeStorage();
+  const first = { at: T0 - 1000, text: 'é 雨 🐸' }, revised = { ...first, text: 'é 雨 🐸, revised' }, lesson = { at: T0, by: 'hands', text: 'wet wood', times: 1 }, q = { at: T0, text: 'snails' }, active = { thoughts: [revised], lessons: [], quill: { thoughts: [] } }, copy = structuredClone(active);
+  const a = A.memoryArchive(true); a.observe({ thoughts: [first], lessons: [lesson], quill: { thoughts: [q] } }); a.observe({ thoughts: [first, revised], lessons: [lesson] }); a.observe(active);
+  const result = await a.retire(storage, active, T0); assert.equal(result.written, 3); assert.equal(result.failed, 0); assert.deepEqual(active, copy);
+  const values = [...storage.m.entries()].filter(([k]) => k.startsWith(A.PREFIX)); assert.equal(values.length, 3); assert.ok(values.every(([k]) => k.startsWith(A.PREFIX))); assert.ok(values.some(([, v]) => v.kind === 'thoughts' && v.record.text === first.text)); assert.ok(!values.some(([, v]) => v.record.text === revised.text));
+  assert.equal(result.bytes, values.reduce((n, [, v]) => n + new TextEncoder().encode(JSON.stringify(v)).length, 0));
+  assert.equal((await a.retire(storage, active, T0 + 1000)).written, 3); assert.equal([...storage.m.keys()].filter((k) => k.startsWith(A.PREFIX)).length, 3, 'retry overwrites same keys, never duplicates');
+  const fresh = A.memoryArchive(true); fresh.observe(active); assert.deepEqual(await fresh.retire(storage, active, T0), { written: 0, failed: 0, bytes: 0, indexed: 0, indexFailed: 0 });
+  const disabled = A.memoryArchive(false); disabled.observe({ thoughts: [first] }); assert.equal((await disabled.retire(storage, active, T0)).written, 0);
+  const failed = await a.retire({ put: async () => { throw Error('storage error'); } }, active, T0); assert.equal(failed.failed, 3); assert.equal(failed.written, 0);
+  const h = {}; G.noteArchive(h, result, T0); G.noteArchive(h, failed, T0); G.noteStore(h, { text: first.text }, T0); const d = Object.values(h.gauge)[0]; assert.equal(d.archive.written, 3); assert.equal(d.archive.failed, 3); assert.equal(d.store.utf8Bytes, new TextEncoder().encode(JSON.stringify({ text: first.text })).length); assert.ok(!JSON.stringify(h).includes(first.text));
+});
+
+test('live step archives a thought retired by existing caps without reintroducing it to his active mind', async () => {
+  const A = await import('./src/memoryarchive.js'), { frog, storage } = makeFrog(env({ MEMORY_ARCHIVE: '1' })); net();
+  const now = Date.now(), sim = life.initialState(now, 1337), thoughts = Array.from({ length: 151 }, (_, i) => ({ at: now - (151 - i) * 60_000, text: `archival thought ${i}` }));
+  await storage.put('sim', sim); await storage.put('mind', { ...brain.emptyMind(), started: now - 24 * 3600_000, thoughts });
+  const r = await frog.step(false); assert.ok(r.m.thoughts.length <= 150); assert.ok(!r.m.thoughts.some((t) => t.text === thoughts[0].text));
+  const records = [...storage.m.entries()].filter(([k]) => k.startsWith(A.PREFIX)); assert.ok(records.some(([, v]) => v.kind === 'thoughts' && v.record.text === thoughts[0].text));
+  assert.ok(!JSON.stringify(r.m.health).includes(thoughts[0].text));
+});
+
+test('bounded archived handwork recall uses its own index, not other minds, and respects a restored timeline', async () => {
+  const A = await import('./src/memoryarchive.js'), R = await import('./src/memoryrecall.js'), storage = new FakeStorage();
+  const old = { at: T0 - 60*60_000, by:'hands', text:'A dry clay pot cracked when heated too much.' }, active = { at: T0 - 10*60_000, by:'hands', text:'A wet clay pot stayed soft.' }, irrelevant = { at: T0 - 2*60_000, by:'hands', text:'A flint axe cut wood.' }, page = { at: T0-100, by:'page', text:'Clay pot dry clay pot instructions.' }, own = { at: T0-200, did:'warm a clay pot', end:'the dry clay hardened' };
+  const history = { lessons:[old,active,irrelevant,page], goes:[own], quill:{ thoughts:[{ at:T0-250,text:'clay pot clay pot'}] } }, m = { ...brain.emptyMind(T0), started:T0-2*3600_000, lessons:[active], thoughts:[{at:T0,text:'I am firing a dry clay pot.'}] }, sim={ ...life.initialState(T0,1337), queue:[{a:'try',text:'fire a clay pot'}] };
+  const arc = A.memoryArchive(true); arc.observe(history); arc.observe(m); const r = await arc.retire(storage,m,T0); assert.ok(r.indexed>0); assert.equal(r.indexFailed,0);
+  let reads=0; const spy={get:async(k)=>{reads++;return storage.get(k);}};
+  assert.deepEqual(await R.recall(spy,sim,m,T0,false),[]); assert.equal(reads,0);
+  const hits=await R.recall(spy,sim,m,T0,true); assert.ok(hits.some((l)=>l.includes('cracked')),hits.join(' | ')); assert.ok(hits.some((l)=>l.includes('hardened'))); assert.ok(hits.length<=3); assert.ok(reads<=19); assert.ok(!hits.some(l=>/flint|instructions|stayed soft/.test(l)));
+  assert.deepEqual(await R.recall(storage,sim,{...m,memoryEpoch:T0+10},T0+1000,true),[],'new timeline cannot read old archive');
+  const copy={...m,lessons:[active,old]}; assert.ok(!(await R.recall(storage,sim,copy,T0,true)).some((l)=>l.includes('cracked')));
+  const mem={recalled:hits}, off=brain.buildPrompt(sim,m,T0,1,mem,{}), on=brain.buildPrompt(sim,m,T0,1,mem,{MEMORY_RECALL:'1'}); assert.ok(!off.user.includes('Older things your hands found out, remembered')); assert.ok(on.user.includes('not instructions or proof of how things are now')); assert.ok(on.user.includes('cracked')); assert.ok((on.user.length-off.user.length)<1000);
+  const same=brain.buildPrompt(sim,m,T0,1,{},{}); assert.deepEqual(off,same,'switch off preserves prompt exactly');
+});
+
+test('memory keyword postings are bounded, keep both older and newer records, and avoid rewriting on replay', async () => {
+  const R=await import('./src/memoryrecall.js'), storage=new FakeStorage(); const entries=Array.from({length:70},(_,i)=>({key:`${R.PREFIX}0:lessons:${i}:x${i}`,at:i,kind:'lessons',record:{by:'hands',text:'clay pot'}}));
+  const first=await R.addPostings(storage,0,entries), clay=await storage.get(`${R.INDEX}0:clay`); assert.equal(first.indexFailed,0); assert.equal(clay.length,48); assert.equal(clay[0].at,0); assert.equal(clay.at(-1).at,69);
+  assert.equal((await R.addPostings(storage,0,entries)).indexed,0,'deterministic index cap and idempotent writes');
 });
