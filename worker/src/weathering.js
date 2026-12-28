@@ -292,6 +292,18 @@ export function onShelfSeen(it, now) {
   const c = conditionOf(it), old = it.seen, dry = wetOf(it) < 22, news = !!old && WORTH.has(c.key) && (old.key !== c.key || (dry && !old.dryAt));
   return { news, seen: { key: c.key, text: c.text, at: now, ...(dry ? { dryAt: (old && old.dryAt) || now } : {}) } };
 }
+// A thing that was wet through and is with him, or that he looks at again: how wet it was when he began to notice, and whether anything has come of the waiting. In frost next to nothing does.
+// He can only tell by what he sees and feels, so it is kept as it was the last time he had it before him
+const WAITS = 3 * HOUR, HARDLY = 8, FRESH = new Set(['food', 'flower', 'withy', 'seed', 'clay', 'mud']);
+export function stillWet(it, now, w) {
+  const wet = wetOf(it), r = it.wetAs, off = () => { if (!r) return it; const { wetAs, ...rest } = it; return rest; }; if (wet < 45 || !((it.peak || 0) >= 60) || it.sea || it.brew || it.fungus || DULL.has(kindOf(it.name).id) || FRESH.has(kindOf(it.name).id)) return off();
+  if (!r || wet > r.wet + 4 || r.wet - wet >= HARDLY) return { ...it, wetAs: { at: now, wet } };
+  const still = now - r.at >= WAITS && Number.isFinite(w && w.tempC) && w.tempC <= 3; return still === !!r.still ? it : { ...it, wetAs: { at: r.at, wet: r.wet, ...(still ? { still: true } : {}) } };
+}
+export function stillWetLines(m, now) {
+  const l = [...(m.pack || []).map((i) => [i, 'on you']), ...(m.out || []).filter((o) => !o.gone && !o.wild).map((i) => [i, `${i.at2 || 'where you left it'}`]), ...((m.workshop || {}).items || []).map((i) => [i, 'in the workshop'])].filter(([i]) => (i.wetAs || {}).still).slice(0, 4); if (!l.length) return [];
+  return [`Wet things of yours that you have been waiting on, and can tell no difference in:\n${l.map(([i, at]) => `- ${i.name} (${at}): as wet as ${agoIsland(now - i.wetAs.at)} ago.`).join('\n')}\nIn this cold the wet stays where it is. Looking at them again or moving them about has changed nothing.`];
+}
 const DRY_NEWS = 12 * HOUR;
 export function shelfSeenLines(items, now) {
   const l = (items || []).filter((i) => i.where === 'shelf' && !i.button && i.seen && i.seen.text && (!i.seen.dryAt || now - i.seen.dryAt < DRY_NEWS)); if (!l.length) return [];
@@ -314,7 +326,7 @@ export function weatherAll(m, w, now, near, keep = 400, roof = false) {
     pack = pack.map((it) => {
       const before = it.key || conditionOf(it).key, n = step(it, typeof roof === 'string' ? roof : roof ? 'indoors' : isWorn(it) ? 'open' : 'pack'), c = noticed(before, n);
       if (c) say(`noticed that ${it.name} in my pack is now ${c.text}`);
-      return { ...n, key: conditionOf(n).key };
+      return stillWet({ ...n, key: conditionOf(n).key }, now, w);
     });
     if (workshop) workshop = { ...workshop, items: workshop.items.map((it) => (it.button ? it : step(it, 'workshop'))) };
     // close to a burning fire food dries and takes the smoke; by a fire that has gone out it is only lying outside
@@ -326,7 +338,7 @@ export function weatherAll(m, w, now, near, keep = 400, roof = false) {
   }
   // what he laid on a shelf wet he sees again whenever he is there, and he sees when it has dried
   if (workshop && near === 'workshop') {
-    const now2 = []; const items = workshop.items.map((it) => { const r = it.button || it.where !== 'shelf' ? null : onShelfSeen(it, now); if (!r) return it; if (r.news) now2.push(`${it.name}: ${r.seen.text}`); return { ...it, seen: r.seen }; });
+    const now2 = []; const items = workshop.items.map((x) => { const it = x.button ? x : stillWet(x, now, w); const r = it.button || it.where !== 'shelf' ? null : onShelfSeen(it, now); if (!r) return it; if (r.news) now2.push(`${it.name}: ${r.seen.text}`); return { ...it, seen: r.seen }; });
     if (items.some((it, i) => it !== workshop.items[i])) workshop = { ...workshop, items }; if (now2.length) say(`looked along the workshop shelf. ${now2.join('; ')}`);
   }
   // what nobody has come across yet gets rained on like everything else, and so do the things Quill keeps out by his nest. Only the wet of it: nothing is spoilt before it is found
@@ -338,7 +350,7 @@ export function weatherAll(m, w, now, near, keep = 400, roof = false) {
     if (near !== it.place && !(it.by && it.by === near)) return it;
     const c = conditionOf(it), old = it.seen && it.seen.key;
     if (old && old !== c.key) say(`went back to ${it.name}, ${it.wild ? 'lying' : 'left'} ${it.at2 || 'there'}: it is ${c.text}`);
-    return { ...it, seen: { key: c.key, text: c.text, at: now } };
+    return stillWet({ ...it, seen: { key: c.key, text: c.text, at: now } }, now, w);
   });
   return { ...m, pack, out, ...(lying ? { lying } : {}), ...(quill ? { quill } : {}), ...(workshop ? { workshop } : {}), weatheredAt: due ? now : last, ...(events.length ? { events: [...(m.events || []), ...events].slice(-keep) } : {}) };
 }

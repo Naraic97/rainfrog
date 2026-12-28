@@ -7,11 +7,11 @@ const name = (i) => String((i && i.name) || '');
 const SPUN = /\b(rub\w*|drill\w*|spin\w*|twirl\w*|bow)\b/i, WANTS = /\b(smok\w*|fire|flames?|ember\w*|glow\w*|red (?:point|glow)|tinder|alight|catch\w*)\b/i, CORDS = /\b(into|make|making|for)\b[^.;,]{0,24}\b(cord|thread|string|twine|yarn|rope)\b/i;
 export const forFire = (req) => { const s = String((req && req.intent) || ''); return (SPUN.test(s) || twirls(s)) && WANTS.test(s) && !CORDS.test(s); };
 // ---- what he speaks of ----
-const PARTS = [
+export const PARTS = [
   ['shavings', /\b(shavings?|curls)\b/i], ['grass', /\b(grass|hay|straw)\b/i], ['moss', /\bmoss\b/i], ['fluff', /\b(fluff|thistledown)\b/i], ['bark', /\bbark\b/i], ['leaves', /\b(leaf|leaves)\b/i], ['fibres', /\bfib(?:re|er)s?\b/i],
   ['hoof', /\bhoof\b/i], ['peg', /\bpegs?\b(?! (?:press|holder))/i], ['short stick', /\bshort (?:[\w-]+ )?(?:sticks?|pieces? of stick)\b/i, /\bshort\b.*\bsticks?\b/i], ['bow', /\bbow\b/i],
 ];
-const LOOSE = new Set(['shavings', 'grass', 'moss', 'fluff', 'bark', 'leaves', 'fibres']), GETS = /\b(scrap\w*|shav(?:e|ing) (?!s)|whittl\w*|peel\w*|cut\w*|gather\w*|fetch\w*|find\w*|without|no more|instead of)\b/i;
+export const LOOSE = new Set(['shavings', 'grass', 'moss', 'fluff', 'bark', 'leaves', 'fibres']), GETS = /\b(scrap\w*|shav(?:e|ing) (?!s)|whittl\w*|peel\w*|cut\w*|gather\w*|fetch\w*|find\w*|without|no more|instead of)\b/i;
 // what is on him and named in what he means to do is in his hands with the rest
 export function withNamed(m, req, items) {
   if (!forFire(req)) return items; const out = [...items];

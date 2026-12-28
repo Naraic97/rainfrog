@@ -45,6 +45,7 @@ import * as cordage from './cordage.js';
 import * as props from './props.js';
 import * as trial from './trial.js';
 import * as weathering from './weathering.js';
+import { backShown } from './firemind.js';
 import { hlsClip } from './hls.js';
 import * as artwork from './art.js';
 import { soilAt, soilWord, digChannel, waterLines } from './water.js';
@@ -708,7 +709,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   for (const l of bitLines(m, now)) parts.push(l);
   if (m.lastPond && now - m.lastPond.at < 24 * 3600_000) parts.push(`The last time you hunted in the shallows you went after ${m.lastPond.tries} tadpoles and beetles and caught ${m.lastPond.hits}${m.lastPond.gear ? `, using ${m.lastPond.gear}` : ' with your hands and your tongue'}. They hide under the weed and bolt, and the ones that get away go under the lily pads.`);
   for (const l of noticeLines(m, now)) parts.push(l);
-  for (const l of asideLines(m, now, (i) => weathering.conditionOf(i).text)) parts.push(l);
+  for (const l of [...asideLines(m, now, (i) => weathering.conditionOf(i).text), ...weathering.stillWetLines(m, now)]) parts.push(l);
   for (const l of lessonLines(m)) parts.push(l);
   if (!(high.foggy(m, now) || brew.foggy(m))) for (const l of sideBySide(m, now, cueOf(sim, { ...m, pack: [], gifts: [] }, projects.openOnes ? projects.openOnes(m).map((p) => p.name) : []))) parts.push(l);
   if (!(high.foggy(m, now) || brew.foggy(m))) for (const l of comesBack(sim, m, memory, now, recent(m))) parts.push(l);
@@ -2239,7 +2240,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   if (r.felt) next.felt = { at: now, words: r.felt };
   if (r.troubled) m = { ...m, troubled: { ...r.troubled, at: now } };
   // what he has taken on, set aside or let go of, in his own words
-  { const k = projects.apply(projects.heard(projects.shown(sim, bookTryShown(sim, m, now), now), r.thought, now), r.project, now); m = k.m; if (k.label) add(k.label, 'project'); if (k.problem) problems.push(k.problem); }
+  { const k = projects.apply(projects.heard(projects.shown(sim, bookTryShown(sim, backShown(sim, m, now), now), now), r.thought, now), r.project, now); m = k.m; if (k.label) add(k.label, 'project'); if (k.problem) problems.push(k.problem); }
   if (r.pad && sim.abilities.includes('cafe')) { const k = croakpad.want(m, r.pad, now); m = k.m; if (k.problem) problems.push(k.problem); }
   // what he made of what he just read: kept with the lookup and shown in the log
   let browsedNow = m.browsed, browsingNow = m.browsing;

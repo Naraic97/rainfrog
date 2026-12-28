@@ -15,6 +15,7 @@ import { takes, isHoof } from './felt.js';
 import { burns as hairIn } from './pellets.js';
 import { matterOf, sparksOf, struckPair, honest } from '../../docs/matter.js';
 import { flameLines } from './flames.js';
+import { backLines } from './firemind.js';
 import { paceOf, PACE, stopped, untaken, goesSoFar } from './spinning.js';
 import { EDGED } from './legs.js';
 import { leavings, lieThere, cover, lookAt, sawLines, burnsAgain, tidied, ontoFires, onlyAsh } from './leavings.js';
@@ -43,12 +44,14 @@ export function fuelOf(i) { // hours it gives when it is dry
   return 0;
 }
 const NEVER = /\b(drum|music box|parcel|clear ball|button|compass|leather|hide|skin|book|radio|mirror)\b/i;
+// the oil is in the bark whoever took it off the tree, and whether or not it is written down which tree that was
+const birchBark = (i) => /\bbark\b/i.test(i.name || '') && !/\b(?:cord|thread|string|twine|cup|bowl|box|basket)\b/i.test(i.name) && (i.wood ? i.wood === 'birch' : /\b(?:birch|white|papery)\b/i.test(i.name));
 // how readily it takes a spark, 0 to 1. Damp ends it
 export function tinderOf(i) {
   if (isFat(i)) return 0.7; // it is the resin in it that catches, wet or dry
-  if (wetOf(i) > 26 && !(i.wood === 'birch' && /\bbark\b/i.test(i.name))) return 0;
+  if (wetOf(i) > 26 && !birchBark(i)) return 0;
   if (i.felt) return takes(i); if (isFelt(i)) return /\b(felt|soft|beaten|scraped|fluffed|shavings?|amadou)\b/i.test(i.name) ? 1 : 0.3; if (/\bcharred|char ?cloth|tinder\b/i.test(txt(i))) return 0.9;
-  if (/\bbark\b/i.test(i.name)) return i.wood === 'birch' ? 0.75 : 0.35; if (/\b(fluff|down|thistle|nest|lichen)\b/i.test(i.name)) return 0.65; if (/\b(grass|straw|hay|moss|leaves|fibres?|threads?|shavings?|curls|dust|powder)\b/i.test(i.name)) return /\bshavings?|curls\b/i.test(i.name) && ['pine', 'birch'].includes(i.wood) ? 0.62 : 0.5; return 0;
+  if (/\bbark\b/i.test(i.name)) return birchBark(i) ? 0.75 : 0.35; if (/\b(fluff|down|thistle|nest|lichen)\b/i.test(i.name)) return 0.65; if (/\b(grass|straw|hay|moss|leaves|fibres?|threads?|shavings?|curls|dust|powder)\b/i.test(i.name)) return /\bshavings?|curls\b/i.test(i.name) && ['pine', 'birch'].includes(i.wood) ? 0.62 : 0.5; return 0;
 }
 // a cord or a bundle of dry stems is no use to a spark as it is. Pulled to shreds, it takes one, though not as well as things that are fine by nature
 const SHRED = /\b(shred\w*|fray\w*|fluff\w*|teas\w*|pinch\w*|pads?|unpick\w*|crumbl\w*)\b/i, STEMS = /\b(reeds?|rush|rushes|bark|bast|nettles?|flax|hemp|vines?|bulrush\w*)\b/i;
@@ -275,7 +278,7 @@ export function fireLines(sim, m, now) {
   for (const i of m.pack || []) if (i.ember > now) out.push(`${i.name} (${i.id}) is still glowing at one end.`);
   // where he has had fires, for as long as the ground there is black
   { const old = (m.fires || []).filter((f) => !f.tree && f.state === 'out' && !f.bare && !onlyAsh(m, f) && near(f, p) >= 5 && now - f.outAt < 14 * 24 * H && life.ashore(f) === life.ashore(p)).map((f) => `near ${life.PLACES[placeOf(f)].name}`), l = [...new Set(old)]; if (l.length) out.push(`The ground is still black where ${l.length > 1 || old.length > 1 ? 'fires of yours were' : 'a fire of yours was'}: ${l.join(', ')}.`); }
-  if (m.fireEver && !lit(m)) out.push('You have had fire before, and there is none now.', ...flameLines(m));
+  if (m.fireEver && !lit(m)) out.push('You have had fire before, and there is none now.', ...flameLines(m), ...backLines(sim, m, now));
   if (!lit(m)) out.push(...goesSoFar(m));
   return out;
 }
