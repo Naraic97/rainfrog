@@ -2,6 +2,7 @@ import { roomOf } from './sewing.js';
 import { joinTold, cold } from './benchtrue.js';
 import { atOf } from './bedding.js';
 import { isLot, countOf, tied, tieOf } from './sticks.js';
+import { isCoal, bitsOf } from './coals.js';
 import { frequenciesIn } from './spots.js';
 import * as weathering from './weathering.js';
 import * as present from './present.js';
@@ -210,7 +211,7 @@ export const MATERIAL = /\b(clay|wood|timber|wool|paint|dye|string|rope|twine|cl
 export const START_PORTIONS = 3;
 export const isMaterial = (it) => !hat.isHat(it) && MATERIAL.test(`${it.name || ''}`);
 // an item with no count yet (one handed over before portions existed) gets what is left of a lump after its past uses, at least one
-export const portionsLeft = (it) => (isLot(it) ? Math.ceil(countOf(it) / 3) : !isMaterial(it) ? null : Number.isFinite(it.left) ? it.left : Math.max(1, START_PORTIONS - (it.uses || 0)));
+export const portionsLeft = (it) => (isCoal(it) ? bitsOf(it) : isLot(it) ? Math.ceil(countOf(it) / 3) : !isMaterial(it) ? null : Number.isFinite(it.left) ? it.left : Math.max(1, START_PORTIONS - (it.uses || 0)));
 
 // things of which the very same would be said are said once, with the id of each
 const alike = (l) => { const by = new Map(); for (const [id, t] of l) by.set(t, [...(by.get(t) || []), `[${id}]`]); return [...by].map(([t, ids]) => `${ids.join(' ')} ${ids.length > 1 ? `${ids.length} of them: ` : ''}${t}`); };

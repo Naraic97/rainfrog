@@ -2,6 +2,7 @@
 // There is no recipe list. The island decides from what the things are like (props.js) and where he is, so a bow, a snare
 // or a better cord are not steps anyone wrote; they are only things that can happen if the materials and the idea are right.
 // This file is pure: it builds the question for the judge, reads the answer, checks it and applies it to his pack.
+import * as coals from './coals.js';
 import { sceneOf, thin } from './scenes.js';
 import { roomOf } from './sewing.js';
 import { readBuild, whyIn } from './pieces.js';
@@ -231,8 +232,10 @@ const plainLife = (it) => (it.tip || it.fletch || it.brew || it.fungus || it.art
 export function applyTry(m, req, items, verdict, now) {
   let pack = (m.pack || []).map((p) => ({ ...p }));
   let packNext = m.packNext || 1;
-  pack = pack.filter((p) => !verdict.usedUp.includes(p.id));
-  pack = pack.map((p) => (verdict.worn.includes(p.id) || (items.some((i) => i.id === p.id) && !verdict.usedUp.includes(p.id)) ? { ...p, lastUsedAt: now, ...(verdict.worn.includes(p.id) ? { worn: (p.worn || 0) + 1 } : {}) } : p));
+  // charcoal goes a piece at a time, or as many as he said, unless all of it went on the fire (lots)
+  const coalSays = []; pack = pack.flatMap((p) => { if (!coals.isCoal(p) || (verdict.lots || []).includes(p.id)) return [p]; const up = verdict.usedUp.includes(p.id), r = up ? { it: coals.fewer(p, coals.saidPieces(req.intent, coals.bitsOf(p)) || 1), gone: true } : verdict.worn.includes(p.id) ? coals.rubbed(p) : null; if (!r) return [p]; if (r.gone) coalSays.push(`${up ? '' : 'One piece wore down to nothing. '}${coals.leftSay(r.it)}`); return r.it ? [{ ...r.it, lastUsedAt: now }] : []; });
+  pack = pack.filter((p) => !verdict.usedUp.includes(p.id) || (coals.isCoal(p) && !(verdict.lots || []).includes(p.id)));
+  pack = pack.map((p) => (verdict.worn.includes(p.id) || (items.some((i) => i.id === p.id) && !verdict.usedUp.includes(p.id)) ? { ...p, lastUsedAt: now, ...(verdict.worn.includes(p.id) && !coals.isCoal(p) ? { worn: (p.worn || 0) + 1 } : {}) } : p));
   // nothing lasts for ever: what is struck, pulled about or cut gives out in the end, and leaves what such a thing leaves
   const gone = []; pack = pack.map((p) => { const L = !(items || []).some((i) => i.id === p.id) ? null : lifeOf(p); if (!L) return p; const struck = !verdict.spare && !verdict.worn.includes(p.id) && L.hit && HIT.test(req.intent) && !unstruck(p, req.intent) ? 1 : 0, worn = (p.worn || 0) + struck; if (worn >= L.n) { gone.push(L.end); return { id: p.id, at: now, uses: 0, wet: p.wet, made: true, lastUsedAt: now, ...(p.wood ? { wood: p.wood } : {}), ...L.left }; } const tired = worn >= Math.ceil(L.n * 0.6) && !(p.note || '').startsWith(L.tired); return struck || tired ? { ...p, worn, ...(tired ? { note: `${L.tired} ${p.note || ''}`.trim().slice(0, 240) } : {}) } : p; });
   // a lump he knocked pieces off is smaller by them, and once there is too little to strike it is only chips
@@ -241,6 +244,7 @@ export function applyTry(m, req, items, verdict, now) {
   pack = pack.map((p) => { if (!flint.isFlint(p) || flint.spentOf(p) < flint.STRIKES || !(items || []).some((i) => i.id === p.id)) return p; gone.push(LIVES[0].end); return { id: p.id, at: now, uses: 0, wet: p.wet, made: true, lastUsedAt: now, ...LIVES[0].left }; });
   const cutFor = (it) => (it.cut ? { cut: it.cut, ...(it.worn ? { worn: it.worn } : {}) } : !lump || !off.length ? {} : flint.isFlint(it) ? { strikes: Math.min(flint.STRIKES - 1, flint.spentOf(lump) + 2) } : flint.isPiece(it) ? { cut: flint.flakeFrom(lump) } : flint.isChips(it) ? { chips: 3 } : {});
   if (gone.length) verdict = { ...verdict, what: `${verdict.what} ${gone.join(' ')}` };
+  if (coalSays.length) verdict = { ...verdict, what: `${verdict.what} ${coalSays.join(' ')}` };
   const made = [];
   for (const it0 of verdict.items) {
     const it = softenClay({ ...it0, traits: it0.traits || [] }, items, `${req.intent} ${verdict.what}`); // some of what is settled by the island itself says nothing of how it feels

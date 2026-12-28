@@ -3,6 +3,7 @@
 import { benchTrue } from './benchtrue.js';
 import { keepGoes } from './knowhow.js';
 import { coalThere } from './pickings.js';
+import { countCoals } from './coals.js';
 import { stickBack } from './stickback.js';
 import { hoofBack } from './hoofback.js';
 import { countGoes, trueReasons } from './spinning.js';
@@ -106,7 +107,7 @@ export const SYSTEMS = [
   ['clayround', (sim, m, now) => roundStep(sim, m, now)],
   ['notice', (sim, m, now) => noticeStep(sim, m, now)],
   ['memory', (sim, m, now) => ({ sim, m: readList(wholeLessons(backfill(unread(dryTests(bowKept(bowMade(unsnapped(falseSparks(burntTree(neverWas(m, now))))))))))) })],
-  ['flames', (sim, m) => { const r = noBlankNames(sim, m); return { sim: r.sim, m: keepGoes(countGoes(coalThere(benchTrue(trueReasons(hoofBack(stickBack(onShavings(bowBack(saidRight(oldFlames(r.m))))))))))) }; }],
+  ['flames', (sim, m) => { const r = noBlankNames(sim, m); return { sim: r.sim, m: keepGoes(countGoes(countCoals(coalThere(benchTrue(trueReasons(hoofBack(stickBack(onShavings(bowBack(saidRight(oldFlames(r.m)))))))))))) }; }],
   ['snow', (sim, m, now) => snowStep(sim, m, now)], ['marks', (sim, m, now) => marksStep(sim, m, now)],
   ['body', (sim, m, now, o) => tick(sim, m, now, o.wake || 0)],
   ['new marks', (sim, m, now) => marksStep(sim, m, now)],

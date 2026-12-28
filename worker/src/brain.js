@@ -120,6 +120,7 @@ import { roomOf } from './sewing.js';
 import { goesSoFar } from './spinning.js';
 import { sideBySide, distinct } from './knowhow.js';
 import { lyingThere, together, lifted } from './pickings.js';
+import { isCoal, fewer } from './coals.js';
 import { nettlesUp } from '../../docs/nettles.js';
 import * as thatch from './thatch.js';
 import * as present from './present.js';
@@ -1666,7 +1667,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   if (v && atFire) { const what = flames.truly(v.what, burnt ? burnt.fact : null); v = { ...v, what, ...(what !== v.what ? { changes: [], items: [], usedUp: [] } : {}) }; }
   // cutting is settled by the wood and the edge, whether or not anybody was there to put it into words
   if (axe) { v = { ...(v || { what: axe.fact, catchText: '' }), changes: [], usedUp: [], worn: [], effect: null, items: axe.items }; if (axe.fell && !/\b(fell|down|came away|crash\w*|topple\w*)\b/i.test(v.what)) v.what = axe.fact; }
-  if (burnt || mended) { const b = burnt || mended; v = { ...(v || { what: b.fact, catchText: '' }), changes: [], usedUp: b.used || [], worn: [], effect: null, items: b.made || [], high: v && v.high }; if (burnt && (burnt.lit || burnt.bake || burnt.sure || (burnt.made || []).length)) v.what = burnt.fact; if (burnt && burnt.sure) v = { ...v, got: false, spare: !!burnt.spare }; }
+  if (burnt || mended) { const b = burnt || mended; v = { ...(v || { what: b.fact, catchText: '' }), changes: [], usedUp: b.used || [], ...(b.lots ? { lots: b.lots } : {}), worn: [], effect: null, items: b.made || [], high: v && v.high }; if (burnt && (burnt.lit || burnt.bake || burnt.sure || (burnt.made || []).length)) v.what = burnt.fact; if (burnt && burnt.sure) v = { ...v, got: false, spare: !!burnt.spare }; }
   if (v && atFire) v.what = flames.withoutPeg(req, can.items, v.what);
   if (v && short) v.what = `${v.what} ${short}`;
   if (brewed || cropped || salted) { const b = brewed || cropped || salted; v = { ...(v || { catchText: '' }), what: b.fact, changes: [], usedUp: b.used || [], worn: [], effect: null, items: b.made || [], ...(typeof b.got === 'boolean' ? { got: b.got } : {}) }; }
@@ -1959,7 +1960,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
           m = practiseOn(m, makeLearners(skillsOf(sim, m, memory), seedy ? 'plant' : 'own', `${it.name} ${name} ${r.use.purpose || ''}`), seedy ? MAKE_XP.plant : USE_XP);
           if (seedy || /seed|berry|nut|bulb|grain|food|spore/i.test(it.name)) pack = pack.filter((p) => p.id !== it.id);
           else if ((left !== null && left <= 1) || (left === null && stuff.length)) { pack = pack.filter((p) => p.id !== it.id); add(`${it.name} is all used up`, 'make'); }
-          else pack = pack.map((p) => (p.id === it.id ? { ...p, uses: (p.uses || 0) + 1, lastUsedAt: now, ...(left !== null && !sticks.isLot(p) ? { left: left - 1 } : {}), ...(sticks.isLot(p) ? sticks.fewer(p, 3) : {}) } : p));
+          else pack = pack.map((p) => (p.id === it.id ? { ...p, uses: (p.uses || 0) + 1, lastUsedAt: now, ...(left !== null && !sticks.isLot(p) && !isCoal(p) ? { left: left - 1 } : {}), ...(isCoal(p) ? fewer(p) : sticks.isLot(p) ? sticks.fewer(p, 3) : {}) } : p));
           inHands(seedy ? 'plant' : 'make', it, placed.creation, placed.creation.id);
           add(`${seedy ? 'planted' : 'used'} ${it.name}${placed.creation.name ? `: ${placed.creation.name}` : ''}`, 'make');
         }

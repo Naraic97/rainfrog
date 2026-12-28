@@ -4,6 +4,7 @@ import { cleanMarks } from '../../docs/art.js';
 import * as weathering from './weathering.js';
 import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
+import { isCoal, rubbed, leftSay } from './coals.js';
 
 export const DRAW_EVERY_MS = 40 * 60_000, KEEP_ART = 48, WALL_SPOTS = 17;
 const PIGMENTS = [
@@ -47,7 +48,7 @@ export function canDraw(m, r, now) {
   if (!pig.length && !sharp && !soft) return E('nothing you are using leaves a mark on it');
   const DARK = { earth: '#4a3526', ground: '#4d4028', clay: '#6d3f28', leaf: '#3c5226', stone: '#e0ddd2', dryclay: '#8a5c40', bark: '#d9b98c', hide: '#8d6b43', paper: '#a08a5c', wood: '#6b4a28' };
   const scratch = !pig.length, colours = pig.length ? [...new Set(pig.map(([, c]) => c))] : [DARK[surface]];
-  return { surface, item, scratch, colours, tools: pig.length ? pig.map(([t]) => t.name) : sharp ? [sharp.name] : ['his claws'], names: pig.map(([t, c]) => `${colours.indexOf(c)}: ${t.name}`) };
+  return { surface, item, scratch, colours, coals: pig.map(([t]) => t).filter(isCoal).map((t) => t.id), tools: pig.length ? pig.map(([t]) => t.name) : sharp ? [sharp.name] : ['his claws'], names: pig.map(([t, c]) => `${colours.indexOf(c)}: ${t.name}`) };
 }
 export const marksAllowed = (m) => Math.min(90, 14 + 5 * (m.art || []).length);
 
@@ -90,8 +91,9 @@ export async function drawStep(sim, m, now, env, ask, fetchFn = fetch, keep = 40
   const a = { id, at: now, title: d.title, what: p.r.what, mine: d.mine, on: can.item ? 'item' : p.r.on, surface: can.surface, scratch: can.scratch, colours: can.colours, with: can.tools, marks: d.marks, fade: 0, where: can.item ? `on ${can.item.name}` : p.r.on === 'wall' ? 'on the wall of his burrow' : 'on the ground' };
   if (a.on === 'wall') a.spot = [...Array(WALL_SPOTS).keys()].find((i) => !used.has(i));
   if (a.on === 'ground') { a.x = Math.round((here.x + 1.2) * 100) / 100; a.z = Math.round((here.z + 0.5) * 100) / 100; }
-  const pack = can.item ? (m.pack || []).map((i) => (i.id === can.item.id ? { ...i, art: id, name: `${i.name} with a picture on it`.slice(0, 80), made: true } : i)) : m.pack;
-  return { ...m, pack, art: [...(m.art || []), a].slice(-KEEP_ART), drawAt: now, pendingDraw: null, events: [...m.events, { t: now, kind: 'make', label: `made a picture ${a.where}: “${a.title}”`, text: d.mine || null }].slice(-keep) };
+  let ended = null; // what he draws with in charcoal wears away as he does it
+  const pack = (m.pack || []).flatMap((i) => { if (can.item && i.id === can.item.id) return [{ ...i, art: id, name: `${i.name} with a picture on it`.slice(0, 80), made: true }]; if (!can.coals.includes(i.id)) return [i]; const r = rubbed(i); if (r.gone) ended = leftSay(r.it); return r.it ? [r.it] : []; });
+  return { ...m, pack, art: [...(m.art || []), a].slice(-KEEP_ART), drawAt: now, pendingDraw: null, events: [...m.events, { t: now, kind: 'make', label: `made a picture ${a.where}: “${a.title}”`, text: d.mine || null }, ...(ended ? [{ t: now, kind: 'make', label: 'wore a piece of charcoal down to nothing', text: ended }] : [])].slice(-keep) };
 }
 // rain takes a picture off anything it can reach, unless it was scratched into something hard; soft clay that slumps loses it too
 export function artWeather(m, now, keep = 400) {

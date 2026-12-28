@@ -3,7 +3,7 @@
 import * as life from '../../docs/life.js';
 import { treeById } from '../../docs/trees.js';
 import { alight, eats, glowHours, fuelOf } from './fire.js';
-import { leavings, coalName, ashName } from './leavings.js';
+import { leavings, coalGuess, ashName } from './leavings.js';
 const H = 3600_000, near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // hours as people say them
 export function long(h) {
@@ -22,10 +22,10 @@ export function leftIn(m, f) {
 }
 export function fireCard(sim, m, f, now) {
   const t = f.tree && treeById(f.tree), facts = [], about = [], good = [], bad = [], began = f.litAt || f.at, e = eats(sim, m, f), late = Math.max(0, now - (f.last || now)) / H, left = leftIn(m, f);
-  const will = (how, g) => { const l = leavings(how === 'out' ? { ...f, burnt: (f.burnt || 0) + (f.fuel || 0), fuel: 0 } : f, how, g), n = [coalName(l.coal), ashName(l.ash)].filter(Boolean); return n.length ? n.map((x) => x.replace('soft grey ', '')).join(', ') : 'hardly anything'; };
+  const will = (how, g) => { const l = leavings(how === 'out' ? { ...f, burnt: (f.burnt || 0) + (f.fuel || 0), fuel: 0 } : f, how, g), n = [coalGuess(l.coal, (f.burnt || 0) + (f.fuel || 0)), ashName(l.ash)].filter(Boolean); return n.length ? n.map((x) => x.replace('soft grey ', '')).join(', ') : 'hardly anything'; };
   if (f.buried) {
     about.push('He has heaped earth over his fire. With no air under there, the wood turns to charcoal and does not burn away.'); facts.push(['Done in', `about ${long(Math.max(0, (f.emberUntil - now) / H))}`]);
-    const l = f.leave || {}, n = [coalName(l.coal || 0), ashName(l.ash || 0)].filter(Boolean); if (n.length) facts.push(['It will leave', n.map((x) => x.replace('soft grey ', '')).join(', ')]); if (e.wet > 0) good.push('The rain does not reach it');
+    const l = f.leave || {}, n = [coalGuess(l.coal || 0, (f.burnt || 0) + (f.fuel || 0)), ashName(l.ash || 0)].filter(Boolean); if (n.length) facts.push(['It will leave', n.map((x) => x.replace('soft grey ', '')).join(', ')]); if (e.wet > 0) good.push('The rain does not reach it');
   } else if (f.state === 'flames') {
     const flames = Math.max(0, f.fuel / e.rate - late), glow = glowHours(f);
     about.push(t ? 'Lightning set this tree alight, and it is burning from the inside.' : 'His fire is burning.');

@@ -1,7 +1,9 @@
 // What a fire leaves, and what covering it does. An open fire that burns to the end eats nearly all of its own charcoal: under two parts in a hundred of the wood's weight are left. Put out
 // halfway, it leaves the black insides of what was still burning. With earth over it no air gets in, the wood chars and cannot burn, and much more is left. Ash over a glow only slows it.
 // Everything is counted in hours of fire, as the wood is (fire.js). He is never told any of this, only what he sees.
+import { rnd } from '../../docs/life.js';
 import { together } from './pickings.js';
+import { piecesOf, coalCalled } from './coals.js';
 const H = 3600_000, r2 = (v) => Math.round(v * 100) / 100;
 // part of the wood's heat that is still in the charcoal: by weight about 2, 9 and 16 in a hundred, and charcoal gives about 1.75 times the heat of wood for its weight
 const OPEN = 0.035, QUENCHED = 0.15, BURIED = 0.28, GLOWING = 0.12;
@@ -11,7 +13,8 @@ export function leavings(f, how = 'out', glow = 0) {
   return { coal: r2(OPEN * burnt + coals + still * (how === 'buried' ? BURIED : how === 'wet' ? QUENCHED : OPEN)), ash: how === 'wet' ? 0 : r2(burnt) };
 }
 const BLACK = 'Black, very light, and shaped like the wood it was. It squeaks, and comes off on everything.', GREY = 'Finer than any dust. It is what was left when the wood was gone, and it feels slippery between wet fingers.';
-export const coalName = (h) => (h < 0.02 ? null : h < 0.1 ? 'some crumbs of charcoal' : h < 0.3 ? 'a small piece of charcoal' : h < 1.2 ? 'some pieces of charcoal' : 'a heap of charcoal');
+// about how many pieces of it there will be, before it is cold and they can be counted. wood: all that will have been on it
+export const coalGuess = (h, wood) => (h < 0.02 ? null : `about ${coalCalled(piecesOf(wood, 0.5), h)}`);
 export const ashName = (h) => (h < 0.3 ? null : h < 3 ? 'a pinch of soft grey ash' : h < 9 ? 'a handful of soft grey ash' : 'a heap of soft grey ash');
 // where on the fire each lies: in the black, side by side, and never beside it. The page draws the black ground 0.55 wide to each side
 const SPOT = { charcoal: [0.19, 0.12], ash: [-0.2, 0.06], sticks: [0.02, -0.2] }, ON = 0.6, gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), spotOn = (f, of) => ({ x: r2(f.x + SPOT[of][0]), z: r2(f.z + SPOT[of][1]) });
@@ -21,8 +24,8 @@ export const leftOn = (m, f) => [...(m.out || []).filter((o) => o.wild), ...(m.l
 export const onlyAsh = (m, f) => { if (f.tree || f.state !== 'out' || f.unburnt > 0) return false; const on = leftOn(m, f); return on.length > 0 && on.every((i) => i.of === 'ash'); };
 // what lies there once it is cold, as things to be come across
 export function lieThere(m, f, left, now) {
-  if (!m.hap) return m; const c = coalName(left.coal), a = ashName(left.ash), wood = f.unburnt || 0, add = [], at = (of) => ({ of, ...spotOn(f, of), place: 'fire', at: now, uses: 0, wet: 6 });
-  if (c) add.push({ name: c, note: BLACK, char: left.coal, ...at('charcoal'), goneAt: now + 300 * H });
+  if (!m.hap) return m; const n = left.coal < 0.02 ? 0 : piecesOf((f.burnt || 0) + (f.unburnt || 0), rnd(1337, now, Math.round(f.x * 100) + 977)), c = n ? coalCalled(n, left.coal) : null, a = ashName(left.ash), wood = f.unburnt || 0, add = [], at = (of) => ({ of, ...spotOn(f, of), place: 'fire', at: now, uses: 0, wet: 6 });
+  if (c) add.push({ name: c, note: BLACK, char: left.coal, bits: n, ...at('charcoal'), goneAt: now + 300 * H });
   if (a) add.push({ name: a, note: GREY, burnt: left.ash, ...at('ash'), goneAt: now + 120 * H });
   if (wood >= 0.1) add.push({ name: wood < 0.5 ? 'a half-burnt stick' : 'some half-burnt sticks', note: 'Black at one end, and still wood at the other. It smells of smoke.', burns: wood, ...(f.wood ? { wood: f.wood } : {}), ...at('sticks'), wet: 50, goneAt: now + 300 * H });
   return add.length ? { ...m, hap: { ...m.hap, n: m.hap.n + add.length }, lying: [...(m.lying || []), ...add.map((x, k) => ({ id: `w${m.hap.n + k}`, ...x }))] } : m;

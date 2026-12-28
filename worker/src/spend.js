@@ -1,6 +1,7 @@
 // What goes into a thing he makes is gone from what he has. A scrap of leather makes one thing, and then there is no scrap of leather.
 // What lies about everywhere (sticks, stones, clay, mud, reeds, leaves) is picked up where he works. A tool is not used up by being used here.
 import { portionsLeft } from './shelf.js';
+import { isCoal, fewer } from './coals.js';
 import { BASE_MATERIALS } from '../../docs/shapes.js';
 // how a thing in his keeping is known to be such stuff, and how his own words show that it went in
 const STUFF = {
@@ -14,7 +15,7 @@ const WHOLE = /\b(drum|tabor|whistle|flute|cup|bowl|pot|basket|bag|pouch|knife|a
 export const isStuff = (it, mat) => !!it && !it.button && !it.was && !it.sea && !WHOLE.test(it.name || '') && STUFF[mat][0].test(it.name || '');
 export const stuffOf = (it) => Object.keys(STUFF).filter((k) => isStuff(it, k));
 export const mentioned = (text) => Object.keys(STUFF).filter((k) => STUFF[k][1].test(String(text || '')));
-const less = (it) => { const n = portionsLeft(it); return n !== null && n > 1 ? { ...it, left: n - 1, uses: (it.uses || 0) + 1 } : null; };
+const less = (it) => { if (isCoal(it)) return fewer(it); const n = portionsLeft(it); return n !== null && n > 1 ? { ...it, left: n - 1, uses: (it.uses || 0) + 1 } : null; };
 // takes one lot of each from his pack, or else from his bench and shelves. Returns what is left, what went in, and what is now all gone
 export function spend(m, mats) {
   let pack = m.pack || [], w = m.workshop, used = [], gone = [], took = [], woods = [];
