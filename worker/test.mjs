@@ -7904,3 +7904,28 @@ test('what he says stays with him is not put down (the bow he spins with, which 
   for (const w of ['workshop', 'on the floor beside me', 'the ledge', 'keep it dry on the shelf', 'by the back wall', '']) assert.equal(B.staysOn(w), false, w);
   assert.deepEqual((await lay('p92 | workshop | to keep')).pack.map((i) => i.id), ['p87']);
 });
+
+test('a workshop windbreak stands beside the entrance and shelters the workbench only as it is built', async () => {
+  const S = await import('./src/shelter.js'), W = await import('./src/warmth.js'), M = await import('./src/mud.js');
+  const bench = life.PLACES.workshop, sim = { ...life.initialState(T0, 1337), t: T0, act: null, queue: [], pos: bench, weather: { kind: 'clear', tempC: 4, windKmh: 26 } }, base = brain.emptyMind(T0);
+  const spec = { kind: 'build', where: 'workshop', name: 'a woven windbreak' }, place = (m, s = spec) => brain.placeCreation(sim, m, s, T0, null, { force: true });
+  const first = place(base); assert.ok(first.creation, first.error); const c = first.creation;
+  assert.equal(c.stage, 0); assert.equal(c.workshopScreen, true); assert.equal(c.near, 'the workshop'); assert.ok(!life.inShed(c)); assert.ok(Math.hypot(c.x - bench.x, c.z - bench.z) < 2.7);
+  const at = (creations, s = sim) => W.feel(s, { ...base, creations }, T0).f;
+  const half = { ...c, stage: 3 }, whole = { ...c, stage: 6, done: true }, coated = { ...whole, daub: { coat: 1, cracked: false } };
+  assert.equal(at([c]), at([]), 'marked out is not shelter'); assert.ok(at([]) < at([half]) && at([half]) < at([whole]) && at([whole]) < at([coated]));
+  assert.ok(M.leeOf({ creations: [coated] }, bench).k > 0.8);
+  const calm = { ...sim, weather: { ...sim.weather, windKmh: 0 } }; assert.equal(at([coated], calm), at([], calm), 'no extra heat from nothing');
+  const far = { ...sim, pos: { x: life.HOME.x, z: life.HOME.z } }; assert.equal(at([coated], far), at([], far), 'does not alter the burrow');
+  assert.equal(at([{ ...coated, dismantleAt: T0 + 1000 }]), at([]));
+  assert.equal(S.wallsOf({ creations: [c] }).length, 0); assert.ok(S.wallsOf({ creations: [half] }).some((w) => w.x === c.x && w.z === c.z && Number.isFinite(w.yaw)));
+  const second = place({ ...base, creations: [whole] }); assert.ok(second.creation, second.error); assert.notEqual(second.creation.x, c.x);
+  assert.match(place({ ...base, creations: [whole, { ...second.creation, done: true }] }).error || '', /no clear place/);
+  assert.equal(S.placeWorkshopScreen([], () => false), null);
+  assert.equal(S.forWorkshop({ ...spec, name: 'a computer screen' }), false); assert.equal(S.forWorkshop({ ...spec, where: 'hill' }), false);
+  assert.equal(S.screenStep({ ...base, creations: [whole] }).creations[0], whole, 'no relocating existing things');
+  const approach = life.inShedAt(0, -6), path = life.route(approach, bench);
+  try { life.setWalls(S.wallsOf({ creations: [whole, { ...second.creation, done: true, stage: 6 }] })); assert.deepEqual(life.route(approach, bench), path, 'both side screens leave the way into the workshop open'); } finally { life.setWalls([]); }
+  const after = (creations) => W.warmthStep(sim, { ...base, creations, warm: 48, warmAt: T0 - 15 * 60_000 }, T0).m.warm;
+  assert.ok(after([coated]) > after([]), 'actual body warmth drops more slowly while he works');
+});

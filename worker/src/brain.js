@@ -440,7 +440,9 @@ export function placeCreation(sim, m, spec, now, memory = null, opts = {}) {
     const travelMs = (Math.hypot(here.x - room.x, here.z - room.z) / life.SPEED) * 1000;
     return { go: 'burrow', creation: { id: uniqueId(have, now), kind: spec.kind, name: spec.name, ...(spec.desc ? { desc: spec.desc } : {}), x: room.x, z: room.z, y: room.y, at: Math.round(now + travelMs + 15000), madeAt: now, watered: now, near: 'the burrow' } };
   }
-  const door = shelter.forHome({ ...spec, where: placeId }) ? shelter.placeScreen(have) : null; // a screen for his doorway goes by his doorway
+  const atWorkshop = shelter.forWorkshop({ ...spec, where: placeId });
+  const door = shelter.forHome({ ...spec, where: placeId }) ? shelter.placeScreen(have) : atWorkshop ? shelter.placeWorkshopScreen([...(m.out || []).filter((o) => !o.gone && Number.isFinite(o.x) && Number.isFinite(o.z)), ...have], (p) => life.inland(p.x, p.z) >= 3 * K && !nearWater(p.x, p.z, 0.8) && heightAt(p.x, p.z) >= 0 && Math.hypot(p.x - life.CAFE.c.x, p.z - life.CAFE.c.z) >= 5.4 && Object.values(life.PLACES).every((q) => Math.hypot(p.x - q.x, p.z - q.z) >= 1.4)) : null;
+  if (atWorkshop && !door) return { error: 'MAKE: there is no clear place left to put it beside the workshop entrance.' };
   if (door) { const travelMs = (Math.hypot(here.x - door.x, here.z - door.z) / life.SPEED) * 1000; return { go: placeId, creation: { id: uniqueId(have, now), kind: spec.kind, name: spec.name, ...(spec.desc ? { desc: spec.desc } : {}), ...door, at: Math.round(now + travelMs + 15000), madeAt: now, watered: now, near: life.PLACES[placeId].name, stage: 0, nextAddAt: Math.round(now + travelMs + 20 * 60_000), model: null } }; }
   for (let i = 0; i < (big ? 90 : 40); i++) {
     const ang = life.rnd(sim.seed || 1, now, 100 + i) * Math.PI * 2;
