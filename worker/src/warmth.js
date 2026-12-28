@@ -107,8 +107,8 @@ export function shortTripLines(sim, m, now) {
       return seconds == null ? [] : [`${i.name} [${i.id}]: ${timeWords(seconds + 24)} to fetch and bring back`];
     });
   const time = Math.floor(window.reserveMinutes);
-  out.push(`At today's cold and wind, you have roughly ${time} minute${time === 1 ? '' : 's'} outside before your spare warmth is used up, if you stay out in the open. That is an estimate, not a promise; wet feet, a storm or difficult ground can change things. A short trip to bring something useful back is different from staying out there for a long while. You do not need to be perfectly warm to do something worthwhile, and you can come back inside to warm yourself afterwards.`);
-  if (trips.length) out.push('Approximate walking time from here to a familiar spot and back into the burrow, before any time spent there: ' + trips.join('; ') + '.');
+  out.push(`At today's cold and wind, you have roughly ${time} minute${time === 1 ? '' : 's'} outside before your spare warmth is used up, if you stay out in the open. That is a rough guide, not a promise; wet feet, a storm or difficult ground can change things. A short trip to bring something useful back is different from staying out there for a long while. You do not need to be perfectly warm to do something worthwhile, and you can come back inside to warm yourself afterwards.`);
+  if (trips.length) out.push('Rough walking time from here to a familiar spot and back into the burrow, before any time spent there: ' + trips.join('; ') + '.');
   if (items.length) out.push('A few of your things outside, including a little time to pick them up: ' + items.join('; ') + '.');
   return out;
 }
