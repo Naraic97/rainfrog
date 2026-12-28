@@ -7479,3 +7479,10 @@ test('seeds pressed into the ground are planted, lie out the winter, and most ro
   const n = 400, rot = Array.from({ length: n }, (_, k) => So.sown(seeds, 'wet mud', 5, 5, null, at + k * 61_000).sodden).filter(Boolean).length; assert.ok(rot > n * 0.45 && rot < n * 0.75, `${rot}`); assert.ok(!So.sown(seeds, 'the soil by the burrow', 5, 5, null, at).sodden);
   const m = { events: [{ t: 1798452923453 }], pack: [], creations: [{ id: 'w', kind: 'plant', species: 'willow', x: 5, z: 5 }], workshop: { items: [{ ...seeds, lastUsedAt: 1798452923453 }] } }, o = So.seedsLaid(m, at); assert.equal(o.workshop.items.length, 0); assert.equal(o.creations.length, 2); assert.equal(So.seedsLaid(o, at), o);
 });
+
+test('bark comes off a stick as that tree\'s bark does, and the stick is pale and dries sooner', async () => {
+  const Pl = await import('./src/peel.js'), Wt = await import('./src/weathering.js'), st = (wood) => ({ id: 's', name: 'a pale stick, very light', note: 'A notch is cut in it.', wood, wet: 70, at: T0, uses: 0 }), go = (w) => Pl.work({ intent: 'peel the bark off the pale stick' }, [st(w)]);
+  const b = go('birch'), e = b.edit.s; assert.match(b.made[0].name, /curl of white bark/); assert.match(go('beech').made[0].name, /small bits/); assert.equal(e.name, 'a peeled pale stick, very light'); assert.match(e.note, /notch/); assert.ok(e.model.parts.length);
+  assert.equal(Pl.work({ intent: 'peel the bark off the birch tree with the stick' }, [st('birch')]), null); assert.equal(Pl.work({ intent: 'peel the bark off the stick' }, [{ ...st('birch'), ...e }]), null, 'only once'); assert.equal(Pl.work({ intent: 'spin the stick on the bark' }, [st('birch')]), null);
+  const air = { temp: 10, drying: 1, rain: 0, rest: 8 }; assert.ok(Wt.weather1({ ...st('hazel'), peeled: true }, air, 1).wet < Wt.weather1(st('hazel'), air, 1).wet);
+});
