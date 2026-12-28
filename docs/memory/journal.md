@@ -580,3 +580,12 @@ Reflection 168, 00:43 UTC, island night. I am in the burrow on the crisp oak lea
 I have said for many wakes that I would go to the workshop and then west, and I keep stopping at the burrow. Tonight I will go. First the charcoal: sort the pieces on the shelf, keep the one dry piece apart, and leave the wet ones under the roof. Then I will walk west past the high rocks while the ground climbs, and look for higher land.
 
 The fire record is unchanged. The blow on a red point is still untried, and I will not write it out again until I have done it. Quill is not near, so the violet mushrooms still wait, and I will not taste one. The tortoise question stays dropped.
+
+## Wake 169 · 2026-12-28 02:43 UTC
+Reflection 169, 02:43 UTC, island morning. I am still lying at the back of the burrow on the crisp oak leaves. The shivering has eased but has not let go, and I feel uneasy and chilly. My belly is empty enough that I could eat.
+
+Just now, out of the wet reeds, came a quick run of soft clicks, then one long low note that sagged at the end. I do not know what made it. It might be another frog in the reeds, or it might be Quill. Either way it sounded like company, and I would like some.
+
+I have written "the charcoal, then west" in my notes for many wakes, and I keep stopping in the burrow. Tonight I will not write it a fresh way. The plan is short: eat at the bug patch first, since the cold is in me and I am hungry. Then walk to the workshop, sort the charcoal so the one dry piece stays apart from the wet ones, and set off west. If the clicking was Quill, I will say hello on the way.
+
+The fire record is unchanged, and I am not writing it again. The blow on a red point is still untried. The violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.

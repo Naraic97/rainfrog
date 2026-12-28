@@ -1,28 +1,28 @@
 {
-  "at": 1798418509200,
-  "x": 6.24,
-  "z": -5.2,
+  "at": 1798425733576,
+  "x": 6.97,
+  "z": -5.81,
   "yaw": 2.27,
   "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "A glass ball with a small green tree and blue water sits on a brown base at the left. A smooth white dome sits in the middle of the view, and the ground in the front is covered with orange-brown leaf shapes. The brown walls behind have faint dark outlines drawn on them.",
-    "to your right": "A low tan ledge runs across the left side, and a darker wall stands on the right. The brown rock behind them rises to the top of the picture. A few orange leaves show at the bottom left corner.",
-    "behind you": "Through an arch in brown rock, you can see a grassy area with grey stones and thin green grass tufts. Dark green pine-like trees and bare brown trees stand in the distance, and a few small buildings are on the right. The sky is dark blue, with thin white streaks falling down, and a pale stone wall is on the left.",
-    "to your left": "A brown rock wall and a low tan ledge fill the left side. The glass ball with its small green tree is at the right edge. Orange leaves lie in the bottom right corner."
+    "ahead": "A pale grey egg-shaped blob sits in the middle of the view, with a tan cup-like object with a loop on the left. Orange-brown leaf-like pieces cover the ground in the foreground. The wall behind has dark carved drawings of a bowl, a glass, and a mound.",
+    "to your right": "Mostly a dark brown wall and a curved grey-brown ledge fill this view. Orange-brown leaf-like pieces are piled at the bottom left and bottom right corners.",
+    "behind you": "Through an arched opening in a dark stone wall, you can see a grassy area with a small hill. Bare brown trees, dark green evergreens, and a small wooden structure stand on the hill. The sky is pale white, and grey rocks sit on the left edge.",
+    "to your left": "A glass dome sits on a brown base on a tan ledge. Inside it are a small green tree with a yellow top, white specks, and a blue patch at the bottom. A faint branch-like drawing shows on the dark wall behind."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "A flat grey oval stone lies on green ground in the middle. Around it are dark green bushes, small yellow flowers, and grey boulders. A white birch-like trunk stands at the top, and orange-brown rock sits at the right edge."
+      "text": "A flat grey oval stone lies on green grass in the middle of the view, close to you. Small dark rocks, round green bushes, and yellow flowers are scattered around it. Pale tall trunks stand in the background, and a woven brown mound sits at the right edge."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A golden-orange ring lies on the grass, with a small cluster of dark grey stones beside it and a tiny pale stone nearby. On the left is a grey stone box with a wooden roof and a glowing lantern. Pale tree trunks, grey boulders, and a grassy slope with fallen leaves fill the background."
+      "text": "A golden ring lies on the grass, with a cluster of grey stones beside it on the left. A small pale lump sits just above the ring. A grey stone structure with a small glowing light stands at the left edge, and green bushes and tall trunks fill the background."
     }
   ]
 }
