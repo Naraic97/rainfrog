@@ -7602,6 +7602,38 @@ test('a try that sows seeds goes through with other things in his pack', async (
   assert.ok(!r.problem, r.problem); assert.deepEqual(r.m.pack.map((i) => i.id), ['p2']); assert.equal(r.m.creations.length, 1);
 });
 
+{
+  const E = await import('./src/errand.js'), M = await import('../engine/mind.mjs'), MIN = 60_000, NOON = Date.UTC(2026, 11, 26, 11, 0);
+  const far = () => ({ ...life.initialState(NOON, 5, []), t: NOON, act: null, queue: [], pos: { x: 1, z: 3 }, needs: { belly: 80, rest: 80, social: 80, curiosity: 80, comfort: 80 } }), cfg = { maxPerDay: 120, idleEvery: 60 };
+  // on from there minute by minute, until he has got where he was going
+  const arrive = (sim, m) => { for (let t = NOON + MIN; t < NOON + 20 * MIN; t += MIN) { sim = life.advance(sim, t).state; const g = E.gotThere(sim, m, t); if (g) return { sim, t, g }; } return null; };
+  test('a step can say what it is for, and is still a step to that place', () => {
+    const p = (t) => M.parsePlan(t, 8).intents[0]; assert.deepEqual(p('go workshop to sort the wet charcoal.'), { a: 'go', place: 'workshop', for: 'sort the wet charcoal' }); assert.deepEqual(p('go to the bug patch and look at the tracks'), { a: 'go', place: 'bugpatch', for: 'look at the tracks' });
+    assert.deepEqual(p('go workshop'), { a: 'go', place: 'workshop' }); assert.deepEqual(p('use the workshop'), { a: 'use', place: 'workshop' }); assert.equal(p('go to the big pine and sit').a, 'walk');
+  });
+  test('when he gets where he was going with something in mind he thinks there, once, and is reminded of it', () => {
+    const m = { ...brain.emptyMind(NOON), nextThinkAt: NOON + 9 * 3600_000, thoughts: [{ at: NOON, text: 'x' }] }, sim = { ...far(), queue: E.withReasons(far(), [{ a: 'go', place: 'workshop', for: 'sort the wet charcoal' }, { a: 'go', place: 'hill' }], '', NOON) };
+    const r = arrive(sim, m); assert.ok(r, 'the clock never misses him there'); assert.equal(r.g.place, 'workshop'); assert.equal(brain.shouldThink(r.sim, m, r.t, cfg), true); assert.match(E.errandLines(r.sim, m, r.t).join(' '), /came here to sort the wet charcoal/); assert.match(brain.buildPrompt(r.sim, m, r.t, 90, {}).user, /came here to sort the wet charcoal/);
+    const after = { ...m, thoughts: [...m.thoughts, { at: r.t, text: 'y' }] }; assert.equal(E.gotThere(r.sim, after, r.t + MIN / 2), null); assert.equal(brain.shouldThink(r.sim, after, r.t + MIN / 2, cfg), false);
+    assert.equal(brain.shouldThink(r.sim, { ...m, day: '2026-12-26', thinksToday: 119 }, r.t, cfg), false, 'not when the thoughts of the day are nearly gone'); assert.equal(E.gotThere(r.sim, { ...m, tryNext: [{}] }, r.t), null, 'nor when his hands have something to do already');
+    assert.equal(arrive({ ...far(), queue: [{ a: 'go', place: 'workshop' }] }, m), null, 'a plain walk there is as it was');
+  });
+  test('what a trip is for is taken from his own words, and a meal or a place he stands at already needs none', () => {
+    const w = (steps, text, sim = far()) => E.withReasons(sim, steps, text, NOON), go = [{ a: 'go', place: 'workshop' }], said = 'It is cold. Then I will go to the workshop and lay my six wet charcoal pieces out on the shelf.';
+    assert.match(w(go, said)[0].words, /^Then I will go to the workshop and lay/); assert.equal(w(go, 'I will go to the workshop, out of the wind.')[0].words, undefined); assert.equal(w(go, 'The charcoal at the workshop can wait, and I will look at it later.')[0].words, undefined);
+    assert.equal(w([{ a: 'use', place: 'puddle', for: 'drink' }], '')[0].for, undefined); const P = life.PLACES.workshop, at = { ...far(), pos: { x: P.x, z: P.z } }; assert.deepEqual(w([{ ...go[0], for: 'sort the charcoal' }], said, at), go, 'or he would come to himself for ever');
+  });
+  test('the same thing said over and over and not done: he is told it, and may let it go; once done it is not said', () => {
+    const now = NOON, text = 'Then I will lay my six wet charcoal pieces out on the workshop shelf.', m = { ...brain.emptyMind(NOON), thoughts: [80, 60, 40, 20].map((k) => ({ at: now - k * MIN, text })) }; assert.match(E.againLines(m, now).join(''), /in 4 of your thoughts[^]*let it go/);
+    assert.deepEqual(E.againLines({ ...m, thoughts: m.thoughts.slice(1) }, now), []); assert.deepEqual(E.againLines({ ...m, events: [{ t: now - 10 * MIN, kind: 'make', label: 'set six pieces of charcoal down on the workshop shelf to keep it safe' }] }, now), []);
+  });
+  test('the grey hoof of 28 December: he does not walk back to the log for what he has with him, and at home he is reminded that it is still in his pack', () => {
+    const L = life.PLACES.log, pick = { a: 'work', x: L.x + 1, z: L.z, doing: 'picking something up' }, warm = { a: 'stay', said: 'warming up at the back of the burrow', what: 'lie' }, log = { a: 'go', place: 'log' }, B = { a: 'go', place: 'burrow' }, dry = { a: 'stay', said: 'letting the hoof dry out by the back wall', what: 'sit' }, own = [warm, log, B, dry];
+    assert.deepEqual(brain.errandDone([pick, ...own], own), [pick, warm, B, dry]); const see = [warm, { ...log, for: 'look at the bark' }, dry]; assert.deepEqual(brain.errandDone([pick, ...see], see), [pick, ...see], 'he goes there for something else as well'); const far1 = [warm, { a: 'go', place: 'workshop' }]; assert.deepEqual(brain.errandDone([pick, ...far1], far1), [pick, ...far1]);
+    const home = { ...far(), pos: { ...life.HOME, y: undefined } }, steps = E.withReasons(home, own, '', NOON); assert.equal(steps[0].for, undefined); assert.equal(steps[3].for, dry.said, 'he has been out for it by then'); assert.equal(E.withReasons(home, [dry], '', NOON)[0].for, undefined, 'he is in already, or he would be asked for ever'); const step = E.withReasons(far(), [B, dry], '', NOON); assert.equal(step[1].for, dry.said);
+    const hoof = { id: 'o115', name: 'a hard grey hoof off a dead tree', wet: 96 }, m = { ...brain.emptyMind(NOON), thoughts: [{ at: NOON, text: 'x' }], pack: [hoof] }, r = arrive({ ...far(), queue: step }, m); assert.ok(r); assert.match(E.errandLines(r.sim, m, r.t).join(''), /hoof off a dead tree is still in your pack[^]*PUT DOWN/); assert.equal(E.gotThere(r.sim, { ...m, pack: [] }, r.t), null, 'once it is set down there is nothing to say');
+  });
+}
 // ---- long wave, and the stations he comes across ----
 const dirList = (n, from = 0, more = {}) => Array.from({ length: n }, (_, i) => ({ name: `Hill Station ${from + i}`, url_resolved: `https://found.example/s${from + i}`, country: 'Japan', codec: 'MP3', bitrate: 128, tags: 'folk', ...more }));
 const audioReply = () => new Response(new Uint8Array(64), { status: 200, headers: { 'content-type': 'audio/mpeg' } });

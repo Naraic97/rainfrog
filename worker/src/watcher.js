@@ -1,19 +1,13 @@
-// Looks him over for the ways he has gone wrong before, for the people who look after him. He is never told any of this: it is not in anything that he reads.
+// Looks him over for the ways he has gone wrong before, for the people who look after him. He is never told what is found here. (That he keeps saying a thing he does by himself in his own thoughts: errand.js)
 // Each finding has a key, so that the same one is not reported over and over (.github/workflows/watch.yml).
 import * as life from '../../docs/life.js';
-import { stems } from './remember.js';
+import { saidAgain, HANDS } from './errand.js';
 import { roomOf } from './sewing.js';
-const H = 3600_000, share = (a, b) => { let n = 0; for (const x of a) if (b.has(x)) n += 1; return n; }, hrs = (ms) => (ms < 1.5 * H ? `${Math.round(ms / 60_000)} minutes` : `${Math.round(ms / H)} hours`), clip = (t, n) => (t.length > n ? `${t.slice(0, n).replace(/\s+\S*$/, '')}…` : t);
-const MEANS = /\b(?:i(?:'ll| will| am going to| mean to| want to| should)|i can)\b(?! (?:not|never|wait|stop|rest|sleep)\b)/i;
-const HANDS = (e) => e.kind === 'make' && /^(?:tried|set about|made|pushed|put|took|finished|built|tied|twisted|played|wrote)\b/i.test(e.label || '');
-const parts = (t) => (String(t || '').match(/[^.!?]+[.!?]*/g) || []).map((s) => s.trim()).filter((s) => s.length > 24 && MEANS.test(s));
+const H = 3600_000, hrs = (ms) => (ms < 1.5 * H ? `${Math.round(ms / 60_000)} minutes` : `${Math.round(ms / H)} hours`), clip = (t, n) => (t.length > n ? `${t.slice(0, n).replace(/\s+\S*$/, '')}…` : t);
 export function lookOver(sim, m, now) {
   const out = [], add = (key, text) => out.push({ key, text }), T = (m.thoughts || []).filter((t) => t && now - t.at < 8 * H && now >= t.at), ev = (m.events || []).filter((e) => now - e.t < 8 * H), tries = m.tries || [], at = (t) => t.at || t.t || 0;
   // the same thing meant again and again, and not done
-  { const said = T.flatMap((t) => parts(t.text).map((s) => ({ at: t.at, s, w: stems(s) }))); let best = null;
-    for (const a of said) { if (a.w.size < 4) continue; const like = said.filter((b) => share(a.w, b.w) >= Math.max(3, Math.ceil(a.w.size * 0.4))), when = [...new Set(like.map((b) => b.at))].sort((x, y) => x - y); if (when.length < 4 || when.at(-1) - when[0] < 40 * 60_000 || now - when.at(-1) > 2 * H) continue;
-      const done = [...tries.filter((t) => at(t) > when[0]).map((t) => stems(`${t.intent} ${(t.names || []).join(' ')}`)), ...ev.filter((e) => e.t > when[0] && (HANDS(e) || /^looked closely at\b/.test(e.label || '') || ['use', 'browse', 'radio'].includes(e.kind))).map((e) => stems(e.label))].some((w) => share(a.w, w) >= Math.max(3, Math.ceil(a.w.size * 0.4)));
-      if (!done && (!best || when.length > best.n)) best = { n: when.length, s: a.s, span: when.at(-1) - when[0], key: [...a.w].sort().slice(0, 4).join('-') }; }
+  { const best = saidAgain(m, now);
     if (best) add(`stuck:${best.key}`, `He has said much the same thing ${best.n} times over ${hrs(best.span)} and not done it: “${clip(best.s, 180)}”`); }
   // nothing done with his hands for a long while, awake and thinking all the time
   { const last = Math.max(0, ...tries.map(at), ...(m.events || []).filter(HANDS).map((e) => e.t), ...(m.creations || []).map((c) => c.madeAt || 0).filter((x) => x <= now)), n = (m.thoughts || []).filter((t) => t.at > last).length; if (last && now - last > 5 * H && n >= 8) add('idle', `Nothing made or tried for ${hrs(now - last)}, over ${n} thoughts.`); }

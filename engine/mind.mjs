@@ -65,10 +65,12 @@ export function parsePlan(text, maxSteps) {
     else if (verb === 'sleep') { if (/\b(out|outside|here|open|under)\b/i.test(rest)) intents.push({ a: 'sleepout' }); else intents.push({ a: 'use', place: 'burrow' }); }
     else if (verb === 'walk') { const to = clean(rest.replace(/^(?:over )?to\s+/i, ''), 90); if (to) intents.push({ a: 'walk', to }); else problems.push('plan: walk needs to say where, such as a direction or something that stands there'); }
     else if (verb === 'use' || verb === 'go') {
-      const id = rest.toLowerCase().replace(/^(the|to)\s+/, '').replace(/[^a-z]/g, '');
+      // "go workshop to sort the wet charcoal": the place, and what he goes there for
+      const plain = (t) => t.toLowerCase().replace(/^(the|to)\s+/, '').replace(/[^a-z]/g, ''), why = /^(.+?)[\s,:]+(?:in order )?(?:to|and)\s+(\S.*)$/i.exec(rest.replace(/^to\s+/i, '')), named = !!why && !life.PLACES[plain(rest)] && !!life.PLACES[plain(why[1])];
+      const id = plain(named ? why[1] : rest);
       if (!life.PLACES[id] && verb === 'go' && rest) { intents.push({ a: 'walk', to: clean(rest.replace(/^to\s+/i, ''), 90) }); continue; }
       if (!life.PLACES[id]) { problems.push(`plan: "${line.slice(0, 40)}" is not a place (places: ${Object.keys(life.PLACES).filter((x) => !life.PLACES[x].wild).join(', ')}, and anywhere else you have found)`); continue; }
-      intents.push({ a: verb, place: id });
+      intents.push({ a: verb, place: id, ...(named ? { for: clean(why[2].replace(/[.!]+$/, ''), 160) } : {}) });
     } else if (verb === 'touch') {
       const name = clean(rest.replace(/^(the|a|an)\s+/i, '').replace(/^["“]|["”]$/g, ''), 40);
       if (!name) { problems.push('plan: touch needs the name or kind of a thing you made'); continue; }

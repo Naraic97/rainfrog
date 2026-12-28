@@ -27,7 +27,7 @@ export const forget = () => { before = null; };
 export function noteHabit(h, what, now) { const d = today(h, dayOf(now)); d.habit = { ...(d.habit || {}) }; add(d.habit, what); }
 
 // what set this thought off, said in the order that shouldThink asks. Only for the record
-export const whyOf = ({ note, shut, alarm, place, now, due }) => (note ? 'a note' : shut ? 'a book shut' : alarm ? 'the heron' : now < due ? 'nothing left to do' : place ? 'a new place' : 'the set time');
+export const whyOf = ({ note, shut, alarm, place, now, due, here }) => (note ? 'a note' : shut ? 'a book shut' : alarm ? 'the heron' : here ? 'got where he was going' : now < due ? 'nothing left to do' : place ? 'a new place' : 'the set time');
 // goings-on that are only his feet, the weather or his own plan going on: nothing to think about in themselves
 const PLAIN = new Set(['go', 'stay', 'amble', 'wander', 'walk', 'wait', 'think', 'say', 'sleep', 'weather', 'weathered', 'feeling', 'instinct', 'use', 'touch', 'snack']);
 export const wasQuiet = (events, since) => !(events || []).some((e) => e.t > since + 5000 && !PLAIN.has(e.kind));
