@@ -7571,3 +7571,9 @@ test('thinking intervals: Quill stops to think less often, but his deeds and a w
   const by = q({ fat: 20, lastThinkAt: T0 - 9 * M, mulledAt: T0 - 9 * M, thoughts: [{ at: T0 - 9 * M, text: 'hm' }] });
   const r = await quill.quillThink(sim, by, T0, e, f); assert.equal(calls, 3); assert.equal(r.quill.lastThinkAt, T0, 'he goes on with what he does by habit');
 });
+
+test('a try that sows seeds goes through with other things in his pack', async () => {
+  const B = await import('./src/brain.js'), at = (x, z) => ({ ...life.initialState(T0), pos: { x, z }, weather: { kind: 'overcast', tempC: 8 } }), seeds = { id: 'p1', name: 'three small hard seeds', note: '', at: T0, uses: 0 }, flint = { id: 'p2', name: 'a flint', note: '', at: T0, uses: 0 }, m = { ...B.emptyMind(T0), pack: [seeds, flint], creations: [], lessons: [] };
+  const r = await B.resolveTry(at(1, 2), m, { ids: ['p1'], intent: 'press the seeds into the soil' }, T0, {}, null, async () => { throw new Error('off'); });
+  assert.ok(!r.problem, r.problem); assert.deepEqual(r.m.pack.map((i) => i.id), ['p2']); assert.equal(r.m.creations.length, 1);
+});
