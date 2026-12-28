@@ -86,6 +86,7 @@ import { doingLines, follow, noteAgain, thoughtHead, whereAt } from './following
 import * as tunes from './tunes.js';
 import { look, noteNow } from './ropes.js';
 import { unfinishedLines } from './unfinished.js';
+import { withReasons, gotThere, errandLines, againLines } from './errand.js';
 import * as projects from './projects.js';
 import * as croakpad from './croakpad.js';
 import { bookTryLines, bookTryShown } from './frombook.js';
@@ -579,10 +580,13 @@ export function shouldThink(sim, m, now, cfg) {
   if (unseen(m).length && now >= (m.nextGiftThinkAt || 0)) return true;
   if (justShut(m, now)) return true; // he looks up from a long read, and thinks what he will do now
   if (heron.alarmed(m, now)) return true; // something that big, that near, is thought about before anything else
+  // he has come here for something: he thinks now, while he is here to do it, so long as the day's thoughts are not running out
+  const spare = used < cfg.maxPerDay * (0.12 + 0.88 * ((now % 86400_000) / 86400_000));
+  if (spare && gotThere(sim, m, now)) return true;
   // nothing left to do: he does not sit about until the next set time, he thinks what to do now. Spread over the day, so there are thoughts left for the evening
   if (now < m.nextThinkAt) {
-    const last = ((m.thoughts || []).at(-1) || {}).at || 0, day0 = new Date(now); day0.setUTCHours(0, 0, 0, 0); const share = (now - day0.getTime()) / 86400_000;
-    return !(sim.queue || []).length && !m.pendingTry && !(m.tryNext || []).length && !m.lastError && last > 0 && now - last > (newsSince(m, last) ? Math.min(4, minutesSetting(cfg.idleEvery, 4)) : minutesSetting(cfg.idleEvery, 4)) * 60_000 && used < cfg.maxPerDay * (0.12 + 0.88 * share) && (!sim.act || ['amble', 'wait', 'wander'].includes(sim.act.kind) || !!(sim.act.intent && sim.act.intent.idle));
+    const last = ((m.thoughts || []).at(-1) || {}).at || 0;
+    return !(sim.queue || []).length && !m.pendingTry && !(m.tryNext || []).length && !m.lastError && last > 0 && now - last > (newsSince(m, last) ? Math.min(4, minutesSetting(cfg.idleEvery, 4)) : minutesSetting(cfg.idleEvery, 4)) * 60_000 && spare && (!sim.act || ['amble', 'wait', 'wander'].includes(sim.act.kind) || !!(sim.act.intent && sim.act.intent.idle));
   }
   if ((m.newPlace && !m.newPlace.thought) || (m.cameAcross && !m.cameAcross.thought && now - m.cameAcross.at < 30 * 60_000)) return true; // somewhere he has never been: he takes it in there and then
   // otherwise only when there is little left to do
@@ -643,7 +647,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     `=== FEELING ===  (how you feel now that you have thought that, in one or two words. Choose what is truly so for you, good or bad, out of: ${Object.keys(life.FEELINGS).join(', ')})`, 'one or two of those words',
     '=== TROUBLED ===  (optional, and only when it is so: something that is really troubling you, in a few plain words of your own. If something was, and has let go of you, write: it has passed)', 'what it is',
     '=== PLAN ===',
-    'up to 5 steps, one per line, each one of: use <place> | go <place> | walk <where, in your own words> (anywhere at all that you can see, whether it has a name or not: a direction and how far, a tree, something you left, past or behind or between things) | sleep out (lie down for a sleep where you are, under the sky) | stay in "<what you do in your burrow while you are there>" (go home and be there, for a sit or for something quiet) | touch <thing you made, by name or kind> | play <an instrument you made> <rhythm> | greet (go over to whoever is visiting) | wander | explore <a direction: north, north-east, east and so on> (set off that way and keep going as far as the ground goes) | think "<words>" | say "<words>" | wait <minutes, 3 at the most> (only when there is something you are waiting for, and you say what it is in your thought). Let the steps be what you really mean to do, in the order you would do them: what your body needs and what you have on your mind both count',
+    'up to 5 steps, one per line, each one of: use <place> | go <place> | go <place> to <what you will do there> (when you have something to do there, say it, and you will have it in mind when you arrive) | walk <where, in your own words> (anywhere at all that you can see, whether it has a name or not: a direction and how far, a tree, something you left, past or behind or between things) | sleep out (lie down for a sleep where you are, under the sky) | stay in "<what you do in your burrow while you are there>" (go home and be there, for a sit or for something quiet) | touch <thing you made, by name or kind> | play <an instrument you made> <rhythm> | greet (go over to whoever is visiting) | wander | explore <a direction: north, north-east, east and so on> (set off that way and keep going as far as the ground goes) | think "<words>" | say "<words>" | wait <minutes, 3 at the most> (only when there is something you are waiting for, and you say what it is in your thought). Let the steps be what you really mean to do, in the order you would do them: what your body needs and what you have on your mind both count',
     '=== WISH ===  (optional: something you would like to have, or to be given, that you cannot get or make yourself yet: a thing a visitor could bring (leather, string, metal, a recording), a tool, a book, a kind of company. Before you wish for a thing, ask yourself whether your hands, something in your pack and what the island gives could make it. Visitors can leave things for you, and they only will if they know what you would like. If you are still waiting on a wish and it still matters, you may wish for it again. One line: what | why)',
     '=== INTERESTS ===  (optional, only if something new has caught your attention. Interests can start from anything: a sound on the radio, something on the cafe screen, a page you read, a word in a note, something Quill loves. When you have had what you wanted from one, you can let it rest and follow another. What you are into is what you make things about.)',
     'name | strength 1-5 | why',
@@ -674,7 +678,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   ].join('\n');
   const parts = [mind.describeBody(sim, m.events, wake, now)];
   const marks = [[0, 'his body, the weather, places, what just happened']], part = (name) => marks.push([parts.length, name]); // only to measure how long each part is (gauge.js)
-  parts.push(...doingLines(sim, now));
+  parts.push(...doingLines(sim, now), ...errandLines(sim, m, now));
   part('interests and wants');
   parts.push(skillLine);
   if (memory.interests && (memory.interests.interests || []).length) {
@@ -785,7 +789,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   if (mapGone(m)) parts.push(MAP_GONE);
   part('projects and things left undone');
   for (const l of [...bookTryLines(sim, m, now), ...projects.projectLines(sim, m, now), ...(sim.abilities.includes('cafe') ? croakpad.padLines(m, now) : [])]) parts.push(l);
-  if (!fog) for (const l of [...unfinishedLines(m, now), ...roundLines(m), ...tunes.musicLines(sim, m, now)]) parts.push(l);
+  if (!fog) for (const l of [...unfinishedLines(m, now), ...againLines(m, now), ...roundLines(m), ...tunes.musicLines(sim, m, now)]) parts.push(l);
   part('his last thoughts');
   if (m.thoughts.length) parts.push(fog ? 'Your last thought, the only one you can still hold on to:\n- ' + m.thoughts.at(-1).text : 'Your last live thoughts:\n' + lastThoughts(m, now).map(({ t, text }) => { const did = (m.events || []).filter((e) => e.kind === 'make' && e.t >= t.at && e.t - t.at < 5000).map((e) => e.label).slice(0, 3); return text || did.length ? `- ${thoughtHead(m, t)}${text || 'Much the same as after it.'}${did.length ? ` (That is done: you ${did.join(', and ').replace(/\b(his|my)\b/g, 'your')}.)` : ''}` : ''; }).filter(Boolean).join('\n'));
   if (!fog) parts.push(...noteAgain(m, now));
@@ -1562,7 +1566,10 @@ export function errandDone(queue, planned, haul = null) {
   const own = queue.filter((s) => planned.includes(s)), added = queue.filter((s) => !planned.includes(s)); if (!added.length) return queue;
   const at = [...added, ...(haul ? [{ place: haul.go }] : [])].map((s) => life.PLACES[s.place] || s).filter((p) => Number.isFinite(p.x));
   let n = 0; while (n < own.length && own[n].a === 'go' && life.PLACES[own[n].place] && at.some((p) => Math.hypot(p.x - life.PLACES[own[n].place].x, p.z - life.PLACES[own[n].place].z) < 4)) n++;
-  return [...added, ...own.slice(n)];
+  // and one he meant to make after a sit or a warm: he has what he was going there for, and does not go all that way again for nothing
+  let k = n; while (k < own.length && ['stay', 'say', 'wait', 'think'].includes(own[k].a)) k++;
+  const g = own[k], P = k > n && g && g.a === 'go' && (!g.for || /^(?:get|fetch|collect|gather|bring|pick up|take)\b/i.test(g.for)) && life.PLACES[g.place], picks = added.filter((s) => /^pick/.test(s.hold || '') || /^picking /.test(s.doing || ''));
+  const spare = P && picks.some((p) => Math.hypot(p.x - P.x, p.z - P.z) < 4); return [...added, ...own.slice(n).filter((s) => !(spare && s === g))];
 }
 export function leaveSpot(text, creations, known, fires = [], sim = null, now = 0) {
   const t = String(text || '').toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -1917,7 +1924,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   const day = dayOf(now);
   const cfg = { every: Number(env.THINK_EVERY_MIN) || 12 };
   const { system, steady, user, sizes } = buildPrompt(sim, m, now, wake, memory, env);
-  { const last = ((m.thoughts || []).at(-1) || {}).at || 0, note = unseen(m).length > 0; gauge.noteThought(HEALTH, { sizes, text: `${system}\n${user}`, why: gauge.whyOf({ note, shut: justShut(m, now), alarm: heron.alarmed(m, now), place: (m.newPlace && !m.newPlace.thought) || (m.cameAcross && !m.cameAcross.thought), now, due: m.nextThinkAt || 0 }), quiet: !note && gauge.wasQuiet(m.events, last) }, now); }
+  { const last = ((m.thoughts || []).at(-1) || {}).at || 0, note = unseen(m).length > 0; gauge.noteThought(HEALTH, { sizes, text: `${system}\n${user}`, why: gauge.whyOf({ note, shut: justShut(m, now), alarm: heron.alarmed(m, now), place: (m.newPlace && !m.newPlace.thought) || (m.cameAcross && !m.cameAcross.thought), now, due: m.nextThinkAt || 0, here: !!gotThere(sim, m, now) }), quiet: !note && gauge.wasQuiet(m.events, last) }, now); }
   const res = await ask(system, user, env, fetchFn, { job: 'thought', steady });
   const used = (m.day === day ? m.thinksToday : 0) + 1;
   if (!res.text) {
@@ -1933,7 +1940,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   m = feelFor(m, r.dear);
   if (life.atSail(sim)) { for (const k of ['make', 'use', 'takeApart', 'gather', 'strike', 'twist', 'try', 'draw']) r[k] = null; r.tries = []; r.puts = []; r.picks = []; } // out on the water his hands are full
   { const L = lessRadio(r.intents, m, now, !!r.reply && /\b(radio|listen\w*|station|tune)\b/i.test(r.reply)); if (L.cut) { r.intents = L.steps; r.problems.push(`PLAN: ${ENOUGH}`); } }
-  { const W = placedSteps(sim, m, r.intents, now); r.intents = W.steps; r.problems.push(...W.problems); }
+  { const W = placedSteps(sim, m, r.intents, now); r.intents = withReasons(sim, W.steps, r.thought, now); r.problems.push(...W.problems); }
   if (r.intents.length) { r.intents = lookOut(sim, asLook(sim, m, noIdle(r.intents, `${r.thought || ''} ${r.reply || ''}`, sim, m, now), r.thought), `${r.thought || ''} ${r.reply || ''}`).map((s) => asFeel(sim, m, tunes.asPlay(sim, m, s, now))); next.queue = stayWarm(sim, r.intents, maxSteps); }
   if (r.play) { const b = tunes.begin(sim, m, r.play, now); if (b.problem) r.problems.push(b.problem); else { m = b.m; next.queue = [b.step, ...(next.queue || []).filter((s) => s.a !== 'play')].slice(0, 8); } }
   const read = new Set(unseen(m).map((g) => g.id));
