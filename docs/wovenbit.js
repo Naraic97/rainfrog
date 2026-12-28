@@ -1,6 +1,6 @@
 // Woven and tied things, drawn from how each one was put together: what it is of, how wide the gaps are, how it leans, and whether it has a loop on it.
 // How it is just now comes from the island. Only drawing. The frog cannot change this file.
-import { BEASTS } from './beasts.js?v=20261221zzzzzzzzzzzzs';
+import { BEASTS } from './beasts.js?v=20261221zzzzzzzzzzzzt';
 const num = (v, a, b, d) => (Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d), hex = (v, d) => (/^#[0-9a-f]{6}$/i.test(v || '') ? v : d);
 export function cleanWoven(b) {
   if (!b || b.k !== 'woven') return null;
