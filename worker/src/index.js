@@ -18,9 +18,10 @@ import { journeyPublic } from './journey.js';
 import { folkTalk } from './minds.js';
 import { leaner } from './lean.js';
 import { run, runAsync, mend, fit } from './steady.js';
-import { noteStore, noteArchive } from './gauge.js';
+import { noteStore, noteArchive, noteReindex } from './gauge.js';
 import { memoryArchive } from './memoryarchive.js';
-import { recall } from './memoryrecall.js';
+import { recall, epochOf } from './memoryrecall.js';
+import { reindexStep } from './memoryreindex.js';
 import { drawStep, artWeather } from './art.js';
 import { markStep } from './signs.js';
 import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead, quillReflect, tidyBench, routeNotes, whisperFrog, WHISPER } from './quill.js';
@@ -151,10 +152,19 @@ export class Frog {
       const retired = await archive.retire(s, m, now); noteArchive(HEALTH, retired, now);
       if (retired.failed || retired.indexFailed) console.error('memory archive: write failures', retired.failed, retired.indexFailed);
     } catch { console.error('memory archive: could not be checked this time'); }
+    // Reindex privately on the existing alarm, never on a public read. Do not hold up the body on failure.
+    let reindexedEpoch = null;
+    if (allowThink && this.env.MEMORY_ARCHIVE === '1' && this.env.MEMORY_REINDEX_V2 === '1' && this._reindexedEpoch !== epochOf(m)) {
+      try {
+        const p = await reindexStep(s, m, now, true);
+        if (p) { noteReindex(HEALTH, p, now); if (p.status === 'done') reindexedEpoch = p.epoch; }
+      } catch { console.error('memory reindex: unavailable this time'); }
+    }
     try { noteStore(HEALTH, m, now); } catch (e) { console.error('his memory was not measured this time', e); }
     m = { ...m, health: healthSnapshot() };
     await s.put('sim', sim);
     await s.put('mind', m);
+    if (reindexedEpoch !== null) this._reindexedEpoch = reindexedEpoch;
     try { await keepGifts(s, m); } catch (e) { console.error('what was left for him was not written down this time', e); }
     try { await saveStep(s, sim, m, now); } catch (e) { console.error('no copy was kept this time', e); }
     return { sim, m, now };

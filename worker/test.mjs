@@ -8034,3 +8034,54 @@ test('interrupted handwork is not silenced by ordinary discomfort and recalls wo
   const rest = I.rememberInterrupted(base, [{ intent: 'test the material on the bedrock' }, { intent: 'weave a mat to sleep on' }], T0 - 41 * 60_000, T0);
   assert.equal(reminder({ ...sim, needs: { ...sim.needs, rest: 10 } }, rest), 'weave a mat to sleep on', 'material and bedrock are not cues for a bed or mat');
 });
+
+// ---- Bounded, resumable migration of the existing v2 recall index ----
+class ReindexStorage extends FakeStorage {
+  constructor() { super(); this.pages = []; this.reads = 0; this.failIndexOnce = false; this.failListOnce = false; }
+  async get(k) { this.reads++; return super.get(k); }
+  async put(k, v) { if (this.failIndexOnce && k.startsWith('memory-index:v2:')) { this.failIndexOnce = false; throw Error('simulated write failure'); } return super.put(k, v); }
+  async list({ prefix, startAfter, limit }) {
+    this.pages.push({ prefix, startAfter, limit });
+    if (this.failListOnce) { this.failListOnce = false; throw Error('simulated list failure'); }
+    return new Map([...this.m].filter(([k]) => k.startsWith(prefix) && (!startAfter || k > startAfter)).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).slice(0, limit).map(([k, v]) => [k, structuredClone(v)]));
+  }
+}
+const retiredForReindex = (epoch, kind, i, record) => ({ key: `memory:v1:${epoch}:${kind}:${String(i).padStart(13, '0')}:test`, epoch, kind, at: i, archivedAt: i + 1000, record });
+
+test('memory reindex recovers old postings in bounded pages without changing archived records or crossing timelines', async () => {
+  const M = await import('./src/memoryreindex.js'), R = await import('./src/memoryrecall.js'), s = new ReindexStorage(), now = T0, m = { thoughts: [{ text: 'I want to test wet clay again.' }], pack: [] }, sim = { queue: [] };
+  const old = retiredForReindex(0, 'lessons', 1, { by: 'hands', text: 'Wet clay cracked when heated too quickly.' });
+  const all = [old, ...[2,3,4,5].map((i) => retiredForReindex(0, 'lessons', i, { by: 'hands', text: `Willow cord held number ${i}` })), retiredForReindex(0, 'lessons', 6, { by: 'page', text: 'wet clay private reading' }), retiredForReindex(0, 'goes', 7, { did: 'bent dry yew', end: 'the stick snapped' }), retiredForReindex(0, 'talks', 8, { text: 'wet clay private conversation' }), retiredForReindex(99, 'lessons', 9, { by: 'hands', text: 'wet clay other timeline' })];
+  for (const { key, ...value } of all) await s.put(key, value);
+  for (const term of ['wet','clay']) await s.put(`memory-index:v1:0:${term}`, [{ key: old.key, at: old.at }]);
+  assert.deepEqual(await R.recall(s, sim, m, now, true), [], 'old index was invisible to v2');
+  const reads = s.reads; assert.equal(await M.reindexStep(s, m, now, false), null); assert.equal(s.reads, reads, 'disabled makes no storage calls');
+  const a = await M.reindexStep(s, m, now, true); assert.equal(a.status, 'running'); assert.equal(a.scanned, 4); assert.equal(s.pages.length, 1); assert.equal(s.pages[0].limit, M.REINDEX_BATCH);
+  assert.equal(await M.reindexStep(s, m, now + 1, true), null, 'cooldown holds'); assert.equal(s.pages.length, 1);
+  const b = await M.reindexStep(s, m, now + M.REINDEX_EVERY, true); assert.equal(b.scanned, 6); assert.equal(b.skipped, 1); assert.ok(s.pages[1].startAfter);
+  const c = await M.reindexStep(s, m, now + 2 * M.REINDEX_EVERY, true); assert.equal(c.status, 'done'); assert.equal(c.scanned, 7); assert.equal(c.eligible, 6); assert.equal(c.skipped, 1); assert.equal(c.failures, 0); assert.equal(s.pages.length, 3);
+  assert.deepEqual(await R.recall(s, sim, m, now, true), [old.record.text]); assert.deepEqual(await R.recall(s, sim, m, now, false), []);
+  for (const { key, ...value } of all) assert.deepEqual(await s.get(key), value, 'raw archive unchanged');
+  assert.ok(s.m.has('memory-index:v1:0:wet')); assert.equal(s.m.has('memory-index:v2:99:clay'), false); assert.equal(s.pages.some((p) => p.prefix.includes('talks')), false);
+  assert.deepEqual(await M.reindexStep(s, m, now + 10 * M.REINDEX_EVERY, true), c); assert.equal(s.pages.length, 3, 'the completed scan does not repeat');
+  const restored = await M.reindexStep(s, { ...m, memoryEpoch: 99 }, now + 10 * M.REINDEX_EVERY, true); assert.equal(restored.epoch, 99); assert.equal(restored.scanned, 1); assert.equal((await s.get(`${M.REINDEX_PREFIX}0`)).doneAt, c.doneAt);
+});
+
+test('memory reindex retries failed reads and index writes without advancing the checkpoint or duplicating postings', async () => {
+  const M = await import('./src/memoryreindex.js'), R = await import('./src/memoryrecall.js'), s = new ReindexStorage(), now = T0, r = retiredForReindex(0, 'lessons', 1, { by: 'hands', text: 'wet clay cracked' });
+  const { key, ...v } = r; await s.put(key, v);
+  s.failListOnce = true; let a = await M.reindexStep(s, {}, now, true); assert.equal(a.status, 'retry'); assert.equal(a.scanned, 0); assert.equal(a.failures, 1);
+  s.failIndexOnce = true; a = await M.reindexStep(s, {}, now + M.REINDEX_EVERY, true); assert.equal(a.status, 'retry'); assert.equal(a.scanned, 0); assert.equal(a.failures, 2); assert.equal((await s.get(`${M.REINDEX_PREFIX}0`)).after, null);
+  a = await M.reindexStep(s, {}, now + 2 * M.REINDEX_EVERY, true); assert.equal(a.status, 'running'); assert.equal(a.scanned, 1); assert.equal(a.eligible, 1); assert.equal(a.failures, 2);
+  a = await M.reindexStep(s, {}, now + 3 * M.REINDEX_EVERY, true); assert.equal(a.status, 'done'); assert.equal((await s.get(`${R.INDEX}0:clay`)).length, 1); assert.deepEqual(await s.get(key), v);
+});
+
+test('memory reindex progress publishes only counters, and a page read cannot start migration', async () => {
+  const M = await import('./src/memoryreindex.js'), G = await import('./src/gauge.js'), h = {}, s = new ReindexStorage(), calls = net();
+  G.noteReindex(h, { epoch: 0, status: 'running', scanned: 2, eligible: 1, skipped: 1, indexWrites: 3, failures: 0, cursor: 'private-key', text: 'private-content' }, T0);
+  assert.doesNotMatch(JSON.stringify(h), /private-key|private-content|cursor/); assert.equal(h.gauge['2026-12-18'].reindex.scanned, 2);
+  const frog = new Frog({ storage: s }, env({ MEMORY_ARCHIVE: '1', MEMORY_REINDEX_V2: '1', MEMORY_RECALL: '0', GEMINI_API_KEY: '', ANTHROPIC_API_KEY: '' }));
+  await frog.step(false); assert.equal(s.pages.length, 0); assert.equal(await s.get(`${M.REINDEX_PREFIX}0`), undefined);
+  await frog.step(true); assert.equal(s.pages.length, 1); assert.equal(calls.model.length, 0, 'no extra AI call');
+  const stored = await s.get('mind'); assert.ok(stored.health.gauge['2026-12-18'].reindex); assert.equal(stored.health.gauge['2026-12-18'].reindex.scanned, 0);
+});
