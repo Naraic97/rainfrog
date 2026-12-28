@@ -87,6 +87,7 @@ import { doingLines, follow, noteAgain, thoughtHead, whereAt } from './following
 import * as tunes from './tunes.js';
 import { look, noteNow } from './ropes.js';
 import { unfinishedLines } from './unfinished.js';
+import { rememberInterrupted, interruptedReminder, interruptedLine, interruptedShown } from './interrupted.js';
 import { withReasons, gotThere, errandLines, againLines } from './errand.js';
 import * as projects from './projects.js';
 import * as croakpad from './croakpad.js';
@@ -796,6 +797,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   part('projects and things left undone');
   for (const l of [...bookTryLines(sim, m, now), ...projects.projectLines(sim, m, now), ...(sim.abilities.includes('cafe') ? croakpad.padLines(m, now) : [])]) parts.push(l);
   if (!fog) for (const l of [...unfinishedLines(m, now), ...againLines(m, now), ...roundLines(m), ...tunes.musicLines(sim, m, now)]) parts.push(l);
+  const interrupted = interruptedReminder(sim, m, now); if (interrupted) parts.push(interruptedLine(interrupted));
   part('his last thoughts');
   if (m.thoughts.length) parts.push(fog ? 'Your last thought, the only one you can still hold on to:\n- ' + m.thoughts.at(-1).text : 'Your last live thoughts:\n' + lastThoughts(m, now).map(({ t, text }) => { const did = (m.events || []).filter((e) => e.kind === 'make' && e.t >= t.at && e.t - t.at < 5000).map((e) => e.label).slice(0, 3); return text || did.length ? `- ${thoughtHead(m, t)}${text || 'Much the same as after it.'}${did.length ? ` (That is done: you ${did.join(', and ').replace(/\b(his|my)\b/g, 'your')}.)` : ''}` : ''; }).filter(Boolean).join('\n'));
   if (!fog) parts.push(...noteAgain(m, now));
@@ -803,7 +805,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   parts.push(whereAll(m, roomOf(m)));
   if (!fog) parts.push(...packLines(m));
   if (env.PROMPT_PROFILE === '1') console.log('rainfrog.prompt_profile', JSON.stringify(promptProfile(system, steady, parts, marks))); // names and sizes only, never the words
-  return { system, steady, user: parts.join('\n\n'), sizes: gauge.sizesOf(steady, system, parts, marks) };
+  return { system, steady, user: parts.join('\n\n'), sizes: gauge.sizesOf(steady, system, parts, marks), ...(interrupted ? { interrupted } : {}) };
 }
 
 // turn the model's reply into a plan and a thought
@@ -1897,7 +1899,7 @@ export async function tryStep(sim, m, now, env, fetchFn = fetch) {
   if (p && !p.fetch && !p.tree && WATERS.includes(p.place) && /\b(?:the|a) dip\b/i.test(p.req.intent || '') && !waterFor(sim, m, p.req, life.pose(sim, now))) { const h = life.pose(sim, now); return { sim, m: { ...m, pendingTry: { ...p, at: now, place: nearestPlaceId(h.x, h.z), x: h.x, z: h.z, spot: 'where you are' } } }; }
   // the next go he had in mind, once he has seen how the last one came out
   if (!p && (m.tryNext || []).length) {
-    if (now - (m.tryNextAt || 0) > 40 * 60_000) return { sim, m: { ...m, tryNext: [] } };
+    if (now - (m.tryNextAt || 0) > 40 * 60_000) return { sim, m: { ...rememberInterrupted(m, m.tryNext, m.tryNextAt, now), tryNext: [] } };
     if (now - (m.tryAt || 0) < 90_000 || life.pose(sim, now).sleeping) return { sim, m };
     const [req, ...rest] = m.tryNext, m1 = { ...m, tryNext: rest, tryAt: 0 }, can = trial.canTry(m1, trial.byName(m1, req), now); if (can.error) return { sim, m: { ...m, tryNext: rest } };
     if (crossing.overThere(sim, m1, trial.byName(m1, req), now)) return { sim, m: { ...m, tryNext: rest } };
@@ -1907,7 +1909,7 @@ export async function tryStep(sim, m, now, env, fetchFn = fetch) {
     return { sim: { ...sim, needs: t.needs, queue: [{ ...atWork(life.pose(sim, now), busyWith((t.m.tries.at(-1) || {}).names)), ...faceOfTry(m1, req, life.pose(sim, now)) }, ...(sim.queue || [])].slice(0, max) }, m: t.m };
   }
   if (!p) return { sim, m };
-  if (now - p.at > 40 * 60_000) return { sim, m: { ...unburden(sim, m, p.req.ids, now), pendingTry: null } };
+  if (now - p.at > 40 * 60_000) return { sim, m: { ...rememberInterrupted(unburden(sim, m, p.req.ids, now), [p.req], p.at, now), pendingTry: null } };
   const at = life.PLACES[p.place], here = life.pose(sim, now);
   if (p.tree || p.spot ? Math.hypot(here.x - p.x, here.z - p.z) > 1.2 : !at || Math.hypot(here.x - at.x, here.z - at.z) > 5) return { sim, m }; // the pond is wide: he stops a good four and a half from the middle of it
   if (p.fetch) {
@@ -1930,7 +1932,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   m = tidyCreations(m);
   const day = dayOf(now);
   const cfg = { every: Number(env.THINK_EVERY_MIN) || 12 };
-  const { system, steady, user, sizes } = buildPrompt(sim, m, now, wake, memory, env);
+  const { system, steady, user, sizes, interrupted } = buildPrompt(sim, m, now, wake, memory, env);
   { const last = ((m.thoughts || []).at(-1) || {}).at || 0, note = unseen(m).length > 0; gauge.noteThought(HEALTH, { sizes, text: `${system}\n${user}`, why: gauge.whyOf({ note, shut: justShut(m, now), alarm: heron.alarmed(m, now), place: (m.newPlace && !m.newPlace.thought) || (m.cameAcross && !m.cameAcross.thought), now, due: m.nextThinkAt || 0, here: !!gotThere(sim, m, now) }), quiet: !note && gauge.wasQuiet(m.events, last) }, now); }
   const res = await ask(system, user, env, fetchFn, { job: 'thought', steady });
   const used = (m.day === day ? m.thinksToday : 0) + 1;
@@ -1942,6 +1944,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   }
   const maxSteps = sim.abilities.includes('longer_plans') ? 8 : 5;
   let r = readReply(res.text, maxSteps);
+  if (r.thought && !mind.isEmptyAnswer(r.thought)) m = interruptedShown(m, interrupted, now);
   Object.assign(r, quiet.handwork(r, m)); Object.assign(r, putAway(r, m)); ({ r, m } = hat.wearing(r, m, now));
   const next = { ...sim }, over = life.ashore(sim.pos);
   m = feelFor(m, r.dear);
