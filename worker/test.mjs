@@ -7822,3 +7822,15 @@ test('what he found lying about he can set down, use and draw on like anything e
     const big = { ...blank, art: many(30, (i) => ({ gone: i < 3 })), thoughts: Array.from({ length: 150 }, () => ({ text: 'x'.repeat(2000) })) }, f = St.fit(big, 250_000).m; assert.equal(f.art.length, 27); assert.ok(f.thoughts.length < 150);
   });
 }
+
+test('what he says stays with him is not put down (the bow he spins with, which went to the workshop shelf)', async () => {
+  const B = await import('./src/belongings.js'), pack = [{ id: 'p92', name: 'a small strung bow', at: T0 - 1e6 }, { id: 'p87', name: 'a smooth flat stone', at: T0 - 1e6 }], home = { ...life.initialState(T0), pos: { ...life.HOME } };
+  const lay = async (lines) => { net({ model: () => ({ status: 200, body: okBody(`=== THOUGHT ===\nThe strung bow stays on me.\n=== PLAN ===\nstay in: warming up\n=== PUT DOWN ===\n${lines}\n=== END ===`) }) }); return (await brain.think(home, { ...brain.emptyMind(T0), started: T0 - 1e8, pack, packNext: 107 }, T0, 3, {}, env())).m; };
+  for (const w of ['with me', 'stays with me', 'on me', 'in my pack', 'keep', 'Keep it with me.']) for (const first of ['p87', 'everything']) {
+    const m = await lay(`${first} | floor of the burrow | dry\np92 | ${w} | I spin with it`);
+    assert.deepEqual(m.pack.map((i) => i.id), ['p92'], `${first}, ${w}`); assert.equal(m.out.find((i) => i.id === 'p87').place, 'burrow'); assert.ok(!(m.events || []).some((e) => /workshop shelf|not in your pack/.test(`${e.label} ${e.text}`)));
+  }
+  // a real place is still a place
+  for (const w of ['workshop', 'on the floor beside me', 'the ledge', 'keep it dry on the shelf', 'by the back wall', '']) assert.equal(B.staysOn(w), false, w);
+  assert.deepEqual((await lay('p92 | workshop | to keep')).pack.map((i) => i.id), ['p87']);
+});

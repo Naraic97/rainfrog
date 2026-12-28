@@ -7,6 +7,10 @@ export const readMoves = (section, kind) => String(section || '').split('\n').ma
   const all = kind === 'put' && /\b(?:all|everything|the rest)\b/i.test(what), but = /\b(?:but|except|besides|apart from)\b/i.test(what);
   return { ids: all ? [] : ids, ...(all ? { all: but ? ids : [] } : {}), where: kind === 'put' ? b || '' : '', why: String((kind === 'put' ? c : b) || '').replace(/^(a few words|why)$/i, '').slice(0, 160) };
 }).filter((x) => x.ids.length || x.all);
+// "p92 | with me | I spin with it" is not a place to put a thing down: it stays on him. A place nobody knows is taken for the workshop shelf, and so his bow went there
+const ON_HIM = /^(?:(?:it |they )?(?:keep|keeps|kept|stay|stays|staying|keeping|carry|hold)\b)?(?: (?:it|them|this))?\s*(?:(?:right |close |here )?(?:with|on|by|near|beside) (?:me|myself)|(?:(?:in|inside) )?(?:my |the )?(?:pack|hands?|lap|arms))?(?: (?:always|wherever i go|for now|all the time))?$/;
+export const staysOn = (where) => { const w = String(where || '').toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim(); return !!w && ON_HIM.test(w); };
+export const keptOn = (moves) => new Set((moves || []).filter((x) => staysOn(x.where)).flatMap((x) => x.ids));
 // What he finds lying about keeps the id it had there (o115, w20), and he could not set down, use or draw on a thing like that at all: it stayed in his pack for good.
 // The things he is shown an example of all begin with p, so the number alone will do, when only one thing he carries has it
 export const inPack = (id, pack) => { if (!pack || pack.some((p) => p.id === id)) return id; const same = /^p\d+$/.test(id) ? pack.filter((p) => /^[owsn]\d+$/.test(p.id) && p.id.slice(1) === id.slice(1)) : []; return same.length === 1 ? same[0].id : id; };

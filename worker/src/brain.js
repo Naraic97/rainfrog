@@ -107,7 +107,7 @@ import { companyLines } from './company.js';
 import { craftsPublic, madeByHim, isShelter } from './crafts.js';
 import { honest } from '../../docs/matter.js';
 import { atWork, busyWith, workingOn, WORK_MIN } from './working.js';
-import { readMoves, moveIds, inPack, whereAll, packLines } from './belongings.js';
+import { readMoves, moveIds, keptOn, staysOn, inPack, whereAll, packLines } from './belongings.js';
 import { askDear, readDear, feelFor } from './tidy.js';
 import * as reeds from '../../docs/reeds.js';
 import * as mechanics from './mechanics.js';
@@ -2060,7 +2060,9 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   let shelfed = null, out = m.out || [], moved = 0; const shelved = [], fetched = [], laid = {}, listed = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
   const toShed = () => { const p = life.pose(next, now), W = life.PLACES.workshop; const q = next.queue || [], n = (q[0] || {}).hold ? 1 : 0; if (Math.hypot(p.x - W.x, p.z - W.z) > 4 && (q[n] || {}).place !== 'workshop') next.queue = [...q.slice(0, n), { a: 'go', place: 'workshop' }, ...q.slice(n)].slice(0, Math.max(maxSteps, n + 1)); }; const booksToGet = [];
   // setting something down: on the workshop shelf it keeps under cover; anywhere else it lies out in the weather until he comes back for it
-  for (const mv of (r.puts || [])) for (const putId of moveIds([mv], pack, 8)) {
+  const onHim = new Set([...keptOn(r.puts)].map((id) => inPack(id, pack)));
+  for (const mv of (r.puts || [])) for (const putId of staysOn(mv.where) ? [] : moveIds([mv], pack, 8)) {
+    if (onHim.has(putId)) continue; // he said of this one that it stays with him
     const wants = bedding.whereabouts(mv.where, mv.why), shift = !over && wants && !pack.some((p) => p.id === putId) ? out.find((o) => o.id === putId && o.place === 'burrow' && !o.gone) : null, it = pack.find((p) => p.id === putId) || shift; // what is in his home already can be moved about in it
     const top = carry.topSpot(mv.where, { creations, out }), where = top && !top.full ? top : (shift || (!over && life.inHome(life.pose(sim, now)) && wants)) && !leaveSpot(mv.where, creations, sim.found, m.fires) ? leaveSpot('burrow', creations, sim.found) : leaveSpot(over && !/\S/.test(mv.where || '') ? 'here' : mv.where, creations, sim.found, m.fires, sim, now);
     const w0 = shelfed || btn.workshop || m.workshop || shelf.emptyWorkshop(m.started || 0);
