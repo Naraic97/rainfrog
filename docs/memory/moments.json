@@ -22,5 +22,41 @@
   "kind": "feeling",
   "label": "began to shiver",
   "text": "It is in his feet and working upward."
+ },
+ {
+  "t": 1798455171819,
+  "kind": "feeling",
+  "label": "began to shiver",
+  "text": "It is in his feet and working upward."
+ },
+ {
+  "t": 1798456886682.122,
+  "kind": "walk",
+  "label": "having a look round, some way west",
+  "text": null
+ },
+ {
+  "t": 1798456900340,
+  "kind": "walk",
+  "label": "stopping for a breath on the way",
+  "text": null
+ },
+ {
+  "t": 1798458438469,
+  "kind": "make",
+  "label": "put three small hard seeds away on the workshop shelf, to have room in my pack",
+  "text": null
+ },
+ {
+  "t": 1798458438469,
+  "kind": "make",
+  "label": "tried laying the six wet charcoal pieces out on the ledge to dry, out of the wind",
+  "text": "There is no ledge here, only the bench, so he laid the six wet charcoal pieces out on the bench instead, where they sat in a row. Their black wet coming off on the wood left dark smudges wherever they touched it."
+ },
+ {
+  "t": 1798460089624.2102,
+  "kind": "walk",
+  "label": "having a look round, some way west",
+  "text": null
  }
 ]

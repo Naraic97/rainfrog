@@ -1,28 +1,28 @@
 {
-  "at": 1798454683989,
+  "at": 1798460845670,
   "x": 6.97,
   "z": -5.81,
   "yaw": 2.27,
   "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "Ahead, a pale grey-white dome sits in the middle of a brown ground, with a pile of brown leaf-like shapes in the foreground. A flat brown dish with a handle sits on the left, and a thin blue streak lies on the right against a brown wall with faint drawings on it.",
-    "to your right": "To your right, a low curved ledge runs along the brown wall, and it sits higher than the ground around it. Brown leaf-like shapes fill the bottom edge of the picture, and the rest is dim brown wall and ground.",
-    "behind you": "Behind you, a dark brown arch frames a view of a night scene. Inside the arch, the ground is white with snow, the sky is deep blue with small white dots falling, and a few small trees and a dome-shaped hill are visible. A bright white ball lies on the snow near the bottom of the opening.",
-    "to your left": "To your left, a clear glass globe sits on a dark brown base on top of a low ledge. Inside the globe is a small green tree and white specks on a pale bottom. The background is dark, and brown leaf-like shapes fill the bottom of the picture."
+    "ahead": "A pale, egg-shaped white stone sits in front of a brown wall, with dark lumps clustered on its top. A cream-coloured bowl with a handle rests on a ledge to the left, and a thin blue streak lies on the ledge to the right. Faint drawings of bowls, a glass, and mounds are scratched into the wall, and brown leaves fill the bottom of the picture.",
+    "to your right": "A low, curved brown ledge runs across the middle, with a dark brown wall rising behind it. Brown leaves are heaped in the bottom left and bottom centre. Most of the picture is brown and shadowy.",
+    "behind you": "You are looking through an arch in the brown rock at a snowy scene under a dark blue night sky. White dots, probably falling snow, speckle the sky. Small trees with green tops, a pale snowy hill, and a small dark hut-like shape stand in the distance, and faint tracks run across the snow.",
+    "to your left": "A glass globe sits on a brown base on a ledge to the right. Inside it is a small green tree with a golden tip, and some white specks lie in blue water at the bottom. Brown leaves fill the foreground, and faint thin branch shapes are drawn on the wall behind."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "This is a close view of snowy ground with a few green bushes dusted with white. A tall dark tree trunk stands at the top left, and a white pole rises near the top middle. On the right, a ring of brown sticks lies on the snow, and the lower half of the picture is almost all plain white snow."
+      "text": "Close up, the ground is smooth white snow. Green-tipped mounds of snow sit scattered across it, and tall pale trunks stand at the top. A ring of brown twigs lies on the right edge, and a few thin red sticks poke up near the top left. Dark evergreen shapes with snow on them fill the background."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A brown and cream hedgehog with many spines stands on snowy ground, facing right. A round brown creature with big eyes and rosy cheeks is cut off at the right edge. Behind them are small snow-dusted green bushes, grey tree trunks, and a grey bench-like shape at the upper left."
+      "text": "A wide, gently sloping snowy ground fills most of the picture, with no clear object in the centre except a tiny pale bump. Small snow-covered green bushes sit on the upper left and centre. A grey wooden shelter with a glowing lamp stands at the left edge, and pale tree trunks rise behind. A few white specks hang in the air on the right."
     }
   ]
 }

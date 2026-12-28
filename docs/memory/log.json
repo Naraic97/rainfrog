@@ -6075,5 +6075,35 @@
    "wood ash"
   ],
   "unlocked": []
+ },
+ {
+  "n": 174,
+  "at": "2026-12-28T12:29:41.745Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 6,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": null,
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 174, 12:29 UTC, island night. I am in the burrow, content, and my belly could take a little food. The shivering has gone for now.\n\nI have written \"the charcoal, then west\" for many wakes and stopped in the burrow each time. This time I will eat first, since I am a little hungry, then go to the workshop and sort the charcoal, keeping the one dry piece apart. Then I will explore west past the high rocks and see whether the ground keeps climbing.\n\nThe fire record has not changed. The blow on a red point is still untried. The violet mushrooms still wait for Quill, and the tortoise question stays dropped.",
+  "plan": [
+   "use bugpatch",
+   "use workshop",
+   "explore"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "higher ground to the west",
+   "charcoal",
+   "friction fire",
+   "wood ash"
+  ],
+  "unlocked": []
  }
 ]

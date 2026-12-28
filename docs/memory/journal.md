@@ -623,3 +623,10 @@ Reflection 173, dusk, snowing. I am chatting with the hedgehog and I feel cheerf
 I have said "west" in my plans for many wakes and kept stopping in the burrow. Tonight the plan is short: go to the workshop, sort the wet charcoal so the one dry piece stays apart, then walk out west past the high rocks and see whether the ground keeps climbing. The three seeds I pushed into the puddle mud will have to wait for a warmer look.
 
 Quill is not near, so the violet mushrooms still wait, and I will not taste one. The tortoise question stays dropped.
+
+## Wake 174 · 2026-12-28 12:29 UTC
+Reflection 174, 12:29 UTC, island night. I am in the burrow, content, and my belly could take a little food. The shivering has gone for now.
+
+I have written "the charcoal, then west" for many wakes and stopped in the burrow each time. This time I will eat first, since I am a little hungry, then go to the workshop and sort the charcoal, keeping the one dry piece apart. Then I will explore west past the high rocks and see whether the ground keeps climbing.
+
+The fire record has not changed. The blow on a red point is still untried. The violet mushrooms still wait for Quill, and the tortoise question stays dropped.
