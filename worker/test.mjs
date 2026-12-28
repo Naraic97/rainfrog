@@ -7929,3 +7929,26 @@ test('a workshop windbreak stands beside the entrance and shelters the workbench
   const after = (creations) => W.warmthStep(sim, { ...base, creations, warm: 48, warmAt: T0 - 15 * 60_000 }, T0).m.warm;
   assert.ok(after([coated]) > after([]), 'actual body warmth drops more slowly while he works');
 });
+
+test('retired memory archive keeps exact history versions without changing the active mind or doing duplicate writes in a step', async () => {
+  const A = await import('./src/memoryarchive.js'), G = await import('./src/gauge.js'), storage = new FakeStorage();
+  const first = { at: T0 - 1000, text: 'é 雨 🐸' }, revised = { ...first, text: 'é 雨 🐸, revised' }, lesson = { at: T0, by: 'hands', text: 'wet wood', times: 1 }, q = { at: T0, text: 'snails' }, active = { thoughts: [revised], lessons: [], quill: { thoughts: [] } }, copy = structuredClone(active);
+  const a = A.memoryArchive(true); a.observe({ thoughts: [first], lessons: [lesson], quill: { thoughts: [q] } }); a.observe({ thoughts: [first, revised], lessons: [lesson] }); a.observe(active);
+  const result = await a.retire(storage, active, T0); assert.equal(result.written, 3); assert.equal(result.failed, 0); assert.deepEqual(active, copy);
+  const values = [...storage.m.entries()]; assert.equal(values.length, 3); assert.ok(values.every(([k]) => k.startsWith(A.PREFIX))); assert.ok(values.some(([, v]) => v.kind === 'thoughts' && v.record.text === first.text)); assert.ok(!values.some(([, v]) => v.record.text === revised.text));
+  assert.equal(result.bytes, values.reduce((n, [, v]) => n + new TextEncoder().encode(JSON.stringify(v)).length, 0));
+  assert.equal((await a.retire(storage, active, T0 + 1000)).written, 3); assert.equal(storage.m.size, 3, 'retry overwrites same keys, never duplicates');
+  const fresh = A.memoryArchive(true); fresh.observe(active); assert.deepEqual(await fresh.retire(storage, active, T0), { written: 0, failed: 0, bytes: 0 });
+  const disabled = A.memoryArchive(false); disabled.observe({ thoughts: [first] }); assert.equal((await disabled.retire(storage, active, T0)).written, 0);
+  const failed = await a.retire({ put: async () => { throw Error('storage error'); } }, active, T0); assert.equal(failed.failed, 3); assert.equal(failed.written, 0);
+  const h = {}; G.noteArchive(h, result, T0); G.noteArchive(h, failed, T0); G.noteStore(h, { text: first.text }, T0); const d = Object.values(h.gauge)[0]; assert.equal(d.archive.written, 3); assert.equal(d.archive.failed, 3); assert.equal(d.store.utf8Bytes, new TextEncoder().encode(JSON.stringify({ text: first.text })).length); assert.ok(!JSON.stringify(h).includes(first.text));
+});
+
+test('live step archives a thought retired by existing caps without reintroducing it to his active mind', async () => {
+  const A = await import('./src/memoryarchive.js'), { frog, storage } = makeFrog(env({ MEMORY_ARCHIVE: '1' })); net();
+  const now = Date.now(), sim = life.initialState(now, 1337), thoughts = Array.from({ length: 151 }, (_, i) => ({ at: now - (151 - i) * 60_000, text: `archival thought ${i}` }));
+  await storage.put('sim', sim); await storage.put('mind', { ...brain.emptyMind(), started: now - 24 * 3600_000, thoughts });
+  const r = await frog.step(false); assert.ok(r.m.thoughts.length <= 150); assert.ok(!r.m.thoughts.some((t) => t.text === thoughts[0].text));
+  const records = [...storage.m.entries()].filter(([k]) => k.startsWith(A.PREFIX)); assert.ok(records.some(([, v]) => v.kind === 'thoughts' && v.record.text === thoughts[0].text));
+  assert.ok(!JSON.stringify(r.m.health).includes(thoughts[0].text));
+});

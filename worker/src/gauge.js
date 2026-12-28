@@ -37,7 +37,13 @@ export const STORE_EVERY_MS = 3 * 3600_000;
 export function noteStore(h, m, now) {
   const d = today(h, dayOf(now)); if (d.store && now - d.store.at < STORE_EVERY_MS) return;
   const by = Object.entries(m).map(([k, v]) => [k, v === undefined ? 0 : JSON.stringify(v).length]).sort((a, b) => b[1] - a[1]);
-  d.store = { at: now, all: by.reduce((a, [, n]) => a + n, 0), most: Object.fromEntries(by.slice(0, 8)) };
+  d.store = { at: now, all: by.reduce((a, [, n]) => a + n, 0), utf8Bytes: new TextEncoder().encode(JSON.stringify(m)).length, most: Object.fromEntries(by.slice(0, 8)) };
+}
+
+// Record only counts and sizes, not the archived words. Old health records work unchanged.
+export function noteArchive(h, stats, now) {
+  if (!(stats.written || stats.failed)) return; const d = today(h, dayOf(now));
+  d.archive = { ...(d.archive || {}) }; for (const k of ['written', 'failed', 'bytes']) add(d.archive, k, num(stats[k]));
 }
 
 // dollars for a million tokens, as listed in December 2026. MODEL_PRICES (JSON, the same shape) puts others in their place without touching the code.

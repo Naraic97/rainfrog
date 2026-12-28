@@ -14,6 +14,8 @@ IDLE_THINK_EVERY_MIN = "8"
 QUILL_THINK_EVERY_MIN = "12"
 # "1" writes one line to the Worker's log for each of Mizzle's thoughts: how long each part of the asking was, never what it said. Anything else is off
 PROMPT_PROFILE = "1"
+# Private retirement archive: opt in to store old versions of selected histories; no recall or prompt changes.
+MEMORY_ARCHIVE = "1"
 # tried in order; the first one that answers is used
 # used first when an ANTHROPIC_API_KEY secret exists
 CLAUDE_FAST_MODEL = "claude-haiku-5-5"
