@@ -4,16 +4,12 @@
    "key": "charcoal",
    "name": "charcoal",
    "strength": 3,
-   "why": "How it is made from wood, and what it does when kept dry or wet. The six wet pieces still need sorting.",
+   "why": "How it is made from wood, and what it does when kept dry or wet. The wet pieces still need sorting.",
    "first": 113,
    "firstAt": "2026-12-24 14:03 UTC",
-   "last": 177,
-   "mentions": 40,
+   "last": 178,
+   "mentions": 41,
    "history": [
-    [
-     113,
-     2
-    ],
     [
      114,
      3
@@ -169,6 +165,10 @@
     [
      177,
      3
+    ],
+    [
+     178,
+     3
     ]
    ]
   },
@@ -264,11 +264,11 @@
    "key": "higher ground to the west",
    "name": "higher ground to the west",
    "strength": 2,
-   "why": "I want to see the whole island from a bigger hill. I keep planning the walk and stopping in the burrow, so this has faded a little.",
+   "why": "I want to see the whole island from a bigger hill. I keep planning the walk and stopping in the burrow.",
    "first": 171,
    "firstAt": "2026-12-28 06:46 UTC",
-   "last": 177,
-   "mentions": 9,
+   "last": 178,
+   "mentions": 10,
    "history": [
     [
      171,
@@ -305,6 +305,10 @@
     [
      177,
      2
+    ],
+    [
+     178,
+     2
     ]
    ]
   },
@@ -315,13 +319,9 @@
    "why": "One came by and I enjoyed its company. I still want to know how they live in the dark.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 177,
-   "mentions": 108,
+   "last": 178,
+   "mentions": 109,
    "history": [
-    [
-     129,
-     2
-    ],
     [
      130,
      2
@@ -477,6 +477,10 @@
     [
      177,
      2
+    ],
+    [
+     178,
+     2
     ]
    ]
   },
@@ -484,16 +488,12 @@
    "key": "friction fire",
    "name": "friction fire",
    "strength": 2,
-   "why": "Four flames so far. The flat stone gave only a streak. The blow on a red point is still untried.",
+   "why": "Four flames so far. The blow on a red point is still untried.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 177,
-   "mentions": 43,
+   "last": 178,
+   "mentions": 44,
    "history": [
-    [
-     137,
-     3
-    ],
     [
      138,
      3
@@ -648,6 +648,10 @@
     ],
     [
      177,
+     2
+    ],
+    [
+     178,
      2
     ]
    ]
@@ -5267,14 +5271,19 @@
  ],
  "wants": [
   {
-   "text": "Walk west past the high rocks and see whether the ground keeps climbing.",
-   "first": 172,
-   "last": 177
-  },
-  {
    "text": "Sort the wet charcoal on the workshop shelf, keeping the one dry piece apart.",
    "first": 165,
-   "last": 177
+   "last": 178
+  },
+  {
+   "text": "Blow gently on a red point of the pegged dust while it is still lit.",
+   "first": 178,
+   "last": 178
+  },
+  {
+   "text": "Walk west past the high rocks and see whether the ground keeps climbing.",
+   "first": 172,
+   "last": 178
   }
  ],
  "pastWants": [
@@ -5342,11 +5351,6 @@
    "text": "to keep the fire fed with dry sticks through the wet",
    "first": 142,
    "last": 157
-  },
-  {
-   "text": "to lean in and blow gently on a red point of the pegged dust while it is still lit",
-   "first": 148,
-   "last": 158
   },
   {
    "text": "to see my island from the hill, once it is light enough, and work out where the places sit against each other",

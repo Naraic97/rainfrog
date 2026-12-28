@@ -1,1 +1,32 @@
-[]
+[
+ {
+  "t": 1798479343777,
+  "kind": "workshop",
+  "label": "Put two short pieces of stick on a shelf to keep",
+  "text": "Dry, splintery sticks like these might be good to keep for when the fire tries again."
+ },
+ {
+  "t": 1798479849155,
+  "kind": "make",
+  "label": "tried the flat stone with a bed of clay under the pale stick, and the steadier peg spun in its notch with the small strung bow, to see whether a flame comes this time",
+  "text": "He spun the peg in the notch on the clay bed with the strung bow, and it smoked, really smoked, the dust going dark brown. There was only a pinch of dust in the notch when he had to stop for breath, and it stopped smoking as soon as the wood did."
+ },
+ {
+  "t": 1798481713014,
+  "kind": "make",
+  "label": "tried sorting the wet charcoal and trying the fire on the flat stone with the clay bed under the pale stick",
+  "text": "He sorted the three charcoal pieces by hand, which only smeared black dust across his fingers and the bench. Then he spun the peg in the notch on the clay bed again, and the dust went dark and smoked as before. A faint red glow showed in the pinch of dust for a moment, and when his hands stopped it faded to grey with no flame."
+ },
+ {
+  "t": 1798482426552,
+  "kind": "feeling",
+  "label": "began to shiver",
+  "text": "It is in his feet and working upward."
+ },
+ {
+  "t": 1798482426552,
+  "kind": "feeling",
+  "label": "was shivering before he got home",
+  "text": "You set out with a chill already on you, and about 4 minutes later you were shivering, still out."
+ }
+]
