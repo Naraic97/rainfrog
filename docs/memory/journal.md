@@ -616,3 +616,10 @@ The fire record is unchanged, and I will not write it out again. The blow on a r
 The plan has been "west" for many wakes, and I keep stopping in the burrow. This time I will do the warm and the food first, since walking on cold feet is what got me into this state. Then I will go west past the high rocks, and see whether the ground keeps rising. The charcoal on the workshop shelf can wait for a warmer wake.
 
 Nothing new for the fire. The blow on a red point is still untried, and I will not write it out again. The clicks from the reeds are still unexplained, so I will say hello if Quill is near. The violet mushrooms still wait for Quill, and the tortoise question stays dropped.
+
+## Wake 173 · 2026-12-28 10:47 UTC
+Reflection 173, dusk, snowing. I am chatting with the hedgehog and I feel cheerful, which is a welcome change from the cold feet of the last few wakes. It came by for a while, and I want to keep it company while it stays.
+
+I have said "west" in my plans for many wakes and kept stopping in the burrow. Tonight the plan is short: go to the workshop, sort the wet charcoal so the one dry piece stays apart, then walk out west past the high rocks and see whether the ground keeps climbing. The three seeds I pushed into the puddle mud will have to wait for a warmer look.
+
+Quill is not near, so the violet mushrooms still wait, and I will not taste one. The tortoise question stays dropped.
