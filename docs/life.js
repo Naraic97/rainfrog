@@ -492,7 +492,7 @@ export function weatherInfo(w) {
 export const snowing = (w) => !!w && (w.kind === 'snow' || (w.kind === 'storm' && Number(w.tempC) <= 1)); // a storm in the cold brings snow and not rain
 export function weatherSentence(w) {
   const i = weatherInfo(w);
-  return i ? `${i.word}, ${Math.round(i.tempC)}°C${windWord(w) ? `, ${windWord(w)}` : ''}` : null;
+  return i ? `${i.kind === 'storm' && snowing(i) ? 'snowstorm' : i.word}, ${Math.round(i.tempC)}°C${windWord(w) ? `, ${windWord(w)}` : ''}` : null;
 }
 // the wind, in a word, if there is enough of it to feel
 export const windWord = (w) => { const k = Number(w && w.windKmh) || 0; return k >= 55 ? 'a gale' : k >= 38 ? 'very windy' : k >= 24 ? 'windy' : k >= 12 ? 'a light breeze' : ''; };
@@ -1222,12 +1222,16 @@ export const stayKind = (text) => (STAYS.find(([, re]) => re.test(String(text ||
 const doorSpot = () => ({ x: HOME.x - HOME.ox * 1.45, z: HOME.z - HOME.oz * 1.45 }), bedSpot = () => ({ x: HOME.x - HOME.ox * 0.95, z: HOME.z - HOME.oz * 0.95 });
 // he is sitting right in the mouth of the burrow, half out of it, and not further in
 export const inMouth = (p) => inHome(p) && (HOME.x - p.x) * HOME.ox + (HOME.z - p.z) * HOME.oz > 1.2;
+function doorDescription(s) {
+  const w = weatherInfo(s.weather) || {};
+  return `sitting in the mouth of the burrow, ${snowing(w) ? 'watching the snow' : w.wet ? 'watching the rain' : daylight(s.t) < 0.25 ? 'looking out at the dark' : 'looking out'}`;
+}
 export function stayPlan(s, what, idle = false, put = false) {
-  const I = s.indoors || {}, w = weatherInfo(s.weather) || {}, chill = Number.isFinite(s.chill) ? s.chill : 70;
+  const I = s.indoors || {}, chill = Number.isFinite(s.chill) ? s.chill : 70;
   if (what === 'pack' && !(I.pack || []).length && !put) what = 'sit';
   if (what === 'think' && idle && !I.read) what = 'sit';
   const doing = { pack: put ? 'putting his things away in the burrow' : 'looking over what he is carrying', bed: I.bed ? `turning over ${I.bed} where he sleeps` : 'smoothing the earth where he sleeps', think: I.read ? `sitting in the burrow, thinking over what he read in ${I.read}` : 'sitting in the burrow, thinking',
-    door: `sitting in the mouth of the burrow, ${w.kind === 'snow' ? 'watching the snow' : w.wet ? 'watching the rain' : daylight(s.t) < 0.25 ? 'looking out at the dark' : 'looking out'}`, sit: 'sitting quietly in the burrow', lie: 'lying still at the back of the burrow, to get warm' }[what];
+    door: doorDescription(s), sit: 'sitting quietly in the burrow', lie: 'lying still at the back of the burrow, to get warm' }[what];
   return { what, doing, at: what === 'door' ? doorSpot() : what === 'bed' ? bedSpot() : { x: HOME.x, z: HOME.z }, face: what === 'door' ? { x: HOME.x - HOME.ox * 8, z: HOME.z - HOME.oz * 8 } : what === 'bed' ? homeSpot('bed') : null, minutes: idle ? 4 : chill < warmTo(s) ? STAY_COLD_MIN : STAY_MIN };
 }
 // left to himself he takes one or another of them, and not the one he has just done
@@ -1639,7 +1643,7 @@ export function pose(state, now) {
     ...(seg.use === 'stay' ? { stay: seg.what } : {}),
     mode: seg.use === 'stay' ? { pack: 'tinker', bed: 'tinker', door: 'look', think: 'think' }[seg.what] || 'sit' : seg.use === 'work' && seg.act ? (seg.act === 'make' ? 'sit' : 'place') : modes[seg.use] || 'sit',
     ...(seg.hold ? { hold: seg.hold, act: seg.act } : {}), u: Math.min(1, Math.max(0, (now - seg.start) / Math.max(1, seg.end - seg.start))),
-    label: seg.doing,
+    label: seg.use === 'stay' && seg.what === 'door' ? doorDescription(state) : seg.doing,
     text: seg.text && now - seg.start < (seg.use === 'say' ? seg.end - seg.start : 9000) ? seg.text : null,
     sleeping: seg.use === 'sleep',
     use: seg.use,
