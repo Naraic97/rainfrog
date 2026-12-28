@@ -183,7 +183,14 @@ export function broadcast(band, topic, r, ctx = {}) {
 const BBC_POOL = { bbc_radio_four_extra: 26173715, bbc_radio_fourfm: 55057080, bbc_radio_two: 74208725, bbc_6music: 81827798 };
 // the BBC keeps some programmes for the UK. A listener who is in the UK can have the UK sending; anywhere else it is refused, and the one for the world is used
 export const homeFeed = (url) => { const b = /^https:\/\/lsn\.lv\/bbcradio\.m3u8\?station=(\w+)/.exec(url || ''); return b ? `https://lsn.lv/bbcradio.m3u8?station=${b[1]}&bitrate=320000&uk=1` : null; };
+// other addresses of the long wave stations, for when the usual one does not answer
+const SPARE = {
+  'https://icecast.radiofrance.fr/franceinter-midfi.mp3': ['https://icecast.radiofrance.fr/franceinter-hifi.aac', 'https://stream.radiofrance.fr/franceinter/franceinter_hifi.m3u8'],
+  'https://stream.europe1.fr/europe1.mp3': ['https://europe1.lmn.fm/europe1.mp3'],
+  'https://live-icy.gss.dr.dk/A/A03H.mp3': ['https://drliveradio2.akamaized.net/hls/live/2118698/p1/masterab.m3u8'],
+};
 export function alternates(url) {
+  if (SPARE[url]) return SPARE[url];
   if (/musicradio\.com\/LBCLondon$/.test(url || '')) return ['https://media-ssl.musicradio.com/LBCUK', 'https://media-ssl.musicradio.com/LBC973MP3Low']; if (/planetradio\.co\.uk\/net2national\.aac$/.test(url || '')) return ['https://stream-mz.planetradio.co.uk/net2national.mp3', 'https://stream-al.planetradio.co.uk/net2national.aac'];
   const b = /^https:\/\/lsn\.lv\/bbcradio\.m3u8\?station=(\w+)/.exec(url || ''); if (b && BBC_POOL[b[1]]) return [`https://as-hls-ww-live.akamaized.net/pool_${BBC_POOL[b[1]]}/live/ww/${b[1]}/${b[1]}.isml/${b[1]}-audio%3d96000.norewind.m3u8`];
   const m = /^https:\/\/ice\d\.somafm\.com\/([\w-]+?)-\d+-(?:mp3|aac)$/.exec(url || '');
@@ -396,7 +403,7 @@ export function makeRadioAudio() {
         const t = tries[i++];
         try {
           const mine = shared || new Audio(); el = mine; if (mine === shared) sharedOwner = T; mine.onerror = null; mine.volume = 0.75; mine.preload = 'none';
-          // the BBC's stations are HLS playlists: Safari and iPhones play them as they are, other browsers need a small helper
+          // the BBC's stations, and some others, are HLS playlists: Safari and iPhones play them as they are, other browsers need a small helper
           const needsHls = /\.m3u8(\?|$)/i.test(t.url) && !(mine.canPlayType && mine.canPlayType('application/vnd.apple.mpegurl'));
           if (!needsHls) mine.src = t.url;
           const mark = i; // which try this is, so a late error from an earlier one is ignored
