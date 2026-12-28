@@ -24,6 +24,7 @@ function newborn(dir) {
 function freshRepo() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'frog-'));
   for (const d of ['docs', 'engine', 'offerings']) fs.cpSync(path.join(REPO, d), path.join(dir, d), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'docs/config.json'), '{ "mindUrl": "http://127.0.0.1:9" }'); // never the real frog, who is out there and has lived
   newborn(dir);
   return dir;
 }

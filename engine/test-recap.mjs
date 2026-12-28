@@ -74,6 +74,7 @@ test('he is told until he has written his notes, and his notes are only ever cha
   const s = http.createServer((q, r) => { r.setHeader('Content-Type', 'application/json'); r.end(JSON.stringify({ now, sim: life.initialState(ago(1), 1337, ['cafe']), events, thoughts: [], pad: { typed } })); });
   await new Promise((r) => s.listen(0, r)); const port = s.address().port;
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'recap-')); for (const k of ['docs', 'engine', 'offerings']) fs.cpSync(path.join(REPO, k), path.join(d, k), { recursive: true });
+  fs.writeFileSync(path.join(d, 'docs/config.json'), '{ "mindUrl": "http://127.0.0.1:9" }'); // never the real frog, who is out there and has lived
   const M = (f) => path.join(d, 'docs/memory', f), told = /You pushed 2 of your clay things back/;
   fs.writeFileSync(M('state.json'), JSON.stringify({ born: '2026-12-18', wakes: 20, name: 'Moss', at: ago(60) })); fs.writeFileSync(M('notes.md'), '- Does firm clay go soft again?\n'); fs.rmSync(M('moments.json'), { force: true });
   try {
