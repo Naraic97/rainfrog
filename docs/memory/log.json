@@ -5946,5 +5946,33 @@
    "tall grey bird"
   ],
   "unlocked": []
+ },
+ {
+  "n": 170,
+  "at": "2026-12-28T04:45:43.435Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "seconds": 4,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Squeak piggy squeak",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 170, 04:45 UTC, island dusk. I am in the mouth of the burrow with the storm still going and the cold in my feet. My last plan said \"explore\" with no direction, which is why it did nothing. This time it says west.\n\nThe six pieces of charcoal are still wet and black in my pack. I will set them on the workshop shelf under the roof, apart from the one dry piece, and then head west past the high rocks to see whether the ground climbs. I have had that thought for many wakes now, so this time I will put the direction in the plan.\n\nIf the clicking in the reeds was Quill, I would like to say hello on the way. I am a bit flat and would welcome some company.\n\nThe fire record has not changed. The blow on a red point is still untried. The violet mushrooms still wait for Quill, and I will not taste one.",
+  "plan": [
+   "use workshop",
+   "explore"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "maps",
+   "charcoal",
+   "friction fire"
+  ],
+  "unlocked": []
  }
 ]

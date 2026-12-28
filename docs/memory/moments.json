@@ -100,5 +100,35 @@
   "kind": "feeling",
   "label": "began to shiver",
   "text": "It is in his feet and working upward."
+ },
+ {
+  "t": 1798427896818.135,
+  "kind": "walk",
+  "label": "having a look round, some way west",
+  "text": null
+ },
+ {
+  "t": 1798428739341,
+  "kind": "feeling",
+  "label": "began to shiver",
+  "text": "It is in his feet and working upward."
+ },
+ {
+  "t": 1798430687195.5378,
+  "kind": "walk",
+  "label": "having a look round, some way west",
+  "text": null
+ },
+ {
+  "t": 1798432431048.2102,
+  "kind": "walk",
+  "label": "having a look round, by the six pieces of charcoal",
+  "text": null
+ },
+ {
+  "t": 1798432473031,
+  "kind": "make",
+  "label": "went to where six pieces of charcoal lay in the ash and gathered it up",
+  "text": "Six pieces of charcoal: wet and black, coming off on everything."
  }
 ]

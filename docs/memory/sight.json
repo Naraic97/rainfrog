@@ -1,28 +1,28 @@
 {
-  "at": 1798425733576,
+  "at": 1798432983912,
   "x": 6.97,
   "z": -5.81,
   "yaw": 2.27,
   "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "A pale grey egg-shaped blob sits in the middle of the view, with a tan cup-like object with a loop on the left. Orange-brown leaf-like pieces cover the ground in the foreground. The wall behind has dark carved drawings of a bowl, a glass, and a mound.",
-    "to your right": "Mostly a dark brown wall and a curved grey-brown ledge fill this view. Orange-brown leaf-like pieces are piled at the bottom left and bottom right corners.",
-    "behind you": "Through an arched opening in a dark stone wall, you can see a grassy area with a small hill. Bare brown trees, dark green evergreens, and a small wooden structure stand on the hill. The sky is pale white, and grey rocks sit on the left edge.",
-    "to your left": "A glass dome sits on a brown base on a tan ledge. Inside it are a small green tree with a yellow top, white specks, and a blue patch at the bottom. A faint branch-like drawing shows on the dark wall behind."
+    "ahead": "A large pale grey egg-shaped mound sits in the middle of the view, with a heap of orange-brown leafy shapes in the foreground. Behind it, a flat brown ledge runs across, with a small cup-like bowl with a handle on the left. The walls are brown with faint dark outlines drawn on them.",
+    "to your right": "A low, curved brown wall or ledge runs across the view on the left and middle. A heap of orange-brown leafy shapes fills the bottom edge. Behind is a dim brown wall, and the whole picture is mostly brown.",
+    "behind you": "Through an arched brown opening, a snowy scene shows under a dark blue sky with small white dots that look like snowflakes or stars. A white dome-shaped hut with a round dark doorway stands in the snow, with green conifers and a few bare thin trees beside it. The ground is white with small tufts of grass poking up.",
+    "to your left": "A glass globe sits on a dark brown base on a ledge on the right. Inside is a small green tree with a yellow tip and some white specks, above a blue-grey base. A heap of orange-brown leafy shapes is at the bottom edge, and faint branch-like lines are drawn on the wall behind."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "A flat grey oval stone lies on green grass in the middle of the view, close to you. Small dark rocks, round green bushes, and yellow flowers are scattered around it. Pale tall trunks stand in the background, and a woven brown mound sits at the right edge."
+      "text": "This close-up shows a flat, pale grey oval disc lying in the snow in the centre. Snow-covered green bushes, grey rocks, and a few pale birch-like trunks surround it. A round woven basket with a dark stick sticks out at the right edge, and the lower part of the picture is plain white snow."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A golden ring lies on the grass, with a cluster of grey stones beside it on the left. A small pale lump sits just above the ring. A grey stone structure with a small glowing light stands at the left edge, and green bushes and tall trunks fill the background."
+      "text": "A round ring with a golden-tan rim lies flat on the snow in the centre. A few small dark rocks and a small bowl-like shape sit near it, and a little pale mound lies just behind. A grey stone structure with a roof on posts stands at the upper left, with snow-dusted bushes and bare trunks further back."
     }
   ]
 }

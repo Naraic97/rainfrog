@@ -1,27 +1,15 @@
 {
- "t": 1798425832180,
+ "t": 1798433143535,
  "pos": {
-  "name": "the burrow",
   "x": 6.97,
-  "z": -5.81,
-  "uses": {
-   "nap": {
-    "doing": "napping in the burrow",
-    "minutes": 30,
-    "cooldown": 90,
-    "restores": {
-     "rest": 35,
-     "comfort": 10
-    }
-   }
-  }
+  "z": -5.81
  },
  "yaw": 2.265675706419477,
  "needs": {
-  "belly": 50.028284636881445,
-  "rest": 80.80989085432623,
-  "social": 23.683814263056995,
-  "curiosity": 98.35512777777777,
+  "belly": 80.35900273407238,
+  "rest": 68.95296220006745,
+  "social": 23.784208849951494,
+  "curiosity": 99.25568030632856,
   "comfort": 100
  },
  "cooldowns": {
@@ -32,7 +20,7 @@
   "wander": 1798411374407.309,
   "think": 1798420035116.4172,
   "workshop:workbench": 1798425216691.2102,
-  "bugpatch:feed": 1798427324532.5225,
+  "bugpatch:feed": 1798435656502.1638,
   "cafe:browse": 1798363176583.126,
   "greet:v332985": 1798130866265.7139,
   "greet:quill": 1798165328937.4507,
@@ -42,9 +30,9 @@
   "burrow:nap": 1798245529443.631,
   "shrine:offerings": 1798401230256.5396,
   "touch:cmxudcq9e": 1798146048015.2517,
-  "explore": 1798426028779.3613,
+  "explore": 1798429397150.3765,
   "stray:southeast": 1798663344862.4094,
-  "stray": 1798443333779.3613,
+  "stray": 1798446702150.3765,
   "stray:east": 1798906113615.7244,
   "stray:north": 1798901478768.6743,
   "puddle:soak": 1798367072083.1902,
@@ -56,7 +44,7 @@
   "nook:readbook": 1798366431566.6868,
   "stray:southwest": 1798710586454.0747,
   "shore:comb": 1798224939942.2556,
-  "burrow:in": 1798424424115.027,
+  "burrow:in": 1798434562416.174,
   "greet:v333011": 1798271519456.5881,
   "stray:northeast": 1798813133516.05,
   "greet:v333018": 1798312469179.4229,
@@ -69,33 +57,30 @@
   "greet:fr29972849": 1798382811957.2422,
   "greet:v333032": 1798388056227.7275,
   "ridge:lookout": 1798404147244.8284,
-  "stray:west": 1798943723779.3613,
-  "heath:pick": 1798417612240.1619,
+  "stray:west": 1798947092150.3765,
+  "heath:pick": 1798432034372.0078,
   "greet:v333038": 1798418774642.3926,
-  "greet:v333040": 1798428648530.8118
+  "greet:v333040": 1798428648530.8118,
+  "greet:fr29973747": 1798437934543.843
  },
  "queue": [
-  {
-   "a": "use",
-   "place": "bugpatch"
-  },
   {
    "a": "use",
    "place": "workshop"
   },
   {
-   "a": "walk",
-   "to": "some way west"
+   "a": "explore",
+   "dir": "west"
   }
  ],
  "recent": [
-  "use:workshop",
+  "use:bugpatch",
+  "go",
   "go",
   "explore",
   "go",
-  "use:workshop",
-  "explore",
-  "use:workshop",
+  "go",
+  "go",
   "go"
  ],
  "act": {
@@ -103,44 +88,49 @@
   "place": "burrow",
   "segs": [
    {
-    "k": "do",
-    "start": 1798425573375.2102,
-    "end": 1798426053375.2102,
-    "at": {
-     "name": "the burrow",
+    "k": "walk",
+    "start": 1798433082416.174,
+    "end": 1798433083624.5073,
+    "from": {
      "x": 6.97,
-     "z": -5.81,
-     "uses": {
-      "nap": {
-       "doing": "napping in the burrow",
-       "minutes": 30,
-       "cooldown": 90,
-       "restores": {
-        "rest": 35,
-        "comfort": 10
-       }
-      }
-     }
+     "z": -5.81
+    },
+    "to": {
+     "x": 5.856210137381787,
+     "z": -4.881575451676927
+    }
+   },
+   {
+    "k": "do",
+    "start": 1798433083624.5073,
+    "end": 1798433563624.5073,
+    "at": {
+     "x": 5.856210137381787,
+     "z": -4.881575451676927
     },
     "planned": 480000,
     "use": "stay",
-    "what": "lie",
+    "what": "door",
     "place": "burrow",
-    "doing": "lying still at the back of the burrow, to get warm",
+    "doing": "sitting in the mouth of the burrow, watching the rain",
+    "face": {
+     "x": 0.8249524821064105,
+     "z": -0.6876576644244254
+    },
     "restores": {
-     "comfort": 10
+     "comfort": 10,
+     "curiosity": 5
     },
     "cooldownKey": "burrow:in",
     "cooldownMs": 1500000
    }
   ],
-  "start": 1798425573375.2102,
-  "end": 1798426053375.2102,
+  "start": 1798433082416.174,
+  "end": 1798433563624.5073,
   "intent": {
    "a": "stay",
-   "what": "lie",
-   "minutes": 8,
-   "warmup": true
+   "what": "door",
+   "said": "warming up and listening to the storm"
   }
  },
  "seed": 1337,
@@ -154,16 +144,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798425781115,
-  "kind": "rain",
-  "code": 61,
-  "tempC": 1.1,
-  "rainMm": 1.57,
-  "windKmh": 19,
+  "at": 1798432541149,
+  "kind": "storm",
+  "code": 95,
+  "tempC": 0.5,
+  "rainMm": 4.83,
+  "windKmh": 22,
   "windFrom": 211,
   "cloud": 100,
   "day": true,
-  "humidity": 85,
+  "humidity": 98,
   "own": true
  },
  "things": [
@@ -197,7 +187,7 @@
    "z": -11.681,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798425781115,
+   "watered": 1798433088426,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -592,14 +582,14 @@
    "z": 5.26,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798425781115,
+   "watered": 1798433088426,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 126.81432688781445,
+   "grown": 127.91035649104312,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798425781115,
+   "grownAt": 1798433088426,
    "sawLook": "a small bush of thin upright shoots, too young to spare more than one or two",
    "bitten": 2
   },
@@ -1917,15 +1907,15 @@
   "doing": null
  },
  "ate": [
-  "shallows",
-  "bugpatch",
   "heath",
   "berrybush",
+  "heath",
+  "bugpatch",
   "heath",
   "bugpatch"
  ],
  "fireAt": null,
- "chill": 36,
+ "chill": 65,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -1938,7 +1928,7 @@
   "heath",
   "lake"
  ],
- "strain": 34,
+ "strain": 27,
  "walls": [
   {
    "x": -4.16,
@@ -1983,22 +1973,14 @@
   "moth": 38,
   "owl": 5,
   "mouse": 46,
-  "toad": 17,
+  "toad": 24,
   "snail": 21
  },
- "stray": {
-  "id": "fr29973747",
-  "kind": "toad",
-  "friend": true,
-  "x": -9.03,
-  "z": 0.33,
-  "start": 1798424851479,
-  "end": 1798427090653.909
- },
- "rainAt": 1798425718395,
+ "stray": null,
+ "rainAt": 1798432966437,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798425347087,
+  "at": 1798432473031,
   "words": [
    "uneasy"
   ]
@@ -2011,27 +1993,28 @@
    "p94",
    "p92",
    "p93",
-   "p69"
+   "p69",
+   "w19"
   ],
   "bed": "the flat mat of crisp oak leaves pressed",
   "damp": false,
   "read": null
  },
- "stayed": "lie",
+ "stayed": "door",
  "names": {
   "stream": "the running water"
  },
  "spaced": 1,
  "trod": {
-  "0,-1": 1798425573375.2102,
-  "-2,0": 1798424916691.2102,
+  "0,-1": 1798433082416.174,
+  "-2,0": 1798432565143.9639,
   "1,-2": 1798395220840.3538,
-  "-1,0": 1798421924532.5225,
+  "-1,0": 1798430256502.1638,
   "-1,-2": 1798400930256.5396,
   "0,0": 1798377256227.7275,
   "1,-1": 1798382019599.7996,
   "0,1": 1798352795418.867,
-  "-2,-2": 1798409440537,
+  "-2,-2": 1798427985971.2734,
   "-3,0": 1798410683563.0425,
   "-2,-1": 1798417848530.8118,
   "-1,1": 1798417596338.0789,
@@ -2042,12 +2025,12 @@
   "0,-2": 1798385376625.2314,
   "3,0": 1798387723615.7244,
   "-1,-1": 1798422975638.636,
-  "-1,-3": 1798392246646.0273,
+  "-1,-3": 1798432521851.3254,
   "-2,-4": 1798392379084.597,
-  "-4,-1": 1798425056224.9631,
+  "-4,-1": 1798428724928.745,
   "-5,-1": 1798425333779.3613,
-  "-3,-2": 1798409476347.0815,
-  "-4,-2": 1798409513347.0815,
+  "-3,-2": 1798428022386.9368,
+  "-4,-2": 1798428059386.9368,
   "-4,0": 1798410894407.309
  },
  "skills": [
@@ -2256,5 +2239,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798425840603
+ "plannedAt": 1798433148910
 }

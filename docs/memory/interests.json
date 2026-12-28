@@ -4,11 +4,11 @@
    "key": "charcoal",
    "name": "charcoal",
    "strength": 3,
-   "why": "Dry charcoal leaves a mark, and there may be more lying in the ash at the burnt tree. The dry piece stays apart from the wet ones on the shelf.",
+   "why": "Dry charcoal leaves a mark. The wet pieces are going on the shelf to dry, apart from the one dry piece.",
    "first": 113,
    "firstAt": "2026-12-24 14:03 UTC",
-   "last": 169,
-   "mentions": 31,
+   "last": 170,
+   "mentions": 32,
    "history": [
     [
      113,
@@ -133,6 +133,10 @@
     [
      169,
      3
+    ],
+    [
+     170,
+     3
     ]
    ]
   },
@@ -231,8 +235,8 @@
    "why": "I can only draw the island from places I have walked to. Going west to look from higher ground, so I can place the places against each other.",
    "first": 158,
    "firstAt": "2026-12-27 10:40 UTC",
-   "last": 169,
-   "mentions": 12,
+   "last": 170,
+   "mentions": 13,
    "history": [
     [
      158,
@@ -281,6 +285,10 @@
     [
      169,
      2
+    ],
+    [
+     170,
+     2
     ]
    ]
   },
@@ -291,8 +299,8 @@
    "why": "Four flames so far, all from the notch. The blow on a red point is still untried.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 169,
-   "mentions": 35,
+   "last": 170,
+   "mentions": 36,
    "history": [
     [
      134,
@@ -432,6 +440,10 @@
     ],
     [
      169,
+     2
+    ],
+    [
+     170,
      2
     ]
    ]
@@ -5081,17 +5093,17 @@
   {
    "text": "find out whether there is higher ground to the west, and look out from it",
    "first": 165,
-   "last": 169
+   "last": 170
   },
   {
    "text": "dry the wet charcoal on the workshop shelf, apart from the dry piece",
    "first": 165,
-   "last": 169
+   "last": 170
   },
   {
    "text": "find out who made the clicks and the low note in the reeds, and say hello if it is Quill",
    "first": 169,
-   "last": 169
+   "last": 170
   }
  ],
  "pastWants": [

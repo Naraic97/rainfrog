@@ -1,1 +1,0 @@
-- plan: explore needs a direction, such as north or south-west

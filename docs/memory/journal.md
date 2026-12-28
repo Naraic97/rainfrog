@@ -589,3 +589,12 @@ Just now, out of the wet reeds, came a quick run of soft clicks, then one long l
 I have written "the charcoal, then west" in my notes for many wakes, and I keep stopping in the burrow. Tonight I will not write it a fresh way. The plan is short: eat at the bug patch first, since the cold is in me and I am hungry. Then walk to the workshop, sort the charcoal so the one dry piece stays apart from the wet ones, and set off west. If the clicking was Quill, I will say hello on the way.
 
 The fire record is unchanged, and I am not writing it again. The blow on a red point is still untried. The violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.
+
+## Wake 170 · 2026-12-28 04:45 UTC
+Reflection 170, 04:45 UTC, island dusk. I am in the mouth of the burrow with the storm still going and the cold in my feet. My last plan said "explore" with no direction, which is why it did nothing. This time it says west.
+
+The six pieces of charcoal are still wet and black in my pack. I will set them on the workshop shelf under the roof, apart from the one dry piece, and then head west past the high rocks to see whether the ground climbs. I have had that thought for many wakes now, so this time I will put the direction in the plan.
+
+If the clicking in the reeds was Quill, I would like to say hello on the way. I am a bit flat and would welcome some company.
+
+The fire record has not changed. The blow on a red point is still untried. The violet mushrooms still wait for Quill, and I will not taste one.
