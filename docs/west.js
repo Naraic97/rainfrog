@@ -1,16 +1,16 @@
 // The land behind the high ridge: the open heath with the leaning stone, the lake with its two brooks and the old alder, and the rough ground all along the coast from there round to the wood
 // and the marsh. Plain scenery from fixed seeds, given as it lies now (terrain.js has the shape of the ground). The frog cannot change this file.
-import { nearestLast, thins } from './thinned.js?v=20261221zzzzzzzzzzzzr';
-import { windy } from './breeze.js?v=20261221zzzzzzzzzzzzr';
-import { PLACES } from './life.js?v=20261221zzzzzzzzzzzzr';
-import { waterMaterial, withDepth } from './water.js?v=20261221zzzzzzzzzzzzr';
-import { inland, narrow } from './widen.js?v=20261221zzzzzzzzzzzzr';
-import { strip, runs } from './stream.js?v=20261221zzzzzzzzzzzzr';
-import { foliage } from './handmade.js?v=20261221zzzzzzzzzzzzr';
-import { leafOn } from './leaves.js?v=20261221zzzzzzzzzzzzr';
-import { makePeak, onPeak } from './peak.js?v=20261221zzzzzzzzzzzzr';
-import { TREES } from './trees.js?v=20261221zzzzzzzzzzzzr';
-import { heightAt, streamAt, lakeOut, brookAt, BROOKS, LAKE, ISLET, HEATH, LEANER, ALDER } from './terrain.js?v=20261221zzzzzzzzzzzzr';
+import { nearestLast, thins } from './thinned.js?v=20261221zzzzzzzzzzzzs';
+import { windy } from './breeze.js?v=20261221zzzzzzzzzzzzs';
+import { PLACES } from './life.js?v=20261221zzzzzzzzzzzzs';
+import { waterMaterial, withDepth } from './water.js?v=20261221zzzzzzzzzzzzs';
+import { inland, narrow } from './widen.js?v=20261221zzzzzzzzzzzzs';
+import { strip, runs } from './stream.js?v=20261221zzzzzzzzzzzzs';
+import { foliage } from './handmade.js?v=20261221zzzzzzzzzzzzs';
+import { leafOn } from './leaves.js?v=20261221zzzzzzzzzzzzs';
+import { makePeak, onPeak } from './peak.js?v=20261221zzzzzzzzzzzzs';
+import { TREES } from './trees.js?v=20261221zzzzzzzzzzzzs';
+import { heightAt, streamAt, lakeOut, brookAt, BROOKS, LAKE, ISLET, HEATH, LEANER, ALDER } from './terrain.js?v=20261221zzzzzzzzzzzzs';
 const near = (x, z, p) => Math.hypot(x - p.x, z - p.z), ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // the thin sandy ways over the heath: they come up from under the ridge, meet by the leaning stone and go on toward the sea and down to the brook
 const WAYS = [[[-26.8, -4.4], [-31.4, -5], [HEATH.x, HEATH.z], [-38.7, -7.2], [-39.9, -10]], [[HEATH.x, HEATH.z], [-37.3, -1.6], [-35.5, 0.8], [-35.2, 3.6]], [[-38.7, -7.2], [-35.9, -9.4], [-33.1, -11]]];

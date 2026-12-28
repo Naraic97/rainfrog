@@ -7,7 +7,7 @@ import { readEnd } from './bookshelf.js';
 import { keepGifts, allGifts } from './giftlog.js';
 import * as life from '../../docs/life.js';
 import * as mindmod from '../../engine/mind.mjs';
-import { ask, addLesson, loadHealth, healthSnapshot, fillLooks, restoreClay, slumpTile, tryStep, pondStep, wildStep, gearOf, tidyClay, tidyCreations, seeBytes, addPicture, MAX_PICTURE_B64, TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, addGift, refreshWeather, grantItem, answerWish, diaryDue, writeDiary, browseStep, offerFirstCall, wakeDue, dispatchWake, dreamStep } from './brain.js';
+import { ask, addLesson, loadHealth, healthSnapshot, fillLooks, restoreClay, slumpTile, tryStep, pondStep, wildStep, gearOf, tidyClay, tidyCreations, seeBytes, addPicture, MAX_PICTURE_B64, TICK_MS, emptyMind, tick, adoptWakePlan, shouldThink, think, publicState, HEALTH, addGift, refreshWeather, grantItem, answerWish, diaryDue, writeDiary, browseStep, offerFirstCall, wakeDue, dispatchWake, dreamStep } from './brain.js';
 import { wildFrogStep } from './wildfrog.js';
 import { lookBack } from './trip.js';
 import { worldStep } from './worldstep.js';
@@ -18,6 +18,7 @@ import { journeyPublic } from './journey.js';
 import { folkTalk } from './minds.js';
 import { leaner } from './lean.js';
 import { run, runAsync, mend, fit } from './steady.js';
+import { noteStore } from './gauge.js';
 import { drawStep, artWeather } from './art.js';
 import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead, quillReflect, tidyBench, routeNotes, whisperFrog, WHISPER } from './quill.js';
 import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep, designOwnStep, handThingStep, followWant, overhearWant, overhearNote, followHear, followNote, followEnd, buildStep, shrineStep } from './workshop.js';
@@ -94,7 +95,7 @@ export class Frog {
       const err = await dispatchWake(this.env);
       m = { ...m, lastDispatchAt: now, wakeDispatch: { at: now, error: err } };
     }
-    const cfg = { maxPerDay: Number(this.env.MAX_THINKS_PER_DAY) || 120 };
+    const cfg = { maxPerDay: Number(this.env.MAX_THINKS_PER_DAY) || 120, idleEvery: this.env.IDLE_THINK_EVERY_MIN };
     if (allowThink && (this.env.GEMINI_API_KEY || this.env.ANTHROPIC_API_KEY) && shouldThink(sim, m, now, cfg)) {
       const base = this.env.PAGES_BASE;
       const [interests, found, journal, sightFile] = await Promise.all([
@@ -137,6 +138,7 @@ export class Frog {
     await slot('tidying', (a, b) => tidyCreations(fillLooks(tidyBench(slumpTile(restoreClay(tidyClay(a, b, now), now), now), now))));
     // look it all over before it is kept
     { const g = mend(sim, m, now); sim = g.sim; m = g.m; const f = fit(m); m = { ...f.m, bytes: f.size }; }
+    try { noteStore(HEALTH, m, now); } catch (e) { console.error('his memory was not measured this time', e); }
     m = { ...m, health: healthSnapshot() };
     await s.put('sim', sim);
     await s.put('mind', m);

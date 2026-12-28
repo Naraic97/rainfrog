@@ -27,6 +27,7 @@ function newborn(dir) {
 function freshGitRepo(things = {}) { // things: what stands on the island already, since nothing new comes out of a reflection
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'frogsmoke-'));
   for (const d of ['docs', 'engine', 'offerings']) fs.cpSync(path.join(REPO, d), path.join(dir, d), { recursive: true, filter: (s) => !s.includes('node_modules') });
+  fs.writeFileSync(path.join(dir, 'docs/config.json'), '{ "mindUrl": "http://127.0.0.1:9" }'); // never the real frog, who is out there and has lived
   newborn(dir);
   for (const [f, text] of Object.entries(things)) { fs.mkdirSync(path.join(dir, 'docs/things'), { recursive: true }); fs.writeFileSync(path.join(dir, 'docs/things', f), text + '\n'); }
   if (Object.keys(things).length) fs.writeFileSync(path.join(dir, 'docs/things.json'), JSON.stringify({ things: Object.keys(things).map((f) => `things/${f}`) }) + '\n');

@@ -1,8 +1,8 @@
 // The frog's voice. docs/sounds.json holds sound recipes that the frog writes for itself once it has got good at something to do with sound.
 // This file turns the recipes into sound, safely: every number is clamped, it is quiet, and it only plays after a visitor switches sound on.
 // It cannot be changed by the frog. Pure apart from makeSound(), so the wake can use check() to tell the frog what is wrong with a recipe.
-import { growlSound } from './belly.js?v=20261221zzzzzzzzzzzzr';
-import { burstSound } from './unsteady.js?v=20261221zzzzzzzzzzzzr';
+import { growlSound } from './belly.js?v=20261221zzzzzzzzzzzzs';
+import { burstSound } from './unsteady.js?v=20261221zzzzzzzzzzzzs';
 export const LIMITS = { sounds: 16, notes: 12, dur: 3, at: 4, fmin: 20, fmax: 6000 };
 export const WAVES = ['sine', 'triangle', 'square', 'sawtooth', 'noise'];
 // what a sound can be made of grows with how good it is at sound (level 1 to 5)

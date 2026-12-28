@@ -94,13 +94,13 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
 
 // The Quill tab: everything about the hedgehog in one place. What he is doing, how he and the frog get on, what he is into,
 // what he has been thinking, what they have said to each other, and what you have said to him.
-import * as life from './life.js?v=20261221zzzzzzzzzzzzr';
-import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221zzzzzzzzzzzzr';
+import * as life from './life.js?v=20261221zzzzzzzzzzzzs';
+import { voiceSupported, voiceOn, setVoice } from './voice.js?v=20261221zzzzzzzzzzzzs';
 // what he did with a thing in it can be seen again (quillwatch.js), which is only fetched when it is asked for
 const WATCHED = ['hunt', 'follow', 'count', 'swim', 'froth', 'watch', 'dig', 'nosey', 'sort'];
 export function watchButton(el, d, ago) {
   if (!d.sc && !WATCHED.includes(d.kind)) return null; const b = el('button', 'more', 'Watch it'); b.type = 'button'; b.dataset.key = `quill|${d.at}`; b.setAttribute('aria-label', `Watch it: ${d.what}`);
-  b.addEventListener('click', async () => { b.disabled = true; try { const { watchQuill } = await import('./quillwatch.js?v=20261221zzzzzzzzzzzzr'); if (!watchQuill(d, ago(d.at))) b.textContent = 'It cannot be shown here'; } finally { b.disabled = false; } }); return b;
+  b.addEventListener('click', async () => { b.disabled = true; try { const { watchQuill } = await import('./quillwatch.js?v=20261221zzzzzzzzzzzzs'); if (!watchQuill(d, ago(d.at))) b.textContent = 'It cannot be shown here'; } finally { b.disabled = false; } }); return b;
 }
 export function renderQuillTab(view, L, el, ago, ctx = {}) {
   view.replaceChildren();
@@ -272,8 +272,36 @@ export function renderTastes(view, L, el) {
   view.append(d);
 }
 
+// where the tokens go: what each kind of asking costs, what a thought is made of, what set the thoughts off, and how big his memory is (worker/src/gauge.js)
+const LIST = { 'claude-haiku-5-5': { in: 0.1, kept: 0.01, put: 0.2, out: 0.5 }, 'claude-sonnet-5-6': { in: 2, kept: 0.1, put: 4, out: 10 } };
+export const costOf = (x, p) => (p ? (Math.max(0, x.i - (x.r || 0) - (x.w || 0)) * p.in + (x.r || 0) * p.kept + (x.w || 0) * p.put + x.o * p.out) / 1e6 : 0);
+const short = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(2)}m` : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(Math.round(n))), money = (x) => (x > 0 && x < 0.01 ? 'under 1c' : `$${x.toFixed(2)}`), part = (a, b) => (b ? `${Math.round((100 * a) / b)}%` : '0%');
+export function spendingLines(h, log = []) {
+  const prices = h.prices || LIST, days = Object.keys(h.tokens || {}).sort().slice(-3).reverse(), out = [];
+  for (const day of days) {
+    const jobs = Object.entries(h.tokens[day]).map(([k, x]) => { const [job, model] = k.split('|'); return { job, model, ...x, cost: costOf(x, prices[model]) }; }).sort((a, b) => b.cost - a.cost), sum = (f) => jobs.reduce((a, j) => a + (f(j) || 0), 0), lines = [];
+    lines.push(`${sum((j) => j.n)} calls, about ${money(sum((j) => j.cost))}. Read ${short(sum((j) => j.i))} tokens (${part(sum((j) => j.r), sum((j) => j.i))} remembered from before), wrote ${short(sum((j) => j.o))}.`);
+    for (const j of jobs) lines.push(`${j.job}: ${j.n} calls, ${money(j.cost)}, ${short(j.i / j.n)} read and ${short(j.o / j.n)} written each${j.r ? `, ${part(j.r, j.i)} remembered` : ''}${j.c ? `, ${j.c} cut off at the limit` : ''} (${j.model.replace('claude-', '')})`);
+    const sat = (Array.isArray(log) ? log : []).filter((x) => x && x.tokens && String(x.at).startsWith(day));
+    if (sat.length) { const i = sat.reduce((a, x) => a + (x.tokens.i || 0), 0), o = sat.reduce((a, x) => a + (x.tokens.o || 0), 0); lines.push(`Not in the total above, sitting down to write: ${sat.length} times, ${short(i / sat.length)} read and ${short(o / sat.length)} written each.`); }
+    const g = (h.gauge || {})[day];
+    if (g && g.n) {
+      const all = Object.values(g.chars || {}).reduce((a, b) => a + b, 0);
+      lines.push(`What a thought is made of, over ${g.n} thoughts: ${Object.entries(g.chars || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${part(n, all)}`).join(', ')}.${g.of ? ` ${part(g.same, g.of)} was word for word as in the thought before.` : ''}`);
+      lines.push(`What set them off: ${Object.entries(g.why || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ')}. Nothing had happened since the last one: ${g.quiet || 0}.`);
+    }
+    if (g && g.habit) lines.push(`Done without asking: ${Object.entries(g.habit).map(([k, n]) => `${k} ${n}`).join(', ')}.`);
+    if (g && g.store) lines.push(`His memory: ${short(g.store.all)} letters of the 1.3m where the oldest is let go. Most room: ${Object.entries(g.store.most).slice(0, 5).map(([k, n]) => `${k} ${short(n)}`).join(', ')}.`);
+    out.push({ day, lines });
+  }
+  return out;
+}
+function spending(d, h, el, log) {
+  for (const { day, lines } of spendingLines(h, log)) { const x = el('details', 'quiet'); x.append(el('summary', '', `${day}: ${lines[0]}`)); for (const l of lines.slice(1)) x.append(el('p', 'quiet', l)); d.append(x); }
+}
+
 // how the model calls are going today: which are failing, what answered, how many were made
-export function renderHealth(view, L, el) {
+export function renderHealth(view, L, el, log = []) {
   const h = L && L.health;
   if (!h || !h.day) return;
   const d = el('div', 'entry'); d.append(el('h2', '', 'HOW THINGS ARE RUNNING'));
@@ -284,5 +312,6 @@ export function renderHealth(view, L, el) {
   for (const [k, e] of errs) d.append(el('p', '', `${k}: ${e.msg}`));
   const models = Object.entries(h.models || {}).map(([k, v]) => `${k}: ${v}`).join(' · ');
   if (models) d.append(el('p', 'quiet', `Answered by ${models}`));
+  spending(d, h, el, log);
   view.append(d);
 }
