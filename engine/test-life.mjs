@@ -174,6 +174,25 @@ test('instinct does not fire for a need that is fine, nor loop when the place is
   assert.ok(!advance(none, T0 + 2 * MIN).events.some((e) => e.kind === 'instinct'), 'all the food is on cooldown: no loop');
 });
 
+test('pressing physical needs and a warm-up are not displaced by automatic restlessness', () => {
+  const s = fresh(['cafe']);
+  s.needs = { ...s.needs, belly: 14, curiosity: 0, social: 0 };
+  s.queue = [{ a: 'think', text: 'about the bow' }];
+  const hungry = advance(s, T0 + 1000).state;
+  assert.equal(hungry.act.why, 'belly');
+  assert.equal(hungry.queue[0].a, 'think');
+  const cold = fresh(['cafe']);
+  cold.pos = { x: PLACES.burrow.x, z: PLACES.burrow.z };
+  cold.needs = { ...cold.needs, social: 0, curiosity: 0, comfort: 5 };
+  cold.chill = 24; cold.weather = { kind: 'storm', tempC: -1, windKmh: 35 };
+  cold.queue = [{ a: 'stay', what: 'lie', minutes: 8, warmup: true }, { a: 'think', text: 'about the bow' }];
+  const inHome = advance(cold, T0 + 1000).state;
+  assert.equal(inHome.act.kind, 'stay');
+  assert.equal(inHome.queue[0].a, 'think', 'his own plan waits behind the warm-up');
+  const warm = advance({ ...cold, chill: 80, queue: [] }, T0 + 1000).state;
+  assert.ok(['comfort', 'curiosity', 'social'].includes(warm.act.why), 'the softer instincts still work when he is warm');
+});
+
 test('with nothing to do it potters about: it moves and visits places instead of sitting', () => {
   let s = fresh();
   s.needs = { belly: 75, rest: 75, social: 75, curiosity: 75, comfort: 75 };

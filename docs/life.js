@@ -1323,8 +1323,12 @@ const FEELING = { belly: 'hungry', rest: 'worn out', comfort: 'uncomfortable', c
 
 function instinct(s) {
   let worst = null;
+  // An urgent need for food or rest comes before an automatic diversion for loneliness or restlessness.
+  // While shivering and sheltering, do not let those automatic diversions undo the body's warm-up.
+  // His own plans remain available; he can still choose to make, investigate or see someone.
+  const sheltering = coldOf(s) >= 1 && (inHome(s.pos) || (s.queue || []).some((q) => q.warmup));
   for (const [need, limit] of Object.entries(INSTINCT)) {
-    if (s.needs[need] >= limit) continue;
+    if (s.needs[need] >= limit || (sheltering && ['comfort', 'curiosity', 'social'].includes(need))) continue;
     let best = null;
     // somebody is here: that is where a lonely animal goes, before any letter box
     if (need === 'social') { const v = callerAt(s, s.t); if (v && v.kind !== 'beetle' && !refusal(s, { a: 'greet', idle: true })) best = { score: companyOf(s, v.kind), intent: { a: 'greet' } }; }
@@ -1338,8 +1342,8 @@ function instinct(s) {
       if (!best || score > best.score) best = { score, intent };
     }
     if (!best) continue;
-    const deficit = (limit - s.needs[need]) / limit;
-    if (!worst || deficit > worst.deficit) worst = { deficit, intent: best.intent, need };
+    const deficit = (limit - s.needs[need]) / limit, priority = need === 'belly' || need === 'rest' ? 1 : 0;
+    if (!worst || priority > worst.priority || (priority === worst.priority && deficit > worst.deficit)) worst = { deficit, priority, intent: best.intent, need };
   }
   return worst;
 }

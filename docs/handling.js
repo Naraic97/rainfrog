@@ -22,15 +22,18 @@ export function makeHandling(THREE, scene, build) {
   const floor = (h) => ((h.y || 0) > 0 || Math.hypot(h.x - HOME.x, h.z - HOME.z) < HOME.r ? heightAt(HOME.x, HOME.z) + HOME.lift + (h.y || 0.04) : heightAt(h.x, h.z)) + liftOf(h);
   return {
     // returns how his body is held, and the id of what should not be seen lying there yet
-    update(t, h, p, frog, heading) {
+    update(t, h, p, frog, heading, landing = null) {
       const key = h ? `${h.id}|${h.at}` : null;
       if (key !== cur) { if (g) scene.remove(g); g = null; rest = null; cur = key; since = t; if (h) { g = build(h.item || { id: h.id, name: '' }); g.visible = false; scene.add(g); } }
       const s = handlingAt(h, p, doneId === key); if (s.done) doneId = key; if (!g) return s;
       g.visible = s.show || !!s.ground;
       g.userData.inHands = !s.ground && s.k > 0.5; if (g.visible) {
-        to.set(h.x, floor(h) - (s.sink || 0) * 0.12, h.z); at.set(frog.x + Math.sin(heading) * 1.16, frog.y + 0.2 + Math.sin(t * 5) * 0.012 * (p.mode === 'walk' ? 3 : 1), frog.z + Math.cos(heading) * 0.86);
+        if (landing && h.act === 'put') to.copy(landing.position); else to.set(h.x, floor(h) - (s.sink || 0) * 0.12, h.z); at.set(frog.x + Math.sin(heading) * 1.16, frog.y + 0.2 + Math.sin(t * 5) * 0.012 * (p.mode === 'walk' ? 3 : 1), frog.z + Math.cos(heading) * 0.86);
         const k = s.ground ? 0 : s.k; g.position.lerpVectors(to, at, k); g.position.y += Math.sin(k * Math.PI) * 0.12;
         const out = h.act === 'pick' ? 1 : ease((t - since) / 1.1); g.scale.setScalar(Math.max(0.01, out)); g.rotation.y = heading + (h.act === 'plant' ? 0 : 0.3); g.rotation.z = (s.sink || 0) * 1.25 * (h.act === 'plant' ? 1 : 0);
+        if (landing && h.act === 'put') { // approach the very same position, scale and orientation as the shelf item
+          g.scale.lerp(landing.scale, 1 - k); turned.copy(g.quaternion); g.quaternion.slerpQuaternions(landing.quaternion, turned, k);
+        }
         if (h.act === 'pick' && k < 1) { // on the ground it keeps still while he turns about, and only comes round to him as he lifts it
           if (!rest) { const was = g.position.clone(), now = g.quaternion.clone(), a = liesTurned(h), open = !liftOf(h) && !Number(h.y) && heightAt(h.x, h.z) > -0.08 && Math.hypot(h.x - HOME.x, h.z - HOME.z) >= HOME.r; if (open) settle(THREE, g, h.x, h.z, a, isStiff((h.item || {}).name)); else g.rotation.set(0, a, 0); rest = { q: g.quaternion.clone(), y: open ? g.position.y : to.y }; g.position.copy(was); g.quaternion.copy(now); }
           turned.copy(g.quaternion); g.quaternion.slerpQuaternions(rest.q, turned, k); g.position.y += (rest.y - to.y) * (1 - k);
