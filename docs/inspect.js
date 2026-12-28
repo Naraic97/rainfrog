@@ -1,6 +1,6 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
-import { renderPad } from './croakpad.js?v=20261221zzzzzzzzzzzzm';
+import { renderDesk } from './croakpad.js?v=20261221zzzzzzzzzzzzm';
 import { bodyFirst } from './bodyfirst.js?v=20261221zzzzzzzzzzzzm';
 import * as life from './life.js?v=20261221zzzzzzzzzzzzm';
 import { growth } from './growth.js?v=20261221zzzzzzzzzzzzm';
@@ -216,7 +216,7 @@ function draw() {
     quoteOf(body, n1, F.said, 'Nothing about it so far.'); quoteOf(body, n2, F.quillSaid, 'Nothing about it so far.'); company(body);
   } else if (isTarget) {
     const t = targetInfo(mode);
-    body.append(el('h3', '', t.title));
+    if (mode !== 'pad:computer') body.append(el('h3', '', t.title));
     if (t.art) { const c = document.createElement('canvas'); c.width = 560; c.height = 420; c.style.cssText = 'width:100%;border-radius:10px;margin:4px 0 6px;display:block'; try { paint(c, t.art, false); body.append(c); } catch { /* no picture then */ } }
     if (t.model) { const c = portrait(`it:${t.model.key}:${((t.model.model && t.model.model.parts) || []).length}${t.model.model && (t.model.model.rope || t.model.model.pot || t.model.model.lump || t.model.model.bit) ? JSON.stringify(t.model.model.rope || t.model.model.pot || t.model.model.lump || t.model.model.bit) : ''}${sizeSig(t.model.model)}`, () => buildModel(THREE, t.model.model, 1, t.model.name || '')); if (c) body.append(c); }
     if (t.grown) { const c = portrait(`it:plant-${t.grown}`, () => growing(t.grown)); if (c) body.append(c); }
@@ -225,7 +225,7 @@ function draw() {
     for (const [head, list] of [['Good', t.good], ['Not so good', t.bad]]) if ((list || []).length) { body.append(el('h4', '', head)); for (const x of list) body.append(el('p', '', `${x}.`)); }
     if (t.table) { body.append(el('h4', '', t.table[0])); for (const [k, v] of t.table[1]) body.append(row(k, v)); }
     for (const [head, list] of t.groups || []) { body.append(el('h4', '', `${head} (${list.length})`)); if (list.length) chips(body, list); else body.append(el('p', 'quiet', 'Nothing just now.')); }
-    if (mode === 'pad:computer') { const files = el('div'); renderPad(files, live || {}, el, ago, draw); body.append(files); return; }
+    if (mode === 'pad:computer') { const screen = el('div'); renderDesk(screen, live || {}, el, ago, draw); body.append(screen); return; }
     if ((t.inside || []).length) { body.append(el('h4', '', 'In here')); chips(body, t.inside); }
     else if (mode === 'place:burrow') body.append(el('p', 'quiet', 'Nothing is in here yet but him.'));
     if (t.back) chips(body, [[t.back[0], `‹ ${t.back[1]}`]]);
