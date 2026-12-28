@@ -1,14 +1,122 @@
 {
  "interests": [
   {
+   "key": "higher ground to the west",
+   "name": "higher ground to the west",
+   "strength": 3,
+   "why": "I have seen the high rocks, but not what lies past them to the west, and I want to know if the ground keeps climbing.",
+   "first": 171,
+   "firstAt": "2026-12-28 06:46 UTC",
+   "last": 172,
+   "mentions": 2,
+   "history": [
+    [
+     171,
+     3
+    ],
+    [
+     172,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "strawberry rain frog calls",
+   "name": "Strawberry rain frog calls",
+   "strength": 3,
+   "why": "I have only words about them, and I want to compare them with my croak.",
+   "first": 34,
+   "firstAt": "2026-12-20 05:16 UTC",
+   "last": 39,
+   "mentions": 6,
+   "history": [
+    [
+     34,
+     4
+    ],
+    [
+     35,
+     4
+    ],
+    [
+     36,
+     4
+    ],
+    [
+     37,
+     3
+    ],
+    [
+     38,
+     3
+    ],
+    [
+     39,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "sounds rain frog call",
+   "name": "sounds: rain frog call",
+   "strength": 3,
+   "why": "I want to match my own call to a real one.",
+   "first": 10,
+   "firstAt": "2026-12-18 23:49 UTC",
+   "last": 39,
+   "mentions": 10,
+   "history": [
+    [
+     10,
+     3
+    ],
+    [
+     17,
+     3
+    ],
+    [
+     33,
+     4
+    ],
+    [
+     34,
+     4
+    ],
+    [
+     35,
+     4
+    ],
+    [
+     36,
+     4
+    ],
+    [
+     36,
+     3
+    ],
+    [
+     37,
+     3
+    ],
+    [
+     38,
+     3
+    ],
+    [
+     39,
+     3
+    ]
+   ]
+  },
+  {
    "key": "charcoal",
    "name": "charcoal",
-   "strength": 3,
-   "why": "Dry charcoal leaves a mark. The wet pieces go on the shelf to dry, apart from the one dry piece.",
+   "strength": 2,
+   "why": "Dry charcoal leaves a mark. The wet pieces are waiting on the shelf.",
    "first": 113,
    "firstAt": "2026-12-24 14:03 UTC",
-   "last": 171,
-   "mentions": 33,
+   "last": 172,
+   "mentions": 34,
    "history": [
     [
      113,
@@ -141,177 +249,9 @@
     [
      171,
      3
-    ]
-   ]
-  },
-  {
-   "key": "higher ground to the west",
-   "name": "higher ground to the west",
-   "strength": 3,
-   "why": "I keep meaning to see the island from the high rocks, and I want to place the places against each other.",
-   "first": 171,
-   "firstAt": "2026-12-28 06:46 UTC",
-   "last": 171,
-   "mentions": 1,
-   "history": [
-    [
-     171,
-     3
-    ]
-   ]
-  },
-  {
-   "key": "strawberry rain frog calls",
-   "name": "Strawberry rain frog calls",
-   "strength": 3,
-   "why": "I have only words about them, and I want to compare them with my croak.",
-   "first": 34,
-   "firstAt": "2026-12-20 05:16 UTC",
-   "last": 39,
-   "mentions": 6,
-   "history": [
-    [
-     34,
-     4
     ],
     [
-     35,
-     4
-    ],
-    [
-     36,
-     4
-    ],
-    [
-     37,
-     3
-    ],
-    [
-     38,
-     3
-    ],
-    [
-     39,
-     3
-    ]
-   ]
-  },
-  {
-   "key": "sounds rain frog call",
-   "name": "sounds: rain frog call",
-   "strength": 3,
-   "why": "I want to match my own call to a real one.",
-   "first": 10,
-   "firstAt": "2026-12-18 23:49 UTC",
-   "last": 39,
-   "mentions": 10,
-   "history": [
-    [
-     10,
-     3
-    ],
-    [
-     17,
-     3
-    ],
-    [
-     33,
-     4
-    ],
-    [
-     34,
-     4
-    ],
-    [
-     35,
-     4
-    ],
-    [
-     36,
-     4
-    ],
-    [
-     36,
-     3
-    ],
-    [
-     37,
-     3
-    ],
-    [
-     38,
-     3
-    ],
-    [
-     39,
-     3
-    ]
-   ]
-  },
-  {
-   "key": "maps",
-   "name": "maps",
-   "strength": 2,
-   "why": "I can only draw the island from places I have walked to.",
-   "first": 158,
-   "firstAt": "2026-12-27 10:40 UTC",
-   "last": 171,
-   "mentions": 14,
-   "history": [
-    [
-     158,
-     2
-    ],
-    [
-     159,
-     2
-    ],
-    [
-     160,
-     3
-    ],
-    [
-     161,
-     2
-    ],
-    [
-     162,
-     2
-    ],
-    [
-     162,
-     2
-    ],
-    [
-     164,
-     2
-    ],
-    [
-     165,
-     2
-    ],
-    [
-     166,
-     2
-    ],
-    [
-     167,
-     2
-    ],
-    [
-     168,
-     2
-    ],
-    [
-     169,
-     2
-    ],
-    [
-     170,
-     2
-    ],
-    [
-     171,
+     172,
      2
     ]
    ]
@@ -323,8 +263,8 @@
    "why": "Four flames so far. The blow on a red point is still untried.",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 171,
-   "mentions": 37,
+   "last": 172,
+   "mentions": 38,
    "history": [
     [
      134,
@@ -473,6 +413,10 @@
     [
      171,
      2
+    ],
+    [
+     172,
+     2
     ]
    ]
   },
@@ -483,13 +427,9 @@
    "why": "Quill is one, and I want to know more about how they live out in the dark.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 171,
-   "mentions": 103,
+   "last": 172,
+   "mentions": 104,
    "history": [
-    [
-     123,
-     2
-    ],
     [
      124,
      2
@@ -645,6 +585,10 @@
     [
      171,
      2
+    ],
+    [
+     172,
+     2
     ]
    ]
   },
@@ -655,8 +599,8 @@
    "why": "Its minerals may be worth keeping. Wet ash soaks into clay, so it stays away from the pot.",
    "first": 160,
    "firstAt": "2026-12-27 16:42 UTC",
-   "last": 171,
-   "mentions": 10,
+   "last": 172,
+   "mentions": 11,
    "history": [
     [
      160,
@@ -697,6 +641,10 @@
     [
      171,
      2
+    ],
+    [
+     172,
+     2
     ]
    ]
   },
@@ -707,13 +655,9 @@
    "why": "Waiting for Quill to say which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 171,
-   "mentions": 49,
+   "last": 172,
+   "mentions": 50,
    "history": [
-    [
-     126,
-     3
-    ],
     [
      127,
      3
@@ -869,21 +813,9 @@
     [
      171,
      2
-    ]
-   ]
-  },
-  {
-   "key": "straight lines over dips",
-   "name": "Straight lines over dips",
-   "strength": 2,
-   "why": "the snail with the chipped shell talked about it",
-   "first": 170,
-   "firstAt": "2026-12-28 06:46 UTC",
-   "last": 170,
-   "mentions": 1,
-   "history": [
+    ],
     [
-     170,
+     172,
      2
     ]
    ]
@@ -895,8 +827,8 @@
    "why": "The fire at the front needs dry sticks through the wet.",
    "first": 131,
    "firstAt": "2026-12-25 18:31 UTC",
-   "last": 169,
-   "mentions": 32,
+   "last": 172,
+   "mentions": 33,
    "history": [
     [
      131,
@@ -1024,6 +956,94 @@
     ],
     [
      169,
+     2
+    ],
+    [
+     172,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "maps",
+   "name": "maps",
+   "strength": 2,
+   "why": "I can only draw the island from places I have walked to.",
+   "first": 158,
+   "firstAt": "2026-12-27 10:40 UTC",
+   "last": 171,
+   "mentions": 14,
+   "history": [
+    [
+     158,
+     2
+    ],
+    [
+     159,
+     2
+    ],
+    [
+     160,
+     3
+    ],
+    [
+     161,
+     2
+    ],
+    [
+     162,
+     2
+    ],
+    [
+     162,
+     2
+    ],
+    [
+     164,
+     2
+    ],
+    [
+     165,
+     2
+    ],
+    [
+     166,
+     2
+    ],
+    [
+     167,
+     2
+    ],
+    [
+     168,
+     2
+    ],
+    [
+     169,
+     2
+    ],
+    [
+     170,
+     2
+    ],
+    [
+     171,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "straight lines over dips",
+   "name": "Straight lines over dips",
+   "strength": 2,
+   "why": "the snail with the chipped shell talked about it",
+   "first": 170,
+   "firstAt": "2026-12-28 06:46 UTC",
+   "last": 170,
+   "mentions": 1,
+   "history": [
+    [
+     170,
      2
     ]
    ]
@@ -5143,27 +5163,22 @@
  ],
  "wants": [
   {
-   "text": "Get to the high rocks and look west for higher ground, then look out from it.",
-   "first": 165,
-   "last": 171
+   "text": "Walk west past the high rocks and see whether the ground keeps climbing.",
+   "first": 172,
+   "last": 172
   },
   {
-   "text": "Dry the wet charcoal on the workshop shelf, apart from the dry piece.",
+   "text": "Sort the wet charcoal on the workshop shelf, keeping the one dry piece apart.",
    "first": 165,
-   "last": 171
+   "last": 172
   },
   {
    "text": "Find out who made the clicks and the low note in the reeds, and say hello if it is Quill.",
    "first": 169,
-   "last": 171
+   "last": 172
   }
  ],
  "pastWants": [
-  {
-   "text": "to see how the soft leather keeps its feel as it dries",
-   "first": 95,
-   "last": 105
-  },
   {
    "text": "to set the soft clay lump beside the clay face, out of the wet, and see whether it stays firm without heat",
    "first": 103,
@@ -5258,6 +5273,11 @@
    "text": "a dry pot for ash, kept away from the wet clay wall",
    "first": 162,
    "last": 164
+  },
+  {
+   "text": "Get to the high rocks and look west for higher ground, then look out from it.",
+   "first": 165,
+   "last": 171
   }
  ]
 }

@@ -1,271 +1,6 @@
 {
  "events": [
   {
-   "t": 1798422975638.636,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798423009900,
-   "kind": "workshop",
-   "label": "tidied the bench, with nothing new to work on",
-   "text": null
-  },
-  {
-   "t": 1798423465701.0552,
-   "kind": "go",
-   "place": "ridge",
-   "label": "having a look around at the high ridge",
-   "text": null
-  },
-  {
-   "t": 1798423506550.0747,
-   "kind": "explore",
-   "place": null,
-   "label": "having a slow look round, a long way from home",
-   "text": null
-  },
-  {
-   "t": 1798423684010,
-   "kind": "feeling",
-   "label": "began to shiver",
-   "text": "It is in his feet and working upward."
-  },
-  {
-   "t": 1798423795545.4434,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798423866274.4373,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "looking over what he is carrying",
-   "text": null
-  },
-  {
-   "t": 1798424358766,
-   "kind": "feeling",
-   "label": "stopped shivering",
-   "text": null
-  },
-  {
-   "t": 1798424419419,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798424486271,
-   "kind": "workshop",
-   "label": "tidied the bench, with nothing new to work on",
-   "text": null
-  },
-  {
-   "t": 1798424851479,
-   "kind": "folk",
-   "label": "the toad with the yellow stripe came up out of the wet leaves, not far off",
-   "text": null
-  },
-  {
-   "t": 1798424916691.2102,
-   "kind": "explore",
-   "place": null,
-   "label": "stopping to look at the ground ahead",
-   "text": null
-  },
-  {
-   "t": 1798424982288,
-   "kind": "feeling",
-   "label": "began to shiver",
-   "text": "It is in his feet and working upward."
-  },
-  {
-   "t": 1798425333779.3613,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow, out of the cold",
-   "text": null
-  },
-  {
-   "t": 1798425347087,
-   "kind": "refused",
-   "text": "TRY: say what you are working with: things in your pack by id, like p1, or something out on the island by its name"
-  },
-  {
-   "t": 1798425347087,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798425414567,
-   "kind": "workshop",
-   "label": "tidied the bench, with nothing new to work on",
-   "text": null
-  },
-  {
-   "t": 1798425536103,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798425573375.2102,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "lying still at the back of the burrow, to get warm",
-   "text": null
-  },
-  {
-   "t": 1798425781115,
-   "kind": "wildfrog",
-   "label": "out of the wet reeds, a quick run of soft clicks, then one long low note that sags at the end",
-   "text": null
-  },
-  {
-   "t": 1798426053375.2102,
-   "kind": "refused",
-   "text": "you ate at the bug patch not long ago, and there is little left there until more comes"
-  },
-  {
-   "t": 1798426053375.2102,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798426111614,
-   "kind": "workshop",
-   "label": "tidied the bench, with nothing new to work on",
-   "text": null
-  },
-  {
-   "t": 1798426383321,
-   "kind": "weather",
-   "label": "it started to snow",
-   "text": null
-  },
-  {
-   "t": 1798426450426,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798426487698.2102,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798426879187,
-   "kind": "feeling",
-   "label": "stopped shivering",
-   "text": null
-  },
-  {
-   "t": 1798426879187,
-   "kind": "instinct",
-   "text": "feeling lonely, so it went to whoever had come by before carrying on"
-  },
-  {
-   "t": 1798426879187,
-   "kind": "greet",
-   "place": null,
-   "label": "with a toad that has come by",
-   "text": null
-  },
-  {
-   "t": 1798426944956,
-   "kind": "talk",
-   "label": "talked with the toad with the yellow stripe about old wood under the marsh",
-   "text": "Down in the dark mud, black wood lies where nobody remembers a tree."
-  },
-  {
-   "t": 1798427134543.843,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "turning over the flat mat of crisp oak leaves pressed where he sleeps",
-   "text": null
-  },
-  {
-   "t": 1798427869431.0142,
-   "kind": "go",
-   "place": "pond",
-   "label": "having a look around at the pond",
-   "text": null
-  },
-  {
-   "t": 1798427890818.135,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "hello, is that you, Quill?"
-  },
-  {
-   "t": 1798427896818.135,
-   "kind": "walk",
-   "place": null,
-   "label": "having a look round, some way west",
-   "text": null
-  },
-  {
-   "t": 1798427945487.665,
-   "kind": "use",
-   "place": "heath",
-   "label": "stopping for a breath on the way",
-   "text": null
-  },
-  {
-   "t": 1798428366525,
-   "kind": "weather",
-   "label": "the ground was going white",
-   "text": null
-  },
-  {
-   "t": 1798428434372.0078,
-   "kind": "explore",
-   "place": null,
-   "label": "having a slow look round, a long way from home",
-   "text": null
-  },
-  {
-   "t": 1798428702150.3765,
-   "kind": "go",
-   "place": "heath",
-   "label": "having a look around at the open heath",
-   "text": null
-  },
-  {
-   "t": 1798428724928.745,
-   "kind": "refused",
-   "text": "you only just came back from a long walk"
-  },
-  {
-   "t": 1798428724928.745,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow, out of the cold",
-   "text": null
-  },
-  {
-   "t": 1798428739341,
-   "kind": "feeling",
-   "label": "began to shiver",
-   "text": "It is in his feet and working upward."
-  },
-  {
    "t": 1798428875993.167,
    "kind": "stay",
    "place": "burrow",
@@ -783,6 +518,285 @@
    "t": 1798440266527,
    "kind": "weathered",
    "label": "went back to rain stone shelter, left by the pond, where the drips can be heard: it is wet on the outside",
+   "text": null
+  },
+  {
+   "t": 1798440514259,
+   "kind": "make",
+   "label": "chased tadpoles and beetles round the shallows and caught 7 of 20",
+   "text": null
+  },
+  {
+   "t": 1798440580214.6113,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch, crunching small beetles",
+   "text": null
+  },
+  {
+   "t": 1798440764042,
+   "kind": "feeling",
+   "label": "began to shiver",
+   "text": "It is in his feet and working upward."
+  },
+  {
+   "t": 1798440764042,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798440797463.1638,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "lying still at the back of the burrow, to get warm",
+   "text": null
+  },
+  {
+   "t": 1798441250452,
+   "kind": "feeling",
+   "label": "stopped shivering",
+   "text": null
+  },
+  {
+   "t": 1798441277463.1638,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "lying still at the back of the burrow, to get warm",
+   "text": null
+  },
+  {
+   "t": 1798441757463.1638,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798441794735.374,
+   "kind": "explore",
+   "place": null,
+   "label": "stopping to look at the ground ahead",
+   "text": null
+  },
+  {
+   "t": 1798441795634,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798441832842.8735,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, watching the snow",
+   "text": null
+  },
+  {
+   "t": 1798442314051.2068,
+   "kind": "play",
+   "place": null,
+   "label": "trying the small strung bow",
+   "text": null
+  },
+  {
+   "t": 1798442409924,
+   "kind": "music",
+   "label": "tapped about on the small strung bow to hear what it does",
+   "text": "It was damp and slack, and every sound in it was dull. Your hands got in each other's way, and it never came out twice alike."
+  },
+  {
+   "t": 1798442392806.2068,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798442409924,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, watching the snow",
+   "text": null
+  },
+  {
+   "t": 1798442891132.3333,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798443011132.3333,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798443047196.21,
+   "kind": "walk",
+   "place": null,
+   "label": "having a look round, some way west",
+   "text": null
+  },
+  {
+   "t": 1798443102162.1575,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798443128238.7537,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798443145672,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798443625672,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798443662944.2102,
+   "kind": "touch",
+   "place": null,
+   "label": "adding a stone to the cairn (look-out cairn)",
+   "text": null
+  },
+  {
+   "t": 1798443704883,
+   "kind": "weathered",
+   "label": "went back to a flat stone with a curl in it, lying by the hill: it is wet on the outside",
+   "text": null
+  },
+  {
+   "t": 1798443859716.5574,
+   "kind": "explore",
+   "place": null,
+   "label": "stopping to look at the ground ahead",
+   "text": null
+  },
+  {
+   "t": 1798444289410.4863,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798444361368.11,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"Charcoal: the six wet pieces go on the shelf to dry, the one dry piece stays apart.\""
+  },
+  {
+   "t": 1798444442077,
+   "kind": "feeling",
+   "label": "began to shiver",
+   "text": "It is in his feet and working upward."
+  },
+  {
+   "t": 1798444442077,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798444479349.2102,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "lying still at the back of the burrow, to get warm",
+   "text": null
+  },
+  {
+   "t": 1798444936325,
+   "kind": "feeling",
+   "label": "stopped shivering",
+   "text": null
+  },
+  {
+   "t": 1798444959349.2102,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "lying still at the back of the burrow, to get warm",
+   "text": null
+  },
+  {
+   "t": 1798445439349.2102,
+   "kind": "walk",
+   "place": null,
+   "label": "having a look round, some way west",
+   "text": null
+  },
+  {
+   "t": 1798445513440.3645,
+   "kind": "use",
+   "place": "ridge",
+   "label": "looking out from the high rocks",
+   "text": null
+  },
+  {
+   "t": 1798445936382.567,
+   "kind": "explore",
+   "place": null,
+   "label": "having a slow look round, a long way from home",
+   "text": null
+  },
+  {
+   "t": 1798446101079,
+   "kind": "feeling",
+   "label": "began to shiver",
+   "text": "It is in his feet and working upward."
+  },
+  {
+   "t": 1798446226905.3625,
+   "kind": "use",
+   "place": "heath",
+   "label": "eating small dark berries low down among the purple cushions",
+   "text": null
+  },
+  {
+   "t": 1798446588423.3853,
+   "kind": "use",
+   "place": "ridge",
+   "label": "looking out from the high rocks",
+   "text": null
+  },
+  {
+   "t": 1798446838465,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798446893355.2466,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "lying still at the back of the burrow, to get warm",
+   "text": null
+  },
+  {
+   "t": 1798447373355.2466,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "lying still at the back of the burrow, to get warm",
    "text": null
   }
  ]

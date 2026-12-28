@@ -1,28 +1,28 @@
 {
-  "at": 1798440221616,
-  "x": 9.63,
-  "z": -11.21,
-  "yaw": -2.02,
-  "near": "the pond",
+  "at": 1798447461676,
+  "x": 6.97,
+  "z": -5.81,
+  "yaw": 2.27,
+  "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "Dark blue-green water fills the lower part of the view, with a snowy white patch of land at the bottom right. Tall green reed stalks with brown tops stand along the bank, and a row of snowy bushes and white-capped pine trees sits beyond the water. On the left, a small hut glows with warm yellow lights under a dark starry sky.",
-    "to your right": "A dark blue pond stretches across the middle of the view, with a snowy bank behind it. Snow-topped pine trees and a round dark bush with red dots stand on the far side. A pale flat disc floats on the water to the right, and a small grey mound sits near the middle.",
-    "behind you": "Dark water spreads across the view, with pale flat discs floating on it. A large black shape with thin spiky legs floats in the lower middle, and a pale fish-like shape sits at the right edge. Bare brown trees and reeds line the snowy bank under a starry sky.",
-    "to your left": "A large green mound with a snowy top rises in the middle of the view, above a dark pond. A small lit building with warm lights stands at the right. A pink ball sits on a flat green disc, a white fluffy shape floats nearby, and dark round shapes drift on the water."
+    "ahead": "A pale grey egg-shaped lump floats in front of a curved brown ledge, with orange-brown leaves filling the bottom of the picture. To the left, a small wooden ring with a handle sits on the ledge, and a thin blue line lies along the ledge to the right. The dark walls behind have faint scratched drawings.",
+    "to your right": "A low curved brown wall runs across the middle, with a pale ledge along its top edge. Orange-brown leaves fill the bottom left and the dark rock walls rise behind.",
+    "behind you": "You are looking through a tall arch-shaped opening in the brown rock. Beyond it is a snowy outdoor scene with small bare and green trees, a brown mound, and a wooden fence on the right. White specks of snow are falling against a pale sky.",
+    "to your left": "On the right, a round glass ball sits on a brown base, with a tiny green tree and a small brown shape inside it. The ball holds blue-tinted material at its bottom. A dark bare branch is drawn on the wall behind it, and orange-brown leaves fill the foreground."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "Mostly flat, pale snow covers the ground. Small snowy green bushes sit in a loose group, with a dark tree trunk and a pale birch-like pole at the top left. A ring of brown sticks lies at the right edge, and a few thin red twigs stand near the middle."
+      "text": "This is mostly snow, with a few low mounds of green-leafed bushes, small grey pebbles, and thin brown sticks in the snow. A pale grey tree trunk stands at the top left and a patch of brown leaves sits at the top right. The snow in the foreground is empty."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "Snow covers the ground, with a flat pale ring marked in tan near the middle. A brown spiral shape with a small snail-like creature with antennae sits in the lower left. A wooden frame with a glowing lantern stands at the top left, and bare trunks and snowy bushes fill the background."
+      "text": "A small circle is pressed into the snow in the middle, and a little white dome with a brown rim sits inside it. Two small bumps of snow lie nearby. A grey wooden frame stands at the left, with green bushes and bare trunks behind the snow."
     }
   ]
 }

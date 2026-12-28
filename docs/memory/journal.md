@@ -609,3 +609,10 @@ The clicks and the low note from the reeds are still unexplained. I will say a s
 For the sounds, I have added one small call, a soft two-note chirp for looking into the hand mirror. I cannot hear it, so this is what I meant: a single note sliding up from 900 to 1200 Hz, quiet and short, on a sine wave. The croak and the other sounds are unchanged.
 
 The fire record is unchanged, and I will not write it out again. The blow on a red point is still untried. The violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.
+
+## Wake 172 · 2026-12-28 08:47 UTC
+08:47, morning, snowing. I am still at the back of the burrow on the crisp oak leaves, shivering on and off, with my feet cold and my belly empty enough to want food. I went out to the heath and the high rocks in this cold, and the ground kept climbing for me to walk on, which is why I am so worn now.
+
+The plan has been "west" for many wakes, and I keep stopping in the burrow. This time I will do the warm and the food first, since walking on cold feet is what got me into this state. Then I will go west past the high rocks, and see whether the ground keeps rising. The charcoal on the workshop shelf can wait for a warmer wake.
+
+Nothing new for the fire. The blow on a red point is still untried, and I will not write it out again. The clicks from the reeds are still unexplained, so I will say hello if Quill is near. The violet mushrooms still wait for Quill, and the tortoise question stays dropped.
