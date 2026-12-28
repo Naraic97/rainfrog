@@ -1186,7 +1186,7 @@ export function stayPlan(s, what, idle = false, put = false) {
 }
 // left to himself he takes one or another of them, and not the one he has just done
 export function quietChoice(s) {
-  const I = s.indoors || {}, all = ['door', 'door', 'sit', 'sit', ...((I.pack || []).length ? ['pack'] : []), ...(I.damp ? ['bed'] : []), ...(I.read ? ['think', 'think'] : [])], cold = Number.isFinite(s.warmTo) && s.chill < s.warmTo, some = all.filter((k) => k !== s.stayed && !(cold && k === 'door')); return some[Math.floor(rnd(s.seed, s.t, 71) * some.length)];
+  const I = s.indoors || {}, all = ['door', 'door', 'sit', 'sit', ...((I.pack || []).length ? ['pack'] : []), ...(I.damp ? ['bed'] : []), ...(I.read ? ['think', 'think'] : [])], cold = Number.isFinite(s.warmTo) && s.chill < s.warmTo, some = all.filter((k) => k !== s.stayed && !(cold && k === 'door')); return some.length ? some[Math.floor(rnd(s.seed, s.t, 71) * some.length)] : 'sit';
 }
 
 // the weather nudges where it likes to be: out in the wet, in the burrow when it is cold
