@@ -55,11 +55,19 @@ export function noteReindex(h, p, now) {
 // Count-only progress for the private historical recovery; no source IDs or memory text.
 export function noteBackfill(h, p, now) {
   const d = today(h, dayOf(now));
-  d.backfill = { status: ['running','retry','done'].includes(p.status) ? p.status : 'unknown' };
-  for (const k of ['epoch','copies','checkedCopies','skippedCopies','scanned','imported','existing','active','fromTries','indexWrites','failures','oldest','newest','doneAt']) d.backfill[k] = p[k] == null ? null : num(p[k]);
+  d.backfill = { status: ['running','retry','done','waiting'].includes(p.status) ? p.status : 'unknown' };
+  for (const k of ['epoch','copies','retainedCopies','mapCopies','legacyBarriers','checkedCopies','skippedCopies','scanned','imported','existing','active','fromTries','indexWrites','failures','oldest','newest','doneAt']) d.backfill[k] = p[k] == null ? null : num(p[k]);
 }
 
 // dollars for a million tokens, as listed in December 2026. MODEL_PRICES (JSON, the same shape) puts others in their place without touching the code.
 // in: read fresh, kept: read from what was remembered, put: put by for an hour, out: written
 export const PRICES = { 'claude-haiku-5-5': { in: 0.1, kept: 0.01, put: 0.2, out: 0.5 }, 'claude-sonnet-5-6': { in: 2, kept: 0.1, put: 4, out: 10 } };
 export function pricesFrom(env) { try { const own = JSON.parse((env && env.MODEL_PRICES) || '{}'); return own && typeof own === 'object' && !Array.isArray(own) ? { ...PRICES, ...own } : PRICES; } catch { return PRICES; } }
+
+// Counts only: never publish the recalled words or search cues.
+export function noteRecall(h, r, now) {
+  const d=today(h,dayOf(now));
+  const mode=['waiting','dry-run','active'].includes(r.mode)?r.mode:'unknown';
+  const old=d.recall||{};
+  d.recall={mode,checks:num(old.checks)+1,matches:num(old.matches)+num(r.matches)};
+}

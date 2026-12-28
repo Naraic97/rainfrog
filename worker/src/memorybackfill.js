@@ -2,10 +2,10 @@
 // One pass of the copies present when recovery begins, oldest first before retention removes them.
 // No public snapshots (which have no trustworthy epoch), conversations, reading or model calls.
 import { archiveKey } from './memoryarchive.js';
-import { INDEX, epochOf, experienceText, addPostings } from './memoryrecall.js';
+import { INDEX, epochOf, experienceText, addPostings, recall } from './memoryrecall.js';
 import { keepGoes } from './knowhow.js';
 
-export const BACKFILL_PREFIX = 'memory-backfill:v1:', BACKFILL_EVERY = 60_000, BACKFILL_SCAN = 64, BACKFILL_BATCH = 8;
+export const BACKFILL_PREFIX = 'memory-backfill:v2:', BACKFILL_EVERY = 60_000, BACKFILL_SCAN = 64, BACKFILL_BATCH = 8;
 const DAYS = 30 * 86400_000, MAX_SAVES = 24, MAX_RECORD = 8192;
 const stamp = (r) => r?.at ?? r?.t;
 const validTime = (at, start, end) => Number.isSafeInteger(at) && at >= start && at <= end;
@@ -21,22 +21,47 @@ export function candidates(saved, at) {
   return [...array(saved.lessons).map(record => ({kind:'lessons',record,source:'lessons'})), ...goes.map(record => ({kind:'goes',record,source:'goes'})), ...derived.map(record => ({kind:'goes',record,source:'tries'}))]
     .filter(({kind,record}) => validTime(stamp(record), saved.started, at) && experienceText(kind,record).trim() && (kind !== 'goes' || record.did.trim() && record.end.trim()) && new TextEncoder().encode(JSON.stringify(record)).length <= MAX_RECORD);
 }
-const view = (p, epoch, status) => ({ epoch, status, copies: p.copies, checkedCopies: p.copy, skippedCopies: p.skippedCopies, scanned: p.scanned, imported: p.imported, existing: p.existing, active: p.active, fromTries: p.fromTries, indexWrites: p.indexWrites, failures: p.failures, oldest: p.oldest, newest: p.newest, doneAt: p.doneAt });
+// The first deployed code for the two map migrations used the same 'before' label
+// as restore. Match only those documented deployment windows AND the unmigrated
+// snapshot / migrated current flags. All other legacy markers remain barriers.
+// Workflow runs 52022454741 (spaced), 52379405867 (stretched).
+const LEGACY_MAP = [
+  { flag:'spaced', from:Date.parse('2026-12-26T23:06:00Z'), to:Date.parse('2026-12-26T23:15:00Z') },
+  { flag:'stretched', from:Date.parse('2026-12-28T20:29:00Z'), to:Date.parse('2026-12-28T20:40:00Z') }
+];
+async function mapCopy(storage, source, m, epoch) {
+  if (source.reason === 'map-spaced' || source.reason === 'map-stretched') return true;
+  if (source.reason || epoch !== 0) return false;
+  const window = LEGACY_MAP.find(w => m[w.flag] && validTime(source.at,w.from,w.to));
+  if (!window) return false;
+  const old = await storage.get(`save:${source.id}:mind`);
+  return !!old && old.started === m.started && goodEpoch(old,epoch) && !old[window.flag];
+}
+const validId = id => typeof id === 'string' && /^s[a-z0-9]+$/.test(id);
+const checkpoint = m => `${BACKFILL_PREFIX}${epochOf(m)}:${m.started}`;
+const view = (p, epoch, status) => ({ epoch, status, copies: p.copies, retainedCopies:p.retainedCopies, mapCopies:p.mapCopies, legacyBarriers:p.legacyBarriers, checkedCopies: p.copy, skippedCopies: p.skippedCopies, scanned: p.scanned, imported: p.imported, existing: p.existing, active: p.active, fromTries: p.fromTries, indexWrites: p.indexWrites, failures: p.failures, oldest: p.oldest, newest: p.newest, doneAt: p.doneAt });
 
 export async function backfillStep(storage, m, now, enabled) {
   if (!enabled || INDEX !== 'memory-index:v2:' || !validTime(m?.started, 1, now)) return null;
   const epoch = epochOf(m); if (!goodEpoch(m, epoch)) return null;
-  const key = `${BACKFILL_PREFIX}${epoch}:${m.started}`;
+  const key = checkpoint(m);
   let p = await storage.get(key);
-  if (!p) {
-    const all = array(await storage.get('saves'));
-    // Before epoch tracking was introduced, restores still kept a 'before' copy. Do
-    // not assume older epoch-zero saves belong to the surviving branch across it.
-    const legacyCut = epoch === 0 ? Math.max(0,...all.filter(s => s?.why === 'before' && validTime(s.at,m.started,now)).map(s=>s.at)) : 0;
-    const saves = all.filter(s => s?.why === 'time' && typeof s.id === 'string' && /^s[a-z0-9]+$/.test(s.id) && validTime(s.at, Math.max(m.started, now-DAYS, legacyCut+1), now)).sort((a,b) => a.at-b.at).slice(0,MAX_SAVES).map(({id,at}) => ({id,at}));
-    p = { saves, copies:saves.length, copy:0, offset:0, skippedCopies:0, scanned:0, imported:0, existing:0, active:0, fromTries:0, indexWrites:0, failures:0, oldest:null, newest:null, doneAt:null, nextAt:0 };
+  if (!p || (!p.copies && now >= p.nextAt)) {
+    const all = array(await storage.get('saves')).filter(s => validId(s?.id) && validTime(s.at,m.started,now));
+    const maps = new Set(), barriers = [];
+    for (const source of all.filter(s=>s.why==='before')) {
+      if (await mapCopy(storage,source,m,epoch)) maps.add(source.id);
+      else barriers.push(source.at);
+    }
+    // Epoch zero predates explicit restore tracking; never cross an unidentified marker.
+    const legacyCut = epoch === 0 ? Math.max(0,...barriers) : 0;
+    const saves = all.filter(s => (s.why === 'time' || maps.has(s.id)) && validTime(s.at,Math.max(m.started,now-DAYS,legacyCut+1),now)).sort((a,b)=>a.at-b.at).slice(0,MAX_SAVES).map(({id,at})=>({id,at}));
+    p = { saves, copies:saves.length, retainedCopies:all.length, mapCopies:maps.size, legacyBarriers:barriers.length, copy:0, offset:0, skippedCopies:0, scanned:0, imported:0, existing:0, active:0, fromTries:0, indexWrites:0, failures:0, oldest:null, newest:null, doneAt:null, nextAt:0 };
+    if (!saves.length) p.nextAt=now+BACKFILL_EVERY;
     await storage.put(key,p);
+    if (!saves.length) return view(p,epoch,'waiting');
   }
+  if (!p.copies) return null;
   if (p.doneAt !== null) return view(p,epoch,'done');
   if (now < p.nextAt) return null;
   try {
@@ -77,4 +102,20 @@ export async function backfillStep(storage, m, now, enabled) {
     await storage.put(key,retry);
     return view(retry,epoch,'retry');
   }
+}
+
+// Activate only after a completed, nonempty recovery and a real matching dry run.
+// The first match is counted but never inserted in a thought. A restore changes
+// the checkpoint key, so the next timeline must independently qualify again.
+export async function guardedRecall(storage, sim, m, now) {
+  const key=checkpoint(m), p=await storage.get(key);
+  if (!p || p.doneAt == null || !(p.imported+p.existing>0))
+    return {mode:'waiting', matches:0, lines:[]};
+  const activeKey=key+':recall-ready', ready=await storage.get(activeKey);
+  const lines=await recall(storage,sim,m,now,true);
+  if (!ready) {
+    if (lines.length) await storage.put(activeKey,true);
+    return {mode:'dry-run',matches:lines.length,lines:[]};
+  }
+  return {mode:'active',matches:lines.length,lines};
 }
