@@ -23,7 +23,7 @@ test('a warm frog can distinguish a quick trip from a long exposure in the recor
 test('a shivering frog still gets the warning instead of suggestions for quick trips', () => {
   assert.equal(coldWindow(home, { warm: 34 }, now).reserveMinutes, 0);
   assert.match(shortTripLines(home, { warm: 34 }, now).join(' '), /little warmth to spare/);
-  assert.doesNotMatch(shortTripLines(home, { warm: 34 }, now).join(' '), /Approximate walking time/);
+  assert.doesNotMatch(shortTripLines(home, { warm: 34 }, now).join(' '), /Rough walking time/);
   const p = life.standAt('mirror');
   const sim = { ...home, pos: { x: p.x, z: p.z }, queue: [], act: { kind: 'wait', start: now - 1000, end: now + 60000, segs: [{ k: 'do', use: 'wait', start: now-1000, end: now+60000, at: p }] } };
   const result = warmthStep(sim, { warm: 30, warmAt: now-60000, events: [] }, now);
