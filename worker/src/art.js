@@ -86,16 +86,46 @@ export async function drawStep(sim, m, now, env, ask, fetchFn = fetch, keep = 40
   if (p.r.on === 'wall') { const h = life.pose(sim, now); if (Math.hypot(h.x - life.HOME.x, h.z - life.HOME.z) > life.HOME.r) return m; }
   const can = canDraw({ ...m, drawAt: 0 }, p.r, now);
   if (can.error) return { ...m, pendingDraw: null };
-  const q = drawPrompt(m, p.r, can), res = await ask(q.system, q.user, env, fetchFn, { design: true, feature: 'art' }), d = res && res.text ? readDrawing(res.text, can.colours.length, marksAllowed(m)) : null;
+  const d = await drawn(m, p.r, can, env, ask, fetchFn);
   if (!d) return { ...m, pendingDraw: (p.n || 0) >= 2 ? null : { ...p, n: (p.n || 0) + 1, tryAt: now + 3 * 60_000 } };
+  return { ...hung(sim, m, p.r, can, d, now, keep), pendingDraw: null };
+}
+async function drawn(m, r, can, env, ask, fetchFn) {
+  const q = drawPrompt(m, r, can), res = await ask(q.system, q.user, env, fetchFn, { design: true, feature: 'art' });
+  return res && res.text ? readDrawing(res.text, can.colours.length, marksAllowed(m)) : null;
+}
+// the picture is there from now on, on what he drew it on
+function hung(sim, m, r, can, d, now, keep) {
   const here = life.pose(sim, now), id = `a${now.toString(36)}`, used = new Set((m.art || []).filter((a) => a.on === 'wall' && !a.gone).map((a) => a.spot));
-  const a = { id, at: now, title: d.title, what: p.r.what, mine: d.mine, on: can.item ? 'item' : p.r.on, surface: can.surface, scratch: can.scratch, colours: can.colours, ...(can.lasts && can.pots.length ? { hold: can.lasts.hold, keep: can.lasts.keep } : {}), with: can.tools, marks: d.marks, fade: 0, where: can.item ? `on ${can.item.name}` : p.r.on === 'wall' ? 'on the wall of his burrow' : 'on the ground' };
+  const a = { id, at: now, title: d.title, what: r.what, mine: d.mine, on: can.item ? 'item' : r.on, surface: can.surface, scratch: can.scratch, colours: can.colours, ...(can.lasts && can.pots.length ? { hold: can.lasts.hold, keep: can.lasts.keep } : {}), with: can.tools, marks: d.marks, fade: 0, where: can.item ? `on ${can.item.name}` : r.on === 'wall' ? 'on the wall of his burrow' : 'on the ground' };
   if (a.on === 'wall') a.spot = [...Array(WALL_SPOTS).keys()].find((i) => !used.has(i));
   if (a.on === 'ground') { a.x = Math.round((here.x + 1.2) * 100) / 100; a.z = Math.round((here.z + 0.5) * 100) / 100; }
   let ended = null; // what he draws with in charcoal wears away as he does it
   const pack = (m.pack || []).flatMap((i) => { if (can.item && i.id === can.item.id) return [{ ...i, art: id, name: `${i.name} with a picture on it`.slice(0, 80), made: true }]; if (can.pots.includes(i.id)) { const left = i.sea.water - 14; return [left > 4 ? dress(i, { ...i.sea, water: left, paint: { ...i.sea.paint, load: i.sea.paint.load * left / i.sea.water } }) : { ...i, ...empty(i.sea) }]; } if (!can.coals.includes(i.id)) return [i]; const r = rubbed(i); if (r.gone) ended = leftSay(r.it); return r.it ? [r.it] : []; });
-  return { ...m, pack, art: [...(m.art || []), a].slice(-KEEP_ART), drawAt: now, pendingDraw: null, events: [...m.events, { t: now, kind: 'make', label: `made a picture ${a.where}: “${a.title}”`, text: d.mine || null }, ...(ended ? [{ t: now, kind: 'make', label: 'wore a piece of charcoal down to nothing', text: ended }] : [])].slice(-keep) };
+  return { ...m, pack, art: [...(m.art || []), a].slice(-KEEP_ART), drawAt: now, events: [...m.events, { t: now, kind: 'make', label: `made a picture ${a.where}: “${a.title}”`, text: d.mine || null }, ...(ended ? [{ t: now, kind: 'make', label: 'wore a piece of charcoal down to nothing', text: ended }] : [])].slice(-keep) };
 }
+// ---- a picture he sets about as a go with his hands ----  "draw the low grass house on the wall with the charcoal" is a picture, and is there afterwards like any other.
+// Drawing a bow, a cord or water is not, and neither is pulling charcoal along the wall only to see whether it leaves a mark.
+const SKETCH = /^(?:i(?:'ll| will| want to| mean to| am going to| would like to)\s+|to\s+|try(?:ing)?\s+(?:to\s+)?)*(?:(?:draw|sketch|scratch)(?:ing)?\s+|(?:make|making|do|doing)\s+(?=(?:an?|the|my|another)\s+(?:\w+\s+){0,2}(?:picture|drawing|sketch)\b))(?=\S)/i;
+const NO_PICTURE = /^(?:(?:the|a|an|my|some|this|it|them|one|two|three)\s+)*(?:(?:\w+\s+){0,2}(?:charcoal|chalk|ochre|bow(?:string)?|cord|string|thread|twine|stick|water|breath|sap|splinter|thorn|back|out|up|off|along|across|over|down|near|close)\b|(?:(?:clean|dark|black|single|short|long|thin|few|test|straight)\s+)*(?:lines?|marks?|streaks?|strokes?|smears?)\b(?!\s+(?:of|for|like)\b))/i;
+const ON_WALL = /\b(?:on|onto|into|in|across|along|over)\s+(?:(?:the|my|this|a|bare|earth|clay|inside|smooth)\s+)*(?:(?:burrow|home)(?:'s)?\s+)?walls?\b/i, ON_GROUND = /\b(?:on|onto|into|in|across)\s+(?:(?:the|a|some|bare|wet|damp|soft|smooth)\s+)*(?:ground|earth|sand|mud|soil|floor)\b/i;
+const WITH = /[,]?\s+(?:with|using)\s+(?:(?:the|a|an|my|some|this|one|small|dry|black)\s+)*(?:piece\s+of\s+|bit\s+of\s+|lump\s+of\s+)?(?:charcoal|chalk|ochre|clay|paint|ink|juice|claws?|fingers?|flake|flint)\b/i;
+export function sketchOf(req, items = []) {
+  const said = String((req && req.intent) || '').replace(/\s+/g, ' ').trim(), at = SKETCH.exec(said); if (!at) return null; const rest = said.slice(at[0].length); if (NO_PICTURE.test(rest)) return null;
+  const all = `${rest} ${(req.on || []).map((x) => `on the ${x}`).join(' ')}`, face = items.find((i) => surfaceOf(i) && !pigmentOf(i) && new RegExp(`\\b(?:on|onto|into|across)\\s+(?:\\w+\\s+){0,4}${String(i.name).toLowerCase().match(/[a-z]+/g).at(-1)}\\b`, 'i').test(all));
+  const on = ON_WALL.test(all) ? 'wall' : face ? face.id : ON_GROUND.test(all) ? 'ground' : null; if (!on) return null;
+  const what = rest.replace(/,?\s+(?:(?:and|to)\s+(?:see|watch|find out|learn)|so\s+(?:that\s+)?I)\b.*$/i, '').replace(WITH, '').replace(/\s+/g, ' ').replace(/[\s.,;:]+$/, '').trim(); if (what.length < 4) return null;
+  return { on, ids: (req.ids || []).filter((x) => x !== on), what: what.slice(0, 260) };
+}
+// null: this is no picture. { problem }: it could not be made. Else the mind with the picture in it, and what is to be said of it
+export async function drawTry(sim, m, req, items, now, env, ask, fetchFn = fetch, keep = 400) {
+  const r = sketchOf(req, items); if (!r) return null; if (r.on === 'wall' && !atWall(life.pose(sim, now))) return null;
+  const can = canDraw({ ...m, drawAt: 0 }, r, now); if (can.error) return /leaves a mark/.test(can.error) ? null : { problem: can.error };
+  let d = null; try { d = await drawn(m, r, can, env, ask, fetchFn); } catch { /* it did not come to him */ } if (!d) return { problem: 'TRY: nothing came of it this time. You can try again soon.' };
+  return { m: hung(sim, m, r, can, d, now, keep), what: `The picture is there ${can.item ? `on ${can.item.name}` : r.on === 'wall' ? 'on the wall of the burrow' : 'on the ground'}, done with ${can.tools.map((t) => t.replace(/^(?:A|An|The|Some) /, (x) => x.toLowerCase())).join(' and ')}. ${d.mine}`.trim() };
+}
+const atWall = (p) => life.inHome(p) || Math.hypot(p.x - life.HOME.x, p.z - life.HOME.z) <= life.HOME.r;
+export const wallSketch = (req) => (sketchOf(req) || {}).on === 'wall';
 // rain takes a picture off anything it can reach, unless it was scratched into something hard; soft clay that slumps loses it too
 export function artWeather(m, now, keep = 400) {
   const list = m.art || []; if (!list.length) return { ...m, artAt: now };
