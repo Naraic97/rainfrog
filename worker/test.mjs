@@ -7205,6 +7205,7 @@ test('the roof of the workshop stays unless it hides him or the shelves are look
   const { shedRoofInWay } = await import('../docs/caferoof.js'), S = life.SHED, W = life.PLACES.workshop, yaw = Math.atan2(-S.ox, -S.oz), eye = (a, pitch, d = 9) => ({ x: W.x + d * Math.cos(pitch) * Math.sin(yaw + a), y: 0.8 + d * Math.sin(pitch), z: W.z + d * Math.cos(pitch) * Math.cos(yaw + a) }), him = { x: W.x, y: 1, z: W.z };
   for (const a of [0, 0.8, -0.8, 1.5, -1.5]) for (const p of [0.35, 0.8, 1.2]) assert.ok(!shedRoofInWay(eye(a, p), him), `${a} ${p}`);
   assert.ok(shedRoofInWay(eye(Math.PI, 0.6), him)); assert.ok(shedRoofInWay(eye(0, 0.34, 6), { x: S.x, y: 1.9, z: S.z }));
+});
 test('company does not keep him out in the cold: he hears the sentence out and goes in, every time he shivers', () => {
   const P = life.PLACES.workshop, at = { x: P.x, z: P.z }, snow = { kind: 'snow', tempC: -1, windKmh: 31 }, act = { kind: 'greet', place: null, start: T0 - 60_000, end: T0 + 180_000, intent: { a: 'greet' }, segs: [{ k: 'do', start: T0 - 60_000, end: T0 + 180_000, at, use: 'greet', visitor: 'v1', doing: 'with a snail that has come by' }] };
   const st = { ...life.initialState(T0), act, pos: at, weather: snow, needs: { ...life.initialState(T0).needs, belly: 77 }, queue: [{ a: 'use', place: 'workshop' }, { a: 'go', place: 'burrow' }] }, m = { warm: 30, warmAt: T0 - 60_000, events: [], fledAt: T0 - 18 * 60_000 };
