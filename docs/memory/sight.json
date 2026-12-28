@@ -1,28 +1,28 @@
 {
-  "at": 1798497381601,
-  "x": 6.24,
-  "z": -5.2,
-  "yaw": 2.27,
-  "near": "the burrow",
+  "at": 1798498021624,
+  "x": -4.2,
+  "z": 5.76,
+  "yaw": -0.74,
+  "near": "the bug patch",
   "inCafe": false,
   "views": {
-    "ahead": "A snow globe sits on the left with a small green tree inside its blue water. In the middle, a pale white egg-shaped mound rests on a heap of orange-brown leaves. A dark grey rock is at the right edge, and the brown cave wall behind is covered in faint carved lines.",
-    "to your right": "A long pale cylinder lies on the ground with dark brown bits stuck to it, like a rolled-up tube. A flat grey-blue stone sits to the left of it. The brown cave wall rises behind, and orange leaves show at the bottom left corner.",
-    "behind you": "Through an arch in the rock, you can see open snowy ground with dark green cone-shaped trees and bare brown trees. A small round mound with a round door sits in the middle, and wooden huts stand at the right. The sky is orange, with white specks of falling snow.",
-    "to your left": "A round brownish lump sits on the ground near the middle, with pale brown sticks lying beside it. The snow globe is at the right edge, and dark lumps and orange leaves show in the lower right corner. The brown cave wall is behind everything."
+    "ahead": "Dark blue night sky with white snow falling. A snowy hill rises ahead, with a tall bare tree, a snowy evergreen, and a small dark-topped conifer on it. On the right, a brown box with a round dark opening sits near a thin pole and a ring of sticks.",
+    "to your right": "Night, with snow falling and a pale grey shape like a mountain far in the background. On the left is a brown wooden shed with a sloping roof. On the right is a long low building with a sign reading \"HOT CAFE\" and small string lights. A pale grey mist column rises in the foreground.",
+    "behind you": "Night, with snow falling. A brown wooden ring stands on a post close in front, with a small green plant beside it. Footprints in the snow lead away toward a rounded tent-like shape and a pale mountain. A willow tree with drooping branches is on the right.",
+    "to your left": "Night. Tall snowy evergreens with dark green tops and brown trunks stand on a rounded snowy hill. A thin pale birch trunk is in the middle, with bare brown trees behind. A willow hangs at the far left, and dark grass spikes stick up in the front."
   },
   "made": [
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "Mostly flat white snow fills the picture. A grey stone post and a small wooden ledge with a grey top stand at the upper left, and a grey stone pillar leans in at the upper right. Two snowy green shrubs sit on a low snowy mound, and a tiny grey pebble lies in the middle. The orange sky shows faintly at the top."
+      "text": "Close up of flat, empty snow. A grey stone-like frame with a small orange light sits at the top left, and a dark green shrub patch is on the snowy mound behind it. Tree trunks are at the top edge. A tiny pale bump lies in the middle of the snow."
     },
     {
       "id": "cmy7np2hhs",
       "kind": "plant",
       "name": "three small hard seeds",
-      "text": "A tall willow-like tree with long drooping green branches hangs over the middle of the picture. A small pond with grey-green water and a rim of pale stones lies to the right. Snowy ground stretches around it, and a bush with red berries sits at the upper left."
+      "text": "Close up of a willow with long green leaves hanging down over the middle of the picture. To the right is a small dark blue-green pool with a pale rim of rocks. A bush with red berries sits at the far left on snowy ground, and the sky is dark at the top."
     }
   ]
 }

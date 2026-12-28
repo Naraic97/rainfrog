@@ -1,20 +1,6 @@
 {
  "events": [
   {
-   "t": 1798483249279,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "lying still at the back of the burrow, to get warm",
-   "text": null
-  },
-  {
-   "t": 1798483729279,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "turning over the flat mat of crisp oak leaves pressed where he sleeps",
-   "text": null
-  },
-  {
    "t": 1798484210279,
    "kind": "use",
    "place": "bugpatch",
@@ -785,6 +771,19 @@
    "t": 1798497093541,
    "kind": "feeling",
    "label": "stopped shivering",
+   "text": null
+  },
+  {
+   "t": 1798497771818.1562,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch, crunching small beetles",
+   "text": null
+  },
+  {
+   "t": 1798498069045,
+   "kind": "weathered",
+   "label": "went back to a grey felty lump, lying by the bug patch: it is frozen stiff, with ice in it",
    "text": null
   }
  ]

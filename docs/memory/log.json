@@ -6308,5 +6308,43 @@
    "hedgehogs"
   ],
   "unlocked": []
+ },
+ {
+  "n": 181,
+  "at": "2026-12-28T22:49:42.864Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 37233,
+   "o": 1459
+  },
+  "seconds": 7,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Jingle Bells",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 181, 22:49 UTC, island dusk, stormy. I am at the bug patch in the wind, crunching small beetles. The cold is still in my feet and I feel uneasy. The grey felty lump by the patch is frozen stiff with ice in it, so I will leave it alone.\n\nThe plan I have written for many wakes is \"the charcoal, then west\", and I have stopped in the burrow every time. Tonight I will not write it again. I will eat what is here, then go home to the burrow and get warm on the oak leaves. The charcoal and the western hill can wait until my feet stop aching.\n\nThe blow on a red point is still untried, and I have not had a red point since the last smoke. The violet mushrooms still wait for Quill. The tortoise question stays dropped.",
+  "plan": [
+   "use bugpatch",
+   "use burrow",
+   "wait 2",
+   "think: I will rest on the oak leaves until I am warm, then look at the charcoal and the high rocks."
+  ],
+  "lookedUp": [],
+  "interests": [
+   "charcoal",
+   "higher ground to the west",
+   "friction fire",
+   "wood ash",
+   "maps",
+   "violet mushrooms",
+   "hedgehogs"
+  ],
+  "unlocked": []
  }
 ]

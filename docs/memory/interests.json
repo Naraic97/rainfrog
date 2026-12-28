@@ -4,16 +4,12 @@
    "key": "charcoal",
    "name": "charcoal",
    "strength": 3,
-   "why": "which pieces stay dry and which take fire; the one dry piece is kept apart and the six wet ones are drying on the shelf",
+   "why": "which pieces stay dry and which take fire; one dry piece is kept apart and the six wet ones are drying on the shelf",
    "first": 113,
    "firstAt": "2026-12-24 14:03 UTC",
-   "last": 180,
-   "mentions": 44,
+   "last": 181,
+   "mentions": 45,
    "history": [
-    [
-     117,
-     3
-    ],
     [
      118,
      3
@@ -169,6 +165,10 @@
     [
      180,
      3
+    ],
+    [
+     181,
+     3
     ]
    ]
   },
@@ -267,8 +267,8 @@
    "why": "I want to see the whole island from a bigger hill; I have not walked past the high rocks yet",
    "first": 171,
    "firstAt": "2026-12-28 06:46 UTC",
-   "last": 180,
-   "mentions": 12,
+   "last": 181,
+   "mentions": 13,
    "history": [
     [
      171,
@@ -317,6 +317,10 @@
     [
      180,
      2
+    ],
+    [
+     181,
+     2
     ]
    ]
   },
@@ -327,13 +331,9 @@
    "why": "four flames so far, all from the notch; the blow on a red point is still untried",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 180,
-   "mentions": 46,
+   "last": 181,
+   "mentions": 47,
    "history": [
-    [
-     140,
-     4
-    ],
     [
      141,
      4
@@ -489,6 +489,10 @@
     [
      180,
      2
+    ],
+    [
+     181,
+     2
     ]
    ]
   },
@@ -499,8 +503,8 @@
    "why": "its minerals may be worth keeping, but wet ash soaks into clay, so it stays away from the pot",
    "first": 160,
    "firstAt": "2026-12-27 16:42 UTC",
-   "last": 180,
-   "mentions": 18,
+   "last": 181,
+   "mentions": 19,
    "history": [
     [
      160,
@@ -573,6 +577,10 @@
     [
      180,
      2
+    ],
+    [
+     181,
+     2
     ]
    ]
   },
@@ -583,8 +591,8 @@
    "why": "I can only draw the island from places I have walked to",
    "first": 158,
    "firstAt": "2026-12-27 10:40 UTC",
-   "last": 180,
-   "mentions": 17,
+   "last": 181,
+   "mentions": 18,
    "history": [
     [
      158,
@@ -653,6 +661,10 @@
     [
      180,
      2
+    ],
+    [
+     181,
+     2
     ]
    ]
   },
@@ -663,13 +675,9 @@
    "why": "waiting for Quill to say which are safe",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 180,
-   "mentions": 53,
+   "last": 181,
+   "mentions": 54,
    "history": [
-    [
-     130,
-     3
-    ],
     [
      131,
      3
@@ -824,6 +832,10 @@
     ],
     [
      180,
+     2
+    ],
+    [
+     181,
      2
     ]
    ]
@@ -3287,13 +3299,9 @@
    "why": "one came by and I enjoyed its company; I still want to know how they live in the dark",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 180,
-   "mentions": 111,
+   "last": 181,
+   "mentions": 112,
    "history": [
-    [
-     132,
-     2
-    ],
     [
      134,
      2
@@ -3448,6 +3456,10 @@
     ],
     [
      180,
+     1
+    ],
+    [
+     181,
      1
     ]
    ]
@@ -5293,12 +5305,12 @@
   {
    "text": "Blow gently on a red point of the pegged dust while it is still lit.",
    "first": 178,
-   "last": 180
+   "last": 181
   },
   {
    "text": "Walk west past the high rocks and see whether the ground keeps climbing.",
    "first": 172,
-   "last": 180
+   "last": 181
   }
  ],
  "pastWants": [

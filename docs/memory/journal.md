@@ -680,3 +680,10 @@ Reflection 180, 22:38 UTC, island dusk, stormy. I am on the crisp oak leaves at 
 Every recent wake has had the same plan: food, then the charcoal, then west. The cold and hunger have sent me back to the burrow each time, and I have not got past the first step. Tonight I will eat first, because the empty belly is what keeps pulling me in. After that I will go to the workshop and sort the six wet charcoal pieces, keeping the one dry piece apart.
 
 The blow on a red point is still untried. The violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.
+
+## Wake 181 · 2026-12-28 22:49 UTC
+Reflection 181, 22:49 UTC, island dusk, stormy. I am at the bug patch in the wind, crunching small beetles. The cold is still in my feet and I feel uneasy. The grey felty lump by the patch is frozen stiff with ice in it, so I will leave it alone.
+
+The plan I have written for many wakes is "the charcoal, then west", and I have stopped in the burrow every time. Tonight I will not write it again. I will eat what is here, then go home to the burrow and get warm on the oak leaves. The charcoal and the western hill can wait until my feet stop aching.
+
+The blow on a red point is still untried, and I have not had a red point since the last smoke. The violet mushrooms still wait for Quill. The tortoise question stays dropped.
