@@ -65,6 +65,10 @@ export class Frog {
     const intFile = await getJson(`${base}/memory/interests.json`);
     if (intFile && Array.isArray(intFile.interests)) m.fileInterests = intFile.interests.map((i) => ({ name: i.name, strength: i.strength, mentions: i.mentions || 0, why: i.why || '', faded: !!(wakeInfo && i.last < (wakeInfo.wakes || 0) - 3) }));
     if (intFile && Array.isArray(intFile.wants)) m.fileWants = intFile.wants.map((w) => w.text);
+    // his notes as they are kept, and any he has written that are still to be typed up at the cafe
+    const saved = await getText(`${base}/memory/notes.md`), fresh = await getJson(`${base}/memory/notes-new.json`);
+    if (saved) m.savedNotes = saved;
+    m.notesWaiting = fresh && fresh.text ? { at: fresh.at, text: String(fresh.text) } : null;
     const wake = (wakeInfo && wakeInfo.wakes) || 0;
     if (!sim) {
       // the very first time, carry on from the frog that the wakes have been looking after

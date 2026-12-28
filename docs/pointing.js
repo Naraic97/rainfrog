@@ -35,7 +35,7 @@ export function makePointing({ canvas, camera, bodies, things, small, plants, no
   canvas.addEventListener('pointermove', (ev) => { if (ev.buttons) return; const who = pick(ev); canvas.style.cursor = who ? 'pointer' : ''; if (who !== hover || who) say('rf-hover', who ? { who, x: ev.clientX, y: ev.clientY } : null); hover = who; });
   canvas.addEventListener('pointerleave', () => { hover = null; say('rf-hover', null); });
   canvas.addEventListener('pointerdown', (ev) => { down = { x: ev.clientX, y: ev.clientY }; });
-  canvas.addEventListener('pointerup', (ev) => { if (!down || Math.hypot(ev.clientX - down.x, ev.clientY - down.y) > 5) return; const who = pick(ev); if (who && !/^(place|thing|item|art|plant):/.test(who)) follow(who); say('rf-pick', who ? { who } : { empty: true }); });
+  canvas.addEventListener('pointerup', (ev) => { if (!down || Math.hypot(ev.clientX - down.x, ev.clientY - down.y) > 5) return; const who = pick(ev); if (who && !/^(place|thing|item|art|plant|pad):/.test(who)) follow(who); say('rf-pick', who ? { who } : { empty: true }); });
   window.addEventListener('rf-follow', (e) => follow(e.detail)); window.addEventListener('rf-look', (e) => { into = e.detail; });
   // the body the view is on, or null for the frog. Somebody who has gone home is let go
   // on a phone the card covers the middle, so whoever is looked at is shown in the space above it

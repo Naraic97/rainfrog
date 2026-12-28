@@ -7405,3 +7405,17 @@ test('a go at mending his roof takes him home and uses up what he lays there', a
   const { sim: S, m: M } = await brain.tryStep(sim, { ...m, tryNext: [req], tryNextAt: now - 1000 }, now, env());
   assert.ok(M.roof.clay > 0.8, JSON.stringify(M.tries)); assert.equal(M.pack.length, 0); assert.doesNotMatch(M.tries.at(-1).what, /for ever/); assert.ok(!(M.out || []).length);
 });
+
+test('new notes wait in his head until he types them at the cafe, and only then take the place of the old', async () => {
+  const pad = await import('./src/croakpad.js'), now = Date.now();
+  const act = { start: now }, seg = { end: now + 5 * 60_000 };
+  let m = { events: [], savedNotes: '- the old ones', notesWaiting: { at: now - 1000, text: '- the new ones' } };
+  assert.equal(pad.padPublic(m).own.text, '- the old ones');
+  assert.match(pad.padLines(m, now).join('\n'), /not typed up yet\. You can only change your notes at the computer in the cafe/);
+  const p = pad.padStep(m, act, seg, now);
+  assert.equal(p.busy, true); m = p.m;
+  assert.deepEqual([pad.padPublic(m).own.text, pad.padPublic(m).typed, m.pad.on.name], ['- the new ones', now - 1000, 'My notes']);
+  assert.doesNotMatch(pad.padLines(m, now).join('\n'), /not typed up yet/);
+  assert.equal(pad.padStep(m, { start: now + 1 }, seg, now + 1).busy, false); // and not typed twice
+  assert.match(pad.want(m, pad.readPad('write | My notes\nmine'), now).problem, /My notes/);
+});

@@ -6,7 +6,7 @@ export const typedBy = (on, now) => { const all = text(on).length, from = Math.m
 // he is writing, or has just written, and has not gone on to look anything up since
 export const writing = (live) => { const on = live && live.pad && live.pad.on; return on && on.at > ((live.browsing && live.browsing.at) || 0) && Date.now() - on.at < 15 * 60000 ? on : null; };
 export const doing = (on) => (on.gone ? `rubbing out “${on.name}”` : on.read ? `reading “${on.name}” again` : on.for && Date.now() < on.at + on.for ? `typing in “${on.name}”` : `looking over “${on.name}”`);
-const names = (pad) => [...(pad.noted ? [pad.days] : []), ...[...pad.files].reverse().map((f) => f.name)];
+const names = (pad) => [...(pad.own ? [pad.own.name] : []), ...(pad.noted ? [pad.days] : []), ...[...pad.files].reverse().map((f) => f.name)];
 
 export function shutPad(box) { if (!shown) return false; clearInterval(timer); shown = ''; box.classList.remove('pad'); return true; }
 export function showPad(box, el, pad, on) {
@@ -22,12 +22,13 @@ export function showPad(box, el, pad, on) {
 export function renderPad(view, live, el, ago, again) {
   view.replaceChildren(); const pad = live.pad, box = el('div', 'entry'); box.append(el('h2', '', 'Croakpad')); view.append(box);
   const days = pad && pad.noted ? (live.diary || []).filter((d) => d.at <= pad.noted) : [];
-  if (!pad || !(pad.files.length || days.length)) { box.append(el('p', '', 'Nothing yet. When he writes on the cafe computer, his files are kept here.')); return; }
-  box.append(el('p', 'quiet', 'What he has written on the cafe computer. “My days” is his diary, typed up. The rest is whatever he wanted to write, under names he chose.'));
-  const all = [...(days.length ? [{ name: pad.days, at: days.at(-1).at, text: [...days].reverse().map((d) => `${new Date(d.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })}\n${d.text}`).join('\n\n') }] : []), ...[...pad.files].reverse()];
+  const own = pad && pad.own ? [pad.own] : [];
+  if (!pad || !(pad.files.length || days.length || own.length)) { box.append(el('p', '', 'Nothing yet. When he writes on the cafe computer, his files are kept here.')); return; }
+  box.append(el('p', 'quiet', 'What he has written on the cafe computer. “My notes” is what he keeps for himself to remember, and it only changes when he types it here. “My days” is his diary, typed up. The rest is whatever he wanted to write, under names he chose.'));
+  const all = [...own, ...(days.length ? [{ name: pad.days, at: days.at(-1).at, text: [...days].reverse().map((d) => `${new Date(d.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })}\n${d.text}`).join('\n\n') }] : []), ...[...pad.files].reverse()];
   if (opened === null) opened = all[0].name;
   for (const f of all) {
     const b = el('button', 'more', f.name === opened ? `▾ ${f.name}` : `▸ ${f.name}`); b.type = 'button'; b.dataset.key = `pad|${f.name}`; b.addEventListener('click', () => { opened = f.name === opened ? '' : f.name; again(); });
-    const one = el('div', 'padfile'); one.append(b, el('small', 'quiet', ` ${ago(f.at)}`)); if (f.name === opened) { const p = el('p', '', f.text); p.style.whiteSpace = 'pre-line'; one.append(p); } box.append(one);
+    const one = el('div', 'padfile'); one.append(b); if (f.at) one.append(el('small', 'quiet', ` ${ago(f.at)}`)); if (f.name === opened) { const p = el('p', '', f.text); p.style.whiteSpace = 'pre-line'; one.append(p); } box.append(one);
   }
 }
