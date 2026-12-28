@@ -5,7 +5,7 @@ const LW = [
   ['216 RMC', 'https://audio.bfmtv.com/rmcradio_128.mp3'], ['225 Jedynka', 'https://stream11.polskieradio.pl/pr1/pr1.sdp/playlist.m3u8'],
   ['243 DR P1', 'https://live-icy.gss.dr.dk/A/A03H.mp3'], ['252 Chaine 3', 'https://webradio1.tda.dz:8001/Chaine3_64K.mp3'], ['270 Radiozurnal', 'https://rozhlas.stream/radiozurnal_aac_128.aac'],
 ];
-const UA = { 'User-Agent': 'rainfrog/1.0 (small hobby project)' }, HOSTS = ['de1', 'de2', 'fi1', 'nl1', 'at1', 'all'];
+const UA = { 'User-Agent': 'rainfrog/1.0 (small hobby project)' }, HOSTS = ['de1', 'de2', 'fi1', 'all'];
 const why = (e) => `${e.name} ${e.message} ${(e.cause && (e.cause.code || e.cause.message)) || ''}`;
 const look = async (n, u, depth = 0) => {
   try {
@@ -17,8 +17,8 @@ const look = async (n, u, depth = 0) => {
 };
 await Promise.all(LW.map(([n, u]) => look(n, u)));
 await Promise.all(HOSTS.map(async (h) => { try { const r = await fetch(`https://${h}.api.radio-browser.info/json/servers`, { headers: UA, signal: AbortSignal.timeout(9000) }); console.log('DIR', h, r.status, (await r.text()).slice(0, 700)); } catch (e) { console.log('DIR', h, 'FAILED', why(e)); } }));
-for (const q of ['name=antena%20satelor', 'name=medi%201', 'name=europe%201&countrycode=FR', 'name=polskie%20radio%20program%201', 'name=jedynka', 'name=P1&countrycode=DK', 'name=chaine%203&countrycode=DZ', 'countrycode=DZ', 'name=radio%C5%BEurn%C3%A1l', 'name=france%20inter']) {
-  for (const h of HOSTS) { try { const r = await fetch(`https://${h}.api.radio-browser.info/json/stations/search?${q}&limit=12&order=votes&reverse=true`, { headers: UA, signal: AbortSignal.timeout(9000) }); if (!r.ok) continue; for (const s of await r.json()) console.log('ALT', q, '|', s.name, '|', s.url_resolved, '|', s.codec, s.bitrate, s.hls, 'ok', s.lastcheckok); break; } catch (e) { /* next */ } }
-}
-const PL = [11, 12, 13, 14, 15, 16, 80, 85, 90].flatMap((n) => [`https://stream${n}.polskieradio.pl/pr1/pr1.sdp/playlist.m3u8`]).concat(['https://stream3.polskieradio.pl:8951/;.mp3', 'https://mp3.polskieradio.pl:8951/;', 'https://stream3.polskieradio.pl:8901/', 'https://mp3.polskieradio.pl/;', 'https://stream11.polskieradio.pl/live/pr1.sdp/playlist.m3u8']);
-for (const u of PL) await look('PL', u);
+// the same calls his radio makes: every long wave station tried as he tries it, then two hours' worth of stations he has never met
+const { probeAny, discover, findsLeft } = await import('../worker/src/realradio.js'), { STATIONS, dialText } = await import('../docs/dial.js'), { emptyRadio } = await import('../docs/radio.js');
+for (const s of STATIONS.filter((x) => x.wave === 'LW')) { const t = Date.now(), r = await probeAny(s); console.log('TUNE', dialText(s.wave, s.freq), s.name, r ? `ok ${r.url === s.url ? '' : 'from ' + r.url} ${r.nowPlaying || ''}` : 'no', Date.now() - t, 'ms'); }
+let radio = emptyRadio(); const T = Date.now();
+for (const m of [0, 5, 10, 61, 66]) { const t = Date.now(), d = await discover(radio, T + m * 60_000, Math.random, fetch, { bands: ['music', 'history', 'nature', 'faraway'], far: true }); radio = d.radio; console.log('FOUND at', m, 'min:', d.fresh.map((s) => `${s.name} (${s.country}, ${s.genre}) ${dialText(s.wave, s.freq)}`).join(' | ') || 'nothing', '; left', findsLeft(radio, T + m * 60_000), Date.now() - t, 'ms'); }

@@ -1,7 +1,7 @@
 // The radio on the page: the player bar, the dial (LW, MW and FM) and the sound. A visitor who switches the sound on hears what the frog
 // has on, or turns the dial and hears whatever really sits on that spot. Nothing here decides anything for the frog.
 import { makeRadioAudio, BANDS, houseStation, period } from './radio.js?v=20261221zzzzzzzzzzzzr';
-import { WAVES, STATIONS, dialText, stationAtDial, signalAt } from './dial.js?v=20261221zzzzzzzzzzzzr';
+import { WAVES, dialText, stationAtDial, signalAt, longwaveNote } from './dial.js?v=20261221zzzzzzzzzzzzr';
 import { weatherSentence } from './life.js?v=20261221zzzzzzzzzzzzr';
 
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -61,7 +61,8 @@ export function makeRadioUI({ getLive, getStatus }) {
     for (const c of [playBtn, meta, eq]) radioEl.insertBefore(c, dialEl);
     syncDial(st);
     // what the presenter is saying right now, roughly: it moves along every little while
-    const t0 = Date.now(), lines = st.station ? [st.nowPlaying ? `on ${st.station.name}` : 'live radio'] : (st.lines && st.lines.length ? st.lines : [st.extract || 'Static, and a little hum.']);
+    const lw = st.station && longwaveNote(st.station.name);
+    const t0 = Date.now(), lines = st.station ? [`${st.nowPlaying ? `on ${st.station.name}` : 'live radio'}${lw ? `, ${lw.active ? lw.text : `${lw.text}, now over the internet`}` : ''}`] : (st.lines && st.lines.length ? st.lines : [st.extract || 'Static, and a little hum.']);
     swapped = null;
     const say = () => { if (swapped && radioAudio.enabled) { lineEl.textContent = 'live radio'; return; } const i = Math.min(lines.length - 1, Math.floor((Date.now() - t0) / 26000)); lineEl.textContent = radioAudio.enabled ? lines[i] : (lines[0] || '') ; };
     say(); clearInterval(radioTick); radioTick = setInterval(say, 3000);
@@ -91,7 +92,7 @@ export function makeRadioUI({ getLive, getStatus }) {
   dialEl.append(waveRow, slider, el('div', 'dialtext', ''));
   dialEl.lastChild.append(readout, who, backBtn);
   let curWave = 'FM', tuneTimer = 0;
-  const extraStations = () => { const live = getLive(); const R = live && live.radio; const out = []; for (const s of [R && R.house, R && R.now]) if (s && s.stream && s.station && s.freq) out.push({ name: s.station.name, country: s.station.country, genre: s.station.genre, url: s.stream, wave: s.wave || 'FM', freq: s.freq }); return out; };
+  const extraStations = () => { const live = getLive(); const R = live && live.radio; const out = (R && Array.isArray(R.discoveries) ? R.discoveries : []).filter((s) => s && s.freq && WAVES[s.wave] && /^https:\/\//.test(s.url || '')); for (const s of [R && R.house, R && R.now]) if (s && s.stream && s.station && s.freq && !out.some((x) => x.name === s.station.name)) out.push({ name: s.station.name, country: s.station.country, genre: s.station.genre, url: s.stream, wave: s.wave || 'FM', freq: s.freq }); return out; };
   function userStation() {
     const s = stationAtDial(userTune.wave, userTune.freq, extraStations());
     const base = { wave: userTune.wave, freq: userTune.freq };

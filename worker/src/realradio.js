@@ -6,6 +6,7 @@
 const hashPick = (arr, r) => arr[Math.floor(r * arr.length) % arr.length];
 
 import { CURATED, STATIONS, MAX_DISCOVERIES, spotFor } from '../../docs/dial.js';
+import { alternates } from '../../docs/radio.js';
 import { readPlaylist } from './hls.js';
 export { CURATED };
 
@@ -77,7 +78,8 @@ export async function probe(station, fetchFn = fetch) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 7000);
   try {
-    const res = await fetchFn(station.url, { signal: ctl.signal, headers: { 'Icy-MetaData': '1', 'User-Agent': 'rainfrog/1.0 (small hobby project)' } });
+    const open = () => fetchFn(station.url, { signal: ctl.signal, headers: { ...UA, 'Icy-MetaData': '1' } });
+    let res; try { res = await open(); } catch (e) { if (ctl.signal.aborted) throw e; res = await open(); } // some servers now and then drop the first knock
     const type = res.headers.get('content-type') || 'audio';
     if (!res.ok) return null;
     // the page and his ear both know a playlist by its address, so one that hides what it is could not be played
@@ -106,6 +108,13 @@ export async function probe(station, fetchFn = fetch) {
     } else { try { await res.body.cancel(); } catch (e) { /* closed */ } }
     return { ...station, name: station.name || icyName, nowPlaying };
   } catch (e) { return null; } finally { clearTimeout(timer); ctl.abort(); }
+}
+
+// the station itself, or the same one from another address when that does not answer
+export async function probeAny(station, fetchFn = fetch) {
+  const real = await probe(station, fetchFn); if (real) return real;
+  for (const other of [...(station.instead ? [station.instead] : []), ...alternates(station.url).slice(0, 2).map((url) => ({ url }))]) { const r = await probe({ ...station, ...other }, fetchFn); if (r) return r; }
+  return null;
 }
 
 // ---------- stations he comes across ----------
@@ -182,6 +191,6 @@ export async function findStation(band, topic, rnd, fetchFn = fetch, avoid = [],
       if (found.length) tries.unshift({ ...hashPick(found, rnd()), band });
     } catch (e) { /* the directory is down: the short list will do */ }
   }
-  for (const s of tries) { const ok = await probe(s, fetchFn); if (ok) return ok; }
+  for (const s of tries) { const ok = await probeAny(s, fetchFn); if (ok) return ok; }
   return null;
 }
