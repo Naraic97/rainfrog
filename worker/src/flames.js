@@ -18,6 +18,22 @@ export function withNamed(m, req, items) {
   for (const [, said, is = said] of PARTS) if (out.length < MAX_TRY_ITEMS + 1 && said.test(req.intent) && !out.some((i) => is.test(name(i)))) { const i = (m.pack || []).find((x) => is.test(name(x)) && !out.includes(x)); if (i) out.push(i); }
   return out;
 }
+// "Trying the fire on the flat stone" is a go at it as much as any, though he does not say how. With a bow, something that stands up and something with a notch by him he does it the way he
+// always has, and it comes out as that comes out. Said that way it is also counted with his other goes
+const TRIES_FIRE = /\b(?:try\w*|mak\w*|start\w*|light\w*|get\w*|work\w* (?:on|at)|hav\w* (?:a|another) go at|see (?:if|whether))\b[^.;]{0,30}\b(?:fires?|flames?)\b/i, OTHERWISE = /\b(?:strik\w*|struck|knock\w*|sparks? (?:from|off|out)|feed\w*|bak\w*|cook\w*|roast\w*|put\w* out|cover\w*|ember\w*|draw\w*|look\w* (?:at|for)|read\w*|fire ?(?:pit|place|ring))\b/i;
+export const meansFire = (req) => { const s = String((req && req.intent) || ''); return TRIES_FIRE.test(s) && !OTHERWISE.test(s) && !SPUN.test(s) && !twirls(s); };
+const HAS_NOTCH = (i) => /\bnotch\w*\b/i.test(`${name(i)} ${i.note || ''}`) && !/\b(?:pegs?|arrows?|bow)\b/i.test(name(i));
+export function asFire(m, req) {
+  if (!meansFire(req)) return req; const shelf = ((m.workshop || {}).items || []).filter((i) => ['shelf', 'bench'].includes(i.where) && !i.button), all = [...(m.pack || []), ...shelf, ...(m.out || [])], held = (req.ids || []).map((id) => all.find((i) => i.id === id)).filter(Boolean), said = String(req.intent).toLowerCase();
+  const find = (is) => held.find(is) || shelf.find((i) => is(i) && said.includes(calledSo(i))) || (m.pack || []).find(is), bow = find((i) => /\bbow\b/i.test(name(i))), low = find((i) => HAS_NOTCH(i)), up = find((i) => i !== low && /\bpegs?\b(?! (?:press|holder))/i.test(name(i))) || find((i) => i !== low && /\bshort\b.*\bsticks?\b/i.test(name(i)));
+  if (!bow || !low || !up) return req; const kit = [low, up, bow].map((i) => i.id), one = /\bpegs\b/i.test(name(up)) ? 'a peg' : `the ${calledSo(up)}`;
+  return { ...req, ids: [...kit, ...(req.ids || []).filter((id) => !kit.includes(id))].slice(0, MAX_TRY_ITEMS), intent: `${String(req.intent).replace(/[.\s]+$/, '')}, spinning ${one} in the notch of the ${calledSo(low)} with the ${calledSo(bow)}` };
+}
+// a red point that nothing took: whoever puts it into words may leave that out, and it is the one thing there was to see
+export function withWhy(told, so) {
+  const w = /\bIt lay (?:on bare wood with nothing to take it|against [^.]*?marked it brown)/.exec(String(so || '')); if (!w || /\bnothing\b[^.]{0,30}\b(?:take|catch|hold)\b|\bbare wood\b|\bmarked it brown\b/i.test(told || '')) return told;
+  return `${String(told || '').trim()} The red point ${w[0].replace(/^It lay/, 'had lain')}.`;
+}
 // and what he names that is on a shelf in the workshop belongs to the go as well: he fetches it, or takes it down if he is there. Otherwise he spins the wood on whatever he
 // happens to have on him, and is told that it came to nothing
 const calledSo = (i) => name(i).split(/,| with /i)[0].replace(/^(?:an?|the|some|his|my) /i, '').trim().toLowerCase();

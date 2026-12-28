@@ -1,8 +1,8 @@
 // The high peak in the north-west (terrain.js has its shape): the colour of its rock, what lies on it, and the slab that juts out over the path. (The snow on it comes and goes with the weather: snowlie.js.) Plain scenery from a fixed seed,
 // given as it lies now. The frog cannot change this file.
-import { heightAt, peakWay, PEAK } from './terrain.js?v=20261221zzzzzzzzzzzzp';
-import { SHELTERS, PEAK_WAY } from './life.js?v=20261221zzzzzzzzzzzzp';
-import { windy } from './breeze.js?v=20261221zzzzzzzzzzzzp';
+import { heightAt, peakWay, PEAK } from './terrain.js?v=20261221zzzzzzzzzzzzq';
+import { SHELTERS, PEAK_WAY } from './life.js?v=20261221zzzzzzzzzzzzq';
+import { windy } from './breeze.js?v=20261221zzzzzzzzzzzzq';
 const ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 export const onPeak = (x, z) => Math.hypot(x - PEAK.x, z - PEAK.z) < PEAK.r + 1;
 // the colour of the ground there (multiplies the grass green). steep: 0 on the flat

@@ -9,6 +9,7 @@ import { handParts } from './handmodels.js';
 import { woodOf } from './points.js';
 import { treeStick } from './sticks.js';
 import { legsOf, heatOf } from './legs.js';
+import { asFire, meansFire } from './flames.js';
 const KEEP = 12, BIG = 1800;
 // the first word of doing in what he meant to do says what his hands do
 const ACTS = [
@@ -19,7 +20,7 @@ const ACTS = [
   ['tap', /\b(tap\w*|knock\w*|rap(?:ping|ped)?|flick\w*|drum on|play)\b/i],
   ['hit', /\b(hit\w*|strik\w*|struck|bang\w*|whack\w*|beat\w*|hammer\w*|pound\w*|smash\w*|crack\w*|knap\w*|chip\w*|split\w*|break\w*|crush\w*|thump\w*|bash\w*)\b/i],
   ['tie', /\b(tie|tying|bind\w*|lash\w*|knot\w*|wrap\w*|wind|weav\w*|plait\w*|braid\w*|twist\w*|sew\w*|stitch\w*|thread\w*|coil\w*)\b/i],
-  ['dip', /\b(dip\w*|soak\w*|wet|wash\w*|rins\w*|dunk\w*|float\w*|fill\w*)\b/i],
+  ['dip', /\b(dip\w*|soak(?!ed)\w*|(?<!\b(?:the|my|a|his|some|six|still|this|that|these|those|is|are) )wet(?!\s+(?:charcoal|wood|sticks?|clay|leaves|grass|moss|sand|stones?|reeds?|pieces?|ones?|things?)\b)|wash\w*|rins\w*|dunk\w*|float\w*|fill\w*)\b/i],
   ['scrape', /\b(scrap\w*|shav\w*|carv\w*|whittl\w*|cut\w*|saw\w*|sharpen\w*|trim\w*|notch\w*|peel\w*|strip\w*|slic\w*|scratch\w*|score)\b/i],
   ['rub', /\b(rub\w*|grind\w*|polish\w*|smooth\w*|smear\w*|spread\w*|paint\w*)\b/i],
   ['bend', /\b(bend\w*|bent|flex\w*|fold\w*|curl\w*)\b/i],
@@ -113,7 +114,7 @@ export const standing = (m, req) => (req.on || []).map((w) => (m.creations || []
 export function upTo(c, p) { const d = Math.hypot(p.x - c.x, p.z - c.z) || 1; return d > 7 ? {} : { x: Math.round((c.x + ((p.x - c.x) / d) * 1.25) * 100) / 100, z: Math.round((c.z + ((p.z - c.z) / d) * 1.25) * 100) / 100, face: { x: c.x, z: c.z } }; }
 const handsAlone = (items) => ({ work: (items || []).find((i) => (matterOf(i) || {}).kind !== 'loose') || (items || [])[0] || null, tool: null });
 // a go of several pieces is played piece by piece. One that is a single piece is only put right: the peg turns, and what it stands in lies still
-const kept = (l) => ({ ...l, ...Object.fromEntries(['work', 'tool', 'bow', 'cord', 'heap', 'cap'].filter((k) => l[k]).map((k) => [k, l[k].model && l[k].id === 'curls' ? l[k] : asWas(l[k])])) });
+const kept = (l) => ({ ...l, ...Object.fromEntries(['work', 'tool', 'bow', 'cord', 'heap', 'cap', 'slab', 'bed'].filter((k) => l[k]).map((k) => [k, l[k].model && ['curls', 'bed'].includes(l[k].id) ? l[k] : asWas(l[k])])) });
 const inTurn = (sc, legs) => { if (!legs || sc.on) return sc; const L = legs.map(kept), { bow, cord, work, tool, ...rest } = sc, { n, ...one } = L[0]; return { ...rest, ...one, work: one.work || null, tool: one.tool || null, legs: L }; };
 // what he had in his hands for one that is past, as far as it is still to be found, and by its name where it is not
 const hadThen = (m, t) => (t.ids || []).map((id, k) => { const name = (t.names || [])[k], own = ['work', 'tool', 'bow', 'cord'].map((w) => t.sc[w]).find((x) => x && x.id === id && (x.model || x.art)); if (own) return own; const i = [...(m.pack || []), ...((m.workshop || {}).items || []), ...(m.out || [])].find((x) => x.id === id && x.name === name); return i || (name ? { id, name } : null); }).filter(Boolean);
@@ -129,4 +130,6 @@ export function sceneOf(m, req, items, verdict, made = []) {
 export const thin = (tries) => { let left = KEEP; const out = []; for (const t of [...tries].reverse()) { if (t && t.sc && left-- <= 0) { const { sc, ...rest } = t; out.push(rest); } else out.push(t); } return out.reverse(); };
 // (his words are put together afresh from what was kept of the try, so that one kept before they were put right is right too)
 const hued = (m, o0) => { const o = single(o0); if (!o || o.model || o.color || o.art) return o; const p = (m.pack || []).find((x) => x.id === o.id && x.name === o.name), c = p && hueOf(p); return c ? { ...o, color: c } : o; };
-export const scenesPublic = (m) => (m.tries || []).filter((t) => t && t.sc).map((t) => { const spins = t.intent && SPUN.test(t.intent); const none = !spins && t.sc.act === 'drill' && !t.sc.on && ![t.sc.tool, t.sc.work].some((i) => i && STICKISH.test(i.name || '')); let sc = spins ? spun({ ...t.sc, act: 'drill' }) : none ? { ...t.sc, act: 'rub', ...handsAlone([t.sc.work, t.sc.tool].filter(Boolean)) } : t.sc; if (sc.act === 'drill' && !sc.on && !sc.bow && !sc.cord && isLine(sc.work)) sc = { ...sc, cord: sc.work, tool: asWas(spunOne(t.intent, m.pack || [])) || sc.tool, work: asWas(namedIn(m, t.intent, [sc.tool])) }; if (!sc.legs && !sc.on && !sc.got && t.ids) { const legs = legsOf(t.intent, hadThen(m, t), t.what); if (legs) sc = inTurn(sc, legs); } return { at: t.t, ...sc, ...(sc.cord ? { cord: hued(m, sc.cord) } : {}), ...(sc.work ? { work: hued(m, sc.work) } : {}), ...(sc.tool ? { tool: hued(m, sc.tool) } : {}), ...more(t.intent, t.what, sc), ...(t.intent ? { say: saysBefore(t.intent) } : {}), ...(t.what ? { after: saysAfter(t.what) } : {}), ...(sc.tool && sc.tool.name === 'a thin stick' ? { tool: oneStick(sc.tool) } : {}) }; });
+export const scenesPublic = (m) => (m.tries || []).filter((t) => t && t.sc).map((t) => { const spins = t.intent && SPUN.test(t.intent); const none = !spins && t.sc.act === 'drill' && !t.sc.on && ![t.sc.tool, t.sc.work].some((i) => i && STICKISH.test(i.name || '')); let sc = spins ? spun({ ...t.sc, act: 'drill' }) : none ? { ...t.sc, act: 'rub', ...handsAlone([t.sc.work, t.sc.tool].filter(Boolean)) } : t.sc; if (sc.act === 'drill' && !sc.on && !sc.bow && !sc.cord && isLine(sc.work)) sc = { ...sc, cord: sc.work, tool: asWas(spunOne(t.intent, m.pack || [])) || sc.tool, work: asWas(namedIn(m, t.intent, [sc.tool])) }; // one from before such a go was counted, that was only said to be for a fire: what came of it tells that he spun the peg, and that is what is shown
+    if (!sc.legs && !sc.on && !sc.got && t.ids && meansFire(t) && /\bspun the peg in the notch\b/i.test(t.what || '')) { const by = { ...m, pack: [...(m.pack || []), ...((m.workshop || {}).items || [])] }, q = asFire(by, { ids: [], intent: t.intent }), legs = q.ids.length ? legsOf(q.intent, q.ids.map((id) => by.pack.find((i) => i.id === id)), t.what) : null; if (legs) sc = inTurn(sc, legs); }
+    if (!sc.legs && !sc.on && !sc.got && t.ids) { const legs = legsOf(t.intent, hadThen(m, t), t.what); if (legs) sc = inTurn(sc, legs); } return { at: t.t, ...sc, ...(sc.cord ? { cord: hued(m, sc.cord) } : {}), ...(sc.work ? { work: hued(m, sc.work) } : {}), ...(sc.tool ? { tool: hued(m, sc.tool) } : {}), ...more(t.intent, t.what, sc), ...(t.intent ? { say: saysBefore(t.intent) } : {}), ...(t.what ? { after: saysAfter(t.what) } : {}), ...(sc.tool && sc.tool.name === 'a thin stick' ? { tool: oneStick(sc.tool) } : {}) }; });

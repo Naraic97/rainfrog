@@ -134,7 +134,7 @@ export function weather1(item, air, hours) {
   let wet = wetOf(item); const grown = k.id === 'wood' ? dampOf(item) : null;
   const was = wet, n = { ...item }, set = new Set(item.marks || []);
   const thin = k.id === 'clay' && THIN.test(item.name || '');
-  const dryH = k.dry * (thin ? 0.6 : 1);
+  const dryH = k.dry * (thin || item.peeled ? 0.6 : 1); // bark holds the wet in
   if (air.water) wet = 100 - (100 - wet) * Math.exp(-h / (k.soak / (grown ? grown.drinks : 1) * (air.ice ? 12 : 1)));
   else {
     // rain wets and air dries, both at once, and a thing settles where the two meet. A little rain is not a soaking, and a fire can win against it
