@@ -2066,6 +2066,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     const wants = bedding.whereabouts(mv.where, mv.why), shift = !over && wants && !pack.some((p) => p.id === putId) ? out.find((o) => o.id === putId && o.place === 'burrow' && !o.gone) : null, it = pack.find((p) => p.id === putId) || shift; // what is in his home already can be moved about in it
     const top = carry.topSpot(mv.where, { creations, out }), where = top && !top.full ? top : (shift || (!over && life.inHome(life.pose(sim, now)) && wants)) && !leaveSpot(mv.where, creations, sim.found, m.fires) ? leaveSpot('burrow', creations, sim.found) : leaveSpot(over && !/\S/.test(mv.where || '') ? 'here' : mv.where, creations, sim.found, m.fires, sim, now);
     const w0 = shelfed || btn.workshop || m.workshop || shelf.emptyWorkshop(m.started || 0);
+    if (!where && /\b(?:with me|on me|in my (?:pack|hands)|stays?|keep it (?:with|on) me)\b/i.test(mv.where || '')) continue; // "p92 | with me": that is him keeping it, and it went on the shelf
     if (!it || (shift && (!where || where.id !== 'burrow'))) problems.push('PUT DOWN: that is not in your pack');
     else if (top && top.full) problems.push(`PUT DOWN: there is no room left ${top.at}`);
     else if (where && where.id !== 'workshop') {
@@ -2090,6 +2091,8 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       shelved.push(`${it.name}${piledUp(shelfed.items, shelfed.items.at(-1).id) ? ' (with the others like it)' : ''}`);
     }
   }
+  // what he says aloud is said after he has put them down, so a pack that was full is not full as he says it
+  if ((moved || shelved.length) && next.queue) next.queue = next.queue.map((q) => (q.a === 'say' && q.text ? { ...q, text: q.text.replace(/\b(my pack) is (still )?full\b/gi, '$1 was full') } : q));
   for (const [at, names] of Object.entries(laid)) add(`left ${listed(names)} ${at}`, 'make');
   if (shelved.length) { toShed(); add(`set ${listed(shelved)} down on the workshop shelf to keep ${shelved.length > 1 ? 'them' : 'it'} safe and make room in my pack`, 'make'); }
   for (const pickId of moveIds(r.picks, null, 8)) {

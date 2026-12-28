@@ -2565,6 +2565,15 @@ test('PUT DOWN moves a pack item onto the workshop shelf; PICK UP brings it back
   assert.ok(up.m.pack.length <= 8);
 });
 
+test('a thing listed to stay with him is not shelved, and he does not say his pack is full once he has emptied it', async () => {
+  const sim = life.initialState(T0);
+  const base = { ...brain.emptyMind(), pack: Array.from({ length: 8 }, (_, i) => ({ id: `p${i + 1}`, name: `thing ${i + 1}`, note: '' })), packNext: 9, workshop: { items: [], history: [], nextId: 5 }, gifts: [{ id: 'g1', at: T0, kind: 'message', text: 'your pack is full' }] };
+  net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\nThe note is right: my pack is full, and the stick waits.\n=== PUT DOWN ===\np2 | with me | I spin with it\np3 | workshop | not using it\n=== PLAN ===\nwait') }) });
+  const r = await brain.think(sim, base, T0 + 1000, 3, {}, env());
+  assert.ok(r.m.pack.some((p) => p.id === 'p2'), 'it stayed with him'); assert.ok(!r.m.pack.some((p) => p.id === 'p3'));
+  const said = (r.sim.queue || []).filter((q) => q.a === 'say').map((q) => q.text).join(' '); assert.match(said, /my pack was full/);
+});
+
 // ---------- time, weather, trying anything, willow, Quill ----------
 const wx = await import('./src/weathering.js');
 const run = (it, w, place, hours) => { for (let i = 0; i < hours * 4; i++) it = wx.weather1(it, wx.airAt(w, place), 0.25); return it; };
