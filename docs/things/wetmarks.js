@@ -1,5 +1,5 @@
-import { wide } from '../widen.js?v=20261221zzzzzzzzzzzzi';
-import { heightAt } from '../terrain.js?v=20261221zzzzzzzzzzzzi';
+import { wide } from '../widen.js?v=20261221zzzzzzzzzzzzj';
+import { heightAt } from '../terrain.js?v=20261221zzzzzzzzzzzzj';
 
 export default function (ctx) {
   const { THREE, scene, onFrame } = ctx;
