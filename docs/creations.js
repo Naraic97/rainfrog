@@ -409,7 +409,7 @@ export function makeCreations(scene) {
     return g;
   }
   const growing = (o) => !!(o.grows && o.x === o.grows.x && o.z === o.grows.z);
-  const sig = (o) => `${paintKey(o)}|${o.model && (o.model.parts || []).filter((p) => p.liq).map((p) => p.color) || ''}|${growing(o) ? 1 : 0}|${o.up || 0}|${o.laid ? 1 : 0}|${o.art && artById.get(o.art) ? artSig(artById.get(o.art)) : ''}|${o.y || 0}|${o.state || ''}|${o.kind || ''}|${o.model && o.model.parts ? o.model.parts.length : 0}|${o.model && (o.model.rope || o.model.pot || o.model.lump || o.model.bit) ? JSON.stringify(o.model.rope || o.model.pot || o.model.lump || o.model.bit) : ''}|${o.model && o.model.big || ''}${o.model && (o.model.parts || []).filter((p) => p.shape === 'chip').map((p) => p.size[0]) || ''}|${o.x},${o.z}|${o.sunk || 0}`;
+  const sig = (o) => `${paintKey(o)}|${o.model && (o.model.parts || []).filter((p) => p.liq).map((p) => p.color) || ''}|${growing(o) ? 1 : 0}|${o.up || 0}|${o.laid ? 1 : 0}|${o.art && artById.get(o.art) ? artSig(artById.get(o.art)) : ''}|${o.y || 0}|${o.home ? 1 : 0}|${o.state || ''}|${o.kind || ''}|${o.model && o.model.parts ? o.model.parts.length : 0}|${o.model && (o.model.rope || o.model.pot || o.model.lump || o.model.bit) ? JSON.stringify(o.model.rope || o.model.pot || o.model.lump || o.model.bit) : ''}|${o.model && o.model.big || ''}${o.model && (o.model.parts || []).filter((p) => p.shape === 'chip').map((p) => p.size[0]) || ''}|${o.x},${o.z}|${o.sunk || 0}`;
   function syncSmall(list) {
     const ids = new Set(), spots = [];
     for (const o0 of Array.isArray(list) ? list : []) {
@@ -423,7 +423,8 @@ export function makeCreations(scene) {
       if (had && had.sig === `${sig(o)}|${onHeap}|${inRing}`) continue;
       if (had) scene.remove(had.g);
       let g; try { g = smallThing(o); } catch { g = smallThing({ ...o, model: null, art: null }); } // one bad drawing gets a plain shape, and never stops the rest
-      g.position.set(o.x, o.sunk ? heightAt(o.x, o.z) : o.water ? Math.max(heightAt(o.x, o.z), -0.08) : Number(o.y) ? heightAt(HOME.x, HOME.z) + HOME.lift + Number(o.y) : standAt(o.x, o.z) + liftOf(o), o.z); g.rotation.y = liftOf(o) ? Math.atan2(-o.x, -o.z) : o.art && artById.get(o.art) && !Number(o.y) ? Math.atan2(-o.x, -o.z) : Number(o.y) ? Math.atan2(HOME.x - o.x, HOME.z - o.z) : growing(o) ? o.grows.a : hash(o.id) * 6.28; if (!liftOf(o) && !Number(o.y) && !o.water && !o.sunk && !growing(o)) settle(THREE, g, o.x, o.z, g.rotation.y, isStiff(o.name)); // it lies the way the ground does, under the whole of it
+      const homeItem = o.home && Math.hypot(o.x - HOME.x, o.z - HOME.z) < HOME.r, homeY = homeItem ? Math.max(0.05, Number(o.y) || 0) : Number(o.y);
+      g.position.set(o.x, o.sunk ? heightAt(o.x, o.z) : o.water ? Math.max(heightAt(o.x, o.z), -0.08) : homeY ? heightAt(HOME.x, HOME.z) + HOME.lift + homeY : standAt(o.x, o.z) + liftOf(o), o.z); g.rotation.y = liftOf(o) ? Math.atan2(-o.x, -o.z) : o.art && artById.get(o.art) && !homeY ? Math.atan2(-o.x, -o.z) : homeY ? Math.atan2(HOME.x - o.x, HOME.z - o.z) : growing(o) ? o.grows.a : hash(o.id) * 6.28; if (!liftOf(o) && !homeY && !o.water && !o.sunk && !growing(o)) settle(THREE, g, o.x, o.z, g.rotation.y, isStiff(o.name)); // it lies the way the ground does, under the whole of it
       let laid = 0;
       if (o.laid && canLay(o)) { g = laidOut(THREE, o); g.position.set(o.x, heightAt(HOME.x, HOME.z) + HOME.lift + 0.035 + Math.max(0, Number(o.y) - 0.05), o.z); g.rotation.y = Math.atan2(HOME.x - o.x, HOME.z - o.z); laid = g.userData.top; }
       else if (o.laid) { const turn = g.rotation.clone(); g.rotation.set(0, 0, 0); const size = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()), wide = Math.min(3, Math.max(1, (/\b(mat|blanket|hide|pelt|bed|bedding)\b/i.test(o.name || '') ? 1.75 : inRing ? 0.62 : /\bheap of\b.*\bfur$/i.test(o.name || '') ? 1.15 : /\bfur$/i.test(o.name || '') ? 0.7 : 1.1) / (Math.max(size.x, size.z) || 1))); g.scale.x *= wide; g.scale.z *= wide; g.scale.y *= Math.min(1, 0.12 / (size.y || 1)); g.rotation.copy(turn); g.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(g), floor = heightAt(HOME.x, HOME.z) + HOME.lift + Number(o.y); g.position.y += floor - box.min.y - 0.01; laid = Math.max(0.02, box.max.y - box.min.y + Number(o.y) - 0.04); } // laid to lie on: spread out and pressed flat
@@ -467,7 +468,9 @@ export function makeCreations(scene) {
   const bedTop = (at) => { let top = 0; for (const [, s] of small) { if (!s.laid || !s.g.visible || Math.hypot(s.g.position.x - at.x, s.g.position.z - at.z) > 0.72) continue; top = Math.max(top, s.laid); } return top; };
   // everything of his that stands or lies out of doors, for the snow to lie on
   const standing = () => [...[...items.values()].map((i) => i.g), ...[...small.values()].map((s) => s.g)].filter((g) => g && g.visible && Math.hypot(g.position.x - HOME.x, g.position.z - HOME.z) > HOME.r);
-  return { standing, bedTop, lying, hideWhile, smallThing, sync, update, setMirror, mirrorTaken, syncArt, syncSmall, setHeld, placeHeld, heldOut, willows };
+  // The put-down animation ends where the fitted ledge model actually lands, even while it is hidden.
+  const ledgeLanding = (id) => { const g = (small.get(id) || items.get(id) || {}).g; return g && g.userData.put && g.userData.put.up ? g : null; };
+  return { standing, bedTop, lying, hideWhile, smallThing, sync, update, setMirror, mirrorTaken, syncArt, syncSmall, setHeld, placeHeld, heldOut, willows, ledgeLanding };
 }
 
 // ---------- visitors ----------

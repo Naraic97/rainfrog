@@ -645,7 +645,7 @@ export function feels(needs = {}) {
   if (n('rest') < 18) out.push('Your eyes keep closing by themselves'); else if (n('rest') < 38) out.push('You are tired'); else if (n('rest') >= 60) out.push('You are awake and well rested');
   if (n('comfort') < 18) out.push('Your skin is tight and sore and nowhere feels right'); else if (n('comfort') < 38) out.push('Your skin feels a bit dry and uncomfortable');
   if (n('social') < 18) out.push('It has been very quiet, and you are lonely'); else if (n('social') < 40) out.push('You miss company; it has been too quiet and you would like someone to be with');
-  if (n('curiosity') < 38) out.push('You are restless, and everything near you has been looked at already');
+  if (n('curiosity') < 38) out.push('You feel restless and would like something to hold your attention');
   return out.length ? `${out.join('. ')}.` : 'Nothing about your body is bothering you.';
 }
 export function describeBody(sim, events, n, nowMs) {

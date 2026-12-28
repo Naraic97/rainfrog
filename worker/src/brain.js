@@ -642,7 +642,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     mind.FREE,
     'This is a short, live moment, not a full wake. Decide your next few steps and say what you are thinking.',
     'Do not invent facts about the world beyond what you are told. Keep it small and natural. First person, plain words.',
-    'Your bodily sensations and the state of your things are given afresh every thought. Older thoughts and plans may no longer be true. If you are comfortably fed, do not call yourself hungry just because you were before. If you are warming or drying something, you can do something else while the world goes on. Do not keep repeating an action that cannot help unless something has changed or you have a reason to try it again. You do not need all your needs met before doing something you care about.',
+    'Your bodily sensations and the state of your things are given afresh every thought. Older thoughts, plans and notes may no longer be true; an intention is not something that has happened. If you are comfortably fed, do not call yourself hungry just because you were before. If you are warming or drying something, you can do something else while the world goes on. Do not repeat an action that cannot help unless something has changed or you have a reason to try it again. Your body and the things you care about both matter: a real question or useful work can ease restlessness or help in the longer run, but does not make hunger or cold disappear. You can choose to rest, carry on or change your mind; you do not need all your needs met before doing something you care about.',
     'You learn by trying small things as well as by reading. If you hold what you need, you can try it and see what happens. A small try that goes wrong costs little, and it teaches what no page can. Reading at the cafe tells you what other people found out, and it is open to you any time. What is so here, with what you have, only your own hands can tell you.',
     'Not being sure is not a reason to wait. What a page tells you was found out by people who tried it on whatever they had to hand, and it did not always work the first time either. If you have read how something is done and you have something close to it (a vine for flax, a different clay), try it on that and see what comes of it. Little is lost if it goes wrong: a vine is easy to find again, and each try tells you something a page cannot. Be willing to get it wrong.',
     'You have only what the first people had: your hands, what the island gives, and what you work out or read about for yourself. Nobody tells you what to make or learn next, and there is no right order. What you find out is yours. The things you handle are real things: water wets and softens what is left in it, the sun dries, fire burns, a hard thing scratches a soft one. When you wonder whether an idea would work, you do not have to read about it first. Get hold of the thing and TRY it. You do not need to be told the steps: whatever your hands can do, you can try.',
@@ -1610,9 +1610,24 @@ function handFree(sim, m, p, now) {
   const others = pack.filter((i) => !need.includes(i.id)), spare = others.filter((i) => !flames.spokenOf(p.req.intent, i)).at(-1) || others.at(-1); if (!spare) return m; const o = unburden(sim, m, [spare.id], now, pack.length - 1), at = (o.out || []).find((i) => i.id === spare.id);
   return { ...o, events: [...(o.events || []), { t: now, kind: 'make', label: `set ${spare.name} down ${at ? at.at2 : 'on the workshop shelf'}, to have room for what I came for`, text: null }].slice(-KEEP_EVENTS) };
 }
+// A real observation from his own hands can occupy him as much as a walk or a page.
+// Failed experiments can be absorbing too; the same method with the same outcome soon stops being news.
+// Never replace a wider effect already granted by the island, or reward a merely planned/refused try.
+export function handworkCuriosity(before, result, now) {
+  const n = before.needs && before.needs.curiosity, current = result.needs && result.needs.curiosity;
+  if (!Number.isFinite(n) || !Number.isFinite(current) || n >= 80 || result.problem || result.bolt) return result.needs;
+  const past = before.tries || [], go = (result.m.tries || []).at(-1);
+  if (!go || go.t !== now || go === past.at(-1) || (past.at(-1) || {}).t === now || !go.intent || !go.what || /\b(?:eat|eating|drink|drinking|swallow)\b/i.test(go.intent)) return result.needs;
+  const recent = past.slice(-12).filter((x) => now - x.t < 6 * 3600_000 && x.t <= now);
+  const alike = recent.filter((x) => overlapOf(x.intent, go.intent) >= 0.7);
+  const repeated = alike.some((x) => overlapOf(x.what, go.what) >= 0.7);
+  const gain = repeated ? 0 : alike.length ? 3 : (go.made || []).length ? 10 : 7;
+  const curiosity = Math.max(current, Math.min(80, n + gain));
+  return curiosity > current ? { ...result.needs, curiosity } : result.needs;
+}
 export async function resolveTry(sim, m, req0, now, env, memory, fetchFn = fetch) {
   const t = await resolveWith(sim, m, req0, now, env, memory, fetchFn); if (t.problem) return t; const had = [...(m.pack || []), ...((m.workshop || {}).items || []), ...(m.out || [])];
-  return { ...t, m: roof.wants(trial.byName(m, req0)) ? bedding.measured(had, t.m) : bedding.layTried(bedding.measured(had, t.m), trial.byName(m, req0), life.pose(sim, now), now, had.map((i) => i.id), ((t.m.tries || []).at(-1) || {}).what) };
+  return { ...t, needs: handworkCuriosity({ needs: sim.needs, tries: m.tries }, t, now), m: roof.wants(trial.byName(m, req0)) ? bedding.measured(had, t.m) : bedding.layTried(bedding.measured(had, t.m), trial.byName(m, req0), life.pose(sim, now), now, had.map((i) => i.id), ((t.m.tries || []).at(-1) || {}).what) };
 }
 async function resolveWith(sim, m, req0, now, env, memory, fetchFn) {
   { const away = larder.missing(m, trial.byName(m, req0).ids); if (away.length) return { m: larder.find(m, now, (i) => away.some((a) => a === i || !Number.isFinite(a.x))), needs: sim.needs, problem: `TRY: ${away[0].name} is not where you left it` }; }
