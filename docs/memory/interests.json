@@ -4,16 +4,12 @@
    "key": "charcoal",
    "name": "charcoal",
    "strength": 3,
-   "why": "which pieces stay dry and which take fire; the dry piece is apart and the wet ones are drying on the shelf",
+   "why": "which pieces stay dry and which take fire; the one dry piece is kept apart and the six wet ones are drying on the shelf",
    "first": 113,
    "firstAt": "2026-12-24 14:03 UTC",
-   "last": 179,
-   "mentions": 43,
+   "last": 180,
+   "mentions": 44,
    "history": [
-    [
-     116,
-     3
-    ],
     [
      117,
      3
@@ -169,6 +165,10 @@
     [
      179,
      3
+    ],
+    [
+     180,
+     3
     ]
    ]
   },
@@ -264,11 +264,11 @@
    "key": "higher ground to the west",
    "name": "higher ground to the west",
    "strength": 2,
-   "why": "I want to see the whole island from a bigger hill, and I have not walked there yet.",
+   "why": "I want to see the whole island from a bigger hill; I have not walked past the high rocks yet",
    "first": 171,
    "firstAt": "2026-12-28 06:46 UTC",
-   "last": 179,
-   "mentions": 11,
+   "last": 180,
+   "mentions": 12,
    "history": [
     [
      171,
@@ -313,6 +313,10 @@
     [
      179,
      2
+    ],
+    [
+     180,
+     2
     ]
    ]
   },
@@ -320,16 +324,12 @@
    "key": "friction fire",
    "name": "friction fire",
    "strength": 2,
-   "why": "Four flames so far, all from the notch. The blow on a red point is still untried.",
+   "why": "four flames so far, all from the notch; the blow on a red point is still untried",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 179,
-   "mentions": 45,
+   "last": 180,
+   "mentions": 46,
    "history": [
-    [
-     139,
-     4
-    ],
     [
      140,
      4
@@ -485,6 +485,10 @@
     [
      179,
      2
+    ],
+    [
+     180,
+     2
     ]
    ]
   },
@@ -492,11 +496,11 @@
    "key": "wood ash",
    "name": "wood ash",
    "strength": 2,
-   "why": "Its minerals may be worth keeping, but wet ash soaks into clay, so it stays away from the pot.",
+   "why": "its minerals may be worth keeping, but wet ash soaks into clay, so it stays away from the pot",
    "first": 160,
    "firstAt": "2026-12-27 16:42 UTC",
-   "last": 179,
-   "mentions": 17,
+   "last": 180,
+   "mentions": 18,
    "history": [
     [
      160,
@@ -565,6 +569,10 @@
     [
      179,
      2
+    ],
+    [
+     180,
+     2
     ]
    ]
   },
@@ -572,11 +580,11 @@
    "key": "maps",
    "name": "maps",
    "strength": 2,
-   "why": "I can only draw the island from places I have walked to.",
+   "why": "I can only draw the island from places I have walked to",
    "first": 158,
    "firstAt": "2026-12-27 10:40 UTC",
-   "last": 177,
-   "mentions": 16,
+   "last": 180,
+   "mentions": 17,
    "history": [
     [
      158,
@@ -641,6 +649,10 @@
     [
      177,
      2
+    ],
+    [
+     180,
+     2
     ]
    ]
   },
@@ -648,16 +660,12 @@
    "key": "violet mushrooms",
    "name": "violet mushrooms",
    "strength": 2,
-   "why": "Waiting for Quill to say which are safe.",
+   "why": "waiting for Quill to say which are safe",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 176,
-   "mentions": 52,
+   "last": 180,
+   "mentions": 53,
    "history": [
-    [
-     129,
-     3
-    ],
     [
      130,
      3
@@ -812,6 +820,10 @@
     ],
     [
      176,
+     2
+    ],
+    [
+     180,
      2
     ]
    ]
@@ -3272,16 +3284,12 @@
    "key": "hedgehogs",
    "name": "hedgehogs",
    "strength": 1,
-   "why": "One came by and I enjoyed its company. I still want to know how they live in the dark.",
+   "why": "one came by and I enjoyed its company; I still want to know how they live in the dark",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 179,
-   "mentions": 110,
+   "last": 180,
+   "mentions": 111,
    "history": [
-    [
-     131,
-     2
-    ],
     [
      132,
      2
@@ -3436,6 +3444,10 @@
     ],
     [
      179,
+     1
+    ],
+    [
+     180,
      1
     ]
    ]
@@ -5279,27 +5291,17 @@
  ],
  "wants": [
   {
-   "text": "Set the hard grey hoof down by the back wall of the burrow to dry out of the wind.",
-   "first": 179,
-   "last": 179
-  },
-  {
    "text": "Blow gently on a red point of the pegged dust while it is still lit.",
    "first": 178,
-   "last": 179
+   "last": 180
   },
   {
    "text": "Walk west past the high rocks and see whether the ground keeps climbing.",
    "first": 172,
-   "last": 179
+   "last": 180
   }
  ],
  "pastWants": [
-  {
-   "text": "to soak the firm clay lump in the puddle water and see whether it goes soft again",
-   "first": 108,
-   "last": 108
-  },
   {
    "text": "to ask Quill about the tall ones' coverings, while he is near",
    "first": 66,
@@ -5394,6 +5396,11 @@
    "text": "Sort the wet charcoal on the workshop shelf, keeping the one dry piece apart.",
    "first": 165,
    "last": 178
+  },
+  {
+   "text": "Set the hard grey hoof down by the back wall of the burrow to dry out of the wind.",
+   "first": 179,
+   "last": 179
   }
  ]
 }

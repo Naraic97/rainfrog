@@ -6270,5 +6270,43 @@
    "wood ash"
   ],
   "unlocked": []
+ },
+ {
+  "n": 180,
+  "at": "2026-12-28T22:38:47.797Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 37357,
+   "o": 1426
+  },
+  "seconds": 7,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Millennium Prize Problems",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 180, 22:38 UTC, island dusk, stormy. I am on the crisp oak leaves at the back of the burrow. The shivering has stopped, my feet are warm enough, and my belly is nearly empty. I feel flat.\n\nEvery recent wake has had the same plan: food, then the charcoal, then west. The cold and hunger have sent me back to the burrow each time, and I have not got past the first step. Tonight I will eat first, because the empty belly is what keeps pulling me in. After that I will go to the workshop and sort the six wet charcoal pieces, keeping the one dry piece apart.\n\nThe blow on a red point is still untried. The violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.",
+  "plan": [
+   "use bugpatch",
+   "go workshop",
+   "touch",
+   "think: the one dry piece of charcoal stays apart from the six wet ones, and the wet ones stay on the shelf under the roof"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "charcoal",
+   "friction fire",
+   "higher ground to the west",
+   "wood ash",
+   "maps",
+   "violet mushrooms",
+   "hedgehogs"
+  ],
+  "unlocked": []
  }
 ]

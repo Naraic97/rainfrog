@@ -1,28 +1,28 @@
 {
-  "at": 1798490809383,
-  "x": 5.86,
-  "z": -4.88,
-  "yaw": -0.88,
+  "at": 1798497381601,
+  "x": 6.24,
+  "z": -5.2,
+  "yaw": 2.27,
   "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "The view ahead is mostly snowy ground with many pale footprints leading into the distance. On the left, a stack of grey stones sits beside a few pale pine trees, and a brown wooden hut stands in the middle distance. On the right, a larger covered building with a dark sign and small green bushes is visible, and snow is falling under a pale sky.",
-    "to your right": "To the right there is a large dark brown curved shape filling most of the view, with a flat tan block in front of it. Grey stones show behind the block. On the far left edge, a small building with a snowy roof is visible in the snow.",
-    "behind you": "Behind you is a glass globe with a small green tree inside, standing on a brown base. Nearby, a pile of orange-brown leaves lies on the ground, with a rounded white lump beside it. A small brown cup-like object sits further back against dim brown walls.",
-    "to your left": "To the left, a big dark brown shape fills the left and centre of the view. A flat tan ledge sits low on the left. At the right edge, a grey stone wall and a bare thin tree stand in the snow, and dark trunks are close by."
+    "ahead": "A snow globe sits on the left with a small green tree inside its blue water. In the middle, a pale white egg-shaped mound rests on a heap of orange-brown leaves. A dark grey rock is at the right edge, and the brown cave wall behind is covered in faint carved lines.",
+    "to your right": "A long pale cylinder lies on the ground with dark brown bits stuck to it, like a rolled-up tube. A flat grey-blue stone sits to the left of it. The brown cave wall rises behind, and orange leaves show at the bottom left corner.",
+    "behind you": "Through an arch in the rock, you can see open snowy ground with dark green cone-shaped trees and bare brown trees. A small round mound with a round door sits in the middle, and wooden huts stand at the right. The sky is orange, with white specks of falling snow.",
+    "to your left": "A round brownish lump sits on the ground near the middle, with pale brown sticks lying beside it. The snow globe is at the right edge, and dark lumps and orange leaves show in the lower right corner. The brown cave wall is behind everything."
   },
   "made": [
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "This is your little ring, seen close up. Snow covers the ground, with pale footprints scattered across it. At the left edge, a rounded brown mound sits under a grey post, and a green bush with snow on it grows nearby. A pale snow dome lies to the right, and thin bare branches and grey and brown posts stand in the background."
+      "text": "Mostly flat white snow fills the picture. A grey stone post and a small wooden ledge with a grey top stand at the upper left, and a grey stone pillar leans in at the upper right. Two snowy green shrubs sit on a low snowy mound, and a tiny grey pebble lies in the middle. The orange sky shows faintly at the top."
     },
     {
       "id": "cmy7np2hhs",
       "kind": "plant",
       "name": "three small hard seeds",
-      "text": "This is your plant, three small hard seeds, seen close up. A green weeping willow hangs its long drooping leaves in the centre of the view. To the right, a small pond with teal water is ringed by pale stones. At the left, a green bush has red and purple dots, and small white flowers poke up through the snow."
+      "text": "A tall willow-like tree with long drooping green branches hangs over the middle of the picture. A small pond with grey-green water and a rim of pale stones lies to the right. Snowy ground stretches around it, and a bush with red berries sits at the upper left."
     }
   ]
 }

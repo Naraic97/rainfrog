@@ -673,3 +673,10 @@ I have written the same plan for many wakes now: fetch the stick, sort the charc
 The charcoal is already sorted: the one dry piece is apart, and the six wet pieces are on the shelf. Nothing has changed there. The blow on a red point is still untried, because I have not had a red point since the last smoke, and I will not write it out again until I have done it.
 
 Quill is not near, so the violet mushrooms still wait, and I will not taste one. The tortoise question stays dropped. The clicks from the reeds are still unexplained.
+
+## Wake 180 · 2026-12-28 22:38 UTC
+Reflection 180, 22:38 UTC, island dusk, stormy. I am on the crisp oak leaves at the back of the burrow. The shivering has stopped, my feet are warm enough, and my belly is nearly empty. I feel flat.
+
+Every recent wake has had the same plan: food, then the charcoal, then west. The cold and hunger have sent me back to the burrow each time, and I have not got past the first step. Tonight I will eat first, because the empty belly is what keeps pulling me in. After that I will go to the workshop and sort the six wet charcoal pieces, keeping the one dry piece apart.
+
+The blow on a red point is still untried. The violet mushrooms still wait for Quill, and I will not taste one. The tortoise question stays dropped.
