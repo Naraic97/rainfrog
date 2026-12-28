@@ -84,6 +84,7 @@ export function waterLines(sim, m, now) {
   if (s) {
     const banks = streamAt(p.x, p.z).d < 5 || Math.hypot(p.x - life.PLACES.marsh.x, p.z - life.PLACES.marsh.z) < 6;
     if (banks && s.flood >= 0.2) out.push('The water is over its banks, brown and loud, and it has spread out across the low ground. What was grass is under it.');
+    else if (s.silt && now - s.silt < 6 * 24 * HOUR && Math.hypot(p.x - life.PLACES.marsh.x, p.z - life.PLACES.marsh.z) < 6) out.push('The marsh is thick with soft brown silt the water left behind. Your feet sink into it, and the pools are half filled at their edges.');
     else if (banks && s.silt && now - s.silt < 3 * 24 * HOUR) out.push('A skin of fine wet silt lies over the grass where the water was, and the stems are all laid one way.');
     if (banks && s.flush > 0.35 && !(s.flood >= 0.2) && ((m.weather || {}).tempC ?? 8) > 4) out.push('New shoots are coming up thickly along here.');
   }
