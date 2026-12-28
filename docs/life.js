@@ -18,7 +18,7 @@ export const ashore = (p) => !!p && p.x > 45; // which side of the water somebod
 // the ground that lies further out than the island was first drawn, all round but in the east. It is a long way from home
 // The high peak in the north-west (terrain.js makes the ground of it from this), and the one way up it: it starts on the south side, by the ridge, and winds twice round to the top.
 // Everywhere else its sides are too steep for anybody without claws. h: how high it stands. k: how far along the way, 0 to 150
-export const PEAK = { x: -23.1, z: -19.4, r: 10.8, h: 17 };
+export const PEAK = { x: -25.4, z: -22.2, r: 10.8, h: 17 };
 export const PEAK_WAY = Array.from({ length: 151 }, (_, i) => { const u = i / 150, a = 1.45 + u * Math.PI * 4.2, r = 9.6 - 9 * u; return { x: PEAK.x + Math.cos(a) * r, z: PEAK.z + Math.sin(a) * r, y: 2.4 + (PEAK.h - 2.4) * u ** 1.4 }; });
 const PEAK_FOOT = 9.9, wayWide = (k) => (k > 115 ? 0.3 : 0.5), offPeak = (p) => Math.hypot(p.x - PEAK.x, p.z - PEAK.z);
 export function onWay(p) { let d = Infinity, k = 0; for (let i = 0; i < 151; i++) { const q = PEAK_WAY[i], e = (q.x - p.x) ** 2 + (q.z - p.z) ** 2; if (e < d) { d = e; k = i; } } return { d: Math.sqrt(d), k, y: PEAK_WAY[k].y }; }
@@ -143,10 +143,10 @@ export const PLACES = {
     feed: { doing: 'licking up ants at the ant heap', minutes: 8, cooldown: 90, restores: { belly: 32, curiosity: 6 } },
   } },
   // and out west behind the high ridge, where the land goes on. west: it was not on the first drawing, so it is given as it lies now
-  heath: { wild: true, west: true, name: 'the open heath', x: -35, z: -4.6, look: 'a broad open back of ground, deep in springy purple cushions, with thin sandy ways between them, low wiry bushes with small dark berries, and one great stone leaning on another with a dry hollow underneath', uses: {
+  heath: { wild: true, west: true, name: 'the open heath', x: -35.6, z: -4.6, look: 'a broad open back of ground, deep in springy purple cushions, with thin sandy ways between them, low wiry bushes with small dark berries, and one great stone leaning on another with a dry hollow underneath', uses: {
     pick: { doing: 'eating small dark berries low down among the purple cushions', minutes: 6, cooldown: 60, restores: { belly: 26, comfort: 5, curiosity: 6 } },
   } },
-  lake: { wild: true, west: true, name: 'the wide water', x: -27.2, z: 12.1, look: 'a wide sheet of still water lying in a hollow, so clear at the edge that you can see the stones on the bottom, with a small green hump of land out in it, a brook coming in on one side and another going out, and an old tree on the bank with its roots standing over a dry space', uses: {
+  lake: { wild: true, west: true, name: 'the wide water', x: -27.7, z: 11.5, look: 'a wide sheet of still water lying in a hollow, so clear at the edge that you can see the stones on the bottom, with a small green hump of land out in it, a brook coming in on one side and another going out, and an old tree on the bank with its roots standing over a dry space', uses: {
     wade: { doing: 'turning over stones in the clear shallows and eating what was under them', minutes: 8, cooldown: 45, restores: { belly: 24, comfort: 14, curiosity: 8 } },
   } },
   peak: { wild: true, west: true, name: 'the high peak', x: Math.round(PEAK_WAY[149].x * 100) / 100, z: Math.round(PEAK_WAY[149].z * 100) / 100, look: 'the bare grey top of a mountain, hardly wider than you are long, with nothing growing on it and the ground falling away on every side', uses: {
@@ -867,7 +867,7 @@ export function reachFor(t, from) {
   return { x: r2(q.x), z: r2(q.z) };
 }
 // the lake (terrain.js): 1 is the edge of it, and less is in the water. He wades in at the edge, but the middle is over his head and he does not go in there
-const MEER = { x: -31, z: 15.5, rx: 5.2, rz: 3.6 }, lakeAt = (p) => Math.hypot((p.x - MEER.x) / MEER.rx, (p.z - MEER.z) / MEER.rz);
+const MEER = { x: -32.6, z: 15.9, rx: 6.6, rz: 4.6 }, lakeAt = (p) => Math.hypot((p.x - MEER.x) / MEER.rx, (p.z - MEER.z) / MEER.rz);
 function clearOnce(p) {
   if (steepAt(p)) { const w = PEAK_WAY[onWay(p).k], f = footOf(p); return dist(p, f) < dist(p, w) ? f : { x: w.x, z: w.z }; } // nobody stands on the steep of the mountain
   { const d = lakeAt(p); if (d < 0.86) { const k = d > 0.05 ? 0.98 / d : 0; return k ? { x: MEER.x + (p.x - MEER.x) * k, z: MEER.z + (p.z - MEER.z) * k } : { x: MEER.x + MEER.rx * 0.98, z: MEER.z }; } }

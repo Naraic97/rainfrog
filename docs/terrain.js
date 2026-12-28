@@ -151,15 +151,15 @@ export const openIsle = (x, z) => { const h = isleHeight(x, z), clear = (p, r) =
 // ---------- out west ----------
 // The land that was not on the first drawing: an open heath behind the high ridge, and below it a lake with a brook running in from the high ground and another running out to the sea.
 // All of this is in the measure of the island as it is.
-export const LAKE = { x: -31, z: 15.5, rx: 5.2, rz: 3.6, y: 0.06, deep: 0.95 }, ISLET = { x: -32.6, z: 14.7, r: 1.05 }, HEATH = { x: NOW.heath.x, z: NOW.heath.z, r: 5.6 };
+export const LAKE = { x: -32.6, z: 15.9, rx: 6.6, rz: 4.6, y: 0.06, deep: 0.95 }, ISLET = { x: -34.6, z: 14.9, r: 1.35 }, HEATH = { x: NOW.heath.x, z: NOW.heath.z, r: 5.6 };
 // how far it is from a spot to the edge of the lake, more or less: under 0 is in the water. The edge has small bays in it
 export const lakeOut = (x, z) => { const dx = (x - LAKE.x) / LAKE.rx, dz = (z - LAKE.z) / LAKE.rz, d = Math.hypot(dx, dz); if (d > 3) return (d - 1) * LAKE.rz; const a = Math.atan2(dz, dx), n = d / (1 + 0.05 * Math.sin(a * 3 + 0.6) + 0.035 * Math.sin(a * 5 + 2)); return (n - 1) * (LAKE.rx * LAKE.rz) / Math.hypot(LAKE.rz * Math.cos(a), LAKE.rx * Math.sin(a)); };
 // the leaning stone on the heath, with a dry hollow under it, and the old alder at the lake with its roots standing over the bank
 export const LEANER = { x: NOW.heath.x - 1.9, z: NOW.heath.z - 1.5, r: 1.1 }, ALDER = { x: NOW.lake.x + 2.3, z: NOW.lake.z - 1.9 };
 // a brook: smooth through the points, each step of it a little lower than the last. [x, z, how high the water stands there]
 const course = (L) => { const at = (i) => L[Math.max(0, Math.min(L.length - 1, i))], out = []; for (let i = 0; i < L.length - 1; i++) for (let k = 0; k < 7; k++) { const t = k / 7, [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)], f = (j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3); out.push({ x: f(0), z: f(1), y: b[2] + (c[2] - b[2]) * t }); } out.push({ x: L.at(-1)[0], z: L.at(-1)[1], y: L.at(-1)[2] }); return out; };
-export const BROOKS = [course([[-31.3, 1.7, 0.62], [-31.9, 3.7, 0.46], [-33, 5.7, 0.34], [-33.2, 7.9, 0.24], [-32.3, 10.1, 0.14], [-32.1, 12.4, 0.06]]), course([[-29.6, 18.6, 0.05], [-29.1, 20.5, -0.02], [-29.6, 22.5, -0.1], [-28.7, 24.5, -0.2], [-27.6, 26.7, -0.32], [-27, 28.9, -0.43], [-26.4, 31.1, -0.45]])];
-export const brookAt = (x, z) => { let best = { d: 99, y: 0, k: 0, n: 0 }; if (x > -21 || x < -39 || z < -2 || z > 35) return best; BROOKS.forEach((B, n) => { const s = streamAt(x, z, B); if (s.d < best.d) best = { ...s, n }; }); return best; };
+export const BROOKS = [course([[-32.9, -0.66, 0.62], [-33.5, 1.74, 0.46], [-34.6, 4.14, 0.34], [-34.8, 6.78, 0.24], [-33.9, 9.42, 0.14], [-33.7, 12.18, 0.06]]), course([[-30.81, 19.8, 0.05], [-30.17, 21.7, -0.02], [-31.2, 22.9, -0.1], [-30.3, 24.9, -0.2], [-29.2, 27.1, -0.32], [-28.6, 29.3, -0.43], [-28, 31.5, -0.45]])];
+export const brookAt = (x, z) => { let best = { d: 99, y: 0, k: 0, n: 0 }; if (x > -23 || x < -46 || z < -3 || z > 40) return best; BROOKS.forEach((B, n) => { const s = streamAt(x, z, B); if (s.d < best.d) best = { ...s, n }; }); return best; };
 // The high peak in the north-west: bare rock, more than four times as high as the high ridge that runs up to its foot and one narrow way that winds up round it to a small level top.
 export { PEAK, PEAK_WAY };
 const peakSide = (r) => PEAK.h * (1 - Math.min(1, Math.max(0, r - 0.6) / (PEAK.r - 0.6))) ** 1.35;
@@ -179,7 +179,7 @@ function west(x, z, h) {
   // the heath: a broad low back, humped, that falls away to the sea
   const d = Math.hypot(x - HEATH.x, (z - HEATH.z) * 0.72), up = 1 - smooth(2.2, 7.4, d); if (up > 0) { const flat = smooth(1, 2.6, Math.hypot(x - HEATH.x, z - HEATH.z)) * smooth(0.6, 2, Math.hypot(x - LEANER.x, z - LEANER.z)); h = Math.max(h, 0) * (1 - 0.35 * up) + up * (0.62 + flat * (roll * 1.6 + 0.1)); }
   // two low rises behind the lake, so that it lies in a hollow
-  for (const [hx, hz, hh, hr] of [[-24.5, 25, 1.1, 3.6], [-37.4, 9.7, 0.7, 2.6], [-24.4, 17.6, 1.5, 3], [-25.6, 6.2, 1.2, 2.6]]) h += hh * Math.exp(-1.4 * ((x - hx) ** 2 + (z - hz) ** 2) / (hr * hr));
+  for (const [hx, hz, hh, hr] of [[-26.1, 27, 1.1, 3.6], [-40.4, 10, 0.7, 2.6], [-24.9, 19.5, 1.5, 3], [-26.6, 5.4, 1.2, 2.6]]) h += hh * Math.exp(-1.4 * ((x - hx) ** 2 + (z - hz) ** 2) / (hr * hr));
   const b = brookAt(x, z); if (b.d < 2.6) { const k = 1 - smooth(0.7, 2.6, b.d), bank = b.y + 0.1 - 0.32 * (1 - smooth(0.2, 0.62, b.d)); h = h * (1 - k) + bank * k; }
   const o = lakeOut(x, z); if (o < 2.6) {
     const shore = 1 - smooth(0.3, 2.6, o), bed = LAKE.y + 0.12 - (LAKE.deep + 0.12) * smooth(0.55, -2.6, o); const mouth = b.d < 0.62 && o > -0.6 ? smooth(0.62, 0.2, b.d) : 0;

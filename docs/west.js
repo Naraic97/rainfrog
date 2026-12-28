@@ -13,7 +13,7 @@ import { TREES } from './trees.js?v=20261221zzzzzzzzzzzzr';
 import { heightAt, streamAt, lakeOut, brookAt, BROOKS, LAKE, ISLET, HEATH, LEANER, ALDER } from './terrain.js?v=20261221zzzzzzzzzzzzr';
 const near = (x, z, p) => Math.hypot(x - p.x, z - p.z), ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // the thin sandy ways over the heath: they come up from under the ridge, meet by the leaning stone and go on toward the sea and down to the brook
-const WAYS = [[[-26.8, -4.4], [-30.5, -4.6], [HEATH.x, HEATH.z], [-37.2, -7.2], [-38.4, -10]], [[HEATH.x, HEATH.z], [-35.8, -1.6], [-34, 0.8], [-33.6, 3.4]], [[-37.2, -7.2], [-34.4, -9.4], [-31.6, -11]]];
+const WAYS = [[[-26.8, -4.4], [-31.4, -5], [HEATH.x, HEATH.z], [-38.7, -7.2], [-39.9, -10]], [[HEATH.x, HEATH.z], [-37.3, -1.6], [-35.5, 0.8], [-35.2, 3.6]], [[-38.7, -7.2], [-35.9, -9.4], [-33.1, -11]]];
 export function heathWay(x, z) { let d = 9; for (const W of WAYS) for (let i = 0; i < W.length - 1; i++) { const [ax, az] = W[i], [bx, bz] = W[i + 1], dx = bx - ax, dz = bz - az, u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); d = Math.min(d, Math.hypot(x - ax - dx * u, z - az - dz * u)); } return d + 0.12 * Math.sin(x * 2.3 + z * 1.9); }
 const heathy = (x, z) => 1 - ease(4.6, 7.6, Math.hypot(x - HEATH.x, (z - HEATH.z) * 0.74) + 0.4 * Math.sin(x * 1.3 + z * 0.7));
 // the colour of the ground there (multiplies the grass green)

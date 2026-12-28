@@ -5,9 +5,9 @@
 export const K = 1.2;
 // The land now reaches further out to the west, the north and the south, and is round about another middle: the east coast is where it always was. The old middle, (0, 0), is still the middle
 // of the ground he knows, and what is measured from there still is. How far in from the sea a spot is comes from here.
-export const LAND = { x: -6.8, z: -0.6, r: 35.8 };
+export const LAND = { x: -9, z: -1, r: 38 };
 // Later the wild west was given more room: the mountain, the lake and the heath each stand further out than they were first put. (The east coast is still where it was.)
-export const FURTHER = { peak: { x: -2.2, z: -2.4 }, lake: { x: -3, z: 1.5 }, heath: { x: -3, z: 1.4 } };
+export const FURTHER = { peak: { x: -4.5, z: -5.2 }, lake: { x: -4.6, z: 1.9 }, heath: { x: -3.6, z: 1.4 } };
 // what was lying, or standing, round one of the places that moved goes with it, once
 const OLD = [['peak', -20.9, -17, 11.5], ['lake', -28, 14, 7.5], ['heath', -32, -6, 7.6]], along = (x, z) => { for (const [k, cx, cz, r] of OLD) if (Math.hypot(x - cx, z - cz) < r) return FURTHER[k]; return null; };
 function carried(o) {
