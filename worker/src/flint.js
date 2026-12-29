@@ -22,7 +22,7 @@ export const flakeFrom = (lump) => r2(WHOLE * lumpSize(lump));
 export const isSmall = (cut) => cut < 0.32;
 export const cutOf = (i) => (Number.isFinite(i.cut) ? i.cut : /\b(small|tiny|little)\b/i.test(`${nm(i)} ${(i.traits || []).includes('small') ? 'small' : ''}`) ? 0.36 : WHOLE);
 // how many uses are in it when it is new: a small one is soon gone
-export const usesOf = (i) => (isTool(i) ? 12 : Math.max(2, Math.round((5 * cutOf(i)) / WHOLE)));
+export const usesOf = (i) => (isTool(i) ? 12 : Math.max(4, Math.round((10 * cutOf(i)) / WHOLE)));
 const SHRINK = 0.6;
 export const wearOf = (i) => clamp(Math.max((i.worn || 0) / usesOf(i), Number.isFinite(i.edge) ? (1 - i.edge) * 0.8 : 0), 0, 1);
 // the stone on the end of a stick: it chips a little with every knock. `cut` is the size it was when it was put there

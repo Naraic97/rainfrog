@@ -85,8 +85,8 @@ export function makeBubbles(camera, clip, { tall = () => [], built = () => [], h
       } else if (grr.style.display !== 'none') grr.style.display = 'none';
     }
     if (zzz) {
-      if ((p.sleeping && sleepIn > 0.3) || p.mode === 'nap') {
-        headPos.set(fx - burrowC.ox * 0.2, 1.3, fz - burrowC.oz * 0.2).project(camera);
+      if ((p.sleeping && (sleepIn > 0.3 || p.away)) || p.mode === 'nap') { // wherever he sleeps: in his bed, or out under the sky
+        const home = life.inHome(p) ? 0.2 : 0; headPos.set(fx - burrowC.ox * home, home ? 1.3 : 1.25 + (gy || 0), fz - burrowC.oz * home).project(camera);
         zzz.style.display = 'block';
         zzz.style.left = ((headPos.x * 0.5 + 0.5) * window.innerWidth) + 'px';
         zzz.style.top = ((-headPos.y * 0.5 + 0.5) * window.innerHeight) + 'px';

@@ -209,19 +209,7 @@ export default function (ctx) {
     const nz = CAFE.local(CAFE.nook).z, nx = CAFE.local(CAFE.nook).x;
     const rug = put(new THREE.CircleGeometry(0.95, 28), std(0xa8493d), nx, 0.07, nz); rug.rotation.x = -Math.PI / 2;
     const rug2 = put(new THREE.CircleGeometry(0.6, 28), std(0xe9c87a), nx, 0.075, nz); rug2.rotation.x = -Math.PI / 2;
-    box(0.34, 1.6, 2.6, wood, HW - 0.25, 0.8, nz);                              // the bookcase
-    for (const y of [0.4, 0.8, 1.2, 1.55]) box(0.38, 0.04, 2.62, darkwood, HW - 0.25, y, nz);
-    const spine = [0xb5493d, 0x3f6b8a, 0xd9a43a, 0x5c8a47, 0x7a4f8a, 0xe9dcc2, 0x2f5d62];
-    let n = 0;
-    for (const y of [0.6, 1.0, 1.4]) {
-      let z = nz - 1.15;
-      while (z < nz + 1.15) {
-        const w = 0.07 + ((n * 37) % 5) * 0.015, h = 0.26 + ((n * 53) % 4) * 0.035;
-        box(0.22, h, w, spine[n % spine.length], HW - 0.4, y - 0.18 + h / 2, z + w / 2, 0.8);
-        z += w + 0.012; n += 1;
-        if (n % 9 === 0) z += 0.16;
-      }
-    }
+    // (the bookcase and what stands in it: bookcase.js)
     put(new THREE.CylinderGeometry(0.22, 0.22, 0.34, 14), std(0x4a86a8), nx - 0.1, 0.24, nz + 1.0).scale.set(1, 1, 1);  // a pouf to sit on
     put(new THREE.CylinderGeometry(0.2, 0.2, 0.05, 16), std(wood), nx - 0.35, 0.45, nz - 1.05);                           // a little side table
     put(new THREE.CylinderGeometry(0.03, 0.04, 0.4, 8), std(darkwood), nx - 0.35, 0.22, nz - 1.05);

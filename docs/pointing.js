@@ -10,8 +10,9 @@ const OPEN = new Set(['shallows', 'log', 'pond', 'hill', 'puddle', 'bugpatch'].m
 const say = (name, detail) => window.dispatchEvent(new CustomEvent(name, { detail }));
 // bodies(): [[who, group]], things(): what he has made, now(): the time
 // small(): what is lying about, and his pictures: { id, x, y, z, r }
+// shelf(ray): the bookcase and the books in it (bookcase.js)
 // plants(): what grows, and where (plantspots.js)
-export function makePointing({ canvas, camera, bodies, things, small, plants, now }) {
+export function makePointing({ canvas, camera, bodies, things, small, plants, now, shelf }) {
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), V = new THREE.Vector3(), W = new THREE.Vector3(); let hover = null, down = null, focus = 'frog', into = null;
   const back = document.createElement('button'); back.id = 'backto'; back.style.cssText = 'position:fixed;display:none;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));z-index:2;padding:7px 16px;border-radius:999px;border:1px solid #8f9ac4;background:rgba(38,44,72,.88);color:#eef0e6;font:14px Georgia,serif;cursor:pointer'; back.textContent = 'back to Mizzle'; back.addEventListener('click', () => follow('frog')); document.body.append(back);
   const css = document.createElement('style'); css.textContent = 'body:has(#sheet[style*="block"]) #backto { visibility: hidden; }'; document.head.append(css); let up = 0;
@@ -29,7 +30,7 @@ export function makePointing({ canvas, camera, bodies, things, small, plants, no
   function pick(ev) {
     const r = canvas.getBoundingClientRect(); ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, camera);
     // whatever is nearest along the pointer wins, so a body standing behind a building does not steal the building's popup
-    const hits = bodies().filter(([, g]) => g).map(([who, g]) => { const h = ray.intersectObject(g, true); return h.length ? { who, d: h[0].distance } : null; }).filter(Boolean).sort((a, b) => a.d - b.d), s = spot();
+    const hits = bodies().filter(([, g]) => g).map(([who, g]) => { const h = ray.intersectObject(g, true); return h.length ? { who, d: h[0].distance } : null; }).filter(Boolean), B = shelf && shelf(ray); if (B) hits.push(B); hits.sort((a, b) => a.d - b.d); const s = spot();
     return hits.length && (!s || s.plant || hits[0].d - 0.6 < s.t) ? hits[0].who : s ? s.who : null;
   }
   canvas.addEventListener('pointermove', (ev) => { if (ev.buttons) return; const who = pick(ev); canvas.style.cursor = who ? 'pointer' : ''; if (who !== hover || who) say('rf-hover', who ? { who, x: ev.clientX, y: ev.clientY } : null); hover = who; });

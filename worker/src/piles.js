@@ -17,6 +17,23 @@ export function pileKind(i) {
   if (isLot(i) || i.made || !(i.src && i.src.by === 'found')) return null;
   return singular(String(i.name || '').toLowerCase().replace(COUNT, '').trim()) || null;
 }
+// At home the same holds for what lies there, and sticks go together there whatever tree they came off. A pile is made only when he sets one thing down by another.
+const STICK = /^(?:[\w-]+ ){0,4}?(?:sticks?|pieces? of stick)(?:, .*)?$/i, NOT_PLAIN = /\b(?:bow|drill|crossed|lash\w*|tied|bound|tangle|tipped|notched|carved|drum|torch|candle)\b/i;
+export function homeKind(i) {
+  if (!i || i.gone || i.dear || i.sewn || i.asm || i.parts || i.holds || i.ember || i.flame || i.art) return null;
+  return STICK.test(i.name || '') && !NOT_PLAIN.test(i.name) && !(isLot(i) && tied(i)) ? 'sticks' : pileKind({ ...i, where: 'shelf' });
+}
+const together = (a, b) => Math.hypot(a.x - b.x, a.z - b.z) < 0.02 && Math.abs((a.y || 0) - (b.y || 0)) < 0.02;
+// which of the things in his home lie in a pile, by id: those of one kind on the very same spot
+export function homePiles(out) {
+  const by = new Map(), res = new Map(); for (const o of out || []) { const k = o && o.place === 'burrow' && Number.isFinite(o.x) && homeKind(o); if (!k) continue; const l = by.get(k) || []; by.set(k, l); const g = l.find((q) => together(q[0], o)); if (g) g.push(o); else l.push([o]); }
+  for (const [k, l] of by) l.forEach((g, n) => { if (g.length > 1) for (const o of g) res.set(o.id, `${k} ${n + 1}`); }); return res;
+}
+// the spots where there is some of the same already, with room for one more
+export function besideItsLike(it, out) {
+  const k = homeKind(it); if (!k) return []; const like = (out || []).filter((o) => o && o.id !== it.id && o.place === 'burrow' && Number.isFinite(o.x) && homeKind(o) === k);
+  return like.filter((o, n) => like.findIndex((q) => together(q, o)) === n && like.filter((q) => together(q, o)).length < IN_PILE).map((o) => ({ x: o.x, z: o.z, y: o.y }));
+}
 // which pile each thing on the shelf is in: id to the name of the pile. Things on their own are left out
 export function pilesOf(items) {
   const by = new Map(), out = new Map();

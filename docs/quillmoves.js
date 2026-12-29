@@ -37,7 +37,7 @@ export function pose(job, t, far = 0) {
 // How he feels, from what is so: spines 0..1 raised, -1..0 lying flat; shiver; soft: his eyes half shut with contentment; ears are part of his head
 export function feelOf(o, now) {
   const start = o.thunderAt && now - o.thunderAt >= 0 && now - o.thunderAt < 6000 ? 1 : 0, bird = o.heronD !== null && o.heronD !== undefined && o.heronD < 7 ? clamp((7 - o.heronD) / 4) : 0, cold = Number.isFinite(o.tempC) ? clamp((4 - o.tempC) / 8) : 0, fond = o.withFrog ? clamp(((o.bond || 0) - 25) / 50) : 0, up = Math.max(start, bird);
-  return { spines: up > 0.02 ? up : -0.9 * fond, shiver: Math.max(start * 0.8, cold * (o.byFire ? 0 : 0.7)), soft: up > 0.1 ? 0 : 0.55 * fond, alarm: up };
+  return { spines: up > 0.02 ? up : -0.9 * fond, shiver: Math.max(start * 0.8, Number.isFinite(o.shiver) ? o.shiver : cold * (o.byFire ? 0 : 0.7)), soft: up > 0.1 ? 0 : 0.55 * fond, alarm: up };
 }
 // getting up: a long stretch with his back down and his arms out, and a yawn in it. u: 0 to 1
 export const waking = (u) => ({ pitch: 0.34 * hump(u * 1.6) - 0.12 * hump((u - 0.45) * 1.8), arms: [-2 * hump(u * 1.5), -2 * hump(u * 1.5)], open: hump((u - 0.35) / 0.4), hx: -0.4 * hump((u - 0.3) / 0.5), soft: 1 - smooth((u - 0.6) / 0.4) });

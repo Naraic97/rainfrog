@@ -6,6 +6,7 @@ import { HOME, PLACES } from './life.js?v=20261221zzzzzzzzzzzzt';
 import { settleIn } from './home.js?v=20261221zzzzzzzzzzzzt';
 import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzzzt';
 import { standAt } from './stance.js?v=20261221zzzzzzzzzzzzt';
+import { shelved } from './covers.js?v=20261221zzzzzzzzzzzzt';
 import { settle, found, follow, isLow, isStiff, drape, liftOf } from './resting.js?v=20261221zzzzzzzzzzzzt';
 import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzzzzzzt';
 import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzzzzzzzt';
@@ -264,6 +265,7 @@ export function makeCreations(scene) {
 
   function sync(list) {
     const ids = new Set();
+    holds = new Map((Array.isArray(list) ? list : []).filter((c) => c && c.pile).map((c) => [c.id, c.pile]));
     for (const c of Array.isArray(list) ? list : []) {
       if (!c || !BUILD[c.kind] || !Number.isFinite(c.x) || !Number.isFinite(c.z)) continue;
       ids.add(c.id);
@@ -294,7 +296,8 @@ export function makeCreations(scene) {
     tidyHome();
   }
   // what stands in his home keeps off the walls and off what stands next to it
-  const tidyHome = () => settleIn(THREE, [...[...items.values()].map((i) => i.g), ...[...small.values()].filter((s) => !s.laid).map((s) => s.g)]);
+  let holds = new Map();
+  const tidyHome = () => { for (const [id, i] of items) i.g.userData.pile = holds.get(id); settleIn(THREE, [...[...items.values()].map((i) => i.g), ...[...small.values()].filter((s) => !s.laid).map((s) => s.g)]); };
 
   const BUILD_MS = 14000;
   const ease = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
@@ -415,21 +418,21 @@ export function makeCreations(scene) {
     for (const o0 of Array.isArray(list) ? list : []) {
       // two things left on the very same spot lie next to each other, not inside each other
       const inRing = !!(o0 && o0.laid && !canLay(o0) && list.some((q) => q && q !== o0 && q.home && /\b(loop|ring|nest)\b/i.test(q.name || '') && Math.hypot(q.x - o0.x, q.z - o0.z) < 0.05)); // unless he tucked it into the other
-      const k = o0 && !liftOf(o0) && !inRing ? spots.filter((q) => Math.hypot(q.x - o0.x, q.z - o0.z) < 0.12).length : 0, o = k ? { ...o0, x: o0.x + Math.cos(k * 2.4) * 0.42, z: o0.z + Math.sin(k * 2.4) * 0.42 } : o0, onHeap = o0 && Number(o0.y) > 0 && Number(o0.y) < 0.3 && !(o0.laid && canLay(o0)) && list.some((q) => q && q.laid && canLay(q) && Math.hypot(q.x - o0.x, q.z - o0.z) < 0.85) ? 0.06 : 0; // what lies on the leaves is on top of them, not sunk in
+      const k = o0 && !liftOf(o0) && !inRing && !o0.pile ? spots.filter((q) => Math.hypot(q.x - o0.x, q.z - o0.z) < 0.12).length : 0, o = k ? { ...o0, x: o0.x + Math.cos(k * 2.4) * 0.42, z: o0.z + Math.sin(k * 2.4) * 0.42 } : o0, onHeap = o0 && Number(o0.y) > 0 && Number(o0.y) < 0.3 && !(o0.laid && canLay(o0)) && list.some((q) => q && q.laid && canLay(q) && Math.hypot(q.x - o0.x, q.z - o0.z) < 0.85) ? 0.06 : 0; // what lies on the leaves is on top of them, not sunk in
       if (o0) spots.push(o0);
-      if (!o || !Number.isFinite(o.x) || !Number.isFinite(o.z)) continue;
+      if (!o || !Number.isFinite(o.x) || !Number.isFinite(o.z) || shelved(o)) continue;
       ids.add(o.id);
       const had = small.get(o.id);
-      if (had && had.sig === `${sig(o)}|${onHeap}|${inRing}`) continue;
+      if (had && had.sig === `${sig(o)}|${onHeap}|${inRing}|${o.pile || ''}${o.holder || ''}`) continue;
       if (had) scene.remove(had.g);
       let g; try { g = smallThing(o); } catch { g = smallThing({ ...o, model: null, art: null }); } // one bad drawing gets a plain shape, and never stops the rest
       const homeItem = o.home && Math.hypot(o.x - HOME.x, o.z - HOME.z) < HOME.r, homeY = homeItem ? Math.max(0.05, Number(o.y) || 0) : Number(o.y);
       g.position.set(o.x, o.sunk ? heightAt(o.x, o.z) : o.water ? Math.max(heightAt(o.x, o.z), -0.08) : homeY ? heightAt(HOME.x, HOME.z) + HOME.lift + homeY : standAt(o.x, o.z) + liftOf(o), o.z); g.rotation.y = liftOf(o) ? Math.atan2(-o.x, -o.z) : o.art && artById.get(o.art) && !homeY ? Math.atan2(-o.x, -o.z) : homeY ? Math.atan2(HOME.x - o.x, HOME.z - o.z) : growing(o) ? o.grows.a : hash(o.id) * 6.28; if (!liftOf(o) && !homeY && !o.water && !o.sunk && !growing(o)) settle(THREE, g, o.x, o.z, g.rotation.y, isStiff(o.name)); // it lies the way the ground does, under the whole of it
       let laid = 0;
       if (o.laid && canLay(o)) { g = laidOut(THREE, o); g.position.set(o.x, heightAt(HOME.x, HOME.z) + HOME.lift + 0.035 + Math.max(0, Number(o.y) - 0.05), o.z); g.rotation.y = Math.atan2(HOME.x - o.x, HOME.z - o.z); laid = g.userData.top; }
-      else if (o.laid) { const turn = g.rotation.clone(); g.rotation.set(0, 0, 0); const size = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()), wide = Math.min(3, Math.max(1, (/\b(mat|blanket|hide|pelt|bed|bedding)\b/i.test(o.name || '') ? 1.75 : inRing ? 0.62 : /\bheap of\b.*\bfur$/i.test(o.name || '') ? 1.15 : /\bfur$/i.test(o.name || '') ? 0.7 : 1.1) / (Math.max(size.x, size.z) || 1))); g.scale.x *= wide; g.scale.z *= wide; g.scale.y *= Math.min(1, 0.12 / (size.y || 1)); g.rotation.copy(turn); g.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(g), floor = heightAt(HOME.x, HOME.z) + HOME.lift + Number(o.y); g.position.y += floor - box.min.y - 0.01; laid = Math.max(0.02, box.max.y - box.min.y + Number(o.y) - 0.04); } // laid to lie on: spread out and pressed flat
+      else if (o.laid) { const turn = g.rotation.clone(); g.rotation.set(0, 0, 0); const size = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()), wide = Math.min(3, Math.max(1, (/\b(mat|blanket|hide|pelt|bed|bedding)\b/i.test(o.name || '') ? 1.75 : inRing ? 0.62 : /\bheap of\b.*\bfur$/i.test(o.name || '') ? 1.15 : /\bfur$/i.test(o.name || '') ? 1.05 : 1.1) / (Math.max(size.x, size.z) || 1))); g.scale.x *= wide; g.scale.z *= wide; g.scale.y *= Math.min(1, 0.12 / (size.y || 1)); g.rotation.copy(turn); g.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(g), floor = heightAt(HOME.x, HOME.z) + HOME.lift + Number(o.y); g.position.y += floor - box.min.y - 0.01; laid = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) < 1.3 ? 0.02 : Math.max(0.02, box.max.y - box.min.y + Number(o.y) - 0.04); /* a tuft of something is less wide than he is: it gives under him, and his feet are on the floor beside it */ } // laid to lie on: spread out and pressed flat
       if (onHeap) { g.position.y += onHeap; if (laid) laid += onHeap; }
-      scene.add(g); small.set(o.id, { g, sig: `${sig(o)}|${onHeap}|${inRing}`, laid });
+      scene.add(g); if (o.pile) g.userData.pile = o.pile; if (o.holder) g.userData.holder = 1; small.set(o.id, { g, sig: `${sig(o)}|${onHeap}|${inRing}|${o.pile || ''}${o.holder || ''}`, laid });
     }
     for (const [id, x] of small) if (!ids.has(id)) { scene.remove(x.g); small.delete(id); }
     tidyHome();

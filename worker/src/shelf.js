@@ -1,6 +1,8 @@
+import { radioInMind } from './tomind.js';
 import { roomOf } from './sewing.js';
 import { joinTold, cold } from './benchtrue.js';
 import { atOf } from './bedding.js';
+import { strayLine } from './belongings.js';
 import { isLot, countOf, tied, tieOf } from './sticks.js';
 import { isCoal, bitsOf } from './coals.js';
 import { frequenciesIn } from './spots.js';
@@ -71,7 +73,7 @@ const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f<>]/g, ' ').repla
 export const atWord = (s, max) => { const t = clean(s, 400); return t.length <= max ? t : t.slice(0, max + 1).replace(/\s+\S*$/, '').replace(/(\s+(with|and|of|in|on|by|the|a|an|to|for|from))+$/i, '').slice(0, max); };
 // somebody leaves an object for it. It sits on the offer table until the frog decides.
 export function addOffer(w, name, note, now) {
-  const nm = atWord(name, MAX_NAME), nt = whole(note, MAX_NOTE); // what is too long ends at a whole word
+  const nm = atWord(name, MAX_NAME).replace(/([^.])\.$/, '$1'), nt = whole(note, MAX_NOTE); // what is too long ends at a whole word
   if (!nm) return { error: 'Say what it is.' };
   const offered = w.items.filter((i) => i.where === 'offered').length;
   if (offered >= 4) return { error: 'There are already a few things waiting for it to look at. Give it a little while.' };
@@ -216,7 +218,10 @@ export const portionsLeft = (it) => (isCoal(it) ? bitsOf(it) : isLot(it) ? Math.
 
 // things of which the very same would be said are said once, with the id of each
 const alike = (l) => { const by = new Map(); for (const [id, t] of l) by.set(t, [...(by.get(t) || []), `[${id}]`]); return [...by].map(([t, ids]) => `${ids.join(' ')} ${ids.length > 1 ? `${ids.length} of them: ` : ''}${t}`); };
-export function promptLines(m, now) {
+const DIAL = 'The radio has a dial with numbers round it, and four marks you can switch between: LW, MW, FM and SW. A number and a mark together are one spot on the dial. At some spots there are voices, at some there is music, and between them only hiss. Each place that sends out sound has a name, called a station. Now and then a station plays people talking about things that happen, how things are done, or what they think.';
+// focus (belongings.js): which things are told of in full. Without it all of them are
+export function promptLines(m, now, focus = null, mind = null) {
+  const dial = radioInMind(mind);
   const out = [];
   const w = m.workshop;
   if (w) {
@@ -224,22 +229,23 @@ export function promptLines(m, now) {
     const bits = [];
     if (b.bench.length) bits.push(`${b.bench.length} on the bench`);
     if (b.shelf.length) bits.push(`${b.shelf.length} kept on the shelves`);
-    const kept = byPile(keptList(w)).slice(-(MAX_SHELF + MAX_BENCH));
-    if (kept.length) bits.push(`there, with the id of each: ${kept.map((g) => { const one = (i) => { const c = weathering.traitsNow(i).slice(0, 4).join(', '); return `[${i.id}] ${i.name}${c ? ` (${c})` : ''}`; }; return g.length > 1 ? `in one pile: ${g.map(one).join(' and ')}` : one(g[0]); }).join('; ')}`);
+    const all = keptList(w).slice(-(MAX_SHELF + MAX_BENCH)), told = focus ? all.filter(focus.shelf) : all, kept = byPile(told);
+    if (kept.length) bits.push(`${told.length < all.length ? 'all named further on. Those on your mind' : 'there, with the id of each'}: ${kept.map((g) => { const one = (i) => { const c = weathering.traitsNow(i).slice(0, 4).join(', '); return `[${i.id}] ${i.name}${c ? ` (${c})` : ''}`; }; return g.length > 1 ? `in one pile: ${g.map(one).join(' and ')}` : one(g[0]); }).join('; ')}`);
     out.push(`Your workshop (use workshop): ${bits.join(', ') || 'the bench is empty'}. At the bench you choose what to do with things: look closely, take apart, repair, change, combine, keep, give away or leave alone. `);
     if (b.offered.length) out.push(`Waiting at the offering shrine, and not in your pack yet (use shrine), ${b.offered.length > 1 ? `${b.offered.length} things have` : 'a thing has'} appeared: ${b.offered.join('; ')}. Someone left ${b.offered.length > 1 ? 'them' : 'it'} for you. Walk over and look, then you can carry it to the workshop, keep it in your pack, plant it, use it, or leave it.`);
   }
   if (w) out.push(...weathering.shelfSeenLines(w.items, now));
   if ((m.pack || []).length) out.push(`In your pack. You are carrying these right now, wherever you are, and nothing of them is anywhere else (the id is in square brackets):\n${m.pack.map((p) => `[${p.id}] ${p.name}: right now it is ${weathering.conditionOf(p).text}${isLot(p) && tied(p) ? `, ${countOf(p)} of them, already tied together with ${tieOf(p)}` : ''}${p.note ? ` (when you got it: ${String(p.note).slice(0, 160)})` : ''}${p.chose ? ` (you wrote then: ${String(p.chose).slice(0, 180)})` : ''}${portionsLeft(p) !== null ? ` [${portionsLeft(p)} ${portionsLeft(p) === 1 ? 'portion' : 'portions'} left; each thing you make to stand on the island uses one]` : ''}`).join('\n')}`);
-  if ((m.out || []).length) out.push(`Things you left out on the island, and how each was when you last looked at it:\n${alike(m.out.filter((p) => !(p.unseen && p.unseen.of)).map((p) => p.unseen ? [p.id, `${p.unseen.name}, standing where you made it: ${p.unseen.was}`] : [p.id, `${p.name}, ${p.wild ? `not yours, only lying ${p.at2} where you came across it` : `left ${atOf(p)} ${weathering.agoIsland(now - p.leftAt)} ago`}: ${p.seen ? p.seen.text : 'you have not looked since'}`])).join('\n')}`);
+  const lying = (m.out || []).filter((p) => !focus || focus.out(p)), stray = focus ? strayLine(m.out ? m.out.filter((p) => p.wild && !p.gone && !focus.out(p)) : []) : null;
+  if (lying.length || stray) out.push(`${lying.length ? `Things you left out on the island${focus ? ', those near you or on your mind (the rest are named further on)' : ''}, and how each was when you last looked at it:\n${alike(lying.filter((p) => !(p.unseen && p.unseen.of)).map((p) => p.unseen ? [p.id, `${p.unseen.name}, standing where you made it: ${p.unseen.was}`] : [p.id, `${p.name}, ${p.wild ? `not yours, only lying ${p.at2} where you came across it` : `left ${atOf(p)} ${weathering.agoIsland(now - p.leftAt)} ago`}: ${p.seen ? p.seen.text : 'you have not looked since'}`])).join('\n')}` : ''}${stray ? `${lying.length ? '\n' : ''}${stray}` : ''}`);
   if ((m.pack || []).length >= roomOf(m)) out.push(`Your pack is full (${m.pack.length} things), so nothing more goes into it until something has been set down or used up. It does not get in the way of anything you do with your hands.`);
   const r = m.radio || emptyRadio();
   const lvl = radioLevel(r.listens);
   const fav = favouritesOf(r).map((b) => BANDS[b].name);
   out.push(`Your radio (use radio) ${LEVEL_WORDS[lvl - 1]}.${fav.length ? ` You keep coming back to: ${fav.join(', ')}.` : ''}`);
   // the marks on the radio itself, which he can see. A note that names a spot on it is recognised as one
-  out.push('The radio has a dial with numbers round it, and four marks you can switch between: LW, MW, FM and SW. A number and a mark together are one spot on the dial. At some spots there are voices, at some there is music, and between them only hiss. Each place that sends out sound has a name, called a station. Now and then a station plays people talking about things that happen, how things are done, or what they think.');
-  { const spots = (m.gifts || []).filter((g) => !g.toQuill && now - (g.at || 0) < 24 * 3600_000).flatMap((g) => frequenciesIn(g.text)); const tuned = new Set(((m.radio && m.radio.log) || []).filter((e) => e.wave).map((e) => `${e.wave}${e.freq}`)); const fresh = [...new Map(spots.map((f) => [`${f.wave}${f.freq}`, f])).values()].filter((f) => !tuned.has(`${f.wave}${f.freq}`)).slice(0, 3); if (fresh.length) out.push(`Someone wrote you ${fresh.map((f) => `${f.freq} ${f.wave}`).join(' and ')}: that is a spot on your radio's dial. You have not turned to it yet. When you next use the radio you could.`); }
+  if (dial) out.push(DIAL);
+  { const spots = (m.gifts || []).filter((g) => !g.toQuill && now - (g.at || 0) < 24 * 3600_000).flatMap((g) => frequenciesIn(g.text)); const tuned = new Set(((m.radio && m.radio.log) || []).filter((e) => e.wave).map((e) => `${e.wave}${e.freq}`)); const fresh = [...new Map(spots.map((f) => [`${f.wave}${f.freq}`, f])).values()].filter((f) => !tuned.has(`${f.wave}${f.freq}`)).slice(0, 3); if (fresh.length && !dial) out.push(DIAL); if (fresh.length) out.push(`Someone wrote you ${fresh.map((f) => `${f.freq} ${f.wave}`).join(' and ')}: that is a spot on your radio's dial. You have not turned to it yet. When you next use the radio you could.`); }
   if (m.peeped && now - m.peeped < 6 * 3600_000) out.push('You have just found out that you can make a sound: a little peep came out of you when you spoke, and it surprised you. You can learn to make richer calls as you get better at anything to do with sound.');
   const carried = w && w.items.find((i) => i.button && i.where === 'carried' && !i.worn);
   if (carried) out.push('In your pocket you carry the rain frog sound button, left for you at the shrine. A label on it says it plays a rain frog in the wild. You can press it whenever you like (the PRESS block).');
@@ -249,10 +255,10 @@ export function promptLines(m, now) {
   const heard = ((m.radio && m.radio.log) || []).filter((e) => e.station).slice(-3).map((e) => `${e.title && e.title !== e.station ? e.title + ' on ' : ''}${e.station}${e.country ? ` (from ${e.country})` : ''}`);
   if (heard.length) out.push(`On your radio lately you heard: ${heard.join('; ')}.`);
   const lastHeard = ((m.radio && m.radio.log) || []).filter((e) => e.heard).at(-1);
-  if (lastHeard) out.push(`The last thing you really listened to on it (${lastHeard.station || 'a station'}): ${lastHeard.heard}`);
+  if (lastHeard && (dial || now - (lastHeard.at || lastHeard.t || 0) < 3 * 3600_000)) out.push(`The last thing you really listened to on it (${lastHeard.station || 'a station'}): ${lastHeard.heard}`);
   const shows = (m.radio && m.radio.shows) || [];
   if (shows.length && (m.radio.listens || 0) >= LEVEL_AT[5]) out.push(`Your radio is set to play ${shows.map((s) => `${s.title} around ${String(s.hour).padStart(2, '0')}:00`).join(', ')}, and you go over to hear it.`);
-  const heardCalls = (m.heard || []).slice(-2).map((h) => `${h.what}${h.desc ? `: ${h.desc}` : ' (you could not put it into words)'}`);
+  const heardCalls = (m.heard || []).filter((h) => !focus || !h.desc).slice(-2).map((h) => `${h.what}${h.desc ? `: ${h.desc}` : ' (you could not put it into words)'}`);
   if (heardCalls.length) out.push(`At the listening booth you have heard real recordings of wild animals. ${heardCalls.join(' Then: ')}`);
   const books = Object.values(m.reading || {}).filter((b) => !b.done).sort((a, b) => b.at - a.at);
   if (books.length) out.push(`You are partway through reading ${books[0].title} at the cafe, a page at a time.`);

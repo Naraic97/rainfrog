@@ -1,6 +1,7 @@
 // What he has taken on: something he means to do that will take him more than one sitting. It starts only from his own words, and all it holds is what he said and what he found out.
 // Nothing here tells him what a thing needs, what to do next, or that he ought to be at it. It is put back to him at quiet moments, and less and less often if he leaves it be.
 // When he is really at it (new ways tried, things fetched for it, and not the same thing over again) it stays with him for as long as he keeps that up.
+import { stepsInMind } from './tomind.js';
 import * as life from '../../docs/life.js';
 import { clip } from '../../engine/mind.mjs';
 import * as heron from './heron.js';
@@ -136,12 +137,12 @@ export function shown(sim, m, now) {
 const ago = (ms) => { const h = (ms / H) * 4; return h < 3 ? 'a little while ago' : h < 14 ? 'earlier' : h < 36 ? 'about a day ago' : `about ${Math.round(h / 24)} days ago`; }; // four island days go by in one of ours
 const end = (t) => (/[.!?…]$/.test(t) ? t : `${t}.`);
 const again = (m, n) => `You have done that ${n} times now, and it came out the same each time. You could come at it some other way, ${m.quill ? 'ask Quill, ' : ''}set it aside, or let it go. Any of those is fine.`;
-export function projectLines(sim, m, now) {
+export function projectLines(sim, m, now, mind = null) {
   const out = [];
   for (const { p, why } of coming(sim, m, now)) {
     const fit = p.fit && p.fit.at > (p.shownAt || 0) ? p.fit.text : null;
     if (why === 'aside') { out.push(`Something you set aside ${ago(now - p.over)}, that comes back to you: [${p.id}] "${end(p.name)}"${fit ? ` ${fit}` : ''} It can stay where it is.`); continue; }
-    const made = madeIn(p), used = new Set(p.steps.flatMap((s) => [...(s.with || []), ...(s.got ? [s.got] : [])]).map(bare)), have = keeping(m).filter(([i]) => made.has(bare(i.name)) || used.has(bare(i.name)) || p.lacks.some((l) => fits(l.text, i.name))).slice(0, 6), lacks = p.lacks.filter((l) => !keeping(m).some(([i]) => fits(l.text, i.name))), n = sameAgain(p.steps, now), S = p.steps.slice(-5);
+    const made = madeIn(p), used = new Set(p.steps.flatMap((s) => [...(s.with || []), ...(s.got ? [s.got] : [])]).map(bare)), have = keeping(m).filter(([i]) => made.has(bare(i.name)) || used.has(bare(i.name)) || p.lacks.some((l) => fits(l.text, i.name))).slice(0, 6), lacks = p.lacks.filter((l) => !keeping(m).some(([i]) => fits(l.text, i.name))), n = sameAgain(p.steps, now), S = stepsInMind(p, why, p.steps.slice(-5), mind);
     const L = [`Something you took on ${ago(now - p.at)}, in your own words: [${p.id}] "${end(p.name)}"${p.why ? ` Why: "${end(p.why)}"` : ''}`];
     if (S.length) L.push(`What you have done for it${p.count > S.length ? `, lately (${p.count} things in all)` : ''}:\n${S.map((s) => `- ${ago(now - s.at)}: ${end(s.did)}${s.came ? ` ${end(s.came)}` : ''}`).join('\n')}`); else L.push('You have not begun on it.');
     if (have.length) L.push(`What you have for it: ${have.map(([i, at]) => `[${i.id}] ${i.name} (${at})`).join(', ')}.`);

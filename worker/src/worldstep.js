@@ -6,6 +6,8 @@ import { coalThere } from './pickings.js';
 import { countCoals } from './coals.js';
 import { stickBack } from './stickback.js';
 import { hoofBack } from './hoofback.js';
+import { flakeBack } from './flakeback.js';
+import { flaskBack } from './flaskback.js';
 import { countGoes, trueReasons } from './spinning.js';
 import { roundStep } from './clayround.js';
 import { musicStep } from './tunes.js';
@@ -13,6 +15,7 @@ import { falseSparks } from './fire.js';
 import { oldFlames, noBlankNames, onShavings } from './flames.js';
 import { saidRight } from './deed.js';
 import { bowBack } from './bowback.js';
+import { bowDry } from './bowdry.js';
 import { unsnapped, bowMade, bowKept } from './bending.js';
 import { neverWas } from './neverwas.js';
 import { meantStep, unread, dryTests } from './meant.js';
@@ -37,6 +40,7 @@ import { carried, dryPad, noGlass } from './knots.js';
 import { handsStep } from './hands.js';
 import { growStep } from './timber.js';
 import { broodStep } from './brood.js';
+import { guestStep } from './guest.js';
 import { deedStep, unstick } from './quillife.js';
 import { giveFrom, homeOf, mendWhispers, routeNotes, wholeName } from './quill.js';
 import { pelletStep } from './pellets.js';
@@ -71,6 +75,7 @@ import { nettleStep } from './nettles.js';
 import { coneStep } from './pines.js';
 import { leafStep } from './leaves.js';
 import { thirstStep, rainIn } from './fresh.js';
+import { everydayStep } from './everyday.js';
 import { fishStep } from './fish.js';
 import { nervesStep } from './nerves.js';
 import { hurtStep } from './injuries.js';
@@ -87,6 +92,10 @@ import { shoreStep, turtleStep } from './tides.js';
 import { stockStep, mealStep } from './stock.js';
 import { placeNear } from './trial.js';
 import { bookStep } from './bookshelf.js';
+import { caseStep } from './bookcase.js';
+import { loanStep } from './loans.js';
+import { moveStep } from './carryover.js';
+import { arriveStep } from './arrivals.js';
 import { friendStep } from './friends.js';
 import { farStep } from './farfrog.js';
 import { companyStep } from './company.js';
@@ -110,20 +119,24 @@ export const SYSTEMS = [
   ['pond', (sim, m, now) => pondStep(sim, m, now)],
   ['meant', (sim, m, now) => meantStep(sim, m, now)],
   ['books', (sim, m, now) => bookStep(sim, m, now)],
+  ['his bookcase', (sim, m, now) => ({ sim, m: caseStep(sim, m, now) })],
+  ['the book he borrowed', (sim, m, now) => ({ sim, m: loanStep(sim, m, now) })],
   ['feel', (sim, m, now) => feelStep(sim, m, now)],
   ['look', (sim, m, now) => goneStep(sim, lookStep(sim, m, now), now)],
   ['music', (sim, m, now, o) => musicStep(sim, m, now, o.rnd)],
   ['clayround', (sim, m, now) => roundStep(sim, m, now)],
   ['notice', (sim, m, now) => noticeStep(sim, m, now)],
   ['memory', (sim, m, now) => ({ sim, m: readList(wholeLessons(backfill(unread(dryTests(bowKept(bowMade(unsnapped(falseSparks(burntTree(neverWas(m, now))))))))))) })],
-  ['flames', (sim, m) => { const r = noBlankNames(sim, m); return { sim: r.sim, m: keepGoes(countGoes(countCoals(coalThere(benchTrue(trueReasons(hoofBack(stickBack(onShavings(bowBack(saidRight(oldFlames(r.m)))))))))))) }; }],
+  ['flames', (sim, m, now) => { const r = noBlankNames(sim, m); return { sim: r.sim, m: keepGoes(countGoes(countCoals(coalThere(benchTrue(trueReasons(flaskBack(flakeBack(hoofBack(stickBack(onShavings(bowBack(saidRight(oldFlames(r.m))))))))))))), now) }; }],
   ['snow', (sim, m, now) => snowStep(sim, m, now)], ['ice', (sim, m, now) => iceStep(sim, m, now)], ['ice he took', (sim, m, now) => ({ sim, m: meltStep(m, now) })], ['marks', (sim, m, now) => marksStep(sim, m, now)],
   ['body', (sim, m, now, o) => tick(sim, m, now, o.wake || 0)],
+  ['what he carries over', (sim, m, now) => moveStep(sim, m, now)],
   ['roof', (sim, m, now) => ({ sim, m: roofStep(sim, m, now) })],
   ['new marks', (sim, m, now) => marksStep(sim, m, now)],
   ['water', (sim, m, now) => waterStep(sim, m, now)],
   ['pellets', (sim, m, now) => ({ sim, m: pelletStep(sim, m, now) })],
   ['happenings', (sim, m, now, o) => happenStep(sim, m, now, o.rnd)],
+  ['what comes in the night', (sim, m, now, o) => ({ sim, m: arriveStep(sim, m, now, o.rnd) })],
   ['tides', (sim, m, now, o) => shoreStep(sim, m, now, o.rnd)],
   ['what there is to gather', (sim, m, now) => { const p = life.pose(sim, now), r = mealStep(sim, m, now); return { sim: r.sim, m: stockStep(r.m, p.sleeping || life.atSail(sim) ? null : placeNear(life.PLACES, p.x, p.z), now) }; }],
   ['bugs', (sim, m, now) => bugStep(sim, m, now)],
@@ -139,6 +152,7 @@ export const SYSTEMS = [
   ['mud', (sim, m, now) => mudStep(sim, m, now)],
   ['thatch', (sim, m, now) => thatchStep(sim, m, now)],
   ['firelight', (sim, m) => { const f = (m.fires || []).find((x) => x.state === 'flames' && !x.tree); return { sim: { ...sim, fireAt: f ? { x: f.x, z: f.z } : null }, m }; }],
+  ['what he goes back to', (sim, m, now) => ({ sim, m: everydayStep(sim, m, now) })],
   ['his hat', (sim, m) => ({ sim, m: hatStep(m) })],
   ['the hat in the rain', (sim, m, now) => ({ sim, m: habitStep(sim, m, now) })],
   ['warmth', (sim, m, now) => warmthStep(sim, m, now)],
@@ -148,6 +162,7 @@ export const SYSTEMS = [
   ['sickness', (sim, m, now) => withNeeds(sim, sickNeeds(sim.needs, m, now))],
   ['butterflies', (sim, m, now, o) => broodStep(sim, m, now, o.rnd)],
   ['beds', (sim, m, now) => bedsStep(m, now, cropAt)],
+  ['quill in the cold', (sim, m, now, o) => guestStep(sim, m, now, o.rnd)],
   ['quill', (sim, m, now, o) => deedStep(sim, roofDown(setRight(unstick(mendWhispers(m, now), now), now), now), now, (mm, t) => giveFrom(mm, t, now), o.rnd)],
   ['quill camp', (sim, m, now) => campStep(sim, m, now)],
   ['old nest', (sim, m, now) => ({ sim, m: nestStep(m, now) })],
@@ -163,6 +178,7 @@ export const SYSTEMS = [
   // and names that start with a capital, as at the head of a sentence
   ['small letters', (sim, m) => { const big = (t) => !!t && lowerFirst(t.name) !== String(t.name || ''), fix = (l) => ((l || []).some(big) ? l.map((t) => (big(t) ? { ...t, name: lowerFirst(t.name) } : t)) : l), w = m.workshop, q = m.quill, o = { pack: fix(m.pack), out: fix(m.out), creations: fix(m.creations) }, wi = w && fix(w.items), qt = q && fix(q.things); if (o.pack === m.pack && o.out === m.out && o.creations === m.creations && (!w || wi === w.items) && (!q || qt === q.things)) return m; return { ...m, ...o, ...(w ? { workshop: { ...w, items: wi } } : {}), ...(q ? { quill: { ...q, things: qt } } : {}) }; }],
   // he sleeps a little further from the ledge than he did, and the leaves he had laid under him come with him
+  ['his bow', (sim, m, now) => bowDry(m, now)],
   ['his bed', (sim, m) => { const H = life.HOME, b = life.homeSpot('bed'), was = (o) => o && o.place === 'burrow' && (o.y || 0) < 0.3 && Math.hypot(o.x - H.x - H.ox * 0.65, o.z - H.z - H.oz * 0.65) < 0.02; return (m.out || []).some(was) ? { ...m, out: m.out.map((o) => (was(o) ? { ...o, x: b.x, z: b.z } : o)) } : m; }],
   // lists of chat subjects that were once taken for things he cares about are let go
   ['stray interests', (sim, m) => { const odd = (i) => / talked about it$/.test(i.why || '') && /,| and /i.test(i.name || '') && (i.strength || 0) <= 3; return (m.interests || []).some(odd) ? { ...m, interests: m.interests.filter((i) => !odd(i)) } : m; }],

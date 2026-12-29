@@ -11,8 +11,9 @@ export function sown(item, said, x, z, near, now) {
   return { id: `c${now.toString(36)}s`, kind: 'plant', name: item.name, x: Math.round(x * 1000) / 1000, z: Math.round(z * 1000) / 1000, at: now, madeAt: now, watered: now, near, from: item.id, species, grown: 0, ...(rot ? { sodden: true } : {}) };
 }
 export function work(m, req, items, here, near, now) {
+  here = life.outside(here);
   const s = String((req && req.intent) || ''), item = PUTS.test(s) && !NOT.test(s) && (items || []).find(seedOf); if (!item) return null;
-  return { fact: `He presses ${/\bseeds\b|\bgrains\b|\bpips\b/i.test(item.name) ? 'them' : 'it'} into the ${/\bmud\b/i.test(s) ? 'mud' : 'ground'} and closes it over. There is nothing to see now but the place where his fingers were.`, used: [item.id], made: [], edit: {}, sown: sown(item, s, here.x + 0.45, here.z + 0.25, near, now) };
+  return { fact: `He presses ${/\bseeds\b|\bgrains\b|\bpips\b/i.test(item.name) ? 'them' : 'it'} into the ${/\bmud\b/i.test(s) ? 'mud' : 'ground'} and closes it over. There is nothing to see now but the place where his fingers were.`, used: [item.id], made: [], edit: {}, outcome: 'waiting', sown: sown(item, s, here.x + 0.45, here.z + 0.25, near, now) };
 }
 // one time: he was told that his three seeds went into the mud by the puddle, and they stayed in his pack
 const TOLD = 1798452923453;

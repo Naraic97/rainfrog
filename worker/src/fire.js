@@ -9,6 +9,7 @@ import { wetOf, kindOf, conditionOf } from './weathering.js';
 import { EATS } from './trip.js';
 import * as minerals from './minerals.js';
 import { keptOff } from './thatch.js';
+import { lieAt, LIES } from './snow.js';
 import { ovenNear, mouthOf, ovenHot, isBricks, OVEN } from './mud.js';
 import { headOf, BURNS, isFat } from './pines.js';
 import { takes, isHoof } from './felt.js';
@@ -18,6 +19,7 @@ import { flameLines } from './flames.js';
 import { backLines } from './firemind.js';
 import { paceOf, PACE, stopped, untaken, goesSoFar } from './spinning.js';
 import { EDGED } from './legs.js';
+import { isChips } from './flint.js';
 import { leavings, lieThere, cover, lookAt, sawLines, burnsAgain, tidied, ontoFires, onlyAsh } from './leavings.js';
 import { LOOK } from './woods.js';
 import { footing, under, stoneStep, cooled } from './footing.js';
@@ -63,9 +65,13 @@ const OVER_STONE = /\b(?:on|over|against|upon)\s+(?:the\s+|a\s+)?(?:[\w-]+\s+){0
 const ON_STONE = /^\s*(?:down\s+)?(?:on|against|into|in|over|upon)\s+(?:the\s+|a\s+)?(?:(?:notch|hollow|groove|dip)\s+(?:of|in)\s+(?:the\s+|a\s+)?)?(?:[\w-]+\s+){0,3}?(?:stone|rock|slate|flint)\b/i;
 // shavings that he scrapes first and spins the wood in afterwards are there for the glow to go into, though they were no thing of his own when he began
 const SCRAPES = /\b(?:scrap(?:e|es|ing)|shav(?:e|es|ing)|whittl(?:e|es|ing))\b[^.;]{0,40}?\b(?:shavings?|curls?|scrapings?)\b/i;
+export function chipShavingsBlocked(intent, items) {
+  const s = SCRAPES.exec(String(intent || ''));
+  return !!s && RUB.test(intent.slice(s.index + s[0].length)) && items.some(isWood) && items.some(isChips) && !items.some((i) => !isWood(i) && EDGED(i));
+}
 export function freshCurls(intent, items) {
   const s = SCRAPES.exec(String(intent || '')), from = items.find((i) => isWood(i) && !/\bpegs?\b/i.test(i.name)) || items.find(isWood), edge = items.find((i) => i !== from && EDGED(i)); if (!s || !from || !edge || !RUB.test(intent.slice(s.index + s[0].length))) return null;
-  return { from, curls: { id: 'fresh', name: 'fresh wood shavings', wet: wetOf(from), ...(from.wood ? { wood: from.wood } : {}) }, edit: { [from.id]: { cut: r2((from.cut || 0) + 0.25) } } };
+  return { from, edge, curls: { id: 'fresh', name: 'fresh wood shavings', wet: wetOf(from), ...(from.wood ? { wood: from.wood } : {}) }, edit: { [from.id]: { cut: r2((from.cut || 0) + 0.25) } } };
 }
 // a cup of stone that he sets it spinning in, and no wood under it
 const IN_CUP = /\b(?:in|into|inside|on)\s+(?:the |a |my )?(?:(?:hollow|bottom|heart|bowl) of (?:the |a |my )?)?(?:[\w-]+ )?(?:stone|clay|fired) (?:cup|bowl|dish|mortar)\b/i, CUP = /\b(?:cup|bowl|dish|mortar)\b/i;
@@ -88,10 +94,13 @@ const KEPT = (i) => isHoof(i) || /\b(press|holder|cap|cord|string|twine|rope|rib
 const PUTS = '(?:feed|fed|put|add|lay|throw|drop|burn|toss|give)\\w*';
 const offered = (i, intent) => { if (!KEPT(i)) return true; const w = isHoof(i) ? 'hoof' : String(i.name).match(/\b(press|holder|cap|cord|string|twine|rope|ribbon|thong)\b/i)[0]; return new RegExp(`\\b${PUTS}\\b[^,;.]*\\b${w}\\b[^,;.]*\\b(?:fire|flames?|embers?|coals?|ash|burn\\w*|in|on)\\b|\\bburn\\w*\\b[^,;.]*\\b${w}\\b|\\b${PUTS} (?:it|the fire|the flames?|the embers) [^,;.]*\\b${w}\\b`, 'i').test(intent); };
 // ---- where one can burn ----
-function spotFor(p, oven) { // just in front of him, on dry open ground. In his home the smoke drives him out with it, to the front of the door
+// a ring of stones or a pit that he has made for it, if he stands by one
+const hearthNear = (m, p) => (m.creations || []).filter((c) => !c.oven && !c.dismantleAt && (c.kind !== 'build' || c.done || c.stage >= 5) && life.roleOf(c) === 'hearth' && !/\b(wood\w*|stick|reed|bark|straw|grass)\b/i.test(c.name || '') && near(c, p) < 3).sort((a, b) => near(a, p) - near(b, p))[0];
+function spotFor(p, oven, hearth) { // just in front of him, on dry open ground. In his home the smoke drives him out with it, to the front of the door
   if (life.inHome(p)) return { x: r2(life.HOME.x - life.HOME.ox * 4.1), z: r2(life.HOME.z - life.HOME.oz * 4.1), out: true };
   if (oven) return mouthOf(oven); // it goes where a fire is meant to go
-  for (let k = 0; k < 12; k++) { const a = Math.atan2(-p.x, -p.z) + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.55, x = r2(p.x + Math.sin(a) * 1.35), z = r2(p.z + Math.cos(a) * 1.35); if (!nearWater(x, z, 0.4) && !underBuilding(x, z, 0.5) && !life.inHome({ x, z }) && !life.inCafe({ x, z }, -0.5) && Math.hypot(x, z) < 23 * K) return { x, z }; }
+  if (hearth) return { x: hearth.x, z: hearth.z };
+  p = life.outside(p); for (let k = 0; k < 12; k++) { const a = Math.atan2(-p.x, -p.z) + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.55, x = r2(p.x + Math.sin(a) * 1.35), z = r2(p.z + Math.cos(a) * 1.35); if (!nearWater(x, z, 0.4) && !underBuilding(x, z, 0.5) && !life.inHome({ x, z }) && !life.inCafe({ x, z }, -0.5) && Math.hypot(x, z) < 23 * K) return { x, z }; }
   return null;
 }
 const taking0 = (s) => TAKE.test(s) && !/\b(put|add|feed|throw|bake|cook|roast|heat|burn|melt|set)\w*/i.test(s);
@@ -102,13 +111,20 @@ export function work(m, sim, req, items, targets, p, now, rnd = Math.random) {
   const fresh = freshCurls(req.intent, items), r = goAt(m, sim, req, fresh ? [...items, fresh.curls] : items, targets, p, now, rnd); if (!r || !fresh) return r;
   return { ...r, used: (r.used || []).filter((id) => id !== 'fresh'), edit: { ...r.edit, ...Object.fromEntries(Object.entries(fresh.edit).filter(([id]) => !(r.used || []).includes(id)).map(([id, e]) => [id, { ...(r.edit || {})[id], ...e }])) } };
 }
+// Snow under it all: what is laid or drops there lies in the wet. Not at home, in the shed or the cafe, under his own thatch, by an oven, where a fire burns, on open water, or where he has cleared the ground
+const CLEARED = /\b(?:clear|cleared|clearing|scrap\w+|dig\w*|dug|brush\w*|swe(?:ep|pt)\w*|kick\w*|push\w*|melt\w*)\b[^.;,]{0,40}\bsnow\b/i, FLOOR = /\b(?:bark|slab|slate|stones?|board|plank|mat|hoof|log|branch(?:es)?|tile|bricks?|shell)\b/i, UNDER = /\b(?:on|onto|upon|over|across)\s+((?:[\w-]+\s+){0,5}[\w-]+)/gi;
+export function onSnow(m, p, open = false) { return lieAt(m, p) >= LIES && !(m.fires || []).some((f) => alight(f) && near(f, p) < 1.6) && (open || (!life.inHome(p) && !life.inShed(p) && !life.inCafe(p, 0) && !ovenNear(m, p, 2.8))) && !life.ashore(p) && keptOff(m, p) < 0.6; }
+// what he says he does it on, that he really has with him and that is dry enough to keep the wet from coming through
+export function floorOf(req, items, drills = []) { if (CLEARED.test(req.intent)) return true; const f = footing(req.intent, items); if (f && (f.stone || f.bed)) return true; const said = [...String(req.intent).matchAll(UNDER)].map((x) => x[1].toLowerCase()); return items.some((i) => !drills.includes(i) && FLOOR.test(i.name || '') && wetOf(i) < 45 && said.some((s) => { const w = FLOOR.exec(i.name)[0].toLowerCase().replace(/(?:es|s)$/, ''); return s.includes(w); })); }
 function goAt(m, sim, req, items, targets, p, now, rnd) {
   const said = `${(req.on || []).join(' ')} ${req.intent}`, fires = m.fires || [], f = nearest(m, p), hot = alight(f), R = (o) => ({ fires, used: [], edit: {}, items: [], ...o }), w = sim.weather || {}, raining = ['rain', 'storm'].includes(w.kind);
   const wood = items.filter(isWood), tinder = items.map((i) => [catches(i, said), i]).sort((a, b) => b[0] - a[0])[0] || [0, null], ember = emberIn(items, now);
   const BIGWOOD = /\b(length|logs?|stump|big|thick|heavy)\b/i, drills = new Set();
   const start = (by, i) => { // something is truly glowing: does it become a fire?
-    const s = f && !hot ? f : spotFor(p, ovenNear(m, p, 2.8)); if (!s) return R({ fact: `${by} There was nowhere dry and open to set it down, and it went out.` });
+    const s = f && !hot ? f : spotFor(p, ovenNear(m, p, 2.8), hearthNear(m, p)); if (!s) return R({ fact: `${by} There was nowhere dry and open to set it down, and it went out.` });
     if (raining && !f && !ovenNear(m, p, 2.8) && keptOff(m, p) < 0.85) return R({ fact: `${by} He bent over it to keep the rain off, and one drop found it. It hissed and was gone.`, near: true });
+    // a small new flame set down on snow melts its way in and drowns
+    if (!(f && hot) && onSnow(m, s, !!s.out) && !ovenNear(m, p, 2.8) && !floorOf(req, items)) return R({ near: true, used: i ? [i.id] : [], fact: `${by} ${s.out ? 'The smoke drove him out, and he set it down on the snow in front of the door.' : 'He set it down on the snow.'} The snow under it sank and turned to water, it hissed, and it was gone. His hands are wet and cold.` });
     const foot = s.out || f || ovenNear(m, p, 2.8) ? null : under(footing(req.intent, items)); // carried outside, or on the ashes of the last one, it stands on nothing that he laid
     const all = items.filter((x) => x !== i && !(foot && foot.used.includes(x.id)) && !drills.has(x.id) && !NEVER.test(x.name) && !KEPT(x) && fuelOf(x) && wetOf(x) < 45), small = all.filter((x) => !BIGWOOD.test(x.name)), fuel = small.length ? all : [], bare = all.length > 0 && !small.length, own = i ? fuelOf(i) * 0.6 : 0, hours = Math.max(0.35, own + fuel.reduce((a, x) => a + fuelOf(x), 0));
     const flare = Math.max(0, ...[...(i ? [i] : []), ...fuel].map(flareOf));
@@ -129,13 +145,14 @@ function goAt(m, sim, req, items, targets, p, now, rnd) {
       if (r && r.kind === 'none' && SPARKWARD.test(req.intent)) return R({ sure: true, spare: pair.some((x) => ['soft', 'loose'].includes(x.m.kind)), fact: dud(pair, life.daylight(now) < 0.4, rubs) });
     }
     // wood on wood
+    if (!wood.length && !items.some(isFelt) && !(req.on || []).length && !targets.some((t) => t.c) && RUB.test(said) && HOT.test(req.intent) && items.some((i) => /\bbow\b/i.test(i.name || '')) && !items.some((i) => /\bdrill\b/i.test(i.name || ''))) return R({ sure: true, rubs: m.rubs || 0, fact: 'He had the bow in his hands, and no stick and no peg to go with it. The loop had nothing in it to turn, and nothing grew warm.' });
     const kit = items.find((i) => /\b(bow|fire|hand|cord|string)[- ]?drill\b|\bfire ?(?:sticks?|plough)\b/i.test(i.name)); if (kit && !wood.includes(kit)) wood.push(kit);
     if ((RUB.test(said) || twirls(said)) && wood.length && (HOT.test(req.intent) || (tinder[0] > 0 && items.some((i) => /\bbow\b/i.test(i.name)) && /\b(?:spin|twirl|drill|saw)\w*/i.test(said)) || ((wood.length > 1 || wood.some((x) => x.n > 1 || /\b(two|three|sticks)\b/i.test(x.name))) && (/\b(rub|drill|twirl|spin)\w*|\b(?:saw|draw)\w* (?:[\w-]+ ){0,4}bow\b/i.test(said) || twirls(said))))) {
       const fine = wood.filter((x) => !BIGWOOD.test(x.name) && !/\b(handful|bundle|split sticks|some|twigs|kindling)\b/i.test(x.name)), rub = fine.length > 1 || kit ? fine.concat(kit && !fine.includes(kit) ? [kit] : []) : wood; for (const x of rub) drills.add(x.id); const bow = items.some((i) => /\bbow\b/i.test(i.name)), notch = [req.intent, ...rub.map(txt)].some((x) => /\bnotch\w*\b/i.test(x)), brittle = items.find((i) => /\bvines?\b/i.test(i.name) && wetOf(i) < 20), damp = Math.max(...rub.map(wetOf)), dry = Math.max(0, 1 - Math.max(0, damp - 10) / 24), soft = Math.max(...rub.map((i) => ({ willow: 1, hazel: 0.8, pine: 0.45, birch: 0.6, ash: 0.4, yew: 0.2, oak: 0.2 })[i.wood] || 0.55)), cord = items.some((i) => i !== brittle && /\b(cord|string|rope|twine|bow|vines?|thong)\b/i.test(i.name)), tries = (m.rubs || 0) + 1, care = HOT.test(req.intent) || bow || kit ? 1 : 0.3; // a bow turns it just as fast whether or not he says what it is for
       // a stub gives his hands no room: they are at the bottom of it in one turn, and it cools while he starts again. A bow or a cord does not mind how short it is
       const short = !items.some((i) => /\b(bow|cord|string|rope|twine|thong)\b/i.test(i.name)) && !kit && rub.some((x) => /\b(short|stubs?|stubby|broken|pieces of stick)\b/i.test(x.name)) ? 0.6 : 1;
       const pace = paceOf(req.intent), heat = short * dry * soft * care * (bow ? 1.8 : cord ? 1.5 : 0.75) * (notch ? 1.15 : 1) * (0.45 + Math.min(0.55, tries * 0.06)) * (PACE[pace] || 1); // practice and a cord to spin it with make most of the difference
-      const mate = rub.length > 1 || kit || rub.some((x) => x.n > 1 || /\b(sticks|two|three|twigs|pieces)\b/i.test(x.name)) || items.some(isFelt) || /\b(wood\w*|logs?|branch\w*|boards?|stump|trunk|bark|hoof|sticks|another|together)\b/i.test(said) || targets.some((t) => t.c), stone = [...items.filter((x) => !rub.includes(x)), ...(req.on || []).map((name) => ({ name }))].find((x) => ['glint', 'crumbly', 'glass', 'iron', 'metal'].includes((matterOf(x) || {}).kind)) || (/\b(stones?|rocks?|slate)\b/i.test(said) ? { name: 'the stone' } : null);
+      const mate = rub.length > 1 || kit || rub.some((x) => x.n > 1 || /\b(sticks|two|three|twigs|pieces)\b/i.test(x.name)) || items.some(isFelt) || /\b(wood\w*|logs?|branch\w*|boards?|stump|trunk|bark|hoof|sticks|another|together)\b/i.test(said) || targets.some((t) => t.c), edge = (freshCurls(req.intent, items) || {}).edge, stone = [...items.filter((x) => !rub.includes(x) && x !== edge), ...(req.on || []).map((name) => ({ name }))].find((x) => ['glint', 'crumbly', 'glass', 'iron', 'metal'].includes((matterOf(x) || {}).kind)) || (/\b(stones?|rocks?|slate)\b/i.test(said) ? { name: 'the stone' } : null);
       const spun = SPINS.exec(req.intent), bowed = bow && /\bbow\b/i.test(said) || !!kit, felt = items.some(isFelt), pegged = rub.every((x) => /\bpegs?\b/i.test(x.name));
       if (spun && ON_STONE.test(spun[2]) && !felt) { const s = stone || { name: 'the stone' }; return R({ sure: true, rubs: m.rubs || 0, fact: `The end of the wood went round on the ${plain(s.name)}, wore blunt, and grew a little warm. A little grey dust came off, and it was as cold as the ${plain(s.name)}. No smoke came.` }); }
       // nothing but the peg and a flat stone under it, however he says that he turns it
@@ -144,9 +161,12 @@ function goAt(m, sim, req, items, targets, p, now, rnd) {
       // the notch is in the one piece he has, and nothing else that he holds could stand in it. The loop of a bow has to go round something
       if (bowed && !kit && !felt && pegged && !(spun && /\bpegs?\b/i.test(spun[1])) && /\bnotch\w*\b/i.test(req.intent)) return R({ sure: true, rubs: m.rubs || 0, fact: 'He drew the bow back and forth, and the loop went round nothing. The peg lay there with its notch open, and there was nothing standing in it to turn. It did not grow warm.' });
       if (!mate && stone) return R({ sure: true, rubs: m.rubs || 0, fact: `The wood left a brown streak on the ${plain(stone.name)}, and its end wore smooth and grew a little warm. The ${plain(stone.name)} stayed cold.` }); // stone draws the warmth away as fast as it comes
+      // the peg he speaks of is not here: the stick stands on the ground, and that is no hearth. What he cut the curls with is no hearth either
+      if (!mate && bow && /\bpegs?\b/i.test(req.intent) && !items.some((i) => /\bpegs?\b/i.test(i.name || ''))) return R({ sure: true, rubs: m.rubs || 0, fact: `The peg was not with him. The bow turned the ${plain(rub[0].name)} with its end ${onSnow(m, p) ? 'in the snow, and it bored a hole there and came up wet' : 'on the ground, and it bored a hole there and came up brown with earth'}. Nothing grew warm.` });
       const turner = items.some((i) => /\b(cord|string|rope|twine|thong|ribbon|vines?)\b/i.test(i.name) && i !== brittle), wantsBow = /\bbow\b/i.test(said) && !bow && !kit;
       if (wantsBow && damp <= 34) return R({ sure: true, rubs: m.rubs || 0, fact: turner ? 'He wound it once round the stick and pulled one end and then the other. The stick turned half round and fell over, each time, for he had no hand left to keep it standing, and nothing bent to hold the two ends apart. It did not even grow warm.' : 'He stood the stick up and held it there. He had nothing bent in his hands, and nothing long to go round the stick, so there was nothing to turn it with. It did not grow warm.' });
       if (damp > 34) return R({ rubs: tries, fact: 'The wood was damp. It squeaked and polished itself, and grew no more than faintly warm.' });
+      if (onSnow(m, p) && !floorOf(req, items, rub)) return R({ sure: true, rubs: tries, fact: heat > 0.32 ? 'It smoked. The dark dust dropped out onto the snow, and there it went wet and lay cold. The snow had melted under him, and he was wet and cold to the belly.' : 'The wood grew a little warm. What dust there was fell on the snow and went wet at once. The snow had melted under him, and he was wet and cold to the belly.' });
       const by = items.find((i) => !rub.includes(i) && !/\bbow\b/i.test(i.name) && (isFelt(i) || /\b(cord|string|rope|twine|thong|mat|bundle|reeds?|leaf|leaves|cloth)\b/i.test(i.name))); // what he had there for it, that is no good to a spark as it is
       if (heat > 0.32 && rnd() < heat * 0.25) { if (tinder[0] > 0.3) return start(`${notch ? 'Black dust packed itself into the notch,' : 'Black dust gathered in a little heap,'} smoked by itself after he had stopped, and glowed red in the middle.`, tinder[1]); return R({ rubs: tries, near: true, fact: `Black dust gathered where the wood met. When he stopped, it went on smoking by itself, and in the middle was one red point. ${BLOW.test(req.intent) ? `He leaned in and blew on it, and it went bright. ${untaken(by, by && plain(by.name))}, and when he stopped for breath it was grey.` : `${untaken(by, by && plain(by.name))}, and in a little while it was grey.`}` }); }
       return R({ rubs: tries, near: heat > 0.2, fact: brittle && !cord ? 'The vine went round once, cracked, and came away in two stiff pieces. After that there were only his hands, and the wood grew warm.' : heat > 0.32 ? `It smoked, really smoked, and the dust went dark brown. ${stopped({ pace, notch, bow })}` : heat > 0.14 ? 'The place where they rubbed grew too hot to touch, went brown, and smelled of smoke.' + (pace === 'slow' ? ' Between one slow stroke and the next it cooled again.' : ' His arms ache.') : 'The wood grew warm where it rubbed, and smooth. That was all.' });
@@ -288,7 +308,7 @@ export function fireLines(sim, m, now) {
     // in the bow is not moisture at the friction surface or in the tinder.
     const bow = (m.pack || []).find(i => /\b(?:strung|fire) bow\b/i.test(i.name || '') && !/\bbroken\b/i.test(i.name));
     if (bow && wetOf(bow) >= 25 && (m.tries || []).some(t => /\bbow\b/i.test(t.intent || '') && /\b(?:spin|twirl|drill|rub)\w*\b/i.test(t.intent || '') && /\b(?:warm|smok|glow|turn|dust)\w*\b/i.test(t.what || ''))) {
-      out.push(`Your ${plain(bow.name)} (${bow.id}) is ${conditionOf(bow).text}. In your earlier goes the bow turned the wood; the rubbing wood and what catches the glow have their own wetness, separate from the bow. The bow being a little damp does not in itself tell you whether those other things will work.`);
+      out.push(`Your ${plain(bow.name)} (${bow.id}) is ${conditionOf(bow).text}. In your earlier goes the bow turned the wood; the rubbing wood and what catches the glow have their own wetness, separate from the bow. How dry the bow is does not in itself tell you whether those other things will work.`);
     }
   }
   return out;

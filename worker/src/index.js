@@ -2,6 +2,7 @@
 // One Durable Object holds the island's state and keeps its own clock with an alarm.
 // The Worker answers the page (GET /state) and a cron trigger makes sure the clock never stops.
 
+import { windStep } from './weatherwas.js';
 import { givePresent } from './present.js';
 import { readEnd } from './bookshelf.js';
 import { keepGifts, allGifts } from './giftlog.js';
@@ -18,7 +19,8 @@ import { journeyPublic } from './journey.js';
 import { folkTalk } from './minds.js';
 import { leaner } from './lean.js';
 import { run, runAsync, mend, fit } from './steady.js';
-import { noteStore, noteArchive, noteReindex, noteBackfill, noteRecall } from './gauge.js';
+import { noteStore, noteArchive, noteReindex, noteBackfill, noteRecall, noteWaits } from './gauge.js';
+import { waits, unasked, longer } from './budget.js';
 import { memoryArchive } from './memoryarchive.js';
 import { recall, epochOf } from './memoryrecall.js';
 import { reindexStep } from './memoryreindex.js';
@@ -27,6 +29,7 @@ import { drawStep, artWeather } from './art.js';
 import { markStep } from './signs.js';
 import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead, quillReflect, tidyBench, routeNotes, whisperFrog, WHISPER } from './quill.js';
 import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep, designOwnStep, handThingStep, followWant, overhearWant, overhearNote, followHear, followNote, followEnd, buildStep, shrineStep } from './workshop.js';
+import { dueAt } from './carryover.js';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store' };
 
@@ -93,7 +96,7 @@ export class Frog {
     const now = Date.now();
     let { sim, m, wake, file, wakeInfo } = await this.load();
     const archive = memoryArchive(this.env.MEMORY_ARCHIVE === '1'); archive.observe(m);
-    m = refreshWeather(m, now);
+    m = windStep(refreshWeather(m, now), now);
     ({ sim, m } = worldStep(sim, m, now, { wake }));
     ({ sim, m } = adoptWakePlan(sim, m, file)); archive.observe(m);
     // GitHub's timer can miss runs, so with a token it starts a wake itself every few hours
@@ -101,7 +104,8 @@ export class Frog {
       const err = await dispatchWake(this.env);
       m = { ...m, lastDispatchAt: now, wakeDispatch: { at: now, error: err } };
     }
-    const cfg = { maxPerDay: Number(this.env.MAX_THINKS_PER_DAY) || 120, idleEvery: this.env.IDLE_THINK_EVERY_MIN };
+    const held = waits(HEALTH, this.env, now); noteWaits(HEALTH, held, now); // whose allowance for today is spent (budget.js)
+    const cfg = { maxPerDay: Number(this.env.MAX_THINKS_PER_DAY) || 120, idleEvery: held.thoughts ? longer(this.env.IDLE_THINK_EVERY_MIN, 4) : this.env.IDLE_THINK_EVERY_MIN, quietMax: this.env.QUIET_THINK_MAX_MIN };
     if (allowThink && (this.env.GEMINI_API_KEY || this.env.ANTHROPIC_API_KEY) && shouldThink(sim, m, now, cfg)) {
       const base = this.env.PAGES_BASE;
       const [interests, found, journal, sightFile] = await Promise.all([
@@ -120,7 +124,7 @@ export class Frog {
       ({ sim, m } = run({ sim, m }, 'body', now, (x, y) => tick(x, y, Date.now(), wake)));
     }
     archive.observe(m);
-    const env = this.env, slot = async (name, fn) => { ({ sim, m } = await runAsync({ sim, m }, name, now, fn)); archive.observe(m); };
+    const env = this.env, drawEnv = held.drawings ? unasked(env) : env, quillEnv = held.quill ? { ...env, QUILL_THINK_EVERY_MIN: longer(env.QUILL_THINK_EVERY_MIN, 8) } : env, slot = async (name, fn) => { ({ sim, m } = await runAsync({ sim, m }, name, now, fn)); archive.observe(m); };
     if (allowThink) await slot('trying', (a, b) => tryStep(a, b, now, env));
     await slot('art weather', (a, b) => artWeather(b, now));
     if (allowThink) await slot('looking back', (a, b) => lookBack(a, b, now, env, ask));
@@ -138,15 +142,15 @@ export class Frog {
     await slot('radio', (a, b) => radioStep(a, b, now, env));
     if (allowThink) await slot('radio end', (a, b) => followEnd(a, b, now, env));
     await slot('wild frog', (a, b) => wildFrogStep(a, b, now));
-    await slot('workshop', (a, b) => workshopStep(a, b, now, env));
+    await slot('workshop', (a, b) => workshopStep(a, b, now, env, undefined, held.bench));
     if (allowThink) {
-      await slot('models', (a, b) => modelStep(b, now, env)); await slot('own designs', (a, b) => designOwnStep(b, now, env)); await slot('hand things', (a, b) => handThingStep(b, now, env));
-      await slot('building', (a, b) => buildStep(b, now, env)); await slot('shrine', (a, b) => shrineStep(a, b, now, env));
+      await slot('models', (a, b) => modelStep(b, now, drawEnv)); await slot('own designs', (a, b) => designOwnStep(b, now, drawEnv)); await slot('hand things', (a, b) => handThingStep(b, now, drawEnv));
+      await slot('building', (a, b) => buildStep(b, now, drawEnv)); await slot('shrine', (a, b) => shrineStep(a, b, now, env));
     }
     // the hedgehog has thoughts of its own, and when it visits they really talk
     await slot('quill home', (a, b) => quillHomeStep(b, now));
     await slot('quill visit', (a, b) => quillVisitStep(a, b, now));
-    if (allowThink) for (const [name, fn] of [['quill reply', quillReply], ['quill watch', quillWatch], ['quill read', quillRead], ['quill decide', quillDecide], ['quill reflect', quillReflect], ['quill think', quillThink], ['quill talk', quillTalk]]) await slot(name, (a, b) => fn(a, b, now, env));
+    if (allowThink) for (const [name, fn] of [['quill reply', quillReply], ['quill watch', quillWatch], ['quill read', quillRead], ['quill decide', quillDecide], ['quill reflect', quillReflect], ['quill think', quillThink], ['quill talk', quillTalk]]) await slot(name, (a, b) => fn(a, b, now, quillEnv));
     // the others who come by have minds of their own as well, and talk when he goes over to them
     if (allowThink) await slot('folk talk', (a, b) => folkTalk(a, b, now, env));
     // at the end of each island day it writes a few lines in its diary
@@ -199,7 +203,7 @@ export class Frog {
 
   async alarm() {
     // while he sits at the radio, the next stretch of it is listened to on the side and added when it has been heard
-    let quick = false; try { const did = await this.locked(() => this.step()); quick = !!(did && did.m && did.m.dial && Date.now() - did.m.dial.at < 5 * 60_000); if (!this._hearing) { this._hearing = true; this.followRadio().catch(() => {}).finally(() => { this._hearing = false; }); } } finally { await this.state.storage.setAlarm(Date.now() + (quick ? 12_000 : TICK_MS)); } // with his hand on the dial he is not kept waiting a whole minute
+    let quick = false, due = null; try { const did = await this.locked(() => this.step()); due = did && did.m ? dueAt(did.sim, did.m, Date.now()) : null; quick = !!(did && did.m && did.m.dial && Date.now() - did.m.dial.at < 5 * 60_000); if (!this._hearing) { this._hearing = true; this.followRadio().catch(() => {}).finally(() => { this._hearing = false; }); } } finally { await this.state.storage.setAlarm(Math.min(Date.now() + (quick ? 12_000 : TICK_MS), due ? Math.max(due + 300, Date.now() + 1500) : Infinity)); } // with his hand on the dial he is not kept waiting a whole minute
   }
 
   async followRadio() {

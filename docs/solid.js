@@ -1,5 +1,5 @@
 // Solid things on the island: bodies slide round them instead of walking through. Buildings and the radio are boxes, trees, boulders and posts are circles.
-import { PLACES, CAFE, SHED, inCafe, inShed, route, HOME } from './life.js?v=20261221zzzzzzzzzzzzt';
+import { PLACES, CAFE, SHED, inCafe, inShed, inBay, route, HOME } from './life.js?v=20261221zzzzzzzzzzzzt';
 const out = (p, d) => { const r = Math.hypot(p.x, p.z) || 1; return { x: p.x + (p.x / r) * d, z: p.z + (p.z / r) * d, ox: p.x / r, oz: p.z / r }; };
 const boxes = [], circles = [];
 // a box that faces the middle of the island, like the buildings do
@@ -65,6 +65,7 @@ export function pushOut(x, z, r0 = 0.4) {
       if (d < min) { const k = d > 1e-4 ? min / d : 0; x = d > 1e-4 ? c.x + dx * k : c.x + min; z = d > 1e-4 ? c.z + dz * k : c.z; }
     }
     for (const b of boxes) {
+      if (b.roomy && inBay({ x, z })) continue; // in at the open front of the shed
       r = b.roomy ? Math.max(r0, 0.93) : r0; // outside the shed there is space for his whole round body; the cafe has a narrow door
       const cs = Math.cos(b.a), sn = Math.sin(b.a), dx = x - b.x, dz = z - b.z;
       const lx = dx * cs - dz * sn, lz = dx * sn + dz * cs;
@@ -97,5 +98,17 @@ export function makeFollow(lost = 5) {
     return { x, z, behind: left, yaw: Math.atan2(x - at.x, z - at.z) };
   };
 }
+// He goes the way he looks: whatever moves him, a plan that has changed or a tree he slips round, at more than a shuffle he turns to where he is going and steps. Not in water, nor after a fly
+export function facing(was, p, dt) {
+  const dx = p.x - was.x, dz = p.z - was.z, v = Math.hypot(dx, dz) / Math.max(dt, 1e-3); if (v < 0.5 || p.sleeping || p.sail || p.hunt || p.chase || ['swim', 'soak'].includes(p.mode)) return null;
+  return { yaw: Math.atan2(dx, dz), ...(p.mode === 'walk' ? {} : { mode: 'walk', speed: Math.min(1.2, v), fidget: null }) };
+}
 // under the trees of the wood the view comes down below the branches and in close, by itself. Whoever takes hold of it there (held) has it to themselves: nothing is kept from them
 export const underTrees = (dist, pitch, under, cap, held) => (held ? { dist, pitch } : { dist: dist + (Math.min(dist, cap) - dist) * under, pitch: pitch + (Math.min(pitch, 0.15) - pitch) * under });
+
+// Room for all of him where he stops: before the shrine and the radio his round belly has to stay out of the stone and the crate. On the move he slips by closer
+const FRONTS = [[PLACES.shrine, 0.75, 0.5], [PLACES.radio, 0.45, 0.35]].map(([p, hw, hd]) => { const o = out(p, 0.9); return { x: o.x, z: o.z, hw, hd, a: Math.atan2(-o.ox, -o.oz) }; });
+export function roomToSit(x, z, r = 0.92) {
+  for (const b of FRONTS) { const cs = Math.cos(b.a), sn = Math.sin(b.a), dx = x - b.x, dz = z - b.z, lx = dx * cs - dz * sn, lz = dx * sn + dz * cs, cx = Math.max(-b.hw, Math.min(b.hw, lx)), cz = Math.max(-b.hd, Math.min(b.hd, lz)), nx = lx - cx, nz = lz - cz, d = Math.hypot(nx, nz); if (d >= r || d < 1e-5) continue; const k = (r - d) / d, px = nx * k, pz = nz * k; return { x: px * cs + pz * sn, z: -px * sn + pz * cs }; }
+  return { x: 0, z: 0 };
+}

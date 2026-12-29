@@ -13,8 +13,8 @@ const LEDGE_IN = HOME.r - 0.78, LEDGE_OUT = HOME.r - 0.24, LEDGE_HEIGHT = 0.42, 
 // What stands on the ledge or the floor of his home is moved in until it is clear of the wall, made a little smaller if it is deeper than the ledge, and moved along if it stands in
 // what is next to it. Only on the page, and only by a hand's breadth: where he put it stays as it was
 export function settleIn(THREE, groups) {
-  const base = heightAt(HOME.x, HOME.z) + HOME.lift, v = new THREE.Vector3(), m4 = new THREE.Matrix4(), on = [], back = Math.atan2(HOME.ox, HOME.oz), turn = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-  for (const g of groups) {
+  const base = heightAt(HOME.x, HOME.z) + HOME.lift, v = new THREE.Vector3(), m4 = new THREE.Matrix4(), on = [], piles = new Map(), back = Math.atan2(HOME.ox, HOME.oz), turn = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  for (const g of [...groups].sort((a, b) => (b.userData.holder || 0) - (a.userData.holder || 0))) { // what other things are kept in goes at the bottom
     const p = g.position; if (Math.hypot(p.x - HOME.x, p.z - HOME.z) > HOME.r - 0.2 || p.y < base - 0.1) continue;
     if (!g.userData.put) {
       const r = Math.hypot(p.x - HOME.x, p.z - HOME.z), a = Math.atan2(p.x - HOME.x, p.z - HOME.z), up = p.y - base > 0.3; if (r < 0.9) { g.userData.put = { free: true }; continue; }
@@ -50,18 +50,22 @@ export function settleIn(THREE, groups) {
         }
         const f = Math.max(1 / 512, best.f), s = at(best.angle, f);
         g.userData.fit = f;
-        g.userData.put = { r: s.r, a, up, yaw: best.angle, a0: s.a0, a1: s.a1 };
+        g.userData.put = { r: s.r, y: p.y, a, up, yaw: best.angle, a0: s.a0, a1: s.a1 };
       } else {
         const s = shape(), to = r - Math.max(0, Math.min(0.45, s.over));
-        g.userData.put = { r: to, a, up, yaw: g.rotation.y, a0: s.a0 * (r / to), a1: s.a1 * (r / to) };
+        g.userData.put = { r: to, y: p.y, a, up, yaw: g.rotation.y, a0: s.a0 * (r / to), a1: s.a1 * (r / to) };
       }
     }
-    if (!g.userData.put.free) on.push({ g, ...g.userData.put, at: turn(g.userData.put.a - back) });
+    const heap = g.userData.pile, first = heap && !piles.has(heap);
+    if (!g.userData.put.free) (g.userData.pile && piles.has(g.userData.pile) ? piles.get(g.userData.pile) : on).push({ g, ...g.userData.put, at: turn(g.userData.put.a - back) }); if (first && !g.userData.put.free) piles.set(heap, []);
   }
   for (const up of [true, false]) {
     const row = on.filter((o) => o.up === up).sort((a, b) => a.at - b.at);
     for (let n = 0; n < 12; n++) for (let i = 1; i < row.length; i++) { const p = row[i - 1], q = row[i], over = p.at + p.a1 + 0.03 - (q.at + q.a0); if (over > 0) { p.at -= over / 2; q.at += over / 2; } if (up) for (const o of [p, q]) o.at = Math.max(-2.05 - o.a0, Math.min(2.05 - o.a1, o.at)); }
-    for (const o of row) { const a = o.at + back; o.g.position.x = HOME.x + Math.sin(a) * o.r; o.g.position.z = HOME.z + Math.cos(a) * o.r; o.g.rotation.y = o.yaw + turn(a - o.a); }
+    for (const o of row) { const a = o.at + back, set = (q) => { q.g.position.x = HOME.x + Math.sin(a) * q.r; q.g.position.z = HOME.z + Math.cos(a) * q.r; q.g.rotation.y = q.yaw + turn(a - q.a); }; set(o); const more = o.g.userData.pile && piles.get(o.g.userData.pile); if (!more) continue;
+      // the rest of the pile lies on top of it, each a little askew
+      o.g.position.y = o.y; let y = o.y; const high = (g) => { g.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(g); return Number.isFinite(b.max.y) ? b.max.y - b.min.y : 0; }; let under = high(o.g);
+      more.forEach((q, n) => { set(q); q.g.rotation.y += (n % 2 ? -1 : 1) * (0.06 + 0.03 * n); y = Math.min(o.y + 0.45, y + under * 0.75); q.g.position.y = y + (q.y - o.y); under = high(q.g); }); }
   }
 }
 export function makeHome(THREE, scene) {

@@ -206,7 +206,7 @@ export function makeWilds(THREE, scene, sky) {
   // ---- long grass on the rough ground ----
   const grassG = blades(THREE, 0.46, 5, 0.024, 0.09);
   const grass = []; for (let i = 0; i < 2400 && grass.length < 900; i++) { const a = rand() * 6.283, r = Math.sqrt(230 + rand() * 280), x = Math.cos(a) * r, z = Math.sin(a) * r; if (near(x, z, P.wood) < 5.5 || near(x, z, P.shore) < 5.5 || near(x, z, P.ridge) < 4) continue; grass.push({ x, y: heightAt(x, z), z, sx: 1, sy: 0.6 + rand() * 0.9, rx: (rand() - 0.5) * 0.5, rz: (rand() - 0.5) * 0.5, c: pick([0x86a35f, 0x9aab66, 0x779a5b, 0xb0ad70]) }); }
-  batch(grassG, windy(std(0xffffff, { side: THREE.DoubleSide }), { hang: 1.05 }), grass.filter((t) => sandy(t.x, t.z) < 0.15));
+  const tall = batch(grassG, windy(std(0xffffff, { side: THREE.DoubleSide }), { hang: 1.05 }), grass.filter((t) => sandy(t.x, t.z) < 0.15)); if (tall) tall.userData.grass = true; // (paths.js)
   makeSands(THREE, batch, std, leafG, grassG, lies);
   const west = makeWest(THREE, { scene, sky, batch, std, lies, mark, standing, stoneG, grassG, blade, reedG }); solids.push(...west.solids);
 

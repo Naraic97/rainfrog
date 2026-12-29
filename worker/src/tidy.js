@@ -33,11 +33,11 @@ const nowIn = (p, now) => [p.name, p.next, ...(p.lacks || []).filter((l) => !l.g
 // what he has no use for in what he is doing now
 // sorting: he has sat down at home to go through his pack, so what he put in it an hour ago is weighed up as well
 export function idle(m, now, sorting = false) {
-  const pack = m.pack || [], t = (m.thoughts || []).at(-1), said = lower([t && now - t.at < 2 * H ? t.text : '', ...openOnes(m).map((p) => nowIn(p, now))].join(' ')), busy = JSON.stringify([m.pendingTry || 0, m.tryNext || [], m.pendingDraw || 0, m.pendingMark || 0, m.hands || 0]);
+  const pack = m.pack || [], t = (m.thoughts || []).at(-1), said = lower([t && now - t.at < 2 * H ? t.text : '', ...openOnes(m).map((p) => nowIn(p, now))].join(' ')), busy = JSON.stringify([m.pendingTry || 0, m.tryNext || [], m.pendingDraw || 0, m.pendingMark || 0, m.hands || 0, m.moves || 0]);
   const wait = sorting ? 0.5 * H : pack.length >= roomOf(m) - 1 ? H : IDLE;
   return pack.filter((i) => { const h = headOf(i.name).replace(/s$/, ''); return i.weighed && !(i.dear && i.dear.on) && !i.sewn && !isCarrier(i) && !i.ember && !i.flame && now - Math.max(i.at || 0, i.tookAt || 0, i.lastUsedAt || 0) > wait && !busy.includes(`"${i.id}"`) && !(h.length > 2 && new RegExp(`\\b${h}s?\\b`).test(said)); });
 }
-const free = (sim, m) => !(sim.queue || []).length && !m.pendingTry && !(m.tryNext || []).length && !m.hands;
+const free = (sim, m) => !(sim.queue || []).length && !m.pendingTry && !(m.tryNext || []).length && !m.hands && !m.moves;
 export function tidyStep(sim, m, now, spotFor) {
   if (!(m.pack || []).length || life.atSail(sim)) return m;
   const p = life.pose(sim, now); if (p.sleeping || p.mode === 'walk' || p.mode === 'nap' || life.ashore(p)) return m;
@@ -52,7 +52,7 @@ export function tidyStep(sim, m, now, spotFor) {
   if (home && (rest = idle(m, now, p.stay === 'pack').filter((i) => i.dear || i.homeTool)).length) {
     let o = m, first = null; const done = [];
     for (const i of rest) {
-      const s = spotFor(o.out, o.creations); if (!s) break; const { weighed, tookAt, homeTool, ...it } = i, at2 = bedding.atOf({ ...s, place: 'burrow' }), c = weathering.conditionOf(it), why = i.dear ? i.dear.why || 'It matters to him.' : 'He uses it here.';
+      const s = spotFor(o.out, o.creations, false, i); if (!s) break; const { weighed, tookAt, homeTool, ...it } = i, at2 = bedding.atOf({ ...s, place: 'burrow' }), c = weathering.conditionOf(it), why = i.dear ? i.dear.why || 'It matters to him.' : 'He uses it here.';
       o = { ...o, pack: o.pack.filter((x) => x !== i), ...(it.was && !(it.done || []).length ? { creations: [...(o.creations || []), carry.setAgain(it, { x: s.x, z: s.z, y: s.y, near: 'the burrow' })] } : { out: [...(o.out || []), { ...it, x: s.x, z: s.z, y: s.y, place: 'burrow', at2, leftAt: now, why, seen: { key: c.key, text: c.text, at: now } }] }) };
       first = first || [i, s]; done.push(i.name);
     }

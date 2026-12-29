@@ -7,6 +7,7 @@ import { makeFrog } from './frog.js?v=20261221zzzzzzzzzzzzt';
 import * as life from './life.js?v=20261221zzzzzzzzzzzzt';
 import { danceFor, craftKindOf } from './dance.js?v=20261221zzzzzzzzzzzzt';
 import { makeWeather } from './weather.js?v=20261221zzzzzzzzzzzzt';
+import { makeBookcase } from './bookcase.js?v=20261221zzzzzzzzzzzzt';
 import { updateCafeRoof } from './caferoof.js?v=20261221zzzzzzzzzzzzt';
 import { makeCritters } from './critters.js?v=20261221zzzzzzzzzzzzt';
 import { makeHome } from './home.js?v=20261221zzzzzzzzzzzzt';
@@ -59,6 +60,7 @@ import { faceOf } from './face.js?v=20261221zzzzzzzzzzzzt';
 import { spaced } from './widen.js?v=20261221zzzzzzzzzzzzt';
 import { readState } from './leanstate.js?v=20261221zzzzzzzzzzzzt';
 import { makeGround } from './groundmesh.js?v=20261221zzzzzzzzzzzzt';
+import { makePathWear } from './paths.js?v=20261221zzzzzzzzzzzzt';
 import { air, blow, windy, makeDrift } from './breeze.js?v=20261221zzzzzzzzzzzzt';
 import './picture.js?v=20261221zzzzzzzzzzzzt';
 import { treeSpots, fireSpots } from './plantspots.js?v=20261221zzzzzzzzzzzzt';
@@ -96,12 +98,13 @@ const rim = new THREE.Mesh(new THREE.CylinderGeometry(R, R + 0.6, 0.9, 96, 1, tr
 rim.position.set(life.LAND.x, -0.8, life.LAND.z);
 rim.visible = false; // the sea comes up over it now
 const wilds = makeWilds(THREE, scene, sky), stream = makeStream(THREE, scene), shoreline = makeTide(THREE, scene, sky), viewTracks = params.get('tracks') ? { at: nowMs() - 60000, until: nowMs() + 36e5, a: 0 } : null; // the rocks and their pools, and what has been up the sand (tide.js)
-const aside = { x: 0, z: 0 }; let sunk = 0; let brookAt = 0, tripNow = null, highNow = null; const seeing = makeSeeing(canvas); let weaving = 0, burstSeen = null;
+const aside = { x: 0, z: 0 }, sitOff = { x: 0, z: 0 }; let sunk = 0; let brookAt = 0, tripNow = null, highNow = null; const seeing = makeSeeing(canvas); let weaving = 0, burstSeen = null;
 const pondFx = makePond(THREE, scene, sky), fishes = makeFish(THREE, scene);
 let waterFx = null; try { waterFx = makeWaterFx(THREE, scene, sky); } catch (e) { console.error('water effects off', e); }
 const flora = makeFlora(THREE, scene);
 const forest = makeTrees(THREE, scene, windy), litter = makeLitter(THREE, scene, TREES), drift = makeDrift(scene); addSolids(flora.solids); addSolids(wilds.solids); addSolids(forest.solids);
 
+const pathWear = makePathWear(THREE, scene, ground);
 const outdoors = scene.children.filter((o) => (o.isMesh || o.isGroup) && o !== ground && o !== rim), snow = makeSnow(scene, ground), hareMarks = makeTracks(THREE, scene); // whatever has been put up so far stands out of doors, and snow lies on it
 const stance = makeStance(THREE), shadow = makeGroundShadow(THREE, 1.35 * 0.7), tipped = { x: 0, z: 0 };
 scene.add(shadow);
@@ -120,7 +123,7 @@ let liveCreations = [];
 let qTalking = false;
 const groundCol = new THREE.Color(0x9fb592), tmpCol = new THREE.Color();
 const frog = makeFrog();
-const FROG_SCALE = 0.7;
+const FROG_SCALE = 0.7, SNOW_GIVES = 0.06; // how far his weight presses the snow down
 frog.group.scale.setScalar(FROG_SCALE);
 scene.add(frog.group);
 // invisible, generous hit areas so a body is easy to point at (thin ears, spikes and hands would be hard to hit)
@@ -129,7 +132,8 @@ const hitFrog = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), hitMat); hitF
 const hitQuill = new THREE.Mesh(new THREE.SphereGeometry(0.75, 10, 8), hitMat); hitQuill.position.y = 0.55; hitQuill.visible = false; quillChar.group.add(hitQuill);
 // the computer at the cafe can be tapped, to read what he has written on it
 const padSpot = (() => { const C = life.CAFE, p = C.w(C.local(C.pc).x, -C.hd + 0.5); return { id: 'pad:computer', x: p.x, y: 0.95, z: p.z, r: 0.6 }; })();
-const pointing = makePointing({ canvas, camera, now: nowMs, things: () => liveCreations, small: () => [...workshop.lying(), ...creations.lying().filter((o) => home.open || !life.inHome(o)), ...home.pictures(), ...fireSpots(hearth), padSpot], plants: () => (home.open || pointing.into || !hearth.plants ? [] : (frog.group.position.x > 45 ? isle.spots() : [...flora.spots(), ...pondFx.spots(), ...wilds.spots, ...shoreline.spots(), ...stream.spots(), ...treeSpots(hearth.trees)]).filter((s) => hearth.scenery || !s.id.includes('@'))), bodies: () => [['frog', frog.group], ['quill', quillChar.group], [`visitor:${visitors.kind}`, visitors.group], ['visitor:owl', visitors.owl], ['visitor:heron', heron.group], ...(visitors.stray ? [[`visitor:${visitors.stray.kind}`, visitors.stray.group]] : [])] });
+const bookcase = makeBookcase(scene);
+const pointing = makePointing({ canvas, shelf: (r) => (home.open ? null : bookcase.hit(r)), camera, now: nowMs, things: () => liveCreations, small: () => [...workshop.lying(), ...creations.lying().filter((o) => home.open || !life.inHome(o)), ...home.pictures(), ...fireSpots(hearth), padSpot], plants: () => (home.open || pointing.into || !hearth.plants ? [] : (frog.group.position.x > 45 ? isle.spots() : [...flora.spots(), ...pondFx.spots(), ...wilds.spots, ...shoreline.spots(), ...stream.spots(), ...treeSpots(hearth.trees)]).filter((s) => hearth.scenery || !s.id.includes('@'))), bodies: () => [['frog', frog.group], ['quill', quillChar.group], [`visitor:${visitors.kind}`, visitors.group], ['visitor:owl', visitors.owl], ['visitor:heron', heron.group], ...(visitors.stray ? [[`visitor:${visitors.stray.kind}`, visitors.stray.group]] : [])] });
 window.rfThing = (o) => creations.smallThing(o); const props = makeProps(THREE, scene, window.rfThing); let sceneWas = null; const soft = makeEase();
 window.rfHolds = () => scene.children.filter((o) => o.userData.inHands && o.visible && Math.hypot(o.position.x - frog.group.position.x, o.position.z - frog.group.position.z) < 2.2); // what he has in his hands this moment
 window.rfBody = (who) => (who === 'frog' ? frog.group : who === 'quill' ? quillChar.group : null);
@@ -317,6 +321,7 @@ renderer.setAnimationLoop(() => {
   const now = nowMs();
 
   if (now - sim.t > 250) sim = life.advance(sim, now).state;
+  pathWear.update(sim, now);
   lastPose = life.pose(sim, now);
   const p = lastPose;
   if (viewAid.fidget) p.fidget = { kind: viewAid.fidget, u: viewAid.u === null ? (t * 0.4) % 1 : viewAid.u };
@@ -330,13 +335,15 @@ renderer.setAnimationLoop(() => {
   if (gone && weaving > 0.02 && !p.sleeping) { const w = Math.min(weaving, life.inCafe(p, 0) || life.inShed(p) || life.inHome(p) ? 0.3 : 1), x = p.x + Math.cos(p.yaw) * wv.side * w, z = p.z - Math.sin(p.yaw) * wv.side * w; if (inWater(x, z) === inWater(p.x, p.z)) { p.x = x; p.z = z; } p.yaw += wv.turn * w; }
   // buildings, the radio, trees and boulders are solid: it slides round them
   if (!p.sleeping && !p.sail) { const sp = pushOut(p.x, p.z, 0.6); p.x = sp.x; p.z = sp.z; }
+  { const w = p.mode === 'walk' || p.sleeping || p.sail ? { x: 0, z: 0 } : solidMod.roomToSit(p.x, p.z), k = 1 - Math.exp(-Math.min(dt, 0.1) * 3); sitOff.x += (w.x - sitOff.x) * k; sitOff.z += (w.z - sitOff.z) * k; }
   // whatever nudges him aside, he slides there at a walking pace: he never jumps from one side of a thing to the other
   // (the page only guesses what he does next, and when it hears that he went another way he hurries over there on his own feet)
-  if (shownAt && !viewAid.pos && !p.sail && life.ashore(shownAt) === life.ashore(p)) { const n = follow(shownAt, p, solidMod.hurry(Math.hypot(p.x - shownAt.x, p.z - shownAt.z), p.speed) * Math.min(dt, 0.1)); p.x = n.x; p.z = n.z; if (n.behind > 0.8 && !p.sleeping) { p.yaw = n.yaw; p.mode = 'walk'; p.speed = 1.2; p.fidget = null; if (n.behind > 2) { p.use = null; p.hold = null; } } }
+  if (shownAt && !viewAid.pos && !p.sail && life.ashore(shownAt) === life.ashore(p)) { const n = follow(shownAt, p, solidMod.hurry(Math.hypot(p.x - shownAt.x, p.z - shownAt.z), p.speed) * Math.min(dt, 0.1)); p.x = n.x; p.z = n.z; if (n.behind > 0.8 && !p.sleeping) { p.yaw = n.yaw; p.mode = 'walk'; p.speed = 1.2; p.fidget = null; if (n.behind > 2) { p.use = null; p.hold = null; } } else if (dt > 0.001) Object.assign(p, solidMod.facing(shownAt, p, Math.min(dt, 0.1))); }
   shownAt = { x: p.x, z: p.z };
   // if Quill is in the way and has nowhere to go, he is the one who leans out of the way
-  if (!viewAid.pos) { const q = quillChar.group.position, dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz) || 1, on = quillChar.group.visible && !p.sleeping && !life.inCafe(p) && !life.inHome(p) && d < 1.62 && !(solidMod.walled && solidMod.walled(p, q)), k = Math.min(1, dt * 6); aside.x += ((on ? dx / d * (1.62 - d) : 0) - aside.x) * k; aside.z += ((on ? dz / d * (1.62 - d) : 0) - aside.z) * k; p.x += aside.x; p.z += aside.z; }
+  if (!viewAid.pos) { const q = quillChar.group.position, dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz) || 1, on = quillChar.group.visible && !p.sleeping && !life.inCafe(p) && !life.inHome(p) && !life.inShed(p) && d < 1.62 && !(solidMod.walled && solidMod.walled(p, q)), k = Math.min(1, dt * 6); aside.x += ((on ? dx / d * (1.62 - d) : 0) - aside.x) * k; aside.z += ((on ? dz / d * (1.62 - d) : 0) - aside.z) * k; p.x += aside.x; p.z += aside.z; }
 
+  p.x += sitOff.x; p.z += sitOff.z; // after shownAt is noted, so that the next moment starts from where he is said to be
   // the tongue flicks, then maybe a gulp: the page plays the sounds for those
   { const st = p.hunt ? p.hunt.stage : null; if (st !== huntStageSeen) { if (st === 'snap') window.dispatchEvent(new Event('frog-tongue')); else if (st === 'gulp') window.dispatchEvent(new Event('frog-gulp')); huntStageSeen = st; } }
   // hunting, it turns to face the fly it is after; asleep, it faces into the burrow
@@ -344,6 +351,7 @@ renderer.setAnimationLoop(() => {
   // when the two of them talk it goes back and forth, and each of them listens with his whole body. He turns to whoever he is saying hello to
   const tk = quillState && quillState.talk, beat = tk && now >= tk.start && life.quillAt(now, sim.seed, { home: quillState.home, doing: quillState.doing }).id === tk.visit ? talkNow(tk, now) : null;
   const ft = hearth.folkTalk, fg = ft && (ft.kind === 'owl' ? visitors.owl : visitors.stray && visitors.stray.kind === ft.kind ? visitors.stray.group : visitors.kind === ft.kind ? visitors.group : null), fbeat = fg && now >= ft.start && now - ft.start < 240000 ? folkNow(ft, now) : null; // one of the others is talking with him
+  { const b = (hearth || {}).browsing, t = p.mode === 'readbook' && b && b.book ? String(b.book.title || b.title || '').replace(/, by .*$/, '') : null; bookcase.sync((hearth || {}).cafeBooks, (hearth || {}).out, t); }
   if (p.mode === 'readbook' && life.inCafe(p)) p.yaw = life.CAFE.a - 1.95; // he reads with his back to the shelves, and not with his nose in them
   const out2 = !!(beat && String(tk.visit)[0] === 'd' && Math.hypot(quillChar.group.position.x - p.x, quillChar.group.position.z - p.z) < 7); // he has come upon Quill out at his other place
   if (p.use === 'greet' || out2) {
@@ -369,15 +377,18 @@ renderer.setAnimationLoop(() => {
   { const s = hearth.sea && hearth.sea.sailing, k = s && s.craft, c = p.sail === 'raft' ? [...(hearth.creations || []), ...(hearth.out || []), ...(hearth.pack || [])].find((o) => o && o.id === k) || (s ? { name: s.name } : { name: 'a raft' }) : null; afloat = isle.afloat({ x: fx, z: fz, sail: p.sail, yaw: heading }, t, c, now); }
   const iceUnder = onIce(fx, fz), swimHere = (inWater(fx, fz) && !iceUnder) || !!(afloat && afloat.wet);
   const gh = Math.hypot(fx - burrowC.x, fz - burrowC.z), indoors = Math.max(0, Math.min(1, (burrowC.r + 0.25 - gh) / 0.4)); // up onto the floor of his home
-  const gy = afloat ? afloat.y : standAt(fx, fz) * (1 - indoors) + (heightAt(burrowC.x, burrowC.z) + burrowC.lift + 0.03) * indoors + benchLift + Math.max(0.05, lieUp) * into;
+  const onFloor = Math.max(0, Math.min(1, (1.35 - Math.hypot(fx - life.BENCH.x, fz - life.BENCH.z)) / 0.3)); // and up onto the boards of the workshop
+  // snow that lies there carries him: he presses it down a little, and is not in it up to his chin. Not on ice, in water, at home or under a roof
+  const onSnow = afloat || swimHere || iceUnder ? 0 : Math.max(0, snow.rise(fx, fz) - SNOW_GIVES) * (1 - indoors) * (1 - onFloor) * (1 - into);
+  const gy = afloat ? afloat.y : onSnow + (standAt(fx, fz) * (1 - onFloor) + (heightAt(life.SHED.x, life.SHED.z) + 0.08) * onFloor) * (1 - indoors) + (heightAt(burrowC.x, burrowC.z) + burrowC.lift + 0.03) * indoors + benchLift + Math.max(0.05 * sleepIn, lieUp) * into;
   frog.group.position.x = fx;
   frog.group.position.z = fz;
   // on a slope he leans with it part of the way, and each foot comes down on the ground that is under it
-  { const flat = swimHere || iceUnder || afloat || indoors > 0.02 || into > 0.02 || benchLift > 0.04, g = afloat ? afloat.tip : flat ? { x: 0, z: 0 } : slopeAt(fx, fz), e = 1 - Math.exp(-dt * 9); tipped.x += (g.x - tipped.x) * e; tipped.z += (g.z - tipped.z) * e; shadow.lay(fx, fz, indoors > 0.5 || benchLift > 0.04 ? gy : null, tipped); if (indoors < 0.02) shadow.position.y = snow.rise(fx, fz); stance.lean(frog.group, heading, leanOf(tipped), 1); }
+  { const flat = swimHere || iceUnder || afloat || indoors > 0.02 || onFloor > 0.02 || into > 0.02 || benchLift > 0.04, g = afloat ? afloat.tip : flat ? { x: 0, z: 0 } : slopeAt(fx, fz), e = 1 - Math.exp(-dt * 9); tipped.x += (g.x - tipped.x) * e; tipped.z += (g.z - tipped.z) * e; shadow.lay(fx, fz, indoors > 0.5 || onFloor > 0.5 || benchLift > 0.04 ? gy : null, tipped); if (indoors < 0.02) shadow.position.y = snow.rise(fx, fz); stance.lean(frog.group, heading, leanOf(tipped), 1); }
   { const want = swimHere && ['dig', 'look', 'catch', 'idle', 'talk', 'think', 'gather'].includes(p.mode) ? 0.4 : swimHere ? 0.26 : 0; sunk += (want - sunk) * (1 - Math.exp(-dt * 5)); } // whatever he is doing in the pond, he is in it and not on it
-  const foot = afloat || swimHere || indoors > 0.02 || benchLift > 0.04 ? { lift: 0, feet: null } : stance.footing(frog.group, fx, gy, fz, tipped, FROG_SCALE);
+  const foot = afloat || swimHere || indoors > 0.02 || onFloor > 0.02 || benchLift > 0.04 ? { lift: 0, feet: null } : stance.footing(frog.group, fx, gy - onSnow, fz, tipped, FROG_SCALE);
   const tip = leanOf(tipped), ahead = (tip.x * Math.sin(heading) + tip.z * Math.cos(heading)) * 0.86; // what he holds out in front of him goes up or down as he leans
-  shadow.visible = !swimHere && !afloat && into < 0.5;
+  shadow.visible = !swimHere && !afloat && (into < 0.5 || (lieUp < 0.04 && !p.sleeping));
 
   const swimLevel = (sim.skills || []).filter((k) => life.relatesTo(k.name, ['swim', 'water', 'pond', 'float', 'dive', 'puddle', 'rain', 'wet'])).reduce((a, k) => Math.max(a, k.level || 0), 0);
   // with the radio left on he still hears it near the workshop, and sways a little (not while he is walking, swimming, or asleep)
@@ -410,7 +421,7 @@ renderer.setAnimationLoop(() => {
     wetWas = wetNow;
   }
   if (SN) {
-    const at = { x: fx, y: gy + foot.lift + ahead * 0.6, z: fz, yaw: heading, size: FROG_SCALE }, W = sceneP.W, s = Math.sin(heading), c = Math.cos(heading); at.ground = (x, z) => (heightAt(fx + (x * c + z * s) * FROG_SCALE, fz + (z * c - x * s) * FROG_SCALE) - at.y) / FROG_SCALE; props.update(String(SN.sc.at), SN.sc, sceneP, SN.C, at, false);
+    const at = { x: fx, y: gy + foot.lift + ahead * 0.6, z: fz, yaw: heading, size: FROG_SCALE }, W = sceneP.W, s = Math.sin(heading), c = Math.cos(heading); at.ground = (x, z) => (heightAt(fx + (x * c + z * s) * FROG_SCALE, fz + (z * c - x * s) * FROG_SCALE) + (onSnow ? onSnow + SNOW_GIVES : 0) - at.y) / FROG_SCALE; props.update(String(SN.sc.at), SN.sc, sceneP, SN.C, at, false);
     const noise = landed(SN.sc, sceneWas, SN.C) && noiseOf(SN.sc, sceneWas, SN.C); if (noise) workFx.once(noise.fx, { x: fx + (s * W.z + c * W.x) * FROG_SCALE, y: at.y + (W.y + 0.12) * FROG_SCALE, z: fz + (c * W.z - s * W.x) * FROG_SCALE }, heading, gy, noise.snd); sceneWas = SN.C;
   }
   const using = !SN && (p.use === 'work' || p.stay === 'pack') && !p.hold && !hands && !p.sleeping ? atHand(hearth.work, hearth, nowMs()) : [], grips = atWork.update(t, using, wk, { x: fx, y: gy + foot.lift + ahead * 0.6, z: fz, yaw: heading }, FROG_SCALE), handIds = grips.ids; // the very things he is working with
@@ -445,7 +456,7 @@ renderer.setAnimationLoop(() => {
   frogNotes.group.position.set(fx, gy + 1.7, fz); frogNotes.update(t, frogListens ? 1 : 0);
   quillNotes.group.position.set(quillChar.group.position.x, quillChar.group.position.y + 1.35, quillChar.group.position.z); quillNotes.update(t, quillListens ? 1 : 0);
   creations.placeHeld({ x: fx, z: fz }, !hands && !SN && !using.length && !p.play && !p.sleeping && !life.inCafe(p) && !life.inShed(p) && ['wait', 'think', 'work', 'say'].includes(p.use || 'wait') && ['sit', 'idle', 'think', 'talk'].includes(p.mode), () => roomBy({ x: fx, z: fz }, { x: fx + Math.sin(heading + 0.8), z: fz + Math.cos(heading + 0.8) }, 1.42, 0.3), inHand ? { x: fx + Math.sin(heading) * 1.22, y: gy + foot.lift + ahead + 0.1 + Math.sin(t * 1.4) * 0.012, z: fz + Math.cos(heading) * 1.22, yaw: heading } : null);
-  home.update(dt, fx, fz, life.daylight(now));
+  { const q = quillChar.group.position, him = pointing.focus === 'quill' && quillChar.group.visible && life.inHome(q); home.update(dt, him ? q.x : fx, him ? q.z : fz, life.daylight(now)); }
   forest.others = creations.willows();
   creations.update(now, t, life.daylight(now)); flutter.update(now, t, brood, life.daylight(now));
   const airW = life.weatherInfo(weatherNow()) || {}, airNow = { quill: quillSeen, heron: heronHere && !heronHere.gone ? heronHere : null, bonds: sim.bonds, thunderAt: (hearth.thunder || {}).at || 0, wet: !!airW.wet, tempC: airW.tempC, ooze: hearth.toad || null, beak: null, snowUp: snow.rise };
@@ -453,7 +464,7 @@ renderer.setAnimationLoop(() => {
   heron.update(hearth.heron, now, t, dt, { x: fx, z: fz }, airNow); if (heron.group) airNow.beak = heron.beak;
   visitors.update(now, t, dt, sim.seed, { x: fx, z: fz, moving: p.mode === 'walk' }, airNow); visitors.odd(life.strayAt(sim, now), now, t, dt, sim.seed, { x: fx, z: fz, moving: p.mode === 'walk' }, airNow);
   const qs = quillChar.update(now, t, dt, { unsure: !!mindUrl && !quillState, frogListens: p.use === 'listen', home: quillState && quillState.home, doing: quillState && quillState.doing, den: quillState, trip: !!(quillState && quillState.trip), merry: (quillState && quillState.merry && quillState.merry.k) || 0, seed: sim.seed, frog: { x: p.x, z: p.z }, meet: !!p.withQuill || out2, thunderAt: (hearth.thunder || {}).at || 0, tempC: (weatherNow() || {}).tempC, heron: heronHere, guest: about.length ? about[0] : null, frogYawns: !!(p.fidget && p.fidget.kind === 'yawn'), build: window.rfThing, hit: (k, at, yaw, y) => workFx.once(k, at, yaw, y, null), beat, talking: qTalking }); withQuill = !!(qs && qs.with); quillSeen = qs && quillChar.group.visible && !qs.asleep ? { x: qs.x, z: qs.z, moving: qs.moving } : null;
-  { const g = quillChar.group; if (g.visible) quillChar.stand(stance, dt); } // (he keeps out of walls and trees by himself: quill.js)
+  { const g = quillChar.group; if (g.visible) quillChar.stand(stance, dt, snow.rise); } // (he keeps out of walls and trees by himself: quill.js)
   applyDaylight(life.daylight(now), wx);
   { const air = life.weatherInfo(weatherNow()), clap = fireFx.update(t, dt, nowMs(), { fires: hearth.fires, pots: (hearth.out || []).filter((o) => o.steam), day: life.daylight(now), storm: air && air.kind === 'storm', bolt: hearth.bolt, thunder: hearth.thunder, breathe: air && air.tempC < 6 && !p.sleeping && !swimHere && p.mode !== 'walk', frog: { x: fx, y: gy - (p.mode === 'nap' ? 0.22 : 0), z: fz, yaw: heading } }); hemi.intensity += fireFx.flash * 2.4; if (clap) window.dispatchEvent(new CustomEvent('rf-thunder', { detail: clap })); }
 
@@ -494,7 +505,7 @@ renderer.setAnimationLoop(() => {
   }
   isle.update(t, dt, { cam: camera.position, frog: { x: fx, z: fz }, now, seed: sim.seed, weather: weatherNow(), day: life.daylight(now), wind: (air.s || 0) * 0.8, fog: wx ? wx.fog : 0 });
   flora.update(camera.position, frog.group.position, dt); wilds.update(t, now); shoreline.update(t, dt, now, sim, (hearth.shore || {}).tracks || viewTracks, { x: fx, z: fz }); forest.update(nowMs()); litter.update(t, camTarget, nowMs(), air);
-  snow.update(t, dt, now, life.daylight(now), () => [...outdoors, home.outside, ...quillChar.dens, ...creations.standing()], [['frog', fx, fz, !swimHere && !afloat && indoors < 0.02 && into < 0.02 && benchLift < 0.04], ...(quillChar.group.visible ? [['quill', quillChar.group.position.x, quillChar.group.position.z, true]] : []), ...(visitors.kind ? [[visitors.kind, visitors.x, visitors.z, !visitors.flying]] : [])]);
+  snow.update(t, dt, now, life.daylight(now), () => [...outdoors, home.outside, ...quillChar.dens, ...creations.standing()], [['frog', fx, fz, !swimHere && !afloat && indoors < 0.02 && into < 0.02 && benchLift < 0.04], ...(quillChar.group.visible ? [['quill', quillChar.group.position.x, quillChar.group.position.z, !life.inHome(quillChar.group.position)]] : []), ...(visitors.kind ? [[visitors.kind, visitors.x, visitors.z, !visitors.flying]] : [])]);
   { const near = stream.update(t, camTarget); if (t - brookAt > 0.4) { brookAt = t; window.dispatchEvent(new CustomEvent('stream-near', { detail: near })); const w = weatherNow() || {}, c = camTarget; window.dispatchEvent(new CustomEvent('rf-rain', { detail: { b: air.s, r: { drizzle: 0.35, rain: 0.9, storm: 1.4 }[life.snowing(w) ? 'snow' : w.kind] || 0, leaves: Math.min(1, forest.tall.reduce((a, x) => a + Math.max(0, 1 - Math.hypot(x.x - c.x, x.z - c.z) / 7), 0) / 2.2), roof: indoors > 0.5 || life.inShed(c) || life.inCafe(c, 0) } })); } }
   { // the glass he is looking into, or the one on its stand when someone is near enough to see it
     const holding = frog.handMirror.visible, stand = creations.mirrorTaken(holding);

@@ -1,5 +1,6 @@
 // The Mind tab's sections about its own little world: radio, workshop, friend, reading and dreams.
 // Kept apart from ui.js so that file stays small enough for the frog to edit.
+import { pictureBit } from './bookview.js?v=20261221zzzzzzzzzzzzt';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 
 // one book: how far he is, how he feels about it and what stood out last, and the rest of what he keeps of it opened with a press
@@ -11,9 +12,32 @@ export function bookNotes(bk, el, ago, more) {
   if (kept.length) { box.append(el('p', 'k', 'What stood out:')); for (const x of kept.slice(0, 2)) box.append(el('p', '', said(x))); }
   if (bk.wonder) rest.append(el('p', 'k', 'What it makes him wonder:'), el('p', 'q', `“${bk.wonder}”`));
   if (bk.soFar) rest.append(el('p', 'k', bk.done ? 'The book, as he understood it:' : 'The book so far, as he understands it:'), el('p', '', bk.soFar));
+  { const pic = pictureBit(bk.pic, 'The last picture he looked at in it. What he saw:'); if (pic) rest.append(pic); }
   if (kept.length > 2) { rest.append(el('p', 'k', 'What else he kept from it:')); for (const x of kept.slice(2)) rest.append(el('p', '', said(x))); }
   if (rest.children.length) { box.append(rest); if (more) box.append(more(el, `book|${bk.title}`, 'More of what he made of it', 'Show less', (on) => rest.classList.toggle('fold', !on))); }
   return box;
+}
+
+// his own books: all of them or one sort, in the order wished for. The sorts are for whoever looks on; the shelves, if he has named any, are his
+let sort = '', order = 'sort';
+const ORDERS = { sort: 'By type', new: 'Newest', far: 'How far read', pile: 'His shelves' };
+export function ownBooks(list, el, ago) {
+  const box = el('div', 'entry hisbooks'), sorts = [...new Set(list.map((b) => b.sort))].sort(), piled = list.some((b) => b.pile);
+  const draw = () => {
+    if (sort && !sorts.includes(sort)) sort = ''; if (order === 'pile' && !piled) order = 'sort';
+    const chips = el('div', 'bchips'), pick = el('div', 'bchips'), chip = (to, t, on, f) => { const b = el('button', on ? 'on' : '', t); b.type = 'button'; b.setAttribute('aria-pressed', String(on)); b.addEventListener('click', () => { f(); draw(); }); to.append(b); };
+    chip(chips, `All (${list.length})`, !sort, () => { sort = ''; }); for (const s of sorts) chip(chips, `${s} (${list.filter((b) => b.sort === s).length})`, sort === s, () => { sort = s; });
+    for (const [k, t] of Object.entries(ORDERS)) if (k !== 'pile' || piled) chip(pick, t, order === k, () => { order = k; });
+    const by = { sort: (a, b) => a.sort.localeCompare(b.sort) || a.title.localeCompare(b.title), new: (a, b) => b.came - a.came, far: (a, b) => (b.far || 0) - (a.far || 0) || a.title.localeCompare(b.title), pile: (a, b) => (a.pile ? 0 : 1) - (b.pile ? 0 : 1) || String(a.pile).localeCompare(String(b.pile)) || a.title.localeCompare(b.title) }[order];
+    const rows = el('div'); let head = null;
+    for (const b of list.filter((x) => !sort || x.sort === sort).sort(by)) {
+      const h = order === 'sort' && !sort ? b.sort : order === 'pile' ? (b.pile ? `“${b.pile}”` : 'Not on a shelf he has named') : null; if (h !== head) { head = h; if (h) rows.append(el('p', 'k', h)); }
+      const r = el('div', 'brow'); r.append(el('span', '', b.title), el('small', '', b.home ? 'At home with him' : b.waiting ? 'He has not found it yet' : b.far >= 100 ? 'Finished' : b.far ? `${b.far}% read` : 'Not opened yet')); rows.append(r);
+    }
+    box.replaceChildren(el('h2', '', 'HIS OWN BOOKS'), chips, pick, rows);
+    for (const c of [chips, pick]) { const on = c.querySelector('.on'); if (on) c.scrollLeft = on.offsetLeft - c.offsetLeft - 40; }
+  };
+  draw(); return box;
 }
 
 export function addWorldSections(view, L, el, ago, ctx = {}) {
@@ -78,10 +102,13 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
   const books = (L.reading || []);
   if (books.length) {
     const rd = el('div', 'entry');
-    rd.append(el('h2', '', 'READING'));
+    rd.append(el('h2', '', 'READING')); if (L.loan) rd.append(el('p', 'k', `Borrowed from the cafe ${ago(L.loan.at)}: ${L.loan.title}`));
     for (const bk of books.slice(0, 6)) rd.append(bookNotes(bk, el, ago, ctx.more));
     view.append(rd);
   }
+
+  // every book of his own, by sort
+  if ((L.bookcase || []).length > 2) view.append(ownBooks(L.bookcase, el, ago));
 
   // what it has dreamed
   const dreams = (L.dreams || []).slice(-4).reverse();
@@ -209,7 +236,7 @@ function drawCard(card, el, ago) {
   card.classList.toggle('on', !!Q);
   if (!Q) return;
   const qa = life.quillAt(Date.now(), 1337, { home: Q.home, doing: Q.doing });
-  const label = qa.visiting ? 'visiting the frog' : qa.asleep ? 'asleep in his den' : qa.label;
+  const label = qa.visiting ? (qa.label || 'visiting the frog') : qa.asleep ? 'asleep in his den' : qa.label;
   card.classList.toggle('asleep', !!qa.asleep); card.classList.toggle('visiting', !!qa.visiting);
   card.replaceChildren();
   const h = el('h2', '', Q.name); h.append(el('small', '', String(Q.stage).replace(/^(are|is) /, '')));
@@ -291,7 +318,8 @@ export function spendingLines(h, log = []) {
       lines.push(`What set them off: ${Object.entries(g.why || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ')}. Nothing had happened since the last one: ${g.quiet || 0}.`);
     }
     if (g && g.habit) lines.push(`Done without asking: ${Object.entries(g.habit).map(([k, n]) => `${k} ${n}`).join(', ')}.`);
-    if (g && g.store) lines.push(`His memory: ${short(g.store.all)} letters of the 1.3m where the oldest is let go.${Number.isFinite(g.store.utf8Bytes) ? ` Measured JSON size: ${short(g.store.utf8Bytes)} UTF-8 bytes.` : ''} Most room: ${Object.entries(g.store.most).slice(0, 5).map(([k, n]) => `${k} ${short(n)}`).join(', ')}.`);
+    if (g && g.held) lines.push(`The day's allowance was spent for: ${Object.entries(g.held).map(([k, t]) => `${k} (from ${new Date(t).toISOString().slice(11, 16)} UTC)`).join(', ')}. ${g.held.drawings ? 'New drawings of things wait for the next day. ' : ''}${g.held.thoughts || g.held.quill ? 'Thoughts come further apart. ' : ''}Notes and talks are never held back.`);
+    if (g && g.store) lines.push(`His memory: ${short(g.store.all)} letters.${Number.isFinite(g.store.stored) ? ` In the store it takes ${short(g.store.stored)} of the 3m bytes where the oldest is moved to the archive.` : ''}${Number.isFinite(g.store.utf8Bytes) ? ` Measured JSON size: ${short(g.store.utf8Bytes)} UTF-8 bytes.` : ''} Most room: ${Object.entries(g.store.most).slice(0, 5).map(([k, n]) => `${k} ${short(n)}`).join(', ')}.`);
     if (g && g.archive) lines.push(`Retired memory records written: ${g.archive.written || 0}; ${short(g.archive.bytes || 0)} bytes written; failed: ${g.archive.failed || 0}. Handwork index writes: ${g.archive.indexed || 0}; failed: ${g.archive.indexFailed || 0}.`);
     out.push({ day, lines });
   }

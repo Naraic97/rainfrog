@@ -202,6 +202,7 @@ export const THING_USES = {
   chime: { use: 'tinker', doing: 'ringing the wind chime', minutes: 2, restores: { social: 6, curiosity: 6, comfort: 4 } },
   mound: { use: 'dig', doing: 'digging in the mound', minutes: 4, restores: { belly: 20, curiosity: 6 } },
   own: { use: 'tinker', doing: 'looking over something it made itself', minutes: 3, restores: { curiosity: 12, comfort: 5 } },
+  build: { use: 'tinker', doing: 'looking over what it has built', minutes: 3, restores: { curiosity: 10, comfort: 5 } },
 };
 // bigger buildings it can only put up once it has the skills and the interest for them
 Object.assign(THING_USES, {
@@ -343,12 +344,27 @@ function meets(r, skills) {
   else need = `your interest in ${top.name} practised up to level ${r.level} (it is at ${top.lv})`;
   return { ok: false, missing: [need] };
 }
+// What a thing he made is there for by what it is, going by the thing itself in its name ("a drying rack for hides" is a rack). It gives him no more than being there does:
+// a hearth is only warm when there is a fire in it (worker/src/warmth.js), and what he finds when he looks is what is there (worker/src/everyday.js)
+const ROLES = [
+  ['lee', /\b(?:wind ?(?:screen|break)|(?:wind|reed|woven|wattle|willow|stone|low|mud|clay) (?:screen|wall|panel)|screen|hurdle|lean-?to|shelter|porch|fence)s?$/, { use: 'sitbench', stand: true, doing: 'sitting in the lee of', minutes: 5, restores: { comfort: 6, rest: 6 } }],
+  ['hearth', /\b(?:hearth|fire ?(?:pit|ring|place)|oven|kiln|stove|furnace)s?$/, { use: 'sitbench', stand: true, doing: 'sitting by', minutes: 6, restores: { comfort: 5, rest: 6 } }],
+  ['rack', /\b(?:rack|drying (?:frame|line|pole)|airer)s?$/, { use: 'tinker', doing: 'feeling what is on', minutes: 2, restores: { curiosity: 6 } }],
+  ['trap', /\b(?:trap|creel|weel|net|snare|fish ?pot)s?$/, { use: 'smell', doing: 'looking into', minutes: 2, restores: { curiosity: 8 } }],
+  ['boat', /\b(?:raft|boat|canoe|coracle|punt)s?$/, { use: 'tinker', doing: 'going over the joints of', minutes: 3, restores: { curiosity: 8, comfort: 3 } }],
+  ['bridge', /\b(?:bridge|walkway|jetty|stepping stones|causeway)s?$/, { use: 'tinker', doing: 'trying the footing of', minutes: 2, restores: { curiosity: 8, comfort: 3 } }],
+  ['table', /\b(?:table|workbench|chopping block|anvil)s?$/, { use: 'tinker', doing: 'clearing the top of', minutes: 3, restores: { comfort: 6, curiosity: 4 } }],
+  ['marks', /\b(?:tally (?:stone|stick|board)|tally|marker|waymark|sundial|shadow (?:stick|stone))s?$/, { use: 'smell', doing: 'looking over the marks on', minutes: 2, restores: { curiosity: 10 } }],
+  ['door', /\b(?:door|gate|flap|curtain|shutter)s?$/, { use: 'tinker', doing: 'opening and shutting', minutes: 2, restores: { curiosity: 5, comfort: 4 } }],
+];
+const roleIn = (th) => { if (!th || !['own', 'build'].includes(th.kind)) return null; const n = String(th.name || '').toLowerCase().replace(/\s+\b(?:for|with|of|by|on|in|at|to|from|that|which|made|tied|bound|and|over|beside|near|propped)\b.*$/, '').trim(); return ROLES.find(([, re]) => re.test(n)) || null; };
+export const roleOf = (th) => (roleIn(th) || [null])[0];
 // What using something it invented does follows what it said the thing is for, not just that it made one.
 // the first that matches wins, so the most specific come first
 const PURPOSE_USES = [
   { words: ['drum', 'tap', 'beat', 'rhythm', 'play', 'music', 'sound', 'song', 'call', 'sing', 'tune', 'listen'], use: 'tinker', doing: 'playing', restores: { social: 10, curiosity: 12, comfort: 4 } },
   { words: ['rest', 'sit', 'sleep', 'nap', 'lie', 'warm', 'shelter', 'cosy', 'cozy'], use: 'sitbench', doing: 'resting at', restores: { rest: 16, comfort: 12 } },
-  { words: ['drink', 'water', 'catch', 'collect', 'rain', 'puddle', 'wet', 'cup', 'bowl'], use: 'tinker', doing: 'catching the rain with', restores: { comfort: 14, curiosity: 6 } },
+  { words: ['drink', 'water', 'rain', 'puddle', 'wet', 'cup', 'bowl'], use: 'tinker', doing: 'catching the rain with', restores: { comfort: 14, curiosity: 6 } },
   { words: ['keep', 'store', 'hold', 'save', 'shelf', 'carry', 'hide'], use: 'tinker', doing: 'tidying things into', restores: { comfort: 12, curiosity: 4 } },
   { words: ['look', 'watch', 'see', 'mirror', 'view', 'reflect'], use: 'smell', doing: 'looking closely at', restores: { curiosity: 16, comfort: 4 } },
 ];
@@ -373,9 +389,10 @@ export function playable(c) {
 export function cleanPattern(p) { return String(p || '').replace(/[^xXo.\- ]/g, '').replace(/[ \-]/g, '.').slice(0, 16); }
 export function usesOf(th) {
   const base = THING_USES[th.kind];
+  const role = roleIn(th); if (role) return { ...role[2], doing: `${role[2].doing} ${th.name}`, named: true };
   if (th.kind !== 'own' || !th.for) return base;
   const said = wordsOf(`${th.for}`);
-  const hit = PURPOSE_USES.find((p) => p.words.some((w) => said.some((x) => x.startsWith(w))));
+  const hit = PURPOSE_USES.find((p) => p.words.some((w) => said.some((x) => new RegExp(`^${w}(?:e?s|\\w?(?:ing|ed|ers?|y)|th|al|ions?|fall)?$`).test(x))));
   return hit ? { use: hit.use, doing: `${hit.doing} ${th.name || 'something it made'}`, minutes: 3, restores: hit.restores } : base;
 }
 function practise(s, use, done, thing) {
@@ -494,6 +511,8 @@ export function weatherSentence(w) {
   const i = weatherInfo(w);
   return i ? `${i.kind === 'storm' && snowing(i) ? 'snowstorm' : i.word}, ${Math.round(i.tempC)}°C${windWord(w) ? `, ${windWord(w)}` : ''}` : null;
 }
+// the same, as he and the others are told it: that it is calm is said, and not only left out
+export const weatherTold = (w) => { const t = weatherSentence(w); return t && Number.isFinite(Number(w.windKmh)) && !windWord(w) ? `${t}, hardly any wind${['clear', 'partly', 'overcast'].includes(w.kind) ? ', and nothing falling' : ''}` : t; };
 // the wind, in a word, if there is enough of it to feel
 export const windWord = (w) => { const k = Number(w && w.windKmh) || 0; return k >= 55 ? 'a gale' : k >= 38 ? 'very windy' : k >= 24 ? 'windy' : k >= 12 ? 'a light breeze' : ''; };
 
@@ -519,12 +538,14 @@ export const openGround = (x, z) => { const c = CAFE.local({ x, z }); return Mat
 function visitAt(v, t, seed, ctx) {
   const at = { id: v.id, x: v.x, z: v.z, mode: 'visit', label: 'visiting the frog', visiting: true, asleep: false, start: v.start, end: v.end };
   if (ctx.meeting || t - v.start < 5 * MIN) return at;
-  const leg = Math.floor(t / 32000), r = (k) => rnd(seed, leg * 60000, 800 + k), F = ctx.frog, by = F && Math.hypot(F.x, F.z) < 15 * K && r(1) < 0.4 ? { x: Math.round(F.x / 1.5) * 1.5, z: Math.round(F.z / 1.5) * 1.5, near: true } : { x: v.x, z: v.z };
+  const leg = Math.floor(t / 32000), r = (k) => rnd(seed, leg * 60000, 800 + k), F = ctx.frog, by = F && !inHome(F) && !inCafe(F, 0) && Math.hypot(F.x, F.z) < 15 * K && r(1) < 0.4 ? { x: Math.round(F.x / 1.5) * 1.5, z: Math.round(F.z / 1.5) * 1.5, near: true } : { x: v.x, z: v.z };
   for (let k = 0; k < 8; k++) { const a = r(10 + k) * 6.283, d = by.near ? 2.2 + r(20 + k) * 0.8 : 1 + r(20 + k) * 4.2, x = by.x + Math.cos(a) * d, z = by.z + Math.sin(a) * d; if (!openGround(x, z)) continue; const m = Math.floor(r(3) * 4); return { ...at, x, z, ...(by.near ? { mode: 'sit', label: 'keeping the frog company' } : { mode: ['forage', 'sniff', 'sit', 'forage'][m], label: ['snuffling about while he visits', 'having a nose at everything', 'having a sit down', 'turning over leaves'][m] }) }; }
   return at;
 }
 // a hedgehog stands on the bank, not on the water, whatever he has gone to the pond for (unless it was to swim)
-export const onBank = (q) => { const dx = q.x - MERE.x, dz = q.z - MERE.z, d = Math.hypot(dx, dz); if (d >= 4.7 || q.doing === 'swim') return q; const h = Math.hypot(MERE.x, MERE.z), ux = d > 0.8 ? dx / d : -MERE.x / h, uz = d > 0.8 ? dz / d : -MERE.z / h, p = { x: MERE.x + ux * 4.8, z: MERE.z + uz * 4.8 }, far = Math.hypot(p.x, p.z) > 13.2 * K, k = far ? { x: MERE.x - (MERE.x / h) * 4.8, z: MERE.z - (MERE.z / h) * 4.8 } : p; return { ...q, ...k }; };
+export const onBank = (q) => { const dx = q.x - MERE.x, dz = q.z - MERE.z, d = Math.hypot(dx, dz); if (d >= 4.7 || q.doing === 'swim') return q; const h = Math.hypot(MERE.x, MERE.z), ux = d > 0.8 ? dx / d : -MERE.x / h, uz = d > 0.8 ? dz / d : -MERE.z / h, p = { x: MERE.x + ux * 4.8, z: MERE.z + uz * 4.8 }, far = Math.hypot(p.x, p.z) > 13.2 * K, k = far ? { x: MERE.x - (MERE.x / h) * 4.8, z: MERE.z - (MERE.z / h) * 4.8 } : p; return { ...q, ...offHome(k) }; };
+// the bank runs close behind the burrow. Whoever is at the pond stands on the open bank there, and not in the frog's room
+const offHome = (p) => { const by = (o) => Math.hypot(o.x - HOME.x, o.z - HOME.z) < HOME.r + 0.9; if (!by(p)) return p; const a = Math.atan2(p.z - MERE.z, p.x - MERE.x); for (let k = 1; k <= 30; k++) { const b = a + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.2, o = { x: MERE.x + Math.cos(b) * 4.8, z: MERE.z + Math.sin(b) * 4.8 }; if (!by(o) && Math.hypot(o.x, o.z) <= 13.2 * K) return o; } return p; };
 // where he lives: the home that was made for him, or else the far place he has moved out to (worker/src/quillcamp.js). null is the old nest under the hedge
 export const quillLives = (q) => (q && q.stay && q.stay.state === 'settled' ? q.stay.home : q && q.camp && q.camp.home ? { x: r2(q.camp.x - 0.9), z: r2(q.camp.z - 0.6), name: 'a place of his own, far off', own: true } : null);
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -534,14 +555,24 @@ export const fetchBack = (D, t) => t >= D.start + (D.end - D.start) * 0.45;
 export const FAR_DEEDS = ['trip', 'camp', 'campsleep', 'move'];
 export const quillAway = (D, t) => !!(D && FAR_DEEDS.includes(D.kind) && t >= D.start && t < D.end);
 // and never inside a tree or a boulder: in the deep wood most of the spots he might pick would be. The last few are kept, since this is asked many times a second
+// the frog has asked him in, and he has come: he sits just inside the burrow until he is warm (worker/src/guest.js)
+// The frog is at home: a visit is then a call at the mouth of the burrow, and not somewhere out in the open. When they have talked he goes on his way (left)
+export const callSpot = () => { const p = homeDoor(3.15); return { x: r2(p.x), z: r2(p.z) }; };
+const callAt = (D, t) => { const C = D && (D.kind === 'call' ? D : D.kind === 'guest' && t < D.start ? D.door : null); return C && t < D.end ? C : null; };
+const guestAt = (D, t) => (D && D.kind === 'guest' && Number.isFinite(D.x) && t >= D.start && t < D.end ? { id: `d${D.start}`, x: D.x, z: D.z, mode: 'sit', label: D.label, visiting: false, asleep: false, doing: 'guest' } : null);
+export const guestIn = (s, t) => guestAt(((s && s.qctx) || {}).doing, t);
 export function quillAt(t, seed = 1337, ctx = {}) {
+  const G = guestAt(ctx.doing, t); if (G) return G;
   const q = onBank(quillSpot(t, seed, ctx)); if (q.doing === 'swim') return q; const k = `${q.x},${q.z}`; let s = QUILL_AT.get(k);
   if (!s) { const c = slimSpot({ x: q.x, z: q.z }); if (QUILL_AT.size > 200) QUILL_AT.clear(); QUILL_AT.set(k, s = { x: c.x, z: c.z }); } return s.x === q.x && s.z === q.z ? q : { ...q, x: s.x, z: s.z };
 }
 const QUILL_AT = new Map();
 function quillSpot(t, seed = 1337, ctx = {}) {
   const v = visitorAt(t, seed);
-  if (v && v.kind === 'hedgehog' && !quillAway(ctx.doing, t)) return visitAt(v, t, seed, ctx);
+  const C = callAt(ctx.doing, t);
+  if (C && C.left) return { ...quillSpot(t, seed, { ...ctx, doing: null, gone: true }), doing: 'call' };
+  if (C && v && v.id === C.visit) return { id: v.id, x: C.x, z: C.z, mode: 'visit', label: C.label || 'at the mouth of the frog\'s burrow', visiting: true, asleep: false, doing: 'call', start: v.start, end: v.end };
+  if (v && v.kind === 'hedgehog' && !ctx.gone && !quillAway(ctx.doing, t)) return visitAt(v, t, seed, ctx);
   const dAng = rnd(seed, 9001, 81) * Math.PI * 2;
   // once he lives on the island his den is the home that was made for him, and he potters about close to it
   const H = ctx.home && Number.isFinite(ctx.home.x) && Number.isFinite(ctx.home.z) ? ctx.home : null;
@@ -613,12 +644,12 @@ export function quillSearch(reason) {
   if (rest.some(p => !/^(?:look|inspect|check|investigate|watch|gather|collect|fetch|pick up|bring|make|build|repair|eat|drink|forage|learn|read|listen|visit|explore|test|try)\b/i.test(p) || /\b(?:Quill|him|his)\b/i.test(p))) return null;
   return { other: rest.join(' and ') };
 }
-export function quillNear(s, t) { if (!s || !s.qctx || ashore(s.pos) || atSail(s)) return null; const q = quillAt(t, s.seed || 1337, s.qctx); return q.visiting || q.asleep || ['camp', 'swim'].includes(q.doing) || dist(q, s.pos) > HAIL_NEAR ? null : q; }
+export function quillNear(s, t) { if (!s || !s.qctx || ashore(s.pos) || atSail(s)) return null; const q = quillAt(t, s.seed || 1337, s.qctx); return q.visiting || q.asleep || ['camp', 'swim', 'guest'].includes(q.doing) || dist(q, s.pos) > HAIL_NEAR ? null : q; }
 // how much good it does him to go over to one of the others: any of them is company, and one that he knows well is as good as Quill
 export const bondWith = (s, kind) => Math.max(0, Math.min(100, Number(((s && s.bonds) || {})[kind]) || 0));
 export const companyOf = (s, kind) => (kind === 'stranger' ? 35 : 25) + Math.min(10, bondWith(s, kind) / 7.8);
 export const atSail = (s) => !!(s && s.act && s.act.kind === 'sail'); // out on the water
-export const callerAt = (s, t) => { if (atSail(s)) return null; if (ashore(s && s.pos)) { const w = strayAt(s, t); return w && w.isle && dist(w, s.pos) < 11 ? w : null; } const w = strayAt(s, t), v = (w && !w.isle && w.kind !== 'hare' ? w : null) || visitorAt(t, s.seed || 1337); return v && v.kind === 'hedgehog' && quillAway((s.qctx || {}).doing, t) ? null : v; }; // whoever comes by comes to the home island
+export const callerAt = (s, t) => { if (atSail(s)) return null; if (ashore(s && s.pos)) { const w = strayAt(s, t); return w && w.isle && dist(w, s.pos) < 11 ? w : null; } const w = strayAt(s, t), v = (w && !w.isle && w.kind !== 'hare' ? w : null) || visitorAt(t, s.seed || 1337); if (!v || v.kind !== 'hedgehog') return v; const D = (s.qctx || {}).doing, C = callAt(D, t); return quillAway(D, t) || (C && C.left) ? null : C && C.visit === v.id ? { ...v, x: C.x, z: C.z, door: true } : v; }; // whoever comes by comes to the home island
 
 // ---------- feelings ----------
 
@@ -748,6 +779,7 @@ export function refusal(s, intent) {
   } else if (intent.a === 'greet') {
     const v = callerAt(s, t);
     if (!v && !intent.idle && quillNear(s, t)) return (s.cooldowns['greet:quill'] || 0) > t ? 'you have already said hello to Quill, and he has gone back to what he was doing' : null;
+    if (guestIn(s, t) && (!v || v.kind === 'hedgehog')) return 'Quill is in your burrow already, and the two of you have said hello';
     if (!v) return 'nobody is visiting right now, and Quill is not close by';
     // of his own accord he goes over once. If he means to go back to them a while later, he can (not to Quill, who comes to him)
     const left = (s.cooldowns[`greet:${v.id}`] || 0) - t; if (left > 0 && (intent.idle || v.kind === 'hedgehog' || left > 3 * HOUR - 15 * MIN)) return 'you have only just been to say hello to this visitor';
@@ -773,7 +805,7 @@ function stepRates(s, seg) {
   if (seg.k === 'do' && seg.use === 'sleep') r.belly *= 0.2;
   // the weather only touches it when it is outside: rain suits a rain frog, cold and heat do not
   const w = weatherInfo(s.weather);
-  const sheltered = seg.k === 'do' && ['sleep', 'nap', 'stay'].includes(seg.use);
+  const sheltered = seg.k === 'do' && (['sleep', 'nap', 'stay'].includes(seg.use) || (seg.use === 'readbook' && seg.place === 'burrow'));
   if (w && !sheltered) {
     if (w.wet) r.comfort *= 0.5;
     if (w.kind === 'storm' || w.cold) r.comfort *= 1.5;
@@ -793,9 +825,32 @@ function stepNeeds(s, act, a, b) {
   }
 }
 
-function walkSeg(from, to, start) {
+// ---------- the ground he walks on ----------
+// Where he goes often the grass wears thin, then bare, and it is easier going. Where he no longer goes it grows over again.
+// Kept in his state as squares a step wide, with how worn each was at `at`: { at, c: { "x,z": 0..1 } }. Older states have none, and that is ground nobody has walked.
+export const PATHS = { cell: 1, most: 512, half: 7 * DAY, tread: 0.08, least: 0.02 };
+const wornCell = (p) => `${Math.floor(p.x / PATHS.cell)},${Math.floor(p.z / PATHS.cell)}`;
+const growsBack = (s, t) => (s.paths && t > s.paths.at ? Math.pow(0.5, (t - s.paths.at) / PATHS.half) : 1);
+export const wornAt = (s, p, t = s.t) => { const w = s && s.paths && s.paths.c && s.paths.c[wornCell(p)]; return w > 0 ? Math.min(1, w) * growsBack(s, t) : 0; };
+// ground with something growing on it: not floors, water, bare sand, the path up the mountain or the black island
+const wears = (p) => !ashore(p) && !inHome(p) && !inCafe(p, 0) && !inShed(p) && upPeak(p) <= 0 && lakeAt(p) > 1 && inland(p.x, p.z) > 1.2 && Math.hypot(p.x - WATER.x, p.z - WATER.z) > 3.6;
+// what he has just walked, once it is done: each square he crossed on the way is trodden once more
+function tread(s, act) {
+  const on = new Set();
+  for (const seg of act.segs) {
+    if (seg.k !== 'walk' || seg.sail || !(seg.end <= s.t)) continue; const L = dist(seg.from, seg.to), n = Math.ceil(L / (PATHS.cell / 4)); if (L < 0.3) continue;
+    for (let i = 0; i <= n; i++) { const p = { x: seg.from.x + (seg.to.x - seg.from.x) * i / n, z: seg.from.z + (seg.to.z - seg.from.z) * i / n }; if (wears(p)) on.add(wornCell(p)); }
+  }
+  if (!on.size) return; const g = growsBack(s, s.t), c = {}, r3 = (v) => Math.round(v * 1000) / 1000;
+  for (const [k, w] of Object.entries((s.paths && s.paths.c) || {})) { const v = r3(Math.min(1, w) * g); if (v >= PATHS.least) c[k] = v; }
+  for (const k of on) c[k] = r3(Math.min(1, (c[k] || 0) + PATHS.tread));
+  const l = Object.entries(c); if (l.length > PATHS.most) { l.sort((a, b) => b[1] - a[1] || (on.has(b[0]) ? 1 : 0) - (on.has(a[0]) ? 1 : 0) || (a[0] < b[0] ? -1 : 1)); l.length = PATHS.most; }
+  s.paths = { at: s.t, c: Object.fromEntries(l) };
+}
+
+function walkSeg(from, to, start, s = null) {
   // out past the ground he has worn flat it is rough going: thick grass, roots, stones
-  let rough = 0; for (let i = 0; i <= 8; i++) if (Math.hypot(from.x + (to.x - from.x) * i / 8, from.z + (to.z - from.z) * i / 8) > 15.5 * K) rough += 1 / 9;
+  let rough = 0; for (let i = 0; i <= 8; i++) { const p = { x: from.x + (to.x - from.x) * i / 8, z: from.z + (to.z - from.z) * i / 8 }; if (Math.hypot(p.x, p.z) > 15.5 * K) rough += (1 - wornAt(s, p, start)) / 9; } // (and as much easier as it is worn)
   if (ashore(from)) rough = 0.35; // black rock and loose sand: slow, but nowhere is it far
   const steep = Math.min(1, Math.abs(upPeak(from) - upPeak(to)) * PEAK.h / (dist(from, to) || 1)); // and up or down the mountain it is slower again
   const ms = Math.max(1000, (dist(from, to) / (SPEED * SLOW)) * 1000 * (1 + 1.6 * rough + 3 * steep));
@@ -852,6 +907,7 @@ export const SHED = { ...stands('workshop', 2.1), hw: 2.35, hd: 2.05 };
 const shedLocal = (p) => { const dx = p.x - SHED.x, dz = p.z - SHED.z; return { x: dx * SHED.oz - dz * SHED.ox, z: dx * SHED.ox + dz * SHED.oz }; };
 const shedWorld = (x, z) => ({ x: SHED.x + x * SHED.oz + z * SHED.ox, z: SHED.z - x * SHED.ox + z * SHED.oz });
 export const inShedAt = (x, z) => shedWorld(x, z); // a spot in it, from its middle: z goes to the back
+export const outside = (p) => (inShed(p) ? { x: PLACES.workshop.x, z: PLACES.workshop.z } : p); // where he goes out to with something that belongs on the open ground
 export const inShed = (p, pad = 0) => { const l = shedLocal(p); return Math.abs(l.x) < SHED.hw - pad && Math.abs(l.z) < SHED.hd - pad; };
 function crossesShed(a, b) {
   const p = shedLocal(a), q = shedLocal(b); let t0 = 0, t1 = 1;
@@ -866,7 +922,16 @@ function roundShed(a, b) {
   return best ? [...best.mid, b] : [b];
 }
 // some places are a thing, and he stands beside it to use it: at the long side of the old log, and on the near side of the berry bush
-const BESIDE = { log: wide(12.69, -1.74), berrybush: wide(8.84, 5.05) };
+// in the workshop he stands on its floor, at the bench, under the roof. The one way in and out is the open front
+export const BENCH = shedWorld(-0.1, -0.62);
+const SHED_MOUTH = shedWorld(0, -2.35);
+export const inBay = (p) => { const l = shedLocal(p); return Math.abs(l.x) < 0.95 && l.z > -SHED.hd && l.z < 0.2; };
+export const atBench = (p) => dist(p, BENCH) < 0.5;
+const BESIDE = { log: wide(12.84, -1.46), berrybush: wide(8.84, 5.05), workshop: BENCH };
+const FACES = { workshop: shedWorld(-0.1, 1) }; // what he is turned to there, where it is not the middle of the place
+const BLOCK = Object.fromEntries(['shrine', 'mailbox'].map((id) => [id, stands(id, 0.9)])); // what stands there is a little way behind the spot he uses it from
+// what he is turned to while he does something: what he has walked up to, and not the way he happened to come
+const turnedTo = (seg) => seg.face || (BESIDE[seg.place] && dist(seg.at, BESIDE[seg.place]) < 0.4 ? FACES[seg.place] || PLACES[seg.place] : atBench(seg.at) ? FACES.workshop : Object.keys(BLOCK).filter((id) => dist(seg.at, PLACES[id]) < 0.4).map((id) => (seg.use === 'work' ? { x: 2 * PLACES[id].x - BLOCK[id].x, z: 2 * PLACES[id].z - BLOCK[id].z } : BLOCK[id]))[0] || null); // at work on something of his own he has his back to it, and room for his hands
 const TOP = { hill: wide(10.85, 1.81) }; // looking out from the hill is done from the top of it
 export const standAt = (place) => BESIDE[place] || TOP[place] || PLACES[place];
 const LUMPS = [{ x: PLACES.log.x, z: PLACES.log.z, r: 1.42 }, { x: PLACES.berrybush.x, z: PLACES.berrybush.z, r: 1.5 }, { ...stands('shrine', 0.9), r: 0.86 }, { ...stands('radio', 0.9), r: 0.86 }, { ...stands('mailbox', 0.9), r: 0.86 },
@@ -888,21 +953,23 @@ function roundLump(c, a, b) {
 }
 // a spot he can really stand on: anything inside a wall is moved out to its nearest side
 // (moving out of one thing can put him in the next, so it is looked at until he stands clear of them all)
-export function clearSpot(p) { let q = p; for (let i = 0; i < 4; i++) { const n = clearOnce(q); if (n === q || Math.hypot(n.x - q.x, n.z - q.z) < 0.02) return n; q = n; } return q; }
-// where to stand to work at a thing that lies somewhere: a step short of it on the side he comes from. What is in the workshop he works at from the open front of it
+// (bench: it is he who goes there, and may stand on the floor of the workshop. Nobody else is sent in)
+export function clearSpot(p, bench = false) { let q = p; for (let i = 0; i < 4; i++) { const n = clearOnce(q, bench); if (n === q || Math.hypot(n.x - q.x, n.z - q.z) < 0.02) return n; q = n; } return q; }
+// where to stand to work at a thing that lies somewhere: a step short of it on the side he comes from. What is in the workshop he works at from the bench
 export function reachFor(t, from) {
-  if (inShed(t)) return { x: PLACES.workshop.x, z: PLACES.workshop.z };
+  if (inShed(t)) return { x: BENCH.x, z: BENCH.z };
   const a = inHome(t) ? HOME : from, d = Math.hypot(a.x - t.x, a.z - t.z), k = d < 0.3 ? 0 : Math.min(0.85, d), r2 = (v) => Math.round(v * 100) / 100, q = clearSpot({ x: t.x + (d ? ((a.x - t.x) / d) * k : 0), z: t.z + (d ? ((a.z - t.z) / d) * k : 0) });
   return { x: r2(q.x), z: r2(q.z) };
 }
 // the lake (terrain.js): 1 is the edge of it, and less is in the water. He wades in at the edge, but the middle is over his head and he does not go in there
 const MEER = { x: -32.6, z: 15.9, rx: 6.6, rz: 4.6 }, lakeAt = (p) => Math.hypot((p.x - MEER.x) / MEER.rx, (p.z - MEER.z) / MEER.rz);
-function clearOnce(p) {
+function clearOnce(p, bench) {
   if (steepAt(p)) { const w = PEAK_WAY[onWay(p).k], f = footOf(p); return dist(p, f) < dist(p, w) ? f : { x: w.x, z: w.z }; } // nobody stands on the steep of the mountain
   { const d = lakeAt(p); if (d < 0.86) { const k = d > 0.05 ? 0.98 / d : 0; return k ? { x: MEER.x + (p.x - MEER.x) * k, z: MEER.z + (p.z - MEER.z) * k } : { x: MEER.x + MEER.rx * 0.98, z: MEER.z }; } }
   if (inHome(p)) { const dx = p.x - HOME.x, dz = p.z - HOME.z, r = Math.hypot(dx, dz); return r > 1.75 && !atMouth(p) ? { x: HOME.x + (dx / r) * 1.75, z: HOME.z + (dz / r) * 1.75 } : p; } // indoors he stands clear of the earth wall
   if (p.x === PLACES.hill.x && p.z === PLACES.hill.z) return { ...TOP.hill }; // only when the hill is where he means to go: passing the foot of it is not going up it
-  for (const id in BESIDE) if (dist(p, PLACES[id]) < 0.4) return { ...BESIDE[id] }; // the middle of the log is not a place to stand
+  if (bench && atBench(p)) return p;
+  for (const id in BESIDE) if ((bench || id !== 'workshop') && dist(p, PLACES[id]) < 0.4) return { ...BESIDE[id] }; // the middle of the log is not a place to stand
   { // in the cafe he keeps to the open floor, clear of the counter, the desk and the shelves, unless he is going to one of his own spots there; and nobody stands in its walls
     const l = CAFE.local(p), own = [CAFE.pc, CAFE.pcVia, CAFE.nook, CAFE.nookVia, CAFE.doorIn, CAFE.doorOut].some((q) => dist(p, q) < 0.3), W = CAFE.hw + 0.7, D = CAFE.hd + 0.7;
     if (own) return p;
@@ -1008,7 +1075,7 @@ export function openSpot(p) {
 }
 // `also`: more round things to keep clear of, such as somebody who stands in the way. `slim`: for a body as narrow as Quill's
 export function route(from, to, also = [], slim = false) {
-  const l = plainRoute(from, to), inside = (p) => inHome(p) || inCafe(p, 0), out = []; let at = from;
+  const l = plainRoute(from, to, slim), inside = (p) => inHome(p) || inCafe(p, 0) || inBay(p), out = []; let at = from;
   for (let i = 0; i < l.length; i++) {
     if (ashore(at) || inside(at) || inside(l[i])) { out.push(...(MADE.length && !inside(at) && !inside(l[i]) ? amongMade(at, l[i]) : [l[i]])); at = l[i]; continue; }
     while (i + 1 < l.length && !inside(l[i + 1])) i++; // out of doors it is all one walk, from door to door
@@ -1016,12 +1083,12 @@ export function route(from, to, also = [], slim = false) {
   }
   return out;
 }
-function plainRoute(from, to) {
-  to = clearSpot(to);
-  const inF = inHome(from), inT = inHome(to);
-  if (inF && inT) return [to];
-  const start = inF ? [homeDoor(1.5), homeDoor(3.2)] : [], end = inT ? [homeDoor(3.2), homeDoor(1.5), to] : [to];
-  const goal = inT ? end[0] : to, legs = []; let at = inF ? start[1] : from;
+function plainRoute(from, to, slim = false) {
+  to = clearSpot(to, !slim);
+  const inF = inHome(from), inT = inHome(to), outOf = inBay(from), into = atBench(to);
+  if ((inF && inT) || (outOf && into)) return [to];
+  const start = inF ? [homeDoor(1.5), homeDoor(3.2)] : outOf ? [SHED_MOUTH] : [], end = inT ? [homeDoor(3.2), homeDoor(1.5), to] : into ? [SHED_MOUTH, to] : [to];
+  const goal = end[0], legs = []; let at = start.length ? start[start.length - 1] : from;
   let path = cafeRoute(at, goal);
   for (let pass = 0; pass < 5; pass++) { // going round one thing can put another in the way, so it is looked over again
     const next = []; let q = at, changed = false;
@@ -1029,7 +1096,7 @@ function plainRoute(from, to) {
     path = next; if (!changed) break;
   }
   legs.push(...path);
-  return [...(inF && dist(from, start[0]) > 0.3 ? start : start.slice(1)), ...legs, ...end.slice(1)];
+  return [...((inF || outOf) && dist(from, start[0]) > 0.3 ? start : start.slice(1)), ...legs, ...end.slice(1)];
 }
 function cafeRoute(from, to) {
   const inF = inCafe(from), inT = inCafe(to);
@@ -1064,7 +1131,7 @@ function buildAct(s, intent, cap = Infinity) {
   let cursor = t;
   let place = null;
   const walkTo = (to) => {
-    if (dist(at, to) > 0.3) { const w = walkSeg(at, to, cursor); segs.push(w); cursor = w.end; at = { ...to }; }
+    if (dist(at, to) > 0.3) { const w = walkSeg(at, to, cursor, s); segs.push(w); cursor = w.end; at = { ...to }; }
   };
   // in and out of the cafe by its door, and up to the desk or the nook head on, so he never walks through a wall or backs into furniture
   // A long way out he does not go in one breath. Past the ground he lives on he stops now and then: for a good look round where he has not stood lately, for a breath where he has
@@ -1093,9 +1160,10 @@ function buildAct(s, intent, cap = Infinity) {
   const POOL = MERE, bank = () => { const d = dist(at, POOL); return onBank(d > 0.8 ? { x: POOL.x + (at.x - POOL.x) / d, z: POOL.z + (at.z - POOL.z) / d } : { ...POOL }); };
   if (['wait', 'think'].includes(intent.a) && dist(at, POOL) < 4) addWalk(bank());
 
+  // sitting quietly does not tire him, and lying still rests him a little: nothing like a sleep. Looking on is only new the first time in a while
   if (intent.a === 'stay' || intent.stay) {
     const P = stayPlan(s, intent.stay || intent.what || 'sit', !!intent.idle, !!intent.put), ms = Math.min(20, Math.max(1, intent.minutes || P.minutes)) * MIN, k = ms / (STAY_MIN * MIN); place = 'burrow'; addWalk(P.at);
-    addDo({ ms, extra: { use: 'stay', what: P.what, place, doing: P.doing, ...(P.face ? { face: P.face } : {}), ...(intent.text ? { text: intent.text } : {}), restores: { comfort: 10 * k, ...(['sit', 'lie', 'warmfeet'].includes(P.what) ? {} : { curiosity: 5 * k }) }, ...(intent.idle ? {} : { cooldownKey: 'burrow:in', cooldownMs: 25 * MIN }) } });
+    addDo({ ms, extra: { use: P.read ? 'readbook' : 'stay', what: P.what, place, doing: P.doing, ...(P.hold ? { hold: P.hold } : {}), ...(P.face ? { face: P.face } : {}), ...(intent.text ? { text: intent.text } : {}), restores: P.read ? { comfort: 12, curiosity: 26, rest: 0.7 * k } : { comfort: ((s.indoors || {}).cramped ? 4 : 10) * k, rest: (P.what === 'lie' ? 2.5 : ['sit', 'warmfeet', 'think', 'door', 'watchin'].includes(P.what) ? 0.7 : 0) * k, ...(['sit', 'lie', 'warmfeet'].includes(P.what) || intent.idle || (s.cooldowns['burrow:in'] || 0) > s.t ? {} : { curiosity: 5 * k }) }, ...(intent.idle ? {} : { cooldownKey: 'burrow:in', cooldownMs: 25 * MIN }) } });
     s.stayed = P.what;
   } else if (intent.a === 'use') {
     const useId = firstUse(intent.place);
@@ -1117,14 +1185,15 @@ function buildAct(s, intent, cap = Infinity) {
     const pat = intent.pattern !== undefined ? (cleanPattern(intent.pattern) || 'x.x.xx..') : null;
     const u = pat ? { use: 'tinker', doing: `playing a rhythm (${pat}) on`, minutes: 4, restores: { social: 12, curiosity: 14, comfort: 6 } } : usesOf(th);
     const dx = s.pos.x - th.x, dz = s.pos.z - th.z, dl = Math.hypot(dx, dz) || 1;
-    addWalk(u.use === 'sitbench' ? { x: th.x + (dx / dl) * 0.85, z: th.z + (dz / dl) * 0.85 } : besideOf(th, s.pos));
-    addDo({ ms: u.minutes * MIN, extra: { use: u.use, doing: `${th.state === 'wilting' && th.kind === 'plant' ? 'watering the wilting plant' : th.kind === 'own' && /\b(drum|tabor|whistle|flute|pipes?|panpipes?|rattle|shaker|maracas?|chimes?|bells?|gong|lyre|harp|zither|horn|xylophone|marimba|clappers?)\b/i.test(th.name || '') ? (th.bare ? 'tapping on it' : 'making music on it') : u.doing}${th.name ? ' (' + th.name + ')' : ''}`, restores: u.restores, cooldownKey: `touch:${th.id}`, cooldownMs: THING_COOLDOWN, thing: th.id, ...(u.use === 'sitbench' ? {} : { face: { x: th.x, z: th.z } }), ...(pat ? { pattern: pat } : {}) } });
+    addWalk(u.use === 'sitbench' && !u.stand ? { x: th.x + (dx / dl) * 0.85, z: th.z + (dz / dl) * 0.85 } : besideOf(th, s.pos));
+    addDo({ ms: u.minutes * MIN, extra: { use: u.use, doing: `${th.state === 'wilting' && th.kind === 'plant' ? 'watering the wilting plant' : th.kind === 'own' && /\b(drum|tabor|whistle|flute|pipes?|panpipes?|rattle|shaker|maracas?|chimes?|bells?|gong|lyre|harp|zither|horn|xylophone|marimba|clappers?)\b/i.test(th.name || '') ? (th.bare ? 'tapping on it' : 'making music on it') : u.doing}${th.name && !u.named ? ' (' + th.name + ')' : ''}`, restores: u.restores, cooldownKey: `touch:${th.id}`, cooldownMs: THING_COOLDOWN, thing: th.id, ...(u.use === 'sitbench' ? {} : { face: { x: th.x, z: th.z } }), ...(pat ? { pattern: pat } : {}) } });
   } else if (intent.a === 'greet') {
     const v = callerAt(s, t), Q = v ? null : quillNear(s, t);
     if (Q) { const d = dist(at, Q) || 1; if (d > 2) addWalk(clampIsland({ x: Q.x + ((at.x - Q.x) / d) * 1.9, z: Q.z + ((at.z - Q.z) / d) * 1.9 })); addDo({ ms: 40_000, extra: { use: 'greet', hail: true, face: { x: Q.x, z: Q.z }, doing: 'saying hello to Quill', restores: { social: 8 }, cooldownKey: 'greet:quill', cooldownMs: HAIL_AGAIN } }); }
     else {
     const friend = v.kind === 'hedgehog', gap = friend || v.isle ? 1.9 : 1.4, dl = dist(at, v) || 1; // up to him from where he was, and not into him
-    addWalk(clampIsland(dl > 0.05 ? { x: v.x + ((at.x - v.x) / dl) * gap, z: v.z + ((at.z - v.z) / dl) * gap } : { x: v.x + gap, z: v.z }));
+    if (v.door && inHome(at)) addWalk(homeDoor(1.1)); // he is at the door: not out to him, only as far as the front of the room
+    else addWalk(clampIsland(dl > 0.05 ? { x: v.x + ((at.x - v.x) / dl) * gap, z: v.z + ((at.z - v.z) / dl) * gap } : { x: v.x + gap, z: v.z }));
     addDo({ ms: (v.kind === 'beetle' ? 1.5 : 4) * MIN, extra: { use: 'greet', doing: friend ? 'chatting with the hedgehog' : v.kind === 'beetle' ? 'having a good look at a beetle' : v.isle ? 'with the round one with the pale brow' : `with a ${v.kind} that has come by`, restores: { social: friend ? 35 : companyOf(s, v.kind), curiosity: 10 }, cooldownKey: `greet:${v.id}`, cooldownMs: 3 * HOUR, visitor: v.id } });
     }
   } else if (intent.a === 'go') {
@@ -1202,8 +1271,8 @@ function buildAct(s, intent, cap = Infinity) {
 export const SHELTERS = { heath: { x: PLACES.heath.x - 1.9, z: PLACES.heath.z - 1.4, under: 'under the leaning stone' }, lake: { x: PLACES.lake.x + 2.3, z: PLACES.lake.z - 1.9, under: 'among the roots of the old tree' }, peak: { x: Math.round((PEAK_WAY[117].x + (PEAK.x - PEAK_WAY[117].x) * 0.1) * 100) / 100, z: Math.round((PEAK_WAY[117].z + (PEAK.z - PEAK_WAY[117].z) * 0.1) * 100) / 100, under: 'under the rock that juts out over the path' } };
 export const underRoof = (p) => Object.values(SHELTERS).find((q) => dist(p, q) < 1) || null;
 // Out for the night, because he said so: he lies down where he is, and stays there till it is light. When he shivers, or is hungry, he gets up and goes home like anybody
-const campNow = (s) => (s.camp && s.t < s.camp.until && coldOf(s) < 1 && !ashore(s.pos) && s.needs.belly >= 15 ? s.camp : null);
-function campHere(s) { const t = s.t, roof = Object.values(SHELTERS).find((q) => dist(q, s.pos) < 7), p = roof || openSpot(clampIsland(s.pos)); let until = t + 40 * MIN; if (daylight(t) < 0.4 || daylight(t + 40 * MIN) < 0.4) for (until = t + 40 * MIN; until < t + 4 * HOUR && daylight(until) < 0.4;) until += 5 * MIN; s.camp = { x: r2(p.x), z: r2(p.z), at: t, until, ...(roof ? { under: roof.under } : {}) }; }
+const campNow = (s) => (s.camp && !inHome(s.camp) && s.t < s.camp.until && coldOf(s) < 1 && !ashore(s.pos) && s.needs.belly >= 15 ? s.camp : null);
+function campHere(s) { if (inHome(s.pos)) { delete s.camp; return; } /* "sleep here", said at home, is his own bed and not the open air */ const t = s.t, roof = Object.values(SHELTERS).find((q) => dist(q, s.pos) < 7), p = roof || openSpot(clampIsland(s.pos)); let until = t + 40 * MIN; if (daylight(t) < 0.4 || daylight(t + 40 * MIN) < 0.4) for (until = t + 40 * MIN; until < t + 4 * HOUR && daylight(until) < 0.4;) until += 5 * MIN; s.camp = { x: r2(p.x), z: r2(p.z), at: t, until, ...(roof ? { under: roof.under } : {}) }; }
 // the ground in squares of eight, and when he last stood on each
 export const squareOf = (p) => `${Math.floor(p.x / 8)},${Math.floor(p.z / 8)}`;
 export const trodLately = (s, p) => s.t - (((s.trod || {})[squareOf(p)]) || 0) < 4 * DAY;
@@ -1216,7 +1285,7 @@ function sleepAct(s) {
   const at = { ...s.pos };
   if (dist(at, home) > 0.3) {
     let from = at;
-    for (const p of route(at, home)) { if (dist(from, p) < 0.05) continue; const wk = walkSeg(from, p, cursor); segs.push(wk); cursor = wk.end; from = p; }
+    for (const p of route(at, home)) { if (dist(from, p) < 0.05) continue; const wk = walkSeg(from, p, cursor, s); segs.push(wk); cursor = wk.end; from = p; }
   }
   const ms = sleepFor(s.needs.rest);
   segs.push({ k: 'do', start: cursor, end: cursor + ms, at: { x: home.x, z: home.z }, planned: ms, use: 'sleep', ...(bed ? { place: bed } : {}), doing: bed === 'burrow' ? 'asleep in the burrow' : bed ? 'asleep in the hollow in the black rock' : camp ? (camp.under ? `asleep ${camp.under}` : 'asleep out in the open') : 'asleep in the open, tucked in against a rock', restores: { rest: 3 * (ms / MIN), comfort: camp && !camp.under ? 8 : 16 } });
@@ -1232,6 +1301,7 @@ const BED_WORD = /\b(?:bed(?:ding)?|mat|leaves|fur|where i sleep|sleeping place)
 const BED_WORK = /(?:^|[,;]|\band\b)\s*(?:(?:to|then|just|gently|now|first)\s+)*(?:turn(?:ing)?|fluff(?:ing)?|shak(?:e|ing)|air(?:ing)?|drying|dry(?=\s+(?:out|the|my|this|that|some)\b)|spread(?:ing)?|smooth(?:ing)?|arrang(?:e|ing)|rearrang(?:e|ing)|adjust(?:ing)?|tuck(?:ing)?|tidy(?:ing)?)\s+(?:(?:over|out|up)\s+)?(?:\w+\s+){0,7}(?:bed(?:ding)?|mat|leaves|fur|sleeping place)\b/i;
 const STAYS = [
   ['lie', /^(?:(?:to|just|quietly|now|first)\s+)*(?:lie|lying|lay down|rest(?:ing)?|curl(?:ing)? up|settle(?: down)?|settling down)\b/i],
+  ['book', /^(?:(?:to|just|quietly|now|first|and|go(?:ing)? on|carry(?:ing)? on|keep|sit(?:ting)?(?: down)?|curl(?:ing)? up|settl(?:e|ing)(?: down)?) +)*(?:with (?:my|the|a) (?:\w+ )?book\b|read(?:ing)?\b(?! about))/i],
   ['pack', /\b(?:pack|sort\w*|tidy\w*|put\w* (?:\w+ ){0,3}away|go(?:ing)? (?:over|through) (?:my|his|the) things|my things|(?:his|her) things)\b/i],
   ['door', /\b(?:doors?|doorway|mouth|look(?:ing)? out|watch\w*|rain|snow|wind|sky|listen\w*|outside)\b/i],
   ['think', /\b(?:think\w*|thought|read|book|page|wonder\w*|remember\w*|turn\w* (?:it )?over|work out)\b/i],
@@ -1241,6 +1311,7 @@ const WARM_FEET = /\b(?:warm(?:ing)? (?:up|(?:my|his|the) (?:feet|toes|belly))|(
 const LOOK_OUT = /\b(?:watch(?:ing)?|look(?:ing)? out|listen(?:ing)?)\b/i;
 export function stayKind(text) {
   const t = String(text || '');
+  if (STAYS[1][1].test(t) || /\b(?:and|to) read\b(?! about)/i.test(t)) return 'book';
   if (STAYS[0][1].test(t)) return 'lie';
   // Require an affirmative maintenance action; dry leaves by themselves are a place to rest.
   if (BED_WORK.test(t)) return 'bed';
@@ -1248,7 +1319,7 @@ export function stayKind(text) {
   if (WARM_FEET.test(t) || BED_WORD.test(t) && /\b(?:sit(?:ting)?|rest(?:ing)?|keep(?:ing)?|stay(?:ing)?|feet|belly|on|under)\b/i.test(t)) {
     return LOOK_OUT.test(t) ? 'watchin' : WARM_FEET.test(t) ? 'warmfeet' : 'sit';
   }
-  return (STAYS.slice(1).find(([, re]) => re.test(t)) || ['sit'])[0];
+  return (STAYS.slice(2).find(([, re]) => re.test(t)) || ['sit'])[0];
 }
 const doorSpot = () => ({ x: HOME.x - HOME.ox * 1.45, z: HOME.z - HOME.oz * 1.45 }), bedSpot = () => ({ x: HOME.x - HOME.ox * 0.95, z: HOME.z - HOME.oz * 0.95 });
 // he is sitting right in the mouth of the burrow, half out of it, and not further in
@@ -1258,17 +1329,19 @@ function doorDescription(s) {
   return `sitting in the mouth of the burrow, ${snowing(w) ? 'watching the snow' : w.wet ? 'watching the rain' : daylight(s.t) < 0.25 ? 'looking out at the dark' : 'looking out'}`;
 }
 export function stayPlan(s, what, idle = false, put = false) {
-  const I = s.indoors || {}, chill = Number.isFinite(s.chill) ? s.chill : 70;
-  if (what === 'bed' && I.bed && I.damp === false && (idle || (Number.isFinite(I.turnedAt) && s.t - I.turnedAt < 2 * HOUR))) what = 'sit';
+  const I = s.indoors || {}, chill = Number.isFinite(s.chill) ? s.chill : 70, G = guestIn(s, s.t);
+  if (G && what === 'door') what = 'watchin'; // somebody is sitting there
   if (what === 'pack' && !(I.pack || []).length && !put) what = 'sit';
+  if (what === 'book' && !I.book) what = I.read ? 'think' : 'sit'; // there is no book in there with him, or his eyes are tired of print
   if (what === 'think' && idle && !I.read) what = 'sit';
-  const doing = { pack: put ? 'putting his things away in the burrow' : 'looking over what he is carrying', bed: I.bed ? `turning over ${I.bed} where he sleeps` : 'smoothing the earth where he sleeps', think: I.read ? `sitting in the burrow, thinking over what he read in ${I.read}` : 'sitting in the burrow, thinking',
-    door: doorDescription(s), watchin: 'sitting sheltered in the burrow, watching the mouth from inside', warmfeet: 'sitting quietly in the burrow, keeping his feet warm', sit: 'sitting quietly in the burrow', lie: 'lying still at the back of the burrow, to get warm' }[what];
-  return { what, doing, at: what === 'door' ? doorSpot() : what === 'bed' ? bedSpot() : { x: HOME.x, z: HOME.z }, face: ['door', 'watchin'].includes(what) ? { x: HOME.x - HOME.ox * 8, z: HOME.z - HOME.oz * 8 } : what === 'bed' ? homeSpot('bed') : null, minutes: idle ? 4 : chill < warmTo(s) ? STAY_COLD_MIN : STAY_MIN };
+  if (what === 'turn' && !I.lap || what === 'fiddle' && !I.fiddle) what = 'sit';
+  const doing = { turn: I.lap && `turning ${I.lap.name} over in his hands`, fiddle: I.fiddle && I.fiddle.doing, book: `reading ${I.book} at home in the burrow`, pack: put ? 'putting his things away in the burrow' : 'looking over what he is carrying', bed: I.bed ? `turning over ${I.bed} where he sleeps` : 'smoothing the earth where he sleeps', think: I.read ? `sitting in the burrow, thinking over what he read in ${I.read}` : 'sitting in the burrow, thinking',
+    door: doorDescription(s), watchin: 'sitting sheltered in the burrow, watching the mouth from inside', warmfeet: 'sitting quietly in the burrow, keeping his feet warm', sit: !idle && (s.queue || []).length && chill < warmTo(s) ? 'sitting in the burrow, getting warm before he goes on' : 'sitting quietly in the burrow', lie: chill < warmTo(s) ? 'lying still at the back of the burrow, to get warm' : 'lying still at the back of the burrow, resting' }[what];
+  return { what, doing, ...(what === 'turn' ? { hold: `lap:${I.lap.id}` } : what === 'fiddle' ? { hold: `fiddle:${I.fiddle.k}` } : {}), at: G ? { x: homeSpot('bed').x, z: homeSpot('bed').z } : what === 'door' ? doorSpot() : what === 'bed' ? bedSpot() : { x: HOME.x, z: HOME.z }, ...(what === 'book' ? { read: true } : {}), face: ['door', 'watchin'].includes(what) ? { x: HOME.x - HOME.ox * 8, z: HOME.z - HOME.oz * 8 } : G && ['sit', 'think', 'warmfeet'].includes(what) ? { x: G.x, z: G.z } : what === 'bed' ? homeSpot('bed') : null, minutes: what === 'book' ? 8 : idle ? 4 : put && (s.queue || []).length && chill >= CHILLED ? 3 : chill < warmTo(s) ? STAY_COLD_MIN : STAY_MIN };
 }
 // left to himself he takes one or another of them, and not the one he has just done
 export function quietChoice(s) {
-  const I = s.indoors || {}, all = ['door', 'door', 'sit', 'sit', ...((I.pack || []).length ? ['pack'] : []), ...(I.damp ? ['bed'] : []), ...(I.read ? ['think', 'think'] : [])], cold = Number.isFinite(s.warmTo) && s.chill < s.warmTo, some = all.filter((k) => k !== s.stayed && !(cold && k === 'door')); return some.length ? some[Math.floor(rnd(s.seed, s.t, 71) * some.length)] : 'sit';
+  const I = s.indoors || {}, all = ['door', 'door', 'sit', 'sit', ...((I.pack || []).length ? ['pack'] : []), ...(I.damp ? ['bed'] : []), ...(I.read ? ['think', 'think'] : []), ...(I.book ? ['book', 'book', 'book'] : []), ...(I.lap ? ['turn', 'turn', 'turn'] : []), ...(I.fiddle ? ['fiddle', 'fiddle'] : [])], cold = Number.isFinite(s.warmTo) && s.chill < s.warmTo, some = all.filter((k) => k !== s.stayed && !(cold && k === 'door')); return some.length ? some[Math.floor(rnd(s.seed, s.t, 71) * some.length)] : 'sit';
 }
 
 // the weather nudges where it likes to be: out in the wet, in the burrow when it is cold
@@ -1295,7 +1368,7 @@ function appetite(s, pid) {
 const CHILLED = 46, WARMED = 52, warmTo = (s) => (Number.isFinite(s.warmTo) ? s.warmTo : WARMED);
 function warmFirst(s) {
   const c = Number.isFinite(s.chill) ? s.chill : 70, home = inHome(s.pos);
-  if (c >= (home ? warmTo(s) : CHILLED) || ashore(s.pos) || s.needs.belly < INSTINCT.belly || !s.weather || !(Number(s.weather.tempC) < 9) || (s.fireAt && dist(s.pos, s.fireAt) < 5)) return null;
+  if (c >= (home ? warmTo(s) : CHILLED) || ashore(s.pos) || s.needs.belly < INSTINCT.belly || !s.weather || !(Number(s.weather.tempC) < 9) || (s.fireAt && dist(s.pos, s.fireAt) < 5) || (c >= SHIVERS && inCafe(s.pos))) return null; // a little warmth in the cafe will do him, unless he is shivering
   if (home) return { a: 'stay', what: c < SHIVERS ? 'lie' : quietChoice(s), idle: true }; // shivering he only lies still
   return { a: 'work', x: HOME.x, z: HOME.z, minutes: 1.5, idle: true, doing: 'back in the burrow, out of the cold' };
 }
@@ -1441,15 +1514,18 @@ function startNext(s, events) {
     place: act.place || null,
     label: doSeg ? doSeg.doing : 'walking',
     text: doSeg && doSeg.text ? doSeg.text : null,
+    ...(act.kind==='say' && doSeg && inHome(doSeg.at) && s.qctx?.doing?.kind==='call' && !s.qctx.doing.left && s.t<s.qctx.doing.end ? {toQuill:s.qctx.doing.visit,sayEnds:doSeg.end} : {}),
   });
 }
 
 function finish(s, act) {
+  tread(s, act);
   for (const seg of act.segs) {
     if (seg.k !== 'do') continue;
     const done = Math.min(1, Math.max(0, (seg.end - seg.start) / (seg.planned || 1)));
     if (seg.cooldownKey && done > 0) s.cooldowns[seg.cooldownKey] = seg.end + seg.cooldownMs;
     if (done > 0.5 && seg.use) practise(s, seg.use, done, seg.thing ? (s.things || []).find((x) => x && x.id === seg.thing) : null);
+    if (seg.hold && done > 0.5 && seg.use === 'work') s.handled = [...(s.handled || []), seg.hold].slice(-16); // done to the end, and not broken off (worker/src/carryover.js)
     if (seg.halt && done > 0.5) s.trod = { ...(s.trod || {}), [squareOf(seg.at)]: seg.end };
     if (done > 0.5 && seg.thing) { s.tended = s.tended || {}; s.tended[seg.thing] = seg.end; }
   }
@@ -1503,7 +1579,7 @@ function stroll(seg, now, seed) {
     const env = smooth(0, 5, tt) * (1 - smooth(dur - 5, dur, tt));
     return { x: Math.sin(tau * 0.42 + p1) * R * env, z: Math.cos(tau * 0.33 + p2) * R * env, tau };
   };
-  const thing = seg.face || (BESIDE[seg.place] && dist(seg.at, BESIDE[seg.place]) < 0.4 ? PLACES[seg.place] : null), near = (q) => (thing ? { ...q, x: q.x * 0.3, z: q.z * 0.3 } : q); // busy with something in front of him, he keeps to it
+  const thing = turnedTo(seg), near = (q) => (thing ? { ...q, x: q.x * 0.3, z: q.z * 0.3 } : q); // busy with something in front of him, he keeps to it
   const o = near(at(t));
   const o2 = near(at(t + 0.4));
   const vx = (o2.x - o.x) / 0.4, vz = (o2.z - o.z) / 0.4;
@@ -1511,11 +1587,15 @@ function stroll(seg, now, seed) {
   // which way it faces comes from where the path is heading, even while it has paused
   const tau = o.tau;
   const dx = Math.cos(tau * 0.42 + p1) * 0.42 * R, dz = -Math.sin(tau * 0.33 + p2) * 0.33 * R;
-  let x = seg.at.x + o.x, z = seg.at.z + o.z;
+  // walls and trees turn him aside, so where he ends up is worked out for now and for a moment later, and he looks the way he really goes
+  const put = (q) => { let x = seg.at.x + q.x, z = seg.at.z + q.z;
   // pottering about beside the burrow he does not drift through its wall, nor out through it when he is inside
   { const hx = x - HOME.x, hz = z - HOME.z, r = Math.hypot(hx, hz) || 1, inside = inHome(seg.at); if (inside ? r > HOME.r - 0.9 : r < HOME_WALL && !atMouth({ x, z })) { const k = (inside ? HOME.r - 0.9 : HOME_WALL) / r; x = HOME.x + hx * k; z = HOME.z + hz * k; } }
-  if (!inHome(seg.at) && !inCafe(seg.at, 0)) ({ x, z } = clearSpot({ x, z }));
-  return { x, z, speed, yaw: thing ? Math.atan2(thing.x - x, thing.z - z) + Math.sin(tau * 0.5) * 0.25 : Math.atan2(dx, dz) };
+  if (!inHome(seg.at) && !inCafe(seg.at, 0)) ({ x, z } = clearSpot({ x, z }, atBench(seg.at)));
+    return { x, z }; };
+  const { x, z } = put(o); if (thing) return { x, z, speed, yaw: Math.atan2(thing.x - x, thing.z - z) + Math.sin(tau * 0.5) * 0.25 };
+  const n1 = put(o2), rx = (n1.x - x) / 0.4, rz = (n1.z - z) / 0.4, real = Math.hypot(rx, rz), w = Math.min(1, real / 0.06); // going, he faces along it, also on the way back to where he began; standing, the way he will go next
+  return { x, z, speed: Math.min(speed, real), yaw: Math.atan2(dx / Math.hypot(dx, dz) * (1 - w) + rx / (real || 1) * w, dz / Math.hypot(dx, dz) * (1 - w) + rz / (real || 1) * w) };
 }
 
 // ---------- the bugs ----------
@@ -1682,14 +1762,14 @@ export function pose(state, now) {
     return { ...base, x: seg.from.x + dx * f, z: seg.from.z + dz * f, yaw: Math.atan2(dx, dz), mode: 'walk', label: where ? `walking to ${where}` : 'walking', text: null, sleeping: false, speed: Math.min(SPEED, Math.hypot(dx, dz) / Math.max(1, (seg.end - seg.start) / 1000)) };
   }
   const prevWalk = [...a.segs].reverse().find((g) => g.k === 'walk' && g.end <= seg.start);
-  const by = seg.face || (BESIDE[seg.place] && dist(seg.at, BESIDE[seg.place]) < 0.4 ? PLACES[seg.place] : null); // turned to what he has walked up to
+  const by = turnedTo(seg); // turned to what he has walked up to
   const yaw = by ? Math.atan2(by.x - seg.at.x, by.z - seg.at.z) : prevWalk ? Math.atan2(prevWalk.to.x - prevWalk.from.x, prevWalk.to.z - prevWalk.from.z) : state.yaw || 0;
   const modes = { sleep: 'sleep', feed: 'catch', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'nap', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'bench', readbook: 'readbook', forage: 'catch', grub: 'dig', comb: 'dig', rootle: 'dig', wade: 'look', onice: 'look', dip: 'soak', pick: 'pick', gather: 'gather', smell: 'smell', tinker: 'tinker', workbench: 'tinker', work: 'tinker', offerings: 'smell', listen: 'think', read: 'readsign', dig: 'dig', gaze: 'mirror', greet: 'talk', play: 'play' };
   const out = {
     ...base,
     x: seg.at.x, z: seg.at.z, yaw,
     ...(seg.use === 'stay' ? { stay: seg.what } : {}),
-    mode: seg.use === 'stay' ? { pack: 'tinker', bed: 'tinker', door: 'look', watchin: 'look', think: 'think' }[seg.what] || 'sit' : seg.use === 'work' && seg.act ? (seg.act === 'make' ? 'sit' : 'place') : modes[seg.use] || 'sit',
+    mode: seg.use === 'stay' ? { pack: 'tinker', bed: 'tinker', fiddle: 'tinker', door: 'look', watchin: 'look', think: 'think' }[seg.what] || 'sit' : seg.use === 'work' && seg.act ? (seg.act === 'make' ? 'sit' : 'place') : modes[seg.use] || 'sit',
     ...(seg.hold ? { hold: seg.hold, act: seg.act } : {}), u: Math.min(1, Math.max(0, (now - seg.start) / Math.max(1, seg.end - seg.start))),
     label: seg.use === 'stay' && seg.what === 'door' ? doorDescription(state) : seg.doing,
     text: seg.text && now - seg.start < (seg.use === 'say' ? seg.end - seg.start : 9000) ? seg.text : null,
@@ -1705,7 +1785,7 @@ export function pose(state, now) {
     const f = (now - seg.start) / Math.max(1, seg.end - seg.start);
     out.sleepPhase = f < 0.12 ? 'drifting' : f < 0.3 ? 'deep' : f < 0.68 ? 'dreaming' : f < 0.88 ? 'deep' : 'stirring';
     out.label = { drifting: 'curled up in the burrow, asleep and drifting off', deep: 'fast asleep in the burrow', dreaming: 'asleep and dreaming in the burrow', stirring: 'asleep, stirring in the burrow' }[out.sleepPhase];
-    if (!ashore(seg.at) && !seg.place) { out.away = true; out.label = { drifting: 'curled up in the open, drifting off', deep: 'fast asleep out in the open', dreaming: 'asleep and dreaming out in the open', stirring: 'asleep in the open, stirring' }[out.sleepPhase]; }
+    if (!ashore(seg.at) && !seg.place && !inHome(seg.at)) { out.away = true; out.label = { drifting: 'curled up in the open, drifting off', deep: 'fast asleep out in the open', dreaming: 'asleep and dreaming out in the open', stirring: 'asleep in the open, stirring' }[out.sleepPhase]; }
     if (ashore(seg.at)) { out.away = true; out.label = `${{ drifting: 'drifting off', deep: 'fast asleep', dreaming: 'asleep and dreaming', stirring: 'asleep, stirring' }[out.sleepPhase]} ${seg.place ? 'in the hollow in the black rock' : 'out among the black rocks'}`; }
     return out;
   }

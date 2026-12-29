@@ -16,7 +16,8 @@ test('a mention of bedding is not a bedding task, and repeated dry bedding work 
   let s = {...life.initialState(T), pos: life.HOME, weather:{kind:'storm',tempC:-1}};
   const m = {...brain.emptyMind(T), turnedBed:T-60_000,out:[{id:'p1',name:'a mat of oak leaves',place:'burrow',wet:5,...life.homeSpot('bed')}]};
   s=quietStep(s,m,T).sim;
-  assert.equal(life.stayPlan(s,'bed').what,'sit');
+  assert.equal(life.stayPlan(s,'bed').what,'bed');
+  assert.notEqual(life.quietChoice(s),'bed');
   const wet=quietStep(s,{...m,out:[{...m.out[0],wet:70}]},T).sim;
   assert.equal(life.stayPlan(wet,'bed').what,'bed');
 });

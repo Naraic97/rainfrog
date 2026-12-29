@@ -122,6 +122,7 @@ function look(R, dt, wet, inWay) {
   const want = inWay ? 0 : 1; if (R.k === null) R.k = want; R.k += (want - R.k) * (1 - Math.exp(-dt * 4)); if (Math.abs(want - R.k) < 0.01) R.k = want;
   R.top.visible = R.k > 0; R.mats.forEach((m, i) => { m.opacity = R.k; m.color.copy(R.bare[i]).multiplyScalar(1 - 0.28 * R.wet); m.roughness = 0.95 - 0.35 * R.wet; });
 }
+export const roofShut = () => !!roof && roof.k > 0.5; // it hides what is under it from above
 // t, dt: the clock. rain: how hard, 0 to about 1.4. The eaves go on dripping for a while after it stops
 export function updateCafeRoof(t, dt, rain, eye, to, frog) {
   const wet = Math.min(1, rain); if (shed) look(shed, dt, wet, shedRoofInWay(eye, to));

@@ -403,6 +403,7 @@ test('the bookshelf reads a real book a page at a time and picks up where it lef
   const b = mind.nextPassage(book, a.next, 300);
   assert.ok(b.text.startsWith('Sentence number') && b.next > a.next && !/LICENSE/.test(b.text));
   assert.equal(mind.nextPassage(book, 10 ** 6).done, true);
+  assert.ok(mind.nextPassage('*** START OF THIS ***\nA long talk by the printer about it all.\n\nI went\ndown to the sea, and there it was, as wide as anything that I had seen. The end.', 0, 300, 'I went down to').text.startsWith('I went down to the sea'));
   const real = globalThis.fetch;
   globalThis.fetch = async (url) => {
     const u = String(url);

@@ -55,7 +55,7 @@ export function marksStep(sim, m, now) {
   if (act && to > from && !life.ashore(sim.pos)) mine = walked(mine, (t) => { const p = life.pose(sim, t); return p.sail || p.sleeping || ['swim', 'soak'].includes(p.mode) ? null : p; }, from, to, s.fallen, 400, 5000);
   const at = Math.max(M.at || now, Math.min(now, to));
   // Quill is always somewhere, by the clock
-  const Q = sim.qctx || {}, qf = Math.max(M.qat || now, now - 10 * 60_000); let his = M.q; if (now - qf > 5000) his = walked(his, (t) => { const q = life.quillAt(t, sim.seed || 1337, { home: Q.home, doing: Q.doing }); return q.asleep ? null : q; }, qf, now, s.fallen, 5000, 90_000);
+  const Q = sim.qctx || {}, qf = Math.max(M.qat || now, now - 10 * 60_000); let his = M.q; if (now - qf > 5000) his = walked(his, (t) => { const q = life.quillAt(t, sim.seed || 1337, { home: Q.home, doing: Q.doing }); return q.asleep || q.doing === 'guest' ? null : q; }, qf, now, s.fallen, 5000, 90_000);
   const left = (l, n) => { const k = l.filter((x) => s.fallen - x[2] < FILLS).slice(-n); return k.length === l.length ? l : k; };
   return { ...m, marks: { m: left(mine, KEEP.m), q: left(his, KEEP.q), at, qat: now - qf > 5000 || !M.qat ? now : M.qat } };
 }

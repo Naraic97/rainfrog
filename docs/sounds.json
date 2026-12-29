@@ -1,4 +1,4 @@
-{ "on": { "say": "croak", "rain": "drip", "look": "tick", "smell": "puff", "reach": "snap", "dig": "scrape", "mirror": "chirp" },
+{ "on": { "say": "croak", "rain": "drip", "look": "tick", "smell": "puff", "reach": "snap", "dig": "scrape", "mirror": "chirp", "sleep": "sleep" },
   "sounds": {
     "croak": { "notes": [
       { "wave": "triangle", "from": 400, "to": 260, "at": 0, "dur": 0.14, "gain": 0.5 },
@@ -9,12 +9,16 @@
     "tick": { "notes": [
       { "wave": "triangle", "from": 1200, "to": 900, "at": 0, "dur": 0.05, "gain": 0.3 } ] },
     "puff": { "notes": [
-      { "wave": "triangle", "from": 260, "to": 170, "at": 0, "dur": 0.3, "gain": 0.2, "low": 900 } ] },
+      { "wave": "triangle", "from": 260, "to": 170, "at": 0, "dur": 0.3, "gain": 0.2, "low": 900 },
+      { "wave": "sine", "from": 200, "to": 140, "at": 0.22, "dur": 0.2, "gain": 0.08, "low": 700 } ] },
     "snap": { "notes": [
       { "wave": "triangle", "from": 600, "to": 400, "at": 0, "dur": 0.04, "gain": 0.25 } ] },
     "scrape": { "notes": [
       { "wave": "triangle", "from": 900, "to": 500, "at": 0, "dur": 0.15, "gain": 0.2, "trill": 20, "high": 2000 } ] },
     "chirp": { "notes": [
-      { "wave": "sine", "from": 900, "to": 1200, "at": 0, "dur": 0.08, "gain": 0.2 } ] }
+      { "wave": "sine", "from": 900, "to": 1200, "at": 0, "dur": 0.08, "gain": 0.2 } ] },
+    "sleep": { "notes": [
+      { "wave": "sine", "from": 220, "to": 140, "at": 0, "dur": 0.5, "gain": 0.12, "low": 600 },
+      { "wave": "sine", "from": 200, "to": 120, "at": 0.7, "dur": 0.6, "gain": 0.08, "low": 500 } ] }
   }
 }

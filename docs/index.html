@@ -14,6 +14,9 @@
   .night #meta { color: #b8c2d6; }
   #doing { font-size: 14px; margin: 8px 0 0; }
   #nowbar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); max-width: min(520px, calc(100vw - 380px)); min-width: 220px; text-align: center; pointer-events: none; z-index: 2; background: rgba(247,244,236,0.86); border: 1px solid #b9b39f; border-radius: 12px; padding: 7px 16px 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.12); }
+  #news { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); width: min(400px, calc(100vw - 660px)); min-width: 300px; box-sizing: border-box; z-index: 3; display: flex; gap: 10px; align-items: flex-start; background: #24392e; color: #f2f5ec; border-radius: 12px; padding: 11px 6px 12px 16px; box-shadow: 0 2px 12px rgba(20,30,24,.35); } #news[hidden] { display: none; } #news b { display: block; font-weight: normal; font-size: 12.5px; color: #f0b98c; } #news p { margin: 2px 0 0; font-size: 15px; line-height: 1.4; } #news div { flex: 1; } #news button { flex: 0 0 44px; height: 44px; margin: -8px 0; border: 0; background: none; color: inherit; font-size: 20px; cursor: pointer; } #news button:focus-visible { outline: 3px solid #d9752e; }
+  @media (max-width: 1000px) { #news { top: auto; bottom: 110px; left: 12px; right: 12px; transform: none; width: auto; min-width: 0; } .m-cafe #news { display: none; } }
+  .bchips { display: flex; gap: 6px; margin: 8px 0; overflow-x: auto; padding-bottom: 4px; } .bchips button { flex: 0 0 auto; } .hisbooks .k { margin-top: 14px; } .bchips button { border: 1px solid #2f6146; border-radius: 8px; background: none; color: #1f4530; font: 14px Georgia, serif; padding: 6px 11px; min-height: 40px; cursor: pointer; } .entry.hisbooks .bchips button.on, #view .bchips button.on { background: #2f6146; color: #fff; } .brow { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid #dbe3d7; } .brow span { overflow-wrap: anywhere; } .brow small { flex: 0 0 auto; color: #4a564d; }
   #nowbar b { display: block; font-size: 15px; font-weight: 600; color: #2f3b31; }
   #nowbar span { display: block; font-size: 12px; line-height: 1.35; color: #5d695e; margin-top: 2px; }
   #nowbar span:empty { display: none; }
@@ -70,7 +73,7 @@
   #open { z-index: 6; }
   @media (max-width: 760px) {
     #journal { width: 100vw; border-left: 0; }
-    .panelopen #hud, .panelopen #nowbar, .panelopen #radiobox, .panelopen #cafe, .panelopen #qcard { display: none !important; }
+    .panelopen #hud, .panelopen #news, .panelopen #nowbar, .panelopen #radiobox, .panelopen #cafe, .panelopen #qcard { display: none !important; }
     #hud { max-width: calc(100vw - 138px); }
   }
   #tabs { display: flex; gap: 4px; margin-bottom: 8px; position: sticky; top: -4px; background: #ecf1e9; z-index: 2; padding: 4px 0 6px; }
@@ -181,7 +184,8 @@
   #sheet .needs2 { margin: 8px 0 0; display: grid; gap: 4px; } #sheet .nrow { display: grid; grid-template-columns: 70px 1fr; gap: 8px; align-items: center; font-size: 13px; color: #26302a; } #sheet .nrow i { height: 6px; border-radius: 3px; background: #c3cebf; overflow: hidden; } #sheet .nrow b { display: block; height: 100%; background: #2f6146; }
   #sheet .more { margin-top: 14px; width: 100%; padding: 9px; border: 1px solid #2f6146; border-radius: 8px; background: none; color: #1f4530; font: inherit; cursor: pointer; } #sheet .more:hover { background: #ecf1e9; } #sheet .more + .more { margin-top: 8px; } #sheet .more.go { background: #d9752e; border-color: #d9752e; color: #1c1108; font-weight: bold; } #sheet .foot { margin-top: 12px; }
   #sheet .shead { margin: -10px -14px 12px; padding: 4px 14px 14px; background: #24392e; color: #f2f5ec; } #sheet .shead h3 { font-size: 20px; line-height: 1.2; } #sheet .shead h3::first-letter { text-transform: uppercase; } #sheet .shead p { color: #f0b98c; } #sheet button:focus-visible { outline: 3px solid #d9752e; outline-offset: 2px; }
-  @media (max-width: 900px) { #sheet { top: auto; bottom: 150px; transform: none; max-height: 55vh; left: 8px; width: calc(100vw - 16px); } }
+  #sheet.wide { width: min(560px, calc(100vw - 24px)); }
+  @media (max-width: 900px) { #sheet, #sheet.wide { top: auto; bottom: 150px; transform: none; max-height: 55vh; left: 8px; width: calc(100vw - 16px); } }
   .mrow { display: grid; grid-template-columns: 110px 1fr 28px; gap: 8px; align-items: center; margin: 3px 0; font-size: 13px; } .mrow b { font-weight: 500; text-align: right; }
   .meter { height: 8px; background: rgba(0,0,0,0.1); border-radius: 4px; overflow: hidden; } .meter i { display: block; height: 100%; border-radius: 4px; transition: width .6s; }
 </style>
@@ -194,6 +198,7 @@
 <div id="hud"><h1 id="name">no name yet</h1><p id="meta"></p><p id="doing"></p><p id="mind"></p><p id="skillsline"></p><div id="needs"></div><p id="lowneeds"></p><div id="hudgo"></div></div>
 <div id="bubble"></div>
 <div id="qbubble"></div>
+<div id="news" role="status" hidden></div>
 <div id="nowbar"><b></b><span></span></div>
 <div id="grr" aria-hidden="true"></div>
 <div id="zzz"><i>z</i><i>z</i><i>Z</i></div>

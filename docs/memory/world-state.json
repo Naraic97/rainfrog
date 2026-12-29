@@ -1,72 +1,42 @@
 {
- "t": 1798503631999,
+ "t": 1798585042649,
  "pos": {
-  "x": -11.56,
-  "z": 3.23
+  "x": 6.97,
+  "z": -5.81
  },
- "yaw": -1.1604991811485852,
+ "yaw": 2.265675706419477,
  "needs": {
-  "belly": 57.99050246909503,
-  "rest": 94.49060226625477,
-  "social": 47.22302848652872,
+  "belly": 43.728529653515565,
+  "rest": 99.71068903691945,
+  "social": 59.33949586348913,
   "curiosity": 100,
   "comfort": 100
  },
  "cooldowns": {
-  "berrybush:pick": 1798412902988.2808,
-  "greet:v332983": 1798120027069.617,
-  "greet:v332984": 1798128555292.6953,
-  "shallows:forage": 1798500259552.5383,
-  "wander": 1798457767455.6372,
-  "think": 1798490788847.5857,
-  "workshop:workbench": 1798480082855.374,
-  "bugpatch:feed": 1798503784989.32,
-  "cafe:browse": 1798363176583.126,
-  "greet:v332985": 1798130866265.7139,
-  "greet:quill": 1798165328937.4507,
-  "greet:v332987": 1798141772984.723,
-  "stream:dip": 1798135757426,
-  "log:grub": 1798348223713.2412,
-  "burrow:nap": 1798245529443.631,
-  "shrine:offerings": 1798493753668.9739,
-  "touch:cmxudcq9e": 1798446559716.5574,
-  "explore": 1798473848541.5198,
+  "shallows:forage": 1798573851224.3035,
+  "think": 1798578664665.812,
+  "greet:quill": 1798544749679.7808,
   "stray:southeast": 1798663344862.4094,
-  "stray": 1798491153541.5198,
   "stray:east": 1798906113615.7244,
   "stray:north": 1798901478768.6743,
-  "puddle:soak": 1798367072083.1902,
-  "greet:v332993": 1798174461607.6558,
-  "touch:cmy1feug8": 1798177645489.9434,
-  "mailbox:mail": 1798497480020.539,
-  "wood:rootle": 1798325528079.5095,
-  "greet:v332995": 1798185177589.6562,
-  "nook:readbook": 1798366431566.6868,
   "stray:southwest": 1798710586454.0747,
-  "shore:comb": 1798224939942.2556,
-  "burrow:in": 1798503993676,
-  "greet:v333011": 1798271519456.5881,
+  "burrow:in": 1798585858628.1638,
   "stray:northeast": 1798813133516.05,
-  "greet:v333018": 1798312469179.4229,
-  "touch:cmy3xkt0e": 1798305457134.011,
-  "greet:v333026": 1798354197035.3462,
-  "greet:v333028": 1798363523418.867,
-  "greet:v333029": 1798368573157.863,
-  "greet:v333031": 1798379457669.0835,
-  "hill:lookout": 1798402285893.5095,
-  "greet:fr29972849": 1798382811957.2422,
-  "greet:v333032": 1798388056227.7275,
-  "ridge:lookout": 1798446836382.567,
   "stray:west": 1798991543541.5198,
-  "heath:pick": 1798450188423.3853,
-  "greet:v333038": 1798418774642.3926,
-  "greet:v333040": 1798428648530.8118,
-  "greet:fr29973747": 1798437934543.843,
-  "greet:v333044": 1798450306161.894,
-  "greet:v333046": 1798462359544.9578,
-  "greet:v333047": 1798465796551.9976,
-  "greet:v333048": 1798474058583.7717,
-  "greet:v333050": 1798484284726.3967
+  "greet:v333062": 1798548869008.4556,
+  "greet:v333063": 1798552395583.1685,
+  "greet:v333064": 1798557215964.6821,
+  "greet:fr29975878": 1798566819872.6382,
+  "berrybush:pick": 1798566337419.0293,
+  "shrine:offerings": 1798558231811.764,
+  "log:grub": 1798561600453.0144,
+  "greet:v333066": 1798572273771.189,
+  "wander": 1798562651248.6653,
+  "greet:v333067": 1798574236046.816,
+  "nook:readbook": 1798569124630.9175,
+  "cafe:browse": 1798572803145.9219,
+  "antheap:feed": 1798578924519.133,
+  "greet:v333069": 1798584904913
  },
  "queue": [
   {
@@ -74,26 +44,18 @@
    "place": "burrow"
   },
   {
-   "a": "wait",
-   "minutes": 2
-  },
-  {
-   "a": "say",
-   "text": "Quill, it's Mizzle. Is the fire warm enough to find you by?"
-  },
-  {
-   "a": "go",
-   "place": "wood"
+   "a": "think",
+   "text": "I will stay in and rest while the wind is up, then go to the reeds when it drops and find out what croaked there."
   }
  ],
  "recent": [
+  "use:burrow",
+  "think",
+  "use:heath",
   "go",
+  "use:shallows",
   "go",
-  "go",
-  "go",
-  "go",
-  "go",
-  "go",
+  "use:bugpatch",
   "go"
  ],
  "act": {
@@ -101,76 +63,33 @@
   "place": "burrow",
   "segs": [
    {
-    "k": "walk",
-    "start": 1798503109133,
-    "end": 1798503123738.5435,
-    "from": {
-     "x": -11.56,
-     "z": 3.23
-    },
-    "to": {
-     "x": 4.511980992842564,
-     "z": -3.7610630657697697
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798503123738.5435,
-    "end": 1798503125155.2102,
-    "from": {
-     "x": 4.511980992842564,
-     "z": -3.7610630657697697
-    },
-    "to": {
-     "x": 5.817803590394952,
-     "z": -4.849560812079579
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798503125155.2102,
-    "end": 1798503126155.2102,
-    "from": {
-     "x": 5.817803590394952,
-     "z": -4.849560812079579
-    },
-    "to": {
-     "x": 6.240275607250136,
-     "z": -5.201721847650401
-    }
-   },
-   {
     "k": "do",
-    "start": 1798503126155.2102,
-    "end": 1798503846155.2102,
+    "start": 1798584397161,
+    "end": 1798585357161,
     "at": {
-     "x": 6.240275607250136,
-     "z": -5.201721847650401
+     "x": 6.97,
+     "z": -5.81
     },
-    "planned": 720000,
-    "use": "stay",
-    "what": "bed",
+    "planned": 960000,
+    "use": "readbook",
+    "what": "book",
     "place": "burrow",
-    "doing": "turning over the flat mat of crisp oak leaves pressed where he sleeps",
-    "face": {
-     "x": 7.22,
-     "z": -6.02,
-     "y": 0.06
-    },
+    "doing": "reading “The Wind in the Willows” at home in the burrow",
     "restores": {
-     "comfort": 15,
-     "curiosity": 7.5
+     "comfort": 12,
+     "curiosity": 26,
+     "rest": 0.7
     },
     "cooldownKey": "burrow:in",
     "cooldownMs": 1500000
    }
   ],
-  "start": 1798503109133,
-  "end": 1798503846155.2102,
+  "start": 1798584397161,
+  "end": 1798585357161,
   "intent": {
    "a": "stay",
-   "what": "bed",
-   "said": "keep my feet on the dry oak leaves and watch the mouth of the burrow for the wind to ease"
+   "what": "book",
+   "said": "reading The Wind in the Willows, lying near the back wall out of the draught, until I am warmer"
   }
  },
  "seed": 1337,
@@ -184,13 +103,13 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798503611526,
+  "at": 1798584781421,
   "kind": "storm",
   "code": 95,
-  "tempC": -0.9,
-  "rainMm": 7.95,
-  "windKmh": 40,
-  "windFrom": 184,
+  "tempC": -2.9,
+  "rainMm": 8.55,
+  "windKmh": 38,
+  "windFrom": 298,
   "cloud": 100,
   "day": false,
   "humidity": 99,
@@ -227,7 +146,7 @@
    "z": -11.681,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798503611526,
+   "watered": 1798585032241,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -623,14 +542,14 @@
    "z": 5.26,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798503611526,
+   "watered": 1798585032241,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 138.47170379072332,
+   "grown": 150.676179955853,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798503611526,
+   "grownAt": 1798585032241,
    "sawLook": "a small bush of thin upright shoots, too young to spare more than one or two",
    "bitten": 2
   },
@@ -1749,25 +1668,6 @@
    "designOk": true,
    "designRev": 6,
    "designTries": 0
-  },
-  {
-   "id": "cmy7np2hhs",
-   "kind": "plant",
-   "name": "three small hard seeds",
-   "x": 5.782,
-   "z": 5.56,
-   "at": 1798485273557,
-   "madeAt": 1798485273557,
-   "watered": 1798503611526,
-   "near": "the puddle",
-   "from": "o121",
-   "species": "elder",
-   "grown": 0,
-   "sodden": true,
-   "bog": 5.093880277777777,
-   "grownAt": 1798503611526,
-   "cond": "ok",
-   "sawLook": "bare ground where seeds were pressed in, with nothing showing"
   }
  ],
  "xp": {
@@ -1827,10 +1727,6 @@
    "name": "drum sounds"
   },
   {
-   "key": "rawhide and drum skins",
-   "name": "rawhide and drum skins"
-  },
-  {
    "key": "vines and fibres",
    "name": "vines and fibres"
   },
@@ -1847,12 +1743,12 @@
    "name": "plant fibres"
   },
   {
-   "key": "calls",
-   "name": "calls"
-  },
-  {
    "key": "tortoise under water",
    "name": "tortoise under water"
+  },
+  {
+   "key": "calls",
+   "name": "calls"
   },
   {
    "key": "hide and skin softening",
@@ -1867,24 +1763,32 @@
    "name": "soul"
   },
   {
-   "key": "charcoal",
-   "name": "charcoal"
-  },
-  {
    "key": "warmth in the burrow",
    "name": "warmth in the burrow"
+  },
+  {
+   "key": "charcoal",
+   "name": "charcoal"
   },
   {
    "key": "missing reeds and hats",
    "name": "Missing reeds and hats"
   },
   {
+   "key": "what things are worth",
+   "name": "What things are worth"
+  },
+  {
    "key": "friction fire",
    "name": "friction fire"
   },
   {
-   "key": "what things are worth",
-   "name": "What things are worth"
+   "key": "green shining wood in the dark",
+   "name": "green shining wood in the dark"
+  },
+  {
+   "key": "wood ash",
+   "name": "wood ash"
   },
   {
    "key": "hedgehogs",
@@ -1895,6 +1799,18 @@
    "name": "Shelters"
   },
   {
+   "key": "quill and the fire by the deep wood",
+   "name": "Quill and the fire by the deep wood"
+  },
+  {
+   "key": "drum skins",
+   "name": "drum skins"
+  },
+  {
+   "key": "rain frog call",
+   "name": "rain frog call"
+  },
+  {
    "key": "radio bells",
    "name": "radio bells"
   },
@@ -1903,40 +1819,44 @@
    "name": "squeakers"
   },
   {
-   "key": "rain frog call",
-   "name": "rain frog call"
-  },
-  {
    "key": "hemp and cannabis seeds",
    "name": "hemp and cannabis seeds"
-  },
-  {
-   "key": "green shining wood in the dark",
-   "name": "green shining wood in the dark"
   },
   {
    "key": "maps",
    "name": "maps"
   },
   {
-   "key": "wood ash",
-   "name": "wood ash"
-  },
-  {
    "key": "knots and lashing",
    "name": "knots and lashing"
+  },
+  {
+   "key": "straight lines over dips",
+   "name": "Straight lines over dips"
+  },
+  {
+   "key": "warmth",
+   "name": "Warmth"
   },
   {
    "key": "higher ground to the west",
    "name": "higher ground to the west"
   },
   {
-   "key": "glass bottles",
-   "name": "Glass bottles"
+   "key": "curls",
+   "name": "Curls"
   },
   {
-   "key": "straight lines over dips",
-   "name": "Straight lines over dips"
+   "key": "bramble windbreak",
+   "name": "Bramble windbreak"
+  },
+  {
+   "key": "cold",
+   "name": "Cold"
+  },
+  {
+   "key": "glass bottles",
+   "name": "Glass bottles"
   },
   {
    "key": "violet mushrooms",
@@ -1947,8 +1867,8 @@
    "name": "The wobble between notes"
   },
   {
-   "key": "curls",
-   "name": "Curls"
+   "key": "flint for sparks",
+   "name": "flint for sparks"
   }
  ],
  "tended": {
@@ -1984,26 +1904,28 @@
    "own": true
   },
   "doing": {
-   "kind": "follow",
-   "where": "marsh",
-   "x": 2,
-   "z": 23.09,
-   "start": 1798503417592,
-   "end": 1798504218135.5237,
-   "mode": "sniff",
-   "label": "following a smell"
+   "kind": "call",
+   "mode": "visit",
+   "label": "at the mouth of the frog's burrow",
+   "where": "burrow",
+   "visit": "v333071",
+   "x": 4.55,
+   "z": -3.79,
+   "start": 1798584655089,
+   "came": 1798584655089,
+   "end": 1798586240674.7632
   }
  },
  "ate": [
-  "bugpatch",
-  "bugpatch",
-  "heath",
+  "berrybush",
+  "shallows",
+  "antheap",
   "heath",
   "shallows",
   "bugpatch"
  ],
  "fireAt": null,
- "chill": 55,
+ "chill": 45,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -2016,7 +1938,7 @@
   "heath",
   "lake"
  ],
- "strain": 20,
+ "strain": 13,
  "walls": [
   {
    "x": -4.16,
@@ -2058,51 +1980,63 @@
   }
  ],
  "bonds": {
-  "moth": 38,
-  "robin": 20,
-  "owl": 5,
-  "mouse": 46,
-  "toad": 24,
-  "snail": 37
+  "moth": 45,
+  "robin": 27,
+  "owl": 22,
+  "mouse": 54,
+  "toad": 31,
+  "snail": 44,
+  "beetle": 5
  },
  "stray": null,
- "rainAt": 1798503417592,
+ "rainAt": 1798584971276,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798502969621,
+  "at": 1798584397161,
   "words": [
-   "uneasy"
+   "cold",
+   "restless"
   ]
  },
  "bookRest": 0,
  "indoors": {
   "pack": [
-   "p108"
+   "p112",
+   "p117"
   ],
-  "bed": "the flat mat of crisp oak leaves pressed",
-  "damp": false,
-  "read": null
+  "bed": "the tuft of brown fur",
+  "damp": true,
+  "read": "The Wind in the Willows",
+  "book": "“The Wind in the Willows”",
+  "lap": {
+   "id": "p112",
+   "name": "the small strung bow"
+  },
+  "fiddle": {
+   "k": "marks",
+   "doing": "scratching small marks in the earth floor with a claw, and smoothing them out again"
+  }
  },
- "stayed": "bed",
+ "stayed": "book",
  "names": {
   "stream": "the running water"
  },
  "spaced": 1,
  "trod": {
-  "0,-1": 1798502906794.3472,
-  "-2,0": 1798503109133,
-  "1,-2": 1798496659552.5383,
-  "-1,0": 1798498384989.32,
-  "-1,-2": 1798495680020.539,
-  "0,0": 1798474084726.3967,
-  "1,-1": 1798488988847.5857,
-  "0,1": 1798352795418.867,
+  "0,-1": 1798584358628.1638,
+  "-2,0": 1798575044883.7788,
+  "1,-2": 1798570251224.3035,
+  "-1,0": 1798549006394,
+  "-1,-2": 1798558003811.764,
+  "0,0": 1798562267471.7095,
+  "1,-1": 1798561976038.7415,
+  "0,1": 1798562200757.773,
   "-2,-2": 1798427985971.2734,
   "-3,0": 1798410683563.0425,
-  "-2,-1": 1798417848530.8118,
+  "-2,-1": 1798572503145.9219,
   "-1,1": 1798435190435.2927,
-  "1,0": 1798487864687.8374,
-  "1,1": 1798381845314.2344,
+  "1,0": 1798563436046.816,
+  "1,1": 1798573524519.133,
   "-3,-1": 1798474965952.8962,
   "-1,-4": 1798383088768.6743,
   "0,-2": 1798451589544.9578,
@@ -2117,20 +2051,364 @@
   "-4,0": 1798456937340,
   "-5,0": 1798457071231.7744
  },
- "warmTo": 58,
+ "warmTo": 43,
  "ice": {},
  "stretched": 1,
+ "paths": {
+  "at": 1798583398628.1638,
+  "c": {
+   "5,-5": 1,
+   "4,-5": 1,
+   "4,-4": 1,
+   "3,-4": 1,
+   "2,-4": 0.991,
+   "2,-3": 0.991,
+   "1,-3": 0.991,
+   "0,-3": 0.991,
+   "0,-2": 0.991,
+   "-1,-2": 0.991,
+   "-2,-2": 0.991,
+   "-2,-1": 0.991,
+   "-3,-1": 0.991,
+   "-4,-1": 0.991,
+   "-5,-1": 0.991,
+   "-5,0": 0.991,
+   "-6,0": 0.991,
+   "-7,0": 0.991,
+   "-7,1": 0.991,
+   "-8,1": 0.991,
+   "-9,1": 0.991,
+   "-9,2": 0.991,
+   "-10,2": 0.991,
+   "-11,2": 0.991,
+   "-12,3": 0.991,
+   "3,-6": 0.997,
+   "3,-7": 0.845,
+   "4,-7": 0.624,
+   "4,-8": 0.624,
+   "4,-9": 0.624,
+   "5,-9": 0.624,
+   "5,-10": 0.624,
+   "6,-10": 0.624,
+   "6,-11": 0.624,
+   "7,-12": 0.624,
+   "7,-13": 0.545,
+   "8,-13": 0.624,
+   "3,-3": 0.535,
+   "2,-2": 0.388,
+   "1,-2": 0.388,
+   "1,-1": 0.388,
+   "0,0": 0.388,
+   "-1,1": 0.46,
+   "-1,2": 0.467,
+   "-2,2": 0.535,
+   "-2,3": 0.391,
+   "-3,3": 0.391,
+   "-3,4": 0.391,
+   "-4,4": 0.391,
+   "-4,5": 0.313,
+   "-5,5": 0.313,
+   "2,-10": 0.08,
+   "2,-9": 0.08,
+   "2,-8": 0.454,
+   "3,-8": 0.08,
+   "0,-1": 0.08,
+   "-1,0": 0.08,
+   "-2,1": 0.08,
+   "-3,2": 0.232,
+   "0,1": 0.08,
+   "1,1": 0.08,
+   "1,0": 0.08,
+   "2,0": 0.08,
+   "2,-1": 0.08,
+   "3,-1": 0.158,
+   "3,-2": 0.158,
+   "3,-5": 0.997,
+   "2,-6": 0.385,
+   "2,-7": 0.386,
+   "5,-4": 0.989,
+   "5,-3": 0.989,
+   "6,-3": 0.989,
+   "7,-2": 0.989,
+   "8,-2": 0.155,
+   "8,-1": 0.691,
+   "9,-1": 0.309,
+   "10,-1": 0.303,
+   "6,-2": 0.925,
+   "7,-1": 0.847,
+   "8,0": 0.771,
+   "8,1": 0.537,
+   "9,1": 0.468,
+   "9,2": 0.539,
+   "9,3": 0.462,
+   "10,4": 0.462,
+   "10,5": 0.618,
+   "10,6": 0.695,
+   "9,4": 0.313,
+   "8,2": 0.235,
+   "7,0": 0.457,
+   "6,0": 0.08,
+   "6,1": 0.31,
+   "6,2": 0.233,
+   "7,1": 0.46,
+   "9,0": 0.391,
+   "10,0": 0.158,
+   "11,-1": 0.158,
+   "12,-1": 0.08,
+   "12,-2": 0.158,
+   "13,-2": 0.158,
+   "14,-2": 0.544,
+   "14,-3": 0.31,
+   "15,-3": 0.622,
+   "13,-3": 0.158,
+   "12,-3": 0.158,
+   "11,-3": 0.158,
+   "10,-4": 0.308,
+   "9,-4": 0.537,
+   "8,-3": 0.537,
+   "7,-3": 0.537,
+   "15,15": 0.308,
+   "15,14": 0.308,
+   "15,13": 0.308,
+   "14,13": 0.308,
+   "14,12": 0.308,
+   "13,12": 0.308,
+   "13,11": 0.308,
+   "12,11": 0.308,
+   "12,10": 0.308,
+   "11,10": 0.308,
+   "11,9": 0.308,
+   "10,9": 0.157,
+   "10,8": 0.157,
+   "9,8": 0.157,
+   "9,7": 0.157,
+   "8,7": 0.157,
+   "8,6": 0.234,
+   "7,6": 0.312,
+   "7,5": 0.39,
+   "7,4": 0.234,
+   "7,3": 0.234,
+   "7,2": 0.312,
+   "10,7": 0.159,
+   "11,7": 0.159,
+   "11,8": 0.159,
+   "1,-6": 0.389,
+   "1,-7": 0.233,
+   "0,-7": 0.309,
+   "0,-8": 0.233,
+   "-1,-8": 0.233,
+   "-1,-9": 0.157,
+   "8,-4": 0.386,
+   "9,-5": 0.23,
+   "10,-5": 0.386,
+   "10,-6": 0.157,
+   "11,-5": 0.157,
+   "12,-6": 0.157,
+   "13,-6": 0.157,
+   "2,-5": 0.237,
+   "0,-6": 0.159,
+   "-1,-7": 0.159,
+   "-2,-7": 0.159,
+   "-2,-8": 0.08,
+   "-3,-8": 0.159,
+   "-3,-9": 0.158,
+   "-4,-9": 0.08,
+   "-5,-9": 0.08,
+   "-5,-10": 0.08,
+   "-6,-10": 0.08,
+   "-8,-26": 0.08,
+   "-8,-25": 0.08,
+   "-8,-24": 0.08,
+   "-8,-23": 0.08,
+   "-7,-23": 0.08,
+   "-7,-22": 0.08,
+   "-7,-21": 0.08,
+   "-7,-20": 0.08,
+   "-7,-19": 0.08,
+   "-6,-18": 0.08,
+   "-6,-17": 0.08,
+   "-6,-16": 0.08,
+   "-6,-15": 0.08,
+   "-5,-15": 0.08,
+   "-5,-14": 0.08,
+   "-4,-14": 0.08,
+   "-4,-13": 0.08,
+   "-3,-13": 0.08,
+   "-3,-12": 0.08,
+   "-2,-12": 0.08,
+   "-2,-11": 0.08,
+   "-1,-11": 0.08,
+   "-1,-10": 0.08,
+   "0,-10": 0.08,
+   "0,-9": 0.08,
+   "1,-9": 0.08,
+   "1,-8": 0.08,
+   "-12,2": 0.08,
+   "-12,1": 0.08,
+   "-13,1": 0.08,
+   "-13,0": 0.08,
+   "-13,-1": 0.08,
+   "-13,-2": 0.08,
+   "-14,-2": 0.08,
+   "-14,-3": 0.08,
+   "-14,-4": 0.08,
+   "-13,-4": 0.08,
+   "-13,-5": 0.08,
+   "-13,-6": 0.08,
+   "-12,-6": 0.08,
+   "-12,-7": 0.08,
+   "-12,-8": 0.08,
+   "-11,-8": 0.08,
+   "-11,-9": 0.159,
+   "-10,-9": 0.159,
+   "-9,-9": 0.159,
+   "-8,-9": 0.159,
+   "-7,-9": 0.237,
+   "-7,-10": 0.08,
+   "-7,-11": 0.08,
+   "-6,-11": 0.08,
+   "-6,-12": 0.158,
+   "-5,-12": 0.08,
+   "-5,-11": 0.08,
+   "-4,-11": 0.08,
+   "-4,-10": 0.08,
+   "-3,-10": 0.08,
+   "-2,-9": 0.08,
+   "9,-3": 0.08,
+   "11,-4": 0.08,
+   "15,-2": 0.313,
+   "14,-1": 0.313,
+   "14,0": 0.313,
+   "14,1": 0.235,
+   "5,1": 0.158,
+   "5,2": 0.158,
+   "4,2": 0.158,
+   "3,2": 0.158,
+   "2,3": 0.08,
+   "1,3": 0.08,
+   "0,3": 0.08,
+   "-1,3": 0.08,
+   "-4,3": 0.08,
+   "-5,3": 0.08,
+   "-6,3": 0.158,
+   "-7,3": 0.158,
+   "-8,3": 0.158,
+   "-9,3": 0.158,
+   "-10,3": 0.158,
+   "-11,3": 0.158,
+   "10,1": 0.235,
+   "11,1": 0.158,
+   "11,2": 0.313,
+   "11,3": 0.235,
+   "11,4": 0.08,
+   "11,5": 0.158,
+   "9,6": 0.08,
+   "9,5": 0.158,
+   "8,5": 0.313,
+   "6,5": 0.08,
+   "5,5": 0.08,
+   "4,5": 0.08,
+   "3,5": 0.08,
+   "2,5": 0.08,
+   "1,4": 0.08,
+   "0,4": 0.08,
+   "-1,4": 0.08,
+   "-2,4": 0.08,
+   "-5,4": 0.08,
+   "-6,4": 0.08,
+   "-8,2": 0.08,
+   "-7,2": 0.08,
+   "-6,2": 0.08,
+   "-5,2": 0.08,
+   "-4,2": 0.08,
+   "0,2": 0.08,
+   "1,2": 0.08,
+   "2,2": 0.08,
+   "10,2": 0.235,
+   "12,2": 0.08,
+   "13,2": 0.158,
+   "13,1": 0.08,
+   "13,0": 0.08,
+   "15,-1": 0.08,
+   "14,2": 0.08,
+   "14,3": 0.08,
+   "14,4": 0.08,
+   "14,5": 0.08,
+   "14,6": 0.08,
+   "13,6": 0.08,
+   "13,5": 0.08,
+   "12,5": 0.08,
+   "7,7": 0.158,
+   "7,8": 0.158,
+   "8,4": 0.08,
+   "5,0": 0.08,
+   "4,0": 0.158,
+   "3,0": 0.08,
+   "1,-4": 0.317,
+   "0,-4": 0.317,
+   "-1,-4": 0.317,
+   "-2,-4": 0.317,
+   "-3,-4": 0.317,
+   "-4,-4": 0.317,
+   "-5,-4": 0.317,
+   "-6,-4": 0.317,
+   "-6,-3": 0.317,
+   "-7,-3": 0.317,
+   "-7,-4": 0.317,
+   "-8,-4": 0.317,
+   "-36,-5": 0.08,
+   "-36,-6": 0.08,
+   "-35,-6": 0.08,
+   "-34,-7": 0.08,
+   "-33,-7": 0.08,
+   "-33,-8": 0.08,
+   "-32,-8": 0.08,
+   "-32,-9": 0.08,
+   "-31,-9": 0.08,
+   "-31,-10": 0.08,
+   "-30,-10": 0.08,
+   "-30,-11": 0.08,
+   "-29,-11": 0.08,
+   "-28,-11": 0.08,
+   "-28,-12": 0.08,
+   "-27,-12": 0.08,
+   "-26,-12": 0.08,
+   "-25,-12": 0.08,
+   "-25,-11": 0.08,
+   "-24,-11": 0.08,
+   "-23,-11": 0.08,
+   "-22,-11": 0.08,
+   "-21,-11": 0.08,
+   "-20,-11": 0.08,
+   "-19,-11": 0.08,
+   "-18,-11": 0.08,
+   "-18,-10": 0.08,
+   "-17,-10": 0.08,
+   "-16,-10": 0.08,
+   "-15,-10": 0.08,
+   "-14,-10": 0.08,
+   "-13,-10": 0.08,
+   "-12,-10": 0.08,
+   "-12,-9": 0.08,
+   "-6,-9": 0.08,
+   "-6,-8": 0.08,
+   "-5,-8": 0.08,
+   "-4,-8": 0.08,
+   "-3,-7": 0.08
+  }
+ },
+ "handled": [],
  "skills": [
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 915.02,
+   "xp": 927.02,
    "level": 5
   },
   {
    "key": "sounds",
    "name": "sounds",
-   "xp": 524.1,
+   "xp": 530.1,
    "level": 5
   },
   {
@@ -2148,19 +2426,13 @@
   {
    "key": "flint and rawhide",
    "name": "flint and rawhide",
-   "xp": 458.6,
+   "xp": 477.6,
    "level": 5
   },
   {
    "key": "drum sounds",
    "name": "drum sounds",
-   "xp": 406.7,
-   "level": 5
-  },
-  {
-   "key": "rawhide and drum skins",
-   "name": "rawhide and drum skins",
-   "xp": 344.4,
+   "xp": 412.7,
    "level": 5
   },
   {
@@ -2172,13 +2444,13 @@
   {
    "key": "drip sounds",
    "name": "drip sounds",
-   "xp": 290.4,
+   "xp": 296.4,
    "level": 5
   },
   {
    "key": "drip and ripple sounds",
    "name": "drip and ripple sounds",
-   "xp": 289,
+   "xp": 295,
    "level": 5
   },
   {
@@ -2188,15 +2460,15 @@
    "level": 5
   },
   {
-   "key": "calls",
-   "name": "calls",
-   "xp": 157.6,
+   "key": "tortoise under water",
+   "name": "tortoise under water",
+   "xp": 160,
    "level": 4
   },
   {
-   "key": "tortoise under water",
-   "name": "tortoise under water",
-   "xp": 148,
+   "key": "calls",
+   "name": "calls",
+   "xp": 157.6,
    "level": 4
   },
   {
@@ -2208,7 +2480,7 @@
   {
    "key": "following the split bark smell",
    "name": "Following the split-bark smell",
-   "xp": 113.4,
+   "xp": 122.4,
    "level": 4
   },
   {
@@ -2218,15 +2490,15 @@
    "level": 3
   },
   {
-   "key": "charcoal",
-   "name": "charcoal",
-   "xp": 68,
+   "key": "warmth in the burrow",
+   "name": "warmth in the burrow",
+   "xp": 73,
    "level": 3
   },
   {
-   "key": "warmth in the burrow",
-   "name": "warmth in the burrow",
-   "xp": 64,
+   "key": "charcoal",
+   "name": "charcoal",
+   "xp": 72,
    "level": 3
   },
   {
@@ -2236,27 +2508,57 @@
    "level": 3
   },
   {
-   "key": "friction fire",
-   "name": "friction fire",
-   "xp": 47,
+   "key": "what things are worth",
+   "name": "What things are worth",
+   "xp": 51,
    "level": 2
   },
   {
-   "key": "what things are worth",
-   "name": "What things are worth",
-   "xp": 44,
+   "key": "friction fire",
+   "name": "friction fire",
+   "xp": 50,
+   "level": 2
+  },
+  {
+   "key": "green shining wood in the dark",
+   "name": "green shining wood in the dark",
+   "xp": 48.5,
+   "level": 2
+  },
+  {
+   "key": "wood ash",
+   "name": "wood ash",
+   "xp": 45.5,
    "level": 2
   },
   {
    "key": "hedgehogs",
    "name": "hedgehogs",
-   "xp": 39.2,
+   "xp": 42.2,
    "level": 2
   },
   {
    "key": "shelters",
    "name": "Shelters",
-   "xp": 33,
+   "xp": 36,
+   "level": 2
+  },
+  {
+   "key": "quill and the fire by the deep wood",
+   "name": "Quill and the fire by the deep wood",
+   "xp": 31,
+   "level": 2
+  },
+  {
+   "key": "drum skins",
+   "name": "drum skins",
+   "xp": 27,
+   "level": 2
+  },
+  {
+   "key": "rain frog call",
+   "name": "rain frog call",
+   "xp": 24.5,
    "level": 2
   },
   {
@@ -2272,21 +2574,9 @@
    "level": 2
   },
   {
-   "key": "rain frog call",
-   "name": "rain frog call",
-   "xp": 21.5,
-   "level": 1
-  },
-  {
    "key": "hemp and cannabis seeds",
    "name": "hemp and cannabis seeds",
    "xp": 17,
-   "level": 1
-  },
-  {
-   "key": "green shining wood in the dark",
-   "name": "green shining wood in the dark",
-   "xp": 15.5,
    "level": 1
   },
   {
@@ -2296,15 +2586,21 @@
    "level": 1
   },
   {
-   "key": "wood ash",
-   "name": "wood ash",
-   "xp": 12.5,
-   "level": 1
-  },
-  {
    "key": "knots and lashing",
    "name": "knots and lashing",
    "xp": 12.4,
+   "level": 1
+  },
+  {
+   "key": "straight lines over dips",
+   "name": "Straight lines over dips",
+   "xp": 10,
+   "level": 1
+  },
+  {
+   "key": "warmth",
+   "name": "Warmth",
+   "xp": 9,
    "level": 1
   },
   {
@@ -2314,15 +2610,27 @@
    "level": 1
   },
   {
-   "key": "glass bottles",
-   "name": "Glass bottles",
+   "key": "curls",
+   "name": "Curls",
+   "xp": 7,
+   "level": 0
+  },
+  {
+   "key": "bramble windbreak",
+   "name": "Bramble windbreak",
    "xp": 6,
    "level": 0
   },
   {
-   "key": "straight lines over dips",
-   "name": "Straight lines over dips",
-   "xp": 3,
+   "key": "cold",
+   "name": "Cold",
+   "xp": 6,
+   "level": 0
+  },
+  {
+   "key": "glass bottles",
+   "name": "Glass bottles",
+   "xp": 6,
    "level": 0
   },
   {
@@ -2338,11 +2646,11 @@
    "level": 0
   },
   {
-   "key": "curls",
-   "name": "Curls",
+   "key": "flint for sparks",
+   "name": "flint for sparks",
    "xp": 0,
    "level": 0
   }
  ],
- "plannedAt": 1798503642500
+ "plannedAt": 1798585053175
 }

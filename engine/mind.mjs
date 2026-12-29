@@ -2,6 +2,7 @@
 // interested in and wants, what it looks up at the cafe, and what visitors leave for it.
 // No dependencies. Imported by wake.mjs.
 
+import { rawBody, placeOf, pictureFor, tidyNotes } from './bookpics.mjs';
 import { CRAFT_BOOKS, craftBooksFor, bodyOf, bestPart, craftUrl } from './craft.mjs';
 import { bookFor, titled } from './books.mjs';
 import * as life from '../docs/life.js';
@@ -276,19 +277,19 @@ function storyStart(body) {
   }
   return 0;
 }
-export function nextPassage(full, offset, size = 1000) {
+export function nextPassage(full, offset, size = 1000, opens = '') {
   let body = String(full || '');
   const a = body.search(/\*\*\* ?START OF[^\n]*\n/);
   if (a >= 0) body = body.slice(body.indexOf('\n', a) + 1);
   const z = body.search(/\*\*\* ?END OF/);
   if (z > 0) body = body.slice(0, z);
   body = body.replace(/\r/g, '');
-  if (!offset) offset = storyStart(body);
+  if (!offset) { const i = opens ? body.search(new RegExp(opens.replace(/ /g, '\\s+'))) : -1; offset = i >= 0 ? i : storyStart(body); }
   if (offset >= body.length - 50) return { text: '', next: offset, done: true };
   let end = Math.min(body.length, offset + size);
   const stop = body.slice(end).search(/[.!?”"]\s/);
   if (end < body.length && stop >= 0 && stop < 200) end += stop + 1;
-  return { text: body.slice(offset, end).replace(/\s+/g, ' ').trim(), next: end, done: end >= body.length - 50, total: body.length };
+  return { text: body.slice(offset, end).replace(/\s+/g, ' ').trim(), from: offset, next: end, done: end >= body.length - 50, total: body.length };
 }
 const okThumb = (t) => (typeof t === 'string' && /^https:\/\/(upload\.wikimedia\.org|i\.ytimg\.com)\//.test(t) ? t : null);
 const text = (v, n) => String(v == null ? '' : v).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -407,21 +408,25 @@ async function browseOnce(topic, opts = {}) {
   return r;
 }
 const NO_PICTURE = /\b(sex\w*|porn\w*|erotic\w*|nud(?:e|ity)|genital\w*|penis\w*|vagina\w*|vulva\w*|breasts?|anus|orgasm|masturbat\w*|torture|execution|massacre|genocide|lynching|corpse|cadaver|mutilat\w*|decapitat\w*|suicide|self-harm|gore)\b/i;
+// the picture on the pages of an old book that he has open, if there is one he has not looked at yet (bookpics.mjs)
+function onPage(out, id, full, piece, opts, stems = [], span = null) {
+  const body = rawBody(full), at = span || placeOf(body, piece), p = at && pictureFor(String(id), body, at[0], at[1], { seen: opts.sawPictures || [], stems }); if (p && !NO_PICTURE.test(p.about)) out.picture = { url: p.url, about: p.about };
+}
 // an old craft book, opened at the part about what he asked. Two books at most, and if neither will load he gets the encyclopedia as before
 async function craftPage(q, opts, found = 0) {
   const stems = queryStems(q); if (!stems.length) return null; let best = null;
   for (const b of craftBooksFor(stems).slice(0, 2)) {
     const full = await getText(craftUrl(b.id), 12000).catch(() => ''); if (!/PROJECT GUTENBERG/i.test(String(full))) continue;
-    const parts = articleParts(bodyOf(full)), hit = bestPart(parts, stems); if (hit.i >= 0 && hit.found >= Math.min(2, stems.length) && hit.found >= found && (!best || hit.score > best.hit.score)) best = { b, parts, hit };
+    const parts = articleParts(bodyOf(full)), hit = bestPart(parts, stems); if (hit.i >= 0 && hit.found >= Math.min(2, stems.length) && hit.found >= found && (!best || hit.score > best.hit.score)) best = { b, parts, hit, full };
   }
-  if (!best) return null; const { b, parts, hit } = best, out = { source: 'craft', query: q, results: [b.title], title: `${b.title}, by ${b.by}`, extract: '', thumb: null, url: `https://www.gutenberg.org/ebooks/${b.id}`, error: null }; putPart(out, b.title, parts, hit.i); return out;
+  if (!best) return null; const { b, parts, hit } = best, out = { source: 'craft', query: q, results: [b.title], title: `${b.title}, by ${b.by}`, extract: '', thumb: null, url: `https://www.gutenberg.org/ebooks/${b.id}`, error: null }; putPart(out, b.title, parts, hit.i); onPage(out, b.id, best.full, parts[hit.i].text, opts, stems); return out;
 }
 async function browsePage(topic, opts = {}) {
   const { source, q } = parseSource(topic);
   if (source === 'craft') { // going on with one of the old books
     const b = CRAFT_BOOKS.find((x) => x.title === (opts.open && opts.open.title)), full = b ? await getText(craftUrl(b.id), 12000).catch(() => '') : '', parts = full ? articleParts(bodyOf(full)) : []; const o = { source, query: q, results: [], title: null, extract: '', thumb: null, url: null, error: null };
     if (!parts.length) { o.error = 'The page would not load just now. It is still there for another time.'; return o; }
-    o.title = `${b.title}, by ${b.by}`; o.results = [b.title]; o.url = `https://www.gutenberg.org/ebooks/${b.id}`; putPart(o, b.title, parts, openPart(parts, opts.open)); return o;
+    o.title = `${b.title}, by ${b.by}`; o.results = [b.title]; o.url = `https://www.gutenberg.org/ebooks/${b.id}`; putPart(o, b.title, parts, openPart(parts, opts.open)); onPage(o, b.id, full, o.extract, opts); return o;
   }
   const out = { source, query: q, results: [], title: null, extract: '', thumb: null, url: null, error: null };
   const none = () => { out.error = 'Nothing came up for that.'; return out; };
@@ -512,14 +517,15 @@ async function browsePage(topic, opts = {}) {
       const thing = titled(q) ? q.slice(q.toLowerCase().indexOf(titled(q).title.toLowerCase()) + titled(q).title.length).replace(/^\s*[:,\-]\s*/, '').trim() : '', stems = queryStems(thing);
       if (stems.length) {
         const parts = articleParts(bodyOf(full)), hit = bestPart(parts, stems); out.title = `${text(f.title, 100)}${kept ? `, by ${kept.by}` : ''}`; out.url = `https://www.gutenberg.org/ebooks/${encodeURIComponent(id)}`;
-        if (hit.i >= 0) { out.extract = text(`Opened at the part about ${thing}: ${parts[hit.i].text}`, 6400); out.book = { id, title: text(f.title, 100), next: at, done: !!(opts.finished || {})[id], far: null, peek: thing }; } else out.extract = `You went through it for ${thing}, and found nothing about that.`;
+        if (hit.i >= 0) { out.extract = text(`Opened at the part about ${thing}: ${parts[hit.i].text}`, 6400); out.book = { id, title: text(f.title, 100), next: at, done: !!(opts.finished || {})[id], far: null, peek: thing }; onPage(out, id, full, parts[hit.i].text, opts, stems); } else out.extract = `You went through it for ${thing}, and found nothing about that.`;
         return out;
       }
-      const p = nextPassage(full, start, 5600);
+      const p = nextPassage(full, start, 5600, kept ? kept.opens : '');
       const by = (f.authors || []).slice(0, 2).map((a) => text(a.name, 50)).join(' and ');
       out.title = text(f.title, 100) + (by ? `, by ${by}` : '');
       out.book = { id, title: text(f.title, 100), next: p.next, done: p.done, far: p.total ? Math.min(100, Math.max(1, Math.round((p.next / p.total) * 100))) : p.done ? 100 : null };
-      out.extract = p.text ? text(`${start ? 'Picking up where it left off: ' : 'From the start: '}${p.text}`, 6400) : 'It has reached the end of this book.';
+      out.extract = p.text ? text(`${start ? 'Picking up where it left off: ' : 'From the start: '}${tidyNotes(p.text)}`, 6400) : 'It has reached the end of this book.';
+      if (p.text) onPage(out, id, full, p.text, opts, [], [p.from, p.next]);
       out.url = `https://www.gutenberg.org/ebooks/${encodeURIComponent(id)}`;
     } else if (source === 'poetry') {
       const base = opts.poetryBase || 'https://poetrydb.org';
@@ -671,12 +677,12 @@ export function describeBody(sim, events, n, nowMs) {
     life.callerAt({ ...sim, stray: null }, nowMs) ? `A ${life.callerAt({ ...sim, stray: null }, nowMs).kind} is visiting the island right now. It will not stay all day.` : null,
     'You can plant a "plant" with MAKE: it grows by itself over real time, a seedling at first and in flower after about two days.',
     (sim.things || []).length ? null : 'You have not made anything for the island yet. Things you make stay and make it yours. They are made out there, by your own hands and from what you find. From in here you can make a sound in docs/sounds.json, if your skills allow it.',
-    life.weatherSentence(sim.weather) ? `The weather outside right now is ${life.weatherSentence(sim.weather)}. Rain suits you; cold and heat wear you down, and shelter helps.` : null,
+    life.weatherTold(sim.weather) ? `The weather outside right now is ${life.weatherTold(sim.weather)}. Rain suits you; cold and heat wear you down, and shelter helps.` : null,
     sight.lookAround(sim, null, nowMs),
     'Places you can use:',
     ...places,
     ...(life.thingsList ? life.thingsList(sim, nowMs) : []),
-    `What you know how to do comes from what you care about and do: ${(sim.skills || []).length ? sim.skills.slice(0, 8).map((k) => `${k.name} (${life.skillWord(k.level)})`).join(', ') : 'nothing yet, since skills only come from interests you properly hold'}.`,
+    sim.skills === undefined ? null : `What you know how to do comes from what you care about and do: ${(sim.skills || []).length ? sim.skills.slice(0, 8).map((k) => `${k.name} (${life.skillWord(k.level)})`).join(', ') : 'nothing yet, since skills only come from interests you properly hold'}.`,
     (() => {
       const g = life.canUnlock('sound', sim.skills || []);
       return g.ok

@@ -98,13 +98,15 @@ export function makeQuill(THREE, scene, life) {
   let spine = 0, spineAt = 9, calm = 0, alarm = 0, shiverK = 0, wasAsleep = null, wokeAt = -99, lastHit = '', open = 0, lidK = 0; const cur = { pitch: 0, roll: 0, up: 0, hx: 0, hy: 0, a0: 0, a1: 0 }; let partT = -99, glance = 0, glanceTo = 0, yawnT = -99, yawned = false; const smooth = (u) => { const k = Math.min(1, Math.max(0, u)); return k * k * (3 - 2 * k); };
   let pos = null, heading = 0, phase = 0, walkK = 0, curl = 0, tipple = 0, wide = 0, path = [], goalKey = '', known = false, stuck = 0, best = 1e9, shove = 0, slip = 0, turned = false, firstAt = null, seenAt = 0, plannedAt = -9;
   const home = makeDen(THREE, scene, heightAt), camp = makeDen(THREE, scene, heightAt), drawDen = (Q) => { home.draw(Q); if (Q && Q.camp) camp.draw({ ...Q.camp, denAt: { x: Q.camp.x, z: Q.camp.z } }); }; // his home, from what he has brought to it (den.js)
+  // in the burrow he stands on its floor, and goes up on to it at the mouth
+  const floorAt = (x, z) => { const H = life.HOME, k = Math.max(0, Math.min(1, (H.r + 0.25 - Math.hypot(x - H.x, z - H.z)) / 0.4)); return standAt(x, z) * (1 - k) + (k ? (heightAt(H.x, H.z) + H.lift + 0.03) * k : 0); };
   const lerpAngle = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 
   // returns where he is now and what he is doing, so the page can put his words above him
   function update(now, t, dt, o = {}) {
     let q = life.quillAt(now, o.seed || 1337, { frogListens: !!o.frogListens, home: o.home, doing: o.doing, meeting: !!o.meet, frog: o.frog });
     // beside the frog there is a place that is free, and he goes to that one
-    if (o.frog && !q.asleep && (o.meet || Math.hypot(q.x - o.frog.x, q.z - o.frog.z) < GAP)) { const k = `${q.id}:${Math.round(o.frog.x * 3)},${Math.round(o.frog.z * 3)}`; if (k !== besideKey) { besideKey = k; beside = roomBy(o.frog, pos && Math.hypot(pos.x - o.frog.x, pos.z - o.frog.z) < 4 ? pos : q, GAP, 0.72); } q = { ...q, x: beside.x, z: beside.z }; } else besideKey = '';
+    if (o.frog && !q.asleep && !['guest', 'call'].includes(q.doing) && (o.meet || Math.hypot(q.x - o.frog.x, q.z - o.frog.z) < GAP)) { const k = `${q.id}:${Math.round(o.frog.x * 3)},${Math.round(o.frog.z * 3)}`; if (k !== besideKey) { besideKey = k; beside = roomBy(o.frog, pos && Math.hypot(pos.x - o.frog.x, pos.z - o.frog.z) < 4 ? pos : q, GAP, 0.72); } q = { ...q, x: beside.x, z: beside.z }; } else besideKey = '';
     // what he was at is over. He looks at what has come of it before he goes on to the next thing, and until word comes of how it went he stays by it
     const D0 = o.doing, did = o.den && (o.den.did || []).at(-1); if (D0 && D0.use && now < D0.end && q.doing && pos && Math.hypot(pos.x - q.x, pos.z - q.z) < 0.8) lastD = { D: D0, x: pos.x, z: pos.z };
     if (lastD && !tail && did && did.sc && did.kind === lastD.D.kind && did.at >= lastD.D.end - 6e4) { tail = did.at - lastD.D.end < 12e4 && now - lastD.D.end < 18e4 ? { sc: did.sc, id: did.at, t, x: lastD.x, z: lastD.z } : null; lastD = null; }
@@ -139,17 +141,17 @@ export function makeQuill(THREE, scene, life) {
     { let left = 0, a = pos; for (const p of path) { left += Math.hypot(p.x - a.x, p.z - a.z); a = p; } if (left < best - 0.2) { best = left; stuck = 0; } else if (moving) stuck += dt; if (stuck > 2.5) { stuck = 0; if (slip && !turned) { slip = -slip; turned = true; } else { shove = 3; best = 1e9; goalKey = ''; turned = false; } } if (!slip) turned = false; if (shove) shove = Math.max(0, shove - dt); }
     wide += ((o.trip ? 1 : 0) - wide) * Math.min(1, dt * 0.5); for (const e of eyes) e.pupil.scale.setScalar(1 + 0.48 * wide);
     const asleep = q.asleep && !moving;
-    const withFrog = (q.visiting || o.meet) && !asleep && !moving && o.frog && (o.meet || (['visit', 'sit'].includes(q.mode) && Math.hypot(o.frog.x - pos.x, o.frog.z - pos.z) < 4.5));
+    const withFrog = (q.visiting || o.meet || q.doing === 'guest') && !asleep && !moving && o.frog && (o.meet || (['visit', 'sit'].includes(q.mode) && Math.hypot(o.frog.x - pos.x, o.frog.z - pos.z) < 4.5));
     if (withFrog) heading = lerpAngle(heading, Math.atan2(o.frog.x - pos.x, o.frog.z - pos.z), Math.min(1, dt * 3));
     walkK += ((moving ? 1 : 0) - walkK) * Math.min(1, dt * 8);
     if (wasAsleep && !asleep && !moving) wokeAt = t; wasAsleep = asleep; const wake = (t - wokeAt) / 4.2;
-    const F = feelOf({ thunderAt: o.thunderAt, heronD: o.heron ? Math.hypot(o.heron.x - pos.x, o.heron.z - pos.z) : null, tempC: o.tempC, withFrog, bond: o.den && o.den.bond, byFire: D && D.kind === 'warm' }, now), ez = (r) => 1 - Math.exp(-dt * r);
+    const F = feelOf({ thunderAt: o.thunderAt, heronD: o.heron ? Math.hypot(o.heron.x - pos.x, o.heron.z - pos.z) : null, tempC: o.tempC, withFrog, bond: o.den && o.den.bond, byFire: D && D.kind === 'warm', shiver: o.den ? o.den.shiver : null }, now), ez = (r) => 1 - Math.exp(-dt * r);
     spine += ((asleep ? 0.1 : F.spines) - spine) * ez(F.spines > spine ? 9 : 1.6); if (Math.abs(spine - spineAt) > 0.025) { spineAt = spine; bodyCoat.userData.raise(spine); hood.userData.raise(spine); }
     calm += (F.soft - calm) * ez(2); alarm += (F.alarm - alarm) * ez(7); shiverK += ((asleep ? 0 : F.shiver) - shiverK) * ez(2);
     curl += ((asleep ? 1 : 0) - curl) * Math.min(1, dt * 2);
     if (moving) phase += dt * 9;
 
-    const gy = standAt(pos.x, pos.z);
+    const gy = floorAt(pos.x, pos.z);
     if (firstAt === null) firstAt = t; root.visible = known || !o.unsure || t - firstAt > 6; // not seen till it is known where he is, or no word comes at all
     root.position.set(pos.x, gy, pos.z);
     root.rotation.set(0, heading, 0);
@@ -193,14 +195,14 @@ export function makeQuill(THREE, scene, life) {
     feet[0].position.y = 0.07 + Math.max(0, Math.sin(phase)) * 0.08 * walkK;
     feet[1].position.y = 0.07 + Math.max(0, -Math.sin(phase)) * 0.08 * walkK;
     if (!root.visible && props) props.hide();
-    const label = moving && way ? q.label : moving ? (q.visiting ? 'coming over to see the frog' : 'ambling about') : q.label;
+    const label = moving && way ? q.label : moving ? (q.doing === 'guest' ? 'going into the frog\'s burrow' : q.visiting ? 'coming over to see the frog' : 'ambling about') : q.label;
     return { x: pos.x, z: pos.z, y: gy + 1.25 - curl * 0.35, label, asleep, visiting: q.visiting, moving, with: !!withFrog };
   }
   // on sloping ground: he tips with it most of the way, and each foot goes up or down to where the ground is under it
   const tip = { x: 0, z: 0 }, sole = new THREE.Vector3();
-  function stand(stance, dt) {
-    if (!root.visible || !pos) return; stance.stand(root, pos.x, pos.z, heading, tip, dt, 0.7, 0.18); root.updateMatrixWorld(true);
-    for (const f of feet) { sole.set(f.position.x, 0, f.position.z).applyMatrix4(root.matrixWorld); f.position.y += Math.max(-0.12, Math.min(0.12, (standAt(sole.x, sole.z) - sole.y) / root.scale.y)); }
+  function stand(stance, dt, rise = null) { // rise: how much higher the snow has made the ground somewhere
+    if (!root.visible || !pos || life.inHome(pos)) return; stance.stand(root, pos.x, pos.z, heading, tip, dt, 0.7, 0.18); const up = rise ? Math.max(0, rise(pos.x, pos.z) - 0.05) : 0; root.position.y += up; root.updateMatrixWorld(true);
+    for (const f of feet) { sole.set(f.position.x, 0, f.position.z).applyMatrix4(root.matrixWorld); f.position.y += Math.max(-0.12, Math.min(0.12, (standAt(sole.x, sole.z) + up - sole.y) / root.scale.y)); }
   }
   // on a stage of its own (quillwatch.js): just him, held as he is told, with nothing of the island about him
   function show(S, t, dt, sc, id, build) {

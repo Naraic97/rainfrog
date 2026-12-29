@@ -1,5 +1,5 @@
 // What is on the computer at the cafe, or in the book he has open in the nook. The frog cannot change this file.
-import { showBook, shutBook } from './bookview.js?v=20261221zzzzzzzzzzzzt';
+import { showBook, shutBook, pictureBit } from './bookview.js?v=20261221zzzzzzzzzzzzt';
 import { screenOf } from './readfx.js?v=20261221zzzzzzzzzzzzt';
 import { writing, showPad, shutPad } from './croakpad.js?v=20261221zzzzzzzzzzzzt';
 let cafeKey = '', cafeTyper = 0;
@@ -31,7 +31,8 @@ export function showCafe(cafeEl, el, live, atScreen, reading = false) {
     if (b.thumb && /^https:\/\/(upload\.wikimedia\.org|i\.ytimg\.com)\//.test(b.thumb)) { const im = document.createElement('img'); im.src = b.thumb; im.alt = ''; body.append(im); }
     if (b.article) body.append(el('small', '', `${b.article.of > 1 ? `Part ${b.article.part} of ${b.article.of} · ` : ''}${b.source === 'craft' ? 'an old book, Project Gutenberg' : 'from Wikipedia, CC BY-SA'}`));
     body.append(el('p', b.book || b.source === 'poetry' ? 'passage' : '', b.extract || ''));
-    if (b.seen) body.append(el('p', 'quiet', 'What he saw in the picture: ' + b.seen));
+    const bit = b.seen && pictureBit({ url: b.thumb, seen: b.seen }, 'A picture in the book. What he saw in it:'); if (bit) body.append(bit);
+    else if (b.seen) body.append(el('p', 'quiet', 'What he saw in the picture: ' + b.seen));
     // a real recording: the frog is given the description, and you can hear the clip it is listening to
     if (b.audio && /^https:\/\/(upload\.wikimedia\.org|static\.inaturalist\.org|inaturalist-open-data\.s3\.amazonaws\.com)\//.test(b.audio)) {
       const btn = el('button', 'hear', '▶ hear what it is listening to');

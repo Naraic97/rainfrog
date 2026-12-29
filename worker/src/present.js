@@ -46,7 +46,8 @@ export const benchParts = (i) => (isParcel(i) ? inside().map((x) => ({ ...x, wet
 export const benchOk = (i, action) => !keepsake(i) || ['investigate', 'collect', 'accept', 'ignore', ...(isParcel(i) ? ['take apart'] : [])].includes(action);
 export const keepsake = (i) => isParcel(i) || isBall(i) || !!bookIn(i) || isHat(i);
 // the ones he has with him or has kept, and the first of them he has not opened yet
-export const booksOf = (m) => { const B = [...(m.pack || []), ...(m.out || []), ...((m.workshop && m.workshop.items) || [])].map(bookIn).filter(Boolean); return [...GIFT_BOOKS.filter((b) => B.includes(b)), ...B.filter((b, k) => !GIFT_BOOKS.includes(b) && B.indexOf(b) === k)]; };
+export const notHis = (i) => !!(i.loan && !i.loan.own); // one of the cafe's, that he has borrowed
+export const booksOf = (m) => { const B = [...(m.pack || []), ...(m.out || []), ...((m.workshop && m.workshop.items) || [])].filter((i) => !notHis(i)).map(bookIn).filter(Boolean); return [...GIFT_BOOKS.filter((b) => B.includes(b)), ...B.filter((b, k) => !GIFT_BOOKS.includes(b) && B.indexOf(b) === k)]; };
 export const unread = (m) => booksOf(m).find((b) => !(m.reading || {})[b.id]) || null;
 // what came out of it was given to him as well, at the moment he got it open. Each is known by what it is, whatever it has come to be called or have written of it since
 const RIBBON = /^a long (?:green )?ribbon$/i, cameOut = (i, x) => (RIBBON.test(x.name) ? RIBBON.test(i.name || '') : i.name === x.name);

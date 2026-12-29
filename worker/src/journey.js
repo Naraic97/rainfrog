@@ -89,6 +89,7 @@ const WRONG = /\b(?:would not|will not|did not (?:even )?(?:grow|hold|work|catch
 const HEATWARD = /\b(?:rub\w*|drill\w*|spin\w*|twirl\w*|rotat\w*|spark\w*)\b[^.]*\b(?:stick|twig|peg|spindle|wood|hoof|hollow|notch|flint|cube)\w*|\b(?:fire|alight|ember|smoke)\b/i, CAUGHT = /\b(?:flame stood|caught|alight|took hold|smoked by itself|red point|burst)\b/i;
 // sitting with a thing in his lap to get warm is no go at anything
 export const RESTS = /^(?:to |i will |try )*(?:warm\w* (?:my|his|up)|rest\w*|sit\w*)\b/i;
+export const wentWrong = (what) => WRONG.test(String(what || ''));
 export const failed = (t) => { if (!t || (t.made || []).length || RESTS.test(t.intent || '')) return false; if (typeof t.got === 'boolean') return !t.got; return WRONG.test(t.what || '') || (HEATWARD.test(t.intent || '') && /\bwarm\w*|\bhot\b|\bnothing\b/i.test(t.what || '') && !CAUGHT.test(t.what || '')); };
 export const alike = (a, b) => { const x = stems(a), y = stems(b); let n = 0; for (const s of x) if (y.has(s)) n += 1; return n >= Math.max(3, Math.ceil(Math.min(x.size, y.size) * 0.55)); };
 const tail = (s) => s.replace(/(?:[,;]?\s+(?:to|then|and|so|for|with|in|on|the|a|his))+(?=…?$)/i, '').replace(/[,;.\s]+(?=…?$)/, '');
