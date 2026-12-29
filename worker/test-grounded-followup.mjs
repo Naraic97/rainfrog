@@ -45,3 +45,16 @@ test('new replay context preserves actual weather and older scenes are not given
   assert.notEqual(replayEnvironment({...env,sheltered:false,place:'hill'}).ground,profile.ground);
   assert.equal(replayEnvironment(undefined).label,'Setting was not recorded');
 });
+
+test('a nearly dry bow does not make independent dry rubbing surfaces wet or stop their use',async()=>{
+  const F=await import('./src/fire.js');
+  const sim={...life.initialState(T),pos:life.HOME,weather:{kind:'clear',tempC:3}};
+  const bow={id:'p108',name:'a small strung bow',wet:40.08};
+  const wood=[{id:'p1',name:'a dry willow spindle',wood:'willow',wet:10},{id:'p2',name:'a dry willow stick',wood:'willow',wet:10}];
+  const intent='spin the spindle in the notch of the willow stick with the bow to make fire';
+  const m={...brain.emptyMind(T),pack:[bow,...wood],rubs:12,tries:[{intent,what:'The wood grew warm and smoked.'}]};
+  const go=(b)=>F.work(m,sim,{intent,on:[],ids:['p108','p1','p2']},[b,...wood],[],life.HOME,T,()=>0.99);
+  assert.equal(go(bow).fact,go({...bow,wet:10}).fact);
+  assert.match(F.fireLines(sim,m,T).join(' '),/other things will work/);
+  assert.doesNotMatch(F.fireLines(sim,{...m,tries:[]},T).join(' '),/other things will work/);
+});
