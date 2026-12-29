@@ -99,12 +99,13 @@ export function bookStep(sim, m, now) {
 // ---- his own books stand on the bookcase ----
 // He reads them in the nook, so that is where they stay when he gets up: on top of the bookcase, side by side. The first time, he puts them there himself
 // four piles along the top, each book lying on the one under it, and a new one goes on the lowest pile
-const SPOTS = [0, 1, 2, 3].map((n) => life.CAFE.w(2.68, 0.85 - n * 0.62)), LOW = 1.6, DRAWN = 0.62, r2 = (v) => Math.round(v * 100) / 100;
+export const SPOTS = [0, 1, 2, 3].map((n) => life.CAFE.w(2.68, 0.85 - n * 0.62)), LOW = 1.6, DRAWN = 0.62, r2 = (v) => Math.round(v * 100) / 100;
 const pileOf = (o) => SPOTS.reduce((b, p, i) => (Math.hypot(o.x - p.x, o.z - p.z) < Math.hypot(o.x - SPOTS[b].x, o.z - SPOTS[b].z) ? i : b), 0);
-const piles = (out) => SPOTS.map((_, i) => (out || []).filter((o) => onCase(o) && pileOf(o) === i).sort((a, b) => (a.up || LOW) - (b.up || LOW) || (a.leftAt || 0) - (b.leftAt || 0)));
+export const piles = (out) => SPOTS.map((_, i) => (out || []).filter((o) => onCase(o) && pileOf(o) === i).sort((a, b) => (a.up || LOW) - (b.up || LOW) || (a.leftAt || 0) - (b.leftAt || 0)));
 const highOf = (l) => r2(l.reduce((h, o) => h + thickOf(o.name) * DRAWN, LOW));
 export const freeTop = (m) => { const H = piles(m.out).map(highOf), i = H.indexOf(Math.min(...H)); return { x: SPOTS[i].x, z: SPOTS[i].z, up: H[i] }; };
 // how high each lies now: when one is taken out from under the others, they come down
+export const spotIn = (out) => piled(out);
 export function piled(out) { const up = new Map(); for (const l of piles(out)) l.forEach((o, k) => up.set(o, highOf(l.slice(0, k)))); return up.size ? out.map((o) => (up.has(o) && up.get(o) !== o.up ? { ...o, up: up.get(o) } : o)) : out; }
 export function shelve(m, id, now) {
   const it = withHim(m, id); if (!it) return m;

@@ -69,6 +69,39 @@ export const NIGHT_BOOKS = [
   { id: 24931, title: 'Elements of Agricultural Chemistry', by: 'Thomas Anderson', kind: 'a book of facts about what soil, dung and plants are made of' },
   { id: 49271, title: 'Common Minerals and Rocks', by: 'William O. Crosby', kind: 'a book of lessons about stones, and how water, ice and fire shape the land' },
   { id: 38045, title: 'Marvels of Scientific Invention', by: 'Thomas W. Corbin', kind: 'a book about clever machines people have made, some of them for fighting' },
+  { id: 14375, title: 'The Adventures of Grandfather Frog', by: 'Thornton W. Burgess', kind: 'a story book about an old frog who leaves his pond to see the world' },
+  { id: 11, title: "Alice's Adventures in Wonderland", by: 'Lewis Carroll', kind: 'a story book about a child who falls down a rabbit hole, where nothing goes as it should' },
+  { id: 1597, title: "Andersen's Fairy Tales", by: 'H. C. Andersen', kind: 'a story book of many short tales, some of them sad' },
+  { id: 113, title: 'The Secret Garden', by: 'Frances Hodgson Burnett', kind: 'a story book about a locked garden, and the children who bring it back to life' },
+  { id: 236, title: 'The Jungle Book', by: 'Rudyard Kipling', kind: 'a story book about a boy brought up by wolves, and other animals who talk' },
+  { id: 11757, title: 'The Velveteen Rabbit', by: 'Margery Williams Bianco', kind: 'a very short story book about a toy rabbit who wants to be real' },
+  { id: 4018, title: 'Japanese Fairy Tales', by: 'Yei Theodora Ozaki', kind: 'a story book of old tales from a far country, with animals, sea and moon in them' },
+  { id: 708, title: 'The Princess and the Goblin', by: 'George MacDonald', kind: 'a story book about a child, a miner and the creatures who live under a mountain' },
+  { id: 902, title: 'The Happy Prince and Other Tales', by: 'Oscar Wilde', kind: 'a story book of five short tales, about a statue, a bird, a giant and others' },
+  { id: 55, title: 'The Wonderful Wizard of Oz', by: 'L. Frank Baum', kind: 'a story book about a child blown away by the wind, who has to walk home' },
+  { id: 1874, title: 'The Railway Children', by: 'E. Nesbit', kind: 'a story book about three children who go to live in the country by a railway' },
+  { id: 13815, title: 'The Talking Beasts', by: 'Kate Douglas Wiggin and Nora Archibald Smith', kind: 'a book of very short tales in which animals say wise things, from many lands' },
+  { id: 46, title: 'A Christmas Carol', by: 'Charles Dickens', kind: 'a story book about a cold old man, and what came to him in one night' },
+  { id: 164, title: 'Twenty Thousand Leagues under the Sea', by: 'Jules Verne', kind: 'a long story book about a ship that goes under the sea' },
+  { id: 35, title: 'The Time Machine', by: 'H. G. Wells', kind: 'a story book about a man who goes to a time very far ahead, and it is a little frightening' },
+  { id: 982, title: 'The Book of Nonsense', by: 'Edward Lear', kind: 'a thin book of silly rhymes' },
+  { id: 2355, title: 'The Formation of Vegetable Mould', by: 'Charles Darwin', kind: 'a book of facts about earthworms, and how they make the soil by eating it' },
+  { id: 18350, title: 'Social Life in the Insect World', by: 'Jean-Henri Fabre', kind: 'a book about how insects live, by somebody who sat and watched them for years' },
+  { id: 13510, title: 'Knots, Splices and Rope Work', by: 'A. Hyatt Verrill', kind: 'a how-to book about tying knots and joining ropes' },
+  { id: 64281, title: 'How to Make Pottery', by: 'Mary White', kind: 'a how-to book about making pots out of clay by hand' },
+  { id: 38681, title: 'Practical Basketry', by: 'Anna A. Gill', kind: 'a how-to book about weaving baskets' },
+  { id: 14474, title: 'The Chemical History of a Candle', by: 'Michael Faraday', kind: 'a book of talks about one candle: what burns, what smoke is, and why it needs air' },
+  { id: 27378, title: 'The Story of the Heavens', by: 'Robert S. Ball', kind: 'a long book of facts about the sun, the moon and the stars' },
+  { id: 32540, title: 'My First Summer in the Sierra', by: 'John Muir', kind: 'a day book by somebody who walked in high mountains and wrote down what was there' },
+  { id: 683, title: 'The Compleat Angler', by: 'Izaak Walton', kind: 'an old book of talk about rivers and fishing, by somebody in no hurry' },
+  { id: 22381, title: 'Myths and Legends of Ancient Greece and Rome', by: 'E. M. Berens', kind: 'a book of very old stories about gods and monsters, from one warm country' },
+  { id: 216, title: 'The Tao Teh King', by: 'Laozi', kind: 'a thin, very old book of short sayings about water, quiet and not trying too hard' },
+  { id: 2680, title: 'Meditations', by: 'Marcus Aurelius', kind: 'an old book of notes a tired man wrote to himself, about being good and calm' },
+  { id: 26142, title: 'Peat and Its Uses', by: 'Samuel W. Johnson', kind: 'a book of facts about peat: how it forms in wet ground, and how it is dried and burnt' },
+  { id: 40190, title: 'Science and Practice in Farm Cultivation', by: 'James Buckman', kind: 'a book of trials with roots, grasses and grain, to see what grows best' },
+  { id: 33060, title: 'A Living from the Land', by: 'William B. Duryee', kind: 'a how-to book for people who want to live off a small piece of land' },
+  { id: 27257, title: 'Electricity for the Farm', by: 'Frederick Irving Anderson', kind: 'a how-to book about getting light and power out of running water, with metal machines' },
+  { id: 56135, title: 'Tobacco: Growing, Curing', by: 'Charles G. Warnford Lock', kind: 'a how-to book about growing tobacco, drying the leaves and smoking them' },
 ];
 const words = (s) => [...new Set(String(s || '').toLowerCase().replace(/[^a-z ]+/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !/^(the|and|for|with|tale|book|story)$/.test(w)).map((w) => w.replace(/s$/, '')))];
 export const bookOf = (id) => [...GIFT_BOOKS, ...NIGHT_BOOKS, ...SHELF].find((b) => String(b.id) === String(id)) || null;
@@ -83,3 +116,19 @@ export function bookFor(q, rest = []) {
 }
 // the few spines at his eye level today
 export const spines = (now, n = 4) => { const d = Math.floor(now / (12 * 3600_000)); return Array.from({ length: n }, (_, i) => SHELF[(d * 5 + i * 3) % SHELF.length]).filter((b, i, a) => a.indexOf(b) === i); };
+
+// What sort of book each of his own is, for whoever looks on (the Mind tab) and never told to him: how he sorts them himself is his own business (worker/src/bookcase.js)
+export const SORTS = {
+  'Stones and earth': [55382, 49271, 33165, 43027],
+  'Wood and trees': [12299, 26598, 45032, 35419, 55541, 48874],
+  'Plants and growing': [26492, 12363, 57954, 47898, 37968, 45917, 51021, 39011, 20772, 16594, 15191, 52925, 24471, 35510, 16900, 40190, 56135],
+  'Soil and farming': [27274, 19905, 23682, 24931, 4924, 23435, 56113, 67813, 26142, 33060],
+  'Animals': [24923, 2355, 18350, 683],
+  'Making things': [43297, 44502, 39791, 38045, 44215, 28255, 13510, 64281, 38681, 27257],
+  'Sky and weather': [33429, 47108, 27378],
+  'Food and drink': [46377, 63355],
+  'How things work': [48516, 14474],
+  'Stories': [289, 14375, 11, 1597, 113, 236, 11757, 4018, 708, 902, 55, 1874, 13815, 46, 164, 35, 982, 22381],
+  'Walks and thoughts': [32540, 216, 2680],
+};
+export const sortOf = (id) => (Object.entries(SORTS).find(([, l]) => l.includes(Number(id))) || ['Other books'])[0];
