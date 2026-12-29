@@ -15,9 +15,12 @@ import { keepsOff, isHat, isWorn } from './hat.js';
 import { roofChill } from './roof.js';
 const H = 3600_000, clamp = (v) => Math.max(0, Math.min(100, v)), near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), hot = (p) => life.ashore(p) && near(p, life.PLACES.springs) < 3;
 const DOOR = /\b(door|screen|flap|curtain|hurdle|shutter|(?:woven|wattle) panel)\b/i, WRAP = /\b(cloak|cape|blanket|wrap|coat|shawl|jacket|jerkin|tunic|vest|poncho|robe)\b/i, BITS = /\b(hat|hood|cap to wear|scarf|mittens?|gloves?|boots?|shoes?|socks?|leggings)\b/i;
+// the lamps, the screen and the walls take the edge off the cold in the cafe: a little warmth, and on a warm day none at all
+export const cafeWarmth = (t) => Math.max(t, 7.5 + (t - 7.5) * 0.4);
 export function feel(sim, m, now) {
   const p = life.pose(sim, now), w = life.peakAir(p, sim.weather) || {}, t = Number.isFinite(w.tempC) ? w.tempC : 10, away = life.ashore(p), roof = away ? null : life.underRoof(p), cave = away ? near(p, life.PLACES.hollow) < 2.4 : !!roof, home = life.inHome(p) || (p.sleeping && !p.away), shed = life.inShed(p) || life.inCafe(p, 0) || cave, at = home ? life.HOME : p, why = {};
   let f = home ? 7 + (t - 7) * 0.45 : t - (life.daylight(now) < 0.3 ? 1.5 : 0) - (shed ? 0 : (Number(w.windKmh) || 0) / 13);
+  if (!home && !away && life.inCafe(p, 0)) { f = cafeWarmth(t); why.cafe = 1; }
   if (home) { why.bed = bedWarmth(m); // only what is under him, and as much as there is of it
     why.door = 2.5 * Math.max(0, ...[...(m.creations || []), ...(m.out || [])].filter((o) => (DOOR.test(o.name || '') || forHome(o)) && near(o, life.HOME) < life.HOME.r + 2.7).map((o) => upSoFar(o) * (1 + 0.7 * tight(o)))); f += why.bed + why.door; if (roofChill(m)) { why.damp = roofChill(m); f -= why.damp; } }
   // in the mouth of the burrow he is half out in it: off his bedding, and the wind and the wet reach him. Further in it is as warm as ever (x.deep)
@@ -94,12 +97,12 @@ export function shortTripLines(sim, m, now) {
     out.push('At your present warmth you have little warmth to spare for going out. If a useful errand must wait, you can keep it in mind and reconsider when you are warmer or the weather eases.');
     return out;
   }
-  const base = ['workshop', 'mailbox', 'shrine', 'bugpatch', 'hill', 'log', 'puddle'];
+  const base = [...((sim.abilities || []).includes('cafe') ? ['cafe'] : []), 'workshop', 'mailbox', 'shrine', 'bugpatch', 'hill', 'log', 'puddle'];
   if ((sim.abilities || []).includes('mirror')) base.unshift('mirror');
   base.push(...['shallows', 'berrybush', 'radio', 'antheap', 'stream'].filter((id) => life.PLACES[id]));
   const trips = base.filter(id => life.knows(sim, id)).flatMap(id => {
     const seconds = roundTripSeconds(sim, p, life.standAt(id));
-    return seconds == null ? [] : [`${life.PLACES[id].name}: ${timeWords(seconds)}${id === 'mirror' ? ' (looking in it takes another four minutes)' : ''}`];
+    return seconds == null ? [] : [`${life.PLACES[id].name}: ${timeWords(seconds)}${id === 'mirror' ? ' (looking in it takes another four minutes)' : id === 'cafe' ? ` (${(m.feltAt || {}).cafe && now - m.feltAt.cafe.at < 14 * 24 * H ? 'there is a roof over you once you are there, and the last time it was a little warm inside' : 'there is a roof over you once you are there, and the lamps are lit in it'})` : ''}`];
   });
   // Name a few real belongings, prioritising ones he cares about or has
   // recently left out, without confusing wild finds or missing items with his.
@@ -146,6 +149,7 @@ function brokenOff(talk, now) {
 export function warmthStep(sim, m, now, keep = 400) {
   const p = life.pose(sim, now), wading = (['soak', 'swim'].includes(p.mode) && !hot(p)) || (Math.hypot(p.x - life.PLACES.puddle.x, p.z - life.PLACES.puddle.z) < 1.5 && !life.iced(sim, 'puddle')); if (wading) m = { ...m, dipAt: now }; // sitting quietly in the puddle is still sitting in the puddle
   const x = feel(sim, m, now), aim = clamp((x.f + 4) * 6.25), was = Number.isFinite(m.warm) ? m.warm : 70, dt = Math.min(1, (now - (m.warmAt || now)) / H), v = was + (aim - was) * (1 - Math.exp(-dt * (aim > was ? 3.2 : 1.5 * bitter(aim))));
+  if (!!m.warming !== aim > v + 1) m = { ...m, warming: aim > v + 1 }; // it is going off by itself where he is
   let events = m.events || [], needs = sim.needs, sim2 = sim, cold = m.coldNow || null; const say = (label, text = null) => { events = [...events, { t: now, kind: 'feeling', label, text }].slice(-keep); };
   const gentle = isSick(m, now) || (m.trip && !m.trip.over) ? 0.4 : 1, bite = Math.max(0, 38 - v) / 38 * gentle;
   if (bite > 0) { const low = 24, d = (n, r) => (n > low ? Math.max(low, n - r * dt * bite) : n); needs = { ...needs, comfort: d(needs.comfort, 60), rest: d(needs.rest, 16), belly: d(needs.belly, 9) }; }
@@ -188,7 +192,8 @@ export function warmthLines(sim, m, now) {
   if (v < 22) out.push('You are very cold. You cannot stop shaking, your hands are slow, and it is hard to think of anything else.'); else if (v < life.SHIVERS) out.push('You are cold, and shivering.'); else if (v < 46) out.push('There is a chill on you.');
   const choices = nearbyWarmthLines(sim, m, now, x);
   if (v >= 46 && v < 58 && !x.home && !(x.why.fire > 5) && life.daylight(now) < 0.3) out.push('It is dark, and the warmth is going out of you a little at a time. ' + (life.ashore(life.pose(sim, now)) ? 'The black rock still gives a little back.' : choices.length ? '' : life.windWord(sim.weather) ? 'Your burrow is out of the wind.' : 'Your burrow holds a little warmth.'));
-  if (v < 46 && !x.home && !(x.why.fire > 5)) out.push(`It is not going off by itself, ${life.inCafe(life.pose(sim, now), 0) ? 'in the cafe. The roof keeps the wet off you, and it is no warmer under it' : `out here${m.sat && now - m.sat.end < 15 * 60_000 && now >= m.sat.end - 1000 ? ', and it did not go off while you sat in the cafe' : ''}`}.${life.ashore(life.pose(sim, now)) || choices.length ? '' : life.windWord(sim.weather) ? ' Your burrow is out of the wind.' : ' Your burrow holds a little warmth.'} The colder you are, the lower you feel and the worse your hands work.`); else if (x.why.fire > 5) out.push(v >= WARMED ? `You are warm all through, more on the side toward the ${x.why.oven ? 'oven' : 'fire'}.` : `You feel heat on the side toward the ${x.why.oven ? 'oven' : 'fire'}, though the cold is still in you.`);
+  if (x.why.cafe && x.t < 10 && !(x.why.fire > 5)) out.push(`The lamps and the screen make a little warmth in the cafe, and the wind and the wet stay outside.${m.warming ? ' The chill is going out of you slowly while you are in here.' : v < 58 ? ' You are not losing any more of your warmth in here, and not gaining much either.' : ''}`);
+  else if (v < 46 && !x.home && !(x.why.fire > 5)) out.push(`It is not going off by itself, out here.${life.ashore(life.pose(sim, now)) || choices.length ? '' : life.windWord(sim.weather) ? ' Your burrow is out of the wind.' : ' Your burrow holds a little warmth.'} The colder you are, the lower you feel and the worse your hands work.`); else if (x.why.fire > 5) out.push(v >= WARMED ? `You are warm all through, more on the side toward the ${x.why.oven ? 'oven' : 'fire'}.` : `You feel heat on the side toward the ${x.why.oven ? 'oven' : 'fire'}, though the cold is still in you.`);
   if (x.why.wrap && x.t < 12) out.push('What you have round your shoulders keeps the wind off your back.');
   if (x.why.mouth && x.deep - x.f > 2) out.push(`You are in the mouth of your burrow, and the cold${life.windWord(sim.weather) ? ' and the wind come' : ' comes'} in on you there. Further in it is stiller, and not so cold.`);
   if (x.home && !x.why.mouth && x.t < 12) out.push(x.why.bed >= 2.8 ? 'What lies on the floor where you sleep is dry, and you do not feel the cold of the earth through it.' : x.why.bed >= 1.2 ? 'What lies on the floor where you sleep is dry. It takes the worst of the cold off you, and some still comes up through it.' : x.why.bed ? 'There is something soft and dry on the floor where you sleep. One small part of your belly is warm on it, and the rest is on the cold earth.' : wetUnder(m) ? 'What lies on the floor where you sleep is wet, and the cold comes up through it into your belly.' : 'The floor where you sleep is bare earth, and you feel the cold of it coming up into your belly.');

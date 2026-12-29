@@ -89,6 +89,9 @@ import { shoreStep, turtleStep } from './tides.js';
 import { stockStep, mealStep } from './stock.js';
 import { placeNear } from './trial.js';
 import { bookStep } from './bookshelf.js';
+import { caseStep } from './bookcase.js';
+import { loanStep } from './loans.js';
+import { arriveStep } from './arrivals.js';
 import { friendStep } from './friends.js';
 import { farStep } from './farfrog.js';
 import { companyStep } from './company.js';
@@ -112,6 +115,8 @@ export const SYSTEMS = [
   ['pond', (sim, m, now) => pondStep(sim, m, now)],
   ['meant', (sim, m, now) => meantStep(sim, m, now)],
   ['books', (sim, m, now) => bookStep(sim, m, now)],
+  ['his bookcase', (sim, m, now) => ({ sim, m: caseStep(sim, m, now) })],
+  ['the book he borrowed', (sim, m, now) => ({ sim, m: loanStep(sim, m, now) })],
   ['feel', (sim, m, now) => feelStep(sim, m, now)],
   ['look', (sim, m, now) => goneStep(sim, lookStep(sim, m, now), now)],
   ['music', (sim, m, now, o) => musicStep(sim, m, now, o.rnd)],
@@ -126,6 +131,7 @@ export const SYSTEMS = [
   ['water', (sim, m, now) => waterStep(sim, m, now)],
   ['pellets', (sim, m, now) => ({ sim, m: pelletStep(sim, m, now) })],
   ['happenings', (sim, m, now, o) => happenStep(sim, m, now, o.rnd)],
+  ['what comes in the night', (sim, m, now, o) => ({ sim, m: arriveStep(sim, m, now, o.rnd) })],
   ['tides', (sim, m, now, o) => shoreStep(sim, m, now, o.rnd)],
   ['what there is to gather', (sim, m, now) => { const p = life.pose(sim, now), r = mealStep(sim, m, now); return { sim: r.sim, m: stockStep(r.m, p.sleeping || life.atSail(sim) ? null : placeNear(life.PLACES, p.x, p.z), now) }; }],
   ['bugs', (sim, m, now) => bugStep(sim, m, now)],

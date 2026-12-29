@@ -95,6 +95,8 @@ import { rememberInterrupted, interruptedReminder, interruptedLine, interruptedS
 import { withReasons, gotThere, errandLines, againLines, quillChanged } from './errand.js';
 import * as projects from './projects.js';
 import * as croakpad from './croakpad.js';
+import * as bookcase from './bookcase.js';
+import * as loans from './loans.js';
 import { bookTryLines, bookTryShown } from './frombook.js';
 import { growlLines } from './growl.js';
 import { lessRadio, earLines, earful, ENOUGH } from './earful.js';
@@ -146,7 +148,8 @@ import { isCoal, fewer } from './coals.js';
 import { nettlesUp } from '../../docs/nettles.js';
 import * as thatch from './thatch.js';
 import * as present from './present.js';
-import { wanted, shelve, shelfLines, atHand, bookTrip, justShut, satBefore, changedTo, nextBook } from './bookshelf.js';
+import { newsPublic, waiting } from './arrivals.js';
+import { wanted, tidied, shelve, shelfLines, atHand, bookTrip, justShut, satBefore, changedTo, nextBook } from './bookshelf.js';
 import { campLines } from './quillcamp.js';
 import { whisperLines } from './whisper.js';
 import * as crossing from './crossing.js';
@@ -704,6 +707,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     ...((m.creations || []).some((c) => canTakeApart(c) && ((m.pack || []).length < roomOf(m) || clay.soft(c))) ? ['=== TAKE APART ===  (optional: take something you made apart, piece by piece, to get its materials back in your pack. It is gone afterwards, so only do it when you want the materials, or no longer want the thing. One line: its id | why)', ...(m.creations || []).filter((c) => canTakeApart(c) && ((m.pack || []).length < roomOf(m) || clay.soft(c))).sort((a, b) => (((sim.tended || {})[a.id] ? 1 : 0) - ((sim.tended || {})[b.id] ? 1 : 0)) || ((a.madeAt || 0) - (b.madeAt || 0))).slice(0, 8).map((c) => `${c.id} | ${c.name || c.kind}${(sim.tended || {})[c.id] ? '' : ' (never used)'} | gives back ${partsMadeOf(c).map((x) => RECOVER[x]).join(', ')}`)] : []),
     ...((m.pack || []).length < roomOf(m) && (shelf.keptList(m.workshop).length || (m.out || []).length || carry.liftable(sim, m, now).length) ? [`=== PICK UP ===  (optional: take something back into your pack, from your workshop or from where you left it. As many things at once as you like.${carry.liftable(sim, m, now).length ? ` Things you made that stand near you and are small enough to lift: ${carry.liftable(sim, m, now).map((c) => `[${c.id}] ${c.name}`).join(', ')}.` : ''} One line: the id, or several | why)`, 'o4, o7 | a few words'] : []),
     ...gleanSection(m, now),
+    ...bookcase.section(sim, m, now), ...loans.section(sim, m, now),
     ...(canMake ? [(m.creations || []).length ? (now - (m.lastMakeAt || 0) > 5 * 3600_000 ? '=== MAKE ===  (it has been a long while since you set anything down. The island only changes when you change it, and you can make more now than when you started. Something small for what you keep thinking about, or just for the island, is welcome: a bench, a cairn, a sign, a lantern, or something of your own invention)' : '=== MAKE ===  (optional, only if you really want to set something down on the island)') : '=== MAKE ===  (you have never set anything down on the island yet, and things you make stay and make it yours. When something you have been curious about or keep coming back to suggests one, try one small thing soon, for example a cairn to listen from or a bench by the water; it does not have to be perfect)', `kind | near <place id, or here> | a short name   (you can make now: ${unlocked.join(', ') || 'only the simplest things'})`, ...(unlocked.includes('build') ? ['With "build" you start a structure of your own: a shelter, a bridge, a low wall, a hide, a tower, whatever you imagine, named in a few words. It is not made at once: it grows a little every few hours until it is finished, and you can only be building one thing at a time. For example: build | near pond | a little reed shelter'] : []), ...(unlocked.some((k) => /^own/.test(k)) ? ['With "own" you are not limited to the usual things: invent something that comes out of what you are interested in or have heard, seen or read, and say what it is in a few plain words as the name. For example: own | near hill | rain drum | flat stones laid in a ring, each ringing a different note when tapped. It is yours: nobody told you to make it, and it does not have to be useful. (The name is a few words for what it is; the last part says what it looks like.)'] : []), ...(locked.length ? ['Some things your hands do not know enough for yet. Hands learn by doing what you care about.'] : [])] : []),
     ...(named ? [] : ['=== NAME ===  (optional, only if a name has come to you; you can only choose once)', 'your name, on one line']),
     '=== END ===',
@@ -761,7 +765,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   for (const l of boughs.boughLines(m, now)) parts.push(l);
   for (const l of [...artwork.artLines(m), ...signs.markLines(sim, m, now)]) parts.push(l);
   part('books');
-  if (sim.abilities.includes('library')) for (const l of shelfLines(m, spines(now), now, inMind)) parts.push(l);
+  if (sim.abilities.includes('library')) for (const l of [...shelfLines(m, spines(now), now, inMind), ...(life.inCafe(life.pose(sim, now)) ? bookcase.caseLine(m) : []), ...loans.line(m, now)]) parts.push(l);
   part('radio, bits and set-aside things');
   for (const l of programmeLines(m, now)) parts.push(l);
   for (const l of bitLines(m, now)) parts.push(l);
@@ -879,10 +883,10 @@ export function readReply(text, maxSteps = 5) {
   const idOf = (x) => { const mm = String(x || '').match(/\b([posw]\d+)\b/i); return mm ? mm[1].toLowerCase() : null; };
   const puts = readMoves(section('PUT DOWN'), 'put'), putDown = ((puts.find((x) => x.ids.length) || {}).ids || [])[0] || null, putWhere = (puts[0] || {}).where || '', putWhy = (puts[0] || {}).why || '';
   const picks = readMoves(section('PICK UP'), 'pick'), pickUp = ((picks.find((x) => x.ids.length) || {}).ids || [])[0] || null;
-  const dear = readDear(section('MATTERS TO ME')), taste = parseTaste(section('TASTE')), project = projects.readProject(section('PROJECT')), pad = croakpad.readPad(section('CROAKPAD'));
+  const dear = readDear(section('MATTERS TO ME')), taste = parseTaste(section('TASTE')), project = projects.readProject(section('PROJECT')), pad = croakpad.readPad(section('CROAKPAD')), piles = bookcase.read(section('BOOKCASE')), borrow = loans.read(section('BORROW'));
   const wl = section('WISH').split('\n')[0].split('|').map((x) => x.trim());
   const wish = wl[0] && !/^(none|no|nothing)\b/i.test(wl[0]) && !badWishName(wl[0]) ? { name: cleanName(wl[0]), why: String(wl[1] || '').slice(0, 140) } : null;
-  return { thought, reply, intents, problems, interests, name, make, project, pad, lookup, lookups, draw, marks, play, placeName2, putDown, putWhere, putWhy, puts, picks, pickUp, dear, taste, use, takeApart, press, strike, twist, try: tryReq, tries: tryReqs, code: codeReq, troubled, felt, took, glean: readGlean(section('NOTICED')), radioKeep, gather, wish: wish && wish.name ? wish : null };
+  return { thought, reply, intents, problems, interests, name, make, project, pad, piles, borrow, lookup, lookups, draw, marks, play, placeName2, putDown, putWhere, putWhy, puts, picks, pickUp, dear, taste, use, takeApart, press, strike, twist, try: tryReq, tries: tryReqs, code: codeReq, troubled, felt, took, glean: readGlean(section('NOTICED')), radioKeep, gather, wish: wish && wish.name ? wish : null };
 }
 
 // call the model. Claude first when there is a key for it, then each Gemini model in turn.
@@ -1305,13 +1309,13 @@ export function fillLooks(m) {
 export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, fetchFn = fetch) {
   const act = sim.act;
   const seg = act && act.segs && act.segs.find((g) => g.k === 'do' && (g.use === 'browse' || g.use === 'readbook'));
-  const isRead = !!seg && seg.use === 'readbook';
+  const isRead = !!seg && seg.use === 'readbook', atHome = isRead && seg.place === 'burrow', own = atHome ? loans.homeBook(m) : null; if (atHome && !own) return m; // at home there is only the one he has borrowed
   if (!seg || now < seg.start) return m;
   if (!isRead) { const p = croakpad.padStep(m, act, seg, now, KEEP_EVENTS); m = p.m; if (p.busy) return m; } // what he has to write comes first, and then he looks things up
   // one thing at a time, but he can go through a few in one sitting if he wrote them down
   const same = m.browsing && m.browsing.actStart === act.start, turn = same && isRead && m.browsing.turn && m.browsing.book, before = same && !isRead ? [...(m.browsing.before || []), { title: m.browsing.title || m.browsing.topic, extract: mind.readable(m.browsing.extract, 1600), ...(m.browsing.article ? { part: m.browsing.article.part, of: m.browsing.article.of } : {}) }] : [];
   if (same && !turn && (isRead || !m.pendingLookup || m.pendingLookup.sitting !== act.start || before.length >= 3 || now - m.browsing.at < 80_000 || now > seg.end - 10_000)) return m;
-  const fresh = m.pendingLookup && now - m.pendingLookup.at < 3 * 3600_000 ? m.pendingLookup.topic : null;
+  const fresh = !atHome && m.pendingLookup && now - m.pendingLookup.at < 3 * 3600_000 ? m.pendingLookup.topic : null;
   // not always its top interest: the one it has not looked at lately comes first, so one subject cannot take every visit
   const recentLooks = (m.browsed || []).slice(-6).map((b) => `${b.topic || ''} ${b.title || ''}`);
   const live = (m.interests || []).filter((i) => (i.strength === undefined ? 3 : i.strength) >= 2);
@@ -1325,7 +1329,7 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
     const had = Object.values(m.reading || {}).map((b) => b.title), other = tired ? open[1] || [...spines(now), ...spines(now + 12 * 3600_000), ...spines(now + 24 * 3600_000)].find((b) => !had.includes(b.title)) : null, midway = other || open[0];
     const other2 = turn ? got(changedTo(m, act, now)) : null, named = turn ? `library: ${(other2 || turn).title}` : fresh && /^\s*(library|poetry)\s*[:\-]/i.test(fresh) ? fresh : null;
     const said = named ? null : wanted(m, now), mine = named ? null : got(said) || got(present.unread(m)); // what he said he wanted to read, and if he did not say, a book of his own that he has not opened yet
-    topic = named || (mine ? `library: ${mine.title}` : midway ? `library: ${midway.title}` : `library: ${fresh && bookFor(mind.parseSource(fresh).q) ? mind.parseSource(fresh).q : bookFor(fromInterest || '') ? fromInterest : spines(now)[0].title}`);
+    topic = own ? `library: ${own.title}` : named || (mine ? `library: ${mine.title}` : midway ? `library: ${midway.title}` : `library: ${fresh && bookFor(mind.parseSource(fresh).q) ? mind.parseSource(fresh).q : bookFor(fromInterest || '') ? fromInterest : spines(now)[0].title}`);
   } else if (sim.abilities.includes('listening') && mind.soundish(topic)) topic = `sounds: ${mind.parseSource(topic).q}`; // wanting to hear something sends it to the listening booth
   // a source it has not grown into yet falls back to the encyclopedia
   const asked = mind.parseSource(topic);
@@ -1372,9 +1376,9 @@ export async function browseStep(sim, m, now, browseFn = mind.browse, env = {}, 
   if (page.book) reading = { ...reading, [page.book.id]: { ...(reading[page.book.id] || {}), title: page.book.title, next: page.book.next, done: page.book.done, far: page.book.far || (reading[page.book.id] || {}).far || null, at: now } };
   if (page.book && isRead) m = shelve(m, page.book.id, now); // it stays on the bookcase
   const verb = page.audio ? 'listened to' : page.book ? (page.book.peek ? 'looked something up in' : page.book.done ? 'read the last of' : 'read some more of') : 'read about';
-  const events = [...m.events, { t: now, kind: 'browse', label: page.title ? `${verb} ${page.book ? `${page.book.title}${page.book.far ? ` (${page.book.far}% through)` : ''}` : page.title} ${isRead ? 'in the cafe reading nook' : 'at the cafe'} (looked up “${String(topic).slice(0, 60)}”)` : `searched for ${topic} at the cafe`, text: lookText(page) }].slice(-KEEP_EVENTS);
+  const events = [...m.events, { t: now, kind: 'browse', label: page.title ? `${verb} ${page.book ? `${page.book.title}${page.book.far ? ` (${page.book.far}% through)` : ''}` : page.title} ${atHome ? 'at home in the burrow' : isRead ? 'in the cafe reading nook' : 'at the cafe'} (looked up “${String(topic).slice(0, 60)}”)` : `searched for ${topic} at the cafe`, text: lookText(page) }].slice(-KEEP_EVENTS);
   const knowledge = [...(m.learned || []), `${topic} ${page.title || ''} ${String(page.extract || '').replace(/\s+/g, ' ').slice(0, 1200)}`].slice(-30);
-  return { ...m, browsing, browsed, events, reading, heard, learned: knowledge, pendingLookup: turn ? m.pendingLookup || null : fresh && (m.pendingLookup.more || []).length ? { topic: m.pendingLookup.more[0], more: m.pendingLookup.more.slice(1), at: now, sitting: act.start } : null };
+  return { ...m, browsing, browsed, events, reading, heard, learned: knowledge, pendingLookup: turn || atHome ? m.pendingLookup || null : fresh && (m.pendingLookup.more || []).length ? { topic: m.pendingLookup.more[0], more: m.pendingLookup.more.slice(1), at: now, sitting: act.start } : null };
 }
 
 // interests it noticed live; the next wake folds them into its interests file
@@ -2203,6 +2207,8 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     }
   }
   if (booksToGet.length) { const t = bookTrip(booksToGet, life.PLACES.workshop, now), q = next.queue || [], n = (q[0] || {}).hold ? 1 : 0; next.queue = [...q.slice(0, n), t.step, ...q.slice(n)].slice(0, 8); m = { ...m, bookRun: t.run }; }
+  if (r.borrow) { const k = loans.mean(next, m, r.borrow, now); next.queue = k.sim.queue; m = k.m; if (k.problem) problems.push(k.problem); }
+  if (r.piles && r.piles.length) { const k = bookcase.mean(next, m, r.piles, now); next.queue = k.sim.queue; m = k.m; if (k.problem) problems.push(k.problem); }
   if (fetched.length) { toShed(); add(`took ${listed(fetched)} back from the workshop into my pack`, 'make'); }
   // what he carries in his arms to where he wants it needs no room in his pack
   const haul = r.gather && r.gather.lay ? leaveSpot(r.gather.lay, creations, sim.found, m.fires, sim, now) : null, before = pack, arms = haul ? 1 : 0, planned = next.queue || [];
@@ -2396,7 +2402,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   }
   m = gleanAsked(applyGlean(m, r.glean, now), now);
   // what did not work is kept for his next thought, and shows in the day log
-  const shownProblems = problems.filter((x) => /^(MAKE|USE|GATHER|STRIKE|TWIST|TRY|CODE|TAKE APART|PRESS|WISH|PUT DOWN|PICK UP|DRAW|MARKS|NAME|LOOK UP|PROJECT|CROAKPAD)\b/.test(x)).map((x) => x.replace(/\s+/g, ' ').slice(0, 220)).slice(0, 3);
+  const shownProblems = problems.filter((x) => /^(MAKE|USE|GATHER|STRIKE|TWIST|TRY|CODE|TAKE APART|PRESS|WISH|PUT DOWN|PICK UP|DRAW|MARKS|NAME|LOOK UP|PROJECT|CROAKPAD|BOOKCASE|BORROW)\b/.test(x)).map((x) => x.replace(/\s+/g, ' ').slice(0, 220)).slice(0, 3);
   for (const x of shownProblems) events = [...events, { t: now, kind: 'refused', text: x }].slice(-KEEP_EVENTS);
   // making something real-world (a drum, a shelter): read about how it is made at the cafe next, unless it already chose something to read
   // he means to change the station: his hand goes to the dial. If he is sitting at the radio he does it there and then, and does not wait for this sitting to be over
@@ -2430,8 +2436,8 @@ export function publicState(sim, m, now) {
     events: m.events.slice(-250), sea: crossing.seaPublic(m), far: { heard: (m.far || {}).heard || 0, calledAt: (m.far || {}).calledAt || null, met: (m.far || {}).met || null }, shore: shorePublic(m, now),
     thoughts: m.thoughts.slice(-80),
     diary: (m.diary || []).slice(-12),
-    granted: m.granted || [], parcel: m.presentAt || null,
-    browsing: m.browsing ? { ...m.browsing, before: undefined } : null, pad: croakpad.padPublic(m),
+    granted: m.granted || [], news: newsPublic(m), parcel: m.presentAt || null,
+    browsing: m.browsing ? { ...m.browsing, before: undefined } : null, pad: croakpad.padPublic(m), bookcase: bookcase.casePublic(m), cafeBooks: bookcase.cafePublic(m), loan: loans.loanPublic(m),
     browsed: (m.browsed || []).slice(-10), read: (m.read || []).map((r) => ({ title: r.title, at: r.at, times: r.times })),
     reading: Object.entries(m.reading || {}).sort((a, b) => b[1].at - a[1].at).slice(0, 6).map(([id, b]) => { const up = nextBook(m, now); return id === up ? { ...b, upNext: true } : up && b.eager ? { ...b, later: true } : b; }),
     heard: (m.heard || []).slice(-6),
@@ -2447,7 +2453,7 @@ export function publicState(sim, m, now) {
     pack: (m.pack || []).slice(-roomOf(m)).map((p) => ({ ...look(drums.item(p)), note: noteNow(p), ...(p.asm ? { joins: pieces.joinsPublic(p), asm: undefined } : {}), mix: undefined, mixHow: undefined, madeOf: stuffNow(p) || undefined, now: drums.item(p) !== p ? 'a hollow shell, open at the top' : weathering.conditionOf(p).text, feel: weathering.feelOf(p) })),
     tipsy: brew.tipsyPublic(m), folk: folkPublic(sim, m, now), folkTalk: m.folkTalk && now - m.folkTalk.at < 10 * 60_000 ? m.folkTalk : null, scenes: scenesPublic(m), work: workingOn(m, sim && sim.act && sim.act.segs.at(-1).at ? life.pose(sim, now) : (sim && sim.pos) || { x: 0, z: 0 }, now), nettles: nettlesUp(m.nettleCuts, now), litter: leaves.leafPublic(m), room: roomOf(m), reeds: reeds.reedsUp(m.reedCuts, now), stock: stock.stockPublic(m), faults: m.faults || {}, mended: (m.mended || []).slice(-5), bytes: m.bytes || 0,
     brood: broodPublic(m), fires: fire.firesPublic(m), fireCards: fireCards(sim, m, now), burns: burnsPublic(), warm: Math.round(m.warm ?? 70), water: Math.round(m.water ?? fresh.START), swim: fish.fishPublic(m), chill: !!m.coldNow, nerves: nervesPublic(m), hurts: injuries.hurtsPublic(m), heron: heron.heronPublic(m), heronCard: heron.heronCard(m, now), thunder: m.thunder || null, bolt: m.bolt || null, hands: m.hands || null, trees: m.trees || {},
-    out: [...(m.out || []).filter((p) => !p.gone), ...(m.lying || []), ...quillKeeps(m, now)].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, ...(p.up && !p.fungus ? { up: p.up } : {}), ...(p.grows ? { grows: p.grows } : {}), model: look(p).model || null, ...(p.wood ? { wood: p.wood } : {}), ...(p.painted ? { painted: p.painted } : {}), ...(p.steam ? { steam: 1 } : {}), kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(weathering.liesAt(p)), ...(p.wild ? { wild: true } : {}), art: p.art || null, place: bedding.atOf(p), leftAt: p.leftAt, src: p.src || null, note: noteNow(p) || null, why: p.why || null, ...(p.chose ? { chose: p.chose } : {}), ...(p.asm ? { joins: pieces.joinsPublic(p) } : {}), home: p.place === 'burrow', ...(heaped.has(p.id) ? { pile: heaped.get(p.id), ...(holders.some((s) => s.id === p.id) ? { holder: 1 } : {}) } : {}), ...(bedding.isSoft(p) && bedding.whereIn(p) === 'bed' ? { laid: 1 } : {}), full: (p.caught || []).length || 0, ...(fish.isSet(p) ? { sunk: 1 } : {}), now: weathering.conditionOf(p).text, feel: weathering.feelOf(p), madeOf: stuffNow(p) || undefined, seen: p.seen ? p.seen.text : null })),
+    out: [...tidied([...(m.out || []).filter((p) => !p.gone && !(p.loan && loans.readsAtHome(sim, now))), ...waiting(m)]), ...(m.lying || []), ...quillKeeps(m, now)].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, ...(p.up && !p.fungus ? { up: p.up } : {}), ...(p.grows ? { grows: p.grows } : {}), model: look(p).model || null, ...(p.wood ? { wood: p.wood } : {}), ...(p.painted ? { painted: p.painted } : {}), ...(p.steam ? { steam: 1 } : {}), kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(weathering.liesAt(p)), ...(p.wild ? { wild: true } : {}), art: p.art || null, place: bedding.atOf(p), leftAt: p.leftAt, src: p.src || null, note: noteNow(p) || null, why: p.why || null, ...(p.chose ? { chose: p.chose } : {}), ...(p.asm ? { joins: pieces.joinsPublic(p) } : {}), home: p.place === 'burrow', ...(heaped.has(p.id) ? { pile: heaped.get(p.id), ...(holders.some((s) => s.id === p.id) ? { holder: 1 } : {}) } : {}), ...(bedding.isSoft(p) && bedding.whereIn(p) === 'bed' ? { laid: 1 } : {}), full: (p.caught || []).length || 0, ...(fish.isSet(p) ? { sunk: 1 } : {}), now: weathering.conditionOf(p).text, feel: weathering.feelOf(p), madeOf: stuffNow(p) || undefined, seen: p.seen ? p.seen.text : null })),
     // what his hands found out is not pushed out of sight by an evening with a book: his notes are written from this
     lessons: [...(m.lessons || []).filter((l) => l.by === 'hands').slice(-9), ...(m.lessons || []).filter((l) => l.by !== 'hands').slice(-6)].sort((a, b) => a.at - b.at), gleaned: gleanedPublic(m), ownFires: [...flames.flameLines(m), ...goesSoFar(m)],
     ...(blowing(m, now) ? { gale: m.coast.until } : {}),

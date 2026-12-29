@@ -6,6 +6,7 @@ import { HOME, PLACES } from './life.js?v=20261221zzzzzzzzzzzzt';
 import { settleIn } from './home.js?v=20261221zzzzzzzzzzzzt';
 import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzzzt';
 import { standAt } from './stance.js?v=20261221zzzzzzzzzzzzt';
+import { shelved } from './covers.js?v=20261221zzzzzzzzzzzzt';
 import { settle, found, follow, isLow, isStiff, drape, liftOf } from './resting.js?v=20261221zzzzzzzzzzzzt';
 import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzzzzzzt';
 import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzzzzzzzt';
@@ -419,7 +420,7 @@ export function makeCreations(scene) {
       const inRing = !!(o0 && o0.laid && !canLay(o0) && list.some((q) => q && q !== o0 && q.home && /\b(loop|ring|nest)\b/i.test(q.name || '') && Math.hypot(q.x - o0.x, q.z - o0.z) < 0.05)); // unless he tucked it into the other
       const k = o0 && !liftOf(o0) && !inRing && !o0.pile ? spots.filter((q) => Math.hypot(q.x - o0.x, q.z - o0.z) < 0.12).length : 0, o = k ? { ...o0, x: o0.x + Math.cos(k * 2.4) * 0.42, z: o0.z + Math.sin(k * 2.4) * 0.42 } : o0, onHeap = o0 && Number(o0.y) > 0 && Number(o0.y) < 0.3 && !(o0.laid && canLay(o0)) && list.some((q) => q && q.laid && canLay(q) && Math.hypot(q.x - o0.x, q.z - o0.z) < 0.85) ? 0.06 : 0; // what lies on the leaves is on top of them, not sunk in
       if (o0) spots.push(o0);
-      if (!o || !Number.isFinite(o.x) || !Number.isFinite(o.z)) continue;
+      if (!o || !Number.isFinite(o.x) || !Number.isFinite(o.z) || shelved(o)) continue;
       ids.add(o.id);
       const had = small.get(o.id);
       if (had && had.sig === `${sig(o)}|${onHeap}|${inRing}|${o.pile || ''}${o.holder || ''}`) continue;

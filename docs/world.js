@@ -7,6 +7,7 @@ import { makeFrog } from './frog.js?v=20261221zzzzzzzzzzzzt';
 import * as life from './life.js?v=20261221zzzzzzzzzzzzt';
 import { danceFor, craftKindOf } from './dance.js?v=20261221zzzzzzzzzzzzt';
 import { makeWeather } from './weather.js?v=20261221zzzzzzzzzzzzt';
+import { makeBookcase } from './bookcase.js?v=20261221zzzzzzzzzzzzt';
 import { updateCafeRoof } from './caferoof.js?v=20261221zzzzzzzzzzzzt';
 import { makeCritters } from './critters.js?v=20261221zzzzzzzzzzzzt';
 import { makeHome } from './home.js?v=20261221zzzzzzzzzzzzt';
@@ -131,7 +132,8 @@ const hitFrog = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), hitMat); hitF
 const hitQuill = new THREE.Mesh(new THREE.SphereGeometry(0.75, 10, 8), hitMat); hitQuill.position.y = 0.55; hitQuill.visible = false; quillChar.group.add(hitQuill);
 // the computer at the cafe can be tapped, to read what he has written on it
 const padSpot = (() => { const C = life.CAFE, p = C.w(C.local(C.pc).x, -C.hd + 0.5); return { id: 'pad:computer', x: p.x, y: 0.95, z: p.z, r: 0.6 }; })();
-const pointing = makePointing({ canvas, camera, now: nowMs, things: () => liveCreations, small: () => [...workshop.lying(), ...creations.lying().filter((o) => home.open || !life.inHome(o)), ...home.pictures(), ...fireSpots(hearth), padSpot], plants: () => (home.open || pointing.into || !hearth.plants ? [] : (frog.group.position.x > 45 ? isle.spots() : [...flora.spots(), ...pondFx.spots(), ...wilds.spots, ...shoreline.spots(), ...stream.spots(), ...treeSpots(hearth.trees)]).filter((s) => hearth.scenery || !s.id.includes('@'))), bodies: () => [['frog', frog.group], ['quill', quillChar.group], [`visitor:${visitors.kind}`, visitors.group], ['visitor:owl', visitors.owl], ['visitor:heron', heron.group], ...(visitors.stray ? [[`visitor:${visitors.stray.kind}`, visitors.stray.group]] : [])] });
+const bookcase = makeBookcase(scene);
+const pointing = makePointing({ canvas, shelf: (r) => (home.open ? null : bookcase.hit(r)), camera, now: nowMs, things: () => liveCreations, small: () => [...workshop.lying(), ...creations.lying().filter((o) => home.open || !life.inHome(o)), ...home.pictures(), ...fireSpots(hearth), padSpot], plants: () => (home.open || pointing.into || !hearth.plants ? [] : (frog.group.position.x > 45 ? isle.spots() : [...flora.spots(), ...pondFx.spots(), ...wilds.spots, ...shoreline.spots(), ...stream.spots(), ...treeSpots(hearth.trees)]).filter((s) => hearth.scenery || !s.id.includes('@'))), bodies: () => [['frog', frog.group], ['quill', quillChar.group], [`visitor:${visitors.kind}`, visitors.group], ['visitor:owl', visitors.owl], ['visitor:heron', heron.group], ...(visitors.stray ? [[`visitor:${visitors.stray.kind}`, visitors.stray.group]] : [])] });
 window.rfThing = (o) => creations.smallThing(o); const props = makeProps(THREE, scene, window.rfThing); let sceneWas = null; const soft = makeEase();
 window.rfHolds = () => scene.children.filter((o) => o.userData.inHands && o.visible && Math.hypot(o.position.x - frog.group.position.x, o.position.z - frog.group.position.z) < 2.2); // what he has in his hands this moment
 window.rfBody = (who) => (who === 'frog' ? frog.group : who === 'quill' ? quillChar.group : null);
@@ -347,6 +349,7 @@ renderer.setAnimationLoop(() => {
   // when the two of them talk it goes back and forth, and each of them listens with his whole body. He turns to whoever he is saying hello to
   const tk = quillState && quillState.talk, beat = tk && now >= tk.start && life.quillAt(now, sim.seed, { home: quillState.home, doing: quillState.doing }).id === tk.visit ? talkNow(tk, now) : null;
   const ft = hearth.folkTalk, fg = ft && (ft.kind === 'owl' ? visitors.owl : visitors.stray && visitors.stray.kind === ft.kind ? visitors.stray.group : visitors.kind === ft.kind ? visitors.group : null), fbeat = fg && now >= ft.start && now - ft.start < 240000 ? folkNow(ft, now) : null; // one of the others is talking with him
+  { const b = (hearth || {}).browsing, t = p.mode === 'readbook' && b && b.book ? String(b.book.title || b.title || '').replace(/, by .*$/, '') : null; bookcase.sync((hearth || {}).cafeBooks, (hearth || {}).out, t); }
   if (p.mode === 'readbook' && life.inCafe(p)) p.yaw = life.CAFE.a - 1.95; // he reads with his back to the shelves, and not with his nose in them
   const out2 = !!(beat && String(tk.visit)[0] === 'd' && Math.hypot(quillChar.group.position.x - p.x, quillChar.group.position.z - p.z) < 7); // he has come upon Quill out at his other place
   if (p.use === 'greet' || out2) {

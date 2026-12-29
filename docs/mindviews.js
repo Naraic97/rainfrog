@@ -16,6 +16,28 @@ export function bookNotes(bk, el, ago, more) {
   return box;
 }
 
+// his own books: all of them or one sort, in the order wished for. The sorts are for whoever looks on; the shelves, if he has named any, are his
+let sort = '', order = 'sort';
+const ORDERS = { sort: 'By type', new: 'Newest', far: 'How far read', pile: 'His shelves' };
+export function ownBooks(list, el, ago) {
+  const box = el('div', 'entry hisbooks'), sorts = [...new Set(list.map((b) => b.sort))].sort(), piled = list.some((b) => b.pile);
+  const draw = () => {
+    if (sort && !sorts.includes(sort)) sort = ''; if (order === 'pile' && !piled) order = 'sort';
+    const chips = el('div', 'bchips'), pick = el('div', 'bchips'), chip = (to, t, on, f) => { const b = el('button', on ? 'on' : '', t); b.type = 'button'; b.setAttribute('aria-pressed', String(on)); b.addEventListener('click', () => { f(); draw(); }); to.append(b); };
+    chip(chips, `All (${list.length})`, !sort, () => { sort = ''; }); for (const s of sorts) chip(chips, `${s} (${list.filter((b) => b.sort === s).length})`, sort === s, () => { sort = s; });
+    for (const [k, t] of Object.entries(ORDERS)) if (k !== 'pile' || piled) chip(pick, t, order === k, () => { order = k; });
+    const by = { sort: (a, b) => a.sort.localeCompare(b.sort) || a.title.localeCompare(b.title), new: (a, b) => b.came - a.came, far: (a, b) => (b.far || 0) - (a.far || 0) || a.title.localeCompare(b.title), pile: (a, b) => (a.pile ? 0 : 1) - (b.pile ? 0 : 1) || String(a.pile).localeCompare(String(b.pile)) || a.title.localeCompare(b.title) }[order];
+    const rows = el('div'); let head = null;
+    for (const b of list.filter((x) => !sort || x.sort === sort).sort(by)) {
+      const h = order === 'sort' && !sort ? b.sort : order === 'pile' ? (b.pile ? `“${b.pile}”` : 'Not on a shelf he has named') : null; if (h !== head) { head = h; if (h) rows.append(el('p', 'k', h)); }
+      const r = el('div', 'brow'); r.append(el('span', '', b.title), el('small', '', b.home ? 'At home with him' : b.waiting ? 'He has not found it yet' : b.far >= 100 ? 'Finished' : b.far ? `${b.far}% read` : 'Not opened yet')); rows.append(r);
+    }
+    box.replaceChildren(el('h2', '', 'HIS OWN BOOKS'), chips, pick, rows);
+    for (const c of [chips, pick]) { const on = c.querySelector('.on'); if (on) c.scrollLeft = on.offsetLeft - c.offsetLeft - 40; }
+  };
+  draw(); return box;
+}
+
 export function addWorldSections(view, L, el, ago, ctx = {}) {
   // the workshop
   if (L.radio) {
@@ -78,10 +100,13 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
   const books = (L.reading || []);
   if (books.length) {
     const rd = el('div', 'entry');
-    rd.append(el('h2', '', 'READING'));
+    rd.append(el('h2', '', 'READING')); if (L.loan) rd.append(el('p', 'k', `Borrowed from the cafe ${ago(L.loan.at)}: ${L.loan.title}`));
     for (const bk of books.slice(0, 6)) rd.append(bookNotes(bk, el, ago, ctx.more));
     view.append(rd);
   }
+
+  // every book of his own, by sort
+  if ((L.bookcase || []).length > 2) view.append(ownBooks(L.bookcase, el, ago));
 
   // what it has dreamed
   const dreams = (L.dreams || []).slice(-4).reverse();

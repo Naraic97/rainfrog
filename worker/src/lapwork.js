@@ -6,6 +6,7 @@ import { traitsNow, wetOf } from './weathering.js';
 import { pigmentOf, surfaceOf } from './art.js';
 import { isCoal } from './coals.js';
 import { isStore } from './stores.js';
+import { bookIn } from './present.js';
 import { slim } from './hands.js';
 import { practiseOn, makeLearners, skillsOf } from './brain.js';
 const H = 3600_000, KEEP = 40, lower = (s) => String(s || '').toLowerCase(), many = (n) => /^(?:some|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/i.test(n) || /(?<!s)s$/i.test(lower(n).replace(/\b(?:of|with|in|off)\b.*$/, '').trim());
@@ -13,7 +14,7 @@ const the = (n) => `the ${lower(n).split(',')[0].replace(/^(?:a|an|the|some|my) 
 const STONE = /\b(?:stones?|pebbles?|flint|slate)\b/i, WOOD = /\b(?:sticks?|twigs?|pegs?|wood)\b/i;
 const bedAt = life.homeSpot('bed'), inBed = (o) => !(o.y > 0.3) && Math.hypot(o.x - bedAt.x, o.z - bedAt.z) < 0.7;
 // what lies in there with him, and what he has on him
-export const nearHim = (m) => [...(m.pack || []), ...(m.out || []).filter((o) => o.place === 'burrow' && !o.gone && Number.isFinite(o.x) && !inBed(o))].filter((i) => i.name && !isStore(i) && !i.live);
+export const nearHim = (m) => [...(m.pack || []), ...(m.out || []).filter((o) => o.place === 'burrow' && !o.gone && Number.isFinite(o.x) && !inBed(o))].filter((i) => i.name && !isStore(i) && !i.live && !bookIn(i) && !/\bbooks?\b/i.test(i.name));
 
 // all there is to find in a thing with nothing but his hands: { k, say }
 export function findings(i, near = []) {

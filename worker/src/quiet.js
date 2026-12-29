@@ -3,6 +3,8 @@
 import * as life from '../../docs/life.js';
 import * as trial from './trial.js';
 import { EDGE } from './kindle.js';
+import { homeBook } from './loans.js';
+import { restsTill } from './bookshelf.js';
 import { wetOf } from './weathering.js';
 import { indoorsStep, legsLines } from './weatherwas.js';
 import { storeStep, crampedLines } from './stores.js';
@@ -16,7 +18,7 @@ const the = (n) => `the ${lower(n).replace(/^(?:a|an|the|some|my) /, '')}`;
 export function quietStep(sim, m, now) {
   const p = life.pose(sim, now); m = storeStep(m, now, life.inHome(p) && !p.sleeping, homePiles(m.out));
   m = lapStep(sim, m, now); const bed = bedding(m), last = Object.values(m.reading || {}).filter((b) => b.title && now - (b.at || 0) < 8 * H).sort((a, b) => b.at - a.at)[0];
-  const indoors = { pack: (m.pack || []).map((i) => i.id), bed: bed.length ? the(bed[0].name).slice(0, 40) : null, damp: bed.some((o) => wetOf(o) > 35), read: last ? String(last.title).slice(0, 50) : null, ...(m.cramped ? { cramped: true } : {}), ...atHand(m) };
+  const indoors = { pack: (m.pack || []).map((i) => i.id), bed: bed.length ? the(bed[0].name).slice(0, 40) : null, damp: bed.some((o) => wetOf(o) > 35), read: last ? String(last.title).slice(0, 50) : null, ...(homeBook(m) && !(((m.reading || {})[homeBook(m).id] || {}).done) && now >= restsTill(m) ? { book: `“${homeBook(m).title}”` } : {}), ...(m.cramped ? { cramped: true } : {}), ...atHand(m) };
   m = indoorsStep(m, p, now, waitedOnWind(m, now));
   const s = JSON.stringify(sim.indoors) === JSON.stringify(indoors) ? sim : { ...sim, indoors };
   // turned over, damp bedding gives up some of its wet to the air. Once for each time he does it
@@ -28,7 +30,7 @@ export function quietStep(sim, m, now) {
 
 // ---- how cold it was, where he has been ----
 export function feltPlace(m, p, x, now) {
-  const k = life.inHome(p) ? 'home' : life.inShed(p) || Math.hypot(p.x - W.x, p.z - W.z) < 1.5 ? 'shed' : null; return k ? { ...m, feltAt: { ...(m.feltAt || {}), [k]: { at: now, f: Math.round(x.f * 10) / 10 } } } : m;
+  const k = life.inHome(p) ? 'home' : life.inCafe(p, 0) ? 'cafe' : life.inShed(p) || Math.hypot(p.x - W.x, p.z - W.z) < 1.5 ? 'shed' : null; return k ? { ...m, feltAt: { ...(m.feltAt || {}), [k]: { at: now, f: Math.round(x.f * 10) / 10 } } } : m;
 }
 const word = (f) => (f < 0 ? 'bitterly cold' : f < 4 ? 'very cold' : f < 7 ? 'cold' : 'cool');
 

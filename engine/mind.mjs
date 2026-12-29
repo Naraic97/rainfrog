@@ -276,14 +276,14 @@ function storyStart(body) {
   }
   return 0;
 }
-export function nextPassage(full, offset, size = 1000) {
+export function nextPassage(full, offset, size = 1000, opens = '') {
   let body = String(full || '');
   const a = body.search(/\*\*\* ?START OF[^\n]*\n/);
   if (a >= 0) body = body.slice(body.indexOf('\n', a) + 1);
   const z = body.search(/\*\*\* ?END OF/);
   if (z > 0) body = body.slice(0, z);
   body = body.replace(/\r/g, '');
-  if (!offset) offset = storyStart(body);
+  if (!offset) { const i = opens ? body.search(new RegExp(opens.replace(/ /g, '\\s+'))) : -1; offset = i >= 0 ? i : storyStart(body); }
   if (offset >= body.length - 50) return { text: '', next: offset, done: true };
   let end = Math.min(body.length, offset + size);
   const stop = body.slice(end).search(/[.!?”"]\s/);
@@ -515,7 +515,7 @@ async function browsePage(topic, opts = {}) {
         if (hit.i >= 0) { out.extract = text(`Opened at the part about ${thing}: ${parts[hit.i].text}`, 6400); out.book = { id, title: text(f.title, 100), next: at, done: !!(opts.finished || {})[id], far: null, peek: thing }; } else out.extract = `You went through it for ${thing}, and found nothing about that.`;
         return out;
       }
-      const p = nextPassage(full, start, 5600);
+      const p = nextPassage(full, start, 5600, kept ? kept.opens : '');
       const by = (f.authors || []).slice(0, 2).map((a) => text(a.name, 50)).join(' and ');
       out.title = text(f.title, 100) + (by ? `, by ${by}` : '');
       out.book = { id, title: text(f.title, 100), next: p.next, done: p.done, far: p.total ? Math.min(100, Math.max(1, Math.round((p.next / p.total) * 100))) : p.done ? 100 : null };
