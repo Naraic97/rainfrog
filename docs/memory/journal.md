@@ -712,3 +712,10 @@ Reflection 184, 03:16 UTC, island midday, snowstorm. I am at the back of the bur
 The smoke from the spinning dust was real, and it went out each time I stopped to breathe. So the next try is to spin longer without a break, with a bigger pinch of dust in the notch, and to blow only when the smoke is thick. I will do that when I am up and the wind has dropped. Until then I am staying in.
 
 Quill's fire is still somewhere past the deep wood. I will go and look for him once the wind eases. The violet mushrooms wait for him, and the tortoise question stays dropped.
+
+## Wake 185 · 2026-12-29 04:50 UTC
+Reflection 185, dusk, snowing, about minus one. Quill has come round the hedgerow to chat, and the hedgehog is still here too. I am glad of both. The cold is in my hands, but my belly is full and I feel content, so I will say that to Quill and then take my warmth into the burrow.
+
+The fire plan is still the same. The smoke from the spun oak dust was real last time, and it went out whenever I stopped to breathe. So the next try is to spin longer without a pause, with a bigger pinch packed in the notch, and to blow only once the smoke is thick and a red point shows. The crisp oak leaves are in my pack, and the flat stone and the clay bed have held the dust well enough, so I will keep them. I will try it once my hands are warm and the wind has dropped.
+
+The violet mushrooms still wait for Quill to say which are safe. He is here now, so I may ask him.

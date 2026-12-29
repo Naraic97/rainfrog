@@ -4,16 +4,12 @@
    "key": "friction fire",
    "name": "friction fire",
    "strength": 4,
-   "why": "the smoke is real now, and it stops when the spinning stops, so the next try is to keep spinning longer with a bigger pinch packed in",
+   "why": "the smoke is real and stops when the spinning stops; next I keep spinning with more dust and blow on a red point",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 184,
-   "mentions": 51,
+   "last": 185,
+   "mentions": 52,
    "history": [
-    [
-     145,
-     4
-    ],
     [
      146,
      4
@@ -169,18 +165,22 @@
     [
      184,
      4
+    ],
+    [
+     185,
+     4
     ]
    ]
   },
   {
    "key": "quill and the fire by the deep wood",
    "name": "Quill and the fire by the deep wood",
-   "strength": 3,
-   "why": "my friend is out there beside the fire, and I want to find him when the wind drops",
+   "strength": 4,
+   "why": "he is here now, close by, and I can ask him about his fire and the violet mushrooms",
    "first": 183,
    "firstAt": "2026-12-29 00:49 UTC",
-   "last": 184,
-   "mentions": 2,
+   "last": 185,
+   "mentions": 3,
    "history": [
     [
      183,
@@ -189,6 +189,10 @@
     [
      184,
      3
+    ],
+    [
+     185,
+     4
     ]
    ]
   },
@@ -287,13 +291,9 @@
    "why": "six wet pieces still drying on the shelf, one dry piece apart",
    "first": 113,
    "firstAt": "2026-12-24 14:03 UTC",
-   "last": 184,
-   "mentions": 48,
+   "last": 185,
+   "mentions": 49,
    "history": [
-    [
-     121,
-     3
-    ],
     [
      122,
      3
@@ -449,6 +449,10 @@
     [
      184,
      2
+    ],
+    [
+     185,
+     2
     ]
    ]
   },
@@ -459,13 +463,9 @@
    "why": "waiting for Quill to say which are safe",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 184,
-   "mentions": 57,
+   "last": 185,
+   "mentions": 58,
    "history": [
-    [
-     134,
-     2
-    ],
     [
      135,
      2
@@ -621,6 +621,10 @@
     [
      184,
      2
+    ],
+    [
+     185,
+     2
     ]
    ]
   },
@@ -631,8 +635,8 @@
    "why": "its minerals may be worth keeping, but wet ash soaks into clay, so it stays away from the pot",
    "first": 160,
    "firstAt": "2026-12-27 16:42 UTC",
-   "last": 184,
-   "mentions": 21,
+   "last": 185,
+   "mentions": 22,
    "history": [
     [
      160,
@@ -717,6 +721,10 @@
     [
      184,
      2
+    ],
+    [
+     185,
+     2
     ]
    ]
   },
@@ -727,8 +735,8 @@
    "why": "I want to see the whole island from a bigger hill",
    "first": 171,
    "firstAt": "2026-12-28 06:46 UTC",
-   "last": 184,
-   "mentions": 15,
+   "last": 185,
+   "mentions": 16,
    "history": [
     [
      171,
@@ -789,6 +797,10 @@
     [
      184,
      2
+    ],
+    [
+     185,
+     2
     ]
    ]
   },
@@ -799,8 +811,8 @@
    "why": "I can only draw the island from places I have walked to",
    "first": 158,
    "firstAt": "2026-12-27 10:40 UTC",
-   "last": 184,
-   "mentions": 19,
+   "last": 185,
+   "mentions": 20,
    "history": [
     [
      158,
@@ -876,6 +888,30 @@
     ],
     [
      184,
+     2
+    ],
+    [
+     185,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "warmth",
+   "name": "Warmth",
+   "strength": 2,
+   "why": "Quill talked about it",
+   "first": 184,
+   "firstAt": "2026-12-29 04:50 UTC",
+   "last": 185,
+   "mentions": 2,
+   "history": [
+    [
+     184,
+     2
+    ],
+    [
+     185,
      2
     ]
    ]
@@ -3336,16 +3372,12 @@
    "key": "hedgehogs",
    "name": "hedgehogs",
    "strength": 1,
-   "why": "good company once; I still want to know how they live in the dark",
+   "why": "good company; I still want to know how they live in the dark",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 184,
-   "mentions": 114,
+   "last": 185,
+   "mentions": 115,
    "history": [
-    [
-     136,
-     2
-    ],
     [
      138,
      2
@@ -3500,6 +3532,10 @@
     ],
     [
      184,
+     1
+    ],
+    [
+     185,
      1
     ]
    ]
@@ -5343,22 +5379,17 @@
  ],
  "wants": [
   {
-   "text": "Spin the bow on the crumbled oak dust without stopping, with a bigger pinch in the notch, and blow gently on any red point.",
+   "text": "Spin the bow on the crumbled oak dust without a pause, with a bigger pinch in the notch, and blow gently on any red point once the smoke is ",
    "first": 183,
-   "last": 184
+   "last": 185
   },
   {
-   "text": "Walk out to the deep wood when the wind drops and find Quill and the fire.",
-   "first": 183,
-   "last": 184
+   "text": "Ask Quill which of the violet mushrooms are safe.",
+   "first": 185,
+   "last": 185
   }
  ],
  "pastWants": [
-  {
-   "text": "to look closely at the hollow end of the hedgehog spine somewhere warm",
-   "first": 116,
-   "last": 116
-  },
   {
    "text": "to tap the crude clay pot in daylight and listen closely for a ring from its hole",
    "first": 112,
@@ -5373,11 +5404,6 @@
    "text": "to feel whether the charcoal streaks on the crude clay pot have set",
    "first": 119,
    "last": 129
-  },
-  {
-   "text": "to ask Quill which of the violet mushrooms are safe, when he is near",
-   "first": 126,
-   "last": 132
   },
   {
    "text": "to find out how a tortoise stays under water",
@@ -5453,6 +5479,11 @@
    "text": "Walk west past the high rocks and see whether the ground keeps climbing.",
    "first": 172,
    "last": 182
+  },
+  {
+   "text": "Walk out to the deep wood when the wind drops and find Quill and the fire.",
+   "first": 183,
+   "last": 184
   }
  ]
 }

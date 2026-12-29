@@ -1,28 +1,28 @@
 {
-  "at": 1798514027819,
-  "x": 6.97,
-  "z": -5.81,
-  "yaw": 2.27,
+  "at": 1798519692611,
+  "x": 5.86,
+  "z": -4.88,
+  "yaw": -0.88,
   "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "A pale, smooth egg-shaped stone sits close in front of you and looks large. Further away, a small wooden object with a loop sits at the left edge, and a small dark object sits in the middle distance. A cream-coloured cylinder rests at the right edge, and a thin blue strip lies on the ledge beyond. The brown walls behind have faint carved shapes of a bowl and a glass.",
-    "to your right": "A cream-coloured cylinder lies on the ledge to your right, with a small dark object beside it. A short brown stick with a pointed end lies further along. A grey pipe runs across the bottom of the picture in the foreground. The brown ledge curves away, and the walls are dark and shadowy.",
-    "behind you": "You are looking through a tall, arched opening in brown rock. Beyond it is a pale, snowy outdoor scene. Bare and green trees stand in the distance, and a small wooden hut with a brown roof sits on the right. Snow covers the ground, with footprints in it, and small white specks fall through the air. The top of the picture is mostly pale sky.",
-    "to your left": "A silver, ridged dome sits in the front of the picture, and a dark grey rocky shape lies to its right. On the ledge behind is a small glass snow globe with a tiny green tree and a blue base. A brown log lies further back. Faint carvings of a dome shape are on the wall at the right."
+    "ahead": "Open snowy ground stretches ahead under a dark blue night sky with small white specks falling. On the left, a stack of grey rocks with snow on top sits beside a few pointed green pine trees. On the right, a long low building with a lit sign on its roof stands near a small green bush.",
+    "to your right": "Mostly brown here: a big rock wall fills the upper half, with a flat brown ledge in the middle. A short log lies on the ledge, and a grey striped mound sits at the lower right. A sliver of snow and a distant building show at the far left edge.",
+    "behind you": "You are in a dark brown, bowl-shaped space. A round glass globe with a tiny green and blue scene sits on a small stand at the left. A white egg-shaped lump sits in the middle, with a small heap of brown crumbs on the ground in front of it. Pale logs lie at the lower right and along the back wall.",
+    "to your left": "A dark brown wall fills most of the view. At the left, a low ledge holds a dark log and a few short pieces, and a stack of pale logs lies on the ground below it. A window-like opening at the right shows snow, grey stones, bare branches, and a dark blue sky with falling specks."
   },
   "made": [
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "This is a close view of mostly flat, white snow that fills most of the picture. A grey-roofed wooden stand sits at the upper left, with green shrubs and snow nearby. Bare, pale tree trunks stand in the background. A small pale ring shape sits on the snow near the middle."
+      "text": "This is mostly white snow with a small pale bump near the middle. At the upper left, a grey wooden frame with a flat top stands beside green bushes with snow on them. Grey tree trunks rise along the top, and a dim yellow light glows at the left edge under dark sky."
     },
     {
       "id": "cmy7np2hhs",
       "kind": "plant",
       "name": "three small hard seeds",
-      "text": "A weeping willow hangs over the middle of the picture, with long green drooping leaves and a brown trunk. To its right is a small pond with pale blue-green water, edged with white stones. At the left, a snowy shrub with red berries sits near the ground. Small white puffs, like seeds, lie scattered on the snow in the lower part of the picture."
+      "text": "A tall willow tree with long drooping green leaves and a dark brown trunk fills the centre. To the right, a dark blue pool sits in the snow, with a rim of grey stones. A bush with red berries sits at the upper left, and a few white specks of snow are falling."
     }
   ]
 }

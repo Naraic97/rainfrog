@@ -1,26 +1,26 @@
 {
- "t": 1798514164878,
+ "t": 1798519844961,
  "pos": {
-  "x": 6.97,
-  "z": -5.81
+  "x": 5.856210137381787,
+  "z": -4.881575451676927
  },
- "yaw": 2.265675706419477,
+ "yaw": -0.5303510927231598,
  "needs": {
-  "belly": 42.58077454480922,
-  "rest": 78.42586587258032,
-  "social": 44.31615825427524,
-  "curiosity": 75.56176698845748,
-  "comfort": 100
+  "belly": 56.0136603287953,
+  "rest": 70.03722654260612,
+  "social": 51.231857761533725,
+  "curiosity": 85.46029916008835,
+  "comfort": 99.60441811218264
  },
  "cooldowns": {
   "berrybush:pick": 1798412902988.2808,
   "greet:v332983": 1798120027069.617,
   "greet:v332984": 1798128555292.6953,
   "shallows:forage": 1798516395673.0957,
-  "wander": 1798457767455.6372,
+  "wander": 1798518338710.5823,
   "think": 1798509382777.3333,
   "workshop:workbench": 1798480082855.374,
-  "bugpatch:feed": 1798503784989.32,
+  "bugpatch:feed": 1798521326046.1638,
   "cafe:browse": 1798363176583.126,
   "greet:v332985": 1798130866265.7139,
   "greet:quill": 1798165328937.4507,
@@ -44,7 +44,7 @@
   "nook:readbook": 1798366431566.6868,
   "stray:southwest": 1798710586454.0747,
   "shore:comb": 1798224939942.2556,
-  "burrow:in": 1798513684484.8174,
+  "burrow:in": 1798521250021.347,
   "greet:v333011": 1798271519456.5881,
   "stray:northeast": 1798813133516.05,
   "greet:v333018": 1798312469179.4229,
@@ -67,62 +67,104 @@
   "greet:v333047": 1798465796551.9976,
   "greet:v333048": 1798474058583.7717,
   "greet:v333050": 1798484284726.3967,
-  "greet:v333056": 1798516458851.646
+  "greet:v333056": 1798516458851.646,
+  "mirror:gaze": 1798517967026.8828
  },
  "queue": [
   {
-   "a": "use",
-   "place": "burrow"
-  },
-  {
-   "a": "wait",
-   "minutes": 3
+   "a": "say",
+   "text": "Quill, I am glad you came by in the snow. Your fire by the deep wood, is it still lit?"
   },
   {
    "a": "think",
-   "text": "I will stay on the fur until the wind drops, then take the small strung bow and the pegs out to the deep wood to look for Quill's fire."
+   "text": "I will go in soon, my hands are cold, and the fire can wait for a calm moment."
+  },
+  {
+   "a": "touch",
+   "thing": "burrow"
+  },
+  {
+   "a": "use",
+   "place": "burrow"
   }
  ],
  "recent": [
+  "use:burrow",
+  "use:bugpatch",
+  "greet",
   "go",
+  "use:mirror",
+  "wander",
   "go",
-  "go",
-  "go",
-  "use:shallows",
-  "go",
-  "go",
-  "go"
+  "greet"
  ],
  "act": {
-  "kind": "stay",
-  "place": "burrow",
+  "kind": "greet",
+  "place": null,
   "segs": [
    {
+    "k": "walk",
+    "start": 1798519750021.347,
+    "end": 1798519751479.6802,
+    "from": {
+     "x": 5.856210137381787,
+     "z": -4.881575451676927
+    },
+    "to": {
+     "x": 4.511980992842564,
+     "z": -3.7610630657697697
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798519751479.6802,
+    "end": 1798519756286.6677,
+    "from": {
+     "x": 4.511980992842564,
+     "z": -3.7610630657697697
+    },
+    "to": {
+     "x": 9.2,
+     "z": -0.3999999999999999
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798519756286.6677,
+    "end": 1798519757286.6677,
+    "from": {
+     "x": 9.2,
+     "z": -0.3999999999999999
+    },
+    "to": {
+     "x": 10.23893689157792,
+     "z": -0.4291616122113263
+    }
+   },
+   {
     "k": "do",
-    "start": 1798513945509,
-    "end": 1798514665509,
+    "start": 1798519757286.6677,
+    "end": 1798519997286.6677,
     "at": {
-     "x": 6.97,
-     "z": -5.81
+     "x": 10.23893689157792,
+     "z": -0.4291616122113263
     },
-    "planned": 720000,
-    "use": "stay",
-    "what": "lie",
-    "place": "burrow",
-    "doing": "lying still at the back of the burrow, to get warm",
+    "planned": 240000,
+    "use": "greet",
+    "doing": "chatting with the hedgehog",
     "restores": {
-     "comfort": 15
+     "social": 35,
+     "curiosity": 10
     },
-    "cooldownKey": "burrow:in",
-    "cooldownMs": 1500000
+    "cooldownKey": "greet:v333059",
+    "cooldownMs": 10800000,
+    "visitor": "v333059"
    }
   ],
-  "start": 1798513945509,
-  "end": 1798514665509,
+  "start": 1798519750021.347,
+  "end": 1798519997286.6677,
   "intent": {
-   "a": "stay",
-   "what": "lie",
-   "said": "lying on the brown fur where I sleep, out of the cold"
+   "a": "greet"
   }
  },
  "seed": 1337,
@@ -136,16 +178,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798513564337,
-  "kind": "storm",
-  "code": 95,
-  "tempC": 0.3,
-  "rainMm": 5.91,
-  "windKmh": 35,
-  "windFrom": 233,
+  "at": 1798519736323,
+  "kind": "snow",
+  "code": 73,
+  "tempC": -0.8,
+  "rainMm": 1.12,
+  "windKmh": 31,
+  "windFrom": 250,
   "cloud": 100,
-  "day": true,
-  "humidity": 97,
+  "day": false,
+  "humidity": 99,
   "own": true
  },
  "things": [
@@ -179,7 +221,7 @@
    "z": -11.681,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798514161556,
+   "watered": 1798519802373,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -575,14 +617,14 @@
    "z": 5.26,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798514161556,
+   "watered": 1798519802373,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 140.05419289232614,
+   "grown": 140.9002605249669,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798514161556,
+   "grownAt": 1798519802373,
    "sawLook": "a small bush of thin upright shoots, too young to spare more than one or two",
    "bitten": 2
   },
@@ -1710,14 +1752,14 @@
    "z": 5.56,
    "at": 1798485273557,
    "madeAt": 1798485273557,
-   "watered": 1798514161556,
+   "watered": 1798519802373,
    "near": "the puddle",
    "from": "o121",
    "species": "elder",
    "grown": 0,
    "sodden": true,
-   "bog": 8.024444166666662,
-   "grownAt": 1798514161556,
+   "bog": 9.59133777777777,
+   "grownAt": 1798519802373,
    "cond": "ok",
    "sawLook": "bare ground where seeds were pressed in, with nothing showing"
   }
@@ -1887,12 +1929,16 @@
    "name": "Straight lines over dips"
   },
   {
+   "key": "quill and the fire by the deep wood",
+   "name": "Quill and the fire by the deep wood"
+  },
+  {
    "key": "glass bottles",
    "name": "Glass bottles"
   },
   {
-   "key": "quill and the fire by the deep wood",
-   "name": "Quill and the fire by the deep wood"
+   "key": "warmth",
+   "name": "Warmth"
   },
   {
    "key": "violet mushrooms",
@@ -1943,14 +1989,14 @@
  },
  "ate": [
   "heath",
-  "heath",
   "shallows",
   "bugpatch",
   "bugpatch",
-  "shallows"
+  "shallows",
+  "bugpatch"
  ],
  "fireAt": null,
- "chill": 55,
+ "chill": 52,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -1963,7 +2009,7 @@
   "heath",
   "lake"
  ],
- "strain": 12,
+ "strain": 6,
  "walls": [
   {
    "x": -4.16,
@@ -2013,12 +2059,12 @@
   "snail": 37
  },
  "stray": null,
- "rainAt": 1798514100592,
+ "rainAt": 1798519613850,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798513912789,
+  "at": 1798519243796,
   "words": [
-   "cold"
+   "content"
   ]
  },
  "bookRest": 0,
@@ -2026,23 +2072,22 @@
   "pack": [
    "p102",
    "p108",
-   "p87",
-   "p109"
+   "p87"
   ],
   "bed": "the tuft of brown fur",
   "damp": false,
   "read": null
  },
- "stayed": "lie",
+ "stayed": "door",
  "names": {
   "stream": "the running water"
  },
  "spaced": 1,
  "trod": {
-  "0,-1": 1798513945509,
+  "0,-1": 1798519750021.347,
   "-2,0": 1798513829896.1213,
   "1,-2": 1798512795673.0957,
-  "-1,0": 1798505658851.646,
+  "-1,0": 1798517667026.8828,
   "-1,-2": 1798495680020.539,
   "0,0": 1798474084726.3967,
   "1,-1": 1798488988847.5857,
@@ -2071,35 +2116,35 @@
  "ice": {},
  "stretched": 1,
  "paths": {
-  "at": 1798513829896.1213,
+  "at": 1798517885012.2935,
   "c": {
-   "5,-5": 0.64,
-   "4,-5": 0.64,
-   "4,-4": 0.64,
-   "3,-4": 0.56,
-   "2,-4": 0.56,
-   "2,-3": 0.56,
-   "1,-3": 0.56,
-   "0,-3": 0.56,
-   "0,-2": 0.56,
-   "-1,-2": 0.56,
-   "-2,-2": 0.56,
-   "-2,-1": 0.56,
-   "-3,-1": 0.56,
-   "-4,-1": 0.56,
-   "-5,-1": 0.56,
-   "-5,0": 0.56,
-   "-6,0": 0.56,
-   "-7,0": 0.56,
-   "-7,1": 0.56,
-   "-8,1": 0.56,
-   "-9,1": 0.56,
-   "-9,2": 0.56,
-   "-10,2": 0.56,
-   "-11,2": 0.56,
-   "-12,3": 0.56,
-   "3,-6": 0.08,
-   "3,-7": 0.08,
+   "5,-5": 0.956,
+   "4,-5": 0.956,
+   "4,-4": 0.956,
+   "3,-4": 0.798,
+   "2,-4": 0.558,
+   "2,-3": 0.638,
+   "1,-3": 0.558,
+   "0,-3": 0.558,
+   "0,-2": 0.558,
+   "-1,-2": 0.558,
+   "-2,-2": 0.558,
+   "-2,-1": 0.558,
+   "-3,-1": 0.558,
+   "-4,-1": 0.558,
+   "-5,-1": 0.558,
+   "-5,0": 0.558,
+   "-6,0": 0.558,
+   "-7,0": 0.558,
+   "-7,1": 0.558,
+   "-8,1": 0.558,
+   "-9,1": 0.558,
+   "-9,2": 0.558,
+   "-10,2": 0.558,
+   "-11,2": 0.558,
+   "-12,3": 0.558,
+   "3,-6": 0.32,
+   "3,-7": 0.24,
    "4,-7": 0.08,
    "4,-8": 0.08,
    "4,-9": 0.08,
@@ -2109,7 +2154,39 @@
    "6,-11": 0.08,
    "7,-12": 0.08,
    "7,-13": 0.08,
-   "8,-13": 0.08
+   "8,-13": 0.08,
+   "3,-3": 0.24,
+   "2,-2": 0.16,
+   "1,-2": 0.16,
+   "1,-1": 0.16,
+   "0,0": 0.16,
+   "-1,1": 0.24,
+   "-1,2": 0.16,
+   "-2,2": 0.24,
+   "-2,3": 0.08,
+   "-3,3": 0.08,
+   "-3,4": 0.08,
+   "-4,4": 0.08,
+   "-4,5": 0.08,
+   "-5,5": 0.08,
+   "2,-10": 0.08,
+   "2,-9": 0.08,
+   "2,-8": 0.24,
+   "3,-8": 0.08,
+   "0,-1": 0.08,
+   "-1,0": 0.08,
+   "-2,1": 0.08,
+   "-3,2": 0.16,
+   "0,1": 0.08,
+   "1,1": 0.08,
+   "1,0": 0.08,
+   "2,0": 0.08,
+   "2,-1": 0.08,
+   "3,-1": 0.08,
+   "3,-2": 0.08,
+   "3,-5": 0.16,
+   "2,-6": 0.08,
+   "2,-7": 0.16
   }
  },
  "skills": [
@@ -2218,7 +2295,7 @@
   {
    "key": "warmth in the burrow",
    "name": "warmth in the burrow",
-   "xp": 64,
+   "xp": 67,
    "level": 3
   },
   {
@@ -2254,13 +2331,13 @@
   {
    "key": "green shining wood in the dark",
    "name": "green shining wood in the dark",
-   "xp": 27.5,
+   "xp": 30.5,
    "level": 2
   },
   {
    "key": "wood ash",
    "name": "wood ash",
-   "xp": 24.5,
+   "xp": 27.5,
    "level": 2
   },
   {
@@ -2312,15 +2389,21 @@
    "level": 0
   },
   {
+   "key": "quill and the fire by the deep wood",
+   "name": "Quill and the fire by the deep wood",
+   "xp": 7,
+   "level": 0
+  },
+  {
    "key": "glass bottles",
    "name": "Glass bottles",
    "xp": 6,
    "level": 0
   },
   {
-   "key": "quill and the fire by the deep wood",
-   "name": "Quill and the fire by the deep wood",
-   "xp": 4,
+   "key": "warmth",
+   "name": "Warmth",
+   "xp": 3,
    "level": 0
   },
   {
@@ -2342,5 +2425,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798514172814
+ "plannedAt": 1798519858253
 }
