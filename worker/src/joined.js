@@ -5,6 +5,8 @@ import { wordOf } from './thread.js';
 import { PLACES, clearSpot, openGround, route } from '../../docs/life.js';
 import { TREES } from '../../docs/trees.js';
 import { kindOf } from '../../docs/drawn.js';
+import { fits } from './piles.js';
+import { MAX_SHELF } from './shelf.js';
 const HOLD = /\b(lashed|bound|tied|wound|wrapped|pegged|wedged|threaded|fastened|fixed|knotted|stuck|glued|pushed)\b/i, FAIL = /\b(slip(?:s|ped)|fell (?:apart|off|away)|came (?:loose|undone|apart|away)|would not (?:hold|stay|tie|bend)|did not hold|snapped|sprang (?:apart|open)|let go)\b/i;
 const BINDER = /\b(vines?|cord|twine|string|strips?|strands?|thong|rope|fib(?:re|er)s?|withy|withies|tendril|lace)\b/i, ON = /\b(pushed|wound|wrapped|tied|bound|lashed|threaded|pegged|wedged|fitted|hung|sits?|crossed)\b[^.]*\b(through|round|around|into|onto|over|to|on|in an? x|at the middle|together|crossed)\b/i;
 const bare = (n) => String(n || '').replace(/^(an?|the|some)\s+/i, '').trim(), cap = (s) => s[0].toUpperCase() + s.slice(1), cut = (s, n) => (s.length <= n ? s : s.slice(0, n).replace(/\s+\S*$/, ''));
@@ -47,7 +49,7 @@ export function joinStep(m, now) {
   o = unskin(o, now);
   o = unlooped(o);
   const W = o.workshop; if (W && W.items.some((i) => (i.done || []).some((d) => ON.test(d.now)) || (i.from === 'made' && (!i.src || i.src.by === 'unknown') && /^(button|speaker|label)$/i.test(i.name)))) o = { ...o, workshop: { ...W, items: W.items.map((i) => (i.from === 'made' && (!i.src || i.src.by === 'unknown') && /^(button|speaker|label)$/i.test(i.name) ? { ...i, src: { by: 'apart', how: APART }, note: i.note || { button: 'A round push button. It goes down and does not come up again by itself.', speaker: '', label: 'A bit of stuck-on paper. The print on it says: THIS IS A RAIN FROG IN THE WILD.' }[i.name.toLowerCase()] } : apart(i))) } };
-  return setOutside(o, now);
+  return setOutside(backOnShelf(o, now), now);
 }
 // what is big enough to crouch under does not go on a bench: it stands outside, by the workshop
 // What it is goes by, and not where it came from: a hoof off a dead tree is a hoof, and stays on the shelf where he put it
@@ -61,6 +63,12 @@ export function standFor(m, near, r = 1.4) {
   return best || clearSpot({ x: near.x + 3, z: near.z });
 }
 const SPOTS = [['pond', 'by the pond, where the drips can be heard'], ['berrybush', 'by the berry bush'], ['log', 'by the old log']];
+// Small things that were once taken for a tree or a log, by the last word of their name, and stood outside: back on the shelf where he had put them, just as they are
+export function backOnShelf(m, now) {
+  const W = m.workshop, lost = W ? (m.out || []).filter((o) => /^o\d/.test(o.id || '') && /\b(shelter|boulder|hut|log|bench|tree)$/i.test(o.name || '') && !tooBig(o) && SPOTS.some(([p, at2]) => o.place === p && o.at2 === at2)) : []; let o = m;
+  for (const i of lost) { if (!fits(o.workshop.items, MAX_SHELF, i)) break; const { x, z, y, place, at2, leftAt, seen, ...it } = i, n = o.workshop.nextId || 1; o = { ...o, out: o.out.filter((x) => x !== i), workshop: { ...o.workshop, nextId: n + 1, items: [...o.workshop.items, { ...it, id: `o${n}`, at: now, where: 'shelf', looked: 0, ignored: 0 }] } }; }
+  return o;
+}
 export function setOutside(m, now) {
   const W = m.workshop, big = W ? W.items.filter((i) => tooBig(i) && ['bench', 'shelf'].includes(i.where)) : [], stray = (m.out || []).filter((o) => kindOf(o.name) === 'slab' && o.place === 'workshop'); if (!big.length && !stray.length) return m;
   let o = { ...m, out: (m.out || []).filter((x) => !stray.includes(x)), ...(W ? { workshop: { ...W, items: W.items.filter((i) => !big.includes(i)) } } : {}) };
