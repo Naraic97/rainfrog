@@ -43,6 +43,13 @@ export const COVERS = [
   [/brief history of forestry/i, '#2f5a3c', 0.18, TREE],
   [/cultivation and manufacture of tea/i, '#5b7f3a', 0.17, LEAF],
   [/getting gold/i, '#26304e', 0.15, PEAKS],
+  [/philosophy of the weather/i, '#8794a0', 0.17, WATER],
+  [/nut culturist/i, '#7a4e2c', 0.15, TREE],
+  [/disease in plants/i, '#4a5a44', 0.15, LEAF],
+  [/coal, and what we get from it/i, '#232326', 0.13, PEAKS],
+  [/elements of agricultural chemistry/i, '#5c2f4c', 0.16, ROOT],
+  [/common minerals and rocks/i, '#8a4a36', 0.13, PEAKS],
+  [/marvels of scientific invention/i, '#23555a', 0.15, WHEEL],
 ];
 // how thick each is as it is drawn, shut (the first two came in the Christmas parcel)
 export const thickOf = (name) => (/camp-lore/i.test(name) ? 0.2 : (COVERS.find(([re]) => re.test(name)) || [0, 0, 0.12])[2]);

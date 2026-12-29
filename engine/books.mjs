@@ -62,6 +62,13 @@ export const NIGHT_BOOKS = [
   { id: 48874, title: 'A Brief History of Forestry', by: 'B. E. Fernow', kind: 'a book about how people in many lands cut down their woods and learnt to grow them again' },
   { id: 52925, title: 'The Cultivation and Manufacture of Tea', by: 'Edward Money', kind: 'a how-to book about growing tea bushes in hot lands and drying the leaves' },
   { id: 43027, title: 'Getting Gold', by: 'J. C. F. Johnson', kind: 'a how-to book about looking for gold in rock and river sand' },
+  { id: 33429, title: 'The Philosophy of the Weather', by: 'T. B. Butler', kind: 'an old book about clouds, wind and rain, and how to tell what weather is coming' },
+  { id: 37968, title: 'The Nut Culturist', by: 'Andrew S. Fuller', kind: 'a how-to book about growing trees that bear nuts' },
+  { id: 39011, title: 'Disease in Plants', by: 'H. Marshall Ward', kind: 'a book of facts about what makes plants ill, and how it shows' },
+  { id: 33165, title: 'Coal, and What We Get from It', by: 'Raphael Meldola', kind: 'a book of facts about coal, a black stone that burns, and what comes out of it' },
+  { id: 24931, title: 'Elements of Agricultural Chemistry', by: 'Thomas Anderson', kind: 'a book of facts about what soil, dung and plants are made of' },
+  { id: 49271, title: 'Common Minerals and Rocks', by: 'William O. Crosby', kind: 'a book of lessons about stones, and how water, ice and fire shape the land' },
+  { id: 38045, title: 'Marvels of Scientific Invention', by: 'Thomas W. Corbin', kind: 'a book about clever machines people have made, some of them for fighting' },
 ];
 const words = (s) => [...new Set(String(s || '').toLowerCase().replace(/[^a-z ]+/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !/^(the|and|for|with|tale|book|story)$/.test(w)).map((w) => w.replace(/s$/, '')))];
 export const bookOf = (id) => [...GIFT_BOOKS, ...NIGHT_BOOKS, ...SHELF].find((b) => String(b.id) === String(id)) || null;
