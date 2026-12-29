@@ -107,6 +107,11 @@ const COVERS = [
   [/manures and the principles of manuring/i, '#4a3426', 0.18, ROOT],
   [/short history of english agriculture/i, '#6a2436', 0.18, GRAIN],
   [/tobacco; its history/i, '#8f6a2c', 0.18, LEAF],
+  [/seasoning of wood/i, '#a99455', 0.15, TREE],
+  [/grasses: a handbook/i, '#7d9a5c', 0.12, GRAIN],
+  [/geological history of plants/i, '#4c5f70', 0.16, LEAF],
+  [/distillation of alcohol/i, '#94502f', 0.14, GRAIN],
+  [/preparation of plantation rubber/i, '#2c3d33', 0.17, TREE],
 ];
 export function drawThing(THREE, name, { lump, shadeIt, smooth, branch }, model = null) {
   const kind = kindOf(name); if (!kind) return null; if (kind.startsWith('found:')) return drawFound(THREE, kind.slice(6), name, { lump, shadeIt, smooth, branch }); if (kind.startsWith('shaped:')) return model && model.since ? null : drawShaped(THREE, shapeOf(name), { lump, shadeIt, smooth }, model); const g = new THREE.Group();

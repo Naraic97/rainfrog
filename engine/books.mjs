@@ -41,6 +41,11 @@ export const NIGHT_BOOKS = [
   { id: 27274, title: 'Manures and the Principles of Manuring', by: 'Charles Morton Aikman', kind: 'a book of facts about what feeds the soil, and why plants need it' },
   { id: 16594, title: 'A Short History of English Agriculture', by: 'W. H. R. Curtler', kind: 'a book about how farming changed in one far country over hundreds of years' },
   { id: 24471, title: 'Tobacco; Its History', by: 'E. R. Billings', kind: 'a book about one plant, tobacco, and the people who grew and smoked it' },
+  { id: 26598, title: 'Seasoning of Wood', by: 'J. B. Wagner', kind: 'a how-to book about drying wood so that it does not split or warp' },
+  { id: 47898, title: 'Grasses: A Handbook', by: 'H. Marshall Ward', kind: 'a field book for telling grasses apart, by their leaves, stems and seeds' },
+  { id: 51021, title: 'The Geological History of Plants', by: 'Sir John William Dawson', kind: 'a book about plants of long ago, found as marks in stone' },
+  { id: 46377, title: 'The Distillation of Alcohol', by: 'F. B. Wright', kind: 'a how-to book about making strong drink out of grain, roots and fruit, with metal vessels' },
+  { id: 35510, title: 'The Preparation of Plantation Rubber', by: 'Sidney Morgan', kind: 'a book of facts about rubber, which is made from the milk of a tree in hot lands' },
 ];
 const words = (s) => [...new Set(String(s || '').toLowerCase().replace(/[^a-z ]+/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !/^(the|and|for|with|tale|book|story)$/.test(w)).map((w) => w.replace(/s$/, '')))];
 export const bookOf = (id) => [...GIFT_BOOKS, ...NIGHT_BOOKS, ...SHELF].find((b) => String(b.id) === String(id)) || null;
