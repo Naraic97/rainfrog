@@ -916,8 +916,11 @@ export const BENCH = shedWorld(-0.1, -0.62);
 const SHED_MOUTH = shedWorld(0, -2.35);
 export const inBay = (p) => { const l = shedLocal(p); return Math.abs(l.x) < 0.95 && l.z > -SHED.hd && l.z < 0.2; };
 export const atBench = (p) => dist(p, BENCH) < 0.5;
-const BESIDE = { log: wide(12.69, -1.74), berrybush: wide(8.84, 5.05), workshop: BENCH };
+const BESIDE = { log: wide(12.84, -1.46), berrybush: wide(8.84, 5.05), workshop: BENCH };
 const FACES = { workshop: shedWorld(-0.1, 1) }; // what he is turned to there, where it is not the middle of the place
+const BLOCK = Object.fromEntries(['shrine', 'mailbox'].map((id) => [id, stands(id, 0.9)])); // what stands there is a little way behind the spot he uses it from
+// what he is turned to while he does something: what he has walked up to, and not the way he happened to come
+const turnedTo = (seg) => seg.face || (BESIDE[seg.place] && dist(seg.at, BESIDE[seg.place]) < 0.4 ? FACES[seg.place] || PLACES[seg.place] : atBench(seg.at) ? FACES.workshop : Object.keys(BLOCK).filter((id) => dist(seg.at, PLACES[id]) < 0.4).map((id) => BLOCK[id])[0] || null);
 const TOP = { hill: wide(10.85, 1.81) }; // looking out from the hill is done from the top of it
 export const standAt = (place) => BESIDE[place] || TOP[place] || PLACES[place];
 const LUMPS = [{ x: PLACES.log.x, z: PLACES.log.z, r: 1.42 }, { x: PLACES.berrybush.x, z: PLACES.berrybush.z, r: 1.5 }, { ...stands('shrine', 0.9), r: 0.86 }, { ...stands('radio', 0.9), r: 0.86 }, { ...stands('mailbox', 0.9), r: 0.86 },
@@ -1562,7 +1565,7 @@ function stroll(seg, now, seed) {
     const env = smooth(0, 5, tt) * (1 - smooth(dur - 5, dur, tt));
     return { x: Math.sin(tau * 0.42 + p1) * R * env, z: Math.cos(tau * 0.33 + p2) * R * env, tau };
   };
-  const thing = seg.face || (BESIDE[seg.place] && dist(seg.at, BESIDE[seg.place]) < 0.4 ? FACES[seg.place] || PLACES[seg.place] : atBench(seg.at) ? FACES.workshop : null), near = (q) => (thing ? { ...q, x: q.x * 0.3, z: q.z * 0.3 } : q); // busy with something in front of him, he keeps to it
+  const thing = turnedTo(seg), near = (q) => (thing ? { ...q, x: q.x * 0.3, z: q.z * 0.3 } : q); // busy with something in front of him, he keeps to it
   const o = near(at(t));
   const o2 = near(at(t + 0.4));
   const vx = (o2.x - o.x) / 0.4, vz = (o2.z - o.z) / 0.4;
@@ -1741,7 +1744,7 @@ export function pose(state, now) {
     return { ...base, x: seg.from.x + dx * f, z: seg.from.z + dz * f, yaw: Math.atan2(dx, dz), mode: 'walk', label: where ? `walking to ${where}` : 'walking', text: null, sleeping: false, speed: Math.min(SPEED, Math.hypot(dx, dz) / Math.max(1, (seg.end - seg.start) / 1000)) };
   }
   const prevWalk = [...a.segs].reverse().find((g) => g.k === 'walk' && g.end <= seg.start);
-  const by = seg.face || (BESIDE[seg.place] && dist(seg.at, BESIDE[seg.place]) < 0.4 ? FACES[seg.place] || PLACES[seg.place] : atBench(seg.at) ? FACES.workshop : null); // turned to what he has walked up to
+  const by = turnedTo(seg); // turned to what he has walked up to
   const yaw = by ? Math.atan2(by.x - seg.at.x, by.z - seg.at.z) : prevWalk ? Math.atan2(prevWalk.to.x - prevWalk.from.x, prevWalk.to.z - prevWalk.from.z) : state.yaw || 0;
   const modes = { sleep: 'sleep', feed: 'catch', think: 'think', lookout: 'look', say: 'talk', wait: 'sit', nap: 'nap', browse: 'type', mail: 'reach', soak: 'soak', swim: 'swim', sitbench: 'bench', readbook: 'readbook', forage: 'catch', grub: 'dig', comb: 'dig', rootle: 'dig', wade: 'look', onice: 'look', dip: 'soak', pick: 'pick', gather: 'gather', smell: 'smell', tinker: 'tinker', workbench: 'tinker', work: 'tinker', offerings: 'smell', listen: 'think', read: 'readsign', dig: 'dig', gaze: 'mirror', greet: 'talk', play: 'play' };
   const out = {
