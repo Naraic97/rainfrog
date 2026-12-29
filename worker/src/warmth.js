@@ -29,6 +29,7 @@ export function feel(sim, m, now) {
   else if (hot(p)) { f += 12; why.hot = 1; }
   else if (!shed) { const l = leeOf(m, p); if (l) { why.lee = l.k; f += ((Number(w.windKmh) || 0) / 13) * l.k; } if (['rain', 'storm', 'snow'].includes(w.kind)) f -= (w.kind === 'storm' ? 3.5 : 2) * (1 - Math.max(keptOff(m, p), 0.7 * keepsOff(m))); } // a hat keeps the wet off his head and back, and not off his feet
   else if (life.inShed(p)) { why.draught = ((Number(w.windKmh) || 0) / 13) * 0.4 * (1 - workshopCover(m)); f -= why.draught; } // three walls and a roof: what comes in at the open front
+  if (home && life.guestIn(sim, now)) { f += 0.8; why.company = 1; } // a warm-blooded somebody in a small room
   if (roof) { f += 1; why.roof = roof.under; } // dry earth, and no wind
   if (now - (m.dipAt || 0) < 25 * 60_000) f -= 3; if ((m.pack || []).some((i) => WRAP.test(i.name || '') && wetOf(i) < 45)) { f += 3; why.wrap = 3; }
   { const n = Math.min(3, (m.pack || []).filter((i) => BITS.test(i.name || '') && (!isHat(i) || isWorn(i)) && wetOf(i) < 45).length); if (n) { f += n * 0.8; why.bits = n; } }
@@ -197,6 +198,7 @@ export function warmthLines(sim, m, now) {
   if (x.why.wrap && x.t < 12) out.push('What you have round your shoulders keeps the wind off your back.');
   if (x.why.mouth && x.deep - x.f > 2) out.push(`You are in the mouth of your burrow, and the cold${life.windWord(sim.weather) ? ' and the wind come' : ' comes'} in on you there. Further in it is stiller, and not so cold.`);
   if (x.home && !x.why.mouth && x.t < 12) out.push(x.why.bed >= 2.8 ? 'What lies on the floor where you sleep is dry, and you do not feel the cold of the earth through it.' : x.why.bed >= 1.2 ? 'What lies on the floor where you sleep is dry. It takes the worst of the cold off you, and some still comes up through it.' : x.why.bed ? 'There is something soft and dry on the floor where you sleep. One small part of your belly is warm on it, and the rest is on the cold earth.' : wetUnder(m) ? 'What lies on the floor where you sleep is wet, and the cold comes up through it into your belly.' : 'The floor where you sleep is bare earth, and you feel the cold of it coming up into your belly.');
+  if (x.why.company && !x.why.mouth && x.t < 10) out.push('With Quill in here the air is a little less cold than it was.');
   if (x.home && !x.why.mouth && x.f < 5.5) out.push(`It is cold in your home.${x.why.door ? '' : ' You can feel the air moving in at the open door.'}`);
   if (x.home && !x.why.mouth && v < WARMED && clamp((x.f + 4) * 6.25) < WARMED) out.push('Even after lying still, this spot may not get you properly warm in this weather. The burrow keeps the wind off, but it does not make heat by itself.');
   if (m.night && m.night.bad && now - m.night.at < 3 * H) out.push('You slept badly last night because of the cold.');

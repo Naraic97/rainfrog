@@ -1,28 +1,28 @@
 {
-  "at": 1798555934356,
-  "x": 10.9,
-  "z": 6.56,
-  "yaw": 0.16,
-  "near": "the berry bush",
+  "at": 1798563098520,
+  "x": 6.97,
+  "z": -5.81,
+  "yaw": 2.27,
+  "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "Ahead there is a snowy slope that rises toward a pale grey sky. A large green bush with snow on it sits at the left edge, and a few bare pale trees stand on the right. A small dark green bush is far off in the middle.",
-    "to your right": "To the right, a row of small snow-covered evenly spaced cone-shaped evergreens climbs a white hill. A willow with long green hanging branches stands beside a pale pond with a green rim. At the right edge is a tan building with a snowy roof, and a pale mountain sits behind it.",
-    "behind you": "Behind you, a snowy hill rises on the right under a pale sky. In the middle, a green and white mound sits near a row of small buildings and bare trees. Pale grey oval shapes are scattered on the snow in the foreground, and a snowy mountain shows far to the left.",
-    "to your left": "To the left, a snowy slope falls away in the foreground. A large green bush with snow on its leaves fills the right side, with round red and purple dots on it. Bare brown trees stand far off on the left under a pale grey sky."
+    "ahead": "A rounded grey-brown stone with a dark top sits in front of a pale, smooth lump. A grey tube lies diagonally on the right, and a small wooden bowl rests on a ledge at the left. Faint carved shapes, including a goblet and some triangles, are scratched into the brown wall behind.",
+    "to your right": "A pile of pale rolled cylinders lies on the ground in the middle. A grey stick rests at the left edge, and a flat, smooth grey shape sits at the right edge. A small brown stick lies on a ledge further back, with carved marks on the wall beside it.",
+    "behind you": "Through a stone archway you can see outside, where a snowy hill rises under a dark blue night sky with small white dots like falling snow. A small green pine stands on the left, and a brown wooden hut with a dark roof is on the right. Brown rock walls frame the view, and a grey flat stone lies at the bottom left.",
+    "to your left": "A large reddish-brown rounded stone sits at the left, and a dark, crumpled black lump lies on the ground at the right. On a ledge further back is a glass dome with a tiny green tree and white snow inside. A brown log rests on the same ledge."
   },
   "made": [
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "This is a close view of snowy ground that fills most of the picture. A small pale mound and a tiny round pebble lie in the open snow. At the top left is a grey stone block with a flat top, and a few green tufts poke through the snow on the slope behind."
+      "text": "Mostly snowy ground fills the picture, with a small pale ring lying near the middle. At the upper left, a grey stone block holds a dark dome and a glowing lamp, and bare grey tree trunks stand behind. Two snow-dusted green shrubs sit on the snowy slope, under a dusky blue sky."
     },
     {
       "id": "cmy7np2hhs",
       "kind": "plant",
       "name": "three small hard seeds",
-      "text": "A willow tree with long, drooping green branches fills the middle and right of the picture. Beside it is a pool with a pale stone rim, and its edge is green. At the top left, a round brown bundle sits next to some snowy green bushes with red and purple dots, on snow marked with small tracks."
+      "text": "A tall willow-like plant with long, thin green leaves hangs down across the middle of the picture. Snowy ground surrounds it, with a snow-covered green shrub at the back left. A blue-grey patch of water or ice lies at the right."
     }
   ]
 }

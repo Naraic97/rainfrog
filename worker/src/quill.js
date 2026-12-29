@@ -20,6 +20,7 @@ import { stageOf } from './shelf.js';
 import { kindOf } from './weathering.js';
 import { quillMerry, phaseOf as drunkPhase } from './brew.js';
 import { plan as planMake, line as makeLine, flopLine, gatherText, makeText, handmade, canGive, TOOLS } from './quillmake.js';
+import { coldFacts, INSIDE, insideOf, settleTalk, isCold, atDoor, shiverOf } from './guest.js';
 import { knowsHow, waysLine, learningPublic } from './quilllearn.js';
 
 export const QUILL = 'Quill';
@@ -178,6 +179,7 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
     frogNews(m) ? `What the frog has been trying with its hands lately, as far as you know: ${frogNews(m)}` : '',
     quillTrip(q, now), merryLine(q, now),
     (q.did || []).length ? `What you have really been doing, newest last:\n${didLines(q, Math.max(3, Math.min(6, q.did.filter((d) => d.at > (q.mulledAt || 0)).length))).map((x) => `- ${x}`).join('\n')}` : `What has happened on your rounds since you last stopped to think: ${whatHappened(sim, now).join('; ')}.`,
+    isCold(q) ? 'You are cold right through, and shivering.' : '',
     coldNose(m, now),
     q.camp && q.camp.home ? '' : homeLine(q),
     ownLine(q),
@@ -251,6 +253,7 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
   const has = [...(q.finds || []).filter((f) => !handmade(f.name, f.note)), ...(q.things || []).filter(canGive)].slice(-6), canGift = canGift0 && has.length > 0; // what he could give, and nothing else
   // good friends, a chance at any visit (certain once they are the best of friends): the moment he says he would like to stay
   const staying = !at && !q.stay && q.bond >= STAY_MIN_BOND && q.talks.length >= 3 && (q.bond >= STAY_SURE_BOND || life.rnd(sim.seed, now, 91) < 0.35);
+  const chilled = !at && (isCold(q) || atDoor(q)); // the frog can see him shiver, or has him standing at the door
   const system = [
     `Write a short conversation between two small animals who are becoming friends: ${q.name} the hedgehog (gruff and shy, warm underneath, a life of its own in the hedgerow) and ${m.name || 'the rain frog'} the rain frog (round, gentle, curious, lives on a little island).`,
     mind.NAIVE.replace('this island', 'their little corner of the world') + ' Neither of them knows human words or ideas they have not met.',
@@ -268,6 +271,7 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
     'TOPIC: <what they mostly talked about, 2 to 5 words>',
     ...(q.camp && (!q.camp.known || (q.camp.home && !q.camp.known.moved)) ? [TOLD] : []),
     ...(staying ? ['STAY: yes'] : []),
+    ...(chilled ? [INSIDE] : []),
     ...(canGift ? [`GIFT: <what Quill gives the frog, by its name: only one of these, which he really has: ${has.map((x) => x.name).join('; ')}. Or none> | <one sentence about it>`] : []),
   ].join('\n');
   const user = [...whisperLines(m.quill, now), 
@@ -294,7 +298,8 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
     (q.things || []).some((t) => t.made) ? `Things Quill has made: ${q.things.filter((t) => t.made).slice(-3).map((t) => t.name).join(', ')}.` : '',
     q.talks.length ? `Last time they talked about ${q.talks.at(-1).topic}.` : 'They have only just met.',
     weatherLine(sim),
-    `How the frog is just now: ${life.feelingShown(sim)}${life.coldOf(sim) ? '' : ', and warm enough, so he does not say that he is cold'}. Quill has his spines and his fat, and the cold matters to him only for what it does to slugs and beetles.`,
+    `How the frog is just now: ${life.feelingShown(sim)}${life.coldOf(sim) ? '' : ', and warm enough, so he does not say that he is cold'}.${isCold(q) ? '' : ' Quill has his spines and his fat, and the cold matters to him only for what it does to slugs and beetles.'}`,
+    ...(chilled ? coldFacts(sim, m) : []),
     'Write the conversation.',
   ].filter(Boolean).join('\n');
   const res = await ask(system, user, env, fetchFn, { feature: 'quill', job: 'quill talk', room: TALK_ROOM });
@@ -329,7 +334,7 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
       out.events = [...out.events, { t: now + 2, kind: 'talk', label: `${q.name} brought it ${t.gift.name}`, text: null }].slice(-KEEP_EVENTS);
     }
   }
-  return out;
+  return chilled ? settleTalk(out, talk, insideOf(res.text, t.lines), now) : out;
 }
 
 export function quillPublic(m, now) {
@@ -340,7 +345,7 @@ export function quillPublic(m, now) {
     quill: {
       name: q.name, bond: Math.round(q.bond), stage: stageOf(q.bond), shelf: (q.shelf || []).length, things: (q.things || []).slice(-8).map((t) => ({ name: t.name, note: t.note })), read: (q.read || []).slice(-3).map((r) => ({ at: r.at, title: r.title })), journal: (q.journal || []).slice(-3).map((j) => ({ at: j.at, text: j.text })), plan: q.plan ? q.plan.text : null, stay: q.stay ? q.stay.state : null, home: life.quillLives(q), interests: q.interests.slice(0, 8), thought: q.thoughts.at(-1) || null, thoughts: q.thoughts.slice(-8), watched: (q.watched || []).slice(-3), waiting: (q.inbox || []).length,
       learning: learningPublic(q), doing: q.doing || null, did: (q.did || []).slice(-10), den: q.den || 1, built: (q.built || []).map((b) => ({ kind: b.kind, use: b.use, side: b.side, n: b.n, how: b.how, at: b.at, ...(b.up ? { up: true } : {}), ...(b.lean ? { lean: true } : {}) })), denAt: life.quillDen(1337, q.stay && q.stay.state === 'settled' ? q.stay.home : null), fat: Math.round(q.fat ?? 45), ...campPublic(q), ...nestPublic(q),
-      merry: quillMerry(q, now),
+      merry: quillMerry(q, now), shiver: shiverOf(q),
       trip: q.trip && tripPhase(q.trip, now) && now - q.trip.at > 28 * 60_000 ? { good: !!q.trip.good } : null,
       reply: q.reply || null, replies: (q.replies || []).slice(-4), activity: life.quillAt(now, 1337, { home: homeOf(m), doing: q.doing }).label, talk: last, talks: q.talks.slice(-5).map((t) => ({ at: t.at, topic: t.topic, shared: t.shared, gift: t.gift, lines: t.lines })), gifts: q.gifts,
     },

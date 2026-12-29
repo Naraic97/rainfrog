@@ -4,16 +4,12 @@
    "key": "friction fire",
    "name": "friction fire",
    "strength": 4,
-   "why": "the smoke is real but has not yet held a red point; next I try fine shavings as tinder, then a steady spin",
+   "why": "the smoke is real but has not held a red point yet; next is a long steady spin with more dust, then a breath on any red point (since wake 134; last thing you did about it: spun the oak dust with the small strung bow, earlier today)",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 189,
-   "mentions": 56,
+   "last": 190,
+   "mentions": 57,
    "history": [
-    [
-     150,
-     4
-    ],
     [
      151,
      4
@@ -169,6 +165,10 @@
     [
      189,
      4
+    ],
+    [
+     190,
+     4
     ]
    ]
   },
@@ -176,11 +176,11 @@
    "key": "quill and the fire by the deep wood",
    "name": "Quill and the fire by the deep wood",
    "strength": 3,
-   "why": "a friend close by, and I still want to ask him about his fire and the violet mushrooms",
+   "why": "a friend close by, and I still want to ask him about his fire and the violet mushrooms (since wake 183; last thing you did about it: called near his nest, no answer, earlier)",
    "first": 183,
    "firstAt": "2026-12-29 00:49 UTC",
-   "last": 189,
-   "mentions": 7,
+   "last": 190,
+   "mentions": 8,
    "history": [
     [
      183,
@@ -209,6 +209,10 @@
     [
      189,
      3
+    ],
+    [
+     190,
+     3
     ]
    ]
   },
@@ -216,14 +220,18 @@
    "key": "fine shavings for tinder",
    "name": "fine shavings for tinder",
    "strength": 3,
-   "why": "the book says thin curls catch better than crumbs, and the pale stick is light enough to shave",
+   "why": "the book says thin curls catch better than crumbs, and the pale stick is light enough to shave (since wake 189; last thing you did about it: shaved curls from the pale stick, earlier today)",
    "first": 189,
    "firstAt": "2026-12-29 14:54 UTC",
-   "last": 189,
-   "mentions": 1,
+   "last": 190,
+   "mentions": 2,
    "history": [
     [
      189,
+     3
+    ],
+    [
+     190,
      3
     ]
    ]
@@ -320,16 +328,12 @@
    "key": "violet mushrooms",
    "name": "violet mushrooms",
    "strength": 2,
-   "why": "waiting for Quill to say which are safe; I am not sure I understood his answer",
+   "why": "waiting for Quill to say which are safe; I am not sure I understood his answer (since wake 117; last thing you did about it: asked Quill once, wake 186)",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 189,
-   "mentions": 62,
+   "last": 190,
+   "mentions": 63,
    "history": [
-    [
-     139,
-     2
-    ],
     [
      140,
      2
@@ -485,6 +489,74 @@
     [
      189,
      2
+    ],
+    [
+     190,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "warmth",
+   "name": "Warmth",
+   "strength": 2,
+   "why": "the brown fur at the back of the burrow keeps the cold off my belly (since wake 184; last thing you did about it: lay on the brown fur, earlier)",
+   "first": 184,
+   "firstAt": "2026-12-29 04:50 UTC",
+   "last": 190,
+   "mentions": 7,
+   "history": [
+    [
+     184,
+     2
+    ],
+    [
+     185,
+     2
+    ],
+    [
+     186,
+     2
+    ],
+    [
+     187,
+     2
+    ],
+    [
+     188,
+     2
+    ],
+    [
+     189,
+     2
+    ],
+    [
+     190,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "cold",
+   "name": "Cold",
+   "strength": 2,
+   "why": "it sends me back to the burrow, and the bow stays damp in it (since wake 187; last thing you did about it: rested in the burrow, earlier)",
+   "first": 187,
+   "firstAt": "2026-12-29 10:52 UTC",
+   "last": 190,
+   "mentions": 3,
+   "history": [
+    [
+     187,
+     2
+    ],
+    [
+     188,
+     2
+    ],
+    [
+     190,
+     2
     ]
    ]
   },
@@ -554,42 +626,6 @@
      182,
      2
     ],
-    [
-     184,
-     2
-    ],
-    [
-     185,
-     2
-    ],
-    [
-     186,
-     2
-    ],
-    [
-     187,
-     2
-    ],
-    [
-     188,
-     2
-    ],
-    [
-     189,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "warmth",
-   "name": "Warmth",
-   "strength": 2,
-   "why": "the brown fur at the back of the burrow keeps the cold off my belly",
-   "first": 184,
-   "firstAt": "2026-12-29 04:50 UTC",
-   "last": 189,
-   "mentions": 6,
-   "history": [
     [
      184,
      2
@@ -721,21 +757,17 @@
    ]
   },
   {
-   "key": "cold",
-   "name": "Cold",
+   "key": "bramble windbreak",
+   "name": "Bramble windbreak",
    "strength": 2,
-   "why": "it sends me back to the burrow, and the bow stays damp in it",
-   "first": 187,
-   "firstAt": "2026-12-29 10:52 UTC",
-   "last": 188,
-   "mentions": 2,
+   "why": "Quill talked about it",
+   "first": 189,
+   "firstAt": "2026-12-29 16:54 UTC",
+   "last": 189,
+   "mentions": 1,
    "history": [
     [
-     187,
-     2
-    ],
-    [
-     188,
+     189,
      2
     ]
    ]
@@ -3476,16 +3508,12 @@
    "key": "hedgehogs",
    "name": "hedgehogs",
    "strength": 1,
-   "why": "good company; I still want to know how they live in the dark",
+   "why": "good company; I still want to know how they live in the dark (since wake 53; last thing you did about it: chatted with this one, now)",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 189,
-   "mentions": 119,
+   "last": 190,
+   "mentions": 120,
    "history": [
-    [
-     143,
-     2
-    ],
     [
      144,
      2
@@ -3640,6 +3668,10 @@
     ],
     [
      189,
+     1
+    ],
+    [
+     190,
      1
     ]
    ]
@@ -5485,25 +5517,15 @@
   {
    "text": "Shave thin dry curls off the pale stick with the flint flake, and pack them under the notch of the rough peg.",
    "first": 189,
-   "last": 189
-  },
-  {
-   "text": "Lay the small strung bow and the flat mat of oak leaves on the bedding at the back, beside the brown fur.",
-   "first": 189,
-   "last": 189
+   "last": 190
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
    "first": 185,
-   "last": 189
+   "last": 190
   }
  ],
  "pastWants": [
-  {
-   "text": "to feel whether the charcoal streaks on the crude clay pot have set",
-   "first": 119,
-   "last": 129
-  },
   {
    "text": "to find out how a tortoise stays under water",
    "first": 126,
@@ -5598,6 +5620,11 @@
    "text": "Lay the small strung bow on the floor at the back of the burrow, out of the draught, to dry.",
    "first": 188,
    "last": 188
+  },
+  {
+   "text": "Lay the small strung bow and the flat mat of oak leaves on the bedding at the back, beside the brown fur.",
+   "first": 189,
+   "last": 189
   }
  ]
 }
