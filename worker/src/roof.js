@@ -3,7 +3,7 @@
 // bundles of reeds or slabs of bark laid to shed it, a stick set under what is sagging to hold it (which stops no water). Nobody tells him any of this: he sees and feels what happens.
 import * as life from '../../docs/life.js';
 import { kindOf, wetOf } from './weathering.js';
-import { isSoft, whereIn } from './bedding.js';
+import { isSoft, whereIn, bulkOf, isFur } from './bedding.js';
 import { learn } from './mend.js';
 const H = 3600_000, r3 = (v) => Math.round(v * 1000) / 1000, clamp = (v) => Math.max(0, Math.min(1, v)), KEEP = 400;
 // how wet the earth has to be for each: 1 a dark patch, 2 it drips, 3 it sags
@@ -55,12 +55,24 @@ export function roofStep(sim, m, now) {
 const HOW = ['dry', 'a dark wet patch in it', 'water coming through and dripping', 'sagging, with water coming through'];
 
 // ---------- what he sees, hears and feels ----------
+// Interior lining only works while it is dry, and cannot be made out of an unlimited supply.
+export const liningWarmth = m => Math.min(3, Math.max(0, (m.roof?.lining || 0) * (1 - (m.roof?.damp || 0))));
+export function lineWall(m, req, items, here, now) {
+  const said = String(req.intent || '');
+  if (!life.inHome(here) || life.inMouth(here) || !/\b(?:line|lining|pad|insulat\w*|pack)\b/i.test(said) || !/\b(?:interior|inside|inner|back)\s+(?:earth\s+)?walls?\b|\bwalls?\s+(?:of|in)\s+(?:the |my )?burrow\b/i.test(said) || /\b(?:not|never|if|might)\b/i.test(said)) return null;
+  const R = {...(m.roof || {damp:0, at:now, snow:m.snow?.deep||0, seen:0})};
+  const material = items.find(i => isSoft(i) && !i.wearing && !i.dear && !i.sewn && wetOf(i)<45);
+  if (!material) return {used:[],made:[],edit:{},got:false,fact:'Nothing dry and soft in his hands would stay packed against the earth.'};
+  if ((R.lining||0)>=3) return {used:[],made:[],edit:{},got:false,fact:'The wall was lined already. The rest would not hold there.'};
+  R.lining = r3(Math.min(3,(R.lining||0)+bulkOf(material)*(isFur(material)?1.2:.65)));
+  return {used:[material.id],made:[],edit:{},roof:R,got:true,fact:'He pressed the dry soft material into the inside wall, until it held. The earth no longer met his back there.'};
+}
 export const roofChill = (m) => [0, 0.5, 1.5, 2.2][(m.roof && m.roof.stage) || 0];
 const laid = (R) => [R.clay > 0.05 && 'clay pressed over the top', R.mud > 0.05 && 'mud pressed over the top', R.reeds > 0.05 && 'reeds laid over the top', R.bark > 0.05 && 'slabs of bark laid over the top', R.leaves > 0.05 && 'leaves and grass spread over the top', R.prop && 'a stick stood under the back of the roof'].filter(Boolean);
 export function roofWords(m) {
   const R = m.roof; if (!R) return ''; const s = R.stage || 0, on = laid(R);
   const now = s === 3 ? 'The roof at the back hangs low, dark and heavy with water, and drops come off it one after another.' : s === 2 ? 'Water comes through the roof at the back and drips where you sleep.' : s === 1 ? 'There is a dark wet patch in the roof at the back, over where you sleep.' : '';
-  return [now, s === 3 && R.prop ? 'The stick under it holds it from coming lower.' : '', on.length ? `You have ${on.join(', ')}.` : ''].filter(Boolean).join(' ');
+  return [now, s === 3 && R.prop ? 'The stick under it holds it from coming lower.' : '', on.length ? `You have ${on.join(', ')}.` : '', R.lining > 0 ? 'There is soft material packed against the inside wall.' : ''].filter(Boolean).join(' ');
 }
 export function roofLines(sim, m, now) {
   const p = life.pose(sim, now); if (p.sleeping || !life.inHome(p)) return []; const words = roofWords(m); return words ? [words] : [];
