@@ -15,7 +15,7 @@ const KEY = [[-0.06, 0, 0.26, 0], [0.16, 0, 0.16, 0.09], [0.24, 0, 0.24, 0.09], 
 const BIRD = [[-0.2, -0.02, 0.05, 0.12], [0.05, 0.12, 0.16, 0], [0.16, 0, 0.14, -0.12], [0.14, -0.12, 0.05, -0.08], [0.05, -0.08, -0.2, -0.02], [0.16, -0.07, 0.24, -0.05], [0, 0.1, 0, 0.24], [0.06, 0.12, 0.06, 0.24]];
 export const COVERS = [
   [/needlework/i, '#a34a63', 0.18, KNOT],
-  [/called how it works/i, '#2e5a4a', 0.17, WHEEL],
+  [/(^|called )how it works/i, '#2e5a4a', 0.17, WHEEL],
   [/chess/i, '#25262a', 0.13, HOUSE],
   [/24 hours/i, '#c26a2c', 0.06, WHEEL],
   [/money getting/i, '#c79a2e', 0.06, STAR],
@@ -25,7 +25,7 @@ export const COVERS = [
   [/coral reefs/i, '#b5594f', 0.14, WATER],
   [/climbing plants/i, '#4b7a3a', 0.1, LEAF],
   [/insectivorous/i, '#7a2f3c', 0.15, LEAF],
-  [/called apology/i, '#dcd8cb', 0.07, STAR],
+  [/(^|called )apology/i, '#dcd8cb', 0.07, STAR],
   [/origin of species/i, '#24503a', 0.18, TREE],
   [/leonardo/i, '#8a4a2f', 0.21, BIRD],
   [/critias/i, '#1f4a5f', 0.07, WATER],

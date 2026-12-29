@@ -8,7 +8,7 @@ await Promise.all([...SHELF, ...GIFT_BOOKS, ...NIGHT_BOOKS].map(async (b) => { c
 for (const b of [...GIFT_BOOKS, bookOf(289), ...NIGHT_BOOKS]) {
   const one = await browse(`library: ${b.title}`, { reading: {}, finished: {} }), two = one.book && await browse(`library: ${b.title}`, { reading: { [one.book.id]: one.book.next }, finished: {} });
   console.log('READ', b.title, '|', one.title, one.book, '|', String(one.extract).slice(0, 700)); console.log('ON', two && two.book, '|', String(two && two.extract).slice(0, 200));
-  if (b.opens) { console.log('OPENS', b.title, '|', String(one.extract).slice(0, 160).replace(/\s+/g, ' ')); if (!new RegExp(b.opens).test(String(one.extract).slice(0, 80))) { console.error('it does not open where it begins'); process.exitCode = 1; } }
+  if (b.opens) { console.log('OPENS', b.title, '|', String(one.extract).slice(0, 160).replace(/\s+/g, ' ')); if (!new RegExp(b.opens).test(String(one.extract).slice(0, 80))) { console.error('it does not open where it begins', JSON.stringify((await (await fetch(`https://www.gutenberg.org/cache/epub/${b.id}/pg${b.id}.txt`)).text()).match(/.{0,80}(went\s+down|O\s+Athenians|O\s+men\s+of\s+Athens|satirical\s+inscription).{0,60}/gis))); process.exitCode = 1; } }
   if (!one.book || one.book.id !== String(b.id) || one.extract.length < 1000 || !two.book || two.book.next <= one.book.next) { console.error('it does not read'); process.exitCode = 1; }
 }
 // and opened at the part about one thing, with his place in it kept
