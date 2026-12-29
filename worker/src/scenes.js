@@ -10,6 +10,7 @@ import { woodOf } from './points.js';
 import { treeStick } from './sticks.js';
 import { legsOf, heatOf } from './legs.js';
 import { asFire, meansFire } from './flames.js';
+import * as life from '../../docs/life.js';
 const KEEP = 12, BIG = 1800;
 // the first word of doing in what he meant to do says what his hands do
 const ACTS = [
@@ -124,7 +125,14 @@ const hadThen = (m, t) => (t.ids || []).map((id, k) => { const name = (t.names |
 // a bow, and nothing for it to turn: he turns the bow itself over in his hands, and there is nothing that could make dust
 const BOW_ALONE = (i) => !!i && /\bbow\b/i.test(i.name || '') && !/\b(?:stick|drill)\b/i.test(i.name || '');
 export const justBow = (sc) => { if (!['rub', 'drill'].includes(sc.act) || sc.on || sc.legs || sc.cord) return sc; const all = [sc.work, sc.tool, sc.bow].filter(Boolean); if (!all.length || !all.every(BOW_ALONE)) return sc; const { bow, smoke, ...rest } = sc; return { ...rest, act: 'look', work: all[0], tool: null }; };
-export const sceneOf = (...a) => justBow(sceneAs(...a));
+// Compact, immutable context captured at the time of the actual action, not from
+// today's weather or the place he happens to be in when the scene is watched.
+export function sceneEnvironment(sim, m, now) {
+  const p = life.pose(sim, now), w = life.weatherInfo(sim.weather || m.weather);
+  const id = life.inHome(p) ? 'burrow' : life.inCafe(p,0) ? 'cafe' : life.inShed(p) ? 'workshop' : Object.entries(life.knownPlaces(sim)).filter(([,q])=>q && Math.hypot(q.x-p.x,q.z-p.z)<4).sort(([,a],[,b])=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0]?.[0];
+  return { x:Math.round(p.x*100)/100, z:Math.round(p.z*100)/100, place:id||'open', label:id && life.PLACES[id]?.name || 'out on the island', sheltered:['burrow','cafe','workshop'].includes(id), ...(w ? {weather:life.weatherSentence(sim.weather||m.weather), falling:life.snowing(w)?'snow':w.wet?'rain':'none'} : {}), snow: Math.max(0,Math.min(1,Number(m.snow?.deep)||0)), light: Math.max(0,Math.min(1,life.daylight(now))) };
+}
+export const sceneOf = (m,req,...a) => ({...justBow(sceneAs(m,req,...a)), ...(req.sceneEnv ? {environment:req.sceneEnv} : {})});
 function sceneAs(m, req, items, verdict, made = []) {
   const says = req.intent, on = standing(m, req), act0 = /^He tied\b.*\bThat was as far as he got\b/i.test(verdict.what || '') ? 'tie' : actOf(says), noStick = act0 === 'drill' && !SPUN.test(says) && !on && !(items || []).some((i) => STICKISH.test(i.name || '')), act = noStick ? 'rub' : act0, bareHands = noStick ? handsAlone(items) : null, // with no stick there is nothing to spin, and he is only rubbing
     h = bareHands || handsOf(says, items || [], on, act, !!(req.on || []).length), e = endOf(verdict.what, made);

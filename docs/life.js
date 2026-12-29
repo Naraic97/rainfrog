@@ -571,7 +571,7 @@ function quillSpot(t, seed = 1337, ctx = {}) {
   const v = visitorAt(t, seed);
   const C = callAt(ctx.doing, t);
   if (C && C.left) return { ...quillSpot(t, seed, { ...ctx, doing: null, gone: true }), doing: 'call' };
-  if (C && v && v.id === C.visit) return { id: v.id, x: C.x, z: C.z, mode: 'visit', label: 'at the mouth of the frog\'s burrow', visiting: true, asleep: false, doing: 'call', start: v.start, end: v.end };
+  if (C && v && v.id === C.visit) return { id: v.id, x: C.x, z: C.z, mode: 'visit', label: C.label || 'at the mouth of the frog\'s burrow', visiting: true, asleep: false, doing: 'call', start: v.start, end: v.end };
   if (v && v.kind === 'hedgehog' && !ctx.gone && !quillAway(ctx.doing, t)) return visitAt(v, t, seed, ctx);
   const dAng = rnd(seed, 9001, 81) * Math.PI * 2;
   // once he lives on the island his den is the home that was made for him, and he potters about close to it
@@ -1545,6 +1545,7 @@ function startNext(s, events) {
     place: act.place || null,
     label: doSeg ? doSeg.doing : 'walking',
     text: doSeg && doSeg.text ? doSeg.text : null,
+    ...(act.kind==='say' && doSeg && inHome(doSeg.at) && s.qctx?.doing?.kind==='call' && !s.qctx.doing.left && s.t<s.qctx.doing.end ? {toQuill:s.qctx.doing.visit,sayEnds:doSeg.end} : {}),
   });
 }
 

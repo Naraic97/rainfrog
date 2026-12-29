@@ -33,8 +33,18 @@ export function doingLines(sim, now) {
 const same = (q, act) => !!q && q.a === act.kind && (q.place || null) === (act.place || null) && ['use', 'go'].includes(q.a) || !!q && q.a === 'stay' && act.kind === 'stay' && !(act.intent || {}).idle && q.what === (act.intent || {}).what;
 // after a thought with a plan in it: on his way somewhere, only strolling about, or lying awake for a nap, he turns to the new plan. Work in his hands, a meal, a page he has begun: those he finishes
 export function follow(before, next, now) {
-  const act = before.act; if (!act || next.act !== act || SELF.includes(act.kind) || act.why || act.kind === 'work' && !idle(act) || (act.segs || []).some((s) => s.hold)) return next;
-  const seg = segNow(act, now), q = next.queue || [], walks = !!seg && seg.k === 'walk', naps = !!seg && ['nap', 'stay'].includes(seg.use); if (!seg || !q.length || !(walks || naps || idle(act))) return next;
+  const act = before.act; if (!act || next.act !== act || SELF.includes(act.kind) || act.why || act.kind === 'work' && !idle(act)) return next;
+  const seg = segNow(act, now), q = next.queue || [];
+  // A real nearby call can interrupt a page only when he has chosen to respond.
+  const d=before.qctx?.doing, call=d?.kind==='call'&&!d.left&&d.callText&&now<d.end;
+  if (call && seg?.use==='readbook' && seg.place==='burrow' && q.length && ['greet','say'].includes(q[0].a)) {
+    const p=life.pose(before,now), socialOnly=q.every(x=>['greet','say'].includes(x.a));
+    const resume={...(act.intent||{}),a:'stay',what:'book',minutes:Math.max(1,Math.min(20,Math.ceil((act.end-now)/MIN)))};
+    const queue=socialOnly?[...q,resume,...(before.queue||[])].slice(0,8):q;
+    return {...next,act:null,pos:{x:p.x,z:p.z},yaw:p.yaw??next.yaw,queue};
+  }
+  if ((act.segs || []).some(s=>s.hold)) return next;
+  const walks = !!seg && seg.k === 'walk', naps = !!seg && ['nap', 'stay'].includes(seg.use); if (!seg || !q.length || !(walks || naps || idle(act))) return next;
   if (same(q[0], act)) return { ...next, queue: q.slice(1) }; // it is what he is doing already
   const first = q.find((s) => !TALK.includes(s.a)); if (!first) return next; // only something to say: he goes on with what he was at
   const p = life.pose(before, now); return { ...next, act: null, pos: { x: p.x, z: p.z }, yaw: p.yaw ?? next.yaw };

@@ -21,7 +21,7 @@ import { stageOf } from './shelf.js';
 import { kindOf } from './weathering.js';
 import { quillMerry, phaseOf as drunkPhase } from './brew.js';
 import { plan as planMake, line as makeLine, flopLine, gatherText, makeText, handmade, canGive, TOOLS } from './quillmake.js';
-import { coldFacts, INSIDE, insideOf, settleTalk, isCold, atDoor, shiverOf } from './guest.js';
+import { doorAnswer, doorTalk, coldFacts, INSIDE, insideOf, settleTalk, isCold, atDoor, shiverOf } from './guest.js';
 import { knowsHow, waysLine, learningPublic } from './quilllearn.js';
 
 export const QUILL = 'Quill';
@@ -243,9 +243,11 @@ const LINE_MS = 3600; // only for a page that was opened before talk was paced b
 export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
   const seg = sim.act && sim.act.segs && sim.act.segs.find((g) => g.k === 'do' && g.use === 'greet' && g.visitor);
   const at = meeting(sim, m, now); // or the frog has come upon him out at his other place
-  if (!at && (!seg || now < seg.start)) return m;
+  const call = atDoor(m.quill) && m.quill.doing.callText && life.inHome(life.pose(sim,now));
+  const answer=call && (doorAnswer(m,now) || sim.act?.segs?.find(g=>g.use==='say'&&g.text&&now>=g.start&&now<g.end));
+  if (!at && !answer && (!seg || now < seg.start)) return m;
   const v = at || life.visitorAt(now, sim.seed);
-  if (!v || v.kind !== 'hedgehog' || (!at && v.id !== seg.visitor)) return m;
+  if (!v || v.kind !== 'hedgehog' || (!at && !answer && v.id !== seg.visitor)) return m;
   let q = decayBond(m.quill || emptyQuill(now), now);
   if (q.visits.includes(v.id)) return q === m.quill ? m : { ...m, quill: q };
   if (!hasModel(env) || now < (q.talkTryAt || 0)) return m;
@@ -261,7 +263,7 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
     'Neither of them says the word "youtube" or any website name: the cafe has a glowing screen with moving pictures. They do not get stuck on one subject: when it has been said, they move on to something else they have seen, heard or done today. '+ 'Keep it natural and specific: they talk about what each has been doing and noticing, ask each other things, can disagree a little, and may get excited about something they both like. Plain words, no stage directions. Do not invent facts about the real world beyond common knowledge.',
     `Being a hedgehog is most of who Quill is. A hedgehog ${NATURE}. ${knowsHow(q, 'Quill')}`,
     `How Quill talks: ${QUILL_VOICE}. The frog talks quite differently: open and wondering, in softer, rounder words, and it notices water, sounds and small shining things. With the names covered up anyone should be able to tell which of them is speaking.`,
-    'Quill has news of his own to tell. He does not come to ask after the frog\'s projects, he may not be interested in them, and he may say so.',
+    'Quill has news of his own to tell. He has his own interests, but may ask about what his friend is doing, share what he knows, ask to warm up, or say he is not interested.',
     'They are clever in their own ways and do not always agree. If one of them has been stuck on something, the other may wonder aloud about it, ask a question that helps, or tell what happened when he did something like it himself. Neither gives the other a list of steps, and neither knows an answer he has not found out.',
     `They ${stageOf(q.bond)}. Let that show in how warm or careful they are.`,
     ...(staying ? [`In this conversation, at some natural moment and in his own shy way, ${q.name} tells the frog he would like to stay on the island and not go back to the hedgerow, because he is happy here. He does not know where he would live. The frog answers in its own way, as itself. Do not make it a big speech.`] : []),
@@ -302,6 +304,8 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
     weatherLine(sim),
     `How the frog is just now: ${life.feelingShown(sim)}${life.coldOf(sim) ? '' : ', and warm enough, so he does not say that he is cold'}.${isCold(q) ? '' : ' Quill has his spines and his fat, and the cold matters to him only for what it does to slugs and beetles.'}`,
     ...(chilled ? coldFacts(sim, m) : []),
+    answer ? 'The frog has just answered aloud: '+answer.text+'. Continue from those exact words; do not invent what he said before this.' : '',
+    atDoor(q) && q.doing.callText ? 'Quill already called from the door: '+q.doing.callText+' They now respond naturally to this, without assuming he has been invited in.' : '',
     'Write the conversation.',
   ].filter(Boolean).join('\n');
   const res = await ask(system, user, env, fetchFn, { feature: 'quill', job: 'quill talk', room: TALK_ROOM });
@@ -342,7 +346,7 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
 export function quillPublic(m, now) {
   if (m.quill) m = { ...m, quill: tidyQuill(m.quill, m) };
   const q = m.quill ? decayBond(m.quill, now) : emptyQuill(now);
-  const last = q.talks.at(-1) || null;
+  const last = doorTalk(q,now) || q.talks.at(-1) || null;
   return {
     quill: {
       name: q.name, bond: Math.round(q.bond), stage: stageOf(q.bond), shelf: (q.shelf || []).length, things: (q.things || []).slice(-8).map((t) => ({ name: t.name, note: t.note })), read: (q.read || []).slice(-3).map((r) => ({ at: r.at, title: r.title })), journal: (q.journal || []).slice(-3).map((j) => ({ at: j.at, text: j.text })), plan: q.plan ? q.plan.text : null, stay: q.stay ? q.stay.state : null, home: life.quillLives(q), interests: q.interests.slice(0, 8), thought: q.thoughts.at(-1) || null, thoughts: q.thoughts.slice(-8), watched: (q.watched || []).slice(-3), waiting: (q.inbox || []).length,
@@ -360,7 +364,7 @@ export function quillVisitStep(sim, m, now) {
   const qa = qat(m, now, sim);
   if (!qa.visiting) return { sim, m };
   const q = m.quill || emptyQuill(now);
-  if (q.visits.includes(qa.id) || q.greeted === qa.id) return { sim, m };
+  if (q.visits.includes(qa.id) || q.greeted === qa.id || atDoor(q)) return { sim, m }; // the call is heard; the frog chooses whether to answer
   const act = sim.act;
   const busy = act && act.segs && act.segs.some((g) => now >= g.start && now < g.end && (g.use === 'sleep' || g.use === 'greet'));
   if (busy) return { sim, m };

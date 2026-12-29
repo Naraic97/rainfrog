@@ -6,7 +6,7 @@ import { K } from '../../docs/widen.js';
 import { placed as placedSteps, spotFor, groundAt } from './wherever.js';
 import { noteTokens, effortFor, keptFor, promptProfile, minutesSetting, ROOM } from './tokens.js';
 import * as gauge from './gauge.js';
-import { scenesPublic, standing, upTo } from './scenes.js';
+import { sceneEnvironment, scenesPublic, standing, upTo } from './scenes.js';
 import * as sight from '../../engine/sight.mjs';
 import { RESTORE_CLAY } from './restore.js';
 import { layRow } from './quilloldnest.js';
@@ -95,6 +95,7 @@ import { asItIs, waitIsOver } from './weatherwas.js';
 import { isStore, storesIn, inStore, storeOf, storeSpot, underThings, namedStore, HOLDS as IN_STORE } from './stores.js';
 import { staleBow } from './bowdry.js';
 import { rememberInterrupted, interruptedReminder, interruptedLine, interruptedShown } from './interrupted.js';
+import { doorSpeech } from './guest.js';
 import { withReasons, gotThere, errandLines, againLines, quillChanged } from './errand.js';
 import * as projects from './projects.js';
 import * as croakpad from './croakpad.js';
@@ -614,6 +615,8 @@ export function shouldThink(sim, m, now, cfg) {
   if (heron.alarmed(m, now)) return true; // something that big, that near, is thought about before anything else
   // he has come here for something: he thinks now, while he is here to do it, so long as the day's thoughts are not running out
   const spare = used < cfg.maxPerDay * (0.12 + 0.88 * ((now % 86400_000) / 86400_000));
+  const call = doorSpeech(sim,m,now), last = (m.thoughts || []).at(-1)?.at || 0;
+  if (spare && call && call.at > Math.max(last,m.lastError?.at||0) && !m.pendingTry && !(m.tryNext||[]).length) return true;
   if (spare && (gotThere(sim, m, now) || quillChanged(sim, m, now))) return true;
   // nothing left to do: he does not sit about until the next set time, he thinks what to do now. Spread over the day, so there are thoughts left for the evening
   if (sayingItAgain(sim, m, now, minutesSetting(cfg.quietMax, 0, 5, 60))) return false;
@@ -1764,7 +1767,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   const can = trial.canTry(m, req, now);
   if (can.error) return same(can.error);
   req = { ...req, intent: honest(req.intent, [...(m.pack || []), ...((m.workshop || {}).items || []), ...(m.out || []), ...(m.creations || [])].map((i) => i.name)) };
-  { const p = life.pose(sim, now), k = trial.placeNear(life.PLACES, p.x, p.z); req = { ...req, around: aroundNow(sim, p, k ? life.PLACES[k].name : null, !!fire.nearest(m, p, 5, true)) }; } // how things were when he did it, and not when he thought of it
+  { const p = life.pose(sim, now), k = trial.placeNear(life.PLACES, p.x, p.z); req = { ...req, sceneEnv: sceneEnvironment(sim,m,now), around: aroundNow(sim, p, k ? life.PLACES[k].name : null, !!fire.nearest(m, p, 5, true)) }; } // how things were when he did it, and not when he thought of it
   // a picture is drawn for real, however he came to make it (art.js)
   { const d = await artwork.drawTry(sim, m, req, can.items, now, env, ask, fetchFn, KEEP_EVENTS); if (d && d.problem) return same(d.problem); if (d) { const t = trial.applyTry(d.m, req, can.items, { what: d.what, usedUp: [], worn: [], items: [], changes: [], got: true }, now); return { m: { ...d.m, pack: t.pack, packNext: t.packNext, tries: t.tries, tryAt: now }, needs: sim.needs }; } }
   { const i = can.items.find(sticks.isLot), t = i && roomOf(m) > (m.pack || []).length && !sticks.work(req, can.items, 1) ? sticks.takeOne(i, req.intent, `p${m.packNext || 1}`, now, can.items) : null; // the one he speaks of is the one he uses, and the others have no part in it

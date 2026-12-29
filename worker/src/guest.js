@@ -55,8 +55,14 @@ export function settleTalk(m, talk, answer, now) {
 }
 // he said it aloud by himself, with Quill near enough to hear: no conversation is written for that, and Quill answers in a word or two
 const YES = ['Hm. Only till my feet come back.', 'Move over, then.', 'It smells of frog. Fine.'], NO = ['No. I have my own hole.', 'Not in there. I will walk it off.'];
+export function doorAnswer(m,now) {
+  const d=m.quill?.doing;
+  if(!atDoor(m.quill)||!d.callAt||now>=d.end) return null;
+  const e=(m.events||[]).findLast(x=>x.kind==='say'&&x.toQuill===d.visit&&x.t>=d.callAt&&now-x.t<3*MIN&&x.text);
+  return e ? {start:e.t,end:e.sayEnds||e.t,text:e.text} : null;
+}
 function heard(sim, m, now, rnd) {
-  const q = m.quill, p = life.pose(sim, now), seg = sim.act && (sim.act.segs || []).find((g) => g.use === 'say' && now >= g.start && now < g.end), at = seg && life.quillHere({ ...sim, pos: p, qctx: { home: homeOf(m), doing: q.doing } }, now);
+  const q = m.quill, p = life.pose(sim, now), saved=doorAnswer(m,now), seg = saved || (sim.act && (sim.act.segs || []).find((g) => g.use === 'say' && now >= g.start && now < g.end)), at = saved ? {id:q.doing.visit} : seg && life.quillHere({ ...sim, pos: p, qctx: { home: homeOf(m), doing: q.doing } }, now);
   if (!seg || !at || q.heardIn === seg.start || guestNow(q, now) || life.quillAway(q.doing, now) || !asksIn(seg.text)) return m;
   const yes = rnd() < Math.min(0.92, 0.2 + (q.bond || 0) / 180 + (COLD - (q.warm ?? COLD)) / 60), from = Math.max(now, seg.end) + 1500, talk = { visit: at.id, at: now, start: from, lineMs: 3600, lines: [{ who: 'quill', text: (yes ? YES : NO)[Math.floor(rnd() * (yes ? YES : NO).length)] }], topic: 'coming in out of the cold', shared: false, gift: null };
   return settleTalk({ ...m, quill: { ...q, heardIn: seg.start, talks: [...(q.talks || []), talk].slice(-8) } }, talk, yes ? 'came' : 'no', now);
@@ -64,16 +70,41 @@ function heard(sim, m, now, rnd) {
 
 // ---------- a visit while the frog is at home ----------
 // He comes to the mouth of the burrow and waits there for the frog to come to the front of the room. If the frog is fast asleep he does not wait long. When they have talked, and he was not asked in or would not come, he goes on his way
+// One audible call per actual visit, with no invented answer or assumed invitation.
+export function doorSpeech(sim, m, now) {
+  const q=m.quill, d=q?.doing, p=life.pose(sim,now);
+  if (!atDoor(q) || !d.callText || (q.visits||[]).includes(d.visit) || now>=d.end || p.sleeping || !life.inHome(p)) return null;
+  return {at:d.callAt,text:d.callText};
+}
+export function doorTalk(q,now) {
+  const d=q?.doing;
+  return atDoor(q) && d.callText && !(q.visits||[]).includes(d.visit) && now<d.end ? {visit:d.visit,at:d.callAt,start:d.callAt,lines:[{who:'quill',text:d.callText}],topic:'calling at the door'} : null;
+}
+function callOut(sim,m,now) {
+  const q=m.quill, d=q.doing, p=life.pose(sim,now), w=sim.weather||{};
+  if(d.callText || p.sleeping) return m;
+  const foul=isCold(q)||Number(w.tempC)<3||['snow','storm'].includes(w.kind);
+  const friendly=(q.bond||0)>=50;
+  const text=foul && friendly ? 'Cold out here. Room for me in there?' :
+    foul ? 'Hello in there. Bit cold out here.' :
+    p.mode==='readbook' && friendly ? 'What are you reading? Mind if I listen?' :
+    p.mode==='tinker' && friendly ? 'What are you making in there?' : 'Hello in there. Are you about?';
+  return say({...m,quill:{...q,doing:{...d,callText:text,callAt:now,label:'calling at the burrow door'}}},now,'Quill called from the burrow door',text);
+}
 function calls(sim, m, now) {
   const q = m.quill, D = q.doing, set = (doing) => ({ ...m, quill: { ...q, doing } }), p = life.pose(sim, now);
   if (D && D.kind === 'call') {
     if (now >= D.end) return set(null); if (D.left) return m;
     if ((q.visits || []).includes(D.visit)) { const t = (q.talks || []).at(-1), end = t && t.visit === D.visit ? beats(t.lines, t.start).at(-1)?.until || 0 : 0; return now > end + 4000 ? set({ ...D, left: true, mode: 'forage', label: 'on his way again', start: now }) : m; }
-    return !life.inHome(p) || (p.sleeping && now - D.came > WAITS) ? set(null) : m;
+    if (!life.inHome(p) || (p.sleeping && now - D.came > WAITS)) return set(null);
+    if (D.callAt && now-D.callAt >= (isCold(q) ? 6 : 12)*MIN) {
+      return say(set({...D,left:true,mode:'forage',label:'on his way again',start:now}),now,'Quill went on his way',D.callText ? 'He did not stay out at the door any longer.' : null);
+    }
+    return callOut(sim,m,now);
   }
   if (D || !life.inHome(p)) return m; const at = whereIs(sim, m, now);
   if (!at.visiting || (q.visits || []).includes(at.id) || (p.sleeping && now - at.start > WAITS)) return m;
-  return set({ kind: 'call', mode: 'visit', label: 'at the mouth of the frog\'s burrow', where: 'burrow', visit: at.id, ...life.callSpot(), start: now, came: now, end: at.end });
+  return callOut(sim,set({ kind: 'call', mode: 'visit', label: 'at the mouth of the frog\'s burrow', where: 'burrow', visit: at.id, ...life.callSpot(), start: now, came: now, end: at.end }),now);
 }
 // ---------- from one minute to the next ----------
 function done(sim, m, now) {
@@ -94,7 +125,7 @@ export function guestStep(sim, m, now, rnd = Math.random) {
   if (q.askedIn && q.askedIn.lead) {
     const act = sim.act, go = !life.ashore(sim.pos) && !life.atSail(sim) && !life.pose(sim, now).sleeping, end = q.askedIn.lead, cut = act && ['greet', 'say'].includes(act.kind) && act.end > end;
     m = { ...m, quill: { ...q, askedIn: { ...q.askedIn, lead: null } } };
-    return { sim: go ? { ...sim, ...(cut ? { act: { ...act, end, segs: act.segs.filter((g) => g.start < end).map((g) => (g.end > end ? { ...g, end } : g)) } } : {}), queue: [{ a: 'stay', what: 'sit', minutes: 10 }, ...(sim.queue || [])].slice(0, 8) } : sim, m };
+    return { sim: go ? { ...sim, ...(cut ? { act: { ...act, end, segs: act.segs.filter((g) => g.start < end).map((g) => (g.end > end ? { ...g, end } : g)) } } : {}), queue: (sim.queue||[]).some(x=>x.a==='stay'&&x.what==='book') ? sim.queue : [{ a: 'stay', what: 'sit', minutes: 10 }, ...(sim.queue || [])].slice(0, 8) } : sim, m };
   }
   if (now < D.start) return { sim, m };
   const p = life.pose(sim, now), both = life.inHome(p), step = Math.min(5 * MIN, now - (D.seen || now));
@@ -109,7 +140,7 @@ export function guestLines(sim, m, now) {
   const G = guestNow(q, now), ctx = { ...sim, pos: p, qctx: { home: homeOf(m), doing: q.doing } }, at = life.quillHere(ctx, now), shook = isCold(q) ? 'He is shivering.' : 'He is not shivering.';
   if (G && now < q.doing.start) return ['You have asked Quill into your burrow, and he said he would come.'];
   if (G) return [life.inHome(p) ? `Quill is in your burrow with you, sitting just inside. ${shook}` : 'Quill is in your burrow, getting warm.'];
-  if (atDoor(q) && at && life.inHome(p)) return [`Quill has come to the mouth of your burrow, and is standing outside it. ${isCold(q) ? shook : ''}`.trim()];
+  if (atDoor(q) && at && life.inHome(p)) return [...(doorSpeech(sim,m,now) ? [`You heard Quill call: “${q.doing.callText}” You can answer him aloud, greet him, invite him inside or carry on.`] : []),`Quill has come to the mouth of your burrow, and is standing outside it. ${isCold(q) ? shook : ''}`.trim()];
   return at && isCold(q) && (!life.inHome(p) || life.inMouth(p)) ? ['Quill is shivering. You can see his spines shake.'] : [];
 }
 export const shiverOf = (q) => (!q || !Number.isFinite(q.warm) ? null : !q.shivers ? 0 : r2(Math.min(1, 0.3 + Math.max(0, COLD - q.warm) / 24)));

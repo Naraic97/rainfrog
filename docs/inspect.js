@@ -141,7 +141,7 @@ function frogInfo() {
 function quillInfo() {
   const Q = live && live.quill; if (!Q) return null;
   const qa = life.quillAt(Date.now(), (live && live.sim && live.sim.seed) || 1337, live && live.quill ? { home: live.quill.home, doing: live.quill.doing } : {});
-  return { Q, label: qa.visiting ? 'visiting the frog' : qa.asleep ? 'asleep in his den' : qa.label };
+  return { Q, label: qa.visiting ? (qa.label || 'visiting the frog') : qa.asleep ? 'asleep in his den' : qa.label };
 }
 
 // ----- the little popup that follows the pointer -----
@@ -259,6 +259,7 @@ function draw() {
     const { Q, label } = qi;
     head.append(el('h3', '', label), el('p', '', String(Q.stage).replace(/^(are|is) /, '')));
     const bar = el('div', 'bondbar'); const fill = el('i'); fill.style.width = Math.max(2, Math.min(100, Q.bond)) + '%'; bar.append(fill); body.append(bar, el('small', '', `friendship ${Q.bond} of 100`));
+    if (Q.doing?.kind === 'call' && !Q.doing.left && Q.doing.callText) body.append(el('q', '', Q.doing.callText));
     body.append(row('Fed', Q.fat > 70 ? 'round as a stone' : Q.fat > 40 ? 'well enough' : Q.fat > 20 ? 'could eat' : 'hungry'), row('His nest', (Q.home && Q.home.own && Q.camp ? Q.camp.den : Q.den) > 4 ? 'deep and dry' : (Q.home && Q.home.own && Q.camp ? Q.camp.den : Q.den) > 2 ? 'coming on' : 'a thin heap of leaves'), row('Things he keeps', String((Q.things || []).length)), row('Talks with the frog', String((Q.talks || []).length >= 5 ? 'many' : (Q.talks || []).length)));
     if ((Q.built || []).length && !(Q.home && Q.home.own)) { body.append(el('h4', '', 'His home, his way')); for (const b of Q.built.slice(-6)) { body.append(row(b.use, { over: b.up ? 'over the top' : b.lean ? (b.kind === 'sticks' ? 'leaning over the back' : 'on the leaning sticks') : 'laid across the back', inside: 'inside', front: 'by the way in', back: 'at the back', left: 'on the left', right: 'on the right' }[b.side] || '')); if (b.how) body.append(el('p', 'quiet', `“${b.how}”`)); } }
     if (Q.camp) { body.append(el('h4', '', Q.camp.home ? 'Where he lives now' : 'His other place')); body.append(row('Where', { shore: 'above the stony shore', wood: 'under the big trees', marsh: 'on a dry hump in the marsh', ridge: 'below the high rocks' }[Q.camp.place] || 'far off'), row('Nights there', String(Q.camp.nights || 0)), row('Does the frog know?', Q.camp.known === 'saw' ? 'he has seen it' : Q.camp.known ? 'he has been told' : 'no')); for (const b of (Q.camp.built || []).slice(-5)) body.append(row(b.use, { over: b.up ? 'over the top' : b.lean ? (b.kind === 'sticks' ? 'leaning over the back' : 'on the leaning sticks') : 'laid across the back', inside: 'inside', front: 'by the way in', back: 'at the back', left: 'on the left', right: 'on the right' }[b.side] || '')); }

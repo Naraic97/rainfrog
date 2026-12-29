@@ -236,7 +236,7 @@ function drawCard(card, el, ago) {
   card.classList.toggle('on', !!Q);
   if (!Q) return;
   const qa = life.quillAt(Date.now(), 1337, { home: Q.home, doing: Q.doing });
-  const label = qa.visiting ? 'visiting the frog' : qa.asleep ? 'asleep in his den' : qa.label;
+  const label = qa.visiting ? (qa.label || 'visiting the frog') : qa.asleep ? 'asleep in his den' : qa.label;
   card.classList.toggle('asleep', !!qa.asleep); card.classList.toggle('visiting', !!qa.visiting);
   card.replaceChildren();
   const h = el('h2', '', Q.name); h.append(el('small', '', String(Q.stage).replace(/^(are|is) /, '')));

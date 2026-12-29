@@ -2,9 +2,24 @@
 const CSS = '.watchbox{position:fixed;inset:0;margin:auto;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;padding:12px;border:0;border-radius:14px;background:#fbfcf7;color:#22301f;font:16px/1.45 Georgia,serif;overflow:auto}.watchbox::backdrop{background:rgba(20,28,20,.55)}.watchbox canvas{display:block;width:100%;height:min(52dvh,380px);border-radius:10px;touch-action:pan-y}.watchsaid{min-height:4.4em;margin:10px 2px;text-wrap:pretty}.watchrow{display:flex;gap:8px;align-items:center;justify-content:space-between}.watchrow button{min-height:44px;padding:0 16px;font:15px Georgia,serif;color:#22301f;background:#eef2e6;border:1px solid #b9c6ae;border-radius:10px;cursor:pointer}.watchrow button:focus-visible{outline:2px solid #2f6b4a;outline-offset:2px}.watchwhen{font-size:13px;color:#5d695e}';
 export function openStage(THREE, shadeR = 1.25) {
   const canvas = document.createElement('canvas'), R = new THREE.WebGLRenderer({ canvas, antialias: true }); R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); const stage = new THREE.Scene(); stage.background = new THREE.Color(0xdfe9df);
-  stage.add(new THREE.HemisphereLight(0xfffbee, 0x8a7a5a, 2.0)); const s = new THREE.DirectionalLight(0xfff1d6, 2.4); s.position.set(3, 5, 4); stage.add(s); const b = new THREE.DirectionalLight(0xbfd4ff, 0.7); b.position.set(-3, 2, -3); stage.add(b);
+  const hemi = new THREE.HemisphereLight(0xfffbee, 0x8a7a5a, 2.0); stage.add(hemi); const s = new THREE.DirectionalLight(0xfff1d6, 2.4); s.position.set(3, 5, 4); stage.add(s); const b = new THREE.DirectionalLight(0xbfd4ff, 0.7); b.position.set(-3, 2, -3); stage.add(b);
   const floor = new THREE.Mesh(new THREE.CircleGeometry(16, 64), new THREE.MeshStandardMaterial({ color: 0x86a673, roughness: 1 })); floor.rotation.x = -Math.PI / 2; stage.add(floor);
-  const shade = new THREE.Mesh(new THREE.CircleGeometry(shadeR, 32), new THREE.MeshBasicMaterial({ color: 0x2f3d2c, transparent: true, opacity: 0.2, depthWrite: false })); shade.rotation.x = -Math.PI / 2; shade.position.y = 0.01; stage.add(shade); return { R, stage, canvas, shade };
+  const shade = new THREE.Mesh(new THREE.CircleGeometry(shadeR, 32), new THREE.MeshBasicMaterial({ color: 0x2f3d2c, transparent: true, opacity: 0.2, depthWrite: false })); shade.rotation.x = -Math.PI / 2; shade.position.y = 0.01; stage.add(shade); return { R, stage, canvas, shade, floor, hemi, sun:s, fill:b };
+}
+// New experiment scenes carry their recorded weather and setting. An old scene
+// without that context uses a neutral stage rather than inventing a grassy past.
+export function replayEnvironment(env) {
+  if (!env) return {ground:0x999893,sky:0xd8d8d3,light:1,label:'Setting was not recorded'};
+  const p=env.place, indoor=env.sheltered, snow=!indoor && (env.falling==='snow'||env.snow>0.08);
+  const ground=snow?0xe4e6e8:['burrow','workshop','wood','marsh'].includes(p)?0x876950:p==='cafe'?0xb6a48d:p==='sands'?0xd9c6a0:['blackshore','vents','hollow','ridge','peak'].includes(p)?0x696a6a:['shore','stream','lake'].includes(p)?0x9b9b88:0x86a673;
+  const light=Math.min(1,Math.max(0,Number(env.light)||0)), sky=indoor?0xb6a891:light<0.25?0x555b69:env.falling==='snow'||env.falling==='rain'?0x9fa9b0:0xdfe9df;
+  return {ground,sky,light,label:[env.label,env.weather,indoor?'sheltered':null].filter(Boolean).join(' · ')};
+}
+export function applyReplayEnvironment(stage, env) {
+  const p=replayEnvironment(env);
+  stage.stage.background.setHex(p.sky); stage.floor.material.color.setHex(p.ground);
+  stage.hemi.intensity=0.9+p.light*1.1; stage.sun.intensity=0.45+p.light*1.95; stage.fill.intensity=0.7;
+  return p;
 }
 // a finger drawn across it turns the picture
 export function turnable(canvas, S) { let from = null; canvas.addEventListener('pointerdown', (e) => { from = e.clientX; canvas.setPointerCapture(e.pointerId); }); canvas.addEventListener('pointermove', (e) => { if (from !== null) { S.turn -= (e.clientX - from) * 0.01; from = e.clientX; } }); canvas.addEventListener('pointerup', () => { from = null; }); }
