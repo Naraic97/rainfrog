@@ -9,7 +9,8 @@
     "tick": { "notes": [
       { "wave": "triangle", "from": 1200, "to": 900, "at": 0, "dur": 0.05, "gain": 0.3 } ] },
     "puff": { "notes": [
-      { "wave": "triangle", "from": 260, "to": 170, "at": 0, "dur": 0.3, "gain": 0.2, "low": 900 } ] },
+      { "wave": "triangle", "from": 260, "to": 170, "at": 0, "dur": 0.3, "gain": 0.2, "low": 900 },
+      { "wave": "sine", "from": 200, "to": 140, "at": 0.22, "dur": 0.2, "gain": 0.08, "low": 700 } ] },
     "snap": { "notes": [
       { "wave": "triangle", "from": 600, "to": 400, "at": 0, "dur": 0.04, "gain": 0.25 } ] },
     "scrape": { "notes": [

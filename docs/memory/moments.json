@@ -22,5 +22,53 @@
   "kind": "play",
   "label": "trying the small strung bow",
   "text": null
+ },
+ {
+  "t": 1798549196322,
+  "kind": "feeling",
+  "label": "got badly on edge",
+  "text": "It was something big with round eyes, sitting up in a tree and not moving."
+ },
+ {
+  "t": 1798549500945,
+  "kind": "feeling",
+  "label": "began to shiver",
+  "text": "It is in his feet and working upward."
+ },
+ {
+  "t": 1798549500945,
+  "kind": "feeling",
+  "label": "was shivering before he got home",
+  "text": "You were warm when you left home, and about 6 minutes later you were shivering, still out."
+ },
+ {
+  "t": 1798551454366.1638,
+  "kind": "play",
+  "label": "trying the small strung bow",
+  "text": null
+ },
+ {
+  "t": 1798552463808,
+  "kind": "talk",
+  "label": "Quill left a stone shaped like a heart at the shrine and went",
+  "text": null
+ },
+ {
+  "t": 1798553608319,
+  "kind": "make",
+  "label": "tried sitting by the rough pegs and the pale stick with the bow, and spinning the oak dust once the wind stays down",
+  "text": "He sits at the bench with the bow, packs the crumbled oak dust into the notch of the rough peg, and spins it on the clay bed. The dust smokes dark brown and a thin line of black shows in the notch, but there is only a pinch of it, and it stops smoking as soon as his hands stop. No red point shows, and nothing takes light."
+ },
+ {
+  "t": 1798554764922,
+  "kind": "make",
+  "label": "tried sitting by the rough pegs with the small strung bow, spinning the oak dust in the notch, a bigger pinch, and blowing only when the smoke is thick and a red poin",
+  "text": "He kept at it until his arms ached. What he had in his hands grew a little warm, and that was all."
+ },
+ {
+  "t": 1798555261894,
+  "kind": "make",
+  "label": "tried spinning the crumbled oak dust in the notch of the rough peg with the small strung bow, a bigger pinch, and blowing only when the smoke is thick and a red point",
+  "text": "He kept at it until his arms ached. What he had in his hands grew a little warm, and that was all."
  }
 ]
