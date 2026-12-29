@@ -46,6 +46,22 @@ export const NIGHT_BOOKS = [
   { id: 51021, title: 'The Geological History of Plants', by: 'Sir John William Dawson', kind: 'a book about plants of long ago, found as marks in stone' },
   { id: 46377, title: 'The Distillation of Alcohol', by: 'F. B. Wright', kind: 'a how-to book about making strong drink out of grain, roots and fruit, with metal vessels' },
   { id: 35510, title: 'The Preparation of Plantation Rubber', by: 'Sidney Morgan', kind: 'a book of facts about rubber, which is made from the milk of a tree in hot lands' },
+  { id: 35419, title: 'Wood and Forest', by: 'William Noyes', kind: 'a book of facts about wood, the trees it comes from, and what harms them' },
+  { id: 48516, title: 'Curiosities of Science', by: 'John Timbs', kind: 'a book of odd facts about the sky, the earth, light, sound and heat' },
+  { id: 4924, title: 'Dry-Farming', by: 'John A. Widtsoe', kind: 'a how-to book about growing food where hardly any rain falls' },
+  { id: 23435, title: 'Farm Drainage', by: 'Henry F. French', kind: 'a how-to book about leading water off wet ground, with ditches, stones and pipes' },
+  { id: 19905, title: 'Clovers and How to Grow Them', by: 'Thomas Shaw', kind: 'a how-to book about growing clover, and what it does for the soil' },
+  { id: 43297, title: 'The Natural History of Clay', by: 'Alfred B. Searle', kind: 'a book of facts about clay: where it comes from, its kinds, and what fire does to it' },
+  { id: 57954, title: 'Useful Knowledge', by: 'William Bingley', kind: 'an old book of plants from many lands, and what each is good for' },
+  { id: 44502, title: 'The Conquest of Nature', by: 'Henry Smith Williams', kind: 'a book about tools and machines, from the first simple ones to big engines' },
+  { id: 47108, title: 'Deserts: Geology and Resources', by: 'A. S. Walker', kind: 'a thin book of facts about lands with hardly any rain, and how wind moves sand' },
+  { id: 55541, title: 'Dry Rot in Timber', by: 'Thomas Allen Britton', kind: 'a book of facts about what rots wood, and how to keep wood sound' },
+  { id: 23682, title: 'Crops and Methods for Soil Improvement', by: 'Alva Agee', kind: 'a how-to book about making poor soil better, with crops, lime and dung' },
+  { id: 63355, title: 'Studies on Fermentation', by: 'Louis Pasteur', kind: 'a book of careful trials on what makes drink bubble, and what spoils it' },
+  { id: 56113, title: 'Irrigation Works', by: 'E. S. Bellasis', kind: 'a book of facts about leading river water to dry fields, with banks and gates' },
+  { id: 48874, title: 'A Brief History of Forestry', by: 'B. E. Fernow', kind: 'a book about how people in many lands cut down their woods and learnt to grow them again' },
+  { id: 52925, title: 'The Cultivation and Manufacture of Tea', by: 'Edward Money', kind: 'a how-to book about growing tea bushes in hot lands and drying the leaves' },
+  { id: 43027, title: 'Getting Gold', by: 'J. C. F. Johnson', kind: 'a how-to book about looking for gold in rock and river sand' },
 ];
 const words = (s) => [...new Set(String(s || '').toLowerCase().replace(/[^a-z ]+/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !/^(the|and|for|with|tale|book|story)$/.test(w)).map((w) => w.replace(/s$/, '')))];
 export const bookOf = (id) => [...GIFT_BOOKS, ...NIGHT_BOOKS, ...SHELF].find((b) => String(b.id) === String(id)) || null;

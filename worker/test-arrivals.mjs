@@ -15,7 +15,7 @@ test('a book comes in the night, is news on the page, and is his only once he ha
   const m = step(far, m0, night); assert.equal(m.arrived.length, 1); assert.equal((m.out || []).length, 0); assert.equal(unread(m), null);
   assert.doesNotMatch(shelfLines(m, [], night).join(' '), /Willows/, 'he is told nothing');
   const S = brain.publicState(at(far, night), m, night); assert.match(S.news[0].say, /^In the night .*The Wind in the Willows/); assert.ok(S.out.some((o) => /Willows/.test(o.name) && o.up >= 1.5));
-  assert.equal(step(far, m, night + 60_000).arrived.length, 1, 'once only'); assert.equal(step(far, m, night + 6 * H).arrived.length, 1);
+  assert.equal(step(far, m, night + 60_000).arrived.length, 1, 'once only'); assert.equal(step(far, m, night + 24 * H).arrived.length, 1, 'the next book waits some days'); { const two = step(far, m, night + 96 * H); assert.equal(two.arrived.length, 2); assert.equal(two.arrived[1].id, 'rocks'); }
   const f = step(nook, m, noon); assert.equal(f.out.length, 1); assert.ok(onCase(f.out[0])); assert.equal(bookIn(f.out[0]).id, 289); assert.equal(unread(f).id, 289);
   assert.match(foundLines(f)[0], /not here before.*Willows.*story book/); assert.match(shelfLines(f, [], noon)[0], /a story book, made up/); assert.equal(f.arrived[0].foundAt, noon); assert.ok(!f.arrived[0].item);
   assert.equal(step(nook, f, noon + 60_000).out.length, 1); assert.equal(brain.publicState(at(nook, noon), f, noon).out.filter((o) => /Willows/.test(o.name)).length, 1);
@@ -27,5 +27,11 @@ test('anything can come, anywhere, one a night', () => {
 });
 test('every arrival on the list is complete', () => {
   assert.equal(new Set(A.ARRIVALS.map((a) => a.id)).size, A.ARRIVALS.length);
-  for (const a of A.ARRIVALS) { assert.ok(a.say && a.note && a.name.length <= 60); assert.ok(a.at === 'bookcase' ? bookIn(a) : life.PLACES[a.at]); }
+  const seen = new Set(); for (const a of A.ARRIVALS) { assert.ok(a.say && a.note && a.name.length <= 60); if (a.at === 'bookcase') assert.ok(!seen.has(bookIn(a).id) && seen.add(bookIn(a).id) && a.note.startsWith(bookIn(a).id === 289 ? 'A story' : bookIn(a).kind.slice(0, 1).toUpperCase() + bookIn(a).kind.slice(1)), a.id); assert.ok(a.at === 'bookcase' ? bookIn(a) : life.PLACES[a.at]); }
+});
+test('the books lie on one another in four piles, and come down when one is taken from under them', async () => {
+  const { freeTop, piled } = await import('./src/bookshelf.js'); let m = { out: [] };
+  for (const a of A.ARRIVALS) m = { out: [...m.out, { id: a.id, name: a.name, place: 'nook', ...freeTop(m) }] };
+  assert.deepEqual(piled(m.out), m.out); assert.ok(Math.max(...m.out.map((o) => o.up)) < 2.6); assert.equal(m.out.filter((o) => o.up === 1.6).length, 4);
+  const less = piled(m.out.slice(1)); assert.equal(less.filter((o) => o.up === 1.6).length, 4);
 });

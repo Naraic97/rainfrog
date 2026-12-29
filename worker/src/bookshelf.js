@@ -5,6 +5,7 @@ import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
 import { SHELF, bookOf, titled } from '../../engine/books.mjs';
 import { bookIn, unread } from './present.js';
+import { thickOf } from '../../docs/covers.js';
 import { conditionOf } from './weathering.js';
 import * as frombook from './frombook.js';
 const H = 3600_000, MIN = 60_000, STRETCH = 8 * MIN;
@@ -97,9 +98,14 @@ export function bookStep(sim, m, now) {
 
 // ---- his own books stand on the bookcase ----
 // He reads them in the nook, so that is where they stay when he gets up: on top of the bookcase, side by side. The first time, he puts them there himself
-const TOP = (n) => { const p = life.CAFE.w(2.68, 0.85 - (n % 4) * 0.62); return { x: p.x, z: p.z, up: Math.round((1.6 + Math.floor(n / 4) * 0.14) * 100) / 100 }; }; // four along the top, and then one upon another
-// the first place along the top with no book standing in it
-export const freeTop = (m) => { const stood = (m.out || []).filter(onCase); return Array.from({ length: 28 }, (_, n) => TOP(n)).find((p) => !stood.some((o) => o.up === p.up && Math.hypot(o.x - p.x, o.z - p.z) < 0.2)) || TOP(0); };
+// four piles along the top, each book lying on the one under it, and a new one goes on the lowest pile
+const SPOTS = [0, 1, 2, 3].map((n) => life.CAFE.w(2.68, 0.85 - n * 0.62)), LOW = 1.6, DRAWN = 0.62, r2 = (v) => Math.round(v * 100) / 100;
+const pileOf = (o) => SPOTS.reduce((b, p, i) => (Math.hypot(o.x - p.x, o.z - p.z) < Math.hypot(o.x - SPOTS[b].x, o.z - SPOTS[b].z) ? i : b), 0);
+const piles = (out) => SPOTS.map((_, i) => (out || []).filter((o) => onCase(o) && pileOf(o) === i).sort((a, b) => (a.up || LOW) - (b.up || LOW) || (a.leftAt || 0) - (b.leftAt || 0)));
+const highOf = (l) => r2(l.reduce((h, o) => h + thickOf(o.name) * DRAWN, LOW));
+export const freeTop = (m) => { const H = piles(m.out).map(highOf), i = H.indexOf(Math.min(...H)); return { x: SPOTS[i].x, z: SPOTS[i].z, up: H[i] }; };
+// how high each lies now: when one is taken out from under the others, they come down
+export function piled(out) { const up = new Map(); for (const l of piles(out)) l.forEach((o, k) => up.set(o, highOf(l.slice(0, k)))); return up.size ? out.map((o) => (up.has(o) && up.get(o) !== o.up ? { ...o, up: up.get(o) } : o)) : out; }
 export function shelve(m, id, now) {
   const it = withHim(m, id); if (!it) return m;
   const spot = freeTop(m), n = m.packNext || 1, fresh = !/^p\d/.test(it.id);
