@@ -14,7 +14,7 @@ import * as mind from '../../engine/mind.mjs';
 import { galeLines, blowing } from './gale.js';
 import { nearWater, heightAt, STREAM } from '../../docs/terrain.js';
 import * as shelf from './shelf.js';
-import { fits, piledUp } from './piles.js';
+import { fits, piledUp, homePiles, homeKind, besideItsLike } from './piles.js';
 import * as knap from './knap.js';
 import * as carry from './carry.js';
 import * as knots from './knots.js';
@@ -1582,16 +1582,20 @@ export function lessonLines(m) {
 }
 const placeName = (id) => (life.PLACES[id] ? life.PLACES[id].name : 'the fire');
 // the first empty spot in his home (null if it is full), counting what he has put there and what he has made there
-export function freeHomeSpot(out, creations, floorFirst = false) {
+export function freeHomeSpot(out, creations, floorFirst = false, it = null) {
+  const pile = it ? besideItsLike(it, out)[0] : null; if (pile) return pile;
   const order = floorFirst ? ['floor', 'ledge'] : ['ledge', 'floor'];
   for (const w of order) { const p = bedding.freeSpots(w, out, creations)[0]; if (p) return p; }
   return null;
 }
 export const atHome = (o) => Number.isFinite(o.x) && Math.hypot(o.x - life.HOME.x, o.z - life.HOME.z) < life.HOME.r;
 export function homeLine(m) {
-  const inIt = [...(m.out || []).filter((o) => o.place === 'burrow' && atHome(o) && !o.gone), ...(m.creations || []).filter((c) => atHome(c) && !c.dismantleAt)], on = (w) => inIt.filter((o) => bedding.whereIn(o) === w).map((o) => o.name || o.kind).join(', '), room = bedding.roomIn(m.out, m.creations);
-  const lies = [['ledge', 'On the ledge'], ['floor', 'On the floor'], ['bed', 'On the floor at the back, where you sleep']].filter(([w]) => on(w)).map(([w, t]) => `${t}: ${on(w)}.`).join(' ');
-  return `The burrow is your home: one round room with an earth floor, an earth ledge along the back wall, bare${m.roof && m.roof.stage ? '' : ', dry and out of the rain'}.${m.roof && roof.roofWords(m) ? ` ${roof.roofWords(m)}` : ''} You sleep on the floor at the back. It is yours, and what is in it and how it looks is up to you. ${lies || 'There is nothing else in it.'} Free places to put things: ${room.ledge} on the ledge, ${room.floor} on the floor. The sleeping space is separate from these storage places.`;
+  const inIt = [...(m.out || []).filter((o) => o.place === 'burrow' && atHome(o) && !o.gone), ...(m.creations || []).filter((c) => atHome(c) && !c.dismantleAt)], on = (w) => inIt.filter((o) => (bedding.byBack(o) ? 'back' : bedding.whereIn(o)) === w).map((o) => o.name || o.kind).join(', '), room = bedding.roomIn(m.out, m.creations);
+  const lies = [['ledge', 'On the ledge'], ['back', 'On the floor by the back wall'], ['floor', 'On the rest of the floor'], ['bed', 'On the floor at the back, where you sleep']].filter(([w]) => on(w)).map(([w, t]) => `${t}: ${on(w)}.`).join(' ');
+  // what is of one kind can lie in one place, and he can see where it does not
+  const P = homePiles(m.out), apart = {}; for (const o of m.out || []) { const k = o.place === 'burrow' && !o.gone && bedding.whereIn(o) !== 'bed' && homeKind(o); if (k) (apart[k] = apart[k] || new Set()).add(P.get(o.id) || `:${o.id}`); }
+  const loose = Object.entries(apart).filter(([, l]) => l.size > 1).map(([k, l]) => `${k} in ${l.size} places`), heaps = ` Things of one kind (sticks, or charcoal) can lie in one pile and take up one place between them.${loose.length ? ` Just now there is ${loose.join(', and ')}.` : ''}`;
+  return `The burrow is your home: one round room with an earth floor, an earth ledge along the back wall, bare${m.roof && m.roof.stage ? '' : ', dry and out of the rain'}.${m.roof && roof.roofWords(m) ? ` ${roof.roofWords(m)}` : ''} You sleep on the floor at the back. It is yours, and what is in it and how it looks is up to you. ${lies || 'There is nothing else in it.'} Free places to put things: ${room.ledge} on the ledge, ${room.floor} on the floor. The sleeping space is separate from these storage places.${heaps}`;
 }
 // where he means to leave a thing: a place by its id or name, or by his fire if he has one. Nothing named means the workshop shelf.
 // the map that a reflection had put by the burrow out of nothing (27 December). He is told for as long as he still has it in mind, and has not made one himself
@@ -1730,7 +1734,7 @@ function takeUp(m, p, now) {
 function unburden(sim, m, ids, now, max = roomOf(m)) {
   const here = life.pose(sim, now), P = life.PLACES.workshop, by = trial.placeNear(life.PLACES, here.x, here.z); let o = m;
   while (o.pack.length > max) {
-    const light = o.pack.filter((i) => !basket.isCarrier(i)), it = light.filter((i) => ids.includes(i.id)).at(-1) || light.at(-1) || o.pack.at(-1), w = o.workshop || shelf.emptyWorkshop(o.started || 0), home = life.inHome(here) ? freeHomeSpot(o.out, o.creations) : null; o = { ...o, pack: o.pack.filter((i) => i !== it) };
+    const light = o.pack.filter((i) => !basket.isCarrier(i)), it = light.filter((i) => ids.includes(i.id)).at(-1) || light.at(-1) || o.pack.at(-1), w = o.workshop || shelf.emptyWorkshop(o.started || 0), home = life.inHome(here) ? freeHomeSpot(o.out, o.creations, false, it) : null; o = { ...o, pack: o.pack.filter((i) => i !== it) };
     if (Math.hypot(here.x - P.x, here.z - P.z) <= 4) o = { ...o, workshop: { ...w, nextId: w.nextId + 1, items: [...w.items, { ...it, id: `o${w.nextId}`, from: 'pack', where: 'shelf', at: now, looked: 0, ignored: 0 }] } };
     else o = { ...o, out: [...(o.out || []), { ...it, x: home ? home.x : Math.round((here.x + 0.8) * 100) / 100, z: home ? home.z : Math.round((here.z + 0.5) * 100) / 100, y: home ? home.y : 0, place: home ? 'burrow' : by || 'open', at2: home ? bedding.atOf({ ...home, place: 'burrow' }) : by ? `by ${life.PLACES[by].name}` : 'on the ground', leftAt: now, seen: { key: 'made', text: 'as you left it', at: now } }] };
   }
@@ -2115,7 +2119,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   // gathering: clay, stones, sticks and seeds are the island's to give, so he does not have to wait for a visitor
   let packNext = m.packNext || 1, gatherAt = m.gatherAt || 0;
   // what he sets down and what he picks up, as many as he likes in one go: down first, so that there is room for the rest
-  let shelfed = null, out = m.out || [], moved = 0; const shelved = [], fetched = [], laid = {}, listed = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
+  let shelfed = null, out = m.out || [], moved = 0; const shelved = [], fetched = [], laid = {}, seen = [], listed = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
   const toShed = () => { const p = life.pose(next, now), W = life.PLACES.workshop; const q = next.queue || [], n = (q[0] || {}).hold ? 1 : 0; if (Math.hypot(p.x - W.x, p.z - W.z) > 4 && (q[n] || {}).place !== 'workshop') next.queue = [...q.slice(0, n), { a: 'go', place: 'workshop' }, ...q.slice(n)].slice(0, Math.max(maxSteps, n + 1)); }; const booksToGet = [];
   // setting something down: on the workshop shelf it keeps under cover; anywhere else it lies out in the weather until he comes back for it
   const onHim = new Set([...keptOn(r.puts)].map((id) => inPack(id, pack)));
@@ -2127,8 +2131,10 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     if (!where && /\b(?:with me|on me|in my (?:pack|hands)|stays?|keep it (?:with|on) me)\b/i.test(mv.where || '')) continue; // "p92 | with me": that is him keeping it, and it went on the shelf
     if (!it || (shift && (!where || where.id !== 'burrow'))) problems.push('PUT DOWN: that is not in your pack');
     else if (top && top.full) problems.push(`PUT DOWN: there is no room left ${top.at}`);
+    else if (shift && where.id === 'burrow' && bedding.isThere(wants, mv.where, shift) && !(homeKind(shift) && !homePiles(out).has(shift.id) && besideItsLike(shift, out).some((p) => bedding.isThere(wants, mv.where, p)))) seen.push(shift); // it lies there already: that is done, and it is not shuffled about
+    else if (shift && where.id === 'burrow' && (wants === 'back' || (wants === 'floor' && bedding.saysBack(mv.where))) && !bedding.isThere(wants, mv.where, bedding.spotIn(wants, shift, out, creations, mv.where) || {})) { const by = out.filter((o) => o.place === 'burrow' && !o.gone && bedding.byBack(o)).map((o) => o.name); problems.push(`PUT DOWN: there is no room by the back wall for ${it.name}${by.length ? `: ${listed(by)} ${by.length > 1 ? 'lie' : 'lies'} there` : ''}. It stays ${bedding.atOf(shift)}, out of the wind and the snow all the same`); }
     else if (where && where.id !== 'workshop') {
-      const spot = where.id === 'burrow' ? (wants ? bedding.spotIn(wants, it, out, creations) : freeHomeSpot(out, creations)) : null;
+      const spot = where.id === 'burrow' ? (wants ? bedding.spotIn(wants, it, out, creations, mv.where) : freeHomeSpot(out, creations, false, it)) : null;
       if (where.id === 'burrow' && !spot) { const room = bedding.roomIn(out, creations); problems.push(`PUT DOWN: ${it.name} could not be set down ${wants === 'ledge' ? 'on the ledge' : wants === 'floor' || wants === 'bed' ? 'on the floor' : 'by the back wall'} in your burrow; it stays where it was. Free places: ${room.ledge} on the ledge, ${room.floor} on the floor. Choose another surface or make room.`); }
       else if (!spot && weathering.leftOut(out).length >= weathering.MAX_OUT) problems.push(`PUT DOWN: ${it.name} is still in your pack. You have ${weathering.leftOut(out).length} things of your own lying about out there already, and that is as many as you can keep track of. The workshop shelf and your burrow are counted apart from those.`);
       else {
@@ -2140,7 +2146,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
         if (it.was) creations = [...creations, carry.setAgain(it, { x, z, y: spot && spot.y, up: top && top.up, near: life.PLACES[where.go].name })];
         else out = [...out, { ...it, x, z, y: spot ? spot.y : 0, ...(top ? { up: top.up } : {}), place: where.id, at2, leftAt: now, ...(mv.why ? { why: mv.why } : {}), seen: { key: c.key, text: c.text, at: now } }];
         if (!moved++) inHands('put', it, { x, z, y: spot && spot.y, up: top && top.up }, it.was ? it.was.id : it.id);
-        laid[at2] = [...(laid[at2] || []), it.name];
+        const told = at2 + (spot && where.id === 'burrow' && bedding.saysBack(mv.where) && spot.y > 0.3 ? ', by the back wall' : ''); laid[told] = [...(laid[told] || []), it.name];
       }
     } else if (!fits(w0.items, shelf.MAX_SHELF, it)) { if (!problems.includes('PUT DOWN: the shelf is full')) problems.push('PUT DOWN: the shelf is full'); }
     else {
@@ -2152,6 +2158,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   // what he says aloud is said after he has put them down, so a pack that was full is not full as he says it
   if ((moved || shelved.length) && next.queue) next.queue = next.queue.map((q) => (q.a === 'say' && q.text ? { ...q, text: q.text.replace(/\b(my pack) is (still )?full\b/gi, '$1 was full') } : q));
   for (const [at, names] of Object.entries(laid)) add(`left ${listed(names)} ${at}`, 'make');
+  for (const o of seen) add(`saw that ${o.name} is ${bedding.atOf(o)}${o.y > 0.3 ? ', by the back wall,' : ''} already, where it was to go`, 'make');
   if (shelved.length) { toShed(); add(`set ${listed(shelved)} down on the workshop shelf to keep ${shelved.length > 1 ? 'them' : 'it'} safe and make room in my pack`, 'make'); }
   for (const pickId of moveIds(r.picks, null, 8)) {
     const lying = out.find((i) => i.id === pickId), stood = creations.find((c) => c.id === pickId && carry.canCarry(c, now));
@@ -2268,7 +2275,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   }
   const took = pack.length > before.length;
   if (haul && pack.length === before.length + 1) {
-    const it = pack.at(-1), named = life.PLACES[haul.go], spot = haul.id === 'burrow' ? freeHomeSpot(out, creations) : null, w0 = shelfed || btn.workshop || m.workshop || shelf.emptyWorkshop(m.started || 0);
+    const it = pack.at(-1), named = life.PLACES[haul.go], spot = haul.id === 'burrow' ? freeHomeSpot(out, creations, false, it) : null, w0 = shelfed || btn.workshop || m.workshop || shelf.emptyWorkshop(m.started || 0);
     if (haul.id !== 'burrow' || spot) {
       pack = before; if (haul.id === 'workshop') shelfed = { ...w0, nextId: w0.nextId + 1, items: [...w0.items, { ...it, id: `o${w0.nextId}`, from: 'pack', where: 'shelf', at: now, looked: 0, ignored: 0 }] };
       else { const c = weathering.conditionOf(it), by = haul.fire || named, a = life.rnd(sim.seed || 1, now, 79) * Math.PI * 2, d = ['puddle', 'pond', 'shallows'].includes(haul.id) ? 0.7 : 1.5; out = [...out, { ...it, x: spot ? spot.x : Math.round((by.x + Math.cos(a) * d) * 100) / 100, z: spot ? spot.z : Math.round((by.z + Math.sin(a) * d) * 100) / 100, y: spot ? spot.y : 0, place: haul.id, at2: spot ? bedding.atOf({ ...spot, place: 'burrow', at2: haul.at }) : haul.at, leftAt: now, seen: { key: c.key, text: c.text, at: now } }]; }
@@ -2401,6 +2408,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
 // the things Quill keeps lie in a row by his nest
 const quillKeeps = (m, now) => { const q = m.quill; if (!q || !(q.things || []).length) return []; const d = life.quillDen(1337, life.quillLives(q)), D = q.doing, inMouth = (t) => D && D.kind === 'fetch' && D.thing && t.old && D.thing.name === t.name && life.fetchBack(D, now); const kept = q.things.slice(-7).filter((t) => !inMouth(t)), row = layRow(d, kept.filter((t) => !t.old)); let i = 0; return kept.map((t, n) => ({ id: `q${n}-${String(t.name).length}`, name: t.name, note: t.note, model: t.model || null, ...(Number.isFinite(t.wet) ? { wet: t.wet } : {}), ...(t.cold ? { cold: true } : {}), ...(t.old ? { x: t.x, z: t.z } : row[i++]) })); };
 export function publicState(sim, m, now) {
+  const heaped = homePiles((m.out || []).filter((o) => !o.gone));
   return {
     now,
     sim,
@@ -2424,7 +2432,7 @@ export function publicState(sim, m, now) {
     pack: (m.pack || []).slice(-roomOf(m)).map((p) => ({ ...look(drums.item(p)), note: noteNow(p), ...(p.asm ? { joins: pieces.joinsPublic(p), asm: undefined } : {}), mix: undefined, mixHow: undefined, madeOf: stuffNow(p) || undefined, now: drums.item(p) !== p ? 'a hollow shell, open at the top' : weathering.conditionOf(p).text, feel: weathering.feelOf(p) })),
     tipsy: brew.tipsyPublic(m), folk: folkPublic(sim, m, now), folkTalk: m.folkTalk && now - m.folkTalk.at < 10 * 60_000 ? m.folkTalk : null, scenes: scenesPublic(m), work: workingOn(m, sim && sim.act && sim.act.segs.at(-1).at ? life.pose(sim, now) : (sim && sim.pos) || { x: 0, z: 0 }, now), nettles: nettlesUp(m.nettleCuts, now), litter: leaves.leafPublic(m), room: roomOf(m), reeds: reeds.reedsUp(m.reedCuts, now), stock: stock.stockPublic(m), faults: m.faults || {}, mended: (m.mended || []).slice(-5), bytes: m.bytes || 0,
     brood: broodPublic(m), fires: fire.firesPublic(m), fireCards: fireCards(sim, m, now), burns: burnsPublic(), warm: Math.round(m.warm ?? 70), water: Math.round(m.water ?? fresh.START), swim: fish.fishPublic(m), chill: !!m.coldNow, nerves: nervesPublic(m), hurts: injuries.hurtsPublic(m), heron: heron.heronPublic(m), heronCard: heron.heronCard(m, now), thunder: m.thunder || null, bolt: m.bolt || null, hands: m.hands || null, trees: m.trees || {},
-    out: [...piled([...(m.out || []).filter((p) => !p.gone), ...waiting(m)]), ...(m.lying || []), ...quillKeeps(m, now)].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, ...(p.up && !p.fungus ? { up: p.up } : {}), ...(p.grows ? { grows: p.grows } : {}), model: look(p).model || null, ...(p.wood ? { wood: p.wood } : {}), ...(p.painted ? { painted: p.painted } : {}), ...(p.steam ? { steam: 1 } : {}), kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(weathering.liesAt(p)), ...(p.wild ? { wild: true } : {}), art: p.art || null, place: bedding.atOf(p), leftAt: p.leftAt, src: p.src || null, note: noteNow(p) || null, why: p.why || null, ...(p.chose ? { chose: p.chose } : {}), ...(p.asm ? { joins: pieces.joinsPublic(p) } : {}), home: p.place === 'burrow', ...(bedding.isSoft(p) && bedding.whereIn(p) === 'bed' ? { laid: 1 } : {}), full: (p.caught || []).length || 0, ...(fish.isSet(p) ? { sunk: 1 } : {}), now: weathering.conditionOf(p).text, feel: weathering.feelOf(p), madeOf: stuffNow(p) || undefined, seen: p.seen ? p.seen.text : null })),
+    out: [...piled([...(m.out || []).filter((p) => !p.gone), ...waiting(m)]), ...(m.lying || []), ...quillKeeps(m, now)].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y || 0, ...(p.up && !p.fungus ? { up: p.up } : {}), ...(p.grows ? { grows: p.grows } : {}), model: look(p).model || null, ...(p.wood ? { wood: p.wood } : {}), ...(p.painted ? { painted: p.painted } : {}), ...(p.steam ? { steam: 1 } : {}), kind: weathering.kindOf(p.name).id, state: weathering.conditionOf(p).key, water: ['puddle', 'pond', 'shallows'].includes(weathering.liesAt(p)), ...(p.wild ? { wild: true } : {}), art: p.art || null, place: bedding.atOf(p), leftAt: p.leftAt, src: p.src || null, note: noteNow(p) || null, why: p.why || null, ...(p.chose ? { chose: p.chose } : {}), ...(p.asm ? { joins: pieces.joinsPublic(p) } : {}), home: p.place === 'burrow', ...(heaped.has(p.id) ? { pile: heaped.get(p.id) } : {}), ...(bedding.isSoft(p) && bedding.whereIn(p) === 'bed' ? { laid: 1 } : {}), full: (p.caught || []).length || 0, ...(fish.isSet(p) ? { sunk: 1 } : {}), now: weathering.conditionOf(p).text, feel: weathering.feelOf(p), madeOf: stuffNow(p) || undefined, seen: p.seen ? p.seen.text : null })),
     // what his hands found out is not pushed out of sight by an evening with a book: his notes are written from this
     lessons: [...(m.lessons || []).filter((l) => l.by === 'hands').slice(-9), ...(m.lessons || []).filter((l) => l.by !== 'hands').slice(-6)].sort((a, b) => a.at - b.at), gleaned: gleanedPublic(m), ownFires: [...flames.flameLines(m), ...goesSoFar(m)],
     ...(blowing(m, now) ? { gale: m.coast.until } : {}),

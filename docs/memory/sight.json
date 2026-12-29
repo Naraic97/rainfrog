@@ -1,28 +1,28 @@
 {
-  "at": 1798514027819,
-  "x": 6.97,
-  "z": -5.81,
-  "yaw": 2.27,
-  "near": "the burrow",
+  "at": 1798541402009,
+  "x": -5.91,
+  "z": -9.8,
+  "yaw": -2.1,
+  "near": "the offering shrine",
   "inCafe": false,
   "views": {
-    "ahead": "A pale, smooth egg-shaped stone sits close in front of you and looks large. Further away, a small wooden object with a loop sits at the left edge, and a small dark object sits in the middle distance. A cream-coloured cylinder rests at the right edge, and a thin blue strip lies on the ledge beyond. The brown walls behind have faint carved shapes of a bowl and a glass.",
-    "to your right": "A cream-coloured cylinder lies on the ledge to your right, with a small dark object beside it. A short brown stick with a pointed end lies further along. A grey pipe runs across the bottom of the picture in the foreground. The brown ledge curves away, and the walls are dark and shadowy.",
-    "behind you": "You are looking through a tall, arched opening in brown rock. Beyond it is a pale, snowy outdoor scene. Bare and green trees stand in the distance, and a small wooden hut with a brown roof sits on the right. Snow covers the ground, with footprints in it, and small white specks fall through the air. The top of the picture is mostly pale sky.",
-    "to your left": "A silver, ridged dome sits in the front of the picture, and a dark grey rocky shape lies to its right. On the ledge behind is a small glass snow globe with a tiny green tree and a blue base. A brown log lies further back. Faint carvings of a dome shape are on the wall at the right."
+    "ahead": "A round, brown-and-cream hedgehog figure sits on the snow ahead of you, close enough to look large. Behind it rises a tall, snowy grey mountain, with bare trees and a snowy green tree on the right. A dark grey mound fills the bottom of the picture, and the sky is night-blue with falling snow dots.",
+    "to your right": "To your right stands a wooden shelter with a brown roof on two grey posts, sitting on a grey stone base. Beyond it is a snowy hill with bare trees, snowy pine trees, and a pale, dim moon in the dark blue sky.",
+    "behind you": "Behind you, a path of footprints runs through the snow toward a snowy mountain in the distance. A red sign stands on a post on the left, and a small round hut with a round door sits at the right edge. The sky is dark blue and full of falling snow.",
+    "to your left": "To your left is an open wooden hall with a dark brown sloped roof and pillars, standing behind a low tan wall. On the left, a round-topped canopy stands over a small round-doored structure and some flat log stumps. A snowy pine tree is on the far right."
   },
   "made": [
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "This is a close view of mostly flat, white snow that fills most of the picture. A grey-roofed wooden stand sits at the upper left, with green shrubs and snow nearby. Bare, pale tree trunks stand in the background. A small pale ring shape sits on the snow near the middle."
+      "text": "This is a close view of a low snowy mound with mostly plain white snow. A small green bush with snow on it sits near the middle, and a grey stone-based wooden shelter is at the upper left. Footprints show at the lower left corner, and a small dark stick lies near the top right."
     },
     {
       "id": "cmy7np2hhs",
       "kind": "plant",
       "name": "three small hard seeds",
-      "text": "A weeping willow hangs over the middle of the picture, with long green drooping leaves and a brown trunk. To its right is a small pond with pale blue-green water, edged with white stones. At the left, a snowy shrub with red berries sits near the ground. Small white puffs, like seeds, lie scattered on the snow in the lower part of the picture."
+      "text": "A large willow-like plant with long, drooping green leaves fills the middle of the picture, on a thin dark trunk. Behind its right side is a pale blue patch like a small pool or shadow on the snow. A snowy bush with red berries sits at the back left, on white ground."
     }
   ]
 }

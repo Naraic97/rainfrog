@@ -2,6 +2,7 @@
 // cold of the earth off him only if it is under him. Nobody lays it there for him and nothing here is told to him: he is told where things are, and what he feels.
 import * as life from '../../docs/life.js';
 import { wetOf } from './weathering.js';
+import { besideItsLike } from './piles.js';
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), r2 = (x) => Math.round(x * 100) / 100, BED = life.homeSpot('bed');
 const SOFT = /\b(leaf|leaves|moss|grass|hay|straw|fluff|down|feathers?|fur|wool|nest|bracken|ferns?|bed|bedding|blanket|mat|hide|pelt|heather)\b/i, FILLED = /\b(fur|wool|fluff|down|moss)\b/i, NOT_SOFT = /\b(loop|ring|cord|rope|necklace|picture)\b/i;
 export const isSoft = (o) => SOFT.test((o && o.name) || '') && (!NOT_SOFT.test(o.name) || (FILLED.test(o.name) && !NO_BED.test(o.name)));
@@ -23,9 +24,11 @@ export const whereIn = (o) => (!o || !Number.isFinite(o.x) || near(o, life.HOME)
 const beneath = (m) => [...(m.out || []), ...(m.creations || [])].filter((o) => !o.gone && !o.dismantleAt && isSoft(o) && whereIn(o) === 'bed');
 export const underHim = (m) => beneath(m).filter((o) => wetOf(o) < 45);
 export const wetUnder = (m) => beneath(m).some((o) => wetOf(o) >= 45);
-const AT = { ledge: 'on the ledge in the burrow', floor: 'on the floor of the burrow', bed: 'on the floor at the back of the burrow' };
+// the two places on the floor that are up against the back wall. The rest of the floor is not, and he is told which it is
+export const byBack = (o) => whereIn(o) === 'floor' && [11, 12].some((i) => near(o, life.homeSpot(i)) < 0.4);
+const AT = { back: 'on the floor by the back wall of the burrow', ledge: 'on the ledge in the burrow', floor: 'on the floor of the burrow', bed: 'on the floor at the back of the burrow' };
 // where a thing lies, in words. What was put in his home before this was written down is put right here
-export const atOf = (o) => (o.place === 'burrow' && AT[whereIn(o)]) || o.at2;
+export const atOf = (o) => (o.place === 'burrow' && AT[byBack(o) ? 'back' : whereIn(o)]) || o.at2;
 // whereabouts he means, by his own words: the place he names first, and only then what he says it is for
 const LEDGE = /\b(ledge|shelf)\b/i, FLOOR = /\b(floor|ground|bare earth)\b/i;
 const SLEEP = /\bwhere (?:i|he) (?:\w+ )?(?:sleep|lie|rest|nap|curl)\w*|\b(?:sleeping|resting) (?:place|spot|hollow|corner)\b|\b(?:my|a|the) bed\b|\bas (?:a )?bed(?:ding)?\b|\b(?:under|beneath|below) (?:me|myself|my (?:body|belly|feet))\b|\b(?:sleep|lie|rest|nap|curl up|sit) (?:down )?(?:on|in|upon)\b/i;
@@ -36,6 +39,9 @@ const meant = (t) => (says(SLEEP, t) ? 'bed' : says(LEDGE, t) ? 'ledge' : says(F
 // but allow another spot nearby if no ledge space remains. An explicitly named surface always wins.
 const BACK = /\b(?:back|rear) wall\b|\b(?:against|along|by|beside|near) (?:the |my )?(?:back|rear) of (?:the |my )?(?:burrow|home)\b/i;
 export const whereabouts = (where, why = '') => meant(String(where || '')) || (says(BACK, String(where || '')) ? 'back' : null) || meant(String(why || ''));
+export const saysBack = (where) => says(BACK, String(where || ''));
+// is it lying already where he says he would have it. A thing he has put there is put there, and he need not do it again
+export const isThere = (want, where, o) => { const w = whereIn(o); return want === 'ledge' ? w === 'ledge' : want === 'back' ? w === 'ledge' || byBack(o) : want === 'floor' ? w === 'floor' && (!saysBack(where) || byBack(o)) : want === 'bed' ? w === 'bed' : false; };
 // the first free bit of it: on the floor at the back things lie close together, one half over the next; soft things that go on the floor go there
 const LAID = [[0, 0], [0.34, -0.1], [-0.34, -0.1], [0.24, 0.2], [-0.24, 0.2], [0, 0.16], [0.17, -0.32], [-0.17, -0.32], [0, 0.35]];
 const occupying = (out, creations, it) => [...(out || []), ...(creations || [])].filter((o) => o && !o.gone && !o.dismantleAt && o !== it && !(it && it.id != null && o.id === it.id) && whereIn(o));
@@ -47,7 +53,10 @@ export function freeSpots(want, out, creations, it = null) {
 export function roomIn(out, creations) {
   return { ledge: freeSpots('ledge', out, creations).length, floor: freeSpots('floor', out, creations).length };
 }
-export function spotIn(want, it, out, creations) {
+// where: his own words for the place, so that "the floor by the back wall" is that end of the floor
+export function spotIn(want, it, out, creations, where = '') {
+  const pile = want !== 'bed' && !(want === 'floor' && layable(it)) ? besideItsLike(it, out).find((p) => isThere(want, where, p)) : null; if (pile) return pile;
+  if (want === 'floor' && saysBack(where) && !layable(it)) return freeSpots('back', out, creations, it)[0] || null;
   if (want === 'back') return freeSpots('ledge', out, creations, it)[0] || freeSpots('back', out, creations, it)[0] || null;
   const all = occupying(out, creations, it), H = life.HOME;
   if (want !== 'ledge' && layable(it)) for (const [i, [a, b]] of LAID.entries()) { const p = { x: r2(BED.x - H.oz * a + H.ox * b), z: r2(BED.z + H.ox * a + H.oz * b), y: 0.05 + i * 0.012 }; if (!all.some((o) => near(o, p) < 0.13)) return p; }

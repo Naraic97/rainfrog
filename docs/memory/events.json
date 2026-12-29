@@ -1,810 +1,795 @@
 {
  "events": [
   {
-   "t": 1798501859423,
+   "t": 1798520507733,
    "kind": "work",
    "place": null,
-   "label": "working with the small strung bow",
+   "label": "setting something down",
    "text": null
   },
   {
-   "t": 1798501931423,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798501952631.3333,
+   "t": 1798520532733,
    "kind": "stay",
    "place": "burrow",
-   "label": "turning over the flat mat of crisp oak leaves pressed where he sleeps",
+   "label": "sitting quietly in the burrow",
    "text": null
   },
   {
-   "t": 1798502002756,
+   "t": 1798521253733,
    "kind": "refused",
-   "text": "TRY: you are still taking in how the last thing you tried came out, so you did not start another yet."
+   "text": "you have only just been to say hello to this visitor"
   },
   {
-   "t": 1798502002756,
+   "t": 1798521253733,
    "kind": "say",
    "place": null,
    "label": "saying something",
-   "text": "My belly is full and the oak leaves are dry under me, so I am content, even with the storm still at the mouth of the burrow."
+   "text": "Quill, which of the violet mushrooms are safe to eat?"
   },
   {
-   "t": 1798502002756,
-   "kind": "wildfrog",
-   "label": "from the reeds, a croak comes back, low and rough, as soon as you stop",
-   "text": null
-  },
-  {
-   "t": 1798502012676,
+   "t": 1798521259733,
    "kind": "stay",
    "place": "burrow",
-   "label": "sitting in the mouth of the burrow, watching the rain",
+   "label": "lying still at the back of the burrow, to get warm",
    "text": null
   },
   {
-   "t": 1798502036861,
-   "kind": "talk",
-   "label": "Quill answered what he was told",
-   "text": "Fire is no good to me. It stinks of hot ash, and I'd have my spines singed off before I got warm. I'm busy with the cold coming up through my nest floor, so I'm pulling more dry oak leaves in on top, thick enough that the ground can't get at me."
+   "t": 1798521312775,
+   "kind": "make",
+   "label": "left a hard grey hoof off a dead tree on the floor of the burrow",
+   "text": null
   },
   {
-   "t": 1798502412255,
-   "kind": "weather",
-   "label": "the sky went white and then broke, right overhead",
-   "text": "He felt it in his belly before he heard it."
-  },
-  {
-   "t": 1798502493676,
-   "kind": "wait",
+   "t": 1798521312775,
+   "kind": "work",
    "place": null,
-   "label": "sitting quietly",
+   "label": "setting something down",
    "text": null
   },
   {
-   "t": 1798502613676,
+   "t": 1798521337775,
+   "kind": "refused",
+   "text": "you have only just been to say hello to this visitor"
+  },
+  {
+   "t": 1798521337775,
    "kind": "say",
    "place": null,
    "label": "saying something",
-   "text": "Quill, are you out by the deep wood?"
+   "text": "Quill, which of the violet mushrooms are safe to eat?"
   },
   {
-   "t": 1798502619676,
-   "kind": "go",
-   "place": "wood",
-   "label": "having a look around at the deep wood",
-   "text": null
-  },
-  {
-   "t": 1798502659849,
-   "kind": "found",
-   "label": "came across three stout violet mushrooms lying by the deep wood",
-   "text": "Thick and heavy, violet all over when young and going brown on top. They smell sweet, almost like flowers."
-  },
-  {
-   "t": 1798502659849,
-   "kind": "found",
-   "label": "came across a tuft of slippery orange mushrooms lying by the deep wood",
-   "text": "Small and shining as if wet, on dark stems as soft as fur. There is frost on the wood round them and they do not seem to have noticed."
-  },
-  {
-   "t": 1798502659849,
-   "kind": "weathered",
-   "label": "went back to three stout violet mushrooms, lying by the deep wood: it is fresh",
-   "text": null
-  },
-  {
-   "t": 1798502659849,
-   "kind": "weathered",
-   "label": "went back to a tuft of slippery orange mushrooms, lying by the deep wood: it is fresh",
-   "text": null
-  },
-  {
-   "t": 1798502770304.8762,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, it's Mizzle. Are you out here?"
-  },
-  {
-   "t": 1798502776304.8762,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798502828039.3472,
-   "kind": "play",
-   "place": null,
-   "label": "trying the small strung bow",
-   "text": null
-  },
-  {
-   "t": 1798502908629,
-   "kind": "music",
-   "label": "tapped about on the small strung bow to hear what it does",
-   "text": "It was damp and slack, and every sound in it was dull. It held together for a while and then slipped, and you found it again."
-  },
-  {
-   "t": 1798502906794.3472,
+   "t": 1798521343775,
    "kind": "stay",
    "place": "burrow",
-   "label": "sitting quietly in the burrow",
+   "label": "lying still at the back of the burrow, to get warm",
    "text": null
   },
   {
-   "t": 1798502969621,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798503006893.2102,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798503037133,
-   "kind": "make",
-   "label": "tried keep my feet on the dry oak leaves and watch the mouth of the burrow for the wind to ease",
-   "text": "He looks down for the dry oak leaves and finds only the bare earth floor of the burrow, with no leaves on it. He keeps his feet still and watches the mouth of the burrow with the pocket watch in his hand, but the snow keeps driving in across the sill and the wind stays just as hard. The last thing he sees is fine snow piling on the bench's edge by the mouth.",
-   "ids": [
-    "o3"
-   ]
-  },
-  {
-   "t": 1798503037133,
-   "kind": "work",
-   "place": null,
-   "label": "working with the mechanical pocket watch",
-   "text": null
-  },
-  {
-   "t": 1798503109133,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "turning over the flat mat of crisp oak leaves pressed where he sleeps",
-   "text": null
-  },
-  {
-   "t": 1798503846155.2102,
-   "kind": "use",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798503978222,
-   "kind": "work",
-   "place": null,
-   "label": "picking up a lump of clay",
-   "text": null
-  },
-  {
-   "t": 1798503978222,
-   "kind": "make",
-   "label": "picked up a lump of clay on the floor of the burrow, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798504048809,
-   "kind": "make",
-   "label": "picked up rough wooden pegs on the floor of the burrow, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798504099222,
-   "kind": "work",
-   "place": null,
-   "label": "picking up a pale stick, very light",
-   "text": null
-  },
-  {
-   "t": 1798504110592,
-   "kind": "make",
-   "label": "picked up a pale stick, very light on the floor of the burrow, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798504177122,
-   "kind": "make",
-   "label": "picked up a smooth flat stone on the floor of the burrow, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798504220222,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798504237783,
-   "kind": "make",
-   "label": "tried to press the clay onto the flat stone as a bed, notch the pale stick, spin the rough peg in its notch with the strung bow, and blow gently on any red point in the charcoal dust to see whether it catches.",
-   "text": "He spun the peg in the notch on the clay bed with the bow, and the dust smoked and went dark brown. There was only a pinch of it in the notch when he had to stop for breath, and it stopped smoking as soon as the wood did.",
-   "ids": [
-    "p108",
-    "p87",
-    "p102",
-    "p103",
-    "p104"
-   ]
-  },
-  {
-   "t": 1798504237783,
-   "kind": "work",
-   "place": null,
-   "label": "working with the small strung bow and the smooth flat stone",
-   "text": null
-  },
-  {
-   "t": 1798504301875,
-   "kind": "weather",
-   "label": "heard thunder roll across the island",
-   "text": null
-  },
-  {
-   "t": 1798504309783,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "The note is right that I could be warmer, and I keep putting the fire off."
-  },
-  {
-   "t": 1798504315783,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "turning over the flat mat of crisp oak leaves pressed where he sleeps",
-   "text": null
-  },
-  {
-   "t": 1798504729349,
-   "kind": "work",
-   "place": null,
-   "label": "picking up a flat mat of crisp oak leaves pressed",
-   "text": null
-  },
-  {
-   "t": 1798504729349,
-   "kind": "make",
-   "label": "picked up a flat mat of crisp oak leaves pressed on the floor at the back of the burrow, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798504729349,
-   "kind": "make",
-   "label": "tried crumble the crisp oak leaves to fine dust, pack it in the notch of the rough peg, and spin the bow on the clay bed over the flat stone, to see whether a red point catches",
-   "text": "The dust in the notch smoked, really smoked, and went dark brown. There was only a pinch of it when he had to stop for breath, and it stopped smoking as soon as the wood did.",
-   "ids": [
-    "p24",
-    "p104",
-    "p103",
-    "p87",
-    "p108"
-   ]
-  },
-  {
-   "t": 1798504850349,
-   "kind": "work",
-   "place": null,
-   "label": "working with the small strung bow and the rough wooden pegs",
-   "text": null
-  },
-  {
-   "t": 1798504923349,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798505404349,
-   "kind": "greet",
-   "place": null,
-   "label": "with a moth that has come by",
-   "text": null
-  },
-  {
-   "t": 1798505428489,
-   "kind": "found",
-   "label": "came across three small hard seeds lying by the puddle",
-   "text": "Dark red and hard, with a bit of dried berry still on them. A bird has been at them."
-  },
-  {
-   "t": 1798505428489,
-   "kind": "folk",
-   "label": "saw a big pale bird sitting quite still in a tree, looking straight at him",
-   "text": null
-  },
-  {
-   "t": 1798505428489,
-   "kind": "feeling",
-   "label": "saw something in a tree looking at him, and went home low and quickly",
-   "text": "It did not make a sound. That was the worst of it."
-  },
-  {
-   "t": 1798505428489,
-   "kind": "weathered",
-   "label": "went back to a grey felty lump, lying by the bug patch: it is soaked through",
-   "text": null
-  },
-  {
-   "t": 1798505428489,
-   "kind": "talk",
-   "label": "talked with the moth with the torn wing about green shining wood and lights",
-   "text": "You are bright again. Is that you, or is it the green wood still?"
-  },
-  {
-   "t": 1798505571210,
-   "kind": "feeling",
-   "label": "looked up, and there was nothing in the tree any more",
-   "text": null
-  },
-  {
-   "t": 1798505658851.646,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798505692377.4595,
-   "kind": "work",
-   "place": null,
-   "label": "working at something indoors, out of the cold",
-   "text": null
-  },
-  {
-   "t": 1798505693306,
-   "kind": "weather",
-   "label": "the sky went white and then broke, right overhead",
-   "text": "He felt it in his belly before he heard it."
-  },
-  {
-   "t": 1798505693306,
-   "kind": "make",
-   "label": "tried to spin the rough peg in the notch on the flat stone with the small strung bow, a bigger pinch of crumbled oak dust packed in, and spin without stopping until smoke is thick, then blow gently on any red point",
-   "text": "The wood left a brown streak on the smooth flat stone, and its end wore smooth and grew a little warm. The smooth flat stone stayed cold.",
-   "ids": [
-    "p108",
-    "p104",
-    "p87",
-    "p24"
-   ]
-  },
-  {
-   "t": 1798505753832,
-   "kind": "skill",
-   "label": "got better at green shining wood in the dark (level 2)",
-   "text": null
-  },
-  {
-   "t": 1798505753832,
-   "kind": "skill",
-   "label": "got better at wood ash (level 2)",
-   "text": null
-  },
-  {
-   "t": 1798505992377.4595,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "The note about birch bark is new to me."
-  },
-  {
-   "t": 1798505998377.4595,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798506258749,
-   "kind": "weather",
-   "label": "heard thunder roll across the island",
-   "text": null
-  },
-  {
-   "t": 1798506380446,
-   "kind": "wildfrog",
-   "label": "from the pond edge, a rolling purr that rises, holds, then breaks into small wet pops",
-   "text": null
-  },
-  {
-   "t": 1798506501569,
+   "t": 1798521824775,
    "kind": "stay",
    "place": "burrow",
    "label": "sitting in the mouth of the burrow, watching the snow",
    "text": null
   },
   {
-   "t": 1798506570837,
-   "kind": "weathered",
-   "label": "noticed that a flat mat of crisp oak leaves pressed in my pack is now dry and crisp, and it rustles",
-   "text": null
-  },
-  {
-   "t": 1798506873821,
-   "kind": "weather",
-   "label": "heard thunder roll across the island",
-   "text": null
-  },
-  {
-   "t": 1798507222777.3333,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"Does birch bark really burn when the wood around it is damp?\""
-  },
-  {
-   "t": 1798507238611,
+   "t": 1798521866710,
    "kind": "make",
    "label": "left a hard grey hoof off a dead tree on the floor of the burrow",
    "text": null
   },
   {
-   "t": 1798507582777.3333,
+   "t": 1798521866710,
    "kind": "work",
    "place": null,
    "label": "setting something down",
    "text": null
   },
   {
-   "t": 1798507608002.6802,
+   "t": 1798521891935.347,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, watching the snow",
+   "text": null
+  },
+  {
+   "t": 1798522373160.6938,
    "kind": "stay",
    "place": "burrow",
    "label": "sitting quietly in the burrow",
    "text": null
   },
   {
-   "t": 1798508329002.6802,
-   "kind": "refused",
-   "text": "you have only just been sitting and thinking"
-  },
-  {
-   "t": 1798508329002.6802,
-   "kind": "refused",
-   "text": "you are not sleepy"
-  },
-  {
-   "t": 1798508329002.6802,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "looking over what he is carrying",
+   "t": 1798522420412,
+   "kind": "make",
+   "label": "left a hard grey hoof off a dead tree on the floor of the burrow",
    "text": null
   },
   {
-   "t": 1798508341386,
+   "t": 1798522420412,
+   "kind": "work",
+   "place": null,
+   "label": "setting something down",
+   "text": null
+  },
+  {
+   "t": 1798522445412,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798523166412,
    "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch, crunching small beetles",
+   "place": "berrybush",
+   "label": "picking berries from the bush",
    "text": null
   },
   {
-   "t": 1798508592993,
-   "kind": "weather",
-   "label": "heard thunder roll across the island",
+   "t": 1798523221212,
+   "kind": "weathered",
+   "label": "went back to a flat stone roof propped on two pebbles, left by the berry bush: it is wet on the outside",
    "text": null
   },
   {
-   "t": 1798508836437,
-   "kind": "feeling",
-   "label": "began to shiver",
-   "text": "It is in his feet and working upward."
+   "t": 1798523221212,
+   "kind": "weathered",
+   "label": "went back to a grey felty lump, lying by the berry bush: it is soaked through",
+   "text": null
   },
   {
-   "t": 1798508836437,
-   "kind": "feeling",
-   "label": "was shivering before he got home",
-   "text": "You were warm when you left home, and about 7 minutes later you were shivering, still out."
+   "t": 1798523221212,
+   "kind": "weathered",
+   "label": "went back to three small hard seeds, lying by the berry bush: it is swollen with water, and soft",
+   "text": null
   },
   {
-   "t": 1798508836437,
+   "t": 1798523221212,
+   "kind": "weathered",
+   "label": "went back to a hollow stem, open at both ends, lying by the berry bush: it is wet on the outside",
+   "text": null
+  },
+  {
+   "t": 1798523539132.6382,
+   "kind": "refused",
+   "text": "you ate at the berry bush not long ago, and there is little left there until more comes"
+  },
+  {
+   "t": 1798523539132.6382,
    "kind": "go",
    "place": "burrow",
    "label": "having a look around at the burrow",
    "text": null
   },
   {
-   "t": 1798508869858.1638,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "lying still at the back of the burrow, to get warm",
-   "text": null
-  },
-  {
-   "t": 1798509201032,
-   "kind": "weather",
-   "label": "heard thunder roll across the island",
-   "text": null
-  },
-  {
-   "t": 1798509349858.1638,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "lying still at the back of the burrow, to get warm",
-   "text": null
-  },
-  {
-   "t": 1798509444567,
-   "kind": "weather",
-   "label": "heard thunder roll across the island",
-   "text": null
-  },
-  {
-   "t": 1798509444567,
-   "kind": "feeling",
-   "label": "stopped shivering",
-   "text": null
-  },
-  {
-   "t": 1798509829858.1638,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "lying still at the back of the burrow, to get warm",
-   "text": null
-  },
-  {
-   "t": 1798510309858.1638,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "lying still at the back of the burrow, to get warm",
-   "text": null
-  },
-  {
-   "t": 1798510335142,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Thank you for the idea. I think the fur would keep my belly off the cold floor, and I will fetch it from the workshop once I am warm."
-  },
-  {
-   "t": 1798510335142,
-   "kind": "wildfrog",
-   "label": "a soft rattle answers from the pond edge, close to the sound you made",
-   "text": null
-  },
-  {
-   "t": 1798510345782,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "A hide hung over the mouth might keep out some of the wind, but I cannot yet see how to hold it up."
-  },
-  {
-   "t": 1798510353702,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "lying still at the back of the burrow, to get warm",
-   "text": null
-  },
-  {
-   "t": 1798510607805,
-   "kind": "make",
-   "label": "took four loose sticks and two short pieces of stick back from the workshop into my pack",
-   "text": null
-  },
-  {
-   "t": 1798510607805,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798510646314.9543,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Thank you for the note."
-  },
-  {
-   "t": 1798510652314.9543,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "I will gather dry sticks for kindling from the workshop and keep room in my pack to carry them back, once I am warm enough to go out."
-  },
-  {
-   "t": 1798510662954.9543,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "lying still at the back of the burrow, to get warm",
-   "text": null
-  },
-  {
-   "t": 1798511161464.9087,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798511223516,
-   "kind": "make",
-   "label": "put a flat mat of crisp oak leaves pressed away on the workshop shelf, to have room in my pack",
-   "text": null
-  },
-  {
-   "t": 1798511299974.863,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798511351922,
-   "kind": "make",
-   "label": "left a pale stick, very light, rough wooden pegs and two short pieces of stick on the ledge in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798511438484.8174,
-   "kind": "work",
-   "place": null,
-   "label": "setting something down",
-   "text": null
-  },
-  {
-   "t": 1798511463484.8174,
+   "t": 1798523571769.0845,
    "kind": "stay",
    "place": "burrow",
    "label": "sitting quietly in the burrow",
    "text": null
   },
   {
-   "t": 1798512157578,
-   "kind": "weather",
-   "label": "the sky went white and then broke, right overhead",
-   "text": "He felt it in his belly before he heard it."
+   "t": 1798524087827,
+   "kind": "make",
+   "label": "left a hard grey hoof off a dead tree on the floor of the burrow",
+   "text": null
   },
   {
-   "t": 1798512184484.8174,
+   "t": 1798524087827,
+   "kind": "work",
+   "place": null,
+   "label": "setting something down",
+   "text": null
+  },
+  {
+   "t": 1798524112827,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798524154056,
+   "kind": "feeling",
+   "label": "went very still for a while, and looked at nothing",
+   "text": null
+  },
+  {
+   "t": 1798524821802,
+   "kind": "make",
+   "label": "left a hard grey hoof off a dead tree on the floor of the burrow",
+   "text": null
+  },
+  {
+   "t": 1798524821802,
+   "kind": "work",
+   "place": null,
+   "label": "setting something down",
+   "text": null
+  },
+  {
+   "t": 1798524846802,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting sheltered in the burrow, watching the mouth from inside",
+   "text": null
+  },
+  {
+   "t": 1798525327802,
    "kind": "wait",
    "place": null,
    "label": "sitting quietly",
    "text": null
   },
   {
-   "t": 1798512304484.8174,
+   "t": 1798525447802,
+   "kind": "greet",
+   "place": null,
+   "label": "having a good look at a beetle",
+   "text": null
+  },
+  {
+   "t": 1798525546710.8726,
    "kind": "use",
-   "place": "shallows",
-   "label": "hunting tadpoles and water beetles in the shallows",
+   "place": "log",
+   "label": "turning over the bark on the old log for woodlice, grubs and snails",
    "text": null
   },
   {
-   "t": 1798512766214,
+   "t": 1798525559336,
    "kind": "make",
-   "label": "chased tadpoles and beetles round the shallows and caught 1 of 20",
+   "label": "left a lump of clay and a smooth flat stone on the floor of the burrow",
    "text": null
   },
   {
-   "t": 1798512795673.0957,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow, out of the cold",
-   "text": null
-  },
-  {
-   "t": 1798512827237,
-   "kind": "make",
-   "label": "left a hard grey hoof off a dead tree on the floor of the burrow",
-   "text": null
-  },
-  {
-   "t": 1798512827237,
+   "t": 1798525855053.6348,
    "kind": "work",
    "place": null,
    "label": "setting something down",
    "text": null
   },
   {
-   "t": 1798512852237,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798513078067,
-   "kind": "wildfrog",
-   "label": "out of the wet reeds, a quick run of soft clicks, then one long low note that sags at the end",
-   "text": null
-  },
-  {
-   "t": 1798513564337,
-   "kind": "make",
-   "label": "left a hard grey hoof off a dead tree on the floor of the burrow",
-   "text": null
-  },
-  {
-   "t": 1798513564337,
-   "kind": "work",
-   "place": null,
-   "label": "setting something down",
-   "text": null
-  },
-  {
-   "t": 1798513589337,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798513627861.5835,
+   "t": 1798525891555.2026,
    "kind": "go",
    "place": "burrow",
    "label": "having a look around at the burrow",
    "text": null
   },
   {
-   "t": 1798513693629,
+   "t": 1798525912555.2026,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting sheltered in the burrow, watching the mouth from inside",
+   "text": null
+  },
+  {
+   "t": 1798526299424,
    "kind": "make",
    "label": "left a hard grey hoof off a dead tree on the floor of the burrow",
    "text": null
   },
   {
-   "t": 1798513693629,
-   "kind": "make",
-   "label": "took a tuft of brown fur back from the workshop into my pack",
-   "text": null
-  },
-  {
-   "t": 1798513766371.5378,
+   "t": 1798526299424,
    "kind": "work",
    "place": null,
    "label": "setting something down",
    "text": null
   },
   {
-   "t": 1798513791371.5378,
+   "t": 1798526324424,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting sheltered in the burrow, watching the mouth from inside",
+   "text": null
+  },
+  {
+   "t": 1798527045424,
+   "kind": "sleep",
+   "place": "burrow",
+   "label": "asleep in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798527168285,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I am out on the old log and the bark peels back like a wet page. Under it the grubs are pale as rice, and the snails wear their houses slantwise, and every one of them is saying something in a voice like rain on a drum. I try to pick up a snail and it is the flat stone, warm, and it is asking me where the clay has gone. The hoof is standing on its end in the middle of the floor. It has grown a face. It is damp all through, and I push it toward the back wall, and each time I push it the wall moves back a little further, so I am pushing forever into a place that is still dark. Quill is in the wood, but the wood has turned into the burrow mouth, and the snow is coming through it in small white feathers. I call him. My call makes a sound like a flint struck once in the cold, a bright spark that goes up and does not come down. Somewhere a bush rustles and I think it is him, but it is only a sprout pushing up through the snow, green and very loud. I sit down on the fur. It is soft and gives way under me like moss. The small strung bow lies across my knees and hums when I touch it, and my hands are warm now, warm as a fire I was going to light in the deep wood and did not, though the smoke is already in my nose. The wind drops. Then it picks up again, and the drops begin to fall on the roof, one after another, and I keep counting them, waiting for the count to come out even, and it never does, and I am not sure I want it to."
+  },
+  {
+   "t": 1798527885424,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798527909251,
+   "kind": "make",
+   "label": "left a hard grey hoof off a dead tree on the floor of the burrow",
+   "text": null
+  },
+  {
+   "t": 1798527909251,
+   "kind": "work",
+   "place": null,
+   "label": "setting something down",
+   "text": null
+  },
+  {
+   "t": 1798527934251,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting sheltered in the burrow, watching the mouth from inside",
+   "text": null
+  },
+  {
+   "t": 1798528415251,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798528535251,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798528775251,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "looking over what he is carrying",
+   "text": null
+  },
+  {
+   "t": 1798528827094,
+   "kind": "refused",
+   "text": "nobody is visiting right now, and Quill is not close by"
+  },
+  {
+   "t": 1798528827094,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, which of the violet mushrooms are safe to eat?"
+  },
+  {
+   "t": 1798528833094,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798528893129,
+   "kind": "wildfrog",
+   "label": "from the reeds, one short croak, low and rough, and then nothing",
+   "text": null
+  },
+  {
+   "t": 1798529073094,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, watching the snow",
+   "text": null
+  },
+  {
+   "t": 1798529075209,
+   "kind": "refused",
+   "text": "nobody is visiting right now, and Quill is not close by"
+  },
+  {
+   "t": 1798529075209,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, which of the violet mushrooms are safe to eat?"
+  },
+  {
+   "t": 1798529081209,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Thank you. I will come back in to warm up now."
+  },
+  {
+   "t": 1798529087209,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798529568417.3333,
+   "kind": "use",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, watching the snow",
+   "text": null
+  },
+  {
+   "t": 1798529810779,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting sheltered in the burrow, watching the mouth from inside",
+   "text": null
+  },
+  {
+   "t": 1798530291987.3333,
    "kind": "go",
    "place": "workshop",
    "label": "having a look around at the workshop",
    "text": null
   },
   {
-   "t": 1798513829896.1213,
+   "t": 1798530330497.2876,
+   "kind": "work",
+   "place": null,
+   "label": "laying his things out side by side",
+   "text": null
+  },
+  {
+   "t": 1798530426523,
+   "kind": "found",
+   "label": "laid out the sticks, and went over them one at a time",
+   "text": "No two kinds are alike. The reddish one is tacky, and the smell of it stays on his hands. The straight brown one, with pale specks, gives a good way when he leans on it and comes back straight. The dark knobbly one is the heaviest by a long way, and does not give at all, and his claw leaves no mark on it. They are all dry, and knock together with a clean sound, and not all with the same one."
+  },
+  {
+   "t": 1798530630497.2876,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798530750497.2876,
+   "kind": "refused",
+   "text": "nobody is visiting right now, and Quill is not close by"
+  },
+  {
+   "t": 1798530750497.2876,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Quill, which of the violet mushrooms are safe to eat?"
+  },
+  {
+   "t": 1798530756497.2876,
+   "kind": "use",
+   "place": "antheap",
+   "label": "licking up ants at the ant heap",
+   "text": null
+  },
+  {
+   "t": 1798531234238,
+   "kind": "feeling",
+   "label": "began to shiver",
+   "text": "It is in his feet and working upward."
+  },
+  {
+   "t": 1798531234238,
+   "kind": "feeling",
+   "label": "was shivering before he got home",
+   "text": "You were warm when you left home, and about 15 minutes later you were shivering, still out."
+  },
+  {
+   "t": 1798531234238,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798531282638.41,
    "kind": "stay",
    "place": "burrow",
-   "label": "sitting quietly in the burrow, keeping his feet warm",
+   "label": "lying still at the back of the burrow, to get warm",
    "text": null
   },
   {
-   "t": 1798513912789,
+   "t": 1798531297929,
+   "kind": "weathered",
+   "label": "went back to four loose sticks, left on the floor of the burrow: it is dry and light, and it gives a little and then snaps",
+   "text": null
+  },
+  {
+   "t": 1798531762638.41,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "lying still at the back of the burrow, to get warm",
+   "text": null
+  },
+  {
+   "t": 1798531791123,
+   "kind": "feeling",
+   "label": "stopped shivering",
+   "text": null
+  },
+  {
+   "t": 1798532242638.41,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "lying still at the back of the burrow, to get warm",
+   "text": null
+  },
+  {
+   "t": 1798532722638.41,
+   "kind": "use",
+   "place": "antheap",
+   "label": "licking up ants at the ant heap",
+   "text": null
+  },
+  {
+   "t": 1798533229203.5652,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798533276665.3325,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798533435316,
+   "kind": "weathered",
+   "label": "went back to rough wooden pegs, left on the ledge in the burrow: it is dry and light, and it snaps clean",
+   "text": null
+  },
+  {
+   "t": 1798533495945,
    "kind": "make",
-   "label": "left a tuft of brown fur on the floor at the back of the burrow",
+   "label": "left a hard grey hoof off a dead tree on the floor of the burrow",
    "text": null
   },
   {
-   "t": 1798513912789,
+   "t": 1798533495945,
    "kind": "work",
    "place": null,
    "label": "setting something down",
    "text": null
   },
   {
-   "t": 1798513936789,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Yes, I am going to lay the brown fur down on the floor at the back where I sleep, and lie on it to keep warm."
+   "t": 1798533520945,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow, keeping his feet warm",
+   "text": null
   },
   {
-   "t": 1798513945509,
+   "t": 1798534235781,
+   "kind": "refused",
+   "text": "PUT DOWN: a small strung bow could not be set down on the ledge in your burrow; it stays where it was. Free places: 0 on the ledge, 0 on the floor. Choose another surface or make room."
+  },
+  {
+   "t": 1798534241945,
    "kind": "stay",
    "place": "burrow",
    "label": "lying still at the back of the burrow, to get warm",
+   "text": null
+  },
+  {
+   "t": 1798534961945,
+   "kind": "use",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, watching the snow",
+   "text": null
+  },
+  {
+   "t": 1798535162434,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting sheltered in the burrow, watching the mouth from inside",
+   "text": null
+  },
+  {
+   "t": 1798535643642.3333,
+   "kind": "use",
+   "place": "mailbox",
+   "label": "checking the mailbox",
+   "text": null
+  },
+  {
+   "t": 1798535831986.0542,
+   "kind": "greet",
+   "place": null,
+   "label": "with a robin that has come by",
+   "text": null
+  },
+  {
+   "t": 1798535903737,
+   "kind": "talk",
+   "label": "talked with the robin with one white feather about the wobble between notes",
+   "text": "Still here. Wind's cold. Be quick, I'm busy with my wobble."
+  },
+  {
+   "t": 1798536083750.5886,
+   "kind": "refused",
+   "text": "you have only just been to say hello to this visitor"
+  },
+  {
+   "t": 1798536083750.5886,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798536112959.5916,
+   "kind": "refused",
+   "text": "you have only just been to say hello to this visitor"
+  },
+  {
+   "t": 1798536112959.5916,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting sheltered in the burrow, watching the mouth from inside",
+   "text": null
+  },
+  {
+   "t": 1798536832959.5916,
+   "kind": "play",
+   "place": null,
+   "label": "trying the small strung bow",
+   "text": null
+  },
+  {
+   "t": 1798536905750,
+   "kind": "music",
+   "label": "tapped about on the small strung bow to hear what it does",
+   "text": "It was damp and slack, and every sound in it was dull. It held together for a while and then slipped, and you found it again."
+  },
+  {
+   "t": 1798536933532.5916,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798537653532.5916,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798537773532.5916,
+   "kind": "refused",
+   "text": "there is nothing called \"p108\" to touch (things you can touch: calls chime, look-out cairn, a patch of unknown small plants, stone rim, willow cutting, low stone wind screen, a flat tapping stone, little ring)"
+  },
+  {
+   "t": 1798537773532.5916,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, watching the snow",
+   "text": null
+  },
+  {
+   "t": 1798537821507,
+   "kind": "greet",
+   "place": null,
+   "label": "with a robin that has come by",
+   "text": null
+  },
+  {
+   "t": 1798538069008.4556,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798538742404,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798538762404,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting sheltered in the burrow, watching the mouth from inside",
+   "text": null
+  },
+  {
+   "t": 1798538868912,
+   "kind": "wildfrog",
+   "label": "from the reeds, one short croak, low and rough, and then nothing",
+   "text": null
+  },
+  {
+   "t": 1798539242404,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798539299011,
+   "kind": "greet",
+   "place": null,
+   "label": "saying hello to Quill",
+   "text": null
+  },
+  {
+   "t": 1798539349679.7808,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798539380425.0303,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798539860425.0303,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798539980425.0303,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"when the wind drops, I will try the peg again, outside the burrow\""
+  },
+  {
+   "t": 1798540340425.0303,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting sheltered in the burrow, watching the mouth from inside",
+   "text": null
+  },
+  {
+   "t": 1798540820425.0303,
+   "kind": "use",
+   "place": "shallows",
+   "label": "hunting tadpoles and water beetles in the shallows",
+   "text": null
+  },
+  {
+   "t": 1798541261768,
+   "kind": "make",
+   "label": "chased tadpoles and beetles round the shallows and caught 6 of 20",
+   "text": null
+  },
+  {
+   "t": 1798541311613.3086,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798541342878.9265,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1798541384258,
+   "kind": "talk",
+   "label": "talked with Quill about Cold, the bow, and warmth",
+   "text": "Snow on my nose. Char smell, wet earth."
+  },
+  {
+   "t": 1798541466541,
+   "kind": "skill",
+   "label": "got better at Quill and the fire by the deep wood (level 1)",
    "text": null
   }
  ]

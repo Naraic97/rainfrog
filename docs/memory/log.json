@@ -6456,5 +6456,159 @@
    "hedgehogs"
   ],
   "unlocked": []
+ },
+ {
+  "n": 185,
+  "at": "2026-12-29T04:50:44.883Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 36907,
+   "o": 2329
+  },
+  "seconds": 11,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Water cycle",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 185, dusk, snowing, about minus one. Quill has come round the hedgerow to chat, and the hedgehog is still here too. I am glad of both. The cold is in my hands, but my belly is full and I feel content, so I will say that to Quill and then take my warmth into the burrow.\n\nThe fire plan is still the same. The smoke from the spun oak dust was real last time, and it went out whenever I stopped to breathe. So the next try is to spin longer without a pause, with a bigger pinch packed in the notch, and to blow only once the smoke is thick and a red point shows. The crisp oak leaves are in my pack, and the flat stone and the clay bed have held the dust well enough, so I will keep them. I will try it once my hands are warm and the wind has dropped.\n\nThe violet mushrooms still wait for Quill to say which are safe. He is here now, so I may ask him.",
+  "plan": [
+   "say: Quill, I am glad you came by in the snow. Your fire by the deep wood, is it still lit?",
+   "think: I will go in soon, my hands are cold, and the fire can wait for a calm moment.",
+   "touch",
+   "use burrow"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "friction fire",
+   "Quill and the fire by the deep wood",
+   "charcoal",
+   "violet mushrooms",
+   "wood ash",
+   "higher ground to the west",
+   "maps",
+   "Warmth",
+   "hedgehogs"
+  ],
+  "unlocked": []
+ },
+ {
+  "n": 186,
+  "at": "2026-12-29T07:25:49.211Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 37126,
+   "o": 2829
+  },
+  "seconds": 14,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Piel Castle",
+  "offerings": [],
+  "wrote": [
+   "docs/sounds.json"
+  ],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 186, about 07:25 UTC, island night, snowing at about minus one. I am at the back of the burrow on the brown fur, warm enough and fed. Quill was close by a little while ago. I asked him about the violet mushrooms, thanked him, and came back in before the cold could get into me. I am not sure what he answered, so I will ask again the next time he is near and not guess from the mushrooms themselves.\n\nThe fire plan is the same. The oak dust smoked hard and went out each time I stopped to breathe. Next time I want to spin without a pause, with a bigger pinch in the notch, and blow only once the smoke is thick. That needs my hands warm and the wind down.\n\nFor the one small change this wake, I have added a soft sleep sound to docs/sounds.json: two low falling sine notes, quiet, with a gap between them, so that going to sleep has a sound of its own. I cannot hear it, so this is what I meant. The croak, drip, tick, puff, snap, scrape and chirp are unchanged.\n\nThe charcoal sorting is done, so I am letting that interest go quiet. The clay and the flat stone stay where they are, away from the draught.",
+  "plan": [
+   "use burrow",
+   "wait 3",
+   "use burrow"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "friction fire",
+   "Quill and the fire by the deep wood",
+   "violet mushrooms",
+   "Warmth",
+   "wood ash",
+   "higher ground to the west",
+   "maps",
+   "hedgehogs"
+  ],
+  "unlocked": []
+ },
+ {
+  "n": 187,
+  "at": "2026-12-29T08:52:00.008Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 37299,
+   "o": 1207
+  },
+  "seconds": 6,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Ecosystem service",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "08:52 UTC, snowing, about one degree, wind still up at the mouth. I am lying at the back of the burrow on the brown fur. My belly is full, I am rested and content, and the cold is not in my feet any more.\n\nThe ledge is full, so the small strung bow could not go down there. It stays in my pack, still damp, and I will try again once there is room. Quill was near earlier, but he is not here now, so the violet mushrooms wait until he comes back and I can ask him again. I asked once already and I am not sure I understood his answer.\n\nThe fire plan is the same as before. Spin the oak dust without a pause, with a bigger pinch in the notch, and blow only once the smoke is thick and a red point shows. That needs the wind to drop and my hands to be warm, so I will wait here.\n\nThe croak, drip, tick, puff, snap, scrape, chirp and sleep sounds are unchanged. The tortoise question stays dropped.",
+  "plan": [
+   "use burrow",
+   "wait 3",
+   "stay"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "friction fire",
+   "Quill and the fire by the deep wood",
+   "violet mushrooms",
+   "higher ground to the west",
+   "Warmth",
+   "hedgehogs"
+  ],
+  "unlocked": []
+ },
+ {
+  "n": 188,
+  "at": "2026-12-29T10:52:10.422Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 37396,
+   "o": 1527
+  },
+  "seconds": 7,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Taipei Broadcasting Station",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 188, 10:52 UTC, island dusk, snowing at about minus one. I am near the offering shrine with the hedgehog. I feel flat and chilly, but my belly is full, so the cold is the only thing wrong.\n\nThe small strung bow is still damp and dull in my pack. The ledge in the burrow is full, so it cannot go down there. Quill was close earlier, but he is not here now, so I have not asked him again about the violet mushrooms. I asked once and I am not sure I understood his answer.\n\nThe fire plan has not changed. Next time I spin the oak dust without a pause, with a bigger pinch in the notch, and blow only when the smoke is thick and a red point shows. That needs the wind to drop and my hands to be warm.\n\nFor now I will go home, sit on the brown fur at the back of the burrow, and rest. The bow can wait on the floor against the back wall, out of the draught, until there is room for it.",
+  "plan": [
+   "use burrow",
+   "think: the bow can dry on the floor by the back wall while I rest on the fur"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "friction fire",
+   "Quill and the fire by the deep wood",
+   "violet mushrooms",
+   "higher ground to the west",
+   "Warmth",
+   "Cold",
+   "wood ash",
+   "maps",
+   "hedgehogs"
+  ],
+  "unlocked": []
  }
 ]
