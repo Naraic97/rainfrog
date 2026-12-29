@@ -50,7 +50,9 @@ export function joinStep(m, now) {
   return setOutside(o, now);
 }
 // what is big enough to crouch under does not go on a bench: it stands outside, by the workshop
-const tooBig = (i) => kindOf(i.name) === 'slab' || /\b(shelter|boulder|hut|log|bench|tree)$/i.test(i.name || '');
+// What it is goes by, and not where it came from: a hoof off a dead tree is a hoof, and stays on the shelf where he put it
+const WHERE_FROM = /[\s,]+(?:of|off|from|with|in|on|at|by|for|to|out|under|near|beside|like|that|which|shaped|made|cut|broken|found|left)\b.*$/i;
+const tooBig = (i) => { const n = String(i.name || '').replace(WHERE_FROM, ''); return kindOf(n) === 'slab' || /\b(shelter|boulder|hut|log|bench|tree)$/i.test(n); };
 // where something that big can stand and be no trouble to anybody: open ground near where it belongs, clear of what is there already, of the trees, and of the ways he walks
 const WAYS = (() => { const P = ['burrow', 'puddle', 'workshop', 'radio', 'shrine', 'mailbox', 'log', 'berrybush', 'bugpatch', 'pond', 'hill', 'mirror'].map((k) => PLACES[k]), out = []; return () => { if (!out.length) for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { let a = { x: P[i].x, z: P[i].z }; for (const q of route(a, { x: P[j].x, z: P[j].z })) { const n = Math.max(1, Math.ceil(Math.hypot(q.x - a.x, q.z - a.z) / 0.5)); for (let k = 0; k <= n; k++) out.push([a.x + (q.x - a.x) * k / n, a.z + (q.z - a.z) * k / n]); a = q; } } return out; }; })();
 export function standFor(m, near, r = 1.4) {
