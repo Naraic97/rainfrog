@@ -4,16 +4,12 @@
    "key": "friction fire",
    "name": "friction fire",
    "strength": 4,
-   "why": "the smoke is real and stops when the spinning stops; next I keep spinning with more dust and blow on a red point",
+   "why": "the smoke is real and stops when the spinning stops; next I spin without a pause and blow on a red point",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 185,
-   "mentions": 52,
+   "last": 186,
+   "mentions": 53,
    "history": [
-    [
-     146,
-     4
-    ],
     [
      147,
      4
@@ -169,6 +165,10 @@
     [
      185,
      4
+    ],
+    [
+     186,
+     4
     ]
    ]
   },
@@ -176,11 +176,11 @@
    "key": "quill and the fire by the deep wood",
    "name": "Quill and the fire by the deep wood",
    "strength": 4,
-   "why": "he is here now, close by, and I can ask him about his fire and the violet mushrooms",
+   "why": "he is a friend close by, and I still want to ask him about his fire and the violet mushrooms",
    "first": 183,
    "firstAt": "2026-12-29 00:49 UTC",
-   "last": 185,
-   "mentions": 3,
+   "last": 186,
+   "mentions": 4,
    "history": [
     [
      183,
@@ -192,6 +192,10 @@
     ],
     [
      185,
+     4
+    ],
+    [
+     186,
      4
     ]
    ]
@@ -281,6 +285,482 @@
     [
      39,
      3
+    ]
+   ]
+  },
+  {
+   "key": "violet mushrooms",
+   "name": "violet mushrooms",
+   "strength": 2,
+   "why": "waiting for Quill to say which are safe; I asked again tonight",
+   "first": 117,
+   "firstAt": "2026-12-24 20:23 UTC",
+   "last": 186,
+   "mentions": 59,
+   "history": [
+    [
+     136,
+     2
+    ],
+    [
+     137,
+     2
+    ],
+    [
+     138,
+     2
+    ],
+    [
+     139,
+     2
+    ],
+    [
+     140,
+     2
+    ],
+    [
+     141,
+     2
+    ],
+    [
+     142,
+     2
+    ],
+    [
+     143,
+     2
+    ],
+    [
+     145,
+     2
+    ],
+    [
+     146,
+     2
+    ],
+    [
+     147,
+     2
+    ],
+    [
+     148,
+     2
+    ],
+    [
+     149,
+     2
+    ],
+    [
+     150,
+     2
+    ],
+    [
+     151,
+     2
+    ],
+    [
+     153,
+     2
+    ],
+    [
+     154,
+     2
+    ],
+    [
+     156,
+     2
+    ],
+    [
+     157,
+     2
+    ],
+    [
+     158,
+     2
+    ],
+    [
+     159,
+     2
+    ],
+    [
+     160,
+     2
+    ],
+    [
+     161,
+     2
+    ],
+    [
+     162,
+     2
+    ],
+    [
+     164,
+     2
+    ],
+    [
+     165,
+     2
+    ],
+    [
+     166,
+     2
+    ],
+    [
+     167,
+     2
+    ],
+    [
+     168,
+     2
+    ],
+    [
+     171,
+     2
+    ],
+    [
+     172,
+     2
+    ],
+    [
+     175,
+     2
+    ],
+    [
+     176,
+     2
+    ],
+    [
+     180,
+     2
+    ],
+    [
+     181,
+     2
+    ],
+    [
+     182,
+     2
+    ],
+    [
+     183,
+     2
+    ],
+    [
+     184,
+     2
+    ],
+    [
+     185,
+     2
+    ],
+    [
+     186,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "wood ash",
+   "name": "wood ash",
+   "strength": 2,
+   "why": "its minerals may be worth keeping, but wet ash soaks into clay, so it stays away from the pot",
+   "first": 160,
+   "firstAt": "2026-12-27 16:42 UTC",
+   "last": 186,
+   "mentions": 23,
+   "history": [
+    [
+     160,
+     2
+    ],
+    [
+     161,
+     2
+    ],
+    [
+     162,
+     2
+    ],
+    [
+     164,
+     2
+    ],
+    [
+     165,
+     2
+    ],
+    [
+     166,
+     2
+    ],
+    [
+     167,
+     2
+    ],
+    [
+     168,
+     2
+    ],
+    [
+     169,
+     2
+    ],
+    [
+     171,
+     2
+    ],
+    [
+     172,
+     2
+    ],
+    [
+     173,
+     2
+    ],
+    [
+     174,
+     2
+    ],
+    [
+     175,
+     2
+    ],
+    [
+     176,
+     2
+    ],
+    [
+     177,
+     2
+    ],
+    [
+     179,
+     2
+    ],
+    [
+     180,
+     2
+    ],
+    [
+     181,
+     2
+    ],
+    [
+     183,
+     2
+    ],
+    [
+     184,
+     2
+    ],
+    [
+     185,
+     2
+    ],
+    [
+     186,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "higher ground to the west",
+   "name": "higher ground to the west",
+   "strength": 2,
+   "why": "I want to see the whole island from a bigger hill",
+   "first": 171,
+   "firstAt": "2026-12-28 06:46 UTC",
+   "last": 186,
+   "mentions": 17,
+   "history": [
+    [
+     171,
+     3
+    ],
+    [
+     172,
+     3
+    ],
+    [
+     173,
+     3
+    ],
+    [
+     173,
+     3
+    ],
+    [
+     174,
+     3
+    ],
+    [
+     175,
+     3
+    ],
+    [
+     175,
+     3
+    ],
+    [
+     176,
+     3
+    ],
+    [
+     177,
+     2
+    ],
+    [
+     178,
+     2
+    ],
+    [
+     179,
+     2
+    ],
+    [
+     180,
+     2
+    ],
+    [
+     181,
+     2
+    ],
+    [
+     182,
+     2
+    ],
+    [
+     184,
+     2
+    ],
+    [
+     185,
+     2
+    ],
+    [
+     186,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "maps",
+   "name": "maps",
+   "strength": 2,
+   "why": "I can only draw the island from places I have walked to",
+   "first": 158,
+   "firstAt": "2026-12-27 10:40 UTC",
+   "last": 186,
+   "mentions": 21,
+   "history": [
+    [
+     158,
+     2
+    ],
+    [
+     159,
+     2
+    ],
+    [
+     160,
+     3
+    ],
+    [
+     161,
+     2
+    ],
+    [
+     162,
+     2
+    ],
+    [
+     162,
+     2
+    ],
+    [
+     164,
+     2
+    ],
+    [
+     165,
+     2
+    ],
+    [
+     166,
+     2
+    ],
+    [
+     167,
+     2
+    ],
+    [
+     168,
+     2
+    ],
+    [
+     169,
+     2
+    ],
+    [
+     170,
+     2
+    ],
+    [
+     171,
+     2
+    ],
+    [
+     175,
+     2
+    ],
+    [
+     177,
+     2
+    ],
+    [
+     180,
+     2
+    ],
+    [
+     181,
+     2
+    ],
+    [
+     184,
+     2
+    ],
+    [
+     185,
+     2
+    ],
+    [
+     186,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "warmth",
+   "name": "Warmth",
+   "strength": 2,
+   "why": "the brown fur at the back of the burrow keeps the cold off my belly",
+   "first": 184,
+   "firstAt": "2026-12-29 04:50 UTC",
+   "last": 186,
+   "mentions": 3,
+   "history": [
+    [
+     184,
+     2
+    ],
+    [
+     185,
+     2
+    ],
+    [
+     186,
+     2
     ]
    ]
   },
@@ -446,466 +926,6 @@
      183,
      2
     ],
-    [
-     184,
-     2
-    ],
-    [
-     185,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "violet mushrooms",
-   "name": "violet mushrooms",
-   "strength": 2,
-   "why": "waiting for Quill to say which are safe",
-   "first": 117,
-   "firstAt": "2026-12-24 20:23 UTC",
-   "last": 185,
-   "mentions": 58,
-   "history": [
-    [
-     135,
-     2
-    ],
-    [
-     136,
-     2
-    ],
-    [
-     137,
-     2
-    ],
-    [
-     138,
-     2
-    ],
-    [
-     139,
-     2
-    ],
-    [
-     140,
-     2
-    ],
-    [
-     141,
-     2
-    ],
-    [
-     142,
-     2
-    ],
-    [
-     143,
-     2
-    ],
-    [
-     145,
-     2
-    ],
-    [
-     146,
-     2
-    ],
-    [
-     147,
-     2
-    ],
-    [
-     148,
-     2
-    ],
-    [
-     149,
-     2
-    ],
-    [
-     150,
-     2
-    ],
-    [
-     151,
-     2
-    ],
-    [
-     153,
-     2
-    ],
-    [
-     154,
-     2
-    ],
-    [
-     156,
-     2
-    ],
-    [
-     157,
-     2
-    ],
-    [
-     158,
-     2
-    ],
-    [
-     159,
-     2
-    ],
-    [
-     160,
-     2
-    ],
-    [
-     161,
-     2
-    ],
-    [
-     162,
-     2
-    ],
-    [
-     164,
-     2
-    ],
-    [
-     165,
-     2
-    ],
-    [
-     166,
-     2
-    ],
-    [
-     167,
-     2
-    ],
-    [
-     168,
-     2
-    ],
-    [
-     171,
-     2
-    ],
-    [
-     172,
-     2
-    ],
-    [
-     175,
-     2
-    ],
-    [
-     176,
-     2
-    ],
-    [
-     180,
-     2
-    ],
-    [
-     181,
-     2
-    ],
-    [
-     182,
-     2
-    ],
-    [
-     183,
-     2
-    ],
-    [
-     184,
-     2
-    ],
-    [
-     185,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "wood ash",
-   "name": "wood ash",
-   "strength": 2,
-   "why": "its minerals may be worth keeping, but wet ash soaks into clay, so it stays away from the pot",
-   "first": 160,
-   "firstAt": "2026-12-27 16:42 UTC",
-   "last": 185,
-   "mentions": 22,
-   "history": [
-    [
-     160,
-     2
-    ],
-    [
-     161,
-     2
-    ],
-    [
-     162,
-     2
-    ],
-    [
-     164,
-     2
-    ],
-    [
-     165,
-     2
-    ],
-    [
-     166,
-     2
-    ],
-    [
-     167,
-     2
-    ],
-    [
-     168,
-     2
-    ],
-    [
-     169,
-     2
-    ],
-    [
-     171,
-     2
-    ],
-    [
-     172,
-     2
-    ],
-    [
-     173,
-     2
-    ],
-    [
-     174,
-     2
-    ],
-    [
-     175,
-     2
-    ],
-    [
-     176,
-     2
-    ],
-    [
-     177,
-     2
-    ],
-    [
-     179,
-     2
-    ],
-    [
-     180,
-     2
-    ],
-    [
-     181,
-     2
-    ],
-    [
-     183,
-     2
-    ],
-    [
-     184,
-     2
-    ],
-    [
-     185,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "higher ground to the west",
-   "name": "higher ground to the west",
-   "strength": 2,
-   "why": "I want to see the whole island from a bigger hill",
-   "first": 171,
-   "firstAt": "2026-12-28 06:46 UTC",
-   "last": 185,
-   "mentions": 16,
-   "history": [
-    [
-     171,
-     3
-    ],
-    [
-     172,
-     3
-    ],
-    [
-     173,
-     3
-    ],
-    [
-     173,
-     3
-    ],
-    [
-     174,
-     3
-    ],
-    [
-     175,
-     3
-    ],
-    [
-     175,
-     3
-    ],
-    [
-     176,
-     3
-    ],
-    [
-     177,
-     2
-    ],
-    [
-     178,
-     2
-    ],
-    [
-     179,
-     2
-    ],
-    [
-     180,
-     2
-    ],
-    [
-     181,
-     2
-    ],
-    [
-     182,
-     2
-    ],
-    [
-     184,
-     2
-    ],
-    [
-     185,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "maps",
-   "name": "maps",
-   "strength": 2,
-   "why": "I can only draw the island from places I have walked to",
-   "first": 158,
-   "firstAt": "2026-12-27 10:40 UTC",
-   "last": 185,
-   "mentions": 20,
-   "history": [
-    [
-     158,
-     2
-    ],
-    [
-     159,
-     2
-    ],
-    [
-     160,
-     3
-    ],
-    [
-     161,
-     2
-    ],
-    [
-     162,
-     2
-    ],
-    [
-     162,
-     2
-    ],
-    [
-     164,
-     2
-    ],
-    [
-     165,
-     2
-    ],
-    [
-     166,
-     2
-    ],
-    [
-     167,
-     2
-    ],
-    [
-     168,
-     2
-    ],
-    [
-     169,
-     2
-    ],
-    [
-     170,
-     2
-    ],
-    [
-     171,
-     2
-    ],
-    [
-     175,
-     2
-    ],
-    [
-     177,
-     2
-    ],
-    [
-     180,
-     2
-    ],
-    [
-     181,
-     2
-    ],
-    [
-     184,
-     2
-    ],
-    [
-     185,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "warmth",
-   "name": "Warmth",
-   "strength": 2,
-   "why": "Quill talked about it",
-   "first": 184,
-   "firstAt": "2026-12-29 04:50 UTC",
-   "last": 185,
-   "mentions": 2,
-   "history": [
     [
      184,
      2
@@ -3375,13 +3395,9 @@
    "why": "good company; I still want to know how they live in the dark",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 185,
-   "mentions": 115,
+   "last": 186,
+   "mentions": 116,
    "history": [
-    [
-     138,
-     2
-    ],
     [
      139,
      2
@@ -3536,6 +3552,10 @@
     ],
     [
      185,
+     1
+    ],
+    [
+     186,
      1
     ]
    ]
@@ -5381,12 +5401,12 @@
   {
    "text": "Spin the bow on the crumbled oak dust without a pause, with a bigger pinch in the notch, and blow gently on any red point once the smoke is ",
    "first": 183,
-   "last": 185
+   "last": 186
   },
   {
-   "text": "Ask Quill which of the violet mushrooms are safe.",
+   "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
    "first": 185,
-   "last": 185
+   "last": 186
   }
  ],
  "pastWants": [
