@@ -112,4 +112,7 @@ export const COVERS = [
   [/tobacco: growing, curing/i, '#85602f', 0.15, LEAF],
 ];
 // how thick each is as it is drawn, shut (the first two came in the Christmas parcel)
+// the cafe's own books have plain cloth covers, each always the same colour
+const CLOTH = [0x7a2f36, 0x2f4a6b, 0x4f3a63, 0x2f5f56, 0x7a5a2a];
+export const clothOf = (title) => CLOTH[[...String(title || '').replace(/^a book called /i, '')].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7) % CLOTH.length];
 export const thickOf = (name) => (/camp-lore/i.test(name) ? 0.2 : (COVERS.find(([re]) => re.test(name)) || [0, 0, 0.12])[2]);

@@ -1,11 +1,11 @@
 // The book he holds up open in front of him, its covers to whoever looks on and the title on the front one. Inside are two pages of what he is really reading, a leaf that he turns when he comes to the foot of the right-hand one, and the pages he has
 // read lying on his left, so the pile there grows as he gets further in. Drawing only. The frog cannot change this file.
 import * as THREE from 'three';
-import { COVERS } from './covers.js?v=20261221zzzzzzzzzzzzt';
+import { COVERS, clothOf } from './covers.js?v=20261221zzzzzzzzzzzzt';
 import { pagesOf } from './readfx.js?v=20261221zzzzzzzzzzzzt';
 const W = 0.6, H = 0.84, PILE = 0.13, TURN = 1300, OPEN = 0.42; // one page across and down, how thick all of it is, how long a leaf takes to go over (ms), and how far each side stands in from flat
-const COVER = [[/camp-lore/i, 0x3f5a35], [/shelters, shacks/i, 0x6b4a2e], [/just so/i, 0x7a2f36], ...COVERS.map(([re, c]) => [re, parseInt(c.slice(1), 16)])], OTHERS = [0x7a2f36, 0x2f4a6b, 0x4f3a63, 0x2f5f56, 0x7a5a2a];
-export const coverOf = (title) => { const s = String(title || ''), own = COVER.find(([re]) => re.test(s)); return own ? own[1] : OTHERS[[...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7) % OTHERS.length]; };
+const COVER = [[/camp-lore/i, 0x3f5a35], [/shelters, shacks/i, 0x6b4a2e], [/just so/i, 0x7a2f36], ...COVERS.map(([re, c]) => [re, parseInt(c.slice(1), 16)])];
+export const coverOf = (title) => { const s = String(title || ''), own = COVER.find(([re]) => re.test(s)); return own ? own[1] : clothOf(s); };
 // how high the two piles are when he is `far` per cent through: at the very start and the very end there is still a leaf or two on the thin side
 export const piles = (far) => { const f = Math.max(0.04, Math.min(0.96, (Number(far) || 0) / 100)); return { left: PILE * f, right: PILE * (1 - f) }; };
 

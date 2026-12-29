@@ -3,7 +3,7 @@
 import * as life from '../../docs/life.js';
 import { clip } from '../../engine/mind.mjs';
 import { onCase, piles, spotIn, SPOTS } from './bookshelf.js';
-import { bookIn } from './present.js';
+import { bookIn, notHis } from './present.js';
 import { bookOf, sortOf } from '../../engine/books.mjs';
 const MIN = 60_000, ENOUGH = 8, OPENED = 5, DOING = 'putting his books in piles', low = (s) => String(s || '').toLowerCase();
 const mine = (m) => (m.out || []).filter(onCase), opened = (m) => mine(m).filter((o) => (m.reading || {})[bookIn(o).id]).length;
@@ -39,7 +39,7 @@ export function caseLine(m) {
 }
 // for the page: every book of his own, what sort it is, how far he is with it, and which of his piles it lies in
 export function casePublic(m) {
-  const P = piles(m.out), N = m.caseNames || [], all = [...(m.out || []), ...(m.pack || []), ...((m.workshop && m.workshop.items) || [])].filter(bookIn), R = m.reading || {};
+  const P = piles(m.out), N = m.caseNames || [], all = [...(m.out || []), ...(m.pack || []), ...((m.workshop && m.workshop.items) || [])].filter((i) => bookIn(i) && !notHis(i)), R = m.reading || {};
   const say = (id, o, more) => { const b = bookOf(id), r = R[id]; return { id: String(id), title: b.title, by: b.by, sort: sortOf(id), ...(r ? { far: r.done ? 100 : r.far || 1, at: r.at } : {}), came: (o.src && o.src.at) || o.at || o.leftAt || 0, ...more }; };
-  return [...all.map((o) => { const i = onCase(o) ? P.findIndex((l) => l.includes(o)) : -1; return say(bookIn(o).id, o, i >= 0 ? (N[i] ? { pile: N[i] } : {}) : { away: true }); }), ...(m.arrived || []).filter((x) => x.item && bookIn(x.item)).map((x) => say(bookIn(x.item).id, x.item, { waiting: true }))];
+  return [...all.map((o) => { const i = onCase(o) ? P.findIndex((l) => l.includes(o)) : -1; return say(bookIn(o).id, o, i >= 0 ? (N[i] ? { pile: N[i] } : {}) : { away: true, ...(o.loan ? { home: true } : {}) }); }), ...(m.arrived || []).filter((x) => x.item && bookIn(x.item)).map((x) => say(bookIn(x.item).id, x.item, { waiting: true }))];
 }

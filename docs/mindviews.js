@@ -30,7 +30,7 @@ export function ownBooks(list, el, ago) {
     const rows = el('div'); let head = null;
     for (const b of list.filter((x) => !sort || x.sort === sort).sort(by)) {
       const h = order === 'sort' && !sort ? b.sort : order === 'pile' ? (b.pile ? `“${b.pile}”` : 'Not in a pile of his') : null; if (h !== head) { head = h; if (h) rows.append(el('p', 'k', h)); }
-      const r = el('div', 'brow'); r.append(el('span', '', b.title), el('small', '', b.waiting ? 'He has not found it yet' : b.far >= 100 ? 'Finished' : b.far ? `${b.far}% read` : 'Not opened yet')); rows.append(r);
+      const r = el('div', 'brow'); r.append(el('span', '', b.title), el('small', '', b.home ? 'At home with him' : b.waiting ? 'He has not found it yet' : b.far >= 100 ? 'Finished' : b.far ? `${b.far}% read` : 'Not opened yet')); rows.append(r);
     }
     box.replaceChildren(el('h2', '', 'HIS OWN BOOKS'), chips, pick, rows);
     for (const c of [chips, pick]) { const on = c.querySelector('.on'); if (on) c.scrollLeft = on.offsetLeft - c.offsetLeft - 40; }
@@ -100,7 +100,7 @@ export function addWorldSections(view, L, el, ago, ctx = {}) {
   const books = (L.reading || []);
   if (books.length) {
     const rd = el('div', 'entry');
-    rd.append(el('h2', '', 'READING'));
+    rd.append(el('h2', '', 'READING')); if (L.loan) rd.append(el('p', 'k', `Borrowed from the cafe ${ago(L.loan.at)}: ${L.loan.title}`));
     for (const bk of books.slice(0, 6)) rd.append(bookNotes(bk, el, ago, ctx.more));
     view.append(rd);
   }

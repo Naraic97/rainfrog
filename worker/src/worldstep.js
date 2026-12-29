@@ -89,6 +89,7 @@ import { stockStep, mealStep } from './stock.js';
 import { placeNear } from './trial.js';
 import { bookStep } from './bookshelf.js';
 import { caseStep } from './bookcase.js';
+import { loanStep } from './loans.js';
 import { arriveStep } from './arrivals.js';
 import { friendStep } from './friends.js';
 import { farStep } from './farfrog.js';
@@ -114,6 +115,7 @@ export const SYSTEMS = [
   ['meant', (sim, m, now) => meantStep(sim, m, now)],
   ['books', (sim, m, now) => bookStep(sim, m, now)],
   ['his bookcase', (sim, m, now) => ({ sim, m: caseStep(sim, m, now) })],
+  ['the book he borrowed', (sim, m, now) => ({ sim, m: loanStep(sim, m, now) })],
   ['feel', (sim, m, now) => feelStep(sim, m, now)],
   ['look', (sim, m, now) => goneStep(sim, lookStep(sim, m, now), now)],
   ['music', (sim, m, now, o) => musicStep(sim, m, now, o.rnd)],
