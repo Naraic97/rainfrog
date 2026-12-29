@@ -1,5 +1,5 @@
 // A book from the cafe can go home with him, one at a time, as from a library, and is read in the burrow. Whether he borrows one, which, and when it goes back are all
-// his own doing. One off the cafe's shelves goes back to them; one of his own goes back onto his piles.
+// his own doing. One off the cafe's shelves goes back to them; one of his own goes back onto its shelf.
 import * as life from '../../docs/life.js';
 import { clip } from '../../engine/mind.mjs';
 import { bookOf, titled, SHELF } from '../../engine/books.mjs';
@@ -35,10 +35,10 @@ export function mean(sim, m, want, now) {
 
 // ---- and as he does it ----
 const say = (m, now, label) => ({ ...m, events: [...(m.events || []), { t: now, kind: 'make', label, text: null }].slice(-400) });
-// back where it came from: his own onto his piles, one of the cafe's in among the others
+// back where it came from: his own onto its shelf, one of the cafe's in among the others
 export function giveBack(m, now) {
   const it = inPack(m); if (!it) return m; const { loan, ...rest } = it, pack = m.pack.filter((i) => i !== it), b = bookIn(it);
-  return say({ ...m, pack, ...(loan.own ? { out: [...(m.out || []), { ...rest, ...freeTop(m), place: 'nook', at2: 'on the bookcase in the reading nook', leftAt: now }] } : {}) }, now, `took “${b.title}” back to the bookcase in the cafe`);
+  return say({ ...m, pack, ...(loan.own ? { out: [...(m.out || []), { ...rest, ...freeTop(m, it.name), place: 'nook', at2: 'on the bookcase in the reading nook', leftAt: now }] } : {}) }, now, `took “${b.title}” back to the bookcase in the cafe`);
 }
 export function loanStep(sim, m, now) {
   const act = sim.act, seg = act && (act.segs || []).at(-1), p = life.pose(sim, now);

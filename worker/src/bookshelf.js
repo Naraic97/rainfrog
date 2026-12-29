@@ -5,7 +5,7 @@ import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
 import { SHELF, bookOf, titled } from '../../engine/books.mjs';
 import { bookIn, unread, notHis } from './present.js';
-import { thickOf } from '../../docs/covers.js';
+import { CASE, BOARDS, ROOM, wideOf } from '../../docs/covers.js';
 import { conditionOf } from './weathering.js';
 import * as frombook from './frombook.js';
 const H = 3600_000, MIN = 60_000, STRETCH = 8 * MIN;
@@ -100,19 +100,27 @@ export function bookStep(sim, m, now) {
 }
 
 // ---- his own books stand on the bookcase ----
-// He reads them in the nook, so that is where they stay when he gets up: on top of the bookcase, side by side. The first time, he puts them there himself
-// four piles along the top, each book lying on the one under it, and a new one goes on the lowest pile
-export const SPOTS = [0, 1, 2, 3].map((n) => life.CAFE.w(2.68, 0.85 - n * 0.62)), LOW = 1.6, DRAWN = 0.62, r2 = (v) => Math.round(v * 100) / 100;
-const pileOf = (o) => SPOTS.reduce((b, p, i) => (Math.hypot(o.x - p.x, o.z - p.z) < Math.hypot(o.x - SPOTS[b].x, o.z - SPOTS[b].z) ? i : b), 0);
-export const piles = (out) => SPOTS.map((_, i) => (out || []).filter((o) => onCase(o) && pileOf(o) === i).sort((a, b) => (a.up || LOW) - (b.up || LOW) || (a.leftAt || 0) - (b.leftAt || 0)));
-const highOf = (l) => r2(l.reduce((h, o) => h + thickOf(o.name) * DRAWN, LOW));
-export const freeTop = (m) => { const H = piles(m.out).map(highOf), i = H.indexOf(Math.min(...H)); return { x: SPOTS[i].x, z: SPOTS[i].z, up: H[i] }; };
-// how high each lies now: when one is taken out from under the others, they come down
-export const spotIn = (out) => piled(out);
-export function piled(out) { const up = new Map(); for (const l of piles(out)) l.forEach((o, k) => up.set(o, highOf(l.slice(0, k)))); return up.size ? out.map((o) => (up.has(o) && up.get(o) !== o.up ? { ...o, up: up.get(o) } : o)) : out; }
+// He reads them in the nook, so that is where they stay when he gets up: standing on the shelves of the bookcase, side by side. The first time, he puts them there himself
+// four shelves, from the bottom one up. Where a book stands is kept as the shelf (`up`) and how far along it is; the page (docs/bookcase.js) stands them close together
+export const r2 = (v) => Math.round(v * 100) / 100, NZ = life.CAFE.local(life.CAFE.nook).z;
+const alongOf = (o) => life.CAFE.local(o).z, at = (row, along) => { const p = life.CAFE.w(CASE.x, NZ + along); return { x: p.x, z: p.z, up: BOARDS[row] }; };
+// (his first two lay on top of it, before there was room inside: they stand at the front of the third shelf now)
+const rowOf = (o) => ((o.up || 0) >= 1.5 || !o.up ? 2 : BOARDS.reduce((b, y, i) => (Math.abs(o.up - y) < Math.abs(o.up - BOARDS[b]) ? i : b), 0)), keyOf = (o) => ((o.up || 0) >= 1.5 || !o.up ? -9 : alongOf(o));
+export const shelves = (out) => BOARDS.map((_, i) => (out || []).filter((o) => onCase(o) && rowOf(o) === i).sort((a, b) => keyOf(a) - keyOf(b) || (a.leftAt || 0) - (b.leftAt || 0)));
+export const longOf = (l) => l.reduce((n, o) => n + wideOf(o.name), 0);
+export const fits = (row, l, name) => longOf(l) + wideOf(name) <= ROOM[row];
+// he fills the shelves at the height of his eyes first, and leaves some room on each before he begins the next
+const ORDER = [2, 1, 3, 0], WIDE = 0.12 * 0.335;
+export function freeTop(m, name = '') {
+  const S = shelves(m.out), W = name ? wideOf(name) : WIDE, i = ORDER.find((k) => longOf(S[k]) + W <= ROOM[k] * 0.7) ?? [...ORDER].sort((a, b) => ROOM[b] - longOf(S[b]) - ROOM[a] + longOf(S[a]))[0]; return at(i, longOf(S[i]) - CASE.half + W / 2);
+}
+export const roomLeft = (m, name) => shelves(m.out).some((l, i) => fits(i, l, name));
+// each where it stands now: when one is taken out, those after it move up
+export function stand(out, S) { const to = new Map(); S.forEach((l, i) => { let n = -CASE.half; for (const o of l) { const w = wideOf(o.name); to.set(o, at(i, n + w / 2)); n += w; } }); return to.size ? out.map((o) => { const p = to.get(o); return p && (p.x !== o.x || p.z !== o.z || p.up !== o.up) ? { ...o, ...p } : o; }) : out; }
+export const tidied = (out) => stand(out, shelves(out));
 export function shelve(m, id, now) {
   const it = withHim(m, id); if (!it || it.loan) return m; // one he has borrowed goes back when he means it to (loans.js)
-  const spot = freeTop(m), n = m.packNext || 1, fresh = !/^p\d/.test(it.id);
+  const spot = freeTop(m, it.name), n = m.packNext || 1, fresh = !/^p\d/.test(it.id);
   const { where, looked, ignored, y, place, home, ...rest } = it, away = (l) => (l || []).filter((i) => i !== it);
   return { ...m, pack: away(m.pack), ...(m.workshop ? { workshop: { ...m.workshop, items: away(m.workshop.items) } } : {}), ...(fresh ? { packNext: n + 1 } : {}),
     out: [...away(m.out), { ...rest, id: fresh ? `p${n}` : it.id, ...spot, place: 'nook', at2: 'on the bookcase in the reading nook', leftAt: now, seen: { key: conditionOf(it).key, text: conditionOf(it).text, at: now } }],

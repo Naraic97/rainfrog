@@ -125,3 +125,9 @@ export const COVERS = [
 const CLOTH = [0x7a2f36, 0x2f4a6b, 0x4f3a63, 0x2f5f56, 0x7a5a2a];
 export const clothOf = (title) => CLOTH[[...String(title || '').replace(/^a book called /i, '')].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7) % CLOTH.length];
 export const thickOf = (name) => (/camp-lore/i.test(name) ? 0.2 : (COVERS.find(([re]) => re.test(name)) || [0, 0, 0.12])[2]);
+// ---- the bookcase in the reading nook ----
+// four open shelves (BOARDS: how high each board is), as long as `half` each way. The cafe's own books stand at the far end of the top one (CAFES: how much of it they take),
+// and all the rest is room for his. A book on a shelf is drawn smaller than the one he has open in front of him, and `wideOf` is how much of the shelf it takes
+export const CASE = { x: 2.7, half: 1.2 }, BOARDS = [0.05, 0.44, 0.83, 1.22], TALL = 0.335, CAFES = 1.15, ROOM = [2.4, 2.4, 2.4, 2.4 - CAFES - 0.05];
+export const wideOf = (name) => thickOf(name) * TALL + 0.003;
+export const shelved = (o) => /on the bookcase/.test(o.place || '') && o.up > 0; // a book that stands in it, and is drawn with the others there (bookcase.js)

@@ -122,6 +122,7 @@ export function foundLines(m) {
   const c = m.cameAcross; if (!c || c.thought) return [];
   const it = (m.out || []).find((o) => o.id === c.id); if (!it) return [];
   if (c.again) return [`Something you saw earlier has come back into your head: [${it.id}] ${it.name}, ${it.at2}. You left them where they were. You find you are wondering whether they are still the colour they were. It is only a thought. You can go and look, let it go, or PICK UP (its id).`];
+  const and = it.came && c.and && (m.out || []).find((o) => o.id === c.and); if (and) return [`You have just come across two things that were not here before, ${it.at2}: [${and.id}] ${and.name} (${and.note}) and [${it.id}] ${it.name} (${it.note}) You do not know how they came there.`];
   if (it.came) return [`You have just come across something that was not here before: [${it.id}] ${it.name}, ${it.at2}. ${it.note} You do not know how it came there.`];
   return [`You have just come across something that was not here before: [${it.id}] ${it.name}, lying ${it.at2}. ${it.note} Nobody left it for you. It is only there. You can look, leave it, or PICK UP (its id).`];
 }

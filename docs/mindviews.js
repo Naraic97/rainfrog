@@ -16,9 +16,9 @@ export function bookNotes(bk, el, ago, more) {
   return box;
 }
 
-// his own books: all of them or one sort, in the order wished for. The sorts are for whoever looks on; the piles, if he has made any, are his
+// his own books: all of them or one sort, in the order wished for. The sorts are for whoever looks on; the shelves, if he has named any, are his
 let sort = '', order = 'sort';
-const ORDERS = { sort: 'By type', new: 'Newest', far: 'How far read', pile: 'His piles' };
+const ORDERS = { sort: 'By type', new: 'Newest', far: 'How far read', pile: 'His shelves' };
 export function ownBooks(list, el, ago) {
   const box = el('div', 'entry hisbooks'), sorts = [...new Set(list.map((b) => b.sort))].sort(), piled = list.some((b) => b.pile);
   const draw = () => {
@@ -29,7 +29,7 @@ export function ownBooks(list, el, ago) {
     const by = { sort: (a, b) => a.sort.localeCompare(b.sort) || a.title.localeCompare(b.title), new: (a, b) => b.came - a.came, far: (a, b) => (b.far || 0) - (a.far || 0) || a.title.localeCompare(b.title), pile: (a, b) => (a.pile ? 0 : 1) - (b.pile ? 0 : 1) || String(a.pile).localeCompare(String(b.pile)) || a.title.localeCompare(b.title) }[order];
     const rows = el('div'); let head = null;
     for (const b of list.filter((x) => !sort || x.sort === sort).sort(by)) {
-      const h = order === 'sort' && !sort ? b.sort : order === 'pile' ? (b.pile ? `“${b.pile}”` : 'Not in a pile of his') : null; if (h !== head) { head = h; if (h) rows.append(el('p', 'k', h)); }
+      const h = order === 'sort' && !sort ? b.sort : order === 'pile' ? (b.pile ? `“${b.pile}”` : 'Not on a shelf he has named') : null; if (h !== head) { head = h; if (h) rows.append(el('p', 'k', h)); }
       const r = el('div', 'brow'); r.append(el('span', '', b.title), el('small', '', b.home ? 'At home with him' : b.waiting ? 'He has not found it yet' : b.far >= 100 ? 'Finished' : b.far ? `${b.far}% read` : 'Not opened yet')); rows.append(r);
     }
     box.replaceChildren(el('h2', '', 'HIS OWN BOOKS'), chips, pick, rows);

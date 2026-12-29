@@ -1,16 +1,16 @@
 // Things that come to the island in the night. Somebody who looks after the island adds one to the list here, and it comes by itself in an island night (a day there is six hours), in the order they stand here,
 // while he is asleep or far off: whoever looks on is told in a line of island news, and he himself is told nothing. He finds it when he next comes by.
 // To add one: an id of its own, what the news says, the thing (its name and what it is like), and where it is put. `at` is a place on the island,
-// or 'bookcase' for a book. The books come one to two real weeks apart, because he is to get them rarely, and one with `when` only at that time of the year. `soon: true` on one, or its line moved to the top, brings it before the others. A book is named "a book called" and its title, which must be in engine/books.mjs; its cover is in docs/covers.js.
+// or 'bookcase' for a book. The books come one to two real weeks apart, because he is to get them rarely, and one with `when` only at that time of the year. `soon: true` on one, or its line moved to the top, brings it before the others. A book is named "a book called" and its title, which must be in engine/books.mjs; its cover is in docs/covers.js. PAIRS, under the list, are the ones that come two at a time.
 import * as life from '../../docs/life.js';
-import { freeTop } from './bookshelf.js';
+import { freeTop, roomLeft } from './bookshelf.js';
 import { restingPlace } from './happenings.js';
 import { bookIn } from './present.js';
 import { sortOf } from '../../engine/books.mjs';
 const kindOfBook = (a) => (a && bookIn(a) ? sortOf(bookIn(a).id) : a && a.id); // never two of a sort running, unless the time of the year brings it
 const BOOK = ['stiff', 'dry', 'burns'];
 export const ARRIVALS = [
-  { id: 'willows', at: 'bookcase', say: 'In the night something came up from the water and went in at the cafe. Now there is a story book on top of the bookcase: The Wind in the Willows.', name: 'a book called The Wind in the Willows', note: 'A story book, made up from beginning to end, about a mole, a water rat, a badger and a toad who live by a river. Dark green. On the front of it are reeds and a small boat.', traits: BOOK },
+  { id: 'willows', at: 'bookcase', say: 'In the night something came up from the water and went in at the cafe. Now there is a story book on the bookcase: The Wind in the Willows.', name: 'a book called The Wind in the Willows', note: 'A story book, made up from beginning to end, about a mole, a water rat, a badger and a toad who live by a river. Dark green. On the front of it are reeds and a small boat.', traits: BOOK },
   { id: 'candle', at: 'bookcase', say: 'In the night one small flame stood in the cafe window, and then it was out. Now there is a book about one candle on the bookcase: The Chemical History of a Candle.', name: 'a book called The Chemical History of a Candle', note: 'A book of talks about one candle: what burns, what smoke is, and why it needs air. Wax white. On the front of it is a candle.', traits: BOOK },
   { id: 'knots', at: 'bookcase', say: 'In the night a rope creaked in the bay, and went quiet. Now there is a book about knots on the bookcase: Knots, Splices and Rope Work.', name: 'a book called Knots, Splices and Rope Work', note: 'A how-to book about tying knots and joining ropes. Rope yellow. On the front of it are two loops.', traits: BOOK },
   { id: 'peter', at: 'bookcase', say: 'In the night something small hopped along the shelf and lost a shoe. Now there is a little story book on the bookcase: The Tale of Peter Rabbit.', name: 'a book called The Tale of Peter Rabbit', note: 'A very short story book about a young rabbit who goes into a garden where he has been told not to go. Jacket blue. On the front of it is a leaf.', traits: BOOK },
@@ -116,9 +116,29 @@ export const ARRIVALS = [
   { id: 'gold', at: 'bookcase', say: 'In the night something glinted on the cafe step, and went out. Now there is a book about looking for gold on the bookcase: Getting Gold.', name: 'a book called Getting Gold', note: 'A how-to book about looking for gold in rock and river sand. Night blue. On the front of it are three sharp peaks.', traits: BOOK },
   { id: 'rubber', at: 'bookcase', say: 'In the night something fell at the cafe, and bounced, and fell again. Now there is a book about the milk of a tree on the bookcase: The Preparation of Plantation Rubber.', name: 'a book called The Preparation of Plantation Rubber', note: 'A book of facts about rubber, which is made from the milk of a tree in hot lands. Black green. On the front of it is a tree.', traits: BOOK },
 ];
-const H = 3600_000, NIGHT = 4 * H, DAY = 24 * H, ROOM = 2.45, FAR = 12, SEEN = 3.2, KEEP = 200;
+// and some nights bring two at once: books that have something to say to each other. The first of a pair brings the second with it, and there is one line of news for both
+export const PAIRS = [
+  ['peter', 'velveteen', 'In the night two rabbits sat side by side on the cafe step, and left no prints. Now there are two story books on the bookcase: The Tale of Peter Rabbit, and The Velveteen Rabbit.'],
+  ['clay', 'pottery', 'In the night something with muddy feet went in at the cafe, and then there was a soft patting, like wet hands. Now there are two books on the bookcase: The Natural History of Clay, and How to Make Pottery.'],
+  ['worms', 'climbers', 'In the night somebody old went all round the cafe on his knees, looking closely at everything. Now there are two books by him on the bookcase: The Formation of Vegetable Mould, about worms, and The Movements and Habits of Climbing Plants.'],
+  ['pinocchio', 'wood', 'In the night a piece of wood by the cafe door laughed, just once. Now there are two books on the bookcase: The Adventures of Pinocchio, about a wooden boy, and The Mechanical Properties of Wood, which does not laugh at all.'],
+  ['jungle', 'beasts', 'In the night something large and soft went round the cafe twice, and a great many small voices went after it. Now there are two story books on the bookcase: The Jungle Book, and The Talking Beasts.'],
+  ['insects', 'sundew', 'In the night something with a great many legs went up the cafe steps, and something green was waiting for it. Now there are two books on the bookcase: Social Life in the Insect World, and Insectivorous Plants, which eat them.'],
+  ['leagues', 'coral', 'In the night a light went by under the water in the bay, and the sea was loud until morning. Now there are two books on the bookcase: Twenty Thousand Leagues under the Sea, and Coral Reefs.'],
+  ['loaf', 'cook', 'In the night there was a smell of baking and no oven lit, and a spoon went round in an empty pot. Now there are two books on the bookcase: The Story of a Loaf of Bread, and A Little Cook Book for a Little Girl.'],
+  ['time', 'works', 'In the night there was a tick, and a whirr, and then everything was still for a moment longer than it should have been. Now there are two books on the bookcase: How it Works, and The Time Machine.'],
+  ['needle', 'basketry', 'In the night something went in and out, in and out, very softly, first with thread and then with reeds. Now there are two books on the bookcase: Encyclopedia of Needlework, and Practical Basketry.'],
+  ['oz', 'gulliver', 'In the night a great wind went over the cafe, and in the morning there were very small footprints on the step. Now there are two story books on the bookcase, about long ways home: The Wonderful Wizard of Oz, and Gulliver\'s Travels.'],
+  ['seasoning', 'trees', 'In the night a branch creaked by the cafe with no wind blowing, and something dry was set down. Now there are two books about wood on the bookcase: Seasoning of Wood, and The Principal Species of Wood.'],
+  ['apology', 'republic', 'In the night somebody in the cafe asked one question after another, and only shadows answered. Now there are two old books on the bookcase: Apology, and The Republic.'],
+  ['meditations', 'tao', 'In the night somebody walked up and down by the cafe, thinking, and somebody else sat quite still. Now there are two books of old thoughts on the bookcase: Meditations, and The Tao Teh King.'],
+  ['farm', 'farming', 'In the night there were muddy steps up to the cafe door, and the stool was still warm at dawn. Now there are two books about growing things on the bookcase: Field, Forest and Farm, and The First Book of Farming.'],
+  ['spirits', 'ferment', 'In the night something bubbled in the cafe, and somebody went home singing. Now there are two books about strong drink on the bookcase: The Distillation of Alcohol, and Studies on Fermentation.'],
+  ['tobacco', 'curing', 'In the night there was a thread of smoke over the cafe, and no fire under it. Now there are two books about one plant on the bookcase: Tobacco; Its History, and Tobacco: Growing, Curing.'],
+];
+const H = 3600_000, NIGHT = 4 * H, DAY = 24 * H, FAR = 12, SEEN = 3.2, KEEP = 200;
 const gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-const spotOf = (a, m, rnd) => (a.at === 'bookcase' ? { ...freeTop(m), place: 'nook', at2: 'on the bookcase in the reading nook' } : (() => { const s = restingPlace({ at: [a.at] }, rnd, null); return s && { x: s.x, z: s.z, place: s.place, at2: `by ${life.PLACES[a.at].name}` }; })());
+const spotOf = (a, m, rnd) => (a.at === 'bookcase' ? { ...freeTop(m, a.name), place: 'nook', at2: 'on the bookcase in the reading nook' } : (() => { const s = restingPlace({ at: [a.at] }, rnd, null); return s && { x: s.x, z: s.z, place: s.place, at2: `by ${life.PLACES[a.at].name}` }; })());
 // not to the day: somewhere from one week to two, and which it is goes by the book that came last
 export const waitOf = (id) => (7 + ([...String(id)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7) % 8)) * DAY;
 // a few belong to a time of the year (`when`, month and day): they come then, before the others, or wait for the next year
@@ -130,15 +150,18 @@ export function arriveStep(sim, m, now, rnd = Math.random, list = ARRIVALS) {
   if (met) {
     const n = m.packNext || 1, it = { ...met.item, id: `p${n}`, came: true, leftAt: met.at, seen: { key: 'found', text: 'just as you found it', at: now } };
     A = A.map((x) => (x === met ? { id: x.id, at: x.at, say: x.say, foundAt: now } : x));
-    return { ...m, arrived: A, packNext: n + 1, out: [...(m.out || []), it], cameAcross: { id: it.id, at: now }, events: [...(m.events || []), { t: now, kind: 'found', label: `came across ${it.name} ${it.at2}`, text: it.note }].slice(-400) };
+    return { ...m, arrived: A, packNext: n + 1, out: [...(m.out || []), it], cameAcross: { id: it.id, at: now, ...(m.cameAcross && !m.cameAcross.thought && now - m.cameAcross.at < 60_000 ? { and: m.cameAcross.id } : {}) }, events: [...(m.events || []), { t: now, kind: 'found', label: `came across ${it.name} ${it.at2}`, text: it.note }].slice(-400) };
   }
   // one a night, and the books that wait their turn some days apart, and rarely
   if (life.daylight(now) > 0 || (A.length && now - A.at(-1).at < NIGHT)) return m;
-  const last = A.filter((x) => (list.find((a) => a.id === x.id) || {}).at === 'bookcase').at(-1), full = (!!last && now - last.at < waitOf(last.id)) || freeTop(m).up > ROOM;
-  const open = list.filter((a) => !A.some((x) => x.id === a.id) && (a.soon || a.at !== 'bookcase' || !full)), next = open.find((a) => a.soon || a.at !== 'bookcase') || open.find((a) => inSeason(a, now)) || open.find((a) => !a.when && !(last && kindOfBook(a) === kindOfBook(list.find((b) => b.id === last.id)))) || open.find((a) => !a.when); if (!next) return m;
+  const last = A.filter((x) => (list.find((a) => a.id === x.id) || {}).at === 'bookcase').at(-1), full = (!!last && now - last.at < waitOf(last.id) + (last.say ? 0 : 3 * DAY)); // a little longer after two
+  const open = list.filter((a) => !A.some((x) => x.id === a.id) && (a.at !== 'bookcase' || ((a.soon || !full) && roomLeft(m, a.name)))), next = open.find((a) => a.soon || a.at !== 'bookcase') || open.find((a) => inSeason(a, now)) || open.find((a) => !a.when && !(last && kindOfBook(a) === kindOfBook(list.find((b) => b.id === last.id)))) || open.find((a) => !a.when); if (!next) return m;
   const spot = spotOf(next, m, rnd); if (!spot || (home && !p.sleeping && gap(spot, p) < FAR) || (p.sleeping && gap(spot, p) < SEEN)) return m; // never under his eyes
-  return { ...m, arrived: [...A, { id: next.id, at: now, say: next.say, item: { name: next.name, note: next.note, ...(next.model ? { model: next.model } : {}), ...(next.traits ? { traits: next.traits } : {}), at: now, uses: 0, from: 'visitor', src: { by: 'you', at: now }, ...spot } }].slice(-KEEP) };
+  const pair = PAIRS.find(([a]) => a === next.id), other = pair && next.at === 'bookcase' && list.find((a) => a.id === pair[1] && !A.some((x) => x.id === a.id));
+  const thing = (a, where, say) => ({ id: a.id, at: now, say, item: { name: a.name, note: a.note, ...(a.model ? { model: a.model } : {}), ...(a.traits ? { traits: a.traits } : {}), at: now, uses: 0, from: 'visitor', src: { by: 'you', at: now }, ...where } });
+  if (!other || !roomLeft(m, other.name)) return { ...m, arrived: [...A, thing(next, spot, next.say)].slice(-KEEP) };
+  return { ...m, arrived: [...A, thing(next, spot, pair[2]), thing(other, spotOf(other, { ...m, out: [...(m.out || []), { ...spot, name: next.name }] }, rnd), null)].slice(-KEEP) };
 }
 // for the page: the news, and what lies there still waiting for him
-export const newsPublic = (m) => (m.arrived || []).slice(-20).map(({ id, at, say, foundAt }) => ({ id, at, say, foundAt: foundAt || null }));
+export const newsPublic = (m) => (m.arrived || []).filter((x) => x.say).slice(-20).map(({ id, at, say, foundAt }) => ({ id, at, say, foundAt: foundAt || null }));
 export const waiting = (m) => (m.arrived || []).filter((x) => x.item).map((x) => ({ ...x.item, id: `n-${x.id}`, leftAt: x.at }));

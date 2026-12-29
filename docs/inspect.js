@@ -1,5 +1,6 @@
 // Point at a body to see what it is feeling and thinking; click for the detail, and switch between the frog and Quill in the card.
 // Needs only what the page already has: the live state the Worker sends, and the same clock that moves Quill.
+import { renderShelf, choose, bookBy, howFar } from './shelfview.js?v=20261221zzzzzzzzzzzzt';
 import { renderDesk } from './croakpad.js?v=20261221zzzzzzzzzzzzt';
 import { bodyFirst } from './bodyfirst.js?v=20261221zzzzzzzzzzzzt';
 import * as life from './life.js?v=20261221zzzzzzzzzzzzt';
@@ -72,9 +73,11 @@ function artInfo(id, L) {
 const sizeSig = (m) => (!m ? '' : `${m.big ? `:${m.big},${m.n || 0}` : ''}${(m.parts || []).filter((p) => p.shape === 'chip').map((p) => `:${p.size}`).join('')}`);
 // what is in a place, each a button that opens it
 const atWork = (L, where) => ((L.workshop && L.workshop.items) || []).filter((i) => i.where === where).map((i) => [`item:${i.id}`, i.name]);
-const insideOf = (id, L) => (id === 'nook' ? (L.out || []).filter((o) => /bookcase/.test(o.place || '')).map((o) => [`item:${o.id}`, o.name]) : id === 'shrine' ? atWork(L, 'offered') : id !== 'burrow' ? [] : [...(L.out || []).filter((o) => o.home).map((o) => [`item:${o.id}`, o.name]), ...(L.creations || []).filter((c) => life.inHome(c)).map((c) => [`thing:${c.id}`, c.name || c.kind]), ...(L.art || []).filter((a) => a.on === 'wall' && !a.gone).map((a) => [`art:${a.id}`, a.title ? `picture: ${a.title}` : 'a picture'])]);
+const insideOf = (id, L) => (id === 'cafe' ? [['case:books', 'his bookcase'], ['pad:computer', 'his computer']] : id === 'nook' ? [['case:books', 'his bookcase']] : id === 'shrine' ? atWork(L, 'offered') : id !== 'burrow' ? [] : [...(L.out || []).filter((o) => o.home).map((o) => [`item:${o.id}`, o.name]), ...(L.creations || []).filter((c) => life.inHome(c)).map((c) => [`thing:${c.id}`, c.name || c.kind]), ...(L.art || []).filter((a) => a.on === 'wall' && !a.gone).map((a) => [`art:${a.id}`, a.title ? `picture: ${a.title}` : 'a picture'])]);
 export function targetInfo(who) {
   const L = live || {}, rows = [], now = [];
+  if (who.startsWith('case:')) return { title: 'His bookcase', now: ['Every book he has, and how he got on with it.'], rows: [], single: true };
+  if (who.startsWith('book:')) { const b = bookBy(L, who.slice(5)), k = b && b.kept ? b.kept.at(-1) : ''; return b ? { title: b.title, now: [`${howFar(b)}.`, k ? `He kept: ${clip(k, 130)}` : b.far ? 'Nothing kept from it yet.' : `By ${b.by}.`], rows: [], single: true } : { title: 'A book', now: [], rows: [], single: true }; }
   if (who.startsWith('pad:')) return { title: 'His computer', now: [], rows: [], single: true };
   if (who.startsWith('item:')) return itemInfo(who.slice(5), L);
   if (who.startsWith('plant:')) return plantInfo(who.slice(6), L);
@@ -145,7 +148,7 @@ function quillInfo() {
 const tip = el('div'); tip.id = 'bodytip'; document.body.append(tip);
 function showTip(who, x, y) {
   tip.replaceChildren();
-  if (/^(place|thing|item|art|plant|pad):/.test(who)) {
+  if (/^(place|thing|item|art|plant|pad|case|book):/.test(who)) {
     const t = targetInfo(who);
     tip.append(el('b', '', t.title));
     for (const n of t.now.slice(0, 2)) tip.append(el('p', '', n));
@@ -195,9 +198,9 @@ function chips(body, list) { const w = el('div'); w.style.cssText = 'display:fle
 function row(label, value) { const r = el('div', 'srow'); r.append(el('span', '', label), el('b', '', value)); return r; }
 let peering = null; const peer = (on) => { if (peering !== on) { peering = on; window.dispatchEvent(new CustomEvent('rf-look', { detail: on })); } };
 function draw() {
-  sheet.replaceChildren(); peer(mode === 'place:workshop' || (/^item:/.test(mode) && ((live && live.workshop && live.workshop.items) || []).some((i) => `item:${i.id}` === mode && i.where !== 'offered')) ? 'workshop' : null); sheet.style.maxHeight = peering ? '40vh' : '';
+  sheet.replaceChildren(); peer(mode === 'place:workshop' || (/^item:/.test(mode) && ((live && live.workshop && live.workshop.items) || []).some((i) => `item:${i.id}` === mode && i.where !== 'offered')) ? 'workshop' : null); sheet.style.maxHeight = peering ? '40vh' : ''; sheet.classList.toggle('wide', mode === 'case:books');
   const tabs = el('div', 'stabs');
-  const isTarget = /^(place|thing|item|art|plant|pad):/.test(mode), F = /^visitor:/.test(mode) ? folkOf(mode) : null, n1 = (live && live.name) || 'Mizzle', n2 = (live && live.quill && live.quill.name) || 'Quill';
+  const isTarget = /^(place|thing|item|art|plant|pad|case|book):/.test(mode), F = /^visitor:/.test(mode) ? folkOf(mode) : null, n1 = (live && live.name) || 'Mizzle', n2 = (live && live.quill && live.quill.name) || 'Quill';
   for (const [k, label] of [['frog', (live && live.name) || 'Mizzle'], ['quill', (live && live.quill && live.quill.name) || 'Quill'], ...(isTarget ? [[mode, targetInfo(mode).title]] : F ? [[mode, `The ${F.kind}`]] : [])]) {
     const b = el('button', k === mode ? 'on' : '', label); b.addEventListener('click', () => { mode = k; if (k === 'frog' || k === 'quill') window.dispatchEvent(new CustomEvent('rf-follow', { detail: k })); draw(); }); tabs.append(b);
   }
@@ -216,15 +219,16 @@ function draw() {
     quoteOf(body, n1, F.said, 'Nothing about it so far.'); quoteOf(body, n2, F.quillSaid, 'Nothing about it so far.'); company(body);
   } else if (isTarget) {
     const t = targetInfo(mode);
-    if (mode !== 'pad:computer') body.append(el('h3', '', t.title));
+    if (!/^(pad|case):/.test(mode)) body.append(el('h3', '', t.title));
     if (t.art) { const c = document.createElement('canvas'); c.width = 560; c.height = 420; c.style.cssText = 'width:100%;border-radius:10px;margin:4px 0 6px;display:block'; try { paint(c, t.art, false); body.append(c); } catch { /* no picture then */ } }
     if (t.model) { const c = portrait(`it:${t.model.key}:${((t.model.model && t.model.model.parts) || []).length}${t.model.model && (t.model.model.rope || t.model.model.pot || t.model.model.lump || t.model.model.bit) ? JSON.stringify(t.model.model.rope || t.model.model.pot || t.model.model.lump || t.model.model.bit) : ''}${sizeSig(t.model.model)}`, () => buildModel(THREE, t.model.model, 1, t.model.name || '')); if (c) body.append(c); }
     if (t.grown) { const c = portrait(`it:plant-${t.grown}`, () => growing(t.grown)); if (c) body.append(c); }
     for (const [k, v] of t.facts || []) body.append(row(k, cap(v)));
-    for (const n of t.now) body.append(el('p', 'big', n));
+    if (mode !== 'case:books') for (const n of t.now) body.append(el('p', 'big', n));
     for (const [head, list] of [['Good', t.good], ['Not so good', t.bad]]) if ((list || []).length) { body.append(el('h4', '', head)); for (const x of list) body.append(el('p', '', `${x}.`)); }
     if (t.table) { body.append(el('h4', '', t.table[0])); for (const [k, v] of t.table[1]) body.append(row(k, v)); }
     for (const [head, list] of t.groups || []) { body.append(el('h4', '', `${head} (${list.length})`)); if (list.length) chips(body, list); else body.append(el('p', 'quiet', 'Nothing just now.')); }
+    if (mode === 'case:books') { const at = el('div'); renderShelf(at, live || {}, el, ago); body.append(at); return; }
     if (mode === 'pad:computer') { const screen = el('div'); renderDesk(screen, live || {}, el, ago, draw); body.append(screen); return; }
     if ((t.inside || []).length) { body.append(el('h4', '', 'In here')); chips(body, t.inside); }
     else if (mode === 'place:burrow') body.append(el('p', 'quiet', 'Nothing is in here yet but him.'));
@@ -270,7 +274,7 @@ function draw() {
 }
 function openTab(name) { if (!$('journal').classList.contains('open')) $('open').click(); const b = [...$('tabs').children].find((c) => c.textContent === name); if (b) b.click(); closeSheet(); }
 function closeSheet() { pinned = false; peer(null); sheet.style.display = 'none'; }
-window.addEventListener('rf-pick', (e) => { const w = e.detail && e.detail.who; if (!w) { if (pinned && e.detail && e.detail.empty) closeSheet(); return; } mode = w; pinned = true; tip.style.display = 'none'; sheet.style.display = 'block'; draw(); });
+window.addEventListener('rf-pick', (e) => { const w = e.detail && e.detail.who; if (!w) { if (pinned && e.detail && e.detail.empty) closeSheet(); return; } if (w.startsWith('book:')) choose(w.slice(5)); else if (w === 'case:books') choose(null); mode = w.startsWith('book:') ? 'case:books' : w; pinned = true; tip.style.display = 'none'; sheet.style.display = 'block'; draw(); });
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
 { const q = $('qbubble'); if (q) q.addEventListener('click', () => window.dispatchEvent(new CustomEvent('rf-pick', { detail: { who: 'quill' } }))); } // the rest of what he was thinking is on his card
 
