@@ -7,7 +7,7 @@ import { ARRIVALS } from './src/arrivals.js';
 import { freeTop, piles } from './src/bookshelf.js';
 import { SORTS, NIGHT_BOOKS, GIFT_BOOKS, sortOf } from '../engine/books.mjs';
 const T = Date.parse('2027-06-01T03:00:00Z'), nook = life.CAFE.nook;
-const mindWith = (n, read) => { let m = { ...brain.emptyMind(T), out: [] }; ARRIVALS.slice(0, n).forEach((a, k) => { m = { ...m, out: [...m.out, { id: `p${k + 1}`, name: a.name, note: a.note, at: T - 1e9 + k, place: 'nook', at2: 'on the bookcase in the reading nook', ...freeTop(m) }] }; }); const ids = C.casePublic(m).map((b) => b.id); return { ...m, reading: Object.fromEntries(ids.slice(0, read).map((id) => [id, { title: 'x', at: T - 1e6, far: 5 }])) }; };
+const mindWith = (n, read) => { let m = { ...brain.emptyMind(T), out: [] }; ['rocks', 'clay', 'alice', 'willows', 'knots', 'farm', 'fungi', 'insects', 'weather'].slice(0, n).map((id) => ARRIVALS.find((a) => a.id === id)).forEach((a, k) => { m = { ...m, out: [...m.out, { id: `p${k + 1}`, name: a.name, note: a.note, at: T - 1e9 + k, place: 'nook', at2: 'on the bookcase in the reading nook', ...freeTop(m) }] }; }); const ids = C.casePublic(m).map((b) => b.id); return { ...m, reading: Object.fromEntries(ids.slice(0, read).map((id) => [id, { title: 'x', at: T - 1e6, far: 5 }])) }; };
 const at = (p) => ({ ...life.initialState(T, 1337), abilities: ['cafe', 'library'], pos: { x: p.x, z: p.z }, act: null, queue: [], needs: { belly: 80, rest: 80, comfort: 80, curiosity: 60, social: 70 } });
 test('every book has one sort', () => {
   const all = Object.values(SORTS).flat(); assert.equal(new Set(all).size, all.length);
