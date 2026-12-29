@@ -1,6 +1,7 @@
 // What goes into each thought, and what sets one off, measured as it happens, for whoever looks after him. Kept with his health and never shown to him: nothing here decides anything.
 // A day: n thoughts, chars (letters by part of the asking), same/of (how many of the letters were in the thought before, word for word), why (what set it off), quiet (nothing had happened since the last one).
 // "habit" counts what was done without asking at all. "store" is how big his memory is, and what takes up the room.
+import { takesUp } from './steady.js';
 export const KEEP_DAYS = 5;
 const num = (x) => Math.max(0, Math.round(Number(x) || 0)), add = (o, k, n = 1) => { o[k] = (o[k] || 0) + n; };
 const today = (h, day) => { const all = h.gauge || {}, d = all[day] || { n: 0 }; h.gauge = Object.fromEntries(Object.entries({ ...all, [day]: d }).sort(([a], [b]) => (a < b ? -1 : 1)).slice(-KEEP_DAYS)); return h.gauge[day] || {}; };
@@ -37,7 +38,7 @@ export const STORE_EVERY_MS = 3 * 3600_000;
 export function noteStore(h, m, now) {
   const d = today(h, dayOf(now)); if (d.store && now - d.store.at < STORE_EVERY_MS) return;
   const by = Object.entries(m).map(([k, v]) => [k, v === undefined ? 0 : JSON.stringify(v).length]).sort((a, b) => b[1] - a[1]);
-  d.store = { at: now, all: by.reduce((a, [, n]) => a + n, 0), utf8Bytes: new TextEncoder().encode(JSON.stringify(m)).length, most: Object.fromEntries(by.slice(0, 8)) };
+  d.store = { at: now, all: by.reduce((a, [, n]) => a + n, 0), utf8Bytes: new TextEncoder().encode(JSON.stringify(m)).length, stored: takesUp(m), most: Object.fromEntries(by.slice(0, 24)) };
 }
 
 // Record only counts and sizes, not the archived words. Old health records work unchanged.

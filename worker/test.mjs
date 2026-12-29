@@ -8218,3 +8218,31 @@ test('a declared food errand means eating; visits and gathering are not turned i
   assert.equal(step('collect food to store').a, 'go');
   assert.equal(step('eat some beetles and gather leaves').a, 'go');
 });
+
+test('room in the store: it is counted as the store counts it, and what he thought and learned goes last, a little at a time', async () => {
+  const St = await import('./src/steady.js'), many = (n, len, k = 'text') => Array.from({ length: n }, (_, i) => ({ at: i, [k]: 'x'.repeat(len) }));
+  assert.ok(St.takesUp('a “quoted” word') > 2 * 'a “quoted” word'.length); assert.ok(St.takesUp({ a: 'x'.repeat(100) }) < 140);
+  const m = { events: many(400, 100), thoughts: many(150, 600), lessons: many(200, 300), diary: many(40, 500), browsed: many(20, 2500, 'extract'), quill: { talks: many(8, 100), thoughts: many(12, 100) } }, all = St.takesUp(m);
+  assert.equal(St.fit(m, all + 10).m, m, 'nothing goes while there is room');
+  const a = St.fit(m, all - 20_000).m; assert.ok(a.browsed.length < 20); for (const k of ['thoughts', 'lessons', 'diary']) assert.equal(a[k].length, m[k].length, k); assert.equal(a.quill, m.quill);
+  const b = St.fit(m, all - 90_000).m; assert.ok(St.takesUp(b) <= all - 90_000); assert.ok(b.thoughts.length >= 100 && b.thoughts.length < 150, String(b.thoughts.length)); assert.equal(b.thoughts.at(-1), m.thoughts.at(-1), 'the newest stays');
+  const c = St.fit(m, 10).m; assert.equal(c.lessons.length, 100); assert.equal(c.thoughts.length, 60); assert.ok(St.ROOM > 1_500_000);
+});
+
+test('his things: every one is named with its place, and told of in full when it is near, on his mind, dear or wet', async () => {
+  const B = await import('./src/belongings.js'), R = await import('./src/remember.js'), H = 3600_000, P = life.PLACES, far = { x: P.lake.x, z: P.lake.z };
+  const o = (id, name, x = {}) => ({ id, name, ...far, at2: 'by the wide water', leftAt: T0 - 90 * H, seen: { text: `as ${name} was` }, ...x });
+  const out = [o('p1', 'a bone comb'), o('p2', 'a blue feather'), o('p3', 'a round gourd', { dear: { why: 'x' } }), o('p4', 'a grass mat', { seen: { text: 'still damp' } }), o('p5', 'a hazel nut', { x: P.burrow.x, z: P.burrow.z }), o('p6', 'a tin cup', { leftAt: T0 - H }), o('w7', 'an empty nest', { wild: true })];
+  const it = (id, name) => ({ id, name, where: 'shelf', traits: ['hard'] }), sim = { ...life.initialState(T0, 1337), pos: { x: P.burrow.x, z: P.burrow.z }, act: null, queue: [] };
+  const m = { ...brain.emptyMind(), out, thoughts: [{ at: T0 - 60_000, text: 'I wonder where that feather blew from.' }], workshop: { ...shelf.emptyWorkshop?.() , items: [it('o8', 'a clay marble'), it('o9', 'a grey feather')], history: [] } };
+  const say = (s, mm = m) => shelf.promptLines(mm, T0, B.inFocus(s, T0, R.cueOf(s, mm))).join('\n'), t = say(sim), where = B.whereAll(m, 8);
+  assert.doesNotMatch(t, /as a bone comb was/); for (const x of ['as a blue feather was', 'as a round gourd was', 'still damp', 'as a hazel nut was', 'as a tin cup was']) assert.ok(t.includes(x), x);
+  assert.match(t, /Not yours, only lying where you came across it: by the wide water: \[w7\] an empty nest/); assert.match(t, /\[o9\] a grey feather \(/); assert.doesNotMatch(t, /\[o8\]/);
+  for (const i of [...out.filter((x) => !x.wild), ...m.workshop.items]) assert.ok(where.includes(`[${i.id}] ${i.name}`), i.name);
+  assert.match(say({ ...sim, pos: { x: P.workshop.x, z: P.workshop.z } }), /\[o8\] a clay marble \(/, 'at the workshop he has it all before him');
+  assert.match(say({ ...sim, pos: far }), /as a bone comb was/); assert.match(shelf.promptLines(m, T0).join('\n'), /as a bone comb was/, 'and without a focus it is all told');
+});
+
+test('he is not told that he knows how to do nothing yet beside what he does know', () => {
+  const sim = life.initialState(T0, 1337), t = brain.buildPrompt(sim, brain.emptyMind(), T0, 1, {}, {}).user; assert.doesNotMatch(t, /What you know how to do comes from|nothing yet, since/); assert.match(t, /What your hands and head know|not good at anything in particular yet/);
+});

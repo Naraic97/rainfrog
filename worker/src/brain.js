@@ -109,7 +109,7 @@ import { companyLines } from './company.js';
 import { craftsPublic, madeByHim, isShelter } from './crafts.js';
 import { honest } from '../../docs/matter.js';
 import { atWork, busyWith, workingOn, WORK_MIN } from './working.js';
-import { readMoves, moveIds, keptOn, staysOn, inPack, whereAll, packLines } from './belongings.js';
+import { readMoves, moveIds, keptOn, staysOn, inPack, whereAll, packLines, inFocus } from './belongings.js';
 import { askDear, readDear, feelFor } from './tidy.js';
 import * as reeds from '../../docs/reeds.js';
 import * as mechanics from './mechanics.js';
@@ -708,7 +708,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   }
   { // real recordings it has already listened to: without this it kept thinking it had never heard a real call
     const hs = (m.heard || []).filter((h) => h.desc).slice(-3);
-    if (hs.length) parts.push(`You HAVE heard real wild recordings at the cafe (${(m.heard || []).length} so far). What they sounded like, in your own listening: ${hs.map((h) => `${h.what}: ${String(h.desc).slice(0, 160)}`).join(' / ')}. They are real. Your own croak does not have to match any of them; what you notice when you compare is yours. You do not need to ask to hear one again.`);
+    if (hs.length) parts.push(`You HAVE heard real wild recordings at the cafe (${(m.heard || []).length} so far). What they sounded like, in your own listening: ${hs.map((h) => `${h.what}: ${String(h.desc).slice(0, 320)}`).join(' / ')}. They are real. Your own croak does not have to match any of them; what you notice when you compare is yours. You do not need to ask to hear one again.`);
   }
   part('what he can make, and of what');
   if (canMake || (m.creations || []).length) parts.push('How a thing is made can be found out by reading about it, or by making a bad one and looking at why it is bad. Neither has to come first.');
@@ -777,7 +777,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   if (sim.needs.social < 40 && life.inHome(life.pose(sim, now)) && m.warm < 46 && !life.quillHere({ ...sim, pos: life.pose(sim, now) }, now)) parts.push('It is quiet in the burrow, and you miss company. Something absorbing to work on or music of your own can make the quiet less oppressive, when you are on your own; it is not the same as having someone beside you.');
   for (const l of [...hearingLines(sim, m, now), ...folkLines(sim, m, now), ...missedLines(sim, m, now), ...companyLines(m, now), ...owlLines(sim, m, now), ...heron.heronLines(sim, m, now), ...toad.toadLines(sim, m, now)]) parts.push(l);
   part('things he has, workshop and radio');
-  for (const l of shelf.promptLines(m, now)) parts.push(l);
+  for (const l of shelf.promptLines(m, now, inFocus(sim, now, cueOf(sim, m, [...((memory.interests || {}).wants || []).map((w) => w.text), ...(projects.openOnes ? projects.openOnes(m).map((p) => p.name) : [])])))) parts.push(l);
   part('reminders');
   if (labOpened(m)) parts.push(labLines(m));
   // no cooldown fences him in now: a gentle note only when he has done the very same thing at the same place many times in a row
