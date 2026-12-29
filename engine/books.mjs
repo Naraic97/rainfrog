@@ -32,6 +32,15 @@ export const NIGHT_BOOKS = [
   { id: 45917, title: 'Origin of Cultivated Plants', by: 'Alphonse de Candolle', kind: 'a book of facts about where the plants that are grown for food first came from' },
   { id: 24923, title: 'Animals and Plants Under Domestication', by: 'Charles Darwin', kind: 'a book of facts about how animals and plants change when they are kept and bred' },
   { id: 15191, title: 'Commercial Products of the Vegetable Kingdom', by: 'P. L. Simmonds', kind: 'a very long book of facts about what is made from plants: oils, fibres, dyes, spices' },
+  { id: 67813, title: 'Field, Forest and Farm', by: 'Jean-Henri Fabre', kind: 'a book of talks on nature and farming, told by an uncle to the children who walk with him' },
+  { id: 16900, title: 'The First Book of Farming', by: 'C. L. Goodrich', kind: 'a how-to book about growing things: roots, soil and water, with small trials to do' },
+  { id: 45032, title: 'The Principal Species of Wood', by: 'Charles H. Snow', kind: 'a field book of kinds of tree, and what the wood of each is like' },
+  { id: 12363, title: "The Botanist's Companion", by: 'William Salisbury', kind: 'an old book of wild plants and what people used them for, and not all of it is right' },
+  { id: 20772, title: 'Agriculture for Beginners', by: 'Charles William Burkett', kind: 'a how-to book about soil, seeds, crops and the insects that eat them' },
+  { id: 39791, title: 'Farm Mechanics', by: 'Herbert A. Shearer', kind: 'a how-to book about tools and machines, many of them metal' },
+  { id: 27274, title: 'Manures and the Principles of Manuring', by: 'Charles Morton Aikman', kind: 'a book of facts about what feeds the soil, and why plants need it' },
+  { id: 16594, title: 'A Short History of English Agriculture', by: 'W. H. R. Curtler', kind: 'a book about how farming changed in one far country over hundreds of years' },
+  { id: 24471, title: 'Tobacco; Its History', by: 'E. R. Billings', kind: 'a book about one plant, tobacco, and the people who grew and smoked it' },
 ];
 const words = (s) => [...new Set(String(s || '').toLowerCase().replace(/[^a-z ]+/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !/^(the|and|for|with|tale|book|story)$/.test(w)).map((w) => w.replace(/s$/, '')))];
 export const bookOf = (id) => [...GIFT_BOOKS, ...NIGHT_BOOKS, ...SHELF].find((b) => String(b.id) === String(id)) || null;
