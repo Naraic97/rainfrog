@@ -1573,11 +1573,15 @@ function stroll(seg, now, seed) {
   // which way it faces comes from where the path is heading, even while it has paused
   const tau = o.tau;
   const dx = Math.cos(tau * 0.42 + p1) * 0.42 * R, dz = -Math.sin(tau * 0.33 + p2) * 0.33 * R;
-  let x = seg.at.x + o.x, z = seg.at.z + o.z;
+  // walls and trees turn him aside, so where he ends up is worked out for now and for a moment later, and he looks the way he really goes
+  const put = (q) => { let x = seg.at.x + q.x, z = seg.at.z + q.z;
   // pottering about beside the burrow he does not drift through its wall, nor out through it when he is inside
   { const hx = x - HOME.x, hz = z - HOME.z, r = Math.hypot(hx, hz) || 1, inside = inHome(seg.at); if (inside ? r > HOME.r - 0.9 : r < HOME_WALL && !atMouth({ x, z })) { const k = (inside ? HOME.r - 0.9 : HOME_WALL) / r; x = HOME.x + hx * k; z = HOME.z + hz * k; } }
   if (!inHome(seg.at) && !inCafe(seg.at, 0)) ({ x, z } = clearSpot({ x, z }, atBench(seg.at)));
-  return { x, z, speed, yaw: thing ? Math.atan2(thing.x - x, thing.z - z) + Math.sin(tau * 0.5) * 0.25 : Math.atan2(dx, dz) };
+    return { x, z }; };
+  const { x, z } = put(o); if (thing) return { x, z, speed, yaw: Math.atan2(thing.x - x, thing.z - z) + Math.sin(tau * 0.5) * 0.25 };
+  const n1 = put(o2), rx = (n1.x - x) / 0.4, rz = (n1.z - z) / 0.4, real = Math.hypot(rx, rz), w = Math.min(1, real / 0.06); // going, he faces along it, also on the way back to where he began; standing, the way he will go next
+  return { x, z, speed: Math.min(speed, real), yaw: Math.atan2(dx / Math.hypot(dx, dz) * (1 - w) + rx / (real || 1) * w, dz / Math.hypot(dx, dz) * (1 - w) + rz / (real || 1) * w) };
 }
 
 // ---------- the bugs ----------

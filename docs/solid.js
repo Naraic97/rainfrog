@@ -98,6 +98,11 @@ export function makeFollow(lost = 5) {
     return { x, z, behind: left, yaw: Math.atan2(x - at.x, z - at.z) };
   };
 }
+// He goes the way he looks: whatever moves him, a plan that has changed or a tree he slips round, at more than a shuffle he turns to where he is going and steps. Not in water, nor after a fly
+export function facing(was, p, dt) {
+  const dx = p.x - was.x, dz = p.z - was.z, v = Math.hypot(dx, dz) / Math.max(dt, 1e-3); if (v < 0.5 || p.sleeping || p.sail || p.hunt || p.chase || ['swim', 'soak'].includes(p.mode)) return null;
+  return { yaw: Math.atan2(dx, dz), ...(p.mode === 'walk' ? {} : { mode: 'walk', speed: Math.min(1.2, v), fidget: null }) };
+}
 // under the trees of the wood the view comes down below the branches and in close, by itself. Whoever takes hold of it there (held) has it to themselves: nothing is kept from them
 export const underTrees = (dist, pitch, under, cap, held) => (held ? { dist, pitch } : { dist: dist + (Math.min(dist, cap) - dist) * under, pitch: pitch + (Math.min(pitch, 0.15) - pitch) * under });
 
