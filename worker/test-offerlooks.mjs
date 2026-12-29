@@ -14,6 +14,7 @@ test('a lump of flint in any words is the drawing of a lump of flint, and things
 test('while it waits for its drawing it is the right kind of thing, or done up in cloth, and never a round lump of the stuff', () => {
   const is = { 'a sharp obsidian blade': 'blade', 'a whetstone': 'bar', 'a jar of honey': 'fulljar', 'a small iron axe head': 'axehead', 'a bundle of dry birch bark': 'scroll', 'a pine log': 'log', 'a deer antler': 'antler', 'a length of rope': 'coil', 'a chunk of quartz crystal': 'chunk', 'a mirror': 'lens', 'a stone axe': 'club', 'a loaf of bread': 'baked', 'a bread roll': 'baked', 'a smooth river stone': 'ball', 'a steel tap': 'wrapped', 'a wooden piano': 'wrapped' };
   for (const [n, f] of Object.entries(is)) assert.equal(form(n), f, n);
+  assert.equal(guessOf('a pair of antlers').count, 2); assert.equal(form('a pair of scissors'), 'wrapped');
   assert.equal(guessOf('a clay pot with a lid').lid, 1); assert.equal(guessOf('a clay pot').lid, undefined);
   assert.deepEqual(shapeOf('a lump of clay.'), shapeOf('a lump of clay'));
 });
