@@ -12,6 +12,7 @@ import { TRAITS, cleanTraits, traitsOf } from './props.js';
 import * as weathering from './weathering.js';
 import * as flint from './flint.js';
 import { layingIn, isSoft, whereIn } from './bedding.js';
+import { trialConditions } from './knowhow.js';
 
 export const TRY_EVERY_MS = 8 * 60_000;
 export const MAX_TRY_ITEMS = 5; // a cord on a bent stick, two bits of wood and something soft is four
@@ -269,7 +270,7 @@ export function applyTry(m, req, items, verdict, now) {
     if (items.length && !it.traits.includes('wet') && !it.traits.includes('dry')) item.wet = Math.round(items.reduce((a, i) => a + weathering.wetOf(i), 0) / items.length);
     packNext += 1; pack.push(item); made.push(item);
   }
-  const tries = [...(m.tries || []), { t: now, intent: req.intent, names: items.map((i) => i.name), ids: items.map((i) => i.id), what: verdict.what, made: made.map((x) => x.name), ...(typeof verdict.got === 'boolean' ? { got: verdict.got } : {}), sc: sceneOf(m, req, items, verdict, made) }].slice(-KEEP_TRIES);
+  const tries = [...(m.tries || []), { t: now, intent: req.intent, names: items.map((i) => i.name), ids: items.map((i) => i.id), conditions: trialConditions(items), what: verdict.what, made: made.map((x) => x.name), ...(typeof verdict.got === 'boolean' ? { got: verdict.got } : {}), sc: sceneOf(m, req, items, verdict, made) }].slice(-KEEP_TRIES);
   return { pack, packNext, made, tries: thin(tries), tryAt: now, what: verdict.what };
 }
 

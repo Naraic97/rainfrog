@@ -58,3 +58,27 @@ test('a nearly dry bow does not make independent dry rubbing surfaces wet or sto
   assert.match(F.fireLines(sim,m,T).join(' '),/other things will work/);
   assert.doesNotMatch(F.fireLines(sim,{...m,tries:[]},T).join(' '),/other things will work/);
 });
+
+test('recalled long experiments retain the result rather than only an intention',async()=>{
+  const {recallLine}=await import('./src/memoryrecall.js');
+  const line=recallLine('goes',{did:'spin the wooden spindle and bow with the clay plate and the old stone '.repeat(10),end:'The cord slipped and no ember formed.'});
+  assert.ok(line.length<=240); assert.match(line,/Saw: The cord slipped and no ember formed/);
+  assert.match(recallLine('goes',{did:'spin the bow '.repeat(30),end:'There was dust. '.repeat(90)+'No flame came.'}),/No flame came\.$/);
+  assert.equal(recallLine('lessons',{by:'hands',text:'Wet clay slumped.'}),'Wet clay slumped.');
+});
+test('learning compares repeated failures only when actual item conditions are known and still similar',async()=>{
+  const {trialConditions,retryEvidence}=await import('./src/knowhow.js');
+  const item={id:'p1',name:'a wet willow stick',wet:80};
+  const intent='bend the willow stick into a hoop';
+  const m={pack:[item],tries:[{t:T-120000,intent,got:false,what:'It snapped.',conditions:trialConditions([item])},{t:T-60000,intent,got:false,what:'It cracked.',conditions:trialConditions([item])}]};
+  assert.match(retryEvidence(m,T,new Set(['willow','stick'])).join(' '),/same observed condition/);
+  assert.deepEqual(retryEvidence({...m,pack:[{...item,wet:30}]},T),[]);
+  assert.deepEqual(retryEvidence({...m,pack:[{...item,id:'p2'}]},T),[]);
+  assert.deepEqual(retryEvidence({...m,tries:m.tries.map(({conditions,...r})=>r)},T),[]);
+  assert.deepEqual(retryEvidence(m,T,new Set(['fire'])),[]);
+  const fire={...m,tries:m.tries.map(t=>({...t,got:undefined,intent:'spin the willow stick to make a fire',what:'It smoked, then went cold.'}))};
+  assert.match(retryEvidence(fire,T,new Set(['willow','stick'])).join(' '),/same observed condition/);
+  const sim={...life.initialState(T),pos:life.HOME};
+  const prompt=brain.buildPrompt(sim,{...brain.emptyMind(T),...m},T,1,{recalled:['Tried: bend the willow. Saw: It cracked.']},{MEMORY_RECALL:'1'});
+  assert.match(prompt.user,/not necessarily required/);
+});
