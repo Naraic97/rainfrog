@@ -7,13 +7,9 @@
    "why": "the smoke is real and stops when the spinning stops; next I spin without a pause and blow on a red point",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 186,
-   "mentions": 53,
+   "last": 187,
+   "mentions": 54,
    "history": [
-    [
-     147,
-     4
-    ],
     [
      148,
      4
@@ -169,6 +165,10 @@
     [
      186,
      4
+    ],
+    [
+     187,
+     4
     ]
    ]
   },
@@ -176,11 +176,11 @@
    "key": "quill and the fire by the deep wood",
    "name": "Quill and the fire by the deep wood",
    "strength": 4,
-   "why": "he is a friend close by, and I still want to ask him about his fire and the violet mushrooms",
+   "why": "he is a friend close by, and I want to ask him about his fire and the violet mushrooms",
    "first": 183,
    "firstAt": "2026-12-29 00:49 UTC",
-   "last": 186,
-   "mentions": 4,
+   "last": 187,
+   "mentions": 5,
    "history": [
     [
      183,
@@ -196,6 +196,10 @@
     ],
     [
      186,
+     4
+    ],
+    [
+     187,
      4
     ]
    ]
@@ -292,16 +296,12 @@
    "key": "violet mushrooms",
    "name": "violet mushrooms",
    "strength": 2,
-   "why": "waiting for Quill to say which are safe; I asked again tonight",
+   "why": "waiting for Quill to say which are safe; I asked once, and I am not sure I understood him",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 186,
-   "mentions": 59,
+   "last": 187,
+   "mentions": 60,
    "history": [
-    [
-     136,
-     2
-    ],
     [
      137,
      2
@@ -457,6 +457,122 @@
     [
      186,
      2
+    ],
+    [
+     187,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "higher ground to the west",
+   "name": "higher ground to the west",
+   "strength": 2,
+   "why": "I want to see the whole island from a bigger hill",
+   "first": 171,
+   "firstAt": "2026-12-28 06:46 UTC",
+   "last": 187,
+   "mentions": 18,
+   "history": [
+    [
+     171,
+     3
+    ],
+    [
+     172,
+     3
+    ],
+    [
+     173,
+     3
+    ],
+    [
+     173,
+     3
+    ],
+    [
+     174,
+     3
+    ],
+    [
+     175,
+     3
+    ],
+    [
+     175,
+     3
+    ],
+    [
+     176,
+     3
+    ],
+    [
+     177,
+     2
+    ],
+    [
+     178,
+     2
+    ],
+    [
+     179,
+     2
+    ],
+    [
+     180,
+     2
+    ],
+    [
+     181,
+     2
+    ],
+    [
+     182,
+     2
+    ],
+    [
+     184,
+     2
+    ],
+    [
+     185,
+     2
+    ],
+    [
+     186,
+     2
+    ],
+    [
+     187,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "warmth",
+   "name": "Warmth",
+   "strength": 2,
+   "why": "the brown fur at the back of the burrow keeps the cold off my belly",
+   "first": 184,
+   "firstAt": "2026-12-29 04:50 UTC",
+   "last": 187,
+   "mentions": 4,
+   "history": [
+    [
+     184,
+     2
+    ],
+    [
+     185,
+     2
+    ],
+    [
+     186,
+     2
+    ],
+    [
+     187,
+     2
     ]
    ]
   },
@@ -565,86 +681,6 @@
    ]
   },
   {
-   "key": "higher ground to the west",
-   "name": "higher ground to the west",
-   "strength": 2,
-   "why": "I want to see the whole island from a bigger hill",
-   "first": 171,
-   "firstAt": "2026-12-28 06:46 UTC",
-   "last": 186,
-   "mentions": 17,
-   "history": [
-    [
-     171,
-     3
-    ],
-    [
-     172,
-     3
-    ],
-    [
-     173,
-     3
-    ],
-    [
-     173,
-     3
-    ],
-    [
-     174,
-     3
-    ],
-    [
-     175,
-     3
-    ],
-    [
-     175,
-     3
-    ],
-    [
-     176,
-     3
-    ],
-    [
-     177,
-     2
-    ],
-    [
-     178,
-     2
-    ],
-    [
-     179,
-     2
-    ],
-    [
-     180,
-     2
-    ],
-    [
-     181,
-     2
-    ],
-    [
-     182,
-     2
-    ],
-    [
-     184,
-     2
-    ],
-    [
-     185,
-     2
-    ],
-    [
-     186,
-     2
-    ]
-   ]
-  },
-  {
    "key": "maps",
    "name": "maps",
    "strength": 2,
@@ -726,30 +762,6 @@
      181,
      2
     ],
-    [
-     184,
-     2
-    ],
-    [
-     185,
-     2
-    ],
-    [
-     186,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "warmth",
-   "name": "Warmth",
-   "strength": 2,
-   "why": "the brown fur at the back of the burrow keeps the cold off my belly",
-   "first": 184,
-   "firstAt": "2026-12-29 04:50 UTC",
-   "last": 186,
-   "mentions": 3,
-   "history": [
     [
      184,
      2
@@ -3395,13 +3407,9 @@
    "why": "good company; I still want to know how they live in the dark",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 186,
-   "mentions": 116,
+   "last": 187,
+   "mentions": 117,
    "history": [
-    [
-     139,
-     2
-    ],
     [
      141,
      2
@@ -3556,6 +3564,10 @@
     ],
     [
      186,
+     1
+    ],
+    [
+     187,
      1
     ]
    ]
@@ -5401,12 +5413,17 @@
   {
    "text": "Spin the bow on the crumbled oak dust without a pause, with a bigger pinch in the notch, and blow gently on any red point once the smoke is ",
    "first": 183,
-   "last": 186
+   "last": 187
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
    "first": 185,
-   "last": 186
+   "last": 187
+  },
+  {
+   "text": "Set the small strung bow down on the ledge to dry, once there is room.",
+   "first": 187,
+   "last": 187
   }
  ],
  "pastWants": [

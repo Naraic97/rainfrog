@@ -1,22 +1,28 @@
 {
-  "at": 1798529004914,
+  "at": 1798534189443,
   "x": 6.97,
   "z": -5.81,
   "yaw": 0.83,
   "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "Cream-white rolled shapes lie along a flat brown ledge, with a small black object among them. A brown log lies at the right end of the ledge, and a thin blue stick sticks out at the left edge. Brown rock walls rise behind, and a grey tube lies on the ground in front, next to a pile of pale rolls.",
-    "to your right": "Through a tall dark arch I can see a snowy scene under a dark blue sky with small white dots in the air. On the right stands a small wooden hut with a brown roof. There are some bare thin trees, a few green snowy bushes, and a dark round mound with a small opening. A flat grey oval stone lies in the lower left.",
-    "behind you": "Behind me on a brown ledge sit a lumpy brown oval rock, a grey striped dome, and a dark black lump. On the right is a glass ball with a little green tree and white bits inside, standing on a small wooden base. A brown log lies further back on the ledge, and faint lines on the wall show a sketched hut.",
-    "to your left": "On the left, the edge of a glass ball sits on the ledge. A cream bowl with handles and a small black object lie further along. A smooth white egg-shaped dome sits in the front centre, and a grey tube lies at the lower right, with a thin blue stick on the ledge beyond. Faint sketched shapes on the wall include a hut, a small cup, and a goblet."
+    "ahead": "A long curved brown ledge runs across the view, with a cream roll and a small brown stick lying on top of it. A thin blue strip sits at the far left edge. In front, a grey tube lies on the ground at left, and a pile of grey-white rolls sits on the right.",
+    "to your right": "Through an arch-shaped opening in the brown rock, you can see a snowy outside scene. Snow covers the ground, with small bare trees, a few green-topped shrubs, and a brown wooden hut with a dark roof on the right. The sky is pale and there are small flecks of falling snow. A flat grey stone lies on the brown ground at the left.",
+    "behind you": "Behind you, a lumpy brown rounded stone sits at the left, with a grey striped cone-shaped mound in the middle. Dark charcoal chunks lie at the right. On the ledge at the right is a glass dome with a small green tree and white specks inside, on a brown base.",
+    "to your left": "A smooth white egg-shaped mound sits in the front centre, with a grey tube at the right edge. Behind it on the ledge are a cream round dish with a handle, a small dark object, and a thin blue strip. The brown wall has faint drawings of domes, a goblet-like shape, and small mounds."
   },
   "made": [
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "Most of the picture is flat white snowy ground. In the upper left is a grey wooden frame with a grey slab, beside a green snowy bush. A green mound with snow on top sits in the middle, and tall grey and brown tree trunks stand in the background under a dark blue sky. A tiny grey lump lies in the sn"
+      "text": "Most of this picture is flat white snow. Grey pillar-like posts stand at the top left and top right, with a grey-roofed shelter at the left. Snow-covered green shrubs and bare brown tree trunks sit in the background."
+    },
+    {
+      "id": "cmy7np2hhs",
+      "kind": "plant",
+      "name": "three small hard seeds",
+      "text": "A tall tree with long, drooping green strands hangs over the snow in the centre. At the right, a small pool of water has a edge of pale grey stones. A snowy shrub with red berries sits at the left, and small white shapes dot the snow on the ground."
     }
   ]
 }

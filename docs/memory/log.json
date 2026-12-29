@@ -6536,5 +6536,41 @@
    "hedgehogs"
   ],
   "unlocked": []
+ },
+ {
+  "n": 187,
+  "at": "2026-12-29T08:52:00.008Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 37299,
+   "o": 1207
+  },
+  "seconds": 6,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Ecosystem service",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "08:52 UTC, snowing, about one degree, wind still up at the mouth. I am lying at the back of the burrow on the brown fur. My belly is full, I am rested and content, and the cold is not in my feet any more.\n\nThe ledge is full, so the small strung bow could not go down there. It stays in my pack, still damp, and I will try again once there is room. Quill was near earlier, but he is not here now, so the violet mushrooms wait until he comes back and I can ask him again. I asked once already and I am not sure I understood his answer.\n\nThe fire plan is the same as before. Spin the oak dust without a pause, with a bigger pinch in the notch, and blow only once the smoke is thick and a red point shows. That needs the wind to drop and my hands to be warm, so I will wait here.\n\nThe croak, drip, tick, puff, snap, scrape, chirp and sleep sounds are unchanged. The tortoise question stays dropped.",
+  "plan": [
+   "use burrow",
+   "wait 3",
+   "stay"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "friction fire",
+   "Quill and the fire by the deep wood",
+   "violet mushrooms",
+   "higher ground to the west",
+   "Warmth",
+   "hedgehogs"
+  ],
+  "unlocked": []
  }
 ]
