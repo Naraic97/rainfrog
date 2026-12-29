@@ -1259,8 +1259,8 @@ function buildAct(s, intent, cap = Infinity) {
 export const SHELTERS = { heath: { x: PLACES.heath.x - 1.9, z: PLACES.heath.z - 1.4, under: 'under the leaning stone' }, lake: { x: PLACES.lake.x + 2.3, z: PLACES.lake.z - 1.9, under: 'among the roots of the old tree' }, peak: { x: Math.round((PEAK_WAY[117].x + (PEAK.x - PEAK_WAY[117].x) * 0.1) * 100) / 100, z: Math.round((PEAK_WAY[117].z + (PEAK.z - PEAK_WAY[117].z) * 0.1) * 100) / 100, under: 'under the rock that juts out over the path' } };
 export const underRoof = (p) => Object.values(SHELTERS).find((q) => dist(p, q) < 1) || null;
 // Out for the night, because he said so: he lies down where he is, and stays there till it is light. When he shivers, or is hungry, he gets up and goes home like anybody
-const campNow = (s) => (s.camp && s.t < s.camp.until && coldOf(s) < 1 && !ashore(s.pos) && s.needs.belly >= 15 ? s.camp : null);
-function campHere(s) { const t = s.t, roof = Object.values(SHELTERS).find((q) => dist(q, s.pos) < 7), p = roof || openSpot(clampIsland(s.pos)); let until = t + 40 * MIN; if (daylight(t) < 0.4 || daylight(t + 40 * MIN) < 0.4) for (until = t + 40 * MIN; until < t + 4 * HOUR && daylight(until) < 0.4;) until += 5 * MIN; s.camp = { x: r2(p.x), z: r2(p.z), at: t, until, ...(roof ? { under: roof.under } : {}) }; }
+const campNow = (s) => (s.camp && !inHome(s.camp) && s.t < s.camp.until && coldOf(s) < 1 && !ashore(s.pos) && s.needs.belly >= 15 ? s.camp : null);
+function campHere(s) { if (inHome(s.pos)) { delete s.camp; return; } /* "sleep here", said at home, is his own bed and not the open air */ const t = s.t, roof = Object.values(SHELTERS).find((q) => dist(q, s.pos) < 7), p = roof || openSpot(clampIsland(s.pos)); let until = t + 40 * MIN; if (daylight(t) < 0.4 || daylight(t + 40 * MIN) < 0.4) for (until = t + 40 * MIN; until < t + 4 * HOUR && daylight(until) < 0.4;) until += 5 * MIN; s.camp = { x: r2(p.x), z: r2(p.z), at: t, until, ...(roof ? { under: roof.under } : {}) }; }
 // the ground in squares of eight, and when he last stood on each
 export const squareOf = (p) => `${Math.floor(p.x / 8)},${Math.floor(p.z / 8)}`;
 export const trodLately = (s, p) => s.t - (((s.trod || {})[squareOf(p)]) || 0) < 4 * DAY;
@@ -1767,7 +1767,7 @@ export function pose(state, now) {
     const f = (now - seg.start) / Math.max(1, seg.end - seg.start);
     out.sleepPhase = f < 0.12 ? 'drifting' : f < 0.3 ? 'deep' : f < 0.68 ? 'dreaming' : f < 0.88 ? 'deep' : 'stirring';
     out.label = { drifting: 'curled up in the burrow, asleep and drifting off', deep: 'fast asleep in the burrow', dreaming: 'asleep and dreaming in the burrow', stirring: 'asleep, stirring in the burrow' }[out.sleepPhase];
-    if (!ashore(seg.at) && !seg.place) { out.away = true; out.label = { drifting: 'curled up in the open, drifting off', deep: 'fast asleep out in the open', dreaming: 'asleep and dreaming out in the open', stirring: 'asleep in the open, stirring' }[out.sleepPhase]; }
+    if (!ashore(seg.at) && !seg.place && !inHome(seg.at)) { out.away = true; out.label = { drifting: 'curled up in the open, drifting off', deep: 'fast asleep out in the open', dreaming: 'asleep and dreaming out in the open', stirring: 'asleep in the open, stirring' }[out.sleepPhase]; }
     if (ashore(seg.at)) { out.away = true; out.label = `${{ drifting: 'drifting off', deep: 'fast asleep', dreaming: 'asleep and dreaming', stirring: 'asleep, stirring' }[out.sleepPhase]} ${seg.place ? 'in the hollow in the black rock' : 'out among the black rocks'}`; }
     return out;
   }
