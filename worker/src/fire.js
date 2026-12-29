@@ -5,7 +5,7 @@ import { heatFor, partsOf, outcome, hammer, near as heatNear } from './heat.js';
 import * as life from '../../docs/life.js';
 import { nearWater, underBuilding } from '../../docs/terrain.js';
 import { treeById } from '../../docs/trees.js';
-import { wetOf, kindOf } from './weathering.js';
+import { wetOf, kindOf, conditionOf } from './weathering.js';
 import { EATS } from './trip.js';
 import * as minerals from './minerals.js';
 import { keptOff } from './thatch.js';
@@ -282,7 +282,15 @@ export function fireLines(sim, m, now) {
   // where he has had fires, for as long as the ground there is black
   { const old = (m.fires || []).filter((f) => !f.tree && f.state === 'out' && !f.bare && !onlyAsh(m, f) && near(f, p) >= 5 && now - f.outAt < 14 * 24 * H && life.ashore(f) === life.ashore(p)).map((f) => `near ${life.PLACES[placeOf(f)].name}`), l = [...new Set(old)]; if (l.length) out.push(`The ground is still black where ${l.length > 1 || old.length > 1 ? 'fires of yours were' : 'a fire of yours was'}: ${l.join(', ')}.`); }
   if (m.fireEver && !lit(m)) out.push('You have had fire before, and there is none now.', ...flameLines(m), ...backLines(sim, m, now));
-  if (!lit(m)) out.push(...goesSoFar(m));
+  if (!lit(m)) {
+    out.push(...goesSoFar(m));
+    // Only remind him about a tool he has actually used to turn wood. Moisture
+    // in the bow is not moisture at the friction surface or in the tinder.
+    const bow = (m.pack || []).find(i => /\b(?:strung|fire) bow\b/i.test(i.name || '') && !/\bbroken\b/i.test(i.name));
+    if (bow && wetOf(bow) >= 25 && (m.tries || []).some(t => /\bbow\b/i.test(t.intent || '') && /\b(?:spin|twirl|drill|rub)\w*\b/i.test(t.intent || '') && /\b(?:warm|smok|glow|turn|dust)\w*\b/i.test(t.what || ''))) {
+      out.push(`Your ${plain(bow.name)} (${bow.id}) is ${conditionOf(bow).text}. In your earlier goes the bow turned the wood; the rubbing wood and what catches the glow have their own wetness, separate from the bow. The bow being a little damp does not in itself tell you whether those other things will work.`);
+    }
+  }
   return out;
 }
 export const placeOf = (f) => Object.keys(life.PLACES).filter((id) => !life.PLACES[id].wild && !['cafe', 'nook'].includes(id)).sort((a, b) => near(life.PLACES[a], f) - near(life.PLACES[b], f))[0];
