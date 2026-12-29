@@ -1,6 +1,8 @@
 // What he has, and where each thing is, in one plain list that is always as it is this minute. Also how he says what he sets down and picks up:
 // he used to be able to move one thing at a time, once every thought, and emptying his pack took him the best part of an hour.
+import * as life from '../../docs/life.js';
 import { atOf } from './bedding.js';
+import { stems } from './remember.js';
 const ID = /\b(?:[powsn]\d+|c[a-z0-9]{7,11})\b/gi, NONE = /^(?:none|no|nothing)\b/i;
 export const readMoves = (section, kind) => String(section || '').split('\n').map((l) => l.replace(/^\s*(?:[-*•]|\d[.)])\s+/, '')).filter((l) => l.trim() && !NONE.test(l.trim())).slice(0, 4).map((l) => {
   const [what, b, c] = l.split('|').map((x) => x.trim()), ok = kind === 'put' ? /^[powsn]\d+$/ : /^(?:[powsn]\d+|c[a-z0-9]*\d[a-z0-9]*)$/, ids = [...new Set((what.match(ID) || []).map((x) => x.toLowerCase()))].filter((x) => ok.test(x)).slice(0, 8);
@@ -20,7 +22,21 @@ const line = (a) => a.map((i) => `[${i.id}] ${i.name}${i.dear ? ` (it matters to
 export function whereAll(m, max) {
   const pack = m.pack || [], shed = ((m.workshop || {}).items || []).filter((i) => (i.where === 'bench' || i.where === 'shelf') && !i.button), out = (m.out || []).filter((i) => !i.wild && Number.isFinite(i.x)), by = {};
   for (const i of out) { const k = atOf(i) || 'out on the island'; (by[k] = by[k] || []).push(i); }
-  return `Where your things are this minute. This is always right, whatever you thought, planned or wrote down earlier:\n- in your pack (${pack.length} of ${max}): ${line(pack) || 'nothing'}\n- in the workshop: ${line(shed.slice(-42)) || 'nothing'}${Object.entries(by).map(([k, v]) => `\n- ${k}: ${line(v)}`).join('')}`;
+  return `Where your things are this minute. This is always right, whatever you thought, planned or wrote down earlier:\n- in your pack (${pack.length} of ${max}): ${line(pack) || 'nothing'}\n- in the workshop: ${line(shed) || 'nothing'}${Object.entries(by).map(([k, v]) => `\n- ${k}: ${line(v)}`).join('')}`;
+}
+// ---- how much he is told of each thing ----
+// Everything he has is in the list above, every time, by name and place. How each thing was when he last looked, and what it is like to the touch, is told as well for what he has to do with now:
+// what lies near him, what is on his mind (cue: the words of it), what matters to him, what is wet, and what he set down not long ago. For the rest it comes back when he goes there or thinks of it.
+const NEAR = 7, LATELY = 6 * 3600_000, DAMP = /\b(?:wet|damp|soaked|soggy|not quite dry|nearly dry|drying|frozen|ice|icy)\b/i;
+export function inFocus(sim, now, cue) {
+  const at = life.pose(sim, now), plan = [...(sim.queue || []), ...((sim.act && [sim.act.intent || {}]) || [])].some((q) => q && /workshop/.test(`${q.place || ''} ${q.at || ''} ${q.id || ''}`)) || [...stems('workshop')].some((w) => cue.has(w)), shed = life.PLACES.workshop, atShed = plan || Math.hypot(at.x - shed.x, at.z - shed.z) < NEAR;
+  const minded = (i) => !!i.dear || [...stems(i.name)].some((w) => cue.has(w));
+  return { shelf: (i) => atShed || minded(i), out: (i) => minded(i) || !!(i.unseen && i.unseen.of) || Math.hypot(i.x - at.x, i.z - at.z) < NEAR || (!i.wild && (now - (i.leftAt || 0) < LATELY || DAMP.test((i.seen || {}).text || ''))) };
+}
+// what is not his is not in the list of his things, so what is left out of the telling is still named here, with the place
+export function strayLine(l) {
+  const by = {}; for (const i of l) (by[i.at2 || 'out on the island'] ||= []).push(i); if (!l.length) return null;
+  return `Not yours, only lying where you came across it: ${Object.entries(by).map(([k, v]) => `${k}: ${v.map((i) => `[${i.id}] ${i.name}`).join(', ')}`).join('; ')}`;
 }
 // ---- what he goes on thinking he has with him ----
 // He put it down an hour ago, and his last thoughts still speak of it as in his pack. Read back to him, that was enough to make him say it again, whatever the list said.

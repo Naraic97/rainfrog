@@ -676,7 +676,7 @@ export function describeBody(sim, events, n, nowMs) {
     'Places you can use:',
     ...places,
     ...(life.thingsList ? life.thingsList(sim, nowMs) : []),
-    `What you know how to do comes from what you care about and do: ${(sim.skills || []).length ? sim.skills.slice(0, 8).map((k) => `${k.name} (${life.skillWord(k.level)})`).join(', ') : 'nothing yet, since skills only come from interests you properly hold'}.`,
+    sim.skills === undefined ? null : `What you know how to do comes from what you care about and do: ${(sim.skills || []).length ? sim.skills.slice(0, 8).map((k) => `${k.name} (${life.skillWord(k.level)})`).join(', ') : 'nothing yet, since skills only come from interests you properly hold'}.`,
     (() => {
       const g = life.canUnlock('sound', sim.skills || []);
       return g.ok

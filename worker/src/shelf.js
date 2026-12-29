@@ -1,6 +1,7 @@
 import { roomOf } from './sewing.js';
 import { joinTold, cold } from './benchtrue.js';
 import { atOf } from './bedding.js';
+import { strayLine } from './belongings.js';
 import { isLot, countOf, tied, tieOf } from './sticks.js';
 import { isCoal, bitsOf } from './coals.js';
 import { frequenciesIn } from './spots.js';
@@ -216,7 +217,8 @@ export const portionsLeft = (it) => (isCoal(it) ? bitsOf(it) : isLot(it) ? Math.
 
 // things of which the very same would be said are said once, with the id of each
 const alike = (l) => { const by = new Map(); for (const [id, t] of l) by.set(t, [...(by.get(t) || []), `[${id}]`]); return [...by].map(([t, ids]) => `${ids.join(' ')} ${ids.length > 1 ? `${ids.length} of them: ` : ''}${t}`); };
-export function promptLines(m, now) {
+// focus (belongings.js): which things are told of in full. Without it all of them are
+export function promptLines(m, now, focus = null) {
   const out = [];
   const w = m.workshop;
   if (w) {
@@ -224,14 +226,15 @@ export function promptLines(m, now) {
     const bits = [];
     if (b.bench.length) bits.push(`${b.bench.length} on the bench`);
     if (b.shelf.length) bits.push(`${b.shelf.length} kept on the shelves`);
-    const kept = byPile(keptList(w)).slice(-(MAX_SHELF + MAX_BENCH));
-    if (kept.length) bits.push(`there, with the id of each: ${kept.map((g) => { const one = (i) => { const c = weathering.traitsNow(i).slice(0, 4).join(', '); return `[${i.id}] ${i.name}${c ? ` (${c})` : ''}`; }; return g.length > 1 ? `in one pile: ${g.map(one).join(' and ')}` : one(g[0]); }).join('; ')}`);
+    const all = keptList(w).slice(-(MAX_SHELF + MAX_BENCH)), told = focus ? all.filter(focus.shelf) : all, kept = byPile(told);
+    if (kept.length) bits.push(`${told.length < all.length ? 'all named further on. Those on your mind' : 'there, with the id of each'}: ${kept.map((g) => { const one = (i) => { const c = weathering.traitsNow(i).slice(0, 4).join(', '); return `[${i.id}] ${i.name}${c ? ` (${c})` : ''}`; }; return g.length > 1 ? `in one pile: ${g.map(one).join(' and ')}` : one(g[0]); }).join('; ')}`);
     out.push(`Your workshop (use workshop): ${bits.join(', ') || 'the bench is empty'}. At the bench you choose what to do with things: look closely, take apart, repair, change, combine, keep, give away or leave alone. `);
     if (b.offered.length) out.push(`Waiting at the offering shrine, and not in your pack yet (use shrine), ${b.offered.length > 1 ? `${b.offered.length} things have` : 'a thing has'} appeared: ${b.offered.join('; ')}. Someone left ${b.offered.length > 1 ? 'them' : 'it'} for you. Walk over and look, then you can carry it to the workshop, keep it in your pack, plant it, use it, or leave it.`);
   }
   if (w) out.push(...weathering.shelfSeenLines(w.items, now));
   if ((m.pack || []).length) out.push(`In your pack. You are carrying these right now, wherever you are, and nothing of them is anywhere else (the id is in square brackets):\n${m.pack.map((p) => `[${p.id}] ${p.name}: right now it is ${weathering.conditionOf(p).text}${isLot(p) && tied(p) ? `, ${countOf(p)} of them, already tied together with ${tieOf(p)}` : ''}${p.note ? ` (when you got it: ${String(p.note).slice(0, 160)})` : ''}${p.chose ? ` (you wrote then: ${String(p.chose).slice(0, 180)})` : ''}${portionsLeft(p) !== null ? ` [${portionsLeft(p)} ${portionsLeft(p) === 1 ? 'portion' : 'portions'} left; each thing you make to stand on the island uses one]` : ''}`).join('\n')}`);
-  if ((m.out || []).length) out.push(`Things you left out on the island, and how each was when you last looked at it:\n${alike(m.out.filter((p) => !(p.unseen && p.unseen.of)).map((p) => p.unseen ? [p.id, `${p.unseen.name}, standing where you made it: ${p.unseen.was}`] : [p.id, `${p.name}, ${p.wild ? `not yours, only lying ${p.at2} where you came across it` : `left ${atOf(p)} ${weathering.agoIsland(now - p.leftAt)} ago`}: ${p.seen ? p.seen.text : 'you have not looked since'}`])).join('\n')}`);
+  const lying = (m.out || []).filter((p) => !focus || focus.out(p)), stray = focus ? strayLine(m.out ? m.out.filter((p) => p.wild && !p.gone && !focus.out(p)) : []) : null;
+  if (lying.length || stray) out.push(`${lying.length ? `Things you left out on the island${focus ? ', those near you or on your mind (the rest are named further on)' : ''}, and how each was when you last looked at it:\n${alike(lying.filter((p) => !(p.unseen && p.unseen.of)).map((p) => p.unseen ? [p.id, `${p.unseen.name}, standing where you made it: ${p.unseen.was}`] : [p.id, `${p.name}, ${p.wild ? `not yours, only lying ${p.at2} where you came across it` : `left ${atOf(p)} ${weathering.agoIsland(now - p.leftAt)} ago`}: ${p.seen ? p.seen.text : 'you have not looked since'}`])).join('\n')}` : ''}${stray ? `${lying.length ? '\n' : ''}${stray}` : ''}`);
   if ((m.pack || []).length >= roomOf(m)) out.push(`Your pack is full (${m.pack.length} things), so nothing more goes into it until something has been set down or used up. It does not get in the way of anything you do with your hands.`);
   const r = m.radio || emptyRadio();
   const lvl = radioLevel(r.listens);
@@ -252,7 +255,7 @@ export function promptLines(m, now) {
   if (lastHeard) out.push(`The last thing you really listened to on it (${lastHeard.station || 'a station'}): ${lastHeard.heard}`);
   const shows = (m.radio && m.radio.shows) || [];
   if (shows.length && (m.radio.listens || 0) >= LEVEL_AT[5]) out.push(`Your radio is set to play ${shows.map((s) => `${s.title} around ${String(s.hour).padStart(2, '0')}:00`).join(', ')}, and you go over to hear it.`);
-  const heardCalls = (m.heard || []).slice(-2).map((h) => `${h.what}${h.desc ? `: ${h.desc}` : ' (you could not put it into words)'}`);
+  const heardCalls = (m.heard || []).filter((h) => !focus || !h.desc).slice(-2).map((h) => `${h.what}${h.desc ? `: ${h.desc}` : ' (you could not put it into words)'}`);
   if (heardCalls.length) out.push(`At the listening booth you have heard real recordings of wild animals. ${heardCalls.join(' Then: ')}`);
   const books = Object.values(m.reading || {}).filter((b) => !b.done).sort((a, b) => b.at - a.at);
   if (books.length) out.push(`You are partway through reading ${books[0].title} at the cafe, a page at a time.`);

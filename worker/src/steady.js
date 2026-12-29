@@ -50,11 +50,24 @@ export function mend(sim0, m0, now) {
   if (fixed.length) m = { ...m, mended: [...(m.mended || []), { at: now, what: [...new Set(fixed)].slice(0, 6) }].slice(-12) };
   return { sim, m, fixed };
 }
-// how much there is to remember. The store holds two million letters in one go: well before that, the oldest talk and history goes
-export const ROOM = 1_300_000;
-// of his pictures, those that are gone from the island go first, and one that is still there is let go of last of all
+// How much there is to remember. The store takes 8 MB in one go (Cloudflare's limits page, December 2026), and it writes a text with a single letter outside Latin in it
+// (a curly quote is enough) at two bytes a letter, so what counts is what it takes up there and not how many letters it is. Long before the store is full, room is made.
+export const ROOM = 3_000_000;
+export function takesUp(x) {
+  if (typeof x === 'string') return 5 + x.length * (/[^\u0000-\u00ff]/.test(x) ? 2 : 1);
+  if (!x || typeof x !== 'object') return 9;
+  let n = 5; if (Array.isArray(x)) for (const v of x) n += takesUp(v); else for (const k of Object.keys(x)) n += takesUp(k) + takesUp(x[k]); return n;
+}
+// what goes, in this order, and how few of each are always left. Pages he can open again and the plain record of comings and goings go first; what he thought, learned and wrote goes last,
+// a little at a time, and what goes of that is kept in the archive (memoryarchive.js), where it can come back to him
+const FIRST = { browsed: 8, heard: 6, reads: 20, browse: 20, events: 200 }, LAST = { talks: 20, thoughts: 60, diary: 20, lessons: 100 }, QUILL = { talks: 5, thoughts: 8, journal: 8, finds: 4 };
+const shorter = (o, least, by) => { let n = null; for (const [k, min] of Object.entries(least)) { const l = o[k]; if (Array.isArray(l) && l.length > min) (n = n || { ...o })[k] = l.slice(-Math.max(min, Math.floor(l.length * by))); } return n || o; };
 export function fit(m, room = ROOM) {
-  let size = JSON.stringify(m).length, cut = 0; const LONG = ['events', 'thoughts', 'talks', 'lessons', 'diary', 'browse', 'reads', 'heard'];
-  while (size > room && cut < 6) { cut += 1; const o = { ...m }; if (Array.isArray(o.art)) o.art = cut < 5 ? o.art.filter((a) => !a.gone) : o.art.length > 20 ? o.art.slice(-Math.ceil(o.art.length * 0.65)) : o.art; for (const k of LONG) if (Array.isArray(o[k]) && o[k].length > 20) o[k] = o[k].slice(-Math.ceil(o[k].length * 0.65)); if (o.quill) { o.quill = { ...o.quill }; for (const k of ['talks', 'thoughts', 'journal', 'finds']) if (Array.isArray(o.quill[k]) && o.quill[k].length > 10) o.quill[k] = o.quill[k].slice(-Math.ceil(o.quill[k].length * 0.65)); } m = o; size = JSON.stringify(m).length; }
-  return { m, size };
+  const size = (x) => JSON.stringify(x).length; let all = size(m);
+  if (all * 2 <= room || takesUp(m) <= room) return { m, size: all };
+  // of his pictures, those that are gone from the island go first, and one that is still there is let go of last of all
+  if (Array.isArray(m.art) && m.art.some((a) => a.gone)) m = { ...m, art: m.art.filter((a) => !a.gone) };
+  const steps = [(o) => shorter(o, FIRST, 0.8), (o) => { const n = shorter(o, LAST, 0.9), q = n.quill && shorter(n.quill, QUILL, 0.9); return q && q !== n.quill ? { ...n, quill: q } : n; }, (o) => shorter(o, { art: 20 }, 0.9)];
+  for (const step of steps) while (takesUp(m) > room) { const n = step(m); if (n === m) break; m = n; }
+  return { m, size: size(m) };
 }
