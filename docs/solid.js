@@ -100,3 +100,10 @@ export function makeFollow(lost = 5) {
 }
 // under the trees of the wood the view comes down below the branches and in close, by itself. Whoever takes hold of it there (held) has it to themselves: nothing is kept from them
 export const underTrees = (dist, pitch, under, cap, held) => (held ? { dist, pitch } : { dist: dist + (Math.min(dist, cap) - dist) * under, pitch: pitch + (Math.min(pitch, 0.15) - pitch) * under });
+
+// Room for all of him where he stops: before the shrine and the radio his round belly has to stay out of the stone and the crate. On the move he slips by closer
+const FRONTS = [[PLACES.shrine, 0.75, 0.5], [PLACES.radio, 0.45, 0.35]].map(([p, hw, hd]) => { const o = out(p, 0.9); return { x: o.x, z: o.z, hw, hd, a: Math.atan2(-o.ox, -o.oz) }; });
+export function roomToSit(x, z, r = 0.92) {
+  for (const b of FRONTS) { const cs = Math.cos(b.a), sn = Math.sin(b.a), dx = x - b.x, dz = z - b.z, lx = dx * cs - dz * sn, lz = dx * sn + dz * cs, cx = Math.max(-b.hw, Math.min(b.hw, lx)), cz = Math.max(-b.hd, Math.min(b.hd, lz)), nx = lx - cx, nz = lz - cz, d = Math.hypot(nx, nz); if (d >= r || d < 1e-5) continue; const k = (r - d) / d, px = nx * k, pz = nz * k; return { x: px * cs + pz * sn, z: -px * sn + pz * cs }; }
+  return { x: 0, z: 0 };
+}

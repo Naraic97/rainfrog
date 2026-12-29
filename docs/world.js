@@ -98,7 +98,7 @@ const rim = new THREE.Mesh(new THREE.CylinderGeometry(R, R + 0.6, 0.9, 96, 1, tr
 rim.position.set(life.LAND.x, -0.8, life.LAND.z);
 rim.visible = false; // the sea comes up over it now
 const wilds = makeWilds(THREE, scene, sky), stream = makeStream(THREE, scene), shoreline = makeTide(THREE, scene, sky), viewTracks = params.get('tracks') ? { at: nowMs() - 60000, until: nowMs() + 36e5, a: 0 } : null; // the rocks and their pools, and what has been up the sand (tide.js)
-const aside = { x: 0, z: 0 }; let sunk = 0; let brookAt = 0, tripNow = null, highNow = null; const seeing = makeSeeing(canvas); let weaving = 0, burstSeen = null;
+const aside = { x: 0, z: 0 }, sitOff = { x: 0, z: 0 }; let sunk = 0; let brookAt = 0, tripNow = null, highNow = null; const seeing = makeSeeing(canvas); let weaving = 0, burstSeen = null;
 const pondFx = makePond(THREE, scene, sky), fishes = makeFish(THREE, scene);
 let waterFx = null; try { waterFx = makeWaterFx(THREE, scene, sky); } catch (e) { console.error('water effects off', e); }
 const flora = makeFlora(THREE, scene);
@@ -335,6 +335,7 @@ renderer.setAnimationLoop(() => {
   if (gone && weaving > 0.02 && !p.sleeping) { const w = Math.min(weaving, life.inCafe(p, 0) || life.inShed(p) || life.inHome(p) ? 0.3 : 1), x = p.x + Math.cos(p.yaw) * wv.side * w, z = p.z - Math.sin(p.yaw) * wv.side * w; if (inWater(x, z) === inWater(p.x, p.z)) { p.x = x; p.z = z; } p.yaw += wv.turn * w; }
   // buildings, the radio, trees and boulders are solid: it slides round them
   if (!p.sleeping && !p.sail) { const sp = pushOut(p.x, p.z, 0.6); p.x = sp.x; p.z = sp.z; }
+  { const w = p.mode === 'walk' || p.sleeping || p.sail ? { x: 0, z: 0 } : solidMod.roomToSit(p.x, p.z), k = 1 - Math.exp(-Math.min(dt, 0.1) * 3); sitOff.x += (w.x - sitOff.x) * k; sitOff.z += (w.z - sitOff.z) * k; }
   // whatever nudges him aside, he slides there at a walking pace: he never jumps from one side of a thing to the other
   // (the page only guesses what he does next, and when it hears that he went another way he hurries over there on his own feet)
   if (shownAt && !viewAid.pos && !p.sail && life.ashore(shownAt) === life.ashore(p)) { const n = follow(shownAt, p, solidMod.hurry(Math.hypot(p.x - shownAt.x, p.z - shownAt.z), p.speed) * Math.min(dt, 0.1)); p.x = n.x; p.z = n.z; if (n.behind > 0.8 && !p.sleeping) { p.yaw = n.yaw; p.mode = 'walk'; p.speed = 1.2; p.fidget = null; if (n.behind > 2) { p.use = null; p.hold = null; } } }
@@ -342,6 +343,7 @@ renderer.setAnimationLoop(() => {
   // if Quill is in the way and has nowhere to go, he is the one who leans out of the way
   if (!viewAid.pos) { const q = quillChar.group.position, dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz) || 1, on = quillChar.group.visible && !p.sleeping && !life.inCafe(p) && !life.inHome(p) && !life.inShed(p) && d < 1.62 && !(solidMod.walled && solidMod.walled(p, q)), k = Math.min(1, dt * 6); aside.x += ((on ? dx / d * (1.62 - d) : 0) - aside.x) * k; aside.z += ((on ? dz / d * (1.62 - d) : 0) - aside.z) * k; p.x += aside.x; p.z += aside.z; }
 
+  p.x += sitOff.x; p.z += sitOff.z; // after shownAt is noted, so that the next moment starts from where he is said to be
   // the tongue flicks, then maybe a gulp: the page plays the sounds for those
   { const st = p.hunt ? p.hunt.stage : null; if (st !== huntStageSeen) { if (st === 'snap') window.dispatchEvent(new Event('frog-tongue')); else if (st === 'gulp') window.dispatchEvent(new Event('frog-gulp')); huntStageSeen = st; } }
   // hunting, it turns to face the fly it is after; asleep, it faces into the burrow
