@@ -253,7 +253,12 @@ export function makeSound() {
         master.connect(lim); lim.connect(ac.destination);
         loadClips();
       }
-      if (ac && enabled && ac.state === 'suspended') await ac.resume();
+      // iOS can report "interrupted" after a lock, another app or a call,
+      // even though our sound button is still on. A fresh tap must resume it.
+      if (ac && enabled && ac.state !== 'running') {
+        try { await ac.resume(); } catch { enabled = false; }
+        if (ac.state !== 'running') enabled = false;
+      }
       return enabled;
     },
     play(name, force = false) {

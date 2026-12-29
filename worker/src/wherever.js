@@ -2,6 +2,7 @@
 // What he writes is read here and turned into a spot on the ground. If it cannot be told where he means he is told so, and stays where he is. And what lies about at such a spot, out where
 // nothing has a name, is what really is there: grass and flowers anywhere, sticks and leaves only under the trees that drop them, wet clay only by the stream.
 import * as life from '../../docs/life.js';
+import { fireApproaches } from './fireapproach.js';
 import { TREES } from '../../docs/trees.js';
 import { streamAt, lakeOut, heightAt } from '../../docs/terrain.js';
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), r2 = (v) => Math.round(v * 100) / 100;
@@ -57,6 +58,14 @@ const settle = (p, from) => { const q = life.openSpot(life.clampIsland(life.onBa
 export function spotFor(sim, m, said, now) {
   const from = life.pose(sim, now), t = String(said || '').toLowerCase().replace(/["“”.]/g, ' ').replace(/\s+/g, ' ').trim(); if (!t || life.atSail(sim)) return null;
   const done = (p, name, more = {}) => { const s = p && settle(p, from); return s ? { ...s, name: String(name).slice(0, 60), ...more } : null; };
+  // These are the same perceptible fires described by the warmth prompt.
+  // Resolve the actual fire before the generic tree and named-place rules.
+  const fireWords = t.match(/^(?:to |by |beside |close to |near |up to )?(?:the |my )?(burning tree|lit fire|glowing embers|fire)$/);
+  if (fireWords) {
+    const what = fireWords[1], o = fireApproaches(sim, m, now).find(({ fire }) => what === 'burning tree' ? fire.tree && fire.state === 'flames' : what === 'lit fire' ? fire.state === 'flames' : what === 'glowing embers' ? fire.state === 'embers' : true);
+    if (o) return { x: o.spot.x, z: o.spot.z, name: 'the fire', face: { x: o.fire.x, z: o.fire.z } };
+    if (what !== 'fire') return null; // don't send him to a cold fire or ordinary tree
+  }
   if (/^(?:right )?(?:here|where i am|where i stand|this spot)$/.test(t)) return { x: r2(from.x), z: r2(from.z), name: 'where he was', here: true };
   { const r = riseFor(sim, m, t, from); if (r) return done(r, r.name); }
   // between two things

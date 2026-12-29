@@ -292,7 +292,7 @@ const TABS = [
     ['How he is', renderMind, /^(HOW HE FEELS|WHAT HE NEEDS MOST|RIGHT NOW|WHAT HE WOULD LIKE|WHAT HE LAST SAW|WHAT HE THINKS OF HIS FOOD|DREAMS)$/], ['Skills', skillsPart, null, 'full'], ['Interests', renderInterests, null, 'full'], ['His things', () => renderThings(view, live || {}, el, () => show(current)), null, 'full'], ['Materials', renderMind, /^(WHAT HE HAS DONE AT THE BENCH|WHAT HE HAS TO MAKE THINGS FROM)$/], ['Reading', renderMind, /^(READING|WHAT HE HAS HEARD AND WATCHED|THE SLATE)$/]]),
   paged('Quill', () => { const Q = live && live.quill; return Q ? [`${Q.name} is ${Q.activity || 'somewhere in the hedgerow'}`, `He and ${(live && live.name) || 'the frog'} ${Q.stage}. A hedgehog with a life of his own.`] : ['Quill', '']; }, [
     ['Lately', quillTab, /^(WHAT HE HAS BEEN UP TO|WHAT QUILL MEANS TO DO|WHAT HE HAS BEEN THINKING|QUILL'S JOURNAL)$/], ['The two of them', quillTab, /^(FRIENDSHIP|WHAT THEY HAVE SAID TO EACH OTHER)$/], ['What he likes', quillTab, /^(WHAT HE IS INTO|WHAT HE HAS WATCHED|WHAT QUILL KEEPS|WHAT QUILL READ)$/], ['Talk to him', quillTab, /^(TALK TO|LEAVE SOMETHING FOR)/]]),
-  paged('Made', () => ['What he has made', `${cap1(plural(((live && live.art) || []).length, 'picture'))} and ${plural(((live && live.music && live.music.tunes) || []).length, 'tune')} so far.`], [['Pictures', () => { view.replaceChildren(); renderArt(view, live || {}, el, ago); }], ['Music', () => renderMusic(view, live || {}, el, ago, { sound, turnOn: async () => { await sound.enable(true); if (soundBtn) { soundBtn.textContent = 'sound on'; soundBtn.classList.add('on'); } } })]]),
+  paged('Made', () => ['What he has made', `${cap1(plural(((live && live.art) || []).length, 'picture'))} and ${plural(((live && live.music && live.music.tunes) || []).length, 'tune')} so far.`], [['Pictures', () => { stopTune(); view.replaceChildren(); renderArt(view, live || {}, el, ago); }], ['Music', () => renderMusic(view, live || {}, el, ago, { sound, turnOn: async () => { const on = await sound.enable(true); if (soundBtn) { soundBtn.textContent = on ? 'sound on' : 'sound off'; soundBtn.classList.toggle('on', on); } return on; } })]]),
   paged('Radio', () => radioBand(live), [['On now', () => renderOnNow(view, live || {}, el, ago, radioUI.dock)], ['Stations', () => (radioUI.dock(null), renderStations(view, live || {}, el, ago, () => show(current))), null, 'full'], ['What he heard', () => (radioUI.dock(null), renderHeard(view, live || {}, el, ago))], ['Saved', () => (radioUI.dock(null), renderSaved(view, live || {}, el, ago))]]),
   paged('Diary', () => [data.state.born ? `Island day ${islandDay(Date.now(), data.state.born)}` : 'His days', metaEl.textContent.replace(/^island day \d+ · /, '').replace(/^./, (c) => c.toUpperCase()).replaceAll(' · ', ', ') + '.'], [['Day by day', renderLife, null, true], ['Reflections', renderActivity, null, true], ['Notes to himself', renderNotes, null, true], ['Croakpad', () => renderPad(view, live || {}, el, ago, () => show(current)), null, true]]),
   paged('Island', () => ['The island', live && live.weather ? cap1(weatherSentence(live.weather)) + '.' : ''], [['Map', () => { view.replaceChildren(); renderWho(view, () => live, el, ago); }, null, 'full'], ['Creatures', () => { view.replaceChildren(); renderFolk(view, live, el, ago); }], ['How it runs', renderRunning]]),
@@ -313,7 +313,7 @@ button.addEventListener('click', () => {
   const open = panel.classList.toggle('open');
   button.textContent = open ? 'close' : 'activity';
   document.documentElement.classList.toggle('panelopen', open);
-  if (open) show(current); else radioUI.dock(null);
+  if (open) show(current); else { stopTune(); radioUI.dock(null); }
 });
 button.textContent = 'activity';
 
@@ -432,6 +432,7 @@ loadSounds();
 setInterval(loadSounds, 10 * 60000);
 if (soundBtn) soundBtn.addEventListener('click', async () => {
   const on = await sound.enable(!sound.enabled);
+  if (!on) stopTune();
   soundBtn.textContent = on ? 'sound on' : 'sound off';
   soundBtn.classList.toggle('on', on);
   if (radioUI.listen) radioUI.listen(on); // one press for all the sound, the radio too

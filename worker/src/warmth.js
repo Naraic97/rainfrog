@@ -2,6 +2,7 @@
 // and never on top of another trouble. What helps is real: walls, dry soft things to lie in, something across the door, dry skin, fire.
 import * as life from '../../docs/life.js';
 import { alight } from './fire.js';
+import { fireApproaches, walkingSeconds } from './fireapproach.js';
 import { wetOf } from './weathering.js';
 import { isSick } from './fungi.js';
 import { forHome, upSoFar } from './shelter.js';
@@ -112,6 +113,29 @@ export function shortTripLines(sim, m, now) {
   if (items.length) out.push('A few of your things outside, including a little time to pick them up: ' + items.join('; ') + '.');
   return out;
 }
+// Compare what it would actually feel like at the fire and deep inside the
+// burrow. The fire's heat and the storm's wind/wet all count, rather than
+// treating home as the only source of relief or flames as guaranteed warmth.
+function warmingOptions(sim, m, now) {
+  const p = life.pose(sim, now);
+  if (life.ashore(p) || life.atSail(sim) || p.sleeping) return [];
+  return fireApproaches(sim, m, now).map(o => {
+    const at = feel({ ...sim, act: null, pos: o.spot }, m, now);
+    return { ...o, aim: clamp((at.f + 4) * 6.25) };
+  });
+}
+function nearbyWarmthLines(sim, m, now, x) {
+  const p = life.pose(sim, now);
+  if (x.home || life.ashore(p) || (m.warm >= 58 && x.t > 5)) return [];
+  const options = warmingOptions(sim, m, now);
+  if (!options.length) return [];
+  const home = life.homeSpot('bed'), seconds = walkingSeconds(sim, p, home);
+  const shelter = feel({ ...sim, act: null, pos: home }, m, now);
+  const homeAim = clamp((shelter.f + 4) * 6.25), o = options[0];
+  const name = o.fire.tree && o.fire.state === 'flames' ? 'the burning tree' : o.fire.state === 'flames' ? 'the lit fire' : 'the glowing embers';
+  return [`${name[0].toUpperCase() + name.slice(1)} ${o.seconds <= 3 ? 'is right beside you' : `is ${timeWords(o.seconds)} away on foot`}; the burrow is ${timeWords(seconds)} away. There is open ground beside the ${o.fire.state === 'flames' ? 'flames' : 'embers'} (walk ${name}).`,
+    `The ${o.fire.state === 'flames' ? 'fire' : 'embers'} ${o.aim > m.warm + 2 ? 'could warm you' : o.aim >= m.warm - 2 ? 'could help you keep what warmth you have' : 'would not be enough to warm you in this weather'}. The burrow keeps the wind off; ${homeAim > o.aim + 5 ? 'it is warmer deep inside' : o.aim > homeAim + 5 ? 'the heat beside the fire is stronger' : 'the warmth in the two spots is much alike'}. The fire is still out in the weather and can go out.`];
+}
 // whoever is speaking gets to the end of what they are saying, and the rest is not said: how the talk stands then, and when that is
 function brokenOff(talk, now) {
   for (let n = 1; n <= talk.lines.length; n++) { const until = beats(talk.lines.slice(0, n), talk.start).at(-1)?.until; if (until > now) return { until, lines: talk.lines.slice(0, n) }; }
@@ -142,7 +166,8 @@ export function warmthStep(sim, m, now, keep = 400) {
   const soon = life.farOut(p) && aim < v && !p.hold ? life.SHIVERS + 8 : life.SHIVERS, lies = Array.from({ length: to > WARMED ? 4 : 3 }, () => ({ a: 'stay', what: 'lie', minutes: 8, warmup: true }));
   const rested = now - (m.fledAt || 0) > (hungry ? (v < 22 ? 0.4 : 1) * H : 5 * 60_000), first = q0[0] && q0[0].place === 'burrow', going = act && (act.place === 'burrow' || (act.intent && act.intent.place === 'burrow'));
   if (v < soon && !x.home && !x.sleeping && !life.atSail(sim) && !(x.why.fire > 5) && !hot(p) && rested && !going && !q0.some((q) => q.warmup) && !q0.some((q) => q.hold)) {
-    const f = (m.fires || []).filter(alight).sort((a, b) => near(a, p) - near(b, p))[0], step = f && near(f, p) < near(life.HOME, p) ? { a: 'work', x: f.x + (p.x - f.x) / (near(f, p) || 1) * 1.5, z: f.z + (p.z - f.z) / (near(f, p) || 1) * 1.5, minutes: 9, doing: 'sitting close to the fire', why: 'cold' } : { a: 'go', place: !life.ashore(p) ? 'burrow' : ['springs', 'hollow', 'blackshore'].find((id) => life.knows(sim, id)) || 'blackshore', why: 'cold' };
+    const f = warmingOptions(sim, m, now).find(o => o.aim > Math.max(v + 2, life.SHIVERS) && o.seconds < walkingSeconds(sim, p, life.homeSpot('bed')));
+    const step = f ? { a: 'work', ...f.spot, face: { x: f.fire.x, z: f.fire.z }, minutes: 9, doing: 'sitting close to the fire', why: 'cold' } : { a: 'go', place: !life.ashore(p) ? 'burrow' : ['springs', 'hollow', 'blackshore'].find((id) => life.knows(sim, id)) || 'blackshore', why: 'cold' };
     sim2 = { ...sim2, queue: [step, ...(step.place === 'burrow' ? lies : [{ a: 'wait', minutes: 6 }]), ...(first && step.place === 'burrow' ? q0.slice(1) : q0)].slice(0, 8), ...leave }; hush(); m = { ...m, fledAt: now };
   }
   // and if home is already the next thing he means to do, he goes now
@@ -159,13 +184,14 @@ export function warmthStep(sim, m, now, keep = 400) {
 export function warmthLines(sim, m, now) {
   const v = m.warm, x = feel(sim, m, now), out = []; if (!Number.isFinite(v) || x.sleeping) return out;
   if (v < 22) out.push('You are very cold. You cannot stop shaking, your hands are slow, and it is hard to think of anything else.'); else if (v < life.SHIVERS) out.push('You are cold, and shivering.'); else if (v < 46) out.push('There is a chill on you.');
-  if (v >= 46 && v < 58 && !x.home && !(x.why.fire > 5) && life.daylight(now) < 0.3) out.push('It is dark, and the warmth is going out of you a little at a time. ' + (life.ashore(life.pose(sim, now)) ? 'The black rock still gives a little back.' : life.windWord(sim.weather) ? 'Your burrow is out of the wind.' : 'Your burrow holds a little warmth.'));
-  if (v < 46 && !x.home && !(x.why.fire > 5)) out.push(`It is not going off by itself, ${life.inCafe(life.pose(sim, now), 0) ? 'in the cafe. The roof keeps the wet off you, and it is no warmer under it' : `out here${m.sat && now - m.sat.end < 15 * 60_000 && now >= m.sat.end - 1000 ? ', and it did not go off while you sat in the cafe' : ''}`}.${life.ashore(life.pose(sim, now)) ? '' : life.windWord(sim.weather) ? ' Your burrow is out of the wind.' : ' Your burrow holds a little warmth.'} The colder you are, the lower you feel and the worse your hands work.`); else if (x.why.fire > 5) out.push(`You are warm all through, more on the side toward the ${x.why.oven ? 'oven' : 'fire'}.`);
+  const choices = nearbyWarmthLines(sim, m, now, x);
+  if (v >= 46 && v < 58 && !x.home && !(x.why.fire > 5) && life.daylight(now) < 0.3) out.push('It is dark, and the warmth is going out of you a little at a time. ' + (life.ashore(life.pose(sim, now)) ? 'The black rock still gives a little back.' : choices.length ? '' : life.windWord(sim.weather) ? 'Your burrow is out of the wind.' : 'Your burrow holds a little warmth.'));
+  if (v < 46 && !x.home && !(x.why.fire > 5)) out.push(`It is not going off by itself, ${life.inCafe(life.pose(sim, now), 0) ? 'in the cafe. The roof keeps the wet off you, and it is no warmer under it' : `out here${m.sat && now - m.sat.end < 15 * 60_000 && now >= m.sat.end - 1000 ? ', and it did not go off while you sat in the cafe' : ''}`}.${life.ashore(life.pose(sim, now)) || choices.length ? '' : life.windWord(sim.weather) ? ' Your burrow is out of the wind.' : ' Your burrow holds a little warmth.'} The colder you are, the lower you feel and the worse your hands work.`); else if (x.why.fire > 5) out.push(v >= WARMED ? `You are warm all through, more on the side toward the ${x.why.oven ? 'oven' : 'fire'}.` : `You feel heat on the side toward the ${x.why.oven ? 'oven' : 'fire'}, though the cold is still in you.`);
   if (x.why.wrap && x.t < 12) out.push('What you have round your shoulders keeps the wind off your back.');
   if (x.why.mouth && x.deep - x.f > 2) out.push(`You are in the mouth of your burrow, and the cold${life.windWord(sim.weather) ? ' and the wind come' : ' comes'} in on you there. Further in it is stiller, and not so cold.`);
   if (x.home && !x.why.mouth && x.t < 12) out.push(x.why.bed >= 2.8 ? 'What lies on the floor where you sleep is dry, and you do not feel the cold of the earth through it.' : x.why.bed >= 1.2 ? 'What lies on the floor where you sleep is dry. It takes the worst of the cold off you, and some still comes up through it.' : x.why.bed ? 'There is something soft and dry on the floor where you sleep. One small part of your belly is warm on it, and the rest is on the cold earth.' : wetUnder(m) ? 'What lies on the floor where you sleep is wet, and the cold comes up through it into your belly.' : 'The floor where you sleep is bare earth, and you feel the cold of it coming up into your belly.');
   if (x.home && !x.why.mouth && x.f < 5.5) out.push(`It is cold in your home.${x.why.door ? '' : ' You can feel the air moving in at the open door.'}`);
   if (x.home && !x.why.mouth && v < WARMED && clamp((x.f + 4) * 6.25) < WARMED) out.push('Even after lying still, this spot may not get you properly warm in this weather. The burrow keeps the wind off, but it does not make heat by itself.');
   if (m.night && m.night.bad && now - m.night.at < 3 * H) out.push('You slept badly last night because of the cold.');
-  return [...out, ...shortTripLines(sim, m, now)];
+  return [...out, ...choices, ...shortTripLines(sim, m, now)];
 }

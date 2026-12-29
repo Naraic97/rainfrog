@@ -32,6 +32,58 @@ try {
     try { const m = await import('./readfx.js'); return typeof m.updateReadFx === 'function' ? 'ok' : 'no export'; } catch (e) { return String(e); }
   });
   if (loaded !== 'ok') errors.push(`readfx.js: ${loaded}`);
+  // A separate page makes the player independent of the live island and the
+  // server. A single test drum hit exercises the existing playback pipeline.
+  const music = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  music.on('pageerror', e => errors.push(`music: ${e}`));
+  await music.goto(`http://127.0.0.1:${port}/music-test`);
+  await music.setContent('<main id="test"></main>');
+  await music.evaluate(async () => {
+    const { makeSound } = await import('/sound.js');
+    const { renderMusic, wireMusic } = await import('/musicui.js');
+    const sound = makeSound(); wireMusic(sound);
+    const el = (tag, cls, text) => { const x = document.createElement(tag); x.className = cls || ''; if (text) x.textContent = text; return x; };
+    const tune = { name: 'Test hit', on: 'test drum', pace: 'quick', order: ['A'], bar: 8, parts: { A: 'd.......' }, sound: { kind:'drum', stuff:'wood', size:1, slack:0, tune:7 }, at: Date.now(), plays:1 };
+    let mode = 'normal', hits = 0;
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function(...args) { if (this.buffer && !this.loop) hits++; return start.apply(this, args); };
+    const ctx = { sound, turnOn: () => mode === 'reject' ? Promise.reject(new Error('interrupted')) : mode === 'pending' ? new Promise(() => {}) : sound.enable(true) };
+    window.musicTest = { sound, setMode: m => { mode = m; }, hits: () => hits };
+    renderMusic(document.querySelector('#test'), { music: { tunes: [tune] } }, el, () => 'now', ctx);
+  });
+  const listen = music.locator('#test button.play').first();
+  await listen.click();
+  await music.waitForFunction(() => document.querySelector('#test button.play').textContent.includes('stop') && window.musicTest.hits() > 0);
+  await listen.click();
+  await music.waitForFunction(() => document.querySelector('#test button.play').textContent.includes('listen'));
+  // Simulates Safari's interrupted state, while the sound toggle remains on.
+  await music.evaluate(async () => {
+    const ac = window.musicTest.sound.audio.ac; await ac.suspend();
+    const resume = ac.resume.bind(ac);
+    const actual = Object.getOwnPropertyDescriptor(BaseAudioContext.prototype, 'state').get.bind(ac);
+    let interrupted = true;
+    Object.defineProperty(ac, 'state', { get: () => interrupted ? 'interrupted' : actual() });
+    ac.resume = async () => { interrupted = false; await resume(); };
+    window.musicTest.before = window.musicTest.hits();
+  });
+  await listen.click();
+  await music.waitForFunction(() => window.musicTest.sound.audio.ac.state === 'running' && window.musicTest.hits() > window.musicTest.before);
+  await listen.click();
+  await music.evaluate(() => window.musicTest.setMode('reject'));
+  await listen.click();
+  await music.waitForFunction(() => document.querySelector('#test button.play').textContent.includes('listen') && document.querySelector('#test [role=status]').textContent.includes('could not start'));
+  await music.evaluate(() => window.musicTest.setMode('pending'));
+  await listen.click();
+  await music.waitForFunction(() => document.querySelector('#test button.play').textContent.includes('starting'));
+  await listen.click(); // cancel while resume is still pending
+  await music.waitForFunction(() => document.querySelector('#test button.play').textContent.includes('listen'));
+  await music.evaluate(() => window.musicTest.setMode('normal'));
+  await listen.click();
+  await music.waitForFunction(() => document.querySelector('#test button.play').textContent.includes('stop'));
+  // Let the short original test playback end naturally.
+  await music.waitForFunction(() => document.querySelector('#test button.play').textContent.includes('listen'), null, { timeout:10000 });
+  await music.close();
+
 } finally { await browser.close(); server.close(); }
 if (errors.length) { console.error('page smoke test failed:\n- ' + errors.join('\n- ')); process.exit(1); }
 console.log('page smoke test passed');

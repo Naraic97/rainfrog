@@ -40,3 +40,38 @@ test('estimates only cover ordinary short routes and present belongings', () => 
   assert.doesNotMatch(lines, /missing cup|wild leaf/);
   assert.equal(coldWindow({ ...home, weather: { tempC: 15 } }, m, now), null);
 });
+
+test('a visible burning tree in the deep wood is a real warming choice and a routable destination', async () => {
+  const { TREES } = await import('../docs/trees.js');
+  const { fireApproaches, walkingSeconds } = await import('./src/fireapproach.js');
+  const { spotFor, placed } = await import('./src/wherever.js');
+  const { warmthLines, feel } = await import('./src/warmth.js');
+  const t = Date.parse('2026-12-29T00:05:00Z'), p = life.standAt('wood');
+  const sim = { ...life.initialState(t, 1337), pos: p, act: null, queue: [], weather: { kind: 'snow', tempC: -1, windKmh: 39 } };
+  const tree = TREES.find(o => o.id === 't5'), fire = { id: 'f1', tree: tree.id, x: tree.x, z: tree.z, state: 'flames', fuel: 4 };
+  const dead = { ...fire, id: 'f0', tree: undefined, ...p, state: 'out' };
+  const m = { warm: 43, warmAt: t, events: [], fires: [dead, fire] };
+  const o = fireApproaches(sim, m, t)[0], dist = (a,b) => Math.hypot(a.x-b.x,a.z-b.z);
+  assert.equal(o.fire.id, 'f1'); assert.ok(o.seconds < walkingSeconds(sim, p, life.homeSpot('bed')));
+  const text = warmthLines(sim, m, t).join(' ');
+  assert.match(text, /burning tree is about \d+ seconds away on foot; the burrow is about \d+ seconds away/);
+  assert.match(text, /fire could warm you/);
+  assert.match(text, /walk the burning tree/);
+  for (const phrase of ['the fire', 'the burning tree', 'the lit fire', 'my fire']) {
+    const q = spotFor(sim, m, phrase, t);
+    assert.ok(dist(q, fire) >= 1.4 && dist(q, fire) <= 2.7, phrase);
+    assert.ok(feel({ ...sim, pos: q }, m, t).why.fire > 5);
+  }
+  const step = placed(sim, m, [{ a:'walk', to:'the burning tree' }], t).steps[0];
+  const a = life.advance({ ...sim, queue:[step] }, t + 1000).state.act;
+  assert.ok(dist(a.segs.at(-1).at, fire) >= 1.4 && dist(a.segs.at(-1).at, fire) <= 2.7);
+  const emergency = warmthStep(sim, { ...m, warm: 34 }, t).sim.queue[0];
+  assert.equal(emergency.doing, 'sitting close to the fire');
+  assert.ok(dist(emergency, fire) >= 1.4 && dist(emergency, fire) <= 2.7);
+  const gone = { ...m, fires: [dead, { ...fire, state:'out' }] };
+  assert.equal(spotFor(sim, gone, 'the burning tree', t), null);
+  assert.doesNotMatch(warmthLines(sim, gone, t).join(' '), /walk the burning tree/);
+  assert.equal(warmthStep(sim, { ...gone, warm:34 }, t).sim.queue[0].place, 'burrow');
+  const distant = {...m, fires:[{...fire, x: p.x + 30}]};
+  assert.equal(fireApproaches(sim,distant,t).length,0);
+});
