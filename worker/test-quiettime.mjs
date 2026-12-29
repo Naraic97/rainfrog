@@ -67,3 +67,9 @@ test('a tool he walks to for work at home is fetched and used, what he lays on t
   const none = await ask([stick]); assert.ok(!(none.m.pendingTry || {}).fetch, 'there is no flake to fetch');
   const S = { ...sim({ chill: 56, warmTo: 58 }), queue: [{ a: 'go', place: 'log' }] }; assert.match(life.stayPlan(S, 'sit').doing, /getting warm before he goes on/); assert.equal(life.stayPlan({ ...S, chill: 70 }, 'sit').doing, 'sitting quietly in the burrow'); assert.equal(life.stayPlan(S, 'pack', false, true).minutes, 3);
 });
+test('a flint with a crushed edge is told of as that, and not as his claws; and the one with an edge is the one he goes for', async () => {
+  const K = await import('./src/kindle.js'), stick = { id: 'p103', name: 'a pale stick, very light', wood: 'willow', wet: 5 }, flake = { id: 'p81', name: 'a sharp flint flake', wet: 5, traits: ['sharp'] }, worn = { ...flake, note: 'It is a good deal smaller than it was, and the edge is crushed in places.' }, req = { intent: 'scrape fine dry slivers off the pale stick with the flint flake' };
+  const w = K.work(req, [stick, worn]); assert.match(w.fact, /^The edge of the sharp flint flake is crushed/); assert.equal(w.made.length, 0); assert.match(K.work(req, [stick]).fact, /^His claws/); assert.equal(K.work(req, [stick, flake]).made[0].name, 'some thin wood shavings');
+  const { handwork } = await import('./src/quiet.js'), out = [{ ...worn, x: 5, z: -3, place: 'burrowside' }, { ...flake, id: 'p21', x: -6, z: -9, place: 'shrine' }, at('p103', stick.name, 4)], go = (to) => handwork({ intents: [{ a: 'walk', to }, { a: 'stay', said: 'shaving slivers from the pale stick with the flint flake' }] }, { out, pack: [] }).try.ids;
+  assert.ok(go('the sharp flint flake').includes('p21')); assert.ok(go('the flint flake lying by my burrow').includes('p81'));
+});
