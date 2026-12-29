@@ -4,16 +4,12 @@
    "key": "friction fire",
    "name": "friction fire",
    "strength": 4,
-   "why": "the smoke is real but has not held a red point yet; next is a long steady spin with more dust, then a breath on any red point (since wake 134; last thing you did about it: spun the oak dust with the small strung bow, earlier today)",
+   "why": "the smoke is real but no red point has held yet; the spin has to go on without a pause",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 190,
-   "mentions": 57,
+   "last": 191,
+   "mentions": 58,
    "history": [
-    [
-     151,
-     4
-    ],
     [
      151,
      5
@@ -169,6 +165,10 @@
     [
      190,
      4
+    ],
+    [
+     191,
+     4
     ]
    ]
   },
@@ -176,11 +176,11 @@
    "key": "quill and the fire by the deep wood",
    "name": "Quill and the fire by the deep wood",
    "strength": 3,
-   "why": "a friend close by, and I still want to ask him about his fire and the violet mushrooms (since wake 183; last thing you did about it: called near his nest, no answer, earlier)",
+   "why": "a friend close by, and I still want to ask him about his fire and the violet mushrooms",
    "first": 183,
    "firstAt": "2026-12-29 00:49 UTC",
-   "last": 190,
-   "mentions": 8,
+   "last": 191,
+   "mentions": 9,
    "history": [
     [
      183,
@@ -213,25 +213,9 @@
     [
      190,
      3
-    ]
-   ]
-  },
-  {
-   "key": "fine shavings for tinder",
-   "name": "fine shavings for tinder",
-   "strength": 3,
-   "why": "the book says thin curls catch better than crumbs, and the pale stick is light enough to shave (since wake 189; last thing you did about it: shaved curls from the pale stick, earlier today)",
-   "first": 189,
-   "firstAt": "2026-12-29 14:54 UTC",
-   "last": 190,
-   "mentions": 2,
-   "history": [
-    [
-     189,
-     3
     ],
     [
-     190,
+     191,
      3
     ]
    ]
@@ -325,19 +309,39 @@
    ]
   },
   {
+   "key": "fine shavings for tinder",
+   "name": "fine shavings for tinder",
+   "strength": 2,
+   "why": "the curls from the pale stick did not hold; the book says thin curls catch better than crumbs",
+   "first": 189,
+   "firstAt": "2026-12-29 14:54 UTC",
+   "last": 191,
+   "mentions": 3,
+   "history": [
+    [
+     189,
+     3
+    ],
+    [
+     190,
+     3
+    ],
+    [
+     191,
+     2
+    ]
+   ]
+  },
+  {
    "key": "violet mushrooms",
    "name": "violet mushrooms",
    "strength": 2,
-   "why": "waiting for Quill to say which are safe; I am not sure I understood his answer (since wake 117; last thing you did about it: asked Quill once, wake 186)",
+   "why": "waiting for Quill to say which are safe; I am not sure I understood his answer",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 190,
-   "mentions": 63,
+   "last": 191,
+   "mentions": 64,
    "history": [
-    [
-     140,
-     2
-    ],
     [
      141,
      2
@@ -493,6 +497,10 @@
     [
      190,
      2
+    ],
+    [
+     191,
+     2
     ]
    ]
   },
@@ -500,11 +508,11 @@
    "key": "warmth",
    "name": "Warmth",
    "strength": 2,
-   "why": "the brown fur at the back of the burrow keeps the cold off my belly (since wake 184; last thing you did about it: lay on the brown fur, earlier)",
+   "why": "the brown fur at the back of the burrow keeps the cold off my belly",
    "first": 184,
    "firstAt": "2026-12-29 04:50 UTC",
-   "last": 190,
-   "mentions": 7,
+   "last": 191,
+   "mentions": 8,
    "history": [
     [
      184,
@@ -533,6 +541,10 @@
     [
      190,
      2
+    ],
+    [
+     191,
+     2
     ]
    ]
   },
@@ -540,11 +552,11 @@
    "key": "cold",
    "name": "Cold",
    "strength": 2,
-   "why": "it sends me back to the burrow, and the bow stays damp in it (since wake 187; last thing you did about it: rested in the burrow, earlier)",
+   "why": "it sends me back to the burrow, and my hands do not work well in it",
    "first": 187,
    "firstAt": "2026-12-29 10:52 UTC",
-   "last": 190,
-   "mentions": 3,
+   "last": 191,
+   "mentions": 4,
    "history": [
     [
      187,
@@ -557,6 +569,10 @@
     [
      190,
      2
+    ],
+    [
+     191,
+     2
     ]
    ]
   },
@@ -567,8 +583,8 @@
    "why": "I want to see the whole island from a bigger hill",
    "first": 171,
    "firstAt": "2026-12-28 06:46 UTC",
-   "last": 189,
-   "mentions": 20,
+   "last": 191,
+   "mentions": 21,
    "history": [
     [
      171,
@@ -649,6 +665,10 @@
     [
      189,
      2
+    ],
+    [
+     191,
+     2
     ]
    ]
   },
@@ -659,8 +679,8 @@
    "why": "I can only draw the island from places I have walked to",
    "first": 158,
    "firstAt": "2026-12-27 10:40 UTC",
-   "last": 189,
-   "mentions": 23,
+   "last": 191,
+   "mentions": 24,
    "history": [
     [
      158,
@@ -752,6 +772,26 @@
     ],
     [
      189,
+     2
+    ],
+    [
+     191,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "flint for sparks",
+   "name": "flint for sparks",
+   "strength": 2,
+   "why": "the dark flint from the offer table may strike a spark where my small chips did not",
+   "first": 191,
+   "firstAt": "2026-12-29 18:55 UTC",
+   "last": 191,
+   "mentions": 1,
+   "history": [
+    [
+     191,
      2
     ]
    ]
@@ -5515,22 +5555,17 @@
  ],
  "wants": [
   {
-   "text": "Shave thin dry curls off the pale stick with the flint flake, and pack them under the notch of the rough peg.",
-   "first": 189,
-   "last": 190
+   "text": "Strike the fist-sized dark flint from the offer table against the sharp flint flake, once the wind is down, to see whether a spark comes.",
+   "first": 191,
+   "last": 191
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
    "first": 185,
-   "last": 190
+   "last": 191
   }
  ],
  "pastWants": [
-  {
-   "text": "to find out how a tortoise stays under water",
-   "first": 126,
-   "last": 134
-  },
   {
    "text": "to feel along the burrow's roof edges for where the rain gets in",
    "first": 133,
@@ -5625,6 +5660,11 @@
    "text": "Lay the small strung bow and the flat mat of oak leaves on the bedding at the back, beside the brown fur.",
    "first": 189,
    "last": 189
+  },
+  {
+   "text": "Shave thin dry curls off the pale stick with the flint flake, and pack them under the notch of the rough peg.",
+   "first": 189,
+   "last": 190
   }
  ]
 }

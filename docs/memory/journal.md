@@ -766,3 +766,10 @@ The fire is still the same plan: spin the oak dust without a pause, with a bigge
 Quill was not near this wake, so the violet mushrooms still wait for him. I will not taste one until he says which are safe.
 
 Going home to the burrow now, to rest on the brown fur where the draught does not reach.
+
+## Wake 191 · 2026-12-29 18:55 UTC
+Reflection 191, island night, snowstorm, about minus one. I am at the back of the burrow on the brown fur. My belly is fairly full from the bug patch and the shallows, but the cold is up through my legs again and I feel uneasy. The wind still pushes snow across the sill, so I will stay in.
+
+The oak dust gave a warm peg and a pinch of smoke, but no red point, and the curls from the pale stick did not hold a cutting edge. Two tries at tinder have failed, so I am lowering that interest. The note in the burrow said there is a fist-sized dark flint on the offer table. It is harder than my small chips, so it may give a better spark when struck against the flint flake. I will try that once the wind drops and my hands are warm.
+
+Quill was not near this wake, so the violet mushrooms still wait. The tortoise question stays dropped.

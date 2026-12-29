@@ -136,5 +136,41 @@
   "kind": "play",
   "label": "trying the small strung bow",
   "text": null
+ },
+ {
+  "t": 1798564216065,
+  "kind": "found",
+  "label": "saw a dark patch in the earth over his bed",
+  "text": "It is darker than the rest, and cold to touch, and it smells of wet soil."
+ },
+ {
+  "t": 1798566559607,
+  "kind": "learned",
+  "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+  "text": "A crooked pot-claw spilled the stew, so the camper burned it and carved a new one with a straighter shape and a deeper notch / Meat must hang in front of the fire and not over the flame, because it burns on the outside before it cooks and the smoke spoils its taste / A cord soaked in water and twisted by spinning the meat unwinds slowly, so every side of the meat turns to the heat, and a wet string holding an apple does the same until its juice bubbles through… / Wants to know: How you twist a wet cord with your hands by spinning the meat, because I have only ever twisted grass stems and I want to see how the cord ends up doing the turning."
+ },
+ {
+  "t": 1798567054174,
+  "kind": "learned",
+  "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+  "text": "Wire bent into hooks at each end, laid over two green sticks, holds meat and fish to broil / A triangle of wire with its ends left loose can be pushed through loops in two upright wires to make a stove that comes apart / Fire-dogs are logs, sods or stones set on each side of the fire to hold it, and a back-log stands behind them. / Wants to know: What a \"waugan-stick\" is, and how the Belmore lay bakes bread with the flame coming up in front of the logs."
+ },
+ {
+  "t": 1798567496591,
+  "kind": "learned",
+  "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+  "text": "A fire must be raised up off the ground on sticks, or it will fall in a heap and tip the pots into the flames / For frying, build the fire between two logs or two rows of stones, let it burn briskly, then wait until it sinks to hot embers, because too hot a pan sets the bacon alight / A green forked stick with its bark left on can be bent into a loop and hung over an upright to make a crane for pots, which the book calls an Aures / Wants to know: I want to find out what a waugan-stick looks like, and whether I could make a crane like the Aures from a forked stick by my pond."
+ },
+ {
+  "t": 1798567988369,
+  "kind": "learned",
+  "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+  "text": "A bean pot is put into a hole after the stones are heated, then covered with ashes and earth so it cooks slowly / A barrel set in clay, with the fire burned inside it, leaves hard baked clay walls for an oven / Fires are built at the ends of a meat pit, not under the meat, because dripping fat would blaze up and spoil it / Wants to know: What is a bean, and what does it taste like when it has cooked all night under the earth?"
+ },
+ {
+  "t": 1798568481643,
+  "kind": "learned",
+  "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+  "text": "Weave the prongs of a forked stick in and out along the edges of the meat, so the springy branches stretch it flat / Toast meat in front of the flames, not over them, with hot coals under the front log and flame against the back log / A flat stone over the fire can be a frying pan, and a skin left on a fish sticks to the hot stone so the white meat comes off flaky / Wants to know: How a skinning stick takes a coat off a small animal without tearing it, since I have only ever seen my own skin stay on."
  }
 ]
