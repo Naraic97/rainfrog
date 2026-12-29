@@ -2,6 +2,8 @@
 // Nothing here says what a thing can be turned into: that is for him to try out, and for the island to decide.
 // He is never shown this table; he finds out how things behave by working them.
 
+import { isChips } from './flint.js';
+
 export const TRAITS = [
   'hard', 'soft', 'sharp', 'blunt', 'heavy', 'light', 'springy', 'stiff', 'brittle', 'tough', 'fibrous', 'hollow', 'sticky',
   'wet', 'dry', 'straight', 'long', 'small', 'flat', 'round', 'rough', 'smooth', 'floats', 'burns', 'soaks',
@@ -80,5 +82,5 @@ export function traitsOf(item) {
 export const hasTraits = (item, ...want) => { const t = traitsOf(item); return want.every((w) => t.includes(w)); };
 
 // a cutting edge big enough to work wood: sharp and hard, and not a chip
-export const isCutter = (item) => hasTraits(item, 'sharp', 'hard') && !traitsOf(item).includes('small');
+export const isCutter = (item) => !isChips(item) && hasTraits(item, 'sharp', 'hard') && !traitsOf(item).includes('small');
 export const cutterIn = (m) => (m.pack || []).some(isCutter);

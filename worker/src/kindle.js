@@ -3,8 +3,9 @@
 import { kindOf, wetOf } from './weathering.js';
 import { isWood } from './fire.js';
 import { EDGED } from './legs.js';
+import { isChips } from './flint.js';
 const r2 = (v) => Math.round(v * 100) / 100;
-export const EDGE = (i) => !/\b(blunt|crushed)\b/i.test(`${i.name || ''} ${i.note || ''}`) && ((i.traits || []).includes('sharp') || /\b(flakes?|blades?|kni(?:fe|ves)|edges?|chisel|scraper|razor|axe|adze|hatchet)\b/i.test(i.name || ''));
+export const EDGE = EDGED;
 const SHAVE = /\b(shav\w*|scrap\w*|whittl\w*|pare|paring|plane|curls?|feather\w*)\b/i, FINE = /\b(shavings?|curls?|scrapings?|thin (?:bits?|pieces|strips|slivers)|slivers?|splinters?|fluff|dust|small (?:bits?|pieces)|fine)\b/i, SNAP = /\b(snap\w*|break\w*|broke)\b/i, SPLIT = /\b(split\w*|chop\w*|hew\w*)\b/i, SMALL = /\b(small\w*|short\w*|bits|pieces|thin\w*|kindling|up)\b/i;
 const THING = /\b(point|sharpen\w*|spear|peg|spoon|bowl|notch|groove|hole|hollow|flat|smooth|shape|carve|whistle|flute|bark)\b/i;
 const BIG = /\b(length|logs?|stump|big|thick|heavy)\b/i;
@@ -18,7 +19,7 @@ export function work(req, items, space = 1) {
   if (!shave && !snap && !split) return null;
   if (space < 1) return R({ fact: 'It began to come away, and there was nowhere left to put any of it. He let it be.' });
   if (shave) {
-    if (!edge && !items.some((i) => i !== wood && EDGED(i))) return R({ fact: 'His claws went along it and left pale lines, and a little dust came up under them. The wood is harder than they are.' });
+    if (!edge) return R({ fact: items.some(isChips) ? 'The little chips slipped between his fingers. They scratched the surface, but were too small to hold as a blade, and no shavings came away.' : 'His claws went along it and left pale lines, and a little dust came up under them. The wood is harder than they are.' });
     const tail = last ? ' There is no more of the stick than he can hold on to.' : '';
     if (wet > 45) return R({ ...take, made: [{ name: 'some damp strings of wood', note: 'They came off in soft wet strings, and lie flat.', traits: ['soft', 'small'], wood: W, wet, model: curls(pale(W)) }], fact: `The edge dragged. What came off was damp and stringy, and stuck to his fingers.${tail}` });
     return R({ ...take, made: [{ name: 'some thin wood shavings', note: 'Curled up tight, so thin that light comes through them. They weigh nothing.', traits: ['light', 'small', ...(wet < 26 ? ['dry', 'burns'] : [])], wood: W, wet, model: curls(pale(W)) }], fact: `He pushed the edge along the grain, and a thin curl came up in front of it, and then another. They lie in a heap and stir when he breathes.${W === 'pine' ? ' They smell sharp and clean.' : W === 'oak' ? ' It is hard work. They are short and thick.' : ''}${tail}` });
