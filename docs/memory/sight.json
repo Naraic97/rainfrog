@@ -1,28 +1,28 @@
 {
-  "at": 1798505263075,
+  "at": 1798514027819,
   "x": 6.97,
   "z": -5.81,
   "yaw": 2.27,
   "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "Brown walls are marked with pale drawn outlines, and there is no sky, only enclosed rock. A smooth pale egg-shaped stone sits in front on a curved brown ledge. Further off, a small brown bowl with a handle and a small black lump rest on the ledge, and a thin blue line runs along the right.",
-    "to your right": "A dark grey dome sits on a curved brown ledge at the left. A long grey tube lies diagonally across the ground in the lower left, with a small grey stub on it. Pale drawn lines mark the wall behind.",
-    "behind you": "An arched opening shows a snowy outdoor scene under a dark blue sky with white dots drifting down. Small bare trees and green bushes stand on the snow, and a stone pile is at the left edge. A small wooden hut with a lit window sits at the right, with a dark mound in the middle.",
-    "to your left": "A round glass globe with a small green tree inside sits on a wooden base on the ledge. Below it on the ground is a dark, lumpy rock. A pale drawn outline marks the wall at upper right."
+    "ahead": "A pale, smooth egg-shaped stone sits close in front of you and looks large. Further away, a small wooden object with a loop sits at the left edge, and a small dark object sits in the middle distance. A cream-coloured cylinder rests at the right edge, and a thin blue strip lies on the ledge beyond. The brown walls behind have faint carved shapes of a bowl and a glass.",
+    "to your right": "A cream-coloured cylinder lies on the ledge to your right, with a small dark object beside it. A short brown stick with a pointed end lies further along. A grey pipe runs across the bottom of the picture in the foreground. The brown ledge curves away, and the walls are dark and shadowy.",
+    "behind you": "You are looking through a tall, arched opening in brown rock. Beyond it is a pale, snowy outdoor scene. Bare and green trees stand in the distance, and a small wooden hut with a brown roof sits on the right. Snow covers the ground, with footprints in it, and small white specks fall through the air. The top of the picture is mostly pale sky.",
+    "to your left": "A silver, ridged dome sits in the front of the picture, and a dark grey rocky shape lies to its right. On the ledge behind is a small glass snow globe with a tiny green tree and a blue base. A brown log lies further back. Faint carvings of a dome shape are on the wall at the right."
   },
   "made": [
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "Snowy ground fills most of the picture, with a trail of footprints running across it. A grey stone block with a wooden frame stands at the upper left, and green shrubs and bare trees are behind it. A small pale oval shape lies on the snow near the middle."
+      "text": "This is a close view of mostly flat, white snow that fills most of the picture. A grey-roofed wooden stand sits at the upper left, with green shrubs and snow nearby. Bare, pale tree trunks stand in the background. A small pale ring shape sits on the snow near the middle."
     },
     {
       "id": "cmy7np2hhs",
       "kind": "plant",
       "name": "three small hard seeds",
-      "text": "A tall willow-like plant with long, drooping green leaves stands in the middle. To its right is a small pool of dark blue water edged with pale stones, set in snow. A bush with red and purple dots sits at the far left."
+      "text": "A weeping willow hangs over the middle of the picture, with long green drooping leaves and a brown trunk. To its right is a small pond with pale blue-green water, edged with white stones. At the left, a snowy shrub with red berries sits near the ground. Small white puffs, like seeds, lie scattered on the snow in the lower part of the picture."
     }
   ]
 }

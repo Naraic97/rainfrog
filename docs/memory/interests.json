@@ -3,21 +3,13 @@
   {
    "key": "friction fire",
    "name": "friction fire",
-   "strength": 3,
-   "why": "crumbled oak dust smokes hard in the notch but has not yet given a red point; I want to try a longer spin and a bigger pinch",
+   "strength": 4,
+   "why": "the smoke is real now, and it stops when the spinning stops, so the next try is to keep spinning longer with a bigger pinch packed in",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 183,
-   "mentions": 49,
+   "last": 184,
+   "mentions": 51,
    "history": [
-    [
-     143,
-     4
-    ],
-    [
-     144,
-     4
-    ],
     [
      145,
      4
@@ -169,6 +161,14 @@
     [
      183,
      3
+    ],
+    [
+     183,
+     4
+    ],
+    [
+     184,
+     4
     ]
    ]
   },
@@ -176,14 +176,18 @@
    "key": "quill and the fire by the deep wood",
    "name": "Quill and the fire by the deep wood",
    "strength": 3,
-   "why": "my friend is out there and the fire is near; I want to find him once the wind drops",
+   "why": "my friend is out there beside the fire, and I want to find him when the wind drops",
    "first": 183,
    "firstAt": "2026-12-29 00:49 UTC",
-   "last": 183,
-   "mentions": 1,
+   "last": 184,
+   "mentions": 2,
    "history": [
     [
      183,
+     3
+    ],
+    [
+     184,
      3
     ]
    ]
@@ -280,16 +284,12 @@
    "key": "charcoal",
    "name": "charcoal",
    "strength": 2,
-   "why": "six wet pieces still drying and one dry piece apart; the fire work has taken over for now",
+   "why": "six wet pieces still drying on the shelf, one dry piece apart",
    "first": 113,
    "firstAt": "2026-12-24 14:03 UTC",
-   "last": 183,
-   "mentions": 47,
+   "last": 184,
+   "mentions": 48,
    "history": [
-    [
-     120,
-     3
-    ],
     [
      121,
      3
@@ -445,6 +445,10 @@
     [
      183,
      2
+    ],
+    [
+     184,
+     2
     ]
    ]
   },
@@ -455,13 +459,9 @@
    "why": "waiting for Quill to say which are safe",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 183,
-   "mentions": 56,
+   "last": 184,
+   "mentions": 57,
    "history": [
-    [
-     133,
-     2
-    ],
     [
      134,
      2
@@ -617,6 +617,10 @@
     [
      183,
      2
+    ],
+    [
+     184,
+     2
     ]
    ]
   },
@@ -627,8 +631,8 @@
    "why": "its minerals may be worth keeping, but wet ash soaks into clay, so it stays away from the pot",
    "first": 160,
    "firstAt": "2026-12-27 16:42 UTC",
-   "last": 183,
-   "mentions": 20,
+   "last": 184,
+   "mentions": 21,
    "history": [
     [
      160,
@@ -709,6 +713,10 @@
     [
      183,
      2
+    ],
+    [
+     184,
+     2
     ]
    ]
   },
@@ -716,11 +724,11 @@
    "key": "higher ground to the west",
    "name": "higher ground to the west",
    "strength": 2,
-   "why": "I want to see the whole island from a bigger hill; the high rocks are still between me and it",
+   "why": "I want to see the whole island from a bigger hill",
    "first": 171,
    "firstAt": "2026-12-28 06:46 UTC",
-   "last": 182,
-   "mentions": 14,
+   "last": 184,
+   "mentions": 15,
    "history": [
     [
      171,
@@ -777,6 +785,10 @@
     [
      182,
      2
+    ],
+    [
+     184,
+     2
     ]
    ]
   },
@@ -787,8 +799,8 @@
    "why": "I can only draw the island from places I have walked to",
    "first": 158,
    "firstAt": "2026-12-27 10:40 UTC",
-   "last": 181,
-   "mentions": 18,
+   "last": 184,
+   "mentions": 19,
    "history": [
     [
      158,
@@ -860,6 +872,10 @@
     ],
     [
      181,
+     2
+    ],
+    [
+     184,
      2
     ]
    ]
@@ -3323,13 +3339,9 @@
    "why": "good company once; I still want to know how they live in the dark",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 182,
-   "mentions": 113,
+   "last": 184,
+   "mentions": 114,
    "history": [
-    [
-     135,
-     2
-    ],
     [
      136,
      2
@@ -3484,6 +3496,10 @@
     ],
     [
      182,
+     1
+    ],
+    [
+     184,
      1
     ]
    ]
@@ -5329,12 +5345,12 @@
   {
    "text": "Spin the bow on the crumbled oak dust without stopping, with a bigger pinch in the notch, and blow gently on any red point.",
    "first": 183,
-   "last": 183
+   "last": 184
   },
   {
    "text": "Walk out to the deep wood when the wind drops and find Quill and the fire.",
    "first": 183,
-   "last": 183
+   "last": 184
   }
  ],
  "pastWants": [

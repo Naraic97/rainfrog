@@ -1,24 +1,24 @@
 {
- "t": 1798505395790,
+ "t": 1798514164878,
  "pos": {
-  "x": 6.24,
-  "z": -5.2
+  "x": 6.97,
+  "z": -5.81
  },
- "yaw": -0.8747121563906707,
+ "yaw": 2.265675706419477,
  "needs": {
-  "belly": 48.191663580206146,
-  "rest": 91.82399744542904,
-  "social": 45.75496766119281,
-  "curiosity": 95.52143542785643,
+  "belly": 42.58077454480922,
+  "rest": 78.42586587258032,
+  "social": 44.31615825427524,
+  "curiosity": 75.56176698845748,
   "comfort": 100
  },
  "cooldowns": {
   "berrybush:pick": 1798412902988.2808,
   "greet:v332983": 1798120027069.617,
   "greet:v332984": 1798128555292.6953,
-  "shallows:forage": 1798500259552.5383,
+  "shallows:forage": 1798516395673.0957,
   "wander": 1798457767455.6372,
-  "think": 1798490788847.5857,
+  "think": 1798509382777.3333,
   "workshop:workbench": 1798480082855.374,
   "bugpatch:feed": 1798503784989.32,
   "cafe:browse": 1798363176583.126,
@@ -44,7 +44,7 @@
   "nook:readbook": 1798366431566.6868,
   "stray:southwest": 1798710586454.0747,
   "shore:comb": 1798224939942.2556,
-  "burrow:in": 1798505346155.2102,
+  "burrow:in": 1798513684484.8174,
   "greet:v333011": 1798271519456.5881,
   "stray:northeast": 1798813133516.05,
   "greet:v333018": 1798312469179.4229,
@@ -66,7 +66,8 @@
   "greet:v333046": 1798462359544.9578,
   "greet:v333047": 1798465796551.9976,
   "greet:v333048": 1798474058583.7717,
-  "greet:v333050": 1798484284726.3967
+  "greet:v333050": 1798484284726.3967,
+  "greet:v333056": 1798516458851.646
  },
  "queue": [
   {
@@ -74,8 +75,12 @@
    "place": "burrow"
   },
   {
-   "a": "say",
-   "text": "stay in: resting on the oak leaves and waiting for the wind to ease before going out to find Quill's fire"
+   "a": "wait",
+   "minutes": 3
+  },
+  {
+   "a": "think",
+   "text": "I will stay on the fur until the wind drops, then take the small strung bow and the pegs out to the deep wood to look for Quill's fire."
   }
  ],
  "recent": [
@@ -83,9 +88,9 @@
   "go",
   "go",
   "go",
+  "use:shallows",
   "go",
   "go",
-  "use:burrow",
   "go"
  ],
  "act": {
@@ -93,44 +98,31 @@
   "place": "burrow",
   "segs": [
    {
-    "k": "walk",
-    "start": 1798504923349,
-    "end": 1798504924349,
-    "from": {
-     "x": 6.24,
-     "z": -5.2
-    },
-    "to": {
-     "x": 6.97,
-     "z": -5.81
-    }
-   },
-   {
     "k": "do",
-    "start": 1798504924349,
-    "end": 1798505404349,
+    "start": 1798513945509,
+    "end": 1798514665509,
     "at": {
      "x": 6.97,
      "z": -5.81
     },
-    "planned": 480000,
+    "planned": 720000,
     "use": "stay",
-    "what": "sit",
+    "what": "lie",
     "place": "burrow",
-    "doing": "sitting quietly in the burrow",
+    "doing": "lying still at the back of the burrow, to get warm",
     "restores": {
-     "comfort": 10
+     "comfort": 15
     },
     "cooldownKey": "burrow:in",
     "cooldownMs": 1500000
    }
   ],
-  "start": 1798504923349,
-  "end": 1798505404349,
+  "start": 1798513945509,
+  "end": 1798514665509,
   "intent": {
    "a": "stay",
-   "what": "sit",
-   "said": "crumble the dry oak leaves into fine dust, pack it in the notch, and spin the bow on the clay bed"
+   "what": "lie",
+   "said": "lying on the brown fur where I sleep, out of the cold"
   }
  },
  "seed": 1337,
@@ -144,16 +136,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798504862880,
+  "at": 1798513564337,
   "kind": "storm",
   "code": 95,
-  "tempC": -0.9,
-  "rainMm": 7.72,
-  "windKmh": 40,
-  "windFrom": 190,
+  "tempC": 0.3,
+  "rainMm": 5.91,
+  "windKmh": 35,
+  "windFrom": 233,
   "cloud": 100,
-  "day": false,
-  "humidity": 99,
+  "day": true,
+  "humidity": 97,
   "own": true
  },
  "things": [
@@ -187,7 +179,7 @@
    "z": -11.681,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798505367225,
+   "watered": 1798514161556,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -583,14 +575,14 @@
    "z": 5.26,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798505367225,
+   "watered": 1798514161556,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 138.7350563210799,
+   "grown": 140.05419289232614,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798505367225,
+   "grownAt": 1798514161556,
    "sawLook": "a small bush of thin upright shoots, too young to spare more than one or two",
    "bitten": 2
   },
@@ -1718,14 +1710,14 @@
    "z": 5.56,
    "at": 1798485273557,
    "madeAt": 1798485273557,
-   "watered": 1798505367225,
+   "watered": 1798514161556,
    "near": "the puddle",
    "from": "o121",
    "species": "elder",
    "grown": 0,
    "sodden": true,
-   "bog": 5.581574444444445,
-   "grownAt": 1798505367225,
+   "bog": 8.024444166666662,
+   "grownAt": 1798514161556,
    "cond": "ok",
    "sawLook": "bare ground where seeds were pressed in, with nothing showing"
   }
@@ -1855,6 +1847,14 @@
    "name": "Shelters"
   },
   {
+   "key": "green shining wood in the dark",
+   "name": "green shining wood in the dark"
+  },
+  {
+   "key": "wood ash",
+   "name": "wood ash"
+  },
+  {
    "key": "radio bells",
    "name": "radio bells"
   },
@@ -1863,16 +1863,8 @@
    "name": "squeakers"
   },
   {
-   "key": "green shining wood in the dark",
-   "name": "green shining wood in the dark"
-  },
-  {
    "key": "rain frog call",
    "name": "rain frog call"
-  },
-  {
-   "key": "wood ash",
-   "name": "wood ash"
   },
   {
    "key": "hemp and cannabis seeds",
@@ -1897,6 +1889,10 @@
   {
    "key": "glass bottles",
    "name": "Glass bottles"
+  },
+  {
+   "key": "quill and the fire by the deep wood",
+   "name": "Quill and the fire by the deep wood"
   },
   {
    "key": "violet mushrooms",
@@ -1943,28 +1939,18 @@
    "name": "a place of his own, far off",
    "own": true
   },
-  "doing": {
-   "kind": "own",
-   "where": "hedge",
-   "x": -4.4,
-   "z": -29.11,
-   "start": 1798504923873,
-   "end": 1798505718178.316,
-   "mode": "forage",
-   "label": "busy with an idea of his own",
-   "text": "Push out through the drifts toward the frog's place and sit at the edge of the warm air, nose clear of the flame."
-  }
+  "doing": null
  },
  "ate": [
-  "bugpatch",
-  "bugpatch",
   "heath",
   "heath",
   "shallows",
-  "bugpatch"
+  "bugpatch",
+  "bugpatch",
+  "shallows"
  ],
  "fireAt": null,
- "chill": 62,
+ "chill": 55,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -1977,7 +1963,7 @@
   "heath",
   "lake"
  ],
- "strain": 13,
+ "strain": 12,
  "walls": [
   {
    "x": -4.16,
@@ -2019,20 +2005,20 @@
   }
  ],
  "bonds": {
-  "moth": 38,
+  "moth": 45,
   "robin": 20,
-  "owl": 5,
+  "owl": 10,
   "mouse": 46,
   "toad": 24,
   "snail": 37
  },
  "stray": null,
- "rainAt": 1798505306760,
+ "rainAt": 1798514100592,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798504729349,
+  "at": 1798513912789,
   "words": [
-   "content"
+   "cold"
   ]
  },
  "bookRest": 0,
@@ -2040,25 +2026,23 @@
   "pack": [
    "p102",
    "p108",
-   "p104",
-   "p103",
    "p87",
-   "p24"
+   "p109"
   ],
-  "bed": null,
+  "bed": "the tuft of brown fur",
   "damp": false,
   "read": null
  },
- "stayed": "sit",
+ "stayed": "lie",
  "names": {
   "stream": "the running water"
  },
  "spaced": 1,
  "trod": {
-  "0,-1": 1798504923349,
-  "-2,0": 1798504315783,
-  "1,-2": 1798496659552.5383,
-  "-1,0": 1798498384989.32,
+  "0,-1": 1798513945509,
+  "-2,0": 1798513829896.1213,
+  "1,-2": 1798512795673.0957,
+  "-1,0": 1798505658851.646,
   "-1,-2": 1798495680020.539,
   "0,0": 1798474084726.3967,
   "1,-1": 1798488988847.5857,
@@ -2086,11 +2070,53 @@
  "warmTo": 58,
  "ice": {},
  "stretched": 1,
+ "paths": {
+  "at": 1798513829896.1213,
+  "c": {
+   "5,-5": 0.64,
+   "4,-5": 0.64,
+   "4,-4": 0.64,
+   "3,-4": 0.56,
+   "2,-4": 0.56,
+   "2,-3": 0.56,
+   "1,-3": 0.56,
+   "0,-3": 0.56,
+   "0,-2": 0.56,
+   "-1,-2": 0.56,
+   "-2,-2": 0.56,
+   "-2,-1": 0.56,
+   "-3,-1": 0.56,
+   "-4,-1": 0.56,
+   "-5,-1": 0.56,
+   "-5,0": 0.56,
+   "-6,0": 0.56,
+   "-7,0": 0.56,
+   "-7,1": 0.56,
+   "-8,1": 0.56,
+   "-9,1": 0.56,
+   "-9,2": 0.56,
+   "-10,2": 0.56,
+   "-11,2": 0.56,
+   "-12,3": 0.56,
+   "3,-6": 0.08,
+   "3,-7": 0.08,
+   "4,-7": 0.08,
+   "4,-8": 0.08,
+   "4,-9": 0.08,
+   "5,-9": 0.08,
+   "5,-10": 0.08,
+   "6,-10": 0.08,
+   "6,-11": 0.08,
+   "7,-12": 0.08,
+   "7,-13": 0.08,
+   "8,-13": 0.08
+  }
+ },
  "skills": [
   {
    "key": "stones and sprouts",
    "name": "stones and sprouts",
-   "xp": 923.02,
+   "xp": 927.02,
    "level": 5
   },
   {
@@ -2226,6 +2252,18 @@
    "level": 2
   },
   {
+   "key": "green shining wood in the dark",
+   "name": "green shining wood in the dark",
+   "xp": 27.5,
+   "level": 2
+  },
+  {
+   "key": "wood ash",
+   "name": "wood ash",
+   "xp": 24.5,
+   "level": 2
+  },
+  {
    "key": "radio bells",
    "name": "radio bells",
    "xp": 24.5,
@@ -2238,21 +2276,9 @@
    "level": 2
   },
   {
-   "key": "green shining wood in the dark",
-   "name": "green shining wood in the dark",
-   "xp": 23.5,
-   "level": 1
-  },
-  {
    "key": "rain frog call",
    "name": "rain frog call",
    "xp": 21.5,
-   "level": 1
-  },
-  {
-   "key": "wood ash",
-   "name": "wood ash",
-   "xp": 20.5,
    "level": 1
   },
   {
@@ -2292,6 +2318,12 @@
    "level": 0
   },
   {
+   "key": "quill and the fire by the deep wood",
+   "name": "Quill and the fire by the deep wood",
+   "xp": 4,
+   "level": 0
+  },
+  {
    "key": "violet mushrooms",
    "name": "violet mushrooms",
    "xp": 3,
@@ -2310,5 +2342,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798505405571
+ "plannedAt": 1798514172814
 }

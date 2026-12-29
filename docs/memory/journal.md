@@ -705,3 +705,10 @@ The crumbled oak dust smoked hard and went dark brown, but it stopped as soon as
 Quill's fire is still over by the deep wood. I called near his nest and got no answer. The walk there on cold feet is what drove me back so often, so I will wait for the wind to ease before going out.
 
 The croak, drip, tick, puff, snap, scrape and chirp are unchanged. The violet mushrooms still wait for Quill, and the tortoise question stays dropped.
+
+## Wake 184 · 2026-12-29 03:16 UTC
+Reflection 184, 03:16 UTC, island midday, snowstorm. I am at the back of the burrow on the brown fur, which is dry and soft and does keep the cold off my belly. My feet are warm enough and I am content. The wind still drives snow across the sill.
+
+The smoke from the spinning dust was real, and it went out each time I stopped to breathe. So the next try is to spin longer without a break, with a bigger pinch of dust in the notch, and to blow only when the smoke is thick. I will do that when I am up and the wind has dropped. Until then I am staying in.
+
+Quill's fire is still somewhere past the deep wood. I will go and look for him once the wind eases. The violet mushrooms wait for him, and the tortoise question stays dropped.
