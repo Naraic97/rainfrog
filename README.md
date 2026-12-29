@@ -9,7 +9,7 @@ Nobody told it what to like. It starts with a body (`docs/frog.js`, which it can
 1. The Worker wakes it every two hours (`WAKE_EVERY_HOURS`). GitHub's own timer tries eight times a day as a spare, and does nothing if it was awake in the last hour. You can also press "Run workflow".
 2. `engine/wake.mjs` shows a free language model the frog's notes, recent journal and its files, and asks what the frog does.
 3. The reply is checked before anything is saved.
-4. The page is then opened in a real headless browser. If it errors, is missing a file or comes up blank, the frog's file changes from that wake are undone (its journal and notes stay).
+4. The page is then opened in a real headless browser. If it errors, is missing a file or comes up blank, the frog's file changes from that wake are undone (its journal and notes stay). The same happens if the check itself cannot finish, so the wake is still saved.
 5. The result is committed to this repo and the site is published.
 6. Anything rejected or undone is explained to the frog at its next wake.
 

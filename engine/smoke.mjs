@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Opens the frog's page in a real (headless) browser. If the page errors, is missing a
 // file or comes up blank, this undoes the frog's file changes from this wake (memory stays)
-// and tells the frog why on its next wake. Needs: git, Chrome, and `npm install --prefix engine`.
+// and tells the frog why on its next wake. If the page cannot be checked at all (a slow
+// machine, a browser that hangs), the changes are undone too, but the wake is still saved.
+// Needs: git, Chrome, and `npm install --prefix engine`.
 
 import fs from 'node:fs';
 import http from 'node:http';
@@ -10,6 +12,9 @@ import { execFileSync } from 'node:child_process';
 
 const ROOT = path.resolve(process.env.REPO_ROOT || process.cwd());
 const DOCS = path.join(ROOT, 'docs');
+// GitHub's machines draw the 3D world on the processor, slowly, so it is given plenty of time
+const SHOT_MS = Number(process.env.SMOKE_SHOT_MS) || 90_000;
+const ALL_MS = 180_000;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.md': 'text/plain', '.txt': 'text/plain' };
 
 function summary(lines) {
@@ -43,8 +48,10 @@ async function checkWorld(chromium, exe) {
     headless: true,
     args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
   });
+  // some calls have no time limit of their own: closing the browser ends whatever is still waiting
+  const deadline = setTimeout(() => browser.close().catch(() => {}), ALL_MS);
   try {
-    const page = await browser.newPage({ viewport: { width: 800, height: 600 } });
+    const page = await browser.newPage({ viewport: { width: 640, height: 480 } });
     const hasGL = await page.evaluate(() => { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); });
     if (!hasGL) return { skipped: 'this machine has no WebGL, so the 3D page cannot be tested' };
 
@@ -55,10 +62,10 @@ async function checkWorld(chromium, exe) {
       const u = new URL(r.url());
       if (r.status() >= 400 && u.pathname !== '/favicon.ico' && !u.pathname.startsWith('/memory/')) problems.push(`file not found: ${u.pathname}`);
     });
-    await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'load', timeout: 20_000 });
+    await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'load', timeout: 60_000 });
     await page.waitForTimeout(2500);
 
-    const shot = (await page.screenshot({ type: 'png' })).toString('base64');
+    const shot = (await page.screenshot({ type: 'png', timeout: SHOT_MS })).toString('base64');
     const colors = await page.evaluate(async (b64) => {
       const img = new Image();
       img.src = 'data:image/png;base64,' + b64;
@@ -76,6 +83,7 @@ async function checkWorld(chromium, exe) {
     if (colors < 12) problems.push('the middle of your page looks blank or empty');
     return { problems: [...new Set(problems)] };
   } finally {
+    clearTimeout(deadline);
     await browser.close();
     server.close();
   }
@@ -95,6 +103,22 @@ function revertWorld() {
   return undone;
 }
 
+// tell the frog at its next wake, and mark the latest wake in the activity log so the site shows it was undone
+function report(lines, problems, files) {
+  const fbPath = path.join(DOCS, 'memory', 'feedback.md');
+  const old = fs.existsSync(fbPath) ? fs.readFileSync(fbPath, 'utf8') : '';
+  fs.mkdirSync(path.dirname(fbPath), { recursive: true });
+  fs.writeFileSync(fbPath, (old.trim() ? old.trimEnd() + '\n' : '') + lines.join('\n') + '\n');
+  try {
+    const logPath = path.join(DOCS, 'memory', 'log.json');
+    const all = JSON.parse(fs.readFileSync(logPath, 'utf8'));
+    if (all.length) { all[all.length - 1].undone = { problems, files }; fs.writeFileSync(logPath, JSON.stringify(all, null, 1) + '\n'); }
+  } catch {}
+}
+
+// a check that breaks down must not stop the wake from being saved
+const check = (chromium, exe) => checkWorld(chromium, exe).catch((e) => ({ broke: String(e?.message || e).split('\n')[0].slice(0, 300) }));
+
 async function main() {
   let playwright;
   try { playwright = await import('playwright-core'); } catch {
@@ -104,33 +128,36 @@ async function main() {
   const exe = findChrome();
   if (!exe) { summary(['Browser check skipped: no Chrome found on this machine.']); return; }
 
-  const first = await checkWorld(playwright.chromium, exe);
+  const first = await check(playwright.chromium, exe);
   if (first.skipped) { summary([`Browser check skipped: ${first.skipped}.`]); return; }
+  if (first.broke) {
+    const undone = revertWorld();
+    if (undone.length) {
+      report([
+        '- Your last changes could not be checked in a browser, so they were undone to be safe. They may not be at fault. Your journal and notes were kept.',
+        `  - undone: ${undone.join(', ')}`,
+      ], [`the browser check could not finish: ${first.broke}`], undone);
+    }
+    // ::warning:: puts it on the run's page, since the run itself goes on and shows green
+    summary([`::warning::Browser check could not finish: ${first.broke}`, `Undone: ${undone.join(', ') || 'nothing'}. The rest of the wake is saved.`]);
+    return;
+  }
   if (!first.problems.length) { summary(['Browser check passed: the world loads and shows something.']); return; }
 
   const undone = revertWorld();
-  const second = await checkWorld(playwright.chromium, exe);
-  const fbPath = path.join(DOCS, 'memory', 'feedback.md');
-  const old = fs.existsSync(fbPath) ? fs.readFileSync(fbPath, 'utf8') : '';
-  const note = [
+  const second = await check(playwright.chromium, exe);
+  report([
     '- Your last changes made your page fail in a browser, so they were undone. Your journal and notes were kept.',
     ...first.problems.map((p) => `  - ${p}`),
     undone.length ? `  - undone: ${undone.join(', ')}` : '  - (there was nothing of yours to undo, so the starting page itself may have a problem)',
-  ].join('\n');
-  fs.mkdirSync(path.dirname(fbPath), { recursive: true });
-  fs.writeFileSync(fbPath, (old.trim() ? old.trimEnd() + '\n' : '') + note + '\n');
-  // mark the latest wake in the activity log so the site shows it was undone
-  try {
-    const logPath = path.join(DOCS, 'memory', 'log.json');
-    const all = JSON.parse(fs.readFileSync(logPath, 'utf8'));
-    if (all.length) { all[all.length - 1].undone = { problems: first.problems, files: undone }; fs.writeFileSync(logPath, JSON.stringify(all, null, 1) + '\n'); }
-  } catch {}
+  ], first.problems, undone);
 
   summary([
     'Browser check FAILED, so the frog\'s file changes were undone:',
     ...first.problems.map((p) => `- ${p}`),
     `Undone: ${undone.join(', ') || 'nothing'}`,
-    second.problems?.length ? `WARNING: the world still has problems after the undo: ${second.problems.join('; ')}` : 'After the undo the world loads fine.',
+    second.broke ? `WARNING: the world could not be checked again after the undo: ${second.broke}`
+      : second.problems?.length ? `WARNING: the world still has problems after the undo: ${second.problems.join('; ')}` : 'After the undo the world loads fine.',
   ]);
 }
 
