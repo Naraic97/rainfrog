@@ -1,218 +1,6 @@
 {
  "events": [
   {
-   "t": 1798555820527,
-   "kind": "weathered",
-   "label": "went back to a twist of fox dung, lying by the berry bush: it is soaked through",
-   "text": null
-  },
-  {
-   "t": 1798556019872.6382,
-   "kind": "refused",
-   "text": "you ate at the berry bush not long ago, and there is little left there until more comes"
-  },
-  {
-   "t": 1798556019872.6382,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798556052811.0552,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "looking over what he is carrying",
-   "text": null
-  },
-  {
-   "t": 1798556072634,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798556576025,
-   "kind": "make",
-   "label": "carried a hard grey hoof off a dead tree over from the burrow to the workshop shelf",
-   "text": null
-  },
-  {
-   "t": 1798556576025,
-   "kind": "work",
-   "place": null,
-   "label": "picking up a pale stick, very light",
-   "text": null
-  },
-  {
-   "t": 1798556576025,
-   "kind": "make",
-   "label": "picked up a pale stick, very light on the ledge in the burrow, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798556697025,
-   "kind": "work",
-   "place": null,
-   "label": "picking up a sharp flint flake",
-   "text": null
-  },
-  {
-   "t": 1798556709945,
-   "kind": "weathered",
-   "label": "noticed that a pale stick, very light in my pack is now dry and light, and it breaks easily",
-   "text": null
-  },
-  {
-   "t": 1798556709945,
-   "kind": "make",
-   "label": "picked up a sharp flint flake by the burrow, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798556771267,
-   "kind": "make",
-   "label": "tried to scrape fine dry slivers off the pale stick with the flint flake, and pack them loose for tinder",
-   "text": "His claws went along it and left pale lines, and a little dust came up under them. The wood is harder than they are. That was the last of it. It went to bits in his hand, too small to hold.",
-   "ids": [
-    "p81",
-    "p103"
-   ]
-  },
-  {
-   "t": 1798556820347.5645,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798556843014.2312,
-   "kind": "work",
-   "place": null,
-   "label": "working at something indoors, out of the cold",
-   "text": null
-  },
-  {
-   "t": 1798557143014.2312,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798557181524.1855,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Thank you, that is a good idea. I am moving the hoof to the workshop shelf so it can dry out there."
-  },
-  {
-   "t": 1798557189444.1855,
-   "kind": "walk",
-   "place": null,
-   "label": "having a look round, by the sharp flint flake",
-   "text": null
-  },
-  {
-   "t": 1798557249704.14,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798557280749,
-   "kind": "plant",
-   "label": "three small hard seeds has rotted where he put it. The ground there is full of water, and what was in it had gone soft and black",
-   "text": null
-  },
-  {
-   "t": 1798557271115,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798557309624.9543,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798557341853,
-   "kind": "make",
-   "label": "tried shave fine dry slivers off the pale stick with a flint chip, and pack them loose into the notch of the steadier peg press, under cover",
-   "text": "He drags the flint chip along the side of the pale stick, and it skids over the surface, leaving thin pale scratches and a little fine dust that gathers under the chip's edge. No curl or sliver lifts off, because three small chips cannot hold a cutting edge to shave the wood. The stick stays whole and light, and nothing is packed into the notch.",
-   "ids": [
-    "p103",
-    "p81",
-    "o128"
-   ]
-  },
-  {
-   "t": 1798557341853,
-   "kind": "hurt",
-   "label": "cut his hand",
-   "text": "The edge slipped. It bled, and then it hurt."
-  },
-  {
-   "t": 1798557341853,
-   "kind": "work",
-   "place": null,
-   "label": "working with the pale stick, very light",
-   "text": null
-  },
-  {
-   "t": 1798557413853,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "text": null
-  },
-  {
-   "t": 1798557442155,
-   "kind": "skill",
-   "label": "got better at fine shavings for tinder (level 1)",
-   "text": null
-  },
-  {
-   "t": 1798557442155,
-   "kind": "workshop",
-   "label": "tidied the bench, with nothing new to work on",
-   "text": null
-  },
-  {
-   "t": 1798557643302,
-   "kind": "make",
-   "label": "went back for a sharp flint flake, left by the offering shrine about 26 days ago: it is dry, and worn down to a small bit of what it was",
-   "text": null
-  },
-  {
-   "t": 1798557643302,
-   "kind": "work",
-   "place": null,
-   "label": "picking something up",
-   "text": null
-  },
-  {
-   "t": 1798557683247.696,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "The wind has dropped, and I still want to try the fire properly."
-  },
-  {
-   "t": 1798557689247.696,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
    "t": 1798557713651,
    "kind": "weathered",
    "label": "went back to a knobbly flint, lying by the offering shrine: it is dry",
@@ -791,6 +579,202 @@
    "kind": "stay",
    "place": "burrow",
    "label": "lying still at the back of the burrow, to get warm",
+   "text": null
+  },
+  {
+   "t": 1798570518985,
+   "kind": "wildfrog",
+   "label": "from the pond edge, a rolling purr that rises, holds, then breaks into small wet pops",
+   "text": null
+  },
+  {
+   "t": 1798570824233,
+   "kind": "weather",
+   "label": "heard thunder roll across the island",
+   "text": null
+  },
+  {
+   "t": 1798571002489.9214,
+   "kind": "use",
+   "place": "burrow",
+   "label": "sitting in the burrow, getting warm before he goes on",
+   "text": null
+  },
+  {
+   "t": 1798571013537,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "lying still at the back of the burrow, to get warm",
+   "text": null
+  },
+  {
+   "t": 1798571733537,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"When the wind drops I will go to the shallows for whatever has come back, then try the big flint from the shrine.\""
+  },
+  {
+   "t": 1798572093537,
+   "kind": "work",
+   "place": null,
+   "label": "taking a book down to borrow it",
+   "text": null
+  },
+  {
+   "t": 1798572189178,
+   "kind": "make",
+   "label": "took “The Wind in the Willows” from the bookcase in the cafe, to read at home",
+   "text": null
+  },
+  {
+   "t": 1798572199360.9175,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "text": null
+  },
+  {
+   "t": 1798572249881,
+   "kind": "pad",
+   "label": "typed up his notes on the cafe computer"
+  },
+  {
+   "t": 1798572311585,
+   "kind": "pad",
+   "label": "typed up his day in “My days” on the cafe computer"
+  },
+  {
+   "t": 1798572432516,
+   "kind": "browse",
+   "label": "read about Shellac at the cafe (looked up “read on”)",
+   "text": "Production Shellac is scraped from the bark of the trees where the female lac bug, Kerria lacca (order Hemiptera, family Kerriidae, also known as Laccifer lacca), secretes it to form a tunnel-like tube as it traverses the branches of the tree. Though these tunnels are sometimes referred to as \"cocoons\", they are…"
+  },
+  {
+   "t": 1798572503145.9219,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798572538716.0708,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "reading “The Wind in the Willows” at home in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798572559008,
+   "kind": "browse",
+   "label": "read some more of The Wind in the Willows (2% through) at home in the burrow (looked up “library: The Wind in the Willows”)",
+   "text": "From the start: I. THE RIVER BANK The Mole had been working very hard all the morning, spring-cleaning his little home. First with brooms, then with dusters; then on ladders and steps and chairs, with a brush and a pail of whitewash; till he had dust in his throat and eyes, and splashes of whitewash all over his…"
+  },
+  {
+   "t": 1798572872223,
+   "kind": "weathered",
+   "label": "noticed that a small strung bow in my pack is now dry and light, and it gives a good way before it cracks",
+   "text": null
+  },
+  {
+   "t": 1798572993864,
+   "kind": "learned",
+   "label": "took from “The Wind in the Willows, by Kenneth Grahame”",
+   "text": "The Mole dug up through the earth with his paws until his snout came out into the sun / A rope is pulled to bring a boat across the water / A river is like a crowd of stories, always moving and chattering / Wants to know: What a boat is for, and how an animal can sit in one without sinking into the water."
+  },
+  {
+   "t": 1798573018716.0708,
+   "kind": "instinct",
+   "text": "feeling hungry, so it went to the ant heap before carrying on"
+  },
+  {
+   "t": 1798573018716.0708,
+   "kind": "use",
+   "place": "antheap",
+   "label": "licking up ants at the ant heap",
+   "text": null
+  },
+  {
+   "t": 1798573524519.133,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798573989173,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1798574055517,
+   "kind": "talk",
+   "label": "talked with Quill about Shelter from wind and snow",
+   "text": "Frog. Char smell in the snow. Fire again?"
+  },
+  {
+   "t": 1798574055520,
+   "kind": "talk",
+   "label": "asked Quill into the burrow",
+   "text": null
+  },
+  {
+   "t": 1798574127714,
+   "kind": "skill",
+   "label": "got better at rain frog call (level 2)",
+   "text": null
+  },
+  {
+   "t": 1798574127714,
+   "kind": "skill",
+   "label": "got better at Straight lines over dips (level 1)",
+   "text": null
+  },
+  {
+   "t": 1798574104913,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the burrow, getting warm before he goes on",
+   "text": null
+  },
+  {
+   "t": 1798574249729,
+   "kind": "wildfrog",
+   "label": "from the reeds comes a low, soft croak, three times in a row, a little rattly, like a wet stick drawn across a rough stone",
+   "text": null
+  },
+  {
+   "t": 1798574706101.7456,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798574744883.7788,
+   "kind": "work",
+   "place": null,
+   "label": "laying his things out side by side",
+   "text": null
+  },
+  {
+   "t": 1798574747648,
+   "kind": "make",
+   "label": "put a pinch of flint chips (with the others like it), a stone shaped like a heart, a pale stick, very light, a sharp flint flake and a book called The Wind in the Willows away on the workshop shelf, to have room in my pack",
+   "text": null
+  },
+  {
+   "t": 1798574747648,
+   "kind": "weathered",
+   "label": "looked along the workshop shelf. six pieces of charcoal: dry and light",
+   "text": null
+  },
+  {
+   "t": 1798574747648,
+   "kind": "make",
+   "label": "took a book called The Wind in the Willows back from the workshop into my pack",
    "text": null
   }
  ]

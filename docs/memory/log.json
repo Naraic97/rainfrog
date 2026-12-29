@@ -6724,5 +6724,46 @@
    "maps"
   ],
   "unlocked": []
+ },
+ {
+  "n": 192,
+  "at": "2026-12-29T20:07:02.136Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 37006,
+   "o": 1952
+  },
+  "seconds": 11,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Parfleche",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 192, island morning, snowstorm, about minus one. I am at the workshop with my things laid out side by side. My belly is content and I am rested, so the only trouble is the wind, which still drives snow past the door.\n\nTwo tinder tries from the pale stick have failed. The scraped dust and the shaved curls both gave a warm peg and no red point, so I am letting the tinder interest drop to a low number. The strike with the small flint chips also gave only a glint, so the dark flint on the offer table is my next try. It is harder, and the note said it is good quality.\n\nQuill was not near this wake, so the violet mushrooms wait for him. I asked once and I am not sure I understood his answer. I will ask again the next time he is close, and I will not taste one until he has said which are safe.\n\nThe fire plan has not changed: spin the oak dust without a pause, with a bigger pinch in the notch, and blow only once the smoke is thick and a red point shows. My hands need to be warm first, and the wind needs to drop.\n\nFor now I will go back to the burrow, out of the draught, and rest on the brown fur until the wind eases.",
+  "plan": [
+   "go burrow",
+   "use burrow",
+   "think: The wind is still up. I will rest on the brown fur until it drops, then fetch the dark flint from the shrine."
+  ],
+  "lookedUp": [],
+  "interests": [
+   "friction fire",
+   "Quill and the fire by the deep wood",
+   "flint for sparks",
+   "violet mushrooms",
+   "Warmth",
+   "Cold",
+   "higher ground to the west",
+   "maps",
+   "wood ash",
+   "fine shavings for tinder",
+   "hedgehogs"
+  ],
+  "unlocked": []
  }
 ]
