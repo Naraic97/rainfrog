@@ -27,6 +27,9 @@ export function noteThought(h, { sizes, text, why, quiet }, now) {
 export const forget = () => { before = null; };
 export function noteHabit(h, what, now) { const d = today(h, dayOf(now)); d.habit = { ...(d.habit || {}) }; add(d.habit, what); }
 
+// which allowances were spent, and at what time of the day they first were
+export function noteWaits(h, held, now) { const on = Object.keys(held).filter((k) => held[k]); if (!on.length) return; const d = today(h, dayOf(now)); d.held = { ...(d.held || {}) }; for (const k of on) d.held[k] ||= now; }
+
 // what set this thought off, said in the order that shouldThink asks. Only for the record
 export const whyOf = ({ note, shut, alarm, place, now, due, here }) => (note ? 'a note' : shut ? 'a book shut' : alarm ? 'the heron' : here ? 'got where he was going' : now < due ? 'nothing left to do' : place ? 'a new place' : 'the set time');
 // goings-on that are only his feet, the weather or his own plan going on: nothing to think about in themselves

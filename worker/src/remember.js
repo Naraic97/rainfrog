@@ -1,5 +1,6 @@
 // What comes back to him. He keeps far more than he can have in his head at once: the last few things he found out are always there, and older ones return when something
 // in front of him or on his mind has to do with them. They are his own words from the time, and nothing is added to them.
+import { pagesInMind } from './tomind.js';
 import { READ_BEFORE } from './readbefore.js';
 const SMALL = new Set('about after again along also another anything around back because been before being below beside between both came come could does doing down each either even ever every from found gave give goes going have here hold holds into itself just keep kept know last left like little long look looked made make many more most much near never next nothing once only other over rather same seem seen should small some something still take than that their them then there these they thing things this those through time together tried trying under until very want wanted well were what when where whether which while will with without would your hand hands'.split(' '));
 export const stems = (s) => new Set(String(s || '').toLowerCase().replace(/[^a-z ]+/g, ' ').split(/\s+/).filter((w) => w.length > 3 && !SMALL.has(w)).map((w) => w.replace(/(?:ings?|ies|es|s|ed)$/, '').slice(0, 7)).filter((w) => w.length > 2));
@@ -39,9 +40,10 @@ export function readList(m) {
   }
   return !first && R === m.read ? m : { ...m, read: [...R].sort((a, b) => a.at - b.at).slice(-KEEP_READ) };
 }
-export function readLines(sim, m, now, held = []) {
+export function readLines(sim, m, now, held = [], mind = null) {
   const R = m.read || []; if (!R.length) return []; const cue = cueOf(sim, m), wt = weights(R.map((r) => r.title)), back = R.filter((r) => r.gist && !(m.browsed || []).slice(-2).some((b) => same(b.title, r.title)) && !held.some((l) => l.text.startsWith(r.title))).map((r) => [score(`${r.title} ${r.title}`, cue, wt) + score(r.gist, cue, () => 0.2), r]).filter(([s]) => s >= 0.9).sort((a, b) => b[0] - a[0]).slice(0, 2).map(([, r]) => r);
-  return [`Every page you have opened at the cafe so far: ${R.map((r) => `${r.title}${r.times > 1 ? ` (${r.times} times)` : ''}`).join('; ')}. They are all still there, and any of them can be opened again.`, ...(back.length ? [`Something you read once that comes back to you now:\n${back.map((r) => `- ${r.title}: ${r.gist}`).join('\n')}`] : [])];
+  const P = pagesInMind(R, mind);
+  return [`${P.more ? 'Pages you have opened at the cafe, the latest and those you are put in mind of' : 'Every page you have opened at the cafe so far'}: ${P.told.map((r) => `${r.title}${r.times > 1 ? ` (${r.times} times)` : ''}`).join('; ')}${P.more ? `; and ${P.more} more, whose names you see again when you are at the cafe` : ''}. They are all still there, and any of them can be opened again.`, ...(back.length ? [`Something you read once that comes back to you now:\n${back.map((r) => `- ${r.title}: ${r.gist}`).join('\n')}`] : [])];
 }
 
 // ---- what he has set aside to see what comes of it ----  it is where he put it, and it takes the time it takes

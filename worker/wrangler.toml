@@ -12,6 +12,10 @@ MAX_THINKS_PER_DAY = "120"
 # with nothing left to do and nothing new, how soon he thinks again (4 when something has just happened); and the least time between two of Quill's thoughts (his deeds go on every 8)
 IDLE_THINK_EVERY_MIN = "8"
 QUILL_THINK_EVERY_MIN = "12"
+# when nothing has come of anything and his last two thoughts said the same, the most minutes he lets it be before he thinks again. "0" is off. 15 is Ciaran's choice (29 December 2026): a little longer than the usual 8 to 12, and not 20
+QUIET_THINK_MAX_MIN = "15"
+# dollars a day for each kind of asking (worker/src/budget.js). Once spent, drawings of things wait for the next day, the bench goes by habit, and thoughts come further apart. Notes, talks, tries and his own pictures never wait. 0 means no limit
+DAILY_BUDGETS = '{"day":1.00,"drawings":0.30,"bench":0.02,"quill":0.15,"thoughts":0.40}'
 # "1" writes one line to the Worker's log for each of Mizzle's thoughts: how long each part of the asking was, never what it said. Anything else is off
 PROMPT_PROFILE = "1"
 # Private retirement archive: opt in to store old versions of selected histories; no recall or prompt changes.

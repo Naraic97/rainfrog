@@ -18,7 +18,8 @@ import { journeyPublic } from './journey.js';
 import { folkTalk } from './minds.js';
 import { leaner } from './lean.js';
 import { run, runAsync, mend, fit } from './steady.js';
-import { noteStore, noteArchive, noteReindex, noteBackfill, noteRecall } from './gauge.js';
+import { noteStore, noteArchive, noteReindex, noteBackfill, noteRecall, noteWaits } from './gauge.js';
+import { waits, unasked, longer } from './budget.js';
 import { memoryArchive } from './memoryarchive.js';
 import { recall, epochOf } from './memoryrecall.js';
 import { reindexStep } from './memoryreindex.js';
@@ -101,7 +102,8 @@ export class Frog {
       const err = await dispatchWake(this.env);
       m = { ...m, lastDispatchAt: now, wakeDispatch: { at: now, error: err } };
     }
-    const cfg = { maxPerDay: Number(this.env.MAX_THINKS_PER_DAY) || 120, idleEvery: this.env.IDLE_THINK_EVERY_MIN };
+    const held = waits(HEALTH, this.env, now); noteWaits(HEALTH, held, now); // whose allowance for today is spent (budget.js)
+    const cfg = { maxPerDay: Number(this.env.MAX_THINKS_PER_DAY) || 120, idleEvery: held.thoughts ? longer(this.env.IDLE_THINK_EVERY_MIN, 4) : this.env.IDLE_THINK_EVERY_MIN, quietMax: this.env.QUIET_THINK_MAX_MIN };
     if (allowThink && (this.env.GEMINI_API_KEY || this.env.ANTHROPIC_API_KEY) && shouldThink(sim, m, now, cfg)) {
       const base = this.env.PAGES_BASE;
       const [interests, found, journal, sightFile] = await Promise.all([
@@ -120,7 +122,7 @@ export class Frog {
       ({ sim, m } = run({ sim, m }, 'body', now, (x, y) => tick(x, y, Date.now(), wake)));
     }
     archive.observe(m);
-    const env = this.env, slot = async (name, fn) => { ({ sim, m } = await runAsync({ sim, m }, name, now, fn)); archive.observe(m); };
+    const env = this.env, drawEnv = held.drawings ? unasked(env) : env, quillEnv = held.quill ? { ...env, QUILL_THINK_EVERY_MIN: longer(env.QUILL_THINK_EVERY_MIN, 8) } : env, slot = async (name, fn) => { ({ sim, m } = await runAsync({ sim, m }, name, now, fn)); archive.observe(m); };
     if (allowThink) await slot('trying', (a, b) => tryStep(a, b, now, env));
     await slot('art weather', (a, b) => artWeather(b, now));
     if (allowThink) await slot('looking back', (a, b) => lookBack(a, b, now, env, ask));
@@ -138,15 +140,15 @@ export class Frog {
     await slot('radio', (a, b) => radioStep(a, b, now, env));
     if (allowThink) await slot('radio end', (a, b) => followEnd(a, b, now, env));
     await slot('wild frog', (a, b) => wildFrogStep(a, b, now));
-    await slot('workshop', (a, b) => workshopStep(a, b, now, env));
+    await slot('workshop', (a, b) => workshopStep(a, b, now, env, undefined, held.bench));
     if (allowThink) {
-      await slot('models', (a, b) => modelStep(b, now, env)); await slot('own designs', (a, b) => designOwnStep(b, now, env)); await slot('hand things', (a, b) => handThingStep(b, now, env));
-      await slot('building', (a, b) => buildStep(b, now, env)); await slot('shrine', (a, b) => shrineStep(a, b, now, env));
+      await slot('models', (a, b) => modelStep(b, now, drawEnv)); await slot('own designs', (a, b) => designOwnStep(b, now, drawEnv)); await slot('hand things', (a, b) => handThingStep(b, now, drawEnv));
+      await slot('building', (a, b) => buildStep(b, now, drawEnv)); await slot('shrine', (a, b) => shrineStep(a, b, now, env));
     }
     // the hedgehog has thoughts of its own, and when it visits they really talk
     await slot('quill home', (a, b) => quillHomeStep(b, now));
     await slot('quill visit', (a, b) => quillVisitStep(a, b, now));
-    if (allowThink) for (const [name, fn] of [['quill reply', quillReply], ['quill watch', quillWatch], ['quill read', quillRead], ['quill decide', quillDecide], ['quill reflect', quillReflect], ['quill think', quillThink], ['quill talk', quillTalk]]) await slot(name, (a, b) => fn(a, b, now, env));
+    if (allowThink) for (const [name, fn] of [['quill reply', quillReply], ['quill watch', quillWatch], ['quill read', quillRead], ['quill decide', quillDecide], ['quill reflect', quillReflect], ['quill think', quillThink], ['quill talk', quillTalk]]) await slot(name, (a, b) => fn(a, b, now, quillEnv));
     // the others who come by have minds of their own as well, and talk when he goes over to them
     if (allowThink) await slot('folk talk', (a, b) => folkTalk(a, b, now, env));
     // at the end of each island day it writes a few lines in its diary

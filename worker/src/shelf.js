@@ -1,3 +1,4 @@
+import { radioInMind } from './tomind.js';
 import { roomOf } from './sewing.js';
 import { joinTold, cold } from './benchtrue.js';
 import { atOf } from './bedding.js';
@@ -217,8 +218,10 @@ export const portionsLeft = (it) => (isCoal(it) ? bitsOf(it) : isLot(it) ? Math.
 
 // things of which the very same would be said are said once, with the id of each
 const alike = (l) => { const by = new Map(); for (const [id, t] of l) by.set(t, [...(by.get(t) || []), `[${id}]`]); return [...by].map(([t, ids]) => `${ids.join(' ')} ${ids.length > 1 ? `${ids.length} of them: ` : ''}${t}`); };
+const DIAL = 'The radio has a dial with numbers round it, and four marks you can switch between: LW, MW, FM and SW. A number and a mark together are one spot on the dial. At some spots there are voices, at some there is music, and between them only hiss. Each place that sends out sound has a name, called a station. Now and then a station plays people talking about things that happen, how things are done, or what they think.';
 // focus (belongings.js): which things are told of in full. Without it all of them are
-export function promptLines(m, now, focus = null) {
+export function promptLines(m, now, focus = null, mind = null) {
+  const dial = radioInMind(mind);
   const out = [];
   const w = m.workshop;
   if (w) {
@@ -241,8 +244,8 @@ export function promptLines(m, now, focus = null) {
   const fav = favouritesOf(r).map((b) => BANDS[b].name);
   out.push(`Your radio (use radio) ${LEVEL_WORDS[lvl - 1]}.${fav.length ? ` You keep coming back to: ${fav.join(', ')}.` : ''}`);
   // the marks on the radio itself, which he can see. A note that names a spot on it is recognised as one
-  out.push('The radio has a dial with numbers round it, and four marks you can switch between: LW, MW, FM and SW. A number and a mark together are one spot on the dial. At some spots there are voices, at some there is music, and between them only hiss. Each place that sends out sound has a name, called a station. Now and then a station plays people talking about things that happen, how things are done, or what they think.');
-  { const spots = (m.gifts || []).filter((g) => !g.toQuill && now - (g.at || 0) < 24 * 3600_000).flatMap((g) => frequenciesIn(g.text)); const tuned = new Set(((m.radio && m.radio.log) || []).filter((e) => e.wave).map((e) => `${e.wave}${e.freq}`)); const fresh = [...new Map(spots.map((f) => [`${f.wave}${f.freq}`, f])).values()].filter((f) => !tuned.has(`${f.wave}${f.freq}`)).slice(0, 3); if (fresh.length) out.push(`Someone wrote you ${fresh.map((f) => `${f.freq} ${f.wave}`).join(' and ')}: that is a spot on your radio's dial. You have not turned to it yet. When you next use the radio you could.`); }
+  if (dial) out.push(DIAL);
+  { const spots = (m.gifts || []).filter((g) => !g.toQuill && now - (g.at || 0) < 24 * 3600_000).flatMap((g) => frequenciesIn(g.text)); const tuned = new Set(((m.radio && m.radio.log) || []).filter((e) => e.wave).map((e) => `${e.wave}${e.freq}`)); const fresh = [...new Map(spots.map((f) => [`${f.wave}${f.freq}`, f])).values()].filter((f) => !tuned.has(`${f.wave}${f.freq}`)).slice(0, 3); if (fresh.length && !dial) out.push(DIAL); if (fresh.length) out.push(`Someone wrote you ${fresh.map((f) => `${f.freq} ${f.wave}`).join(' and ')}: that is a spot on your radio's dial. You have not turned to it yet. When you next use the radio you could.`); }
   if (m.peeped && now - m.peeped < 6 * 3600_000) out.push('You have just found out that you can make a sound: a little peep came out of you when you spoke, and it surprised you. You can learn to make richer calls as you get better at anything to do with sound.');
   const carried = w && w.items.find((i) => i.button && i.where === 'carried' && !i.worn);
   if (carried) out.push('In your pocket you carry the rain frog sound button, left for you at the shrine. A label on it says it plays a rain frog in the wild. You can press it whenever you like (the PRESS block).');
@@ -252,7 +255,7 @@ export function promptLines(m, now, focus = null) {
   const heard = ((m.radio && m.radio.log) || []).filter((e) => e.station).slice(-3).map((e) => `${e.title && e.title !== e.station ? e.title + ' on ' : ''}${e.station}${e.country ? ` (from ${e.country})` : ''}`);
   if (heard.length) out.push(`On your radio lately you heard: ${heard.join('; ')}.`);
   const lastHeard = ((m.radio && m.radio.log) || []).filter((e) => e.heard).at(-1);
-  if (lastHeard) out.push(`The last thing you really listened to on it (${lastHeard.station || 'a station'}): ${lastHeard.heard}`);
+  if (lastHeard && (dial || now - (lastHeard.at || lastHeard.t || 0) < 3 * 3600_000)) out.push(`The last thing you really listened to on it (${lastHeard.station || 'a station'}): ${lastHeard.heard}`);
   const shows = (m.radio && m.radio.shows) || [];
   if (shows.length && (m.radio.listens || 0) >= LEVEL_AT[5]) out.push(`Your radio is set to play ${shows.map((s) => `${s.title} around ${String(s.hour).padStart(2, '0')}:00`).join(', ')}, and you go over to hear it.`);
   const heardCalls = (m.heard || []).filter((h) => !focus || !h.desc).slice(-2).map((h) => `${h.what}${h.desc ? `: ${h.desc}` : ' (you could not put it into words)'}`);

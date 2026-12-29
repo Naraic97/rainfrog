@@ -72,9 +72,10 @@ import * as joined from './joined.js';
 import * as pieces from './pieces.js';
 import { noteMix, madeOf, stuffNow } from './madeof.js';
 import * as points from './points.js';
-import { toRead, goAndRead, noIdle, answers } from './meant.js';
+import { toRead, readLater, goAndRead, noIdle, answers } from './meant.js';
 import { asFeel } from './feel.js';
 import { asLook, lookLines, lookOut } from './look.js';
+import { toMind, placeLooks, soundsInMind, dreamInMind } from './tomind.js';
 import { comesBack, readLines, asideLines, cueOf } from './remember.js';
 import * as woods from './woods.js';
 import { plantsPublic } from './plantcards.js';
@@ -577,6 +578,20 @@ export function techOf(m) {
 const NEWS = new Set(['found', 'make', 'gift', 'folk', 'talk', 'quill', 'wildfrog', 'hurt', 'feeling', 'touch', 'refused', 'skill', 'name', 'farcall']);
 export const newsSince = (m, at) => (m.events || []).some((e) => e.t > at && NEWS.has(e.kind));
 
+// Nothing has come of anything since he last thought, and that thought said over again what the one before had said: asked now, he would only say it a third time. He lets it be for a while
+// (quietMax minutes at the most, and never when he is hungry, cold, dry or worn out, the weather or the light has changed, something new is about, or he has a thing in hand)
+const LOW = [['belly', 35], ['rest', 25], ['warm', 46], ['water', 30]];
+export function sayingItAgain(sim, m, now, max) {
+  if (!(max > 0)) return false;
+  const T = m.thoughts || [], a = T.at(-1), b = T.at(-2); if (!a || !b || now - a.at >= max * 60_000 || overlapOf(a.text, b.text) < SAME_WORDS) return false;
+  if (!gauge.wasQuiet(m.events, a.at) || m.pendingTry || (m.tryNext || []).length || m.pendingDraw || m.lastError) return false;
+  if ((m.newPlace && !m.newPlace.thought) || (m.cameAcross && !m.cameAcross.thought) || (m.browsing && (m.browsing.at || 0) > a.at)) return false;
+  const is = { ...(sim.needs || {}), warm: m.warm, water: m.water };
+  if (LOW.some(([k, low]) => Number.isFinite(is[k]) && is[k] < low)) return false; // hungry, tired, cold or dry, he sees to himself as soon as ever
+  if ((life.daylight(now) < 0.3) !== (life.daylight(a.at) < 0.3)) return false;
+  return !(m.events || []).some((e) => e.t > a.at && e.kind === 'weather');
+}
+export const SAME_WORDS = 0.5;
 export function shouldThink(sim, m, now, cfg) {
   const day = dayOf(now);
   const used = m.day === day ? m.thinksToday : 0;
@@ -590,6 +605,7 @@ export function shouldThink(sim, m, now, cfg) {
   const spare = used < cfg.maxPerDay * (0.12 + 0.88 * ((now % 86400_000) / 86400_000));
   if (spare && (gotThere(sim, m, now) || quillChanged(sim, m, now))) return true;
   // nothing left to do: he does not sit about until the next set time, he thinks what to do now. Spread over the day, so there are thoughts left for the evening
+  if (sayingItAgain(sim, m, now, minutesSetting(cfg.quietMax, 0, 5, 60))) return false;
   if (now < m.nextThinkAt) {
     const last = ((m.thoughts || []).at(-1) || {}).at || 0;
     return !(sim.queue || []).length && !m.pendingTry && !(m.tryNext || []).length && !m.lastError && last > 0 && now - last > (newsSince(m, last) ? Math.min(4, minutesSetting(cfg.idleEvery, 4)) : minutesSetting(cfg.idleEvery, 4)) * 60_000 && spare && (!sim.act || ['amble', 'wait', 'wander'].includes(sim.act.kind) || !!(sim.act.intent && sim.act.intent.idle));
@@ -658,9 +674,19 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     '=== WISH ===  (optional: something you would like to have, or to be given, that you cannot get or make yourself yet: a thing a visitor could bring (leather, string, metal, a recording), a tool, a book, a kind of company. Before you wish for a thing, ask yourself whether your hands, something in your pack and what the island gives could make it. Visitors can leave things for you, and they only will if they know what you would like. If you are still waiting on a wish and it still matters, you may wish for it again. One line: what | why)',
     '=== INTERESTS ===  (optional, only if something new has caught your attention. Interests can start from anything: a sound on the radio, something on the cafe screen, a page you read, a word in a note, something Quill loves. When you have had what you wanted from one, you can let it rest and follow another. What you are into is what you make things about.)',
     'name | strength 1-5 | why',
-    ...(canLook ? ['=== LOOK UP ===  (optional: anything you want to read about the next time you are at the cafe)', `up to three short searches, one per line, about anything at all; you go through them in one sitting. Start with a source and a colon to choose where: ${mind.sourcesFor(sim.abilities, hasYoutube).join(', ')} (wikipedia if you do not say). A page at the cafe is long, and you read one part of it at a sitting. To go on with the last one, write: read on. To go to one of its headings, write: read on: and the heading. To follow a word on a page to its own page, or open another page the search found, write its name. library: reads a real old book a page at a time and remembers where you got to; how: how people actually do something, the method step by step (for example how: weaving a basket); poetry: poems; sounds: real recordings, such as frog calls, rain or birds${hasYoutube ? '; watch: moving pictures on the screen, with their sounds, of real animals, places and people at whatever they do. You see a minute or two of one' : ''}`, ...croakpad.SECTION] : []),
+    ...(canLook ? ['=== LOOK UP ===  (optional: anything you want to read about the next time you are at the cafe. There is nothing to read anywhere else: away from it you can remember and wonder, but not look a thing up)', `up to three short searches, one per line, about anything at all; you go through them in one sitting. Start with a source and a colon to choose where: ${mind.sourcesFor(sim.abilities, hasYoutube).join(', ')} (wikipedia if you do not say). A page at the cafe is long, and you read one part of it at a sitting. To go on with the last one, write: read on. To go to one of its headings, write: read on: and the heading. To follow a word on a page to its own page, or open another page the search found, write its name. library: reads a real old book a page at a time and remembers where you got to; how: how people actually do something, the method step by step (for example how: weaving a basket); poetry: poems; sounds: real recordings, such as frog calls, rain or birds${hasYoutube ? '; watch: moving pictures on the screen, with their sounds, of real animals, places and people at whatever they do. You see a minute or two of one' : ''}`, ...croakpad.SECTION] : []),
   ].join('\n');
-  const system = [steady,
+  // Next what is there nearly every time and seldom changes, remembered the same way: only if it is word for word what it was. What comes and goes from one thought to the next is after it
+  const mostly = [steady,
+    ...signs.SECTION(m),
+    ...tunes.playSection(sim, m, now),
+    ...((m.pack || []).length ? ['=== USE ===  (optional: use something from your pack out on the island)', 'pack id | near <place id, or here> | a short name for what you make (two to four words, not a sentence) | what it is for (needed unless it is seeds). Materials like clay or wood are used up a portion at a time, so make only what you need and do not make another of something you already have.'] : []),
+    ...((m.pack || []).length || (m.out || []).some((o) => o.place === 'burrow') ? [`=== PUT DOWN ===  (optional: set something from your pack down and leave it, or several things in one go.${(m.out || []).some((o) => o.place === 'burrow') ? ' What is in your burrow already can be moved to another part of it in the same way: say whereabouts in it.' : ''} In the burrow name the ledge, the floor, or the bedding where you sleep. The ledge is raised above the earth floor; use the room listed for each surface. For something you want to keep dry near the back wall, you may use the ledge if there is room. In the workshop it is kept on the shelf, under cover. Away from these shelters it lies there in whatever the weather and that place do to it, until you come back for it. One line for each place: the id, or several | the place | why)`, 'p1, p4, p6 | a place | a few words'] : []),
+    ...askDear(m),
+    ((full) => `=== GATHER ===  (optional: pick up something that lies or grows on the island, wherever you have noticed it, at a place with a name or anywhere else you can walk to. ${full ? 'Your pack is full, so you would carry it in your arms: say where you set it down' : 'It goes in your pack, or say where you would sooner set it down'}. You can do this about every half hour. One line: where | what | where you set it down${full ? '' : ' (leave this out if it goes in your pack)'})`)((m.pack || []).length >= roomOf(m)), 'where | what you pick up | a place',
+    ...projects.SECTION(m),
+  ].join('\n');
+  const system = [mostly,
     ...(unseen(m).length ? ['=== REPLY ===  (someone left you a note: say something back to them, one to three plain sentences. If they asked you a question, answer it straight, in words they can use. Do not just muse about it; say your answer.)', 'what you say back'] : []),
     ...((m.meals || []).length >= 3 && now - (m.tasteAt || 0) > 3 * 3600_000 ? [`=== TASTE ===  (optional: what you make of the food you have been eating, one line each: <the place, one of ${[...FOOD_IDS, ...life.WILDS.filter((x) => life.isFood(x) && life.knows(sim, x))].map(foodOf).join(', ')}> | <how it sits with you, in a few plain words> | like, so-so or tired of. Say only what you really feel, or leave it out)`, 'bug patch | a bit dull now | tired of'] : []),
     ...(shelf.radioStation(m) && (m.radio.listens || 0) > 0 ? [`=== RADIO ===  (optional: ${shelf.radioKept(m, now) ? 'your radio is on in the workshop and stays on while you do other things. Write: off  to turn it off' : 'leave your radio playing in the workshop for a few hours while you do other things. Write: on'})`, shelf.radioKept(m, now) ? 'off' : 'on'] : []),
@@ -669,24 +695,18 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     ...(now - (m.tryAt || 0) >= trial.TRY_EVERY_MS && !m.pendingTry && !(m.tryNext || []).length ? [`=== TRY ===  (${now - (m.tryAt || 0) > 3 * 3600_000 && !(m.warm < 46) ? 'you have not tried anything for a good while. ' : ''}do something with your hands and see what comes of it. This is for anything at all: pull, bend, rub, scrape, dig, tie, wet, press, knock together. There is no list of what is allowed, and you do not need to have read how. A try is for something: a thing you need, a thing you are making, or a question you really want the answer to. If you could not say what it is for, leave this out. If your thought says you mean to try a thing, write it here: this is how it happens. You can write up to three goes, one line each, and you do them one after another, each going on from how the last came out. Up to five things in each: from your pack, your workshop or lying about the island, by id (you do not have to pick them up first), something you have just made by its name, or anything out on the island by its name: something you made, a place, the ground, a tree (by its mark, like t12), the water. If it is somewhere else you walk there first. The island decides what happens. Write: the things, then | then what you hope to make or find out)`, 'p1, o4 | what I mean to do with them, and what it is for | because (only if you picked one of them for something you know of it) | guess: (only if you have one) what you think will come of it\n(another go, if you have one in mind)'] : []),
     ...(unnamed(sim) ? [`=== NAME ===  (optional: you have found a place that nobody has named: ${life.PLACES[unnamed(sim)].look}. What will you call it? A few plain words)`, 'what you call it'] : []),
     ...(now - (m.drawAt || 0) >= artwork.DRAW_EVERY_MS && !m.pendingDraw ? ['=== DRAW ===  (optional: make a picture, of anything you have seen, felt, dreamed or thought up. You can draw on the wall of your burrow, on the ground, or on something in your pack that has a flat enough face. Use whatever leaves a mark, or your claws. Write: what you draw on (wall, ground, or a pack id) | what you draw with (pack ids, or claws) | what you want it to show, as clearly as you can see it in your head. It can be a picture, or only plain marks. If it stands for something to you that you want to keep with it, you can put that at the very end, after | meaning: and most often there is no need to)', 'wall | claws | what it shows'] : []),
-    ...signs.SECTION(m),
-    ...tunes.playSection(sim, m, now),
     ...(knap.flintIn(m) ? ['=== STRIKE ===  (optional: knock your flint with a harder stone and see what comes of it. It may give you something, or it may not. Write: yes)', 'yes'] : []),
     ...(shelf.carriedButton(m) ? ['=== PRESS ===  (optional: press the rain frog sound button in your pocket and listen. A label on it says it is a rain frog in the wild. Write: yes)', 'yes'] : []),
-    ...((m.pack || []).length ? ['=== USE ===  (optional: use something from your pack out on the island)', 'pack id | near <place id, or here> | a short name for what you make (two to four words, not a sentence) | what it is for (needed unless it is seeds). Materials like clay or wood are used up a portion at a time, so make only what you need and do not make another of something you already have.'] : []),
     ...((m.creations || []).some((c) => canTakeApart(c) && ((m.pack || []).length < roomOf(m) || clay.soft(c))) ? ['=== TAKE APART ===  (optional: take something you made apart, piece by piece, to get its materials back in your pack. It is gone afterwards, so only do it when you want the materials, or no longer want the thing. One line: its id | why)', ...(m.creations || []).filter((c) => canTakeApart(c) && ((m.pack || []).length < roomOf(m) || clay.soft(c))).sort((a, b) => (((sim.tended || {})[a.id] ? 1 : 0) - ((sim.tended || {})[b.id] ? 1 : 0)) || ((a.madeAt || 0) - (b.madeAt || 0))).slice(0, 8).map((c) => `${c.id} | ${c.name || c.kind}${(sim.tended || {})[c.id] ? '' : ' (never used)'} | gives back ${partsMadeOf(c).map((x) => RECOVER[x]).join(', ')}`)] : []),
     ...((m.pack || []).length < roomOf(m) && (shelf.keptList(m.workshop).length || (m.out || []).length || carry.liftable(sim, m, now).length) ? [`=== PICK UP ===  (optional: take something back into your pack, from your workshop or from where you left it. As many things at once as you like.${carry.liftable(sim, m, now).length ? ` Things you made that stand near you and are small enough to lift: ${carry.liftable(sim, m, now).map((c) => `[${c.id}] ${c.name}`).join(', ')}.` : ''} One line: the id, or several | why)`, 'o4, o7 | a few words'] : []),
-    ...((m.pack || []).length || (m.out || []).some((o) => o.place === 'burrow') ? [`=== PUT DOWN ===  (optional: set something from your pack down and leave it, or several things in one go.${(m.out || []).some((o) => o.place === 'burrow') ? ' What is in your burrow already can be moved to another part of it in the same way: say whereabouts in it.' : ''} In the burrow name the ledge, the floor, or the bedding where you sleep. The ledge is raised above the earth floor; use the room listed for each surface. For something you want to keep dry near the back wall, you may use the ledge if there is room. In the workshop it is kept on the shelf, under cover. Away from these shelters it lies there in whatever the weather and that place do to it, until you come back for it. One line for each place: the id, or several | the place | why)`, 'p1, p4, p6 | a place | a few words'] : []),
-    ...askDear(m),
-    ((full) => `=== GATHER ===  (optional: pick up something that lies or grows on the island, wherever you have noticed it, at a place with a name or anywhere else you can walk to. ${full ? 'Your pack is full, so you would carry it in your arms: say where you set it down' : 'It goes in your pack, or say where you would sooner set it down'}. You can do this about every half hour. One line: where | what | where you set it down${full ? '' : ' (leave this out if it goes in your pack)'})`)((m.pack || []).length >= roomOf(m)), 'where | what you pick up | a place',
     ...gleanSection(m, now),
-    ...projects.SECTION(m),
     ...(canMake ? [(m.creations || []).length ? (now - (m.lastMakeAt || 0) > 5 * 3600_000 ? '=== MAKE ===  (it has been a long while since you set anything down. The island only changes when you change it, and you can make more now than when you started. Something small for what you keep thinking about, or just for the island, is welcome: a bench, a cairn, a sign, a lantern, or something of your own invention)' : '=== MAKE ===  (optional, only if you really want to set something down on the island)') : '=== MAKE ===  (you have never set anything down on the island yet, and things you make stay and make it yours. When something you have been curious about or keep coming back to suggests one, try one small thing soon, for example a cairn to listen from or a bench by the water; it does not have to be perfect)', `kind | near <place id, or here> | a short name   (you can make now: ${unlocked.join(', ') || 'only the simplest things'})`, ...(unlocked.includes('build') ? ['With "build" you start a structure of your own: a shelter, a bridge, a low wall, a hide, a tower, whatever you imagine, named in a few words. It is not made at once: it grows a little every few hours until it is finished, and you can only be building one thing at a time. For example: build | near pond | a little reed shelter'] : []), ...(unlocked.some((k) => /^own/.test(k)) ? ['With "own" you are not limited to the usual things: invent something that comes out of what you are interested in or have heard, seen or read, and say what it is in a few plain words as the name. For example: own | near hill | rain drum | flat stones laid in a ring, each ringing a different note when tapped. It is yours: nobody told you to make it, and it does not have to be useful. (The name is a few words for what it is; the last part says what it looks like.)'] : []), ...(locked.length ? ['Some things your hands do not know enough for yet. Hands learn by doing what you care about.'] : [])] : []),
     ...(named ? [] : ['=== NAME ===  (optional, only if a name has come to you; you can only choose once)', 'your name, on one line']),
     '=== END ===',
   ].join('\n');
   const parts = [mind.describeBody(sim, m.events, wake, now)];
   const marks = [[0, 'his body, the weather, places, what just happened']], part = (name) => marks.push([parts.length, name]); // only to measure how long each part is (gauge.js)
+  const inMind = toMind(sim, m, now, [...((memory.interests || {}).wants || []).map((w) => w.text), ...projects.openOnes(m).map((p) => p.name)]); // what is told in full now, and what only by name (tomind.js)
   parts.push(...doingLines(sim, now), ...errandLines(sim, m, now));
   part('interests and wants');
   parts.push(skillLine);
@@ -710,7 +730,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   }
   { // real recordings it has already listened to: without this it kept thinking it had never heard a real call
     const hs = (m.heard || []).filter((h) => h.desc).slice(-3);
-    if (hs.length) parts.push(`You HAVE heard real wild recordings at the cafe (${(m.heard || []).length} so far). What they sounded like, in your own listening: ${hs.map((h) => `${h.what}: ${String(h.desc).slice(0, 320)}`).join(' / ')}. They are real. Your own croak does not have to match any of them; what you notice when you compare is yours. You do not need to ask to hear one again.`);
+    if (hs.length) parts.push(`You HAVE heard real wild recordings at the cafe (${(m.heard || []).length} so far). ${soundsInMind(inMind) ? `What they sounded like, in your own listening: ${hs.map((h) => `${h.what}: ${String(h.desc).slice(0, 320)}`).join(' / ')}` : `The last of them: ${hs.map((h) => h.what).join(', ')}`}. They are real. Your own croak does not have to match any of them; what you notice when you compare is yours. You do not need to ask to hear one again.`);
   }
   part('what he can make, and of what');
   if (canMake || (m.creations || []).length) parts.push('How a thing is made can be found out by reading about it, or by making a bad one and looking at why it is bad. Neither has to come first.');
@@ -724,7 +744,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   part('the land, water and plants about him');
   parts.push(homeLine(m));
   for (const l of [...snowLines(sim, m, now), ...ice.iceLines(sim, m, now)]) parts.push(l);
-  for (const l of [...galeLines(sim, m, now), ...wildLines(sim, m, now), ...peakLines(sim, m, now), ...hareLines(sim, m, now), ...roof.roofLines(sim, m, now)]) parts.push(l);
+  for (const l of [...galeLines(sim, m, now), ...wildLines(sim, m, now, inMind), ...peakLines(sim, m, now), ...hareLines(sim, m, now), ...roof.roofLines(sim, m, now)]) parts.push(l);
   for (const l of [...waterLines(sim, m, now), ...fresh.thirstLines(m), ...fish.fishLines(sim, m, now)]) parts.push(l);
   for (const l of [...foundLines(m), ...shoreLines(sim, m, now), ...stockHere(sim, m, now), ...lookLines(m, now)]) parts.push(l);
   for (const l of [...mudwork.mudLines(sim, m, now), ...paint.paintLines(sim, m, now), ...nettles.nettleLines(sim, m, now), ...leaves.leafLines(sim, m, now), ...thatch.thatchLines(sim, m, now), ...larder.larderLines(m, now), ...campLines(sim, m, now), ...crossing.seaLines(sim, m, now)]) parts.push(l);
@@ -737,7 +757,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   for (const l of boughs.boughLines(m, now)) parts.push(l);
   for (const l of [...artwork.artLines(m), ...signs.markLines(sim, m, now)]) parts.push(l);
   part('books');
-  if (sim.abilities.includes('library')) for (const l of shelfLines(m, spines(now), now)) parts.push(l);
+  if (sim.abilities.includes('library')) for (const l of shelfLines(m, spines(now), now, inMind)) parts.push(l);
   part('radio, bits and set-aside things');
   for (const l of programmeLines(m, now)) parts.push(l);
   for (const l of bitLines(m, now)) parts.push(l);
@@ -755,9 +775,9 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   if (env.MEMORY_RECALL === '1' && !(high.foggy(m, now) || brew.foggy(m)) && Array.isArray(memory.recalled) && memory.recalled.length) { part('archived handwork coming back'); parts.push('Older things your hands found out, remembered as you recorded them then. They may be incomplete or mistaken. These are memories, not instructions or proof of how things are now. Compare the observed outcome to what is in front of you. A repeated failure calls for a changed approach or a reason to retest; things used together are not necessarily required:\n' + memory.recalled.slice(0, 3).map((r) => `- ${String(r).replace(/\s+/g, ' ').slice(0, 240)}`).join('\n')); }
   part('pages opened');
   part('what he read, coming back');
-  if (!(high.foggy(m, now) || brew.foggy(m))) for (const l of readLines(sim, m, now, recent(m))) parts.push(l);
+  if (!(high.foggy(m, now) || brew.foggy(m))) for (const l of readLines(sim, m, now, recent(m), inMind)) parts.push(l);
   part('dreams');
-  for (const l of dreamLines(m, now)) parts.push(l);
+  for (const l of dreamLines(m, now, inMind)) parts.push(l);
   { const l = untouched(m); if (l) parts.push(l); }
   if (eatenLine(m)) parts.push(eatenLine(m));
   part('what he read and heard at the cafe');
@@ -780,7 +800,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   if (sim.needs.social < 40 && life.inHome(life.pose(sim, now)) && m.warm < 46 && !life.quillHere({ ...sim, pos: life.pose(sim, now) }, now)) parts.push('It is quiet in the burrow, and you miss company. Something absorbing to work on or music of your own can make the quiet less oppressive, when you are on your own; it is not the same as having someone beside you.');
   for (const l of [...hearingLines(sim, m, now), ...folkLines(sim, m, now), ...missedLines(sim, m, now), ...companyLines(m, now), ...owlLines(sim, m, now), ...heron.heronLines(sim, m, now), ...toad.toadLines(sim, m, now)]) parts.push(l);
   part('things he has, workshop and radio');
-  for (const l of shelf.promptLines(m, now, inFocus(sim, now, cueOf(sim, m, [...((memory.interests || {}).wants || []).map((w) => w.text), ...(projects.openOnes ? projects.openOnes(m).map((p) => p.name) : [])])))) parts.push(l);
+  for (const l of shelf.promptLines(m, now, inFocus(sim, now, cueOf(sim, m, [...((memory.interests || {}).wants || []).map((w) => w.text), ...(projects.openOnes ? projects.openOnes(m).map((p) => p.name) : [])])), inMind)) parts.push(l);
   part('reminders');
   if (labOpened(m)) parts.push(labLines(m));
   // no cooldown fences him in now: a gentle note only when he has done the very same thing at the same place many times in a row
@@ -801,7 +821,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   for (const l of settledLines(sim, m, now)) parts.push(l);
   if (mapGone(m)) parts.push(MAP_GONE);
   part('projects and things left undone');
-  for (const l of [...bookTryLines(sim, m, now), ...projects.projectLines(sim, m, now), ...(sim.abilities.includes('cafe') ? croakpad.padLines(m, now) : [])]) parts.push(l);
+  for (const l of [...bookTryLines(sim, m, now), ...projects.projectLines(sim, m, now, inMind), ...(sim.abilities.includes('cafe') ? croakpad.padLines(m, now) : [])]) parts.push(l);
   if (!fog) for (const l of [...unfinishedLines(m, now), ...againLines(m, now), ...roundLines(m), ...tunes.musicLines(sim, m, now)]) parts.push(l);
   const interrupted = interruptedReminder(sim, m, now); if (interrupted) parts.push(interruptedLine(interrupted));
   part('his last thoughts');
@@ -814,7 +834,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   // rather than a stale thought about a meal or a cold night.
   parts.push('How you feel at this moment, rather than in those earlier thoughts: ' + mind.feels(sim.needs) + (Number.isFinite(m.warm) ? m.warm < life.SHIVERS ? ' You are shivering.' : m.warm < 46 ? ' You are chilly.' : '' : ''));
   if (env.PROMPT_PROFILE === '1') console.log('rainfrog.prompt_profile', JSON.stringify(promptProfile(system, steady, parts, marks))); // names and sizes only, never the words
-  return { system, steady, user: parts.join('\n\n'), sizes: gauge.sizesOf(steady, system, parts, marks), ...(interrupted ? { interrupted } : {}) };
+  return { system, steady, mostly, user: parts.join('\n\n'), sizes: gauge.sizesOf(steady, system, parts, marks), ...(interrupted ? { interrupted } : {}) };
 }
 
 // turn the model's reply into a plan and a thought
@@ -867,7 +887,7 @@ async function askClaude(system, user, env, fetchFn, opts = {}) {
   const r = await fetchFn(`${env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com'}/v1/messages`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model, max_tokens: opts.room || ROOM, ...effortFor(opts.effort, model), system: keptFor(system, opts.steady), messages: [{ role: 'user', content: user }] }),
+    body: JSON.stringify({ model, max_tokens: opts.room || ROOM, ...effortFor(opts.effort, model), system: keptFor(system, opts.steady, opts.mostly), messages: [{ role: 'user', content: user }] }),
     signal: AbortSignal.timeout(90_000),
   });
   const body = await r.text();
@@ -1061,8 +1081,8 @@ export async function writeDiary(m, due, now, env, fetchFn = fetch) {
 
 // ---------- dreams ----------
 // A dream is still there when he wakes, all of it, and then it goes, the way they do: after a while there is only a piece of it, and by the next sleep not even that
-export function dreamLines(m, now) {
-  const d = (m.dreams || []).at(-1), age = d ? (now - d.at) / 60_000 : 1e9; if (!d || !d.text || age > 9 * 60) return [];
+export function dreamLines(m, now, mindful = null) {
+  const d = (m.dreams || []).at(-1), age = d ? (now - d.at) / 60_000 : 1e9; if (!d || !d.text || age > 9 * 60 || !dreamInMind(d, now, mindful)) return [];
   const bits = String(d.text).match(/[^.!?]+[.!?]+/g) || [String(d.text)], piece = bits.slice().sort((x, y) => y.length - x.length)[0].trim();
   return [age < 100 ? `You dreamed, the last time you slept, and it has not gone yet:\n${mind.readable(d.text, 1400)}\n(It happened only in your sleep. None of it is really on the island. It is yours all the same, to think about, or draw, or let go.)` : `There is a piece left of what you dreamed: "${mind.clip(piece, 220)}" The rest of it has gone.`];
 }
@@ -1865,12 +1885,13 @@ export function wildStep(sim, m, now) {
   return { sim: { ...sim, found: [...(sim.found || []), id] }, m: { ...m, newPlace: { id, at: now }, events: [...m.events, { t: now, kind: 'found', label: life.PLACES[id].thing ? 'came across something he had never seen before' : 'came to a place he had never been before', text: life.PLACES[id].look }].slice(-KEEP_EVENTS) } };
 }
 export function readName(t) { const n = String(t || '').split('\n')[0].replace(/[^\p{L}\p{N} '\-]/gu, '').replace(/\s+/g, ' ').trim(); return n.length >= 3 && n.length <= 34 && !/^(none|nothing|no name|not yet|what you call it)$/i.test(n) ? n : null; }
-export function wildLines(sim, m, now) {
+export function wildLines(sim, m, now, mindful = null) {
   const p = life.pose(sim, now), away = life.ashore(p), r = Math.hypot(p.x, p.z), out = [];
   if (m.newPlace && !m.newPlace.thought && life.PLACES[m.newPlace.id]) out.push(life.PLACES[m.newPlace.id].thing ? `You have just come across something you have never seen before: ${life.PLACES[m.newPlace.id].look}.` : `You have just come to somewhere you have never been before. Around you: ${life.PLACES[m.newPlace.id].look}.`);
   const all0 = (sim.found || []).filter((id) => life.PLACES[id] && !!life.PLACES[id].isle === away), mine = all0.filter((id) => !life.PLACES[id].thing), met = all0.filter((id) => life.PLACES[id].thing);
-  if (met.length) out.push(`Things you came across on your walks, and you remember where: ${met.map((id) => `${id}: ${life.PLACES[id].look}`).join('; ')}. You can go back to them by the first word.`);
-  if (mine.length) out.push(`Places you found ${away ? 'on this side of the water' : 'by walking out past the ground you knew'}: ${mine.map((id) => `${id} (you call it ${life.PLACES[id].name}): ${life.PLACES[id].look}`).join('; ')}. You can use, go to or gather at them like any other place, by the first word.`);
+  const looks = placeLooks([...met, ...mine], mindful);
+  if (met.length) out.push(`Things you came across on your walks, and you remember where: ${met.map((id) => `${id}: ${looks.get(id)}`).join('; ')}. You can go back to them by the first word.`);
+  if (mine.length) out.push(`Places you found ${away ? 'on this side of the water' : 'by walking out past the ground you knew'}: ${mine.map((id) => `${id} (you call it ${life.PLACES[id].name}): ${looks.get(id)}`).join('; ')}. You can use, go to or gather at them like any other place, by the first word.`);
   // close to, he can see what the rock is like. What it is called and what it is good for he would have to find out
   { const by = (id) => (sim.found || []).includes(id) && Math.hypot(p.x - life.PLACES[id].x, p.z - life.PLACES[id].z) < 5;
     if (by('ridge')) out.push('Close to, the rock up here is three kinds. One is soft and white, comes off on your hands and has hard dark knobs in it. One is dark grey and lies in thin flat sheets, like pages. One is rusty red and earthy. Set in the dark sheets here and there are small heavy cubes, bright yellow like something polished, with perfectly flat sides.');
@@ -1957,9 +1978,9 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   m = tidyCreations(m);
   const day = dayOf(now);
   const cfg = { every: Number(env.THINK_EVERY_MIN) || 12 };
-  const { system, steady, user, sizes, interrupted } = buildPrompt(sim, m, now, wake, memory, env);
+  const { system, steady, mostly, user, sizes, interrupted } = buildPrompt(sim, m, now, wake, memory, env);
   { const last = ((m.thoughts || []).at(-1) || {}).at || 0, note = unseen(m).length > 0; gauge.noteThought(HEALTH, { sizes, text: `${system}\n${user}`, why: gauge.whyOf({ note, shut: justShut(m, now), alarm: heron.alarmed(m, now), place: (m.newPlace && !m.newPlace.thought) || (m.cameAcross && !m.cameAcross.thought), now, due: m.nextThinkAt || 0, here: !!gotThere(sim, m, now) }), quiet: !note && gauge.wasQuiet(m.events, last) }, now); }
-  const res = await ask(system, user, env, fetchFn, { job: 'thought', steady });
+  const res = await ask(system, user, env, fetchFn, { job: 'thought', steady, mostly });
   const used = (m.day === day ? m.thinksToday : 0) + 1;
   if (!res.text) {
     // a busy or limited model: step back for a while instead of hammering it
@@ -1969,6 +1990,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   }
   const maxSteps = sim.abilities.includes('longer_plans') ? 8 : 5;
   let r = readReply(res.text, maxSteps);
+  if (r.thought && !((sim.act || {}).segs || []).some((g) => ['cafe', 'nook'].includes(g.use) && now >= g.start && now < g.end)) r.thought = readLater(r.thought);
   if (r.thought && !mind.isEmptyAnswer(r.thought)) m = interruptedShown(m, interrupted, now);
   Object.assign(r, quiet.handwork(r, m)); Object.assign(r, putAway(r, m)); ({ r, m } = hat.wearing(r, m, now));
   const next = { ...sim }, over = life.ashore(sim.pos);
