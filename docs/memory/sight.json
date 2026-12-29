@@ -1,28 +1,28 @@
 {
-  "at": 1798577614010,
-  "x": -35.6,
-  "z": -4.6,
-  "yaw": -0.85,
-  "near": "the open heath",
+  "at": 1798584860918,
+  "x": 6.97,
+  "z": -5.81,
+  "yaw": 2.27,
+  "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "A tall grey rock wall stands close on the right, and a red ball sits on the grass in the middle right. Snowy mounds with dark dots and purple spiky tufts cover the middle ground. A bare tree with yellow-green drooping branches stands on the left, with pale water at the far edge under a light sky with falling snow.",
-    "to your right": "A large dark grey overhang with a snowy top fills most of the view. A grey rock pillar stands on the left, and a grey block sits near the bottom right. A thin blue river winds through the far right toward grey cliffs.",
-    "behind you": "A tall grey mountain with a snowy peak and thin waterfalls rises on the left. A blue river runs across the middle, with a bare tree standing near its far bank. Snowy mounds with purple spikes lie to the right, and a snowy hill with a dark shape on top sits at the far right.",
-    "to your left": "A blue stream curves from the bottom left into the distance. Snowy mounds with purple spikes fill the right side, with bare trees and tall yellow-brown reeds behind them. A snowy hill with a few small green cone-shaped trees sits on the left, under a mostly pale sky."
+    "ahead": "A pale, smooth oval shape sits in front of you, with a dark shadowy hollow on the ground below it. A long grey-blue tube lies to the right, and a small brown bowl with a handle rests on a ledge further back. The walls behind are brown with faint scratched drawings.",
+    "to your right": "A reddish-brown round vase with a narrow neck stands on a ledge, next to a brown stick. In front, a pile of pale white rolls lies on the ground, with a long grey-blue bar at the left and a flat grey shape at the lower right. The light is dim and the walls are brown.",
+    "behind you": "You are looking back through an arched opening in brown rock. Outside there is a dark blue night sky with small white dots, and the ground is covered in snow. A large round, spiky brown shape sits in the middle, and a small dark hut stands to the right. A flat grey shape lies at the lower left, and a rounded brown lump sits at the right edge.",
+    "to your left": "A smooth brown oval rock sits at the left, and a dark charcoal lump lies on the ground to the right. On a ledge further back, a glass dome holds a small green tree, standing on a wooden base next to a flat brown slab. A faint drawn outline of a round hut is on the wall at the upper right."
   },
   "made": [
+    {
+      "id": "cmy2qagtn",
+      "kind": "own",
+      "name": "a flat tapping stone",
+      "text": "This is mostly white snow, with little ground visible. Two low mounds of green plants poke through the snow, one in the middle and one at the upper right. A dark tree trunk and a pale trunk stand at the top, and dry brown twigs lie at the right edge."
+    },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "Mostly white, flat snow fills the picture, with very little else in it. At the top left, a small grey stand holds a dark round object. Green shrubs, bare brown trunks, and grey pillars sit at the back, and a single small dark spot lies in the snow."
-    },
-    {
-      "id": "cmy7np2hhs",
-      "kind": "plant",
-      "name": "three small hard seeds",
-      "text": "Long, thin green leaves hang down from a willow with a brown trunk, filling most of the picture. A snowy bush with red dots sits at the top left. On the right, a pale blue-green water edge is edged with snow lumps, and thin pale stalks stick up from the snow at the bottom left."
+      "text": "This is mostly flat white snow, with a small pale bump near the middle. A grey stone-walled box with a dark round top and a tiny light sits at the upper left. A green-speckled snowy mound rises in the middle distance, and bare, thin trunks stand in the background."
     }
   ]
 }

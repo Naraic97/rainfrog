@@ -1,1 +1,56 @@
-[]
+[
+ {
+  "t": 1798577840617,
+  "kind": "found",
+  "label": "water began to drip through the roof of his home",
+  "text": "A drop, a long wait, another drop. It lands at the back, where he sleeps."
+ },
+ {
+  "t": 1798578644240,
+  "kind": "learned",
+  "label": "took from “The Wind in the Willows, by Kenneth Grahame”",
+  "text": "The Rat has a basket of cold chicken, ham, beef, gherkins, rolls and ginger beer / the river floods in February and leaves mud that smells like plum-cake / the Wild Wood lies across the river, and the river folk keep away from it. / Wants to know: What is a Badger, and why do the river creatures stay away from the Wild Wood while the squirrels and rabbits are said to be \"all right\"?"
+ },
+ {
+  "t": 1798578891984,
+  "kind": "plant",
+  "label": "there is nothing left of three small hard seeds but black water",
+  "text": null
+ },
+ {
+  "t": 1798579574229,
+  "kind": "learned",
+  "label": "took from “The Wind in the Willows, by Kenneth Grahame”",
+  "text": "The Rat grabbed the Mole by the back of the neck and shoved the oars under his arms to hold him up / The Mole was told to wait until he had had some lessons before rowing, and he rowed anyway and tipped the boat over / \"sculling\" seems to be a way of pushing a boat along with oars at its back end, but I am not sure. / Wants to know: What a towing-path is, and whether a moorhen sniggering is as unkind as it sounds."
+ },
+ {
+  "t": 1798581051065,
+  "kind": "feeling",
+  "label": "began to shiver",
+  "text": "It is in his feet and working upward."
+ },
+ {
+  "t": 1798581051065,
+  "kind": "feeling",
+  "label": "was shivering before he got home",
+  "text": "You were warm when you left home, and about 7 minutes later you were shivering, still out."
+ },
+ {
+  "t": 1798583365207,
+  "kind": "feeling",
+  "label": "began to shiver",
+  "text": "It is in his feet and working upward."
+ },
+ {
+  "t": 1798583365207,
+  "kind": "feeling",
+  "label": "was shivering before he got home",
+  "text": "You set out with a chill already on you, and about 5 minutes later you were shivering, still out."
+ },
+ {
+  "t": 1798584842087,
+  "kind": "learned",
+  "label": "took from “The Wind in the Willows, by Kenneth Grahame”",
+  "text": "Toad's cart is canary-yellow with green trim and red wheels, and it has little bunks, a table that folds against the wall and a locker full of food / Rat stood with his hands in his pockets and chewed a straw while he refused to go / \"introduction\" seems to be being made known to someone before you speak to them, but I am not sure. / Wants to know: Where does the road go that Toad keeps talking about, and what does a horizon look like when it is always changing?"
+ }
+]

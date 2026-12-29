@@ -4,16 +4,12 @@
    "key": "friction fire",
    "name": "friction fire",
    "strength": 4,
-   "why": "the smoke is real but no red point has held yet; the spin has to go on without a pause",
+   "why": "still no red point has held; the spin has to go on without a pause",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 193,
-   "mentions": 60,
+   "last": 194,
+   "mentions": 61,
    "history": [
-    [
-     154,
-     4
-    ],
     [
      155,
      4
@@ -169,6 +165,10 @@
     [
      193,
      4
+    ],
+    [
+     194,
+     4
     ]
    ]
   },
@@ -179,8 +179,8 @@
    "why": "a friend close by, and I still want to ask him about his fire and the violet mushrooms",
    "first": 183,
    "firstAt": "2026-12-29 00:49 UTC",
-   "last": 193,
-   "mentions": 11,
+   "last": 194,
+   "mentions": 12,
    "history": [
     [
      183,
@@ -225,6 +225,10 @@
     [
      193,
      3
+    ],
+    [
+     194,
+     3
     ]
    ]
   },
@@ -232,11 +236,11 @@
    "key": "flint for sparks",
    "name": "flint for sparks",
    "strength": 3,
-   "why": "the dark flint from the offer table may strike where my small chips did not",
+   "why": "the dark flint on the offer table may strike where my small chips did not",
    "first": 191,
    "firstAt": "2026-12-29 18:55 UTC",
-   "last": 193,
-   "mentions": 3,
+   "last": 194,
+   "mentions": 4,
    "history": [
     [
      191,
@@ -248,6 +252,10 @@
     ],
     [
      193,
+     3
+    ],
+    [
+     194,
      3
     ]
    ]
@@ -344,16 +352,12 @@
    "key": "violet mushrooms",
    "name": "violet mushrooms",
    "strength": 2,
-   "why": "waiting for Quill to say which are safe; I am not sure I understood his answer",
+   "why": "waiting for Quill to say which are safe",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 193,
-   "mentions": 66,
+   "last": 194,
+   "mentions": 67,
    "history": [
-    [
-     143,
-     2
-    ],
     [
      145,
      2
@@ -509,6 +513,10 @@
     [
      193,
      2
+    ],
+    [
+     194,
+     2
     ]
    ]
   },
@@ -516,11 +524,11 @@
    "key": "warmth",
    "name": "Warmth",
    "strength": 2,
-   "why": "the brown fur at the back of the burrow keeps the cold off my belly",
+   "why": "the brown fur at the back of the burrow keeps the cold off my belly, when it is dry",
    "first": 184,
    "firstAt": "2026-12-29 04:50 UTC",
-   "last": 193,
-   "mentions": 10,
+   "last": 194,
+   "mentions": 11,
    "history": [
     [
      184,
@@ -561,6 +569,10 @@
     [
      193,
      2
+    ],
+    [
+     194,
+     2
     ]
    ]
   },
@@ -571,8 +583,8 @@
    "why": "it sends me back to the burrow, and my hands do not work well in it",
    "first": 187,
    "firstAt": "2026-12-29 10:52 UTC",
-   "last": 193,
-   "mentions": 6,
+   "last": 194,
+   "mentions": 7,
    "history": [
     [
      187,
@@ -597,6 +609,10 @@
     [
      193,
      2
+    ],
+    [
+     194,
+     2
     ]
    ]
   },
@@ -607,8 +623,8 @@
    "why": "I want to see the whole island from a bigger hill",
    "first": 171,
    "firstAt": "2026-12-28 06:46 UTC",
-   "last": 193,
-   "mentions": 23,
+   "last": 194,
+   "mentions": 24,
    "history": [
     [
      171,
@@ -701,237 +717,25 @@
     [
      193,
      2
-    ]
-   ]
-  },
-  {
-   "key": "maps",
-   "name": "maps",
-   "strength": 2,
-   "why": "I can only draw the island from places I have walked to",
-   "first": 158,
-   "firstAt": "2026-12-27 10:40 UTC",
-   "last": 193,
-   "mentions": 26,
-   "history": [
-    [
-     158,
-     2
     ],
     [
-     159,
-     2
-    ],
-    [
-     160,
-     3
-    ],
-    [
-     161,
-     2
-    ],
-    [
-     162,
-     2
-    ],
-    [
-     162,
-     2
-    ],
-    [
-     164,
-     2
-    ],
-    [
-     165,
-     2
-    ],
-    [
-     166,
-     2
-    ],
-    [
-     167,
-     2
-    ],
-    [
-     168,
-     2
-    ],
-    [
-     169,
-     2
-    ],
-    [
-     170,
-     2
-    ],
-    [
-     171,
-     2
-    ],
-    [
-     175,
-     2
-    ],
-    [
-     177,
-     2
-    ],
-    [
-     180,
-     2
-    ],
-    [
-     181,
-     2
-    ],
-    [
-     184,
-     2
-    ],
-    [
-     185,
-     2
-    ],
-    [
-     186,
-     2
-    ],
-    [
-     188,
-     2
-    ],
-    [
-     189,
-     2
-    ],
-    [
-     191,
-     2
-    ],
-    [
-     192,
-     2
-    ],
-    [
-     193,
+     194,
      2
     ]
    ]
   },
   {
-   "key": "wood ash",
-   "name": "wood ash",
+   "key": "croak from the reeds",
+   "name": "croak from the reeds",
    "strength": 2,
-   "why": "its minerals may be worth keeping, but wet ash soaks into clay, so it stays away from the pot",
-   "first": 160,
-   "firstAt": "2026-12-27 16:42 UTC",
-   "last": 193,
-   "mentions": 26,
+   "why": "a low three-part croak came from the reeds tonight; I want to know whose it is",
+   "first": 194,
+   "firstAt": "2026-12-29 22:57 UTC",
+   "last": 194,
+   "mentions": 1,
    "history": [
     [
-     160,
-     2
-    ],
-    [
-     161,
-     2
-    ],
-    [
-     162,
-     2
-    ],
-    [
-     164,
-     2
-    ],
-    [
-     165,
-     2
-    ],
-    [
-     166,
-     2
-    ],
-    [
-     167,
-     2
-    ],
-    [
-     168,
-     2
-    ],
-    [
-     169,
-     2
-    ],
-    [
-     171,
-     2
-    ],
-    [
-     172,
-     2
-    ],
-    [
-     173,
-     2
-    ],
-    [
-     174,
-     2
-    ],
-    [
-     175,
-     2
-    ],
-    [
-     176,
-     2
-    ],
-    [
-     177,
-     2
-    ],
-    [
-     179,
-     2
-    ],
-    [
-     180,
-     2
-    ],
-    [
-     181,
-     2
-    ],
-    [
-     183,
-     2
-    ],
-    [
-     184,
-     2
-    ],
-    [
-     185,
-     2
-    ],
-    [
-     186,
-     2
-    ],
-    [
-     188,
-     2
-    ],
-    [
-     192,
-     2
-    ],
-    [
-     193,
+     194,
      2
     ]
    ]
@@ -3581,22 +3385,106 @@
    ]
   },
   {
-   "key": "fine shavings for tinder",
-   "name": "fine shavings for tinder",
+   "key": "maps",
+   "name": "maps",
    "strength": 1,
-   "why": "two tries from the pale stick gave warmth and no red point",
-   "first": 189,
-   "firstAt": "2026-12-29 14:54 UTC",
-   "last": 193,
-   "mentions": 5,
+   "why": "I can only draw the island from places I have walked to",
+   "first": 158,
+   "firstAt": "2026-12-27 10:40 UTC",
+   "last": 194,
+   "mentions": 27,
    "history": [
     [
-     189,
+     158,
+     2
+    ],
+    [
+     159,
+     2
+    ],
+    [
+     160,
      3
     ],
     [
-     190,
-     3
+     161,
+     2
+    ],
+    [
+     162,
+     2
+    ],
+    [
+     162,
+     2
+    ],
+    [
+     164,
+     2
+    ],
+    [
+     165,
+     2
+    ],
+    [
+     166,
+     2
+    ],
+    [
+     167,
+     2
+    ],
+    [
+     168,
+     2
+    ],
+    [
+     169,
+     2
+    ],
+    [
+     170,
+     2
+    ],
+    [
+     171,
+     2
+    ],
+    [
+     175,
+     2
+    ],
+    [
+     177,
+     2
+    ],
+    [
+     180,
+     2
+    ],
+    [
+     181,
+     2
+    ],
+    [
+     184,
+     2
+    ],
+    [
+     185,
+     2
+    ],
+    [
+     186,
+     2
+    ],
+    [
+     188,
+     2
+    ],
+    [
+     189,
+     2
     ],
     [
      191,
@@ -3604,10 +3492,134 @@
     ],
     [
      192,
-     1
+     2
     ],
     [
      193,
+     2
+    ],
+    [
+     194,
+     1
+    ]
+   ]
+  },
+  {
+   "key": "wood ash",
+   "name": "wood ash",
+   "strength": 1,
+   "why": "its minerals may be worth keeping, but wet ash soaks into clay",
+   "first": 160,
+   "firstAt": "2026-12-27 16:42 UTC",
+   "last": 194,
+   "mentions": 27,
+   "history": [
+    [
+     160,
+     2
+    ],
+    [
+     161,
+     2
+    ],
+    [
+     162,
+     2
+    ],
+    [
+     164,
+     2
+    ],
+    [
+     165,
+     2
+    ],
+    [
+     166,
+     2
+    ],
+    [
+     167,
+     2
+    ],
+    [
+     168,
+     2
+    ],
+    [
+     169,
+     2
+    ],
+    [
+     171,
+     2
+    ],
+    [
+     172,
+     2
+    ],
+    [
+     173,
+     2
+    ],
+    [
+     174,
+     2
+    ],
+    [
+     175,
+     2
+    ],
+    [
+     176,
+     2
+    ],
+    [
+     177,
+     2
+    ],
+    [
+     179,
+     2
+    ],
+    [
+     180,
+     2
+    ],
+    [
+     181,
+     2
+    ],
+    [
+     183,
+     2
+    ],
+    [
+     184,
+     2
+    ],
+    [
+     185,
+     2
+    ],
+    [
+     186,
+     2
+    ],
+    [
+     188,
+     2
+    ],
+    [
+     192,
+     2
+    ],
+    [
+     193,
+     2
+    ],
+    [
+     194,
      1
     ]
    ]
@@ -3619,13 +3631,9 @@
    "why": "good company; I still want to know how they live in the dark",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 193,
-   "mentions": 122,
+   "last": 194,
+   "mentions": 123,
    "history": [
-    [
-     146,
-     2
-    ],
     [
      147,
      2
@@ -3773,6 +3781,42 @@
     [
      190,
      1
+    ],
+    [
+     192,
+     1
+    ],
+    [
+     193,
+     1
+    ],
+    [
+     194,
+     1
+    ]
+   ]
+  },
+  {
+   "key": "fine shavings for tinder",
+   "name": "fine shavings for tinder",
+   "strength": 1,
+   "why": "two tries from the pale stick gave warmth and no red point",
+   "first": 189,
+   "firstAt": "2026-12-29 14:54 UTC",
+   "last": 193,
+   "mentions": 5,
+   "history": [
+    [
+     189,
+     3
+    ],
+    [
+     190,
+     3
+    ],
+    [
+     191,
+     2
     ],
     [
      192,
@@ -5623,14 +5667,19 @@
  ],
  "wants": [
   {
+   "text": "Walk down to the reeds when the wind drops and find out what has been croaking there.",
+   "first": 194,
+   "last": 194
+  },
+  {
    "text": "Strike the fist-sized dark flint from the offer table against the sharp flint flake, once the wind is down, to see whether a spark comes.",
    "first": 191,
-   "last": 193
+   "last": 194
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
    "first": 185,
-   "last": 193
+   "last": 194
   }
  ],
  "pastWants": [

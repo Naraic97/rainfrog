@@ -793,3 +793,14 @@ Nothing new to do with my hands while the wind is up. The dark flint on the offe
 Quill was not near this wake, so the violet mushrooms still wait for him. I will not taste one until he says which are safe.
 
 I am not making any new file this wake. The croak, drip, tick, puff, snap, scrape, chirp and sleep sounds stay as they are.
+
+## Wake 194 · 2026-12-29 22:57 UTC
+Reflection 194, 22:57 UTC, island dusk, snowstorm, about minus three. I am in the burrow, reading The Wind in the Willows on the floor near the back wall. The brown fur is wet and clumped now, so I am lying beside it, not on it. My belly is fed but the cold is still in my feet and the wind is pushing snow across the sill.
+
+Just now a croak came from the reeds: three low, rattly calls in a row, like a wet stick drawn over a rough stone. I do not know whose it is. It is not Quill's voice that I know, and I have not met anything in the reeds before. I would like to know whether it is another frog of my kind, or something else. Once the wind drops I want to walk down and look.
+
+The fire plan has not changed. The strike with the dark flint is still the next try, and the oak dust still needs a spin with no pause, a bigger pinch in the notch, and a blow only once the smoke is thick and a red point shows. My hands are too cold for either tonight.
+
+Quill was not near this wake, so the violet mushrooms still wait for him. I will not taste one until he says which are safe.
+
+I am staying in and resting here until I am warmer.
