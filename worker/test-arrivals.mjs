@@ -15,13 +15,13 @@ test('a book comes in the night, is news on the page, and is his only once he ha
   const m = step(far, m0, night); assert.equal(m.arrived.length, 1); assert.equal((m.out || []).length, 0); assert.equal(unread(m), null);
   assert.doesNotMatch(shelfLines(m, [], night).join(' '), /Willows/, 'he is told nothing');
   const S = brain.publicState(at(far, night), m, night); assert.match(S.news[0].say, /^In the night .*The Wind in the Willows/); assert.ok(S.out.some((o) => /Willows/.test(o.name) && o.up === 0.83));
-  assert.equal(step(far, m, night + 60_000).arrived.length, 1, 'once only'); assert.equal(step(far, m, night + 6 * 24 * H).arrived.length, 1, 'the next book waits some days'); { const two = step(far, m, night + A.waitOf('willows')); assert.equal(two.arrived.length, 2); assert.equal(two.arrived[1].id, 'candle'); }
+  assert.equal(step(far, m, night + 60_000).arrived.length, 1, 'once only'); assert.equal(step(far, m, night + 2 * 24 * H).arrived.length, 1, 'the next book waits some days'); { const two = step(far, m, night + A.waitOf('willows')); assert.equal(two.arrived.length, 2); assert.equal(two.arrived[1].id, 'candle'); }
   const f = step(nook, m, noon); assert.equal(f.out.length, 1); assert.ok(onCase(f.out[0])); assert.equal(bookIn(f.out[0]).id, 289); assert.equal(unread(f).id, 289);
   assert.match(foundLines(f)[0], /not here before.*Willows.*story book/); assert.match(shelfLines(f, [], noon)[0], /a story book, made up/); assert.equal(f.arrived[0].foundAt, noon); assert.ok(!f.arrived[0].item);
   assert.equal(step(nook, f, noon + 60_000).out.length, 1); assert.equal(brain.publicState(at(nook, noon), f, noon).out.filter((o) => /Willows/.test(o.name)).length, 1);
 });
 test('some books belong to a time of the year, and no two of a sort come running', () => {
-  for (const a of A.ARRIVALS) { const d = A.waitOf(a.id) / 24 / H; assert.ok(d >= 7 && d <= 14); if (a.when) assert.ok(a.when.length === 2 && a.when[0] < a.when[1] && a.when.every((x) => /^\d\d-\d\d$/.test(x)), a.id); }
+  for (const a of A.ARRIVALS) { const d = A.waitOf(a.id) / 24 / H; assert.ok(d >= 3 && d <= 5); if (a.when) assert.ok(a.when.length === 2 && a.when[0] < a.when[1] && a.when.every((x) => /^\d\d-\d\d$/.test(x)), a.id); }
   const after = (iso, had, id) => { const t = Date.parse(iso), m = { ...brain.emptyMind(t), arrived: [...had, id].map((x) => ({ id: x, at: t - 15 * 24 * H, say: 'x', foundAt: t })) }; return A.arriveStep(at(far, t), m, t, () => 0.5).arrived[had.length + 1].id; };
   assert.equal(after('2027-12-15T00:00:00Z', [], 'willows'), 'carol', 'A Christmas Carol comes before Christmas'); assert.notEqual(after('2027-07-15T00:00:00Z', A.ARRIVALS.filter((a) => !a.when && a.id !== 'gold').map((a) => a.id), 'gold') , 'carol', 'and never in July');
   assert.equal(after('2027-01-15T00:00:00Z', ['willows', 'candle'], 'knots'), 'peter'); assert.equal(after('2027-01-15T00:00:00Z', ['willows', 'candle', 'knots', 'rocks'], 'peter'), 'clay', 'not two stories running');

@@ -31,7 +31,7 @@ export const SPOTS = {
   puddle: { water: true }, pond: { water: true }, shallows: { water: true },
   burrow: { rain: 0, wind: 0.1, sun: 0, temp: 11, rh: 0.8 },
   log: { rain: 0.5, wind: 0.4, sun: 0.1, damp: true },
-  workshop: { rain: 0, wind: 0.5, sun: 0 },
+  workshop: { rain: 0, wind: 0.5, sun: 0, dryShelf: 0.9 }, // raised, rainproof bench and shelves, with air moving round them
   cafe: { rain: 0, wind: 0.2, sun: 0, temp: 18, rh: 0.5 }, nook: { rain: 0, wind: 0.2, sun: 0, temp: 18, rh: 0.5 },
   mailbox: { rain: 0, wind: 0.1, sun: 0 },
   stream: { water: true }, shore: { rain: 1, wind: 1.6, sun: 1.1 }, sands: { rain: 1, wind: 1.6, sun: 1.3 }, wood: { rain: 0.35, wind: 0.3, sun: 0.15, damp: true }, marsh: { rain: 1, wind: 0.8, sun: 0.8, damp: true }, ridge: { rain: 1, wind: 2.2, sun: 1.2 }, heath: { rain: 1, wind: 1.7, sun: 1.2 }, peak: { rain: 1, wind: 2.6, sun: 1.2 }, lake: { rain: 1, wind: 0.9, sun: 0.9, damp: true },
@@ -64,8 +64,12 @@ export function airAt(w, place) {
   // drying power: 1 is a mild, fairly dry, breezy day in the shade
   const dryness = (satKpa(temp) * (1 - rh)) / 0.68;
   const power = dryness * (0.6 + 0.04 * wind) * (1 + 1.2 * sun);
-  const drying = s.water ? 0 : place === 'fire' ? power : Math.min(Math.max(power, s.body || 0), 2);
-  return { water: !!s.water, ice: !!s.water && temp <= -1, temp, rh, rain, sun, drying, rest: s.damp ? 48 : clamp((rh - 0.4) * 32, 2, 18), damp: !!s.damp };
+  // Raised, sheltered workshop surfaces have a reliable passive drying rate, rather than the wet of the ground or standing outdoor air.
+  // This is an effective drying advantage, not heat: weather can improve it and a real frost gradually takes it away.
+  const shelter = s.dryShelf ? clamp((temp + 2) / 1.5, 0, 1) : 0;
+  const drying = s.water ? 0 : place === 'fire' ? power : Math.min(Math.max(power, s.body || 0, (s.dryShelf || 0) * shelter), 2);
+  const rest = s.damp ? 48 : Math.min(clamp((rh - 0.4) * 32, 2, 18), 18 - 6 * shelter);
+  return { water: !!s.water, ice: !!s.water && temp <= -1, temp, rh, rain, sun, drying, rest, damp: !!s.damp };
 }
 
 // ---------- what things are ----------
