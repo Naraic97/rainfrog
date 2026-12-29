@@ -5,14 +5,17 @@ import * as trial from './trial.js';
 import { EDGE } from './kindle.js';
 import { wetOf } from './weathering.js';
 import { indoorsStep, legsLines } from './weatherwas.js';
+import { storeStep, crampedLines } from './stores.js';
+import { homePiles } from './piles.js';
 const MIN = 60_000, H = 60 * MIN, DAY = 24 * H, lower = (s) => String(s || '').toLowerCase(), W = life.PLACES.workshop;
 const bedding = (m) => (m.out || []).filter((o) => o.place === 'burrow' && !o.gone && Math.hypot(o.x - life.homeSpot('bed').x, o.z - life.homeSpot('bed').z) < 0.7 && !(o.y > 0.3));
 const the = (n) => `the ${lower(n).replace(/^(?:a|an|the|some|my) /, '')}`;
 
 // what his body goes by when it is in there with nothing else in mind (docs/life.js), and what his hands really do to the bed when he sees to it
 export function quietStep(sim, m, now) {
-  const p = life.pose(sim, now), bed = bedding(m), last = Object.values(m.reading || {}).filter((b) => b.title && now - (b.at || 0) < 8 * H).sort((a, b) => b.at - a.at)[0];
-  const indoors = { pack: (m.pack || []).map((i) => i.id), bed: bed.length ? the(bed[0].name).slice(0, 40) : null, damp: bed.some((o) => wetOf(o) > 35), read: last ? String(last.title).slice(0, 50) : null };
+  const p = life.pose(sim, now); m = storeStep(m, now, life.inHome(p) && !p.sleeping, homePiles(m.out));
+  const bed = bedding(m), last = Object.values(m.reading || {}).filter((b) => b.title && now - (b.at || 0) < 8 * H).sort((a, b) => b.at - a.at)[0];
+  const indoors = { pack: (m.pack || []).map((i) => i.id), bed: bed.length ? the(bed[0].name).slice(0, 40) : null, damp: bed.some((o) => wetOf(o) > 35), read: last ? String(last.title).slice(0, 50) : null, ...(m.cramped ? { cramped: true } : {}) };
   m = indoorsStep(m, p, now, waitedOnWind(m, now));
   const s = JSON.stringify(sim.indoors) === JSON.stringify(indoors) ? sim : { ...sim, indoors };
   // turned over, damp bedding gives up some of its wet to the air. Once for each time he does it
@@ -54,7 +57,8 @@ export function notHere(sim, m, aim, now, plan = []) {
 // how often lately he has put a thing off until the wind drops
 const FOR_WIND = /\b(?:when|until|till|once|after) (?:the|this|that) (?:wind|storm|snow)\b|\bwind to (?:drop|ease|die)|\buntil it (?:drops|eases|blows over)\b/i;
 export const waitedOnWind = (m, now) => (m.thoughts || []).filter((t) => t && t.at <= now && now - t.at < 8 * H && FOR_WIND.test(t.text || '')).length;
-export function homeLines(sim, m, now) {
+export const homeLines = (sim, m, now) => [...crampedLines(sim, m, now, homePiles(m.out)), ...aboutHome(sim, m, now)];
+function aboutHome(sim, m, now) {
   const p = life.pose(sim, now), out = legsLines(sim, m, now), t = Number((sim.weather || {}).tempC), F = m.feltAt || {}, home = life.inHome(p); if (life.ashore(p) || p.sleeping || !(t < 10)) return out;
   if (F.shed && F.home && now - F.shed.at < 2 * DAY && F.home.f - F.shed.f > 1.5) out.push(`${life.inShed(p) ? `It is ${word(F.shed.f)} in the workshop: the front of it is open and the wind comes through` : `The last time you were in the workshop it was ${word(F.shed.f)} in there: the front of it is open and the wind comes through`}. Your burrow, when you were last in it, was ${F.home.f - F.shed.f > 5 ? 'a good deal' : 'a little'} less cold than that.`);
   if (home) { const bed = bedding(m); if (bed.length && bed.every((o) => wetOf(o) <= 25)) { const turns = (m.events || []).filter((e) => e.t <= now && now - e.t < 12 * H && e.kind === 'stay' && /turning over .*where he sleeps/i.test(e.label || '')).length; if (turns >= 2) out.push('The bedding where you sleep is already dry. You have turned it over several times, and it is still dry; turning it over again will not dry it further.'); } }

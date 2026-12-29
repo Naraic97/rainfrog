@@ -1147,7 +1147,7 @@ function buildAct(s, intent, cap = Infinity) {
   // sitting quietly does not tire him, and lying still rests him a little: nothing like a sleep. Looking on is only new the first time in a while
   if (intent.a === 'stay' || intent.stay) {
     const P = stayPlan(s, intent.stay || intent.what || 'sit', !!intent.idle, !!intent.put), ms = Math.min(20, Math.max(1, intent.minutes || P.minutes)) * MIN, k = ms / (STAY_MIN * MIN); place = 'burrow'; addWalk(P.at);
-    addDo({ ms, extra: { use: 'stay', what: P.what, place, doing: P.doing, ...(P.face ? { face: P.face } : {}), ...(intent.text ? { text: intent.text } : {}), restores: { comfort: 10 * k, rest: (P.what === 'lie' ? 2.5 : ['sit', 'warmfeet', 'think', 'door', 'watchin'].includes(P.what) ? 0.7 : 0) * k, ...(['sit', 'lie', 'warmfeet'].includes(P.what) || intent.idle || (s.cooldowns['burrow:in'] || 0) > s.t ? {} : { curiosity: 5 * k }) }, ...(intent.idle ? {} : { cooldownKey: 'burrow:in', cooldownMs: 25 * MIN }) } });
+    addDo({ ms, extra: { use: 'stay', what: P.what, place, doing: P.doing, ...(P.face ? { face: P.face } : {}), ...(intent.text ? { text: intent.text } : {}), restores: { comfort: ((s.indoors || {}).cramped ? 4 : 10) * k, rest: (P.what === 'lie' ? 2.5 : ['sit', 'warmfeet', 'think', 'door', 'watchin'].includes(P.what) ? 0.7 : 0) * k, ...(['sit', 'lie', 'warmfeet'].includes(P.what) || intent.idle || (s.cooldowns['burrow:in'] || 0) > s.t ? {} : { curiosity: 5 * k }) }, ...(intent.idle ? {} : { cooldownKey: 'burrow:in', cooldownMs: 25 * MIN }) } });
     s.stayed = P.what;
   } else if (intent.a === 'use') {
     const useId = firstUse(intent.place);
