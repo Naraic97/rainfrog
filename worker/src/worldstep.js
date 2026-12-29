@@ -7,6 +7,7 @@ import { countCoals } from './coals.js';
 import { stickBack } from './stickback.js';
 import { hoofBack } from './hoofback.js';
 import { flakeBack } from './flakeback.js';
+import { flaskBack } from './flaskback.js';
 import { countGoes, trueReasons } from './spinning.js';
 import { roundStep } from './clayround.js';
 import { musicStep } from './tunes.js';
@@ -126,7 +127,7 @@ export const SYSTEMS = [
   ['clayround', (sim, m, now) => roundStep(sim, m, now)],
   ['notice', (sim, m, now) => noticeStep(sim, m, now)],
   ['memory', (sim, m, now) => ({ sim, m: readList(wholeLessons(backfill(unread(dryTests(bowKept(bowMade(unsnapped(falseSparks(burntTree(neverWas(m, now))))))))))) })],
-  ['flames', (sim, m, now) => { const r = noBlankNames(sim, m); return { sim: r.sim, m: keepGoes(countGoes(countCoals(coalThere(benchTrue(trueReasons(flakeBack(hoofBack(stickBack(onShavings(bowBack(saidRight(oldFlames(r.m)))))))))))), now) }; }],
+  ['flames', (sim, m, now) => { const r = noBlankNames(sim, m); return { sim: r.sim, m: keepGoes(countGoes(countCoals(coalThere(benchTrue(trueReasons(flaskBack(flakeBack(hoofBack(stickBack(onShavings(bowBack(saidRight(oldFlames(r.m))))))))))))), now) }; }],
   ['snow', (sim, m, now) => snowStep(sim, m, now)], ['ice', (sim, m, now) => iceStep(sim, m, now)], ['ice he took', (sim, m, now) => ({ sim, m: meltStep(m, now) })], ['marks', (sim, m, now) => marksStep(sim, m, now)],
   ['body', (sim, m, now, o) => tick(sim, m, now, o.wake || 0)],
   ['what he carries over', (sim, m, now) => moveStep(sim, m, now)],
