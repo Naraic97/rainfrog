@@ -3,7 +3,7 @@ import { PLACES, CAFE, SHED, inCafe, inShed, inBay, route, HOME } from './life.j
 const out = (p, d) => { const r = Math.hypot(p.x, p.z) || 1; return { x: p.x + (p.x / r) * d, z: p.z + (p.z / r) * d, ox: p.x / r, oz: p.z / r }; };
 const boxes = [], circles = [];
 // a box that faces the middle of the island, like the buildings do
-function addBox(place, d, w, depth) { const o = out(place, d); boxes.push({ x: o.x, z: o.z, hw: w / 2, hd: depth / 2, a: Math.atan2(-o.ox, -o.oz), roomy: place === PLACES.workshop, wide: place === PLACES.radio || place === PLACES.shrine }); }
+function addBox(place, d, w, depth) { const o = out(place, d); boxes.push({ x: o.x, z: o.z, hw: w / 2, hd: depth / 2, a: Math.atan2(-o.ox, -o.oz), roomy: place === PLACES.workshop }); }
 // the internet cafe: four walls and a door gap in the front one, so he can walk in
 {
   const T = 0.1, W = CAFE.hw, D = CAFE.hd, G = CAFE.door;
@@ -20,7 +20,7 @@ export const houses = [
   { x: SHED.x, z: SHED.z, a: Math.atan2(-SHED.ox, -SHED.oz), hw: 1.4, hd: 1.1, top: 1.9, within: (p) => inShed(p) },
 ];
 addBox(PLACES.radio, 0.9, 0.9, 0.7);      // the radio on its crate
-addBox(PLACES.shrine, 0.9, 1.5, 1.0);     // the offering shrine, a block of stone: he stands before it and not with his belly in it
+{ const s = out(PLACES.shrine, 0.9); circles.push({ x: s.x, z: s.z, r: 0.7 }); } // the offering shrine
 { const m = out(PLACES.mailbox, 0.9); circles.push({ x: m.x, z: m.z, r: 0.28 }); } // the mailbox post
 // things that grow or lie there. His body is rounder than the space he needs to squeeze by a table, so he keeps his whole width clear of these
 // (all but the bushes, which only have thin stems at the heart of them: he pushes past those with the leaves about him)
@@ -66,7 +66,7 @@ export function pushOut(x, z, r0 = 0.4) {
     }
     for (const b of boxes) {
       if (b.roomy && inBay({ x, z })) continue; // in at the open front of the shed
-      r = b.roomy ? Math.max(r0, 0.93) : b.wide && r0 >= 0.6 ? 0.92 : r0; // outside the shed there is space for his whole round body; the cafe has a narrow door
+      r = b.roomy ? Math.max(r0, 0.93) : r0; // outside the shed there is space for his whole round body; the cafe has a narrow door
       const cs = Math.cos(b.a), sn = Math.sin(b.a), dx = x - b.x, dz = z - b.z;
       const lx = dx * cs - dz * sn, lz = dx * sn + dz * cs;
       const cx = Math.max(-b.hw, Math.min(b.hw, lx)), cz = Math.max(-b.hd, Math.min(b.hd, lz));
