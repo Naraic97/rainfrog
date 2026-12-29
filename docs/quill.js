@@ -198,9 +198,9 @@ export function makeQuill(THREE, scene, life) {
   }
   // on sloping ground: he tips with it most of the way, and each foot goes up or down to where the ground is under it
   const tip = { x: 0, z: 0 }, sole = new THREE.Vector3();
-  function stand(stance, dt) {
-    if (!root.visible || !pos) return; stance.stand(root, pos.x, pos.z, heading, tip, dt, 0.7, 0.18); root.updateMatrixWorld(true);
-    for (const f of feet) { sole.set(f.position.x, 0, f.position.z).applyMatrix4(root.matrixWorld); f.position.y += Math.max(-0.12, Math.min(0.12, (standAt(sole.x, sole.z) - sole.y) / root.scale.y)); }
+  function stand(stance, dt, rise = null) { // rise: how much higher the snow has made the ground somewhere
+    if (!root.visible || !pos) return; stance.stand(root, pos.x, pos.z, heading, tip, dt, 0.7, 0.18); const up = rise ? Math.max(0, rise(pos.x, pos.z) - 0.05) : 0; root.position.y += up; root.updateMatrixWorld(true);
+    for (const f of feet) { sole.set(f.position.x, 0, f.position.z).applyMatrix4(root.matrixWorld); f.position.y += Math.max(-0.12, Math.min(0.12, (standAt(sole.x, sole.z) + up - sole.y) / root.scale.y)); }
   }
   // on a stage of its own (quillwatch.js): just him, held as he is told, with nothing of the island about him
   function show(S, t, dt, sc, id, build) {
