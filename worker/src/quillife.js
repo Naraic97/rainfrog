@@ -72,8 +72,8 @@ export const DEEDS = {
   campsleep: { say: 'asleep at his other place, a long way from home', mode: 'sleep', min: 110, at: ['camp'], what: 'sleep at your other place', out: true, when: (c) => c.sleepOut, came: () => '' },
   move: { say: 'moving house, one mouthful at a time', mode: 'forage', min: 70, at: ['camp'], what: 'go and live at your other place', when: (c) => c.move, came: () => '' },
   fetch: { say: 'fetching something from his old nest', mode: 'forage', min: 10, at: ['camp'], what: 'go back to your old nest for something you want out here', when: (c) => c.fetch, came: () => '' },
-  doze: { say: 'dozing in his den with one ear up', mode: 'sleep', min: 25, at: ['den'], what: 'go back to your nest and doze', when: (c) => c.day,
-    came: (c, r) => pick(['Slept badly. Somebody was singing, and it was a wren, and it was about nothing.', 'Slept well until the light found the gap.'], r) },
+  doze: { say: 'dozing in his den with one ear up', mode: 'sleep', min: 25, at: ['den'], what: 'go back to your nest and doze', when: (c) => c.day || c.cold,
+    came: (c, r) => c.cold ? 'Rolled up tight in the leaves till his nose stopped hurting.' : pick(['Slept badly. Somebody was singing, and it was a wren, and it was about nothing.', 'Slept well until the light found the gap.'], r) },
   sort: { say: 'putting his things in order', mode: 'sit', min: 7, at: ['den'], what: 'go home and put the things you keep in order', when: (c) => c.things > 1,
     came: (c, r) => pick(['Smallest to largest. Then by smell. By smell is right.', 'One of them has moved and he did not move it.'], r) },
   gather: { say: 'fetching what he needs for something he means to make', mode: 'forage', min: 11, at: ['wood'], what: 'fetch what you need for the thing you mean to make', when: (c) => c.gather, came: () => '' },
@@ -91,11 +91,11 @@ const FAR = {
 };
 // what may turn up when he really looks, by where he is looking
 const TROVE = { shore: [['a stone with a hole right through it', 'You can look through it, or put a paw in.'], ['a curl of dry black weed', 'It rattles. There are hard little cases on the ends.'], ['a bit of something clear and green', 'Smooth all over, like ice that has forgotten how to melt.']], wood: [['an owl\'s leavings, dry', 'A grey felty lump with tiny bones packed in it, all in order.'], ['a jay\'s blue feather', 'Striped blue and black, very small, much brighter than it needs to be.'], ['a hollow nut with a neat round hole', 'Somebody with good teeth has been in it.'], ['a sheet of birch bark', 'White, thin and papery. It curls up again when you let it go.']], hill: [['a chewed bit of antler', 'Hard as stone, with a point left on it.'], ['a stone shaped like a heart', 'Or like a potato. It depends which way it is held.']], marsh: [['a clump of white marsh fluff', 'So light it goes off if you breathe.'], ['a black stick from under the mud', 'It has been down there so long it has gone hard as horn.']], log: [['a beetle\'s wing case', 'Green and gold and purple when it is tipped.'], ['a rubbery ear of fungus', 'Cold and soft, and shaped exactly like an ear.']] };
-const cond = (sim, m, q, now) => { const w = sim.weather || {}; return { frost: Number(w.tempC) < 0, wet: ['rain', 'drizzle', 'storm'].includes(w.kind) || ((m.hap && m.hap.wet) || 0) > 3, day: life.daylight(now) > 0.6, fire: sim.fireAt && !['rain', 'storm'].includes(w.kind), things: (q.things || []).length, gift: !!giftOf(q), gather: canGather(q), make: canMake(q), plan: q.plan && !q.plan.done, made: made(m).length, camp: canCamp(q, now), sleepOut: canSleepOut(q, now), move: canMove(q, now), fetch: loadDue(q, now), sinceGift: (now - (q.gaveAt || 0)) / H }; };
+const cond = (sim, m, q, now) => { const w = sim.weather || {}; return { cold: !!q.shivers, frost: Number(w.tempC) < 0, wet: ['rain', 'drizzle', 'storm'].includes(w.kind) || ((m.hap && m.hap.wet) || 0) > 3, day: life.daylight(now) > 0.6, fire: sim.fireAt && !['rain', 'storm'].includes(w.kind), things: (q.things || []).length, gift: !!giftOf(q), gather: canGather(q), make: canMake(q), plan: q.plan && !q.plan.done, made: made(m).length, camp: canCamp(q, now), sleepOut: canSleepOut(q, now), move: canMove(q, now), fetch: loadDue(q, now), sinceGift: (now - (q.gaveAt || 0)) / H }; };
 // Every night of his life a hedgehog walks a long way. When he has not been far for a while his legs settle it, whatever is on his mind: he only picks which way.
 const FAR_GAP = 10 * H;
 export const lastFar = (q) => Math.max(q.farAt || 0, ...(q.did || []).filter((d) => life.FAR_DEEDS.includes(d.kind)).map((d) => d.at));
-export const longWalk = (sim, m, q, now) => (q.fat ?? 45) >= 30 && life.daylight(now) <= 0.6 && now - lastFar(q) > FAR_GAP;
+export const longWalk = (sim, m, q, now) => !q.shivers && (q.fat ?? 45) >= 30 && life.daylight(now) <= 0.6 && now - lastFar(q) > FAR_GAP;
 // what he could do just now: a handful, never what he has just been doing
 export function choices(sim, m, q, now, rnd = Math.random) {
   const c = cond(sim, m, q, now), last = (q.did || []).slice(-3).map((d) => d.kind);
@@ -109,7 +109,7 @@ export function choices(sim, m, q, now, rnd = Math.random) {
     if (first.length) return [...first, ...all.filter((k) => !['camp', 'campsleep'].includes(k)).sort(() => rnd() - 0.5).slice(0, 4)];
   }
   if ((q.fat ?? 45) < 30 && !last.includes('hunt')) return ['hunt', ...all.filter((k) => k !== 'hunt').sort(() => rnd() - 0.5).slice(0, 3)];
-  return (c.day ? ['doze', ...all.filter((k) => k !== 'doze')] : all).map((k) => [k === 'doze' && c.day ? -1 : k === 'errand' ? -2 : k === 'make' || k === 'gather' ? -1.5 : k === 'own' ? 0.02 : k === 'home' ? rnd() * 0.5 : rnd(), k]).filter(([, k]) => all.includes(k)).sort((a, b) => a[0] - b[0]).slice(0, 5).map((x) => x[1]);
+  return (c.day || c.cold ? ['doze', ...all.filter((k) => k !== 'doze')] : all).map((k) => [k === 'doze' && c.cold ? -3 : k === 'doze' && c.day ? -1 : k === 'errand' ? -2 : k === 'make' || k === 'gather' ? -1.5 : k === 'own' ? 0.02 : k === 'home' ? rnd() * 0.5 : rnd(), k]).filter(([, k]) => all.includes(k)).sort((a, b) => a[0] - b[0]).slice(0, 5).map((x) => x[1]);
 }
 export function begin(q, kind, sim, now, rnd = Math.random, m = null) {
   const d = DEEDS[kind]; if (!d) return q; if (d.camp || d.out) q = found(q, now, rnd); const den = life.quillDen(sim.seed || 1337, life.quillLives(q));
@@ -138,6 +138,7 @@ export function deedStep(sim, m, now, give, rnd = Math.random) {
   let q = makeStale(m.quill || {}, now); if (!m.quill || !q.doing) return m;
   // called away, or gone to bed: he drops it, and nothing comes of it
   if (now < q.doing.end) { const at = life.quillAt(now, sim.seed || 1337, { home: life.quillLives(q), doing: q.doing }); return at.doing || now < q.doing.start ? m : { ...m, quill: { ...q, doing: null, lastThinkAt: 0, thinkTryAt: 0, ...(q.doing.kind === 'own' && q.doing.text && !(q.plan && !q.plan.done) ? { plan: { text: q.doing.text, at: now } } : {}) } }; } // and goes back to it afterwards
+  if (!DEEDS[q.doing.kind]) return { ...m, quill: { ...q, doing: null } }; // a call at the burrow (guest.js) comes to nothing by itself
   const o = q.doing, d = DEEDS[o.kind], c = { ...cond(sim, m, q, now), where: o.where, raises: raises(q, m), house: !!((m.crafted || {}).house) }; let out = m;
   // what he builds with is fetched from where it lies, and is gone from there
   c.fetch = (kind, word) => { const r = fetchStuff(out, kind, word, now, o.where === 'camp' || livesOut(q) ? (q.camp || {}).place : null); if (!r.got) return false; out = r.m; if (kind === 'leaves' && !r.dry) c.wet = true; return true; };

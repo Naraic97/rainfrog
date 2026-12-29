@@ -4,7 +4,7 @@ import * as life from '../docs/life.js';
 import * as brain from './src/brain.js';
 import * as G from './src/guest.js';
 import { emptyQuill, quillTalk, quillPublic } from './src/quill.js';
-import { deedStep } from './src/quillife.js';
+import { deedStep, choices, longWalk } from './src/quillife.js';
 import { folkLines } from './src/folk.js';
 import { feel } from './src/warmth.js';
 const MIN = 60_000, storm = { kind: 'storm', tempC: -1, windKmh: 27, rainMm: 4 }, mild = { kind: 'overcast', tempC: 8, windKmh: 10 };
@@ -48,4 +48,29 @@ test('said aloud, he answers for himself', () => {
   const act = { kind: 'say', start: T - 1000, end: T + 8000, segs: [{ k: 'do', use: 'say', text: 'Quill, come into my burrow.', start: T - 1000, end: T + 8000, at: { x: visit.x + 1.9, z: visit.z } }] }, s = sim0({ act });
   const yes = G.guestStep(s, m0(), T, () => 0.05).m; assert.equal(yes.quill.doing.kind, 'guest'); assert.equal(yes.quill.talks.at(-1).lines[0].who, 'quill');
   const no = G.guestStep(s, m0(), T, () => 0.99).m; assert.ok(!no.quill.doing); assert.equal(G.guestStep(s, no, T + 1000, () => 0.05).m.quill.doing, undefined, 'once is enough');
+});
+const home = () => sim0({ pos: { x: life.HOME.x, z: life.HOME.z } }), step = (s, m, t) => { const r = G.guestStep(s, m, t, () => 0); return { ...r, sim: { ...r.sim, ...ctx(r.m) } }; };
+test('with the frog at home he calls at the mouth of the burrow, and the frog does not go out to him', () => {
+  const { sim, m } = step(home(), m0({ shivers: false, warm: 60 }), T), D = m.quill.doing; assert.equal(D.kind, 'call');
+  const at = life.quillAt(T + 1, 1337, sim.qctx); assert.ok(at.visiting && at.id === visit.id && !life.inHome(at)); assert.ok(Math.hypot(at.x - life.HOME.x, at.z - life.HOME.z) < 3.3);
+  const v = life.callerAt(sim, T + 1); assert.ok(v.door && v.x === at.x); assert.match(folkLines(sim, m, T + 1).join(' '), /come to the mouth of your burrow/);
+  assert.equal(deedStep(sim, m, T + 1, null).quill.doing.kind, 'call', 'and he is not called away from it');
+  assert.equal(step({ ...sim, pos: { x: 0, z: 9 } }, m, T + 1000).m.quill.doing, null, 'the frog has gone out: an ordinary visit');
+});
+test('asked in at the door though he is not cold, he sits a while; not asked, he goes on his way', async () => {
+  const s = step(home(), m0({ shivers: false, warm: 60 }), T), g = { ...s.sim, act: greeting() }, env = { ANTHROPIC_API_KEY: 'x' };
+  const yes = await quillTalk(g, s.m, T, env, reply('came', 'There is room for two in here, come inside.')), D = yes.quill.doing; assert.equal(D.kind, 'guest'); assert.equal(life.quillAt(D.start - 1, 1337, { doing: D }).x, s.m.quill.doing.x, 'he waits at the door till they have done talking');
+  let m = yes, t = D.start; while (m.quill.doing.kind === 'guest' && t < D.end) { t += MIN; m = G.guestStep({ ...home(), t }, m, t).m; if (!m.quill.doing) break; } assert.ok(t - D.start >= G.SOCIAL); assert.match(m.quill.did.at(-1).what, /for a while/); assert.doesNotMatch(m.quill.did.at(-1).came, /shaking|cold/);
+  const none = await quillTalk(g, s.m, T, env, reply('none', 'The wind is loud.')), later = G.guestStep({ ...home(), t: T + 2 * MIN }, none, T + 2 * MIN).m; assert.ok(later.quill.doing.left);
+  const q = life.quillAt(T + 2 * MIN, 1337, { doing: later.quill.doing }); assert.ok(!q.visiting); assert.equal(life.callerAt({ ...home(), ...ctx(later) }, T + 2 * MIN), null);
+});
+test('he never keeps the frog company through a wall', () => {
+  for (let t = visit.start + 5 * MIN; t < visit.end; t += 32000) assert.ok(!life.quillAt(t, 1337, { frog: life.homeSpot('bed') }).label.startsWith('keeping'));
+});
+test('the frog asleep, he does not wait long at the door', () => {
+  const s = home(), act = { kind: 'sleep', place: 'burrow', start: T - MIN, end: T + 60 * MIN, segs: [{ k: 'do', use: 'sleep', place: 'burrow', start: T - MIN, end: T + 60 * MIN, at: life.homeSpot('bed') }] }; const z = { ...s, act }; assert.ok(life.pose(z, T).sleeping);
+  let r = step(z, m0(), visit.start + 1000); assert.equal(r.m.quill.doing.kind, 'call'); r = step(z, r.m, visit.start + 7 * MIN); assert.equal(r.m.quill.doing, null); r = step(z, r.m, visit.start + 8 * MIN); assert.equal(r.m.quill.doing, null);
+});
+test('left outside and shivering, his nest is the first thing he thinks of, and no long walk', () => {
+  const m = m0(); assert.equal(choices(sim0(), m, m.quill, T, () => 0.5)[0], 'doze'); assert.equal(longWalk(sim0(), m, m.quill, T), false);
 });

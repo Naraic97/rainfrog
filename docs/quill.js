@@ -106,7 +106,7 @@ export function makeQuill(THREE, scene, life) {
   function update(now, t, dt, o = {}) {
     let q = life.quillAt(now, o.seed || 1337, { frogListens: !!o.frogListens, home: o.home, doing: o.doing, meeting: !!o.meet, frog: o.frog });
     // beside the frog there is a place that is free, and he goes to that one
-    if (o.frog && !q.asleep && q.doing !== 'guest' && (o.meet || Math.hypot(q.x - o.frog.x, q.z - o.frog.z) < GAP)) { const k = `${q.id}:${Math.round(o.frog.x * 3)},${Math.round(o.frog.z * 3)}`; if (k !== besideKey) { besideKey = k; beside = roomBy(o.frog, pos && Math.hypot(pos.x - o.frog.x, pos.z - o.frog.z) < 4 ? pos : q, GAP, 0.72); } q = { ...q, x: beside.x, z: beside.z }; } else besideKey = '';
+    if (o.frog && !q.asleep && !['guest', 'call'].includes(q.doing) && (o.meet || Math.hypot(q.x - o.frog.x, q.z - o.frog.z) < GAP)) { const k = `${q.id}:${Math.round(o.frog.x * 3)},${Math.round(o.frog.z * 3)}`; if (k !== besideKey) { besideKey = k; beside = roomBy(o.frog, pos && Math.hypot(pos.x - o.frog.x, pos.z - o.frog.z) < 4 ? pos : q, GAP, 0.72); } q = { ...q, x: beside.x, z: beside.z }; } else besideKey = '';
     // what he was at is over. He looks at what has come of it before he goes on to the next thing, and until word comes of how it went he stays by it
     const D0 = o.doing, did = o.den && (o.den.did || []).at(-1); if (D0 && D0.use && now < D0.end && q.doing && pos && Math.hypot(pos.x - q.x, pos.z - q.z) < 0.8) lastD = { D: D0, x: pos.x, z: pos.z };
     if (lastD && !tail && did && did.sc && did.kind === lastD.D.kind && did.at >= lastD.D.end - 6e4) { tail = did.at - lastD.D.end < 12e4 && now - lastD.D.end < 18e4 ? { sc: did.sc, id: did.at, t, x: lastD.x, z: lastD.z } : null; lastD = null; }

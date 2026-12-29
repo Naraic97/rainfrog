@@ -20,7 +20,7 @@ import { stageOf } from './shelf.js';
 import { kindOf } from './weathering.js';
 import { quillMerry, phaseOf as drunkPhase } from './brew.js';
 import { plan as planMake, line as makeLine, flopLine, gatherText, makeText, handmade, canGive, TOOLS } from './quillmake.js';
-import { coldFacts, INSIDE, insideOf, settleTalk, isCold, shiverOf } from './guest.js';
+import { coldFacts, INSIDE, insideOf, settleTalk, isCold, atDoor, shiverOf } from './guest.js';
 import { knowsHow, waysLine, learningPublic } from './quilllearn.js';
 
 export const QUILL = 'Quill';
@@ -253,7 +253,7 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
   const has = [...(q.finds || []).filter((f) => !handmade(f.name, f.note)), ...(q.things || []).filter(canGive)].slice(-6), canGift = canGift0 && has.length > 0; // what he could give, and nothing else
   // good friends, a chance at any visit (certain once they are the best of friends): the moment he says he would like to stay
   const staying = !at && !q.stay && q.bond >= STAY_MIN_BOND && q.talks.length >= 3 && (q.bond >= STAY_SURE_BOND || life.rnd(sim.seed, now, 91) < 0.35);
-  const chilled = !at && isCold(q); // the frog can see him shiver, and it is not far to go in
+  const chilled = !at && (isCold(q) || atDoor(q)); // the frog can see him shiver, or has him standing at the door
   const system = [
     `Write a short conversation between two small animals who are becoming friends: ${q.name} the hedgehog (gruff and shy, warm underneath, a life of its own in the hedgerow) and ${m.name || 'the rain frog'} the rain frog (round, gentle, curious, lives on a little island).`,
     mind.NAIVE.replace('this island', 'their little corner of the world') + ' Neither of them knows human words or ideas they have not met.',

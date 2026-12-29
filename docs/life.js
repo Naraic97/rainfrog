@@ -538,7 +538,7 @@ export const openGround = (x, z) => { const c = CAFE.local({ x, z }); return Mat
 function visitAt(v, t, seed, ctx) {
   const at = { id: v.id, x: v.x, z: v.z, mode: 'visit', label: 'visiting the frog', visiting: true, asleep: false, start: v.start, end: v.end };
   if (ctx.meeting || t - v.start < 5 * MIN) return at;
-  const leg = Math.floor(t / 32000), r = (k) => rnd(seed, leg * 60000, 800 + k), F = ctx.frog, by = F && Math.hypot(F.x, F.z) < 15 * K && r(1) < 0.4 ? { x: Math.round(F.x / 1.5) * 1.5, z: Math.round(F.z / 1.5) * 1.5, near: true } : { x: v.x, z: v.z };
+  const leg = Math.floor(t / 32000), r = (k) => rnd(seed, leg * 60000, 800 + k), F = ctx.frog, by = F && !inHome(F) && !inCafe(F, 0) && Math.hypot(F.x, F.z) < 15 * K && r(1) < 0.4 ? { x: Math.round(F.x / 1.5) * 1.5, z: Math.round(F.z / 1.5) * 1.5, near: true } : { x: v.x, z: v.z };
   for (let k = 0; k < 8; k++) { const a = r(10 + k) * 6.283, d = by.near ? 2.2 + r(20 + k) * 0.8 : 1 + r(20 + k) * 4.2, x = by.x + Math.cos(a) * d, z = by.z + Math.sin(a) * d; if (!openGround(x, z)) continue; const m = Math.floor(r(3) * 4); return { ...at, x, z, ...(by.near ? { mode: 'sit', label: 'keeping the frog company' } : { mode: ['forage', 'sniff', 'sit', 'forage'][m], label: ['snuffling about while he visits', 'having a nose at everything', 'having a sit down', 'turning over leaves'][m] }) }; }
   return at;
 }
@@ -556,6 +556,9 @@ export const FAR_DEEDS = ['trip', 'camp', 'campsleep', 'move'];
 export const quillAway = (D, t) => !!(D && FAR_DEEDS.includes(D.kind) && t >= D.start && t < D.end);
 // and never inside a tree or a boulder: in the deep wood most of the spots he might pick would be. The last few are kept, since this is asked many times a second
 // the frog has asked him in, and he has come: he sits just inside the burrow until he is warm (worker/src/guest.js)
+// The frog is at home: a visit is then a call at the mouth of the burrow, and not somewhere out in the open. When they have talked he goes on his way (left)
+export const callSpot = () => { const p = homeDoor(3.15); return { x: r2(p.x), z: r2(p.z) }; };
+const callAt = (D, t) => { const C = D && (D.kind === 'call' ? D : D.kind === 'guest' && t < D.start ? D.door : null); return C && t < D.end ? C : null; };
 const guestAt = (D, t) => (D && D.kind === 'guest' && Number.isFinite(D.x) && t >= D.start && t < D.end ? { id: `d${D.start}`, x: D.x, z: D.z, mode: 'sit', label: D.label, visiting: false, asleep: false, doing: 'guest' } : null);
 export const guestIn = (s, t) => guestAt(((s && s.qctx) || {}).doing, t);
 export function quillAt(t, seed = 1337, ctx = {}) {
@@ -566,7 +569,10 @@ export function quillAt(t, seed = 1337, ctx = {}) {
 const QUILL_AT = new Map();
 function quillSpot(t, seed = 1337, ctx = {}) {
   const v = visitorAt(t, seed);
-  if (v && v.kind === 'hedgehog' && !quillAway(ctx.doing, t)) return visitAt(v, t, seed, ctx);
+  const C = callAt(ctx.doing, t);
+  if (C && C.left) return { ...quillSpot(t, seed, { ...ctx, doing: null, gone: true }), doing: 'call' };
+  if (C && v && v.id === C.visit) return { id: v.id, x: C.x, z: C.z, mode: 'visit', label: 'at the mouth of the frog\'s burrow', visiting: true, asleep: false, doing: 'call', start: v.start, end: v.end };
+  if (v && v.kind === 'hedgehog' && !ctx.gone && !quillAway(ctx.doing, t)) return visitAt(v, t, seed, ctx);
   const dAng = rnd(seed, 9001, 81) * Math.PI * 2;
   // once he lives on the island his den is the home that was made for him, and he potters about close to it
   const H = ctx.home && Number.isFinite(ctx.home.x) && Number.isFinite(ctx.home.z) ? ctx.home : null;
@@ -643,7 +649,7 @@ export function quillNear(s, t) { if (!s || !s.qctx || ashore(s.pos) || atSail(s
 export const bondWith = (s, kind) => Math.max(0, Math.min(100, Number(((s && s.bonds) || {})[kind]) || 0));
 export const companyOf = (s, kind) => (kind === 'stranger' ? 35 : 25) + Math.min(10, bondWith(s, kind) / 7.8);
 export const atSail = (s) => !!(s && s.act && s.act.kind === 'sail'); // out on the water
-export const callerAt = (s, t) => { if (atSail(s)) return null; if (ashore(s && s.pos)) { const w = strayAt(s, t); return w && w.isle && dist(w, s.pos) < 11 ? w : null; } const w = strayAt(s, t), v = (w && !w.isle && w.kind !== 'hare' ? w : null) || visitorAt(t, s.seed || 1337); return v && v.kind === 'hedgehog' && quillAway((s.qctx || {}).doing, t) ? null : v; }; // whoever comes by comes to the home island
+export const callerAt = (s, t) => { if (atSail(s)) return null; if (ashore(s && s.pos)) { const w = strayAt(s, t); return w && w.isle && dist(w, s.pos) < 11 ? w : null; } const w = strayAt(s, t), v = (w && !w.isle && w.kind !== 'hare' ? w : null) || visitorAt(t, s.seed || 1337); if (!v || v.kind !== 'hedgehog') return v; const D = (s.qctx || {}).doing, C = callAt(D, t); return quillAway(D, t) || (C && C.left) ? null : C && C.visit === v.id ? { ...v, x: C.x, z: C.z, door: true } : v; }; // whoever comes by comes to the home island
 
 // ---------- feelings ----------
 
@@ -1186,7 +1192,8 @@ function buildAct(s, intent, cap = Infinity) {
     if (Q) { const d = dist(at, Q) || 1; if (d > 2) addWalk(clampIsland({ x: Q.x + ((at.x - Q.x) / d) * 1.9, z: Q.z + ((at.z - Q.z) / d) * 1.9 })); addDo({ ms: 40_000, extra: { use: 'greet', hail: true, face: { x: Q.x, z: Q.z }, doing: 'saying hello to Quill', restores: { social: 8 }, cooldownKey: 'greet:quill', cooldownMs: HAIL_AGAIN } }); }
     else {
     const friend = v.kind === 'hedgehog', gap = friend || v.isle ? 1.9 : 1.4, dl = dist(at, v) || 1; // up to him from where he was, and not into him
-    addWalk(clampIsland(dl > 0.05 ? { x: v.x + ((at.x - v.x) / dl) * gap, z: v.z + ((at.z - v.z) / dl) * gap } : { x: v.x + gap, z: v.z }));
+    if (v.door && inHome(at)) addWalk(homeDoor(1.1)); // he is at the door: not out to him, only as far as the front of the room
+    else addWalk(clampIsland(dl > 0.05 ? { x: v.x + ((at.x - v.x) / dl) * gap, z: v.z + ((at.z - v.z) / dl) * gap } : { x: v.x + gap, z: v.z }));
     addDo({ ms: (v.kind === 'beetle' ? 1.5 : 4) * MIN, extra: { use: 'greet', doing: friend ? 'chatting with the hedgehog' : v.kind === 'beetle' ? 'having a good look at a beetle' : v.isle ? 'with the round one with the pale brow' : `with a ${v.kind} that has come by`, restores: { social: friend ? 35 : companyOf(s, v.kind), curiosity: 10 }, cooldownKey: `greet:${v.id}`, cooldownMs: 3 * HOUR, visitor: v.id } });
     }
   } else if (intent.a === 'go') {
