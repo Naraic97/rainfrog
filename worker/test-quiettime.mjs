@@ -1,0 +1,45 @@
+// Quiet time at home: what his hands find is true, what they do often they get better at, he draws with what lies in there, and what he says he takes home goes home with him
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as life from '../docs/life.js';
+import * as brain from './src/brain.js';
+import * as L from './src/lapwork.js';
+import * as art from './src/art.js';
+import { quietStep, homeLines } from './src/quiet.js';
+import { handsStep } from './src/hands.js';
+import { handlingAt } from '../docs/handling.js';
+const T = Date.UTC(2026, 11, 29, 14), MIN = 60_000, H = 60 * MIN;
+const at = (id, name, k, o = {}) => ({ id, name, ...life.homeSpot(k), place: 'burrow', leftAt: T - 5 * H, at: T - 5 * H, uses: 0, wet: 5, ...o });
+const sim = (o = {}) => ({ ...life.initialState(T, 1337), t: T, pos: { x: life.HOME.x, z: life.HOME.z }, act: null, queue: [], weather: { kind: 'partly', tempC: 1, windKmh: 9, rainMm: 0 }, needs: { belly: 80, rest: 80, social: 85, curiosity: 94, comfort: 100 }, chill: 65, warmTo: 58, ...o });
+const things = [at('p1', 'a small piece of charcoal', 0), at('p2', 'a smooth flat stone', 7), at('p3', 'four loose sticks', 8), at('p4', 'a small hand drum', 2)];
+const mind = (o = {}) => ({ ...brain.emptyMind(T), out: things, interests: [{ name: 'drum sounds', strength: 3, at: T }], ...o });
+test('what he finds fits the thing, goes on to the next, and never says what it is good for', () => {
+  let m = mind(), seen = []; for (let k = 0; k < 60; k++) { const l = L.lapThing(m); if (!l) break; seen.push([l.i.id, l.f.say]); m = { ...m, felt: [...(m.felt || []), { id: l.i.id, k: l.f.k, at: T + k, say: l.f.say }] }; }
+  assert.ok(seen.length > 6); assert.equal(L.lapThing(m), null); for (let k = 1; k < 4; k++) assert.notEqual(seen[k][0], seen[k - 1][0]);
+  const all = seen.map((x) => x[1]).join(' | '); assert.match(all, /charcoal comes off on your fingers, and leaves them black/); assert.match(all, /leaves a black line/); assert.doesNotMatch(all, /\b(?:burn\w*|fire|draw(?:ing)?|picture|you (?:could|should))\b/i);
+  assert.doesNotMatch(L.findings(at('p1', 'a small piece of charcoal', 0, { wet: 90 }), things).map((f) => f.say).join(' '), /black/);
+});
+test('left to himself in there he does these things, sees the thing in his hands, and learns it once', () => {
+  let s = sim(), m = mind({ art: [{ id: 'a1', title: 'x', what: 'x' }] }); ({ sim: s, m } = quietStep(s, m, T)); assert.ok(s.indoors.lap && s.indoors.fiddle);
+  const some = new Set(Array.from({ length: 40 }, (_, k) => life.quietChoice({ ...s, t: T + k * 4 * MIN }))); assert.ok(some.has('turn') && some.has('fiddle') && some.has('sit'));
+  const go = (what) => { s = life.advance({ ...s, act: null, queue: [{ a: 'stay', what, idle: true, minutes: 4 }] }, s.t + 90_000).state; return life.pose(s, s.t); };
+  const p = go('turn'); assert.equal(p.stay, 'turn'); assert.match(p.label, /^turning the .* over in his hands$/); const o = quietStep(s, m, s.t).m; assert.equal(o.felt.length, 1); assert.equal(quietStep(s, o, s.t + 1000).m.felt.length, 1);
+  assert.equal(o.hands.act, 'turn'); assert.equal(o.hands.shows, o.felt[0].id); assert.equal(handsStep(s, o, s.t).hands, o.hands); assert.ok(handlingAt(o.hands, { ...p, u: 0.5 }).show); assert.ok(!handlingAt(o.hands, { ...p, hold: null }).hide); assert.equal(handsStep({ ...s, act: null }, o, s.t).hands, null);
+  assert.match(homeLines(s, o, s.t).join(' '), /own hands have found lately/); assert.ok(brain.publicState(s, o, s.t).hands);
+});
+test('a thing his hands do often comes better, slowly, and a practised claw can manage more marks', () => {
+  let m = mind({ art: [{ id: 'a1', title: 'x', what: 'x' }], out: [] }), said = 0; const act = (k) => ({ ...sim(), indoors: { fiddle: { k: 'marks', doing: 'scratching' } }, queue: [{ a: 'stay', what: 'fiddle', idle: true, minutes: 4 }], t: T + k * 5 * MIN }), first = L.fiddle(m).doing, had = art.marksAllowed(m);
+  for (let k = 0; k < 25; k++) { const s = life.advance(act(k), T + k * 5 * MIN + 60_000).state; m = L.lapStep(s, m, s.t); } said = m.events.filter((e) => /hands have got better/.test(e.label)).length;
+  assert.equal(m.fiddles.marks.n, 25); assert.equal(said, 2); assert.notEqual(L.fiddle(m).doing, first); assert.equal(art.marksAllowed(m), had + 8);
+});
+test('charcoal that lies in the burrow draws on the wall, wears down, and is not to be had from outside', async () => {
+  const r = { on: 'wall', ids: ['p1'], what: 'the snow over the bug patch' }, m = mind(); assert.deepEqual(art.canDraw(m, r, T).coals, ['p1']); assert.ok(art.canDraw(m, { ...r, on: 'p2' }, T).item); assert.match(art.canDraw(m, { ...r, on: 'ground' }, T).error, /not in your pack/); assert.match(art.canDraw(m, { ...r, ids: ['zz'] }, T).error, /or in your burrow/);
+  const ask = async () => ({ text: JSON.stringify({ title: 'Snow', marks: [1, 2, 3, 4].map((k) => ({ t: 'line', p: [[k, 5], [50, k * 9]], w: 2, c: 0 })), mine: 'It will do.' }) }), pend = { ...m, pendingDraw: { r, at: T } };
+  assert.ok((await art.drawStep(sim({ pos: { x: 0, z: 0 } }), pend, T, {}, ask)).pendingDraw, 'he is not at home yet'); const d = await art.drawStep(sim(), pend, T, {}, ask); assert.equal(d.art.length, 1); assert.deepEqual(d.art[0].with, ['a small piece of charcoal']); assert.equal(d.out.find((o) => o.id === 'p1').worn, 1); assert.equal(d.out.length, 4);
+  const on = await art.drawStep(sim(), { ...m, pendingDraw: { r: { ...r, on: 'p2' }, at: T } }, T, {}, ask); assert.match(on.out.find((o) => o.id === 'p2').name, /with a picture on it/);
+});
+test('what he says he takes home, he takes', () => {
+  const items = [['o1', 'a small strung bow'], ['o2', 'lashed bow stick'], ['o3', 'a flat mat of oak leaves'], ['o4', 'a hard, heavy, knobbly stick']].map(([id, name]) => ({ id, name, where: 'shelf' })), m = { workshop: { items } }, home = [{ a: 'go', place: 'burrow' }], ids = (thought, intents = home) => L.takesHome({ thought, intents }, m);
+  assert.deepEqual(ids('The small strung bow is still on the shelf here. I will take the bow and the flat mat of oak leaves home, and try the spin there.'), ['o1', 'o3']); assert.deepEqual(ids('I will take the bow home.', [{ a: 'go', place: 'pond' }]), []);
+  assert.deepEqual(ids('I will not take the bow home.'), []); assert.deepEqual(ids('If the bow is dry I might take the bow home.'), []); assert.deepEqual(ids('I will bring a stick back to the burrow.'), []); assert.deepEqual(ids('I will take myself home.'), []);
+});

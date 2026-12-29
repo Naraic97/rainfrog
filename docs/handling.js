@@ -9,6 +9,7 @@ export function handlingAt(h, p, done) {
   const none = { carry: 0, stoop: 0, up: 0, show: false, hide: false, done: false };
   if (!h || done || p.sleeping) return none;
   if (['readbook', 'type', 'sleep', 'nap'].includes(p.mode)) return { ...none, hide: h.act !== 'pick', ground: h.act === 'pick' }; // his hands are full, or resting: it is put away until he gets up to see to it
+  if (h.act === 'turn') { const on = p.hold === h.id, k = on ? ease(p.u / 0.06) * (1 - ease((p.u - 0.94) / 0.06)) : 0; return { ...none, carry: k, show: k > 0.02, k, hide: k > 0.02 }; } // taken up from where it lies, looked at from all sides, and put back there
   const here = p.use === 'work' && p.hold === h.id, u = here ? p.u : -1, down = here ? ease((u - 0.38) / 0.2) * (1 - ease((u - 0.68) / 0.2)) : 0, high = liftOf(h) > 1.2;
   const pose = { stoop: high ? 0 : down, up: high ? down : 0 };
   if (h.act === 'pick') { const got = ease((u - 0.58) / 0.16); return { ...none, ...pose, carry: here ? Math.max(down * 0.6, got * (1 - ease((u - 0.9) / 0.1))) : 0, show: here && u > 0.5 && u < 0.97, k: got, hide: false, ground: !here || u <= 0.5, done: here && u >= 0.97 }; }
@@ -30,10 +31,11 @@ export function makeHandling(THREE, scene, build) {
       g.userData.inHands = !s.ground && s.k > 0.5; if (g.visible) {
         if (landing && h.act === 'put') to.copy(landing.position); else to.set(h.x, floor(h) - (s.sink || 0) * 0.12, h.z); at.set(frog.x + Math.sin(heading) * 1.16, frog.y + 0.2 + Math.sin(t * 5) * 0.012 * (p.mode === 'walk' ? 3 : 1), frog.z + Math.cos(heading) * 0.86);
         const k = s.ground ? 0 : s.k; g.position.lerpVectors(to, at, k); g.position.y += Math.sin(k * Math.PI) * 0.12;
-        const out = h.act === 'pick' ? 1 : ease((t - since) / 1.1); g.scale.setScalar(Math.max(0.01, out)); g.rotation.y = heading + (h.act === 'plant' ? 0 : 0.3); g.rotation.z = (s.sink || 0) * 1.25 * (h.act === 'plant' ? 1 : 0);
+        const out = h.act === 'pick' || h.act === 'turn' ? 1 : ease((t - since) / 1.1); g.scale.setScalar(Math.max(0.01, out)); g.rotation.y = heading + (h.act === 'plant' ? 0 : 0.3); g.rotation.z = (s.sink || 0) * 1.25 * (h.act === 'plant' ? 1 : 0);
         if (landing && h.act === 'put') { // approach the very same position, scale and orientation as the shelf item
           g.scale.lerp(landing.scale, 1 - k); turned.copy(g.quaternion); g.quaternion.slerpQuaternions(landing.quaternion, turned, k);
         }
+        if (h.act === 'turn') g.rotation.set(Math.sin(t * 0.7) * 0.5 * k, heading + (Math.sin(t * 0.45) * 1.3 + 0.3) * k, Math.sin(t * 0.55 + 1) * 0.35 * k);
         if (h.act === 'pick' && k < 1) { // on the ground it keeps still while he turns about, and only comes round to him as he lifts it
           if (!rest) { const was = g.position.clone(), now = g.quaternion.clone(), a = liesTurned(h), open = !liftOf(h) && !Number(h.y) && heightAt(h.x, h.z) > -0.08 && Math.hypot(h.x - HOME.x, h.z - HOME.z) >= HOME.r; if (open) settle(THREE, g, h.x, h.z, a, isStiff((h.item || {}).name)); else g.rotation.set(0, a, 0); rest = { q: g.quaternion.clone(), y: open ? g.position.y : to.y }; g.position.copy(was); g.quaternion.copy(now); }
           turned.copy(g.quaternion); g.quaternion.slerpQuaternions(rest.q, turned, k); g.position.y += (rest.y - to.y) * (1 - k);

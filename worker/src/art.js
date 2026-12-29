@@ -40,15 +40,18 @@ export function parseDraw(section) {
   return { on, ids: [...new Set((l[1].match(/\b[powsn]\d+\b/gi) || []).map((x) => x.toLowerCase()))].slice(0, 5), what: l.slice(2).join(' ').replace(/\s+/g, ' ').slice(0, 260), ...(meaning ? { meaning } : {}) };
 }
 // `onto`: he is adding to what is there already, and so it needs no bare place and no wait
+// what lies in his burrow is as good as on him, for a picture he makes in there. On the ground outside he has only what he carries
+const homeThings = (m) => (m.out || []).filter((o) => o.place === 'burrow' && !o.gone);
+export const drawnAtHome = (m, r) => r.on === 'wall' || (r.on !== 'ground' && [r.on, ...r.ids].some((id) => homeThings(m).some((o) => o.id === id)));
 export function canDraw(m, r, now, onto = null) {
   const E = (x) => ({ error: `DRAW: ${x}` });
   if (!r.on) return E('say what you are drawing on: the wall of your burrow, the ground, or something in your pack by its id');
   if (!onto && now - (m.drawAt || 0) < DRAW_EVERY_MS) return E('you made a picture a little while ago. Let that one be for a bit.');
-  const pack = m.pack || [], tools = r.ids.filter((x) => x !== r.on).map((x) => pack.find((p) => p.id === x));
-  if (tools.some((x) => !x)) return E('one of those things is not in your pack');
+  const indoors = !onto && drawnAtHome(m, r), pack = [...(m.pack || []), ...(indoors ? homeThings(m) : [])], tools = r.ids.filter((x) => x !== r.on).map((x) => pack.find((p) => p.id === x));
+  if (tools.some((x) => !x)) return E(indoors ? 'one of those things is not in your pack or in your burrow' : 'one of those things is not in your pack');
   let surface = r.on === 'wall' ? 'earth' : 'ground', item = null;
   if (onto) { const it = pack.find((p) => p.art === onto.id); surface = (it && surfaceOf(it)) || onto.surface; }
-  else if (r.on !== 'wall' && r.on !== 'ground') { item = pack.find((p) => p.id === r.on); if (!item) return E('that is not in your pack'); surface = surfaceOf(item); if (!surface) return E(`there is nowhere on ${item.name} to draw`); if (item.art) return E(`${item.name} already has a picture on it`); }
+  else if (r.on !== 'wall' && r.on !== 'ground') { item = pack.find((p) => p.id === r.on); if (!item) return E('that is not in your pack or in your burrow'); surface = surfaceOf(item); if (!surface) return E(`there is nowhere on ${item.name} to draw`); if (item.art) return E(`${item.name} already has a picture on it`); }
   if (!onto && (m.art || []).filter((a) => !a.gone).length >= KEEP_ART) return E('there are as many pictures of yours about as you can keep in mind. You could rub one out');
   if (!onto && r.on === 'wall' && (m.art || []).filter((a) => a.on === 'wall' && !a.gone).length >= WALL_SPOTS) return E('there is no bare wall left. You could rub something out');
   const pig = tools.map((t) => [t, pigmentOf(t)]).filter(([, c]) => c), sharp = tools.find(isSharp);
@@ -58,7 +61,8 @@ export function canDraw(m, r, now, onto = null) {
   const scratch = !pig.length, colours = pig.length ? [...new Set(pig.map(([, c]) => c))] : [DARK[surface]];
   return { surface, item, scratch, colours, pots: pig.map(([t]) => t).filter((t) => t.sea).map((t) => t.id), lasts: pig.length ? { hold: Math.min(...pig.map(([t]) => (t.sea ? t.sea.paint.bind : 0))), keep: Math.min(...pig.map(([t]) => (t.sea ? t.sea.paint.keep : 1))) } : null, coals: pig.map(([t]) => t).filter(isCoal).map((t) => t.id), tools: pig.length ? pig.map(([t]) => t.name) : sharp ? [sharp.name] : ['his claws'], names: pig.map(([t, c]) => `${colours.indexOf(c)}: ${t.name}`) };
 }
-export const marksAllowed = (m) => Math.min(90, 14 + 5 * (m.art || []).length);
+// practice counts too: what his claw has done in the earth floor, sitting at home (lapwork.js)
+export const marksAllowed = (m) => Math.min(90, 14 + 5 * (m.art || []).length + Math.min(12, Math.floor((((m.fiddles || {}).marks || {}).n || 0) / 3)));
 
 export function drawPrompt(m, r, can) {
   const n = (m.art || []).length + 1, max = marksAllowed(m), before = (m.art || []).slice(-5).map((a) => `"${a.title}" (${a.what})`).join('; ');
@@ -90,7 +94,7 @@ export async function drawStep(sim, m, now, env, ask, fetchFn = fetch, keep = 40
   const p = m.pendingDraw;
   if (!p || now < (p.tryAt || 0)) return m;
   if (now - p.at > 60 * 60_000) return { ...m, pendingDraw: null };
-  if (p.r.on === 'wall') { const h = life.pose(sim, now); if (Math.hypot(h.x - life.HOME.x, h.z - life.HOME.z) > life.HOME.r) return m; }
+  if (drawnAtHome(m, p.r)) { const h = life.pose(sim, now); if (Math.hypot(h.x - life.HOME.x, h.z - life.HOME.z) > life.HOME.r) return m; }
   const can = canDraw({ ...m, drawAt: 0 }, p.r, now);
   if (can.error) return { ...m, pendingDraw: null };
   const d = await drawn(m, p.r, can, env, ask, fetchFn);
@@ -105,8 +109,8 @@ async function drawn(m, r, can, env, ask, fetchFn) {
 // what he draws with is used up by it, and what he draws on has the picture on it from then on
 export function spent(m, can, id = null) {
   let ended = null; // what he draws with in charcoal wears away as he does it
-  const pack = (m.pack || []).flatMap((i) => { if (id && can.item && i.id === can.item.id) return [{ ...i, art: id, name: `${i.name} with a picture on it`.slice(0, 80), made: true }]; if (can.pots.includes(i.id)) { const left = i.sea.water - 14; return [left > 4 ? dress(i, { ...i.sea, water: left, paint: { ...i.sea.paint, load: i.sea.paint.load * left / i.sea.water } }) : { ...i, ...empty(i.sea) }]; } if (!can.coals.includes(i.id)) return [i]; const r = rubbed(i); if (r.gone) ended = leftSay(r.it); return r.it ? [r.it] : []; });
-  return { pack, ended };
+  const wear = (l) => (l || []).flatMap((i) => { if (id && can.item && i.id === can.item.id) return [{ ...i, art: id, name: `${i.name} with a picture on it`.slice(0, 80), made: true }]; if (can.pots.includes(i.id)) { const left = i.sea.water - 14; return [left > 4 ? dress(i, { ...i.sea, water: left, paint: { ...i.sea.paint, load: i.sea.paint.load * left / i.sea.water } }) : { ...i, ...empty(i.sea) }]; } if (!can.coals.includes(i.id)) return [i]; const r = rubbed(i); if (r.gone) ended = leftSay(r.it); return r.it ? [r.it] : []; });
+  return { pack: wear(m.pack), out: wear(m.out), ended };
 }
 // more pictures than are kept: those that are gone from the island go first, the longest gone before the others
 export function keepArt(list, max = KEEP_ART) { let over = list.length - max; return over > 0 ? list.filter((a) => !(a.gone && over-- > 0)) : list; }
@@ -116,8 +120,8 @@ function hung(sim, m, r, can, d, now, keep) {
   const a = { id, at: now, title: d.title, what: d.what || r.what, ...(r.meaning ? { meaning: r.meaning } : {}), ...(d.plain ? { plain: d.plain, cells: d.cells } : {}), mine: d.mine, on: can.item ? 'item' : r.on, surface: can.surface, scratch: can.scratch, colours: can.colours, ...(can.lasts && can.pots.length ? { hold: can.lasts.hold, keep: can.lasts.keep } : {}), with: can.tools, marks: d.marks, fade: 0, where: can.item ? `on ${can.item.name}` : r.on === 'wall' ? 'on the wall of his burrow' : 'on the ground' };
   if (a.on === 'wall') a.spot = [...Array(WALL_SPOTS).keys()].find((i) => !used.has(i));
   if (a.on === 'ground') { a.x = Math.round((here.x + 1.2) * 100) / 100; a.z = Math.round((here.z + 0.5) * 100) / 100; }
-  const { pack, ended } = spent(m, can, id);
-  return { ...m, pack, art: keepArt([...(m.art || []), a]), drawAt: now, events: [...m.events, { t: now, kind: 'make', label: `made ${a.plain ? 'marks' : 'a picture'} ${a.where}: “${a.title}”`, text: d.mine || null }, ...(ended ? [{ t: now, kind: 'make', label: 'wore a piece of charcoal down to nothing', text: ended }] : [])].slice(-keep) };
+  const { pack, out, ended } = spent(m, can, id);
+  return { ...m, pack, ...(m.out ? { out } : {}), art: keepArt([...(m.art || []), a]), drawAt: now, events: [...m.events, { t: now, kind: 'make', label: `made ${a.plain ? 'marks' : 'a picture'} ${a.where}: “${a.title}”`, text: d.mine || null }, ...(ended ? [{ t: now, kind: 'make', label: 'wore a piece of charcoal down to nothing', text: ended }] : [])].slice(-keep) };
 }
 // ---- a picture he sets about as a go with his hands ----  "draw the low grass house on the wall with the charcoal" is a picture, and is there afterwards like any other.
 // Drawing a bow, a cord or water is not, and neither is pulling charcoal along the wall only to see whether it leaves a mark.
