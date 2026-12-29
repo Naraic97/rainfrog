@@ -43,3 +43,11 @@ test('what he says he takes home, he takes', () => {
   assert.deepEqual(ids('The small strung bow is still on the shelf here. I will take the bow and the flat mat of oak leaves home, and try the spin there.'), ['o1', 'o3']); assert.deepEqual(ids('I will take the bow home.', [{ a: 'go', place: 'pond' }]), []);
   assert.deepEqual(ids('I will not take the bow home.'), []); assert.deepEqual(ids('If the bow is dry I might take the bow home.'), []); assert.deepEqual(ids('I will bring a stick back to the burrow.'), []); assert.deepEqual(ids('I will take myself home.'), []);
 });
+test('what he spins for fire with is in his hands when it lies by him at home, and he is told when it is not', async () => {
+  const F = await import('./src/flames.js'), trial = await import('./src/trial.js'), fire = await import('./src/fire.js');
+  const out = [at('p104', 'rough wooden pegs', 3, { note: 'Three short, crude pegs.' }), at('p103', 'a pale stick, very light', 4, { wood: 'willow', note: 'There is a notch in one side, black at the bottom.' })], pack = [{ id: 'p112', name: 'a small strung bow', wet: 16, at: T }], items = [{ id: 'o70', name: 'lashed stick tangle', where: 'shelf' }], m = mind({ out, pack, rubs: 20, workshop: { items } });
+  const said = 'spinning the crumbled oak dust in the notch of the rough peg with the small strung bow, a bigger pinch, and blowing only when the smoke is thick and a red point shows', req = trial.meantTry(m, [{ a: 'stay', said }], T), full = F.withShelved(m, F.asFire(m, req)); assert.deepEqual([...full.ids].sort(), ['p103', 'p104', 'p112']);
+  const by = F.withShelved(m, { ids: ['p112'], intent: 'sitting by the rough pegs with the small strung bow, spinning the oak dust in the notch, and blowing when a red point shows' }); assert.ok(by.ids.includes('p103') && by.ids.includes('p104'));
+  const all = [...pack, ...out], here = life.HOME, low = fire.work(m, sim(), full, all, [], here, T, () => 0.99), hi = fire.work(m, sim(), full, all, [], here, T, () => 0); assert.match(low.fact, /smoked/); assert.match(hi.fact, /red point/); assert.ok(!hi.lit);
+  assert.match(F.withoutPeg(full, all, low.fact), /^There is no notch in the peg\. The notch is in the pale stick/); const bare = fire.work(m, sim(), full, pack, [], here, T); assert.match(bare.fact, /no stick and no peg/); assert.ok(bare.sure);
+});
