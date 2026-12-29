@@ -15,6 +15,18 @@ export function experienceText(kind, record) {
 // What is searched is only what happened, never the labels put round it ("Saw:" would otherwise file every try under saws).
 function searchText(kind, record) { return kind === 'goes' && experienceText(kind, record) ? `${record.did} ${record.end}` : experienceText(kind, record); }
 const one = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+const clip = (s, n) => s.length <= n ? s : `${s.slice(0,n-1)}…`;
+// Long descriptions must not crowd the actual result out of remembered attempts.
+// Keep the original words, and distinguish the observation from the planned action.
+export function recallLine(kind, record) {
+  const full=one(experienceText(kind,record)); if (!full) return '';
+  if (kind!=='goes' || full.length<=MAX_CHARS) return clip(full,MAX_CHARS);
+  const did=one(record.did), end=one(record.end), room=MAX_CHARS-14;
+  const method=Math.min(did.length,Math.max(70,room-Math.min(end.length,Math.ceil(room*0.6))));
+  const budget=room-method, outcome=end.length<=budget?end:`${end.slice(0,Math.floor((budget-1)/2))}…${end.slice(-Math.ceil((budget-1)/2))}`;
+  return `Tried: ${clip(did,method)}. Saw: ${outcome}`;
+}
+
 // The same words archived again (a lesson learned a second time) are still one memory.
 const sameAs = (text) => { let h = 0x811c9dc5; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0; return `${text.length}.${h.toString(36)}`; };
 const idOf = (p) => p.same || p.key;
@@ -68,7 +80,7 @@ export async function recall(storage, sim, m, now, enabled) {
     if (!r || r.epoch !== epoch || !Number.isFinite(r.at) || r.at > now) continue;
     const full = one(experienceText(r.kind,r.record)); if (!full || current.has(full)) continue;
     if (termsOf(searchText(r.kind,r.record)).filter((t) => query.has(t)).length < 2) continue;
-    const line = full.length > MAX_CHARS ? `${full.slice(0,MAX_CHARS-1)}…` : full;
+    const line = recallLine(r.kind,r.record);
     if (selected.includes(line)) continue; current.add(full); selected.push(line); if (selected.length >= PICK) break;
   }
   return selected;

@@ -3,6 +3,7 @@
 // the last one that did not. All of it is his own memory. What it means, and what he does with it, is his to find: nothing here says what to try, or names a thing he never used.
 import { forFire, howFar } from './flames.js';
 import { stems } from './remember.js';
+import { conditionOf, wetOf } from './weathering.js';
 const KEEP = 120, DAY = 24 * 3600_000, clip = (s, n) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); if (t.length <= n) return t; const c = t.slice(0, n), k = c.lastIndexOf(' '); return `${c.slice(0, k > n * 0.6 ? k : n)}…`; };
 // spinning wood in something with something dry packed in is a go at fire, whether or not he says so
 const atFire = (t) => forFire(t) || (/\b(?:spin\w*|twirl\w*|drill\w*)\b/i.test(t.intent || '') && /\b(?:pegs?|sticks?|spindle|wood)\b/i.test(t.intent) && /\b(?:shavings|notch|hoof|cup|tinder)\b/i.test(t.intent));
@@ -32,7 +33,7 @@ function beside(m, G, last) {
     if (!last.fire) out.push(...good.slice(-2).map((g) => `- It came off when you did this: ${g.did}.${g.made ? ` It gave you ${list(g.made)}.` : ''}`)); out.push(`- The last time it did not come off: ${last.did}. ${last.end}`);
     const sets = good.map(thingsIn), all = [...sets[0]].filter((w) => sets.every((s) => s.has(w))), had = thingsIn(last), not = all.filter((w) => !had.has(w)), some = new Set(sets.flatMap((s) => [...s])), odd = [...had].filter((w) => !some.has(w));
     if (all.length && (not.length || odd.length)) out.push(`- ${good.length > 1 ? `In all ${good.length} that came off` : 'In the one that came off'} there was ${list(all.slice(0, 4).map(named))}.${not.length ? ` In the last one there was no ${list(not.slice(0, 3).map((w) => named(w).replace(/^an? /, ''))).replace(/ and /, ' or ')}.` : ''}${odd.length ? ` In the last one there was ${list(odd.slice(0, 3).map(named))}, and in none of the ones that came off.` : ''}`);
-    return [`Looking back over your own goes at this, side by side:\n${out.join('\n')}`];
+    return [`Looking back over your own goes at this, side by side:\n${out.join('\n')}\nThese are differences in the recorded attempts, not proof that any one of those things caused the result or is necessary. What was actually touching, moving or changing can matter more than what was nearby.`];
   }
   const bad = [...kin, last]; if (bad.length < 3) return []; const ends = []; for (const g of [...bad].reverse()) if (!ends.some((x) => same(x.end, g.end))) ends.push(g);
   return [`You have gone at something like this ${bad.length} times, and it has not come off yet. ${ends.length === 1 ? 'It ended the same way every time' : `It ended ${ends.length > 2 ? 'in several ways' : 'in two ways'}`}:\n${ends.slice(0, 3).map((g) => `- ${g.did}: ${g.end}`).join('\n')}`];
@@ -41,4 +42,29 @@ function beside(m, G, last) {
 export function distinct(lessons, n) {
   const got = []; for (const l of [...lessons].reverse()) { const came = (t) => String(t).split(': ').slice(1).join(': ') || String(t), k = got.find((g) => came(g.l.text).length > 40 && same(came(g.l.text), came(l.text))); if (k) k.more += l.times || 1; else if (got.length < n) got.push({ l, more: 0 }); else break; }
   return got.reverse().map(({ l, more }) => (more ? { ...l, alike: more } : l));
+}
+
+// Capture observable item conditions before the trial, not after its effects. Old
+// records without these snapshots remain useful observations, but cannot prove that
+// circumstances have stayed the same.
+export function trialConditions(items) {
+  return (items || []).slice(0,8).map(i=>({id:i.id,name:clip(i.name,80),key:conditionOf(i).key,wet:Math.round(wetOf(i)),note:clip(i.note,100)}));
+}
+const sameIds=(a,b)=>a.length===b.length && a.every(i=>b.some(j=>i.id===j.id));
+const unchanged=(a,b)=>sameIds(a,b)&&a.every(i=>b.some(j=>j.id===i.id&&i.name===j.name&&i.key===j.key&&Math.abs(i.wet-j.wet)<=4&&i.note===j.note));
+export function retryEvidence(m,now,cue) {
+  const held=[...(m.pack||[]),...(m.workshop?.items||[]),...(m.out||[]).filter(i=>!i.gone)];
+  const missedFire=t=>atFire(t)&&/\b(?:make|start|light|get|kindle) (?:a |the |my |some )?(?:fire|flame)\b/i.test(t.intent||'')&&howFar(t.what)<4;
+  const failed=(m.tries||[]).filter(t=>(t.got===false||missedFire(t))&&!t.made?.length&&Array.isArray(t.conditions)&&t.conditions.length&&now-t.t<2*DAY&&t.t<=now);
+  for (const latest of failed.slice(-8).reverse()) {
+    if(cue&&[...stems(latest.intent)].filter(w=>cue.has(w)).length<2) continue;
+    const found=latest.conditions.map(c=>held.find(i=>i.id===c.id));
+    if(found.some(i=>!i)) continue;
+    const current=trialConditions(found);
+    const similar=failed.filter(t=>same(t.intent,latest.intent)&&sameIds(t.conditions,latest.conditions));
+    if(similar.length<2) continue;
+    const repeated=similar.filter(t=>unchanged(t.conditions,current));
+    if(repeated.length>=2) return [`You have already tried ${clip(latest.intent,130)} at least ${repeated.length} times with these same things in much the same observed condition. The last recorded result: ${clip(latest.what,160)}. Their condition has not noticeably changed; that does not rule out practice, chance, or a different way of using them.`];
+  }
+  return [];
 }
