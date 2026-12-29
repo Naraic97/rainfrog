@@ -1,28 +1,28 @@
 {
-  "at": 1798534189443,
-  "x": 6.97,
-  "z": -5.81,
-  "yaw": 0.83,
-  "near": "the burrow",
+  "at": 1798541402009,
+  "x": -5.91,
+  "z": -9.8,
+  "yaw": -2.1,
+  "near": "the offering shrine",
   "inCafe": false,
   "views": {
-    "ahead": "A long curved brown ledge runs across the view, with a cream roll and a small brown stick lying on top of it. A thin blue strip sits at the far left edge. In front, a grey tube lies on the ground at left, and a pile of grey-white rolls sits on the right.",
-    "to your right": "Through an arch-shaped opening in the brown rock, you can see a snowy outside scene. Snow covers the ground, with small bare trees, a few green-topped shrubs, and a brown wooden hut with a dark roof on the right. The sky is pale and there are small flecks of falling snow. A flat grey stone lies on the brown ground at the left.",
-    "behind you": "Behind you, a lumpy brown rounded stone sits at the left, with a grey striped cone-shaped mound in the middle. Dark charcoal chunks lie at the right. On the ledge at the right is a glass dome with a small green tree and white specks inside, on a brown base.",
-    "to your left": "A smooth white egg-shaped mound sits in the front centre, with a grey tube at the right edge. Behind it on the ledge are a cream round dish with a handle, a small dark object, and a thin blue strip. The brown wall has faint drawings of domes, a goblet-like shape, and small mounds."
+    "ahead": "A round, brown-and-cream hedgehog figure sits on the snow ahead of you, close enough to look large. Behind it rises a tall, snowy grey mountain, with bare trees and a snowy green tree on the right. A dark grey mound fills the bottom of the picture, and the sky is night-blue with falling snow dots.",
+    "to your right": "To your right stands a wooden shelter with a brown roof on two grey posts, sitting on a grey stone base. Beyond it is a snowy hill with bare trees, snowy pine trees, and a pale, dim moon in the dark blue sky.",
+    "behind you": "Behind you, a path of footprints runs through the snow toward a snowy mountain in the distance. A red sign stands on a post on the left, and a small round hut with a round door sits at the right edge. The sky is dark blue and full of falling snow.",
+    "to your left": "To your left is an open wooden hall with a dark brown sloped roof and pillars, standing behind a low tan wall. On the left, a round-topped canopy stands over a small round-doored structure and some flat log stumps. A snowy pine tree is on the far right."
   },
   "made": [
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "Most of this picture is flat white snow. Grey pillar-like posts stand at the top left and top right, with a grey-roofed shelter at the left. Snow-covered green shrubs and bare brown tree trunks sit in the background."
+      "text": "This is a close view of a low snowy mound with mostly plain white snow. A small green bush with snow on it sits near the middle, and a grey stone-based wooden shelter is at the upper left. Footprints show at the lower left corner, and a small dark stick lies near the top right."
     },
     {
       "id": "cmy7np2hhs",
       "kind": "plant",
       "name": "three small hard seeds",
-      "text": "A tall tree with long, drooping green strands hangs over the snow in the centre. At the right, a small pool of water has a edge of pale grey stones. A snowy shrub with red berries sits at the left, and small white shapes dot the snow on the ground."
+      "text": "A large willow-like plant with long, drooping green leaves fills the middle of the picture, on a thin dark trunk. Behind its right side is a pale blue patch like a small pool or shadow on the snow. A snowy bush with red berries sits at the back left, on white ground."
     }
   ]
 }

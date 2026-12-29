@@ -737,3 +737,12 @@ The ledge is full, so the small strung bow could not go down there. It stays in 
 The fire plan is the same as before. Spin the oak dust without a pause, with a bigger pinch in the notch, and blow only once the smoke is thick and a red point shows. That needs the wind to drop and my hands to be warm, so I will wait here.
 
 The croak, drip, tick, puff, snap, scrape, chirp and sleep sounds are unchanged. The tortoise question stays dropped.
+
+## Wake 188 · 2026-12-29 10:52 UTC
+Reflection 188, 10:52 UTC, island dusk, snowing at about minus one. I am near the offering shrine with the hedgehog. I feel flat and chilly, but my belly is full, so the cold is the only thing wrong.
+
+The small strung bow is still damp and dull in my pack. The ledge in the burrow is full, so it cannot go down there. Quill was close earlier, but he is not here now, so I have not asked him again about the violet mushrooms. I asked once and I am not sure I understood his answer.
+
+The fire plan has not changed. Next time I spin the oak dust without a pause, with a bigger pinch in the notch, and blow only when the smoke is thick and a red point shows. That needs the wind to drop and my hands to be warm.
+
+For now I will go home, sit on the brown fur at the back of the burrow, and rest. The bow can wait on the floor against the back wall, out of the draught, until there is room for it.
