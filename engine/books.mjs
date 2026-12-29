@@ -26,6 +26,19 @@ export const GIFT_BOOKS = [
 ];
 // Books that come to the island in the night (worker/src/arrivals.js). They are nowhere until they have come, so none of them is on the shelf above.
 export const NIGHT_BOOKS = [
+  { id: 50922, title: 'Perpetual Peace', by: 'Immanuel Kant', kind: 'a short book of ideas about how neighbours who quarrel could stop for good' },
+  { id: 829, title: 'Gulliver\'s Travels', by: 'Jonathan Swift', kind: 'a story book about a traveller who is washed up in lands of very small people, very large people and talking horses' },
+  { id: 2690, title: 'Coral Reefs', by: 'Charles Darwin', kind: 'a book of facts about how rings of coral grow up in warm seas, and make islands' },
+  { id: 2485, title: 'The Movements and Habits of Climbing Plants', by: 'Charles Darwin', kind: 'a book of facts about how plants that climb find something to hold, by turning and feeling about' },
+  { id: 5765, title: 'Insectivorous Plants', by: 'Charles Darwin', kind: 'a book of facts about plants that catch flies, like sundew, with many small trials he did on them' },
+  { id: 1656, title: 'Apology', by: 'Plato', kind: 'an old talk: what Socrates said when he was on trial for asking people too many questions' },
+  { id: 1228, title: 'On the Origin of Species', by: 'Charles Darwin', kind: 'a long book of facts and reasons about how one kind of living thing slowly becomes many' },
+  { id: 5000, title: 'The Notebooks of Leonardo Da Vinci', by: 'Leonardo da Vinci', kind: 'a very long book of one man\'s notes on everything he looked at: water, light, birds, trees, machines and how to paint' },
+  { id: 1571, title: 'Critias', by: 'Plato', kind: 'a short, unfinished old tale of Atlantis, a great island that sank into the sea' },
+  { id: 150, title: 'The Republic', by: 'Plato', kind: 'a long old talk about what is fair, how a town should be run, and people in a cave who see only shadows' },
+  { id: 1998, title: 'Thus Spake Zarathustra', by: 'Friedrich Nietzsche', kind: 'a strange book, half story and half song, about a man who comes down from his cave on a mountain to say what he thinks' },
+  { id: 61, title: 'The Communist Manifesto', by: 'Karl Marx and Friedrich Engels', kind: 'a short book of strong opinions about who works, who owns things, and how the writers want that to change' },
+  { id: 52881, title: 'The Joyful Wisdom', by: 'Friedrich Nietzsche', kind: 'a book of short thoughts, some funny and some sharp, about being glad to be alive' },
   { id: 55382, title: 'Common Rocks and Minerals', by: 'Frederic Brewster Loomis', kind: 'a field book for telling rocks and minerals apart, by colour, hardness and how they break' },
   { id: 26492, title: 'Studies of American Fungi', by: 'George Francis Atkinson', kind: 'a field book of mushrooms, with which can be eaten and which are poisonous' },
   { id: 12299, title: 'The Mechanical Properties of Wood', by: 'Samuel J. Record', kind: 'a book of facts about wood: how it bends, splits, dries and breaks' },
@@ -121,14 +134,15 @@ export const spines = (now, n = 4) => { const d = Math.floor(now / (12 * 3600_00
 export const SORTS = {
   'Stones and earth': [55382, 49271, 33165, 43027],
   'Wood and trees': [12299, 26598, 45032, 35419, 55541, 48874],
-  'Plants and growing': [26492, 12363, 57954, 47898, 37968, 45917, 51021, 39011, 20772, 16594, 15191, 52925, 24471, 35510, 16900, 40190, 56135],
+  'Plants and growing': [26492, 12363, 57954, 47898, 37968, 45917, 51021, 39011, 20772, 16594, 15191, 52925, 24471, 35510, 16900, 40190, 56135, 2485, 5765],
   'Soil and farming': [27274, 19905, 23682, 24931, 4924, 23435, 56113, 67813, 26142, 33060],
-  'Animals': [24923, 2355, 18350, 683],
+  'Animals': [24923, 2355, 18350, 1228],
   'Making things': [43297, 44502, 39791, 38045, 44215, 28255, 13510, 64281, 38681, 27257],
   'Sky and weather': [33429, 47108, 27378],
   'Food and drink': [46377, 63355],
-  'How things work': [48516, 14474],
-  'Stories': [289, 14375, 11, 1597, 113, 236, 11757, 4018, 708, 902, 55, 1874, 13815, 46, 164, 35, 982, 22381],
-  'Walks and thoughts': [32540, 216, 2680],
+  'How things work': [48516, 14474, 5000],
+  'Stories': [289, 14375, 11, 1597, 113, 236, 11757, 4018, 708, 902, 55, 1874, 13815, 46, 164, 35, 982, 22381, 829],
+  'Big ideas': [50922, 216, 2680, 1656, 1571, 150, 1998, 61, 52881],
+  'Walks and waters': [32540, 683, 2690],
 };
 export const sortOf = (id) => (Object.entries(SORTS).find(([, l]) => l.includes(Number(id))) || ['Other books'])[0];

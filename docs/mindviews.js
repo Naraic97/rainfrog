@@ -18,7 +18,7 @@ export function bookNotes(bk, el, ago, more) {
 
 // his own books: all of them or one sort, in the order wished for. The sorts are for whoever looks on; the piles, if he has made any, are his
 let sort = '', order = 'sort';
-const ORDERS = { sort: 'By sort', new: 'Newest', far: 'How far read', pile: 'His piles' };
+const ORDERS = { sort: 'By type', new: 'Newest', far: 'How far read', pile: 'His piles' };
 export function ownBooks(list, el, ago) {
   const box = el('div', 'entry hisbooks'), sorts = [...new Set(list.map((b) => b.sort))].sort(), piled = list.some((b) => b.pile);
   const draw = () => {
