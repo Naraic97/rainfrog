@@ -9,7 +9,13 @@ export function noteTokens(health, job, model, usage, stop, day = new Date().toI
   const all = { ...days, [day]: d }; health.tokens = Object.fromEntries(Object.keys(all).sort().slice(-KEEP_DAYS).map((q) => [q, all[q]]));
 }
 // The part of the asking that never changes is remembered for an hour, and each asking within the hour keeps it another. He thinks about every twelve minutes, so five minutes would be too short
-export const keptFor = (system, steady) => (steady && steady.length < system.length && system.startsWith(steady) ? [{ type: 'text', text: steady, cache_control: { type: 'ephemeral', ttl: '1h' } }, { type: 'text', text: system.slice(steady.length) }] : system);
+// mostly: the unchanging part and after it what seldom changes. Remembered as a second piece, so that when it does change the first is still remembered
+const KEEP = { cache_control: { type: 'ephemeral', ttl: '1h' } };
+export const keptFor = (system, steady, mostly = null) => {
+  if (!(steady && steady.length < system.length && system.startsWith(steady))) return system;
+  const two = mostly && mostly.length > steady.length && mostly.length < system.length && mostly.startsWith(steady) && system.startsWith(mostly) ? mostly : null;
+  return [{ type: 'text', text: steady, ...KEEP }, ...(two ? [{ type: 'text', text: two.slice(steady.length), ...KEEP }] : []), { type: 'text', text: system.slice((two || steady).length) }];
+};
 // The most he may write in one go. The model thinks first, and what it thinks counts: a whole talk between two creatures, thought over and then written out, does not fit in what is plenty for a thought, and was broken off (or never begun)
 export const ROOM = 3000, TALK_ROOM = 8000;
 // Small moments (a remark about a page, or which shelf a thing goes on) want little working out. An older small model does not know the word, and would refuse the whole question

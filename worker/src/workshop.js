@@ -11,6 +11,8 @@ import { plantedAs } from './brain.js';
 import * as mind from '../../engine/mind.mjs';
 import { hearClip, ask, skillsOf, practiseOn, KEEP_EVENTS, placeCreation, materialsOf, hearRadio, HEAR_PER_DAY, addLesson, HEALTH } from './brain.js';
 import { noteHabit } from './gauge.js';
+import { stems, cueOf } from './remember.js';
+import { openOnes } from './projects.js';
 import { BANDS, broadcast, period, showsOf, showNow, addShow, radioLevel, LEVEL_WORDS, untilNext, emptyRadio, favouritesOf, scheduleOf, dialAt, freqOf, tunedTo, pickBand, pickTopic, signalContent, noteListen } from '../../docs/radio.js';
 import { handParts } from './handmodels.js';
 import { woodOf } from './points.js';
@@ -74,7 +76,7 @@ const since = (i) => (doneKey(i) ? `\nWhat has been done to it since, which has 
 const asItIs = (i, model) => (doneKey(i) || tellsMore(i.name, i.note || i.desc) ? { ...model, since: 1 } : model), settled = (i) => drawnKind(i.name) && !tellsMore(i.name, i.note);
 const drawnNow = (i) => (doneKey(i) ? { drawnFor: doneKey(i), staleTries: 0 } : {});
 export async function modelStep(m, now, env, fetchFn = fetch) {
-  if (!hasModel(env) || now < (m.modelAt || 0)) return m;
+  if (now < (m.modelAt || 0)) return m;
   const w = m.workshop || emptyWorkshop(m.started || 0);
   const triesOf = (i) => (i.modelRev === MODEL_VERSION ? i.modelTries || 0 : 0); // a new design brief gives every object a fresh few tries
   // a few things are drawn by hand (see handmodels.js): no model needed, and any earlier drawing of them is replaced once
@@ -85,7 +87,8 @@ export async function modelStep(m, now, env, fetchFn = fetch) {
   }
   const item = w.items.find((i) => !settled(i) && !known(i) && (!i.model || i.model.v !== MODEL_VERSION) && triesOf(i) < 3) || w.items.find(stale);
   if (!item) return m;
-  const model = (!stale(item) && drawnBefore(m, item, MODEL_VERSION)) || await drawIt(`${DESIGN_SYSTEM}\n${givenRules()}`, `Design: ${item.name}.${item.note ? ' ' + item.note : ''}${howMade(m, item)}${since(item)}`, item.name, null, env, fetchFn);
+  const again = !stale(item) && drawnBefore(m, item, MODEL_VERSION); if (!again && !hasModel(env)) return m;
+  const model = again || await drawIt(`${DESIGN_SYSTEM}\n${givenRules()}`, `Design: ${item.name}.${item.note ? ' ' + item.note : ''}${howMade(m, item)}${since(item)}`, item.name, null, env, fetchFn);
   const items = w.items.map((i) => (i.id === item.id ? { ...i, ...(model ? { model: asItIs(i, model), ...drawnNow(i) } : { staleTries: (i.staleTries || 0) + 1 }), modelRev: MODEL_VERSION, modelTries: triesOf(i) + (model ? 0 : 1) } : i));
   return { ...m, workshop: { ...w, items }, modelAt: now + (model ? 20_000 : 3 * 60_000) };
 }
@@ -247,7 +250,16 @@ export function skyNow(w) {
 
 // what he was thinking when he came, so that what he does at the bench goes on from it and does not come out of nowhere
 export const onHisMind = (m, now) => { const th = (m.thoughts || []).at(-1); return th && th.text && now - (th.at || 0) < 2 * 3600_000 ? `What you were thinking as you came here: "${mind.clip(String(th.text), 500)}"` : ''; };
-export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
+// Small choices that need no thinking over: when everything on the bench has been gone over already and none of it is on his mind, he puts the oldest of it on a shelf, or leaves the bench as it is.
+// Anything he has not yet had in his hands there, or has in mind, or was given by Quill, he still thinks about. plain: today's allowance for the bench is spent, and he thinks about none of it
+const GONE_OVER = 2;
+export function benchByRule(sim, m, w, now, plain = false) {
+  const on = w.items.filter((i) => i.where === 'bench' && !i.button), cue = cueOf(sim, { ...m, pack: [] }, openOnes(m).map((p) => `${p.name} ${p.why || ''}`));
+  const settled = (i) => ((i.looked || 0) + (i.used || 0) >= GONE_OVER || i.mended) && i.from !== 'quill' && !i.dear && ![...stems(i.name)].some((x) => cue.has(x));
+  if (on.every(settled)) return { action: 'collect', item: on.sort((a, b) => (a.at || 0) - (b.at || 0))[0].id, with: '', result: '', names: [], thought: '' };
+  return plain ? { action: 'nothing', names: [], result: '', thought: '' } : null;
+}
+export async function workshopStep(sim, m, now, env, fetchFn = fetch, plain = false) {
   if (m.workshop && !m.workshop.buttonMade) m = { ...m, workshop: withButton(m.workshop, now) }; // the rain frog sound button, left at the shrine once
   const at = doSeg(sim, 'workbench');
   if (!at || now < at.seg.start) return m;
@@ -257,7 +269,7 @@ export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
   const b = benchPrompt(w);
   b.offered = [];
   if (!b.bench.length) return addEvent({ ...m, workshop: w, workshopNow: { actStart: at.act.start, done: true } }, { t: now, kind: 'workshop', label: 'tidied the bench, with nothing new to work on', text: null });
-  if (!hasModel(env)) return m;
+  const rule = benchByRule(sim, m, w, now, plain); if (!hasModel(env) && !rule) return m;
   const sk = skillsOf(sim, m).slice(0, 5).map((k) => `${k.name} (${life.skillWord(k.level)})`);
   const system = [
     'You are a small rain frog at your workbench in a little workshop. You do not have to do anything with the things here. You decide.',
@@ -285,11 +297,11 @@ export async function workshopStep(sim, m, now, env, fetchFn = fetch) {
     mine && mine.said ? `Just now it came to nothing: ${mine.said}.` : '',
     'What do you do?',
   ].filter(Boolean).join('\n');
-  const res = await ask(system, user, env, fetchFn, { job: 'bench', effort: 'low' });
+  const res = rule ? null : await ask(system, user, env, fetchFn, { job: 'bench', effort: 'low' }); if (rule) noteHabit(HEALTH, 'the bench by habit', now);
   const tries = (mine ? mine.tries || 0 : 0) + 1;
   const retry = { ...m, workshop: w, workshopNow: { actStart: at.act.start, tries, tryAt: now + 5 * 60_000 } };
-  if (!res.text) return retry;
-  const d = parseDecision(res.text);
+  if (!rule && !res.text) return retry;
+  const d = rule || parseDecision(res.text);
   // he had a look and left it all alone. Nothing happened, so nothing is told
   if (d.action === 'nothing') return { ...m, workshop: w, workshopNow: { actStart: at.act.start, done: true } };
   const r = applyDecision(w, d, now);

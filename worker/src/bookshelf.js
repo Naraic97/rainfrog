@@ -1,5 +1,6 @@
 // The bookcase in the reading nook, and how he reads from it. Which book he takes down is his own choice, by what he said he wanted to read.
 // If it has hold of him he stays and reads on, a piece at a time, and what has struck him in a book is kept with it, so that the next time he knows where he was.
+import { bookInMind } from './tomind.js';
 import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
 import { SHELF, bookOf, titled } from '../../engine/books.mjs';
@@ -139,7 +140,7 @@ export async function readEnd(sim, m, now, env, ask, addLesson) {
 export const justShut = (m, now = m.bookShut) => !!m.bookShut && now - m.bookShut < 30 * MIN && (((m.thoughts || []).at(-1) || {}).at || 0) < m.bookShut && !(m.lastError && m.lastError.at > m.bookShut);
 // a new sitting so soon after the last one goes on with its count
 export const satBefore = (m, start) => (m.sat && start >= m.sat.end - 1000 && start - m.sat.end < breakOf(m) ? m.sat.n : 0);
-export function shelfLines(m, spines, now = 0) {
+export function shelfLines(m, spines, now = 0, mind = null) {
   const R = m.reading || {}, open = Object.entries(R).filter(([, r]) => r && r.title).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)), eye = spines.filter((b) => !R[b.id]);
   const rests = now > 0 && now < restsTill(m), state = (r) => (r.done ? 'read to the end' : r.far ? `${r.far}% read` : 'not finished'), out = [];
   const own = [...(m.pack || []), ...(m.out || []), ...((m.workshop && m.workshop.items) || [])].map((i) => [bookIn(i), onCase(i) ? 'on the bookcase' : i.where === 'carried' || (m.pack || []).includes(i) ? 'with you' : i.where ? 'in the workshop' : `left ${i.at2 || 'out on the island'}`]).filter(([b]) => b).filter(([b], i, l) => l.findIndex(([x]) => x === b) === i);
@@ -147,6 +148,7 @@ export function shelfLines(m, spines, now = 0) {
   out.push(`On the bookcase in the reading nook at the cafe (use nook)${eye.length ? `, at your eye level: ${eye.map((b) => `"${b.title}"`).join(', ')}` : ''}. ${open.length ? `You have opened: ${open.slice(0, 12).map(([, r]) => `"${r.title}" (${state(r)})`).join(', ')}. A book goes on from where you stopped. ` : 'You have never opened one of them. '}${rests ? 'You have not long got up from a good long read, and your eyes are tired of small print. It will be a while before they want more of it. The books will keep. ' : ''}Which one you take down is up to you: say in your thought which you want to read, and sit in the nook. You can stay with it for as long as it holds you. To find the part of a book about one thing, without losing your place in it, LOOK UP library: its title: and the thing.`);
   const [id, r] = open.find(([, x]) => x.soFar && !x.done) || [];
   if (justShut(m) && m.browsing) out.push(`You are just closing "${(m.browsing.book || m.browsing).title}", after about ${Math.round((m.browsing.pieces || 1) * 8 / 5) * 5} minutes with it. Your place in it is kept.`);
-  if (id) out.push(`"${r.title}", as far as you have read: ${r.soFar}${(r.kept || []).length ? `\nWhat you kept from it:\n${r.kept.slice(-5).map((x) => `- ${x}`).join('\n')}` : ''}${r.feel ? `\nHow you felt about it: ${r.feel}` : ''}${r.eager && !rests ? '\nYou wanted to read on when you put it down.' : ''}`);
+  const B = id ? bookInMind(r, m, now, mind) : null; if (id && !B.full && B.kept.length) out.push(`From "${r.title}", that comes back to you now:\n${B.kept.map((x) => `- ${x}`).join('\n')}`);
+  if (id && B.full) out.push(`"${r.title}", as far as you have read: ${r.soFar}${B.kept.length ? `\nWhat you kept from it:\n${B.kept.map((x) => `- ${x}`).join('\n')}` : ''}${r.feel ? `\nHow you felt about it: ${r.feel}` : ''}${r.eager && !rests ? '\nYou wanted to read on when you put it down.' : ''}`);
   return out;
 }
