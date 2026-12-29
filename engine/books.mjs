@@ -3,7 +3,7 @@
 export const SHELF = [
   { id: 15077, title: 'The Tale of Mr. Jeremy Fisher', by: 'Beatrix Potter', about: 'frog pond rain fishing water raincoat' },
   { id: 15137, title: 'The Tale of Mrs. Tiggy-Winkle', by: 'Beatrix Potter', about: 'hedgehog washing hill friend' },
-  { id: 289, title: 'The Wind in the Willows', by: 'Kenneth Grahame', about: 'river willow mole rat toad stream boat burrow home friend' },
+  { id: 289, title: 'The Wind in the Willows', by: 'Kenneth Grahame', kind: 'a story book, made up, about animals who live by a river', about: 'river willow mole rat toad stream boat burrow home friend' },
   { id: 2781, title: 'Just So Stories', by: 'Rudyard Kipling', about: 'animals why how skin spots camel whale' },
   { id: 1408, title: 'The Natural History of Selborne', by: 'Gilbert White', about: 'nature birds weather seasons watching hedgehog frogs worms rain' },
   { id: 1018, title: 'The Water-Babies', by: 'Charles Kingsley', about: 'stream river water sea under' },
@@ -24,9 +24,18 @@ export const GIFT_BOOKS = [
   { id: 44215, title: 'The Book of Camp-Lore and Woodcraft', by: 'Dan Beard', kind: 'a how-to book about living outdoors: making fire, cooking, axes and tools' },
   { id: 28255, title: 'Shelters, Shacks and Shanties', by: 'D. C. Beard', kind: 'a how-to book about building shelters out of poles, bark and brush' },
 ];
+// Books that come to the island in the night (worker/src/arrivals.js). They are nowhere until they have come, so none of them is on the shelf above.
+export const NIGHT_BOOKS = [
+  { id: 55382, title: 'Common Rocks and Minerals', by: 'Frederic Brewster Loomis', kind: 'a field book for telling rocks and minerals apart, by colour, hardness and how they break' },
+  { id: 26492, title: 'Studies of American Fungi', by: 'George Francis Atkinson', kind: 'a field book of mushrooms, with which can be eaten and which are poisonous' },
+  { id: 12299, title: 'The Mechanical Properties of Wood', by: 'Samuel J. Record', kind: 'a book of facts about wood: how it bends, splits, dries and breaks' },
+  { id: 45917, title: 'Origin of Cultivated Plants', by: 'Alphonse de Candolle', kind: 'a book of facts about where the plants that are grown for food first came from' },
+  { id: 24923, title: 'Animals and Plants Under Domestication', by: 'Charles Darwin', kind: 'a book of facts about how animals and plants change when they are kept and bred' },
+  { id: 15191, title: 'Commercial Products of the Vegetable Kingdom', by: 'P. L. Simmonds', kind: 'a very long book of facts about what is made from plants: oils, fibres, dyes, spices' },
+];
 const words = (s) => [...new Set(String(s || '').toLowerCase().replace(/[^a-z ]+/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !/^(the|and|for|with|tale|book|story)$/.test(w)).map((w) => w.replace(/s$/, '')))];
-export const bookOf = (id) => [...GIFT_BOOKS, ...SHELF].find((b) => String(b.id) === String(id)) || null;
-export const titled = (q) => [...GIFT_BOOKS, ...SHELF].find((b) => String(q || '').toLowerCase().includes(b.title.toLowerCase())) || null;
+export const bookOf = (id) => [...GIFT_BOOKS, ...NIGHT_BOOKS, ...SHELF].find((b) => String(b.id) === String(id)) || null;
+export const titled = (q) => [...GIFT_BOOKS, ...NIGHT_BOOKS, ...SHELF].find((b) => String(q || '').toLowerCase().includes(b.title.toLowerCase())) || null;
 // the book he asked for by name, or else the one nearest to what he asked about; `rest` are ones to leave for now (finished)
 export function bookFor(q, rest = []) {
   const named = titled(q); if (named) return named; // by its name he can have any of them, and one that he has finished again

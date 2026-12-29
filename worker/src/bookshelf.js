@@ -98,9 +98,11 @@ export function bookStep(sim, m, now) {
 // ---- his own books stand on the bookcase ----
 // He reads them in the nook, so that is where they stay when he gets up: on top of the bookcase, side by side. The first time, he puts them there himself
 const TOP = (n) => { const p = life.CAFE.w(2.68, 0.85 - (n % 4) * 0.62); return { x: p.x, z: p.z, up: Math.round((1.6 + Math.floor(n / 4) * 0.14) * 100) / 100 }; }; // four along the top, and then one upon another
+// the first place along the top with no book standing in it
+export const freeTop = (m) => { const stood = (m.out || []).filter(onCase); return Array.from({ length: 16 }, (_, n) => TOP(n)).find((p) => !stood.some((o) => o.up === p.up && Math.hypot(o.x - p.x, o.z - p.z) < 0.2)) || TOP(0); };
 export function shelve(m, id, now) {
   const it = withHim(m, id); if (!it) return m;
-  const stood = (m.out || []).filter(onCase), spot = Array.from({ length: 16 }, (_, n) => TOP(n)).find((p) => !stood.some((o) => o.up === p.up && Math.hypot(o.x - p.x, o.z - p.z) < 0.2)) || TOP(0), n = m.packNext || 1, fresh = !/^p\d/.test(it.id);
+  const spot = freeTop(m), n = m.packNext || 1, fresh = !/^p\d/.test(it.id);
   const { where, looked, ignored, y, place, home, ...rest } = it, away = (l) => (l || []).filter((i) => i !== it);
   return { ...m, pack: away(m.pack), ...(m.workshop ? { workshop: { ...m.workshop, items: away(m.workshop.items) } } : {}), ...(fresh ? { packNext: n + 1 } : {}),
     out: [...away(m.out), { ...rest, id: fresh ? `p${n}` : it.id, ...spot, place: 'nook', at2: 'on the bookcase in the reading nook', leftAt: now, seen: { key: conditionOf(it).key, text: conditionOf(it).text, at: now } }],

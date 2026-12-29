@@ -17,6 +17,7 @@ import { renderInterestsTab } from './interests.js?v=20261221zzzzzzzzzzzzt';
 import { renderThings, thingTag, saidThings, benchThings } from './thingcards.js?v=20261221zzzzzzzzzzzzt';
 import { renderGifts, askGifts, giftList, countOf } from './gifts.js?v=20261221zzzzzzzzzzzzt';
 import { mentions } from './named.js?v=20261221zzzzzzzzzzzzt';
+import { showNews } from './news.js?v=20261221zzzzzzzzzzzzt';
 import { renderSkills } from './skills.js?v=20261221zzzzzzzzzzzzt';
 import { radioBand, renderOnNow, renderStations, renderHeard, renderSaved } from './radiotab.js?v=20261221zzzzzzzzzzzzt';
 import { thumb } from './thumbs.js?v=20261221zzzzzzzzzzzzt';
@@ -407,7 +408,7 @@ function showMind() {
 let weatherText = '';
 window.addEventListener('frog-mind', (e) => {
   live = e.detail;
-  buttonSounds(live); farSounds(live);
+  buttonSounds(live); farSounds(live); showNews(live, el);
   // a name it chose live shows straight away
   if (live.name) { nameEl.textContent = live.name; document.title = live.name; }
   weatherText = live.weather ? weatherSentence(live.weather) || '' : '';

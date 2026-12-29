@@ -88,6 +88,7 @@ import { shoreStep, turtleStep } from './tides.js';
 import { stockStep, mealStep } from './stock.js';
 import { placeNear } from './trial.js';
 import { bookStep } from './bookshelf.js';
+import { arriveStep } from './arrivals.js';
 import { friendStep } from './friends.js';
 import { farStep } from './farfrog.js';
 import { companyStep } from './company.js';
@@ -125,6 +126,7 @@ export const SYSTEMS = [
   ['water', (sim, m, now) => waterStep(sim, m, now)],
   ['pellets', (sim, m, now) => ({ sim, m: pelletStep(sim, m, now) })],
   ['happenings', (sim, m, now, o) => happenStep(sim, m, now, o.rnd)],
+  ['what comes in the night', (sim, m, now, o) => ({ sim, m: arriveStep(sim, m, now, o.rnd) })],
   ['tides', (sim, m, now, o) => shoreStep(sim, m, now, o.rnd)],
   ['what there is to gather', (sim, m, now) => { const p = life.pose(sim, now), r = mealStep(sim, m, now); return { sim: r.sim, m: stockStep(r.m, p.sleeping || life.atSail(sim) ? null : placeNear(life.PLACES, p.x, p.z), now) }; }],
   ['bugs', (sim, m, now) => bugStep(sim, m, now)],
