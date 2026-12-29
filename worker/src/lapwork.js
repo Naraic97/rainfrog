@@ -9,7 +9,7 @@ import { isStore } from './stores.js';
 import { slim } from './hands.js';
 import { practiseOn, makeLearners, skillsOf } from './brain.js';
 const H = 3600_000, KEEP = 40, lower = (s) => String(s || '').toLowerCase(), many = (n) => /^(?:some|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/i.test(n) || /(?<!s)s$/i.test(lower(n).replace(/\b(?:of|with|in|off)\b.*$/, '').trim());
-const the = (n) => `the ${lower(n).replace(/^(?:a|an|the|some|my) /, '')}`, cap = (s) => s[0].toUpperCase() + s.slice(1);
+const the = (n) => `the ${lower(n).split(',')[0].replace(/^(?:a|an|the|some|my) /, '')}`, cap = (s) => s[0].toUpperCase() + s.slice(1);
 const STONE = /\b(?:stones?|pebbles?|flint|slate)\b/i, WOOD = /\b(?:sticks?|twigs?|pegs?|wood)\b/i;
 const bedAt = life.homeSpot('bed'), inBed = (o) => !(o.y > 0.3) && Math.hypot(o.x - bedAt.x, o.z - bedAt.z) < 0.7;
 // what lies in there with him, and what he has on him

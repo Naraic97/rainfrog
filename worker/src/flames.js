@@ -1,6 +1,6 @@
 // What goes with a go at making fire, besides the fire itself (fire.js): what he speaks of and has on him is in his hands, what he speaks of and has not is missed, nothing is told that
 // did not happen, and the goes that ended in a flame stay with him. He is told none of the rest.
-import { twirls, freshCurls, chipShavingsBlocked } from './fire.js';
+import { twirls, freshCurls, chipShavingsBlocked, isWood } from './fire.js';
 import { MAX_TRY_ITEMS, saidPlain } from './trial.js';
 import { isEmptyAnswer, clip } from '../../engine/mind.mjs';
 const name = (i) => String((i && i.name) || '');
@@ -24,7 +24,7 @@ const TRIES_FIRE = /\b(?:try\w*|mak\w*|start\w*|light\w*|get\w*|work\w* (?:on|at
 export const meansFire = (req) => { const s = String((req && req.intent) || ''); return TRIES_FIRE.test(s) && !OTHERWISE.test(s) && !SPUN.test(s) && !twirls(s); };
 const HAS_NOTCH = (i) => /\bnotch\w*\b/i.test(`${name(i)} ${i.note || ''}`) && !/\b(?:pegs?|arrows?|bow)\b/i.test(name(i));
 export function asFire(m, req) {
-  if (!meansFire(req)) return req; const shelf = ((m.workshop || {}).items || []).filter((i) => ['shelf', 'bench'].includes(i.where) && !i.button), all = [...(m.pack || []), ...shelf, ...(m.out || [])], held = (req.ids || []).map((id) => all.find((i) => i.id === id)).filter(Boolean), said = String(req.intent).toLowerCase();
+  if (!meansFire(req)) return req; const shelf = [...athome(m), ...((m.workshop || {}).items || []).filter((i) => ['shelf', 'bench'].includes(i.where) && !i.button)], all = [...(m.pack || []), ...shelf, ...(m.out || [])], held = (req.ids || []).map((id) => all.find((i) => i.id === id)).filter(Boolean), said = String(req.intent).toLowerCase();
   const find = (is) => held.find(is) || shelf.find((i) => is(i) && said.includes(calledSo(i))) || (m.pack || []).find(is), bow = find((i) => /\bbow\b/i.test(name(i))), low = find((i) => HAS_NOTCH(i)), up = find((i) => i !== low && /\bpegs?\b(?! (?:press|holder))/i.test(name(i))) || find((i) => i !== low && /\bshort\b.*\bsticks?\b/i.test(name(i)));
   if (!bow || !low || !up) return req; const kit = [low, up, bow].map((i) => i.id), one = /\bpegs\b/i.test(name(up)) ? 'a peg' : `the ${calledSo(up)}`;
   return { ...req, ids: [...kit, ...(req.ids || []).filter((id) => !kit.includes(id))].slice(0, MAX_TRY_ITEMS), intent: `${String(req.intent).replace(/[.\s]+$/, '')}, spinning ${one} in the notch of the ${calledSo(low)} with the ${calledSo(bow)}` };
@@ -37,10 +37,13 @@ export function withWhy(told, so) {
 // and what he names that is on a shelf in the workshop belongs to the go as well: he fetches it, or takes it down if he is there. Otherwise he spins the wood on whatever he
 // happens to have on him, and is told that it came to nothing
 const calledSo = (i) => name(i).split(/,| with /i)[0].replace(/^(?:an?|the|some|his|my) /i, '').trim().toLowerCase();
+const athome = (m) => (m.out || []).filter((i) => i.place === 'burrow' && !i.gone && Number.isFinite(i.x));
 export function withShelved(m, req) {
-  if (!req || !forFire(req)) return req; const said = String(req.intent).toLowerCase(), shelf = ((m.workshop || {}).items || []).filter((i) => ['shelf', 'bench'].includes(i.where) && !i.button), all = [...(m.pack || []), ...shelf, ...(m.out || [])], ids = [...(req.ids || [])], has = (is) => all.some((i) => (ids.includes(i.id) || (m.pack || []).includes(i)) && is(i));
+  // what lies in his burrow is no further off than that, and it is what he means when he speaks of the notch and has nothing with a notch on him
+  if (!req || !forFire(req)) return req; const said = String(req.intent).toLowerCase(), shelf = [...athome(m), ...((m.workshop || {}).items || []).filter((i) => ['shelf', 'bench'].includes(i.where) && !i.button)], all = [...(m.pack || []), ...shelf, ...(m.out || [])], ids = [...(req.ids || [])], has = (is) => all.some((i) => (ids.includes(i.id) || (m.pack || []).includes(i)) && is(i));
   const add = (is) => { const i = ids.length < MAX_TRY_ITEMS && !has(is) && shelf.find(is); if (i) ids.push(i.id); };
   for (const i of shelf) { const c = calledSo(i); if (c.includes(' ') && new RegExp(`\\b${c.replace(/[^a-z0-9 ]/g, '.')}\\b`).test(said)) add((x) => calledSo(x) === c); }
+  if (/\bnotch\b/.test(said) && !/\b(?:cut\w*|carv\w*|mak\w*|whittl\w*|hoof)\b/.test(said)) add((i) => HAS_NOTCH(i) && isWood(i));
   for (const [w, re, is = re] of PARTS) if (re.test(said) && !(LOOSE.has(w) && GETS.test(said))) add((i) => is.test(name(i)));
   return ids.length > (req.ids || []).length ? { ...req, ids } : req;
 }
@@ -57,7 +60,11 @@ const PEG = /\bpegs?\b(?! (?:press|holder))/i, NO_PEG = /\b(?:carv\w*|whittl\w*|
 // a press is only what he pushes down with. It is a stick under it that goes round, or a peg if he has one there
 const PRESSED = /\b(?:spin\w*|spun|twirl\w*|turn\w*|drill\w*)\b[^,;.]{0,40}\bpeg (?:press|holder)\b/i;
 export const underPress = (req, items) => { const up = PRESSED.test(req.intent) && items.some((i) => /\bpeg (?:press|holder)\b/i.test(name(i))) && (items.find((i) => PEG.test(name(i))) || items.find((i) => /\bshort\b.*\bsticks?\b/i.test(name(i))) || items.find((i) => /\bsticks?\b/i.test(name(i)) && !/\bbow\b/i.test(name(i)))); return up ? `The press has nothing in it that goes round, so he stood ${PEG.test(name(up)) ? 'a peg' : /\b(?:pieces|sticks|twigs)\b/i.test(name(up)) ? `one of the ${name(up).replace(/^(?:an?|the|his|some) /i, '')}` : `the ${name(up).replace(/^(?:an?|the|his) /i, '')}`} under it and spun that. ` : ''; };
+// he speaks of a notch in the peg, and it is the stick that has it: so he can see it for himself
+const PEG_NOTCH = /\bnotch (?:of|in) (?:the |a |my |one )?(?:[\w-]+ ){0,2}pegs?\b/i;
+const whoseNotch = (req, items) => { const peg = items.find((i) => PEG.test(name(i))), low = items.find((i) => HAS_NOTCH(i) && isWood(i)); return peg && low && forFire(req) && PEG_NOTCH.test(req.intent) && !/\bnotch\w*\b/i.test(`${name(peg)} ${peg.note || ''}`) ? `There is no notch in the peg. The notch is in the ${calledSo(low)}, and that is where he stood the peg. ` : ''; };
 export function withoutPeg(req, items, what) {
+  { const n = whoseNotch(req, items); if (n && !String(what || '').startsWith(n)) return n + (what || ''); }
   { const u = forFire(req) ? underPress(req, items) : ''; if (u && !String(what || '').startsWith(u)) return u + (what || ''); }
   if (!forFire(req) || !PEG.test(req.intent) || NO_PEG.test(req.intent) || items.some((i) => PEG.test(name(i))) || !items.some((i) => /\bsticks?\b/i.test(name(i)) && !/\bbow\b/i.test(name(i)))) return what;
   return `There was no peg with him, so he stood a stick up in its place. ${String(what || '').replace(/\b(?:(?:rough|small|short|hard|wooden|soft) )*pegs?\b(?! (?:press|holder))/gi, 'stick')}`;
