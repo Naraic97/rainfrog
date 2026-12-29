@@ -920,7 +920,7 @@ const BESIDE = { log: wide(12.84, -1.46), berrybush: wide(8.84, 5.05), workshop:
 const FACES = { workshop: shedWorld(-0.1, 1) }; // what he is turned to there, where it is not the middle of the place
 const BLOCK = Object.fromEntries(['shrine', 'mailbox'].map((id) => [id, stands(id, 0.9)])); // what stands there is a little way behind the spot he uses it from
 // what he is turned to while he does something: what he has walked up to, and not the way he happened to come
-const turnedTo = (seg) => seg.face || (BESIDE[seg.place] && dist(seg.at, BESIDE[seg.place]) < 0.4 ? FACES[seg.place] || PLACES[seg.place] : atBench(seg.at) ? FACES.workshop : Object.keys(BLOCK).filter((id) => dist(seg.at, PLACES[id]) < 0.4).map((id) => BLOCK[id])[0] || null);
+const turnedTo = (seg) => seg.face || (BESIDE[seg.place] && dist(seg.at, BESIDE[seg.place]) < 0.4 ? FACES[seg.place] || PLACES[seg.place] : atBench(seg.at) ? FACES.workshop : Object.keys(BLOCK).filter((id) => dist(seg.at, PLACES[id]) < 0.4).map((id) => (seg.use === 'work' ? { x: 2 * PLACES[id].x - BLOCK[id].x, z: 2 * PLACES[id].z - BLOCK[id].z } : BLOCK[id]))[0] || null); // at work on something of his own he has his back to it, and room for his hands
 const TOP = { hill: wide(10.85, 1.81) }; // looking out from the hill is done from the top of it
 export const standAt = (place) => BESIDE[place] || TOP[place] || PLACES[place];
 const LUMPS = [{ x: PLACES.log.x, z: PLACES.log.z, r: 1.42 }, { x: PLACES.berrybush.x, z: PLACES.berrybush.z, r: 1.5 }, { ...stands('shrine', 0.9), r: 0.86 }, { ...stands('radio', 0.9), r: 0.86 }, { ...stands('mailbox', 0.9), r: 0.86 },
