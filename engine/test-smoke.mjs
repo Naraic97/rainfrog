@@ -47,13 +47,15 @@ function wake(dir, reply) {
   });
 }
 
-function smoke(dir) {
-  const r = spawnSync(process.execPath, [path.join(dir, 'engine/smoke.mjs')], { env: { PATH: process.env.PATH, REPO_ROOT: dir }, encoding: 'utf8' });
+function smoke(dir, env = {}) {
+  const r = spawnSync(process.execPath, [path.join(dir, 'engine/smoke.mjs')], { env: { PATH: process.env.PATH, CHROME_PATH: process.env.CHROME_PATH, REPO_ROOT: dir, ...env }, encoding: 'utf8' });
   return { code: r.status, out: r.stdout + r.stderr };
 }
 
 const read = (d, p) => fs.readFileSync(path.join(d, p), 'utf8');
 const WORLD = read(REPO, 'docs/world.js');
+// world.js has grown past what a wake may write, so a broken one is put there directly
+const breakWorld = (d, text) => fs.writeFileSync(path.join(d, 'docs/world.js'), text);
 
 test('the starting world passes the browser check', { skip, timeout: 60000 }, () => {
   const d = freshGitRepo();
@@ -64,7 +66,8 @@ test('the starting world passes the browser check', { skip, timeout: 60000 }, ()
 
 test('a script that throws at runtime is undone, journal is kept, frog is told', { skip, timeout: 60000 }, () => {
   const d = freshGitRepo();
-  wake(d, `=== JOURNAL ===\ntrying something\n=== FILE docs/world.js ===\n${WORLD}\nundefinedThing.explode();\n=== FILE docs/extra.txt ===\nhello\n=== END ===`);
+  wake(d, `=== JOURNAL ===\ntrying something\n=== FILE docs/extra.txt ===\nhello\n=== END ===`);
+  breakWorld(d, `${WORLD}\nundefinedThing.explode();\n`);
   assert.match(read(d, 'docs/world.js'), /undefinedThing/);
   const r = smoke(d);
   assert.equal(r.code, 0, r.out);
@@ -83,7 +86,7 @@ test('a script that throws at runtime is undone, journal is kept, frog is told',
 
 test('a missing import is caught', { skip, timeout: 60000 }, () => {
   const d = freshGitRepo();
-  wake(d, `=== JOURNAL ===\nimporting\n=== FILE docs/world.js ===\nimport './nothing-here.js';\n${WORLD}\n=== END ===`);
+  breakWorld(d, `import './nothing-here.js';\n${WORLD}`);
   const r = smoke(d);
   if (/skipped/.test(r.out)) return;
   assert.match(r.out, /FAILED/);
@@ -119,4 +122,18 @@ test('a thing that a change has broken is caught and put back as it was', { skip
   if (/skipped/.test(r.out)) return;
   assert.match(r.out, /FAILED/);
   assert.equal(read(d, 'docs/things/bad.js').trim(), good);
+});
+
+test('a check that cannot finish still lets the wake be saved, with the unchecked changes undone', { skip, timeout: 60000 }, () => {
+  const d = freshGitRepo();
+  wake(d, '=== JOURNAL ===\na slow day\n=== FILE docs/extra.txt ===\nhello\n=== END ===');
+  const r = smoke(d, { SMOKE_SHOT_MS: '1' });
+  assert.equal(r.code, 0, r.out);
+  if (/skipped/.test(r.out)) return;
+  assert.match(r.out, /could not finish/);
+  assert.ok(!fs.existsSync(path.join(d, 'docs/extra.txt')));
+  assert.match(read(d, 'docs/memory/journal.md'), /a slow day/);
+  assert.match(read(d, 'docs/memory/feedback.md'), /could not be checked/);
+  const last = JSON.parse(read(d, 'docs/memory/log.json')).at(-1);
+  assert.ok(last.undone.files.includes('docs/extra.txt'), JSON.stringify(last));
 });
