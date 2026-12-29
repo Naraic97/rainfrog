@@ -18,6 +18,7 @@ import { flameLines } from './flames.js';
 import { backLines } from './firemind.js';
 import { paceOf, PACE, stopped, untaken, goesSoFar } from './spinning.js';
 import { EDGED } from './legs.js';
+import { isChips } from './flint.js';
 import { leavings, lieThere, cover, lookAt, sawLines, burnsAgain, tidied, ontoFires, onlyAsh } from './leavings.js';
 import { LOOK } from './woods.js';
 import { footing, under, stoneStep, cooled } from './footing.js';
@@ -63,6 +64,10 @@ const OVER_STONE = /\b(?:on|over|against|upon)\s+(?:the\s+|a\s+)?(?:[\w-]+\s+){0
 const ON_STONE = /^\s*(?:down\s+)?(?:on|against|into|in|over|upon)\s+(?:the\s+|a\s+)?(?:(?:notch|hollow|groove|dip)\s+(?:of|in)\s+(?:the\s+|a\s+)?)?(?:[\w-]+\s+){0,3}?(?:stone|rock|slate|flint)\b/i;
 // shavings that he scrapes first and spins the wood in afterwards are there for the glow to go into, though they were no thing of his own when he began
 const SCRAPES = /\b(?:scrap(?:e|es|ing)|shav(?:e|es|ing)|whittl(?:e|es|ing))\b[^.;]{0,40}?\b(?:shavings?|curls?|scrapings?)\b/i;
+export function chipShavingsBlocked(intent, items) {
+  const s = SCRAPES.exec(String(intent || ''));
+  return !!s && RUB.test(intent.slice(s.index + s[0].length)) && items.some(isWood) && items.some(isChips) && !items.some((i) => !isWood(i) && EDGED(i));
+}
 export function freshCurls(intent, items) {
   const s = SCRAPES.exec(String(intent || '')), from = items.find((i) => isWood(i) && !/\bpegs?\b/i.test(i.name)) || items.find(isWood), edge = items.find((i) => i !== from && EDGED(i)); if (!s || !from || !edge || !RUB.test(intent.slice(s.index + s[0].length))) return null;
   return { from, curls: { id: 'fresh', name: 'fresh wood shavings', wet: wetOf(from), ...(from.wood ? { wood: from.wood } : {}) }, edit: { [from.id]: { cut: r2((from.cut || 0) + 0.25) } } };
