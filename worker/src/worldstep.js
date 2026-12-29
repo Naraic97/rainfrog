@@ -91,7 +91,7 @@ import { placeNear } from './trial.js';
 import { bookStep } from './bookshelf.js';
 import { caseStep } from './bookcase.js';
 import { loanStep } from './loans.js';
-import { haulStep } from './carryover.js';
+import { moveStep } from './carryover.js';
 import { arriveStep } from './arrivals.js';
 import { friendStep } from './friends.js';
 import { farStep } from './farfrog.js';
@@ -117,7 +117,6 @@ export const SYSTEMS = [
   ['meant', (sim, m, now) => meantStep(sim, m, now)],
   ['books', (sim, m, now) => bookStep(sim, m, now)],
   ['his bookcase', (sim, m, now) => ({ sim, m: caseStep(sim, m, now) })],
-  ['what he carries over', (sim, m, now) => ({ sim, m: haulStep(sim, m, now) })],
   ['the book he borrowed', (sim, m, now) => ({ sim, m: loanStep(sim, m, now) })],
   ['feel', (sim, m, now) => feelStep(sim, m, now)],
   ['look', (sim, m, now) => goneStep(sim, lookStep(sim, m, now), now)],
@@ -128,6 +127,7 @@ export const SYSTEMS = [
   ['flames', (sim, m, now) => { const r = noBlankNames(sim, m); return { sim: r.sim, m: keepGoes(countGoes(countCoals(coalThere(benchTrue(trueReasons(hoofBack(stickBack(onShavings(bowBack(saidRight(oldFlames(r.m))))))))))), now) }; }],
   ['snow', (sim, m, now) => snowStep(sim, m, now)], ['ice', (sim, m, now) => iceStep(sim, m, now)], ['ice he took', (sim, m, now) => ({ sim, m: meltStep(m, now) })], ['marks', (sim, m, now) => marksStep(sim, m, now)],
   ['body', (sim, m, now, o) => tick(sim, m, now, o.wake || 0)],
+  ['what he carries over', (sim, m, now) => moveStep(sim, m, now)],
   ['roof', (sim, m, now) => ({ sim, m: roofStep(sim, m, now) })],
   ['new marks', (sim, m, now) => marksStep(sim, m, now)],
   ['water', (sim, m, now) => waterStep(sim, m, now)],

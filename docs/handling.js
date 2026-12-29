@@ -12,7 +12,8 @@ export function handlingAt(h, p, done) {
   if (h.act === 'turn') { const on = p.hold === h.id, k = on ? ease(p.u / 0.06) * (1 - ease((p.u - 0.94) / 0.06)) : 0; return { ...none, carry: k, show: k > 0.02, k, hide: k > 0.02 }; } // taken up from where it lies, looked at from all sides, and put back there
   const here = p.use === 'work' && p.hold === h.id, u = here ? p.u : -1, down = here ? ease((u - 0.38) / 0.2) * (1 - ease((u - 0.68) / 0.2)) : 0, high = liftOf(h) > 1.2;
   const pose = { stoop: high ? 0 : down, up: high ? down : 0 };
-  if (h.act === 'pick') { const got = ease((u - 0.58) / 0.16); return { ...none, ...pose, carry: here ? Math.max(down * 0.6, got * (1 - ease((u - 0.9) / 0.1))) : 0, show: here && u > 0.5 && u < 0.97, k: got, hide: false, ground: !here || u <= 0.5, done: here && u >= 0.97 }; }
+  if (h.act === 'pick') { const got = ease((u - 0.58) / 0.16); return { ...none, ...pose, carry: here ? Math.max(down * 0.6, got * (1 - ease((u - 0.9) / 0.1))) : 0, show: here && u > 0.5 && u < 0.97, k: got, hide: false, ground: !here || u <= 0.5, done: here && u >= 0.97 && !h.trip }; }
+  if (h.trip) { const put = h.shelf ? 0 : ease((u - 0.44) / 0.18); return { ...none, ...pose, carry: h.shelf ? 1 : 1 - ease((u - 0.62) / 0.14), show: true, k: 1 - put, hide: true }; } // it is with him till it is really there, and never out of sight between the two
   const put = ease((u - 0.44) / 0.18); return { ...none, ...pose, carry: 1 - ease((u - 0.62) / 0.14), show: u < 0.62 || h.act === 'plant' && u < 0.66, k: 1 - put, hide: u < 0.62, sink: h.act === 'plant' ? put : 0, done: here && u >= 0.66 };
 }
 // the way a thing lies that he has not picked up yet: as it lay before he thought of it (creations.js), and never the way he happens to face

@@ -33,11 +33,11 @@ const nowIn = (p, now) => [p.name, p.next, ...(p.lacks || []).filter((l) => !l.g
 // what he has no use for in what he is doing now
 // sorting: he has sat down at home to go through his pack, so what he put in it an hour ago is weighed up as well
 export function idle(m, now, sorting = false) {
-  const pack = m.pack || [], t = (m.thoughts || []).at(-1), said = lower([t && now - t.at < 2 * H ? t.text : '', ...openOnes(m).map((p) => nowIn(p, now))].join(' ')), busy = JSON.stringify([m.pendingTry || 0, m.tryNext || [], m.pendingDraw || 0, m.pendingMark || 0, m.hands || 0]);
+  const pack = m.pack || [], t = (m.thoughts || []).at(-1), said = lower([t && now - t.at < 2 * H ? t.text : '', ...openOnes(m).map((p) => nowIn(p, now))].join(' ')), busy = JSON.stringify([m.pendingTry || 0, m.tryNext || [], m.pendingDraw || 0, m.pendingMark || 0, m.hands || 0, m.moves || 0]);
   const wait = sorting ? 0.5 * H : pack.length >= roomOf(m) - 1 ? H : IDLE;
   return pack.filter((i) => { const h = headOf(i.name).replace(/s$/, ''); return i.weighed && !(i.dear && i.dear.on) && !i.sewn && !isCarrier(i) && !i.ember && !i.flame && now - Math.max(i.at || 0, i.tookAt || 0, i.lastUsedAt || 0) > wait && !busy.includes(`"${i.id}"`) && !(h.length > 2 && new RegExp(`\\b${h}s?\\b`).test(said)); });
 }
-const free = (sim, m) => !(sim.queue || []).length && !m.pendingTry && !(m.tryNext || []).length && !m.hands;
+const free = (sim, m) => !(sim.queue || []).length && !m.pendingTry && !(m.tryNext || []).length && !m.hands && !m.moves;
 export function tidyStep(sim, m, now, spotFor) {
   if (!(m.pack || []).length || life.atSail(sim)) return m;
   const p = life.pose(sim, now); if (p.sleeping || p.mode === 'walk' || p.mode === 'nap' || life.ashore(p)) return m;

@@ -29,6 +29,7 @@ import { drawStep, artWeather } from './art.js';
 import { markStep } from './signs.js';
 import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead, quillReflect, tidyBench, routeNotes, whisperFrog, WHISPER } from './quill.js';
 import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep, designOwnStep, handThingStep, followWant, overhearWant, overhearNote, followHear, followNote, followEnd, buildStep, shrineStep } from './workshop.js';
+import { dueAt } from './carryover.js';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store' };
 
@@ -202,7 +203,7 @@ export class Frog {
 
   async alarm() {
     // while he sits at the radio, the next stretch of it is listened to on the side and added when it has been heard
-    let quick = false; try { const did = await this.locked(() => this.step()); quick = !!(did && did.m && did.m.dial && Date.now() - did.m.dial.at < 5 * 60_000); if (!this._hearing) { this._hearing = true; this.followRadio().catch(() => {}).finally(() => { this._hearing = false; }); } } finally { await this.state.storage.setAlarm(Date.now() + (quick ? 12_000 : TICK_MS)); } // with his hand on the dial he is not kept waiting a whole minute
+    let quick = false, due = null; try { const did = await this.locked(() => this.step()); due = did && did.m ? dueAt(did.sim, did.m, Date.now()) : null; quick = !!(did && did.m && did.m.dial && Date.now() - did.m.dial.at < 5 * 60_000); if (!this._hearing) { this._hearing = true; this.followRadio().catch(() => {}).finally(() => { this._hearing = false; }); } } finally { await this.state.storage.setAlarm(Math.min(Date.now() + (quick ? 12_000 : TICK_MS), due ? Math.max(due + 300, Date.now() + 1500) : Infinity)); } // with his hand on the dial he is not kept waiting a whole minute
   }
 
   async followRadio() {

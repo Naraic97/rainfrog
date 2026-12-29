@@ -1508,6 +1508,7 @@ function finish(s, act) {
     const done = Math.min(1, Math.max(0, (seg.end - seg.start) / (seg.planned || 1)));
     if (seg.cooldownKey && done > 0) s.cooldowns[seg.cooldownKey] = seg.end + seg.cooldownMs;
     if (done > 0.5 && seg.use) practise(s, seg.use, done, seg.thing ? (s.things || []).find((x) => x && x.id === seg.thing) : null);
+    if (seg.hold && done > 0.5 && seg.use === 'work') s.handled = [...(s.handled || []), seg.hold].slice(-16); // done to the end, and not broken off (worker/src/carryover.js)
     if (seg.halt && done > 0.5) s.trod = { ...(s.trod || {}), [squareOf(seg.at)]: seg.end };
     if (done > 0.5 && seg.thing) { s.tended = s.tended || {}; s.tended[seg.thing] = seg.end; }
   }

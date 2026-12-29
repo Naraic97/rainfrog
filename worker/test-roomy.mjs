@@ -6,7 +6,7 @@ import * as brain from './src/brain.js';
 import * as S from './src/stores.js';
 import * as B from './src/bedding.js';
 import { quietStep, homeLines } from './src/quiet.js';
-import { haulStep } from './src/carryover.js';
+import { moveStep } from './src/carryover.js';
 import { homePiles } from './src/piles.js';
 const T = Date.UTC(2026, 11, 29, 14), H = 3600_000, OLD = T - 5 * 24 * H, at = (id, name, i, o = {}) => ({ id, name, at: OLD, uses: 0, note: '', place: 'burrow', leftAt: T - H, ...life.homeSpot(i), ...o });
 const calm = { kind: 'partly', tempC: 1, windKmh: 9 }, sim = (pos = life.HOME) => ({ ...life.initialState(T, 1337), t: T, pos: { x: pos.x, z: pos.z }, act: null, queue: [], weather: calm }), mind = (o = {}) => ({ ...brain.emptyMind(T), started: T - 1e8, packNext: 200, weather: calm, warm: 60, warmAt: T, ...o });
@@ -19,13 +19,11 @@ const NAMES = ['a carved drum', 'a clear ball', 'a jay feather', 'a hand drum', 
 const said = (m, re) => m.events.some((e) => re.test(`${e.label || ''} ${e.text || ''}`));
 test('things at home go over to the workshop shelf in his arms, and stand there once he has carried them over, no more than he can carry', async () => {
   const onShelf = (m) => ((m.workshop || {}).items || []).map((i) => i.name).filter((n) => NAMES.includes(n)).sort();
-  const walk = (r) => { let { sim: s, m } = r; const saw = []; for (let k = 1; k < 40 && m.shedRun; k++) { s = life.advance(s, T + k * 30_000).state; m = haulStep(s, m, s.t); const p = life.pose(s, s.t); saw.push({ lies: m.out.some((o) => o.id === 'p8'), pack: m.pack.some((i) => i.id === 'p8'), shelf: onShelf(m).includes('a lump of clay'), far: Math.hypot(p.x - life.PLACES.workshop.x, p.z - life.PLACES.workshop.z) }); } return { s, m, saw }; };
-  const r = await think({ out: full() }, '=== PUT DOWN ===\np8, p9 | the workshop shelf | I do not use them here'); assert.ok(r.m.out.some((o) => o.id === 'p8'), 'it has not jumped'); assert.deepEqual(onShelf(r.m), []); assert.match(r.sim.queue[0].doing, /^taking up a few things for the workshop$/);
-  const w = walk(r); assert.deepEqual(onShelf(w.m), ['a hard grey hoof', 'a lump of clay']); assert.equal(w.m.pack.length, 0); assert.ok(w.saw.some((x) => x.pack)); for (const x of w.saw) { assert.equal([x.lies, x.pack, x.shelf].filter(Boolean).length, 1, 'always in just one place'); if (x.shelf) assert.ok(x.far < 4); }
-  const h = w.m.workshop.items.find((i) => i.name === 'a hard grey hoof'); assert.equal(h.place, undefined); assert.equal(h.x, undefined); assert.ok(said(w.m, /took up .*lump of clay.* at home/)); assert.ok(said(w.m, /lump of clay.* down on the workshop shelf, carried over from the burrow/)); assert.ok(!said(w.m, /not in your pack/));
-  const all = walk(await think({ out: full() }, `=== PUT DOWN ===\n${full().slice(0, 8).map((o) => o.id).join(', ')} | the workshop shelf | tidy\n${full().slice(8).map((o) => o.id).join(', ')} | the workshop shelf | tidy`)), left = all.m.out.filter((o) => o.place === 'burrow').length; assert.equal(left + onShelf(all.m).length, 13); assert.ok(left > 0); assert.ok(said(all.m, /arms were full/));
-  const away = walk(await think({ out: full() }, '=== PUT DOWN ===\np8 | the workshop shelf | tidy', sim({ x: 0, z: 2 }))); assert.deepEqual(onShelf(away.m), ['a lump of clay']);
-  const gone = haulStep({ ...r.sim, queue: [], act: null }, r.m, T + 60_000); assert.equal(gone.shedRun, null); assert.ok(gone.out.some((o) => o.id === 'p8'), 'he thought better of it, and it lies where it lay');
+  const walk = (r) => { let { sim: s, m } = r; for (let k = 1; k < 40 && m.moves; k++) { s = life.advance(s, T + k * 30_000).state; ({ sim: s, m } = moveStep(s, m, s.t)); } return m; };
+  const r = await think({ out: full() }, '=== PUT DOWN ===\np8, p9 | the workshop shelf | I do not use them here'); assert.ok(r.m.out.some((o) => o.id === 'p8'), 'it has not jumped'); assert.deepEqual(onShelf(r.m), []); assert.match(r.sim.queue[0].doing, /^taking up a few things$/);
+  const w = walk(r); assert.deepEqual(onShelf(w), ['a hard grey hoof', 'a lump of clay']); assert.equal(w.pack.length, 0); const h = w.workshop.items.find((i) => i.name === 'a hard grey hoof'); assert.equal(h.place, undefined); assert.equal(h.x, undefined); assert.ok(said(w, /took up .*lump of clay.* at home, to carry over/)); assert.ok(said(w, /set .*lump of clay.* down on the workshop shelf/)); assert.ok(!said(w, /not in your pack/));
+  const a = await think({ out: full() }, `=== PUT DOWN ===\n${full().slice(0, 8).map((o) => o.id).join(', ')} | the workshop shelf | tidy\n${full().slice(8).map((o) => o.id).join(', ')} | the workshop shelf | tidy`), all = walk(a), left = all.out.filter((o) => o.place === 'burrow').length; assert.equal(left + onShelf(all).length, 13); assert.ok(left > 0); assert.ok(said(a.m, /arms were full/));
+  assert.deepEqual(onShelf(walk(await think({ out: full() }, '=== PUT DOWN ===\np8 | the workshop shelf | tidy', sim({ x: 0, z: 2 })))), ['a lump of clay']);
   const no = await think({ out: full() }, '=== PUT DOWN ===\np8 | the puddle | to soak'); assert.ok(no.m.out.some((o) => o.id === 'p8' && o.place === 'burrow')); assert.ok(said(no.m, /lump of clay is in your burrow, and not on you/));
 });
 test('a rack or a box gives room for four, one in a full home goes where something lay, and what lay there is in it', async () => {

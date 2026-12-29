@@ -115,8 +115,7 @@ import { companyLines } from './company.js';
 import { craftsPublic, madeByHim, isShelter } from './crafts.js';
 import { honest } from '../../docs/matter.js';
 import { atWork, busyWith, workingOn, WORK_MIN } from './working.js';
-import { takesHome } from './lapwork.js';
-import * as carryover from './carryover.js';
+import * as carryover from './carryover.js'; export { goesTo, roomOf, leaveSpot as spotNamed };
 import { readMoves, moveIds, keptOn, staysOn, inPack, whereAll, packLines, inFocus } from './belongings.js';
 import { askDear, readDear, feelFor } from './tidy.js';
 import * as reeds from '../../docs/reeds.js';
@@ -749,6 +748,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   if ((m.pack || []).length < roomOf(m) && (m.wishes || []).some((w) => gatherable(w.name))) parts.push('You wished for things the island can give you (' + m.wishes.filter((w) => gatherable(w.name)).map((w) => w.name).join('; ') + '). Go and GATHER them yourself.');
   { const tools = [...new Set(ownedList(m).filter((x) => NEEDS.some((n) => !n.free && n.id !== 'hide' && n.have.test(x))))].slice(0, 8); parts.push(`What your hands can do alone: shape clay, pile and set stones, bind reeds and sticks, plant seeds. The rest you have to work out with your hands, or read about, or wish for.${tools.length ? ` You have: ${tools.join(', ')}.` : ''}`); }
   parts.push(`Everything you make is built out of what you really have, and the page draws it that way, part by part. Right now your materials are: ${stockOf(m).map((x) => `${MATERIALS[x.id].label}${x.from.length ? ` (${x.from.join('; ')}, and no more than that)` : ''}`).join(', ')}. What goes into a thing is gone from what you have. Describe what you make in those materials only, and it has to stand up by itself: nothing floating, nothing hanging in the air, every part resting on the ground or on another part.`);
+  parts.push(...carryover.moveLine(m));
   if (m.pendingTry) parts.push(`You are on your way to ${m.pendingTry.fetch ? m.pendingTry.spot : m.pendingTry.tree ? 'a tree' : m.pendingTry.spot ? m.pendingTry.spot : placeName(m.pendingTry.place)}${m.pendingTry.fetch ? ',' : ''} to try something: ${m.pendingTry.req.intent}.`);
   part('the land, water and plants about him');
   parts.push(homeLine(m));
@@ -1988,6 +1988,88 @@ export async function tryStep(sim, m, now, env, fetchFn = fetch) {
   return { sim: { ...(t.bolt || seen), needs: t.needs }, m: { ...(t.problem ? t.m : unburden(sim, t.m, p.req.ids, now)), pendingTry: pend } };
 }
 
+// Where a thing he sets down is to go: at home (and whereabouts there), on top of something, by a place, or on the workshop shelf when it is nowhere else
+function goesTo(C, mv, putId, pack, out, creations) {
+  const { sim, m, now, over } = C;
+    const wants = !over && namedStore(mv.where, out, creations) ? 'store' : bedding.whereabouts(mv.where, mv.why), shift = !over && wants && !pack.some((p) => p.id === putId) ? out.find((o) => o.id === putId && o.place === 'burrow' && !o.gone) : null, it = pack.find((p) => p.id === putId) || shift; // what is in his home already can be moved about in it
+    const top = carry.topSpot(mv.where, { creations, out }), where = top && !top.full ? top : wants === 'store' ? leaveSpot('burrow', creations, sim.found) : (shift || (!over && life.inHome(C.here) && wants)) && !leaveSpot(mv.where, creations, sim.found, m.fires) ? leaveSpot('burrow', creations, sim.found) : leaveSpot(over && !/\S/.test(mv.where || '') ? 'here' : mv.where, creations, sim.found, m.fires, sim, now);
+  return { wants, shift, it, top, where };
+}
+// What he sets down and picks up where he is (C.here), one thing after another. It is done there and then, so it is only ever asked for what is within his reach: what is
+// farther off he goes to first (carryover.js), and this is asked again when he is there.
+export function moveThings(C, puts, picks) {
+  const { sim, next, now, over, problems, add, inHands } = C; let { m, pack, out, creations, packNext } = C;
+  let shelfed = null, moved = 0; const shelved = [], fetched = [], laid = {}, seen = [], listed = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
+  const booksToGet = [];
+  // setting something down: on the workshop shelf it keeps under cover; anywhere else it lies out in the weather until he comes back for it
+  for (const mv of puts) for (const putId of mv.ids) {
+    const { wants, shift, it, top, where } = goesTo(C, mv, putId, pack, out, creations);
+    const w0 = shelfed || C.workshop || m.workshop || shelf.emptyWorkshop(m.started || 0);
+    if (!where && /\b(?:with me|on me|in my (?:pack|hands)|stays?|keep it (?:with|on) me)\b/i.test(mv.where || '')) continue; // "p92 | with me": that is him keeping it, and it went on the shelf
+    const home = (!it || (shift && it === shift)) && !over && where && where.id !== 'burrow' ? out.find((o) => o.id === putId && o.place === 'burrow' && !o.gone) : null;
+    if (home) problems.push(`PUT DOWN: ${home.name} is in your burrow, and not on you`);
+    else if (!it || (shift && (!where || where.id !== 'burrow'))) problems.push('PUT DOWN: that is not in your pack');
+    else if (top && top.full) problems.push(`PUT DOWN: there is no room left ${top.at}`);
+    else if (shift && where.id === 'burrow' && bedding.isThere(wants, mv.where, shift) && !(homeKind(shift) && !homePiles(out).has(shift.id) && besideItsLike(shift, out).some((p) => bedding.isThere(wants, mv.where, p)))) seen.push(shift); // it lies there already: that is done, and it is not shuffled about
+    else if (shift && where.id === 'burrow' && (wants === 'back' || (wants === 'floor' && bedding.saysBack(mv.where))) && !bedding.isThere(wants, mv.where, bedding.spotIn(wants, shift, out, creations, mv.where) || {})) { const by = out.filter((o) => o.place === 'burrow' && !o.gone && bedding.byBack(o)).map((o) => o.name); problems.push(`PUT DOWN: there is no room by the back wall for ${it.name}${by.length ? `: ${listed(by)} ${by.length > 1 ? 'lie' : 'lies'} there` : ''}. It stays ${bedding.atOf(shift)}, out of the wind and the snow all the same`); }
+    else if (where && where.id !== 'workshop') {
+      const spot = where.id === 'burrow' ? (wants ? (wants === 'store' ? storeSpot(it, out, creations, mv.where) : bedding.spotIn(wants, it, out, creations, mv.where)) : freeHomeSpot(out, creations, false, it)) : null;
+      if (where.id === 'burrow' && !spot) { const room = bedding.roomIn(out, creations); problems.push(`PUT DOWN: ${it.name} could not be set down ${wants === 'ledge' ? 'on the ledge' : wants === 'floor' || wants === 'bed' ? 'on the floor' : wants === 'store' ? 'in there' : 'by the back wall'} in your burrow; it stays where it was. Free places: ${room.ledge} on the ledge, ${room.floor} on the floor. Choose another surface or make room.`); }
+      else if (!spot && weathering.leftOut(out).length >= weathering.MAX_OUT) problems.push(`PUT DOWN: ${it.name} is still in your pack. You have ${weathering.leftOut(out).length} things of your own lying about out there already, and that is as many as you can keep track of. The workshop shelf and your burrow are counted apart from those.`);
+      else {
+        const c = weathering.conditionOf(it);
+        pack = pack.filter((p) => p.id !== it.id); if (shift) out = out.filter((o) => o !== shift);
+        const at2 = spot ? bedding.atOf({ ...spot, place: 'burrow', at2: where.at }) : where.at;
+        const from = where.id === 'fire' ? where.fire || life.PLACES[where.go] : life.PLACES[where.go], a = life.rnd(sim.seed || 1, C.seedAt || now, 77) * Math.PI * 2, d = ['puddle', 'pond', 'shallows'].includes(where.id) ? 0.7 : 1.3 + life.rnd(sim.seed || 1, C.seedAt || now, 78) * 0.6;
+        const x = top ? top.x : spot ? spot.x : Math.round((from.x + Math.cos(a) * d) * 100) / 100, z = top ? top.z : spot ? spot.z : Math.round((from.z + Math.sin(a) * d) * 100) / 100;
+        if (it.was) creations = [...creations, carry.setAgain(it, { x, z, y: spot && spot.y, up: top && top.up, near: life.PLACES[where.go].name })];
+        else out = [...out, { ...it, x, z, y: spot ? spot.y : 0, ...(top ? { up: top.up } : {}), place: where.id, at2, leftAt: now, ...(mv.why ? { why: mv.why } : {}), seen: { key: c.key, text: c.text, at: now } }];
+        if (!moved++) inHands('put', it, { x, z, y: spot && spot.y, up: top && top.up }, it.was ? it.was.id : it.id);
+        const told = at2 + (spot && where.id === 'burrow' && bedding.saysBack(mv.where) && spot.y > 0.3 ? ', by the back wall' : ''); laid[told] = [...(laid[told] || []), it.name];
+      }
+    } else if (!fits(w0.items, shelf.MAX_SHELF, it)) { if (!problems.includes('PUT DOWN: the shelf is full')) problems.push('PUT DOWN: the shelf is full'); }
+    else {
+      pack = pack.filter((p) => p.id !== it.id);
+      shelfed = { ...w0, nextId: w0.nextId + 1, items: [...w0.items, { ...it, id: `o${w0.nextId}`, from: 'pack', where: 'shelf', at: now, looked: 0, ignored: 0 }] };
+      shelved.push(`${it.name}${piledUp(shelfed.items, shelfed.items.at(-1).id) ? ' (with the others like it)' : ''}`);
+    }
+  }
+  // what he says aloud is said after he has put them down, so a pack that was full is not full as he says it
+  if ((moved || shelved.length) && next.queue) next.queue = next.queue.map((q) => (q.a === 'say' && q.text ? { ...q, text: q.text.replace(/\b(my pack) is (still )?full\b/gi, '$1 was full') } : q));
+  if (!moved && !shelved.length && !C.away && next.queue) next.queue = next.queue.map((q) => (q.put ? { ...q, put: false } : q)); // nothing found a place, so he is not seen putting anything away
+  for (const [at, names] of Object.entries(laid)) add(`left ${listed(names)} ${at}`, 'make');
+  for (const o of seen) add(`saw that ${o.name} is ${bedding.atOf(o)}${o.y > 0.3 ? ', by the back wall,' : ''} already, where it was to go`, 'make');
+  if (shelved.length) add(`set ${listed(shelved)} down on the workshop shelf to keep ${shelved.length > 1 ? 'them' : 'it'} safe and make room in my pack`, 'make');
+  for (const pickId of picks) {
+    const lying = out.find((i) => i.id === pickId), stood = creations.find((c) => c.id === pickId && carry.canCarry(c, now));
+    const w1 = shelfed || C.workshop || m.workshop;
+    const it = lying || (w1 && w1.items.find((i) => i.id === pickId && (i.where === 'bench' || i.where === 'shelf') && !i.button));
+    const at0 = lying || stood; if (at0 ? Number.isFinite(at0.x) && life.ashore(at0) !== over : it && over) problems.push('PICK UP: that is on the other side of the water');
+    else if (!it && !stood) problems.push(pack.some((p) => p.id === pickId) ? 'PICK UP: you already have that in your pack' : 'PICK UP: that is not anywhere you left it');
+    else if ((lying || it || {}).gone) { const g = lying || it, seen = larder.find({ ...m, events: [], out, workshop: w1 }, now, (i) => (lying ? i === lying : i === life.PLACES.workshop)); out = seen.out; if (!lying) shelfed = seen.workshop; for (const e of seen.events) { add(e.label, 'found', e.text); } m = { ...m, robbed: seen.robbed }; problems.push(`PICK UP: ${g.name} is not where you left it`); }
+    else if (lying && ice.holdsFast(m, lying)) { add(`went back for ${lying.name}`, 'make', ice.HELD); }
+    else if (pack.length >= roomOf({ pack })) { problems.push('PICK UP: your pack is full. Set something down first.'); break; }
+    else if (stood) {
+      pack = [...pack, carry.toPack(stood, `p${packNext}`, now)]; packNext += 1; creations = creations.filter((c) => c.id !== stood.id);
+      if (!moved++) inHands('pick', stood, stood, stood.id);
+      add(`lifted ${stood.name} from where it stood and took it with me`, 'make');
+    } else if (lying) {
+      const { place, at2, leftAt, seen, x, z, y, up, wild, goneAt, melts, of, ...rest } = lying;
+      const c = weathering.conditionOf(rest);
+      pack = [...pack, { ...rest, key: c.key, tookAt: now }]; out = out.filter((i) => i.id !== lying.id);
+      if (!moved++) inHands('pick', lying, lying, lying.id);
+      add(`went back for ${rest.name}, ${wild ? 'lying' : 'left'} ${at2} ${weathering.agoIsland(now - leftAt)} ago: it is ${c.text}`, 'make');
+    } else if (present.bookIn(it) && !life.inShed(C.here)) booksToGet.push(present.bookIn(it).id); // it is with him once he has been there for it
+    else {
+      const { where, from, looked, ignored, ...rest } = it;
+      pack = [...pack, { ...rest, id: `p${packNext}`, at: now, uses: 0 }]; packNext += 1;
+      shelfed = { ...w1, items: w1.items.filter((i) => i.id !== it.id) };
+      fetched.push(it.name);
+    }
+  }
+  if (fetched.length) add(`took ${listed(fetched)} back from the workshop into my pack`, 'make');
+  return { m, pack, out, creations, packNext, shelfed, booksToGet, done: moved + shelved.length + fetched.length };
+}
 export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   m = tidyCreations(m);
   const day = dayOf(now);
@@ -2029,7 +2111,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   const gifts = (m.gifts || []).map((g) => (read.has(g.id) ? { ...g, seenAt: now, reaction: r.thought || '(it thought about it quietly)', answer: r.reply || null } : g));
   const thoughts = [...m.thoughts, { at: now, bodyAt: { ...sim.needs, ...(Number.isFinite(m.warm) ? { warm: Math.round(m.warm) } : {}), ...(Number.isFinite(m.water) ? { water: Math.round(m.water) } : {}) }, text: r.thought || '(quiet)', plan: r.intents.map((i) => (i.was || (/^feel:/.test(i.hold || '') ? 'touch' : i.a === 'stay' ? `stay in${i.said ? `: ${i.said}` : ''}` : i.a)) + (i.place ? ' ' + i.place : i.a === 'walk' ? ' ' + (i.by || i.to) : '')), model: res.model, ...(whereAt(sim, now) ? { where: whereAt(sim, now) } : {}) }].slice(-KEEP_THOUGHTS);
   let events = m.events;
-  const add = (label, kind) => { events = [...events, { t: now, kind, label, text: null }].slice(-KEEP_EVENTS); };
+  const add = (label, kind, text = null) => { events = [...events, { t: now, kind, label, text }].slice(-KEEP_EVENTS); };
   let name = m.name;
   if (!name && !memory.name && r.name) { name = r.name; add(`chose the name ${name}`, 'name'); }
   const interests = mergeLiveInterests(m.interests || [], r.interests, now);
@@ -2037,7 +2119,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   m = practiseOn({ ...m, interests }, skillsOf(sim, { ...m, interests }, memory).filter((k) => r.thought && life.mentions(r.thought, k.name)).map((k) => k.key), 0);
   let creations = m.creations || [], lastMakeAt = m.lastMakeAt || 0, hands = m.hands || null;
   // he goes right up to where it is to be, with it in his hands
-  const inHands = (act, item, spot, shows) => { const h = handle(act, item, spot, life.pose(next, now), now, shows); hands = h.hands; next.queue = [h.step, ...(next.queue || []).filter((q) => q.a !== 'work' || !q.hold)].slice(0, maxSteps); };
+  const inHands = (act, item, spot, shows) => { const h = handle(act, item, spot, life.pose(next, now), now, shows); hands = h.hands; next.queue = [h.step, ...(next.queue || []).filter((q) => q.a !== 'work' || !q.hold || carryover.isStep(q))].slice(0, maxSteps); };
   const problems = [...r.problems];
   let madeNow = null, toolWish = null;
   if (r.make && r.make.error) problems.push(r.make.error);
@@ -2125,91 +2207,15 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   else if (r.radioKeep === 'off' && m.radio && m.radio.keep) { btn = { ...btn, radio: { ...m.radio, keep: null } }; add('turned the radio off', 'radio'); }
   // gathering: clay, stones, sticks and seeds are the island's to give, so he does not have to wait for a visitor
   let packNext = m.packNext || 1, gatherAt = m.gatherAt || 0;
-  // what he sets down and what he picks up, as many as he likes in one go: down first, so that there is room for the rest
-  let shelfed = null, out = m.out || [], moved = 0; const shelved = [], carried = [], fetched = [], laid = {}, seen = [], listed = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
-  const toShed = () => { const p = life.pose(next, now), W = life.PLACES.workshop; const q = next.queue || [], n = (q[0] || {}).hold ? 1 : 0; if (Math.hypot(p.x - W.x, p.z - W.z) > 4 && (q[n] || {}).place !== 'workshop') next.queue = [...q.slice(0, n), { a: 'go', place: 'workshop' }, ...q.slice(n)].slice(0, Math.max(maxSteps, n + 1)); }; const booksToGet = [];
-  // setting something down: on the workshop shelf it keeps under cover; anywhere else it lies out in the weather until he comes back for it
-  const onHim = new Set([...keptOn(r.puts)].map((id) => inPack(id, pack)));
-  for (const mv of (r.puts || [])) for (const putId of staysOn(mv.where) ? [] : moveIds([mv], pack, 8)) {
-    if (onHim.has(putId)) continue; // he said of this one that it stays with him
-    const wants = !over && namedStore(mv.where, out, creations) ? 'store' : bedding.whereabouts(mv.where, mv.why), shift = !over && wants && !pack.some((p) => p.id === putId) ? out.find((o) => o.id === putId && o.place === 'burrow' && !o.gone) : null, it = pack.find((p) => p.id === putId) || shift; // what is in his home already can be moved about in it
-    const top = carry.topSpot(mv.where, { creations, out }), where = top && !top.full ? top : wants === 'store' ? leaveSpot('burrow', creations, sim.found) : (shift || (!over && life.inHome(life.pose(sim, now)) && wants)) && !leaveSpot(mv.where, creations, sim.found, m.fires) ? leaveSpot('burrow', creations, sim.found) : leaveSpot(over && !/\S/.test(mv.where || '') ? 'here' : mv.where, creations, sim.found, m.fires, sim, now);
-    const w0 = shelfed || btn.workshop || m.workshop || shelf.emptyWorkshop(m.started || 0);
-    if (!where && /\b(?:with me|on me|in my (?:pack|hands)|stays?|keep it (?:with|on) me)\b/i.test(mv.where || '')) continue; // "p92 | with me": that is him keeping it, and it went on the shelf
-    // what is at home goes over to the workshop shelf in his arms, as much at a time as he could have with him
-    const home = (!it || (shift && it === shift)) && !over && where && where.id !== 'burrow' ? out.find((o) => o.id === putId && o.place === 'burrow' && !o.gone) : null;
-    if (home && where && where.id === 'workshop') {
-      if (carried.includes(home)) continue;
-      if (!fits([...w0.items, ...carried.map((i) => ({ ...i, where: 'shelf' }))], shelf.MAX_SHELF, home)) problems.push('PUT DOWN: the shelf is full');
-      else if (carried.length >= Math.max(1, roomOf({ pack }) - pack.length)) problems.push(`PUT DOWN: your arms were full, and ${home.name} is still in your burrow`);
-      else carried.push(home); // and it is there when he has carried it there (carryover.js)
-    }
-    else if (home) problems.push(`PUT DOWN: ${home.name} is in your burrow, and not on you`);
-    else if (!it || (shift && (!where || where.id !== 'burrow'))) problems.push('PUT DOWN: that is not in your pack');
-    else if (top && top.full) problems.push(`PUT DOWN: there is no room left ${top.at}`);
-    else if (shift && where.id === 'burrow' && bedding.isThere(wants, mv.where, shift) && !(homeKind(shift) && !homePiles(out).has(shift.id) && besideItsLike(shift, out).some((p) => bedding.isThere(wants, mv.where, p)))) seen.push(shift); // it lies there already: that is done, and it is not shuffled about
-    else if (shift && where.id === 'burrow' && (wants === 'back' || (wants === 'floor' && bedding.saysBack(mv.where))) && !bedding.isThere(wants, mv.where, bedding.spotIn(wants, shift, out, creations, mv.where) || {})) { const by = out.filter((o) => o.place === 'burrow' && !o.gone && bedding.byBack(o)).map((o) => o.name); problems.push(`PUT DOWN: there is no room by the back wall for ${it.name}${by.length ? `: ${listed(by)} ${by.length > 1 ? 'lie' : 'lies'} there` : ''}. It stays ${bedding.atOf(shift)}, out of the wind and the snow all the same`); }
-    else if (where && where.id !== 'workshop') {
-      const spot = where.id === 'burrow' ? (wants ? (wants === 'store' ? storeSpot(it, out, creations, mv.where) : bedding.spotIn(wants, it, out, creations, mv.where)) : freeHomeSpot(out, creations, false, it)) : null;
-      if (where.id === 'burrow' && !spot) { const room = bedding.roomIn(out, creations); problems.push(`PUT DOWN: ${it.name} could not be set down ${wants === 'ledge' ? 'on the ledge' : wants === 'floor' || wants === 'bed' ? 'on the floor' : wants === 'store' ? 'in there' : 'by the back wall'} in your burrow; it stays where it was. Free places: ${room.ledge} on the ledge, ${room.floor} on the floor. Choose another surface or make room.`); }
-      else if (!spot && weathering.leftOut(out).length >= weathering.MAX_OUT) problems.push(`PUT DOWN: ${it.name} is still in your pack. You have ${weathering.leftOut(out).length} things of your own lying about out there already, and that is as many as you can keep track of. The workshop shelf and your burrow are counted apart from those.`);
-      else {
-        const c = weathering.conditionOf(it);
-        pack = pack.filter((p) => p.id !== it.id); if (shift) out = out.filter((o) => o !== shift);
-        const at2 = spot ? bedding.atOf({ ...spot, place: 'burrow', at2: where.at }) : where.at;
-        const from = where.id === 'fire' ? where.fire || life.PLACES[where.go] : life.PLACES[where.go], a = life.rnd(sim.seed || 1, now, 77) * Math.PI * 2, d = ['puddle', 'pond', 'shallows'].includes(where.id) ? 0.7 : 1.3 + life.rnd(sim.seed || 1, now, 78) * 0.6;
-        const x = top ? top.x : spot ? spot.x : Math.round((from.x + Math.cos(a) * d) * 100) / 100, z = top ? top.z : spot ? spot.z : Math.round((from.z + Math.sin(a) * d) * 100) / 100;
-        if (it.was) creations = [...creations, carry.setAgain(it, { x, z, y: spot && spot.y, up: top && top.up, near: life.PLACES[where.go].name })];
-        else out = [...out, { ...it, x, z, y: spot ? spot.y : 0, ...(top ? { up: top.up } : {}), place: where.id, at2, leftAt: now, ...(mv.why ? { why: mv.why } : {}), seen: { key: c.key, text: c.text, at: now } }];
-        if (!moved++) inHands('put', it, { x, z, y: spot && spot.y, up: top && top.up }, it.was ? it.was.id : it.id);
-        const told = at2 + (spot && where.id === 'burrow' && bedding.saysBack(mv.where) && spot.y > 0.3 ? ', by the back wall' : ''); laid[told] = [...(laid[told] || []), it.name];
-      }
-    } else if (!fits(w0.items, shelf.MAX_SHELF, it)) { if (!problems.includes('PUT DOWN: the shelf is full')) problems.push('PUT DOWN: the shelf is full'); }
-    else {
-      pack = pack.filter((p) => p.id !== it.id);
-      shelfed = { ...w0, nextId: w0.nextId + 1, items: [...w0.items, { ...it, id: `o${w0.nextId}`, from: 'pack', where: 'shelf', at: now, looked: 0, ignored: 0 }] };
-      shelved.push(`${it.name}${piledUp(shelfed.items, shelfed.items.at(-1).id) ? ' (with the others like it)' : ''}`);
-    }
-  }
-  // what he says aloud is said after he has put them down, so a pack that was full is not full as he says it
-  if ((moved || shelved.length) && next.queue) next.queue = next.queue.map((q) => (q.a === 'say' && q.text ? { ...q, text: q.text.replace(/\b(my pack) is (still )?full\b/gi, '$1 was full') } : q));
-  if (!moved && !shelved.length && !carried.length && next.queue) next.queue = next.queue.map((q) => (q.put ? { ...q, put: false } : q)); // nothing found a place, so he is not seen putting anything away
-  for (const [at, names] of Object.entries(laid)) add(`left ${listed(names)} ${at}`, 'make');
-  for (const o of seen) add(`saw that ${o.name} is ${bedding.atOf(o)}${o.y > 0.3 ? ', by the back wall,' : ''} already, where it was to go`, 'make');
-  if (carried.length) { const k = carryover.setOut(m, carried, life.pose(next, now), now); m = k.m; next.queue = [...k.steps, ...(next.queue || [])].slice(0, Math.max(maxSteps, 2)); }
-  if (shelved.length) { toShed(); add(`set ${listed(shelved)} down on the workshop shelf to keep ${shelved.length > 1 ? 'them' : 'it'} safe and make room in my pack`, 'make'); }
-  const homeward = takesHome(r, m).slice(0, Math.max(0, roomOf({ pack }) - pack.length)); // what he says he will take home, he takes
-  for (const pickId of [...new Set([...moveIds(r.picks, null, 8), ...homeward])]) {
-    const lying = out.find((i) => i.id === pickId), stood = creations.find((c) => c.id === pickId && carry.canCarry(c, now));
-    const w1 = shelfed || btn.workshop || m.workshop;
-    const it = lying || (w1 && w1.items.find((i) => i.id === pickId && (i.where === 'bench' || i.where === 'shelf') && !i.button));
-    const at0 = lying || stood; if (at0 ? Number.isFinite(at0.x) && life.ashore(at0) !== over : it && over) problems.push('PICK UP: that is on the other side of the water');
-    else if (!it && !stood) problems.push(pack.some((p) => p.id === pickId) ? 'PICK UP: you already have that in your pack' : 'PICK UP: that is not anywhere you left it');
-    else if ((lying || it || {}).gone) { const g = lying || it, seen = larder.find({ ...m, events: [], out, workshop: w1 }, now, (i) => (lying ? i === lying : i === life.PLACES.workshop)); out = seen.out; if (!lying) shelfed = seen.workshop; for (const e of seen.events) { add(e.label, 'found'); events[events.length - 1].text = e.text; } m = { ...m, robbed: seen.robbed }; problems.push(`PICK UP: ${g.name} is not where you left it`); }
-    else if (lying && ice.holdsFast(m, lying)) { const p = life.pose(sim, now); if (Math.hypot(lying.x - p.x, lying.z - p.z) > 6) next.queue = [{ a: 'go', place: lying.place }, ...(next.queue || [])].slice(0, maxSteps); add(`went back for ${lying.name}`, 'make'); events[events.length - 1].text = ice.HELD; }
-    else if (pack.length >= roomOf({ pack })) { problems.push('PICK UP: your pack is full. Set something down first.'); break; }
-    else if (stood) {
-      pack = [...pack, carry.toPack(stood, `p${packNext}`, now)]; packNext += 1; creations = creations.filter((c) => c.id !== stood.id);
-      if (!moved++) inHands('pick', stood, stood, stood.id);
-      add(`lifted ${stood.name} from where it stood and took it with me`, 'make');
-    } else if (lying) {
-      const { place, at2, leftAt, seen, x, z, y, up, wild, goneAt, melts, of, ...rest } = lying;
-      const c = weathering.conditionOf(rest);
-      pack = [...pack, { ...rest, key: c.key, tookAt: now }]; out = out.filter((i) => i.id !== lying.id);
-      if (!moved++) inHands('pick', lying, lying, lying.id);
-      add(`went back for ${rest.name}, ${wild ? 'lying' : 'left'} ${at2} ${weathering.agoIsland(now - leftAt)} ago: it is ${c.text}`, 'make');
-    } else if (present.bookIn(it) && !life.inShed(life.pose(sim, now))) booksToGet.push(present.bookIn(it).id); // it is with him once he has been there for it
-    else {
-      const { where, from, looked, ignored, ...rest } = it;
-      pack = [...pack, { ...rest, id: `p${packNext}`, at: now, uses: 0 }]; packNext += 1;
-      shelfed = { ...w1, items: w1.items.filter((i) => i.id !== it.id) };
-      fetched.push(it.name);
-    }
-  }
+  // what he sets down and what he picks up, as many as he likes in one go: down first, so that there is room for the rest. What is not within his reach he goes to (carryover.js)
+  let shelfed = null, out = m.out || [];
+  const C = { sim, next, m, pack, out, creations, packNext, now, over, problems, add, inHands, workshop: btn.workshop || null, here: life.pose(sim, now) };
+  const V = carryover.asked(C, r), T = moveThings({ ...C, m: V.m, away: V.jobs.length > 0 }, V.puts, V.picks), moved = T.done;
+  ({ m, pack, out, creations, packNext, shelfed } = T); const booksToGet = T.booksToGet;
+  { const k = carryover.setOut(next, m, V.jobs, now, hands, V.stays); m = k.m; next.queue = k.queue; hands = k.hands; }
   if (booksToGet.length) { const t = bookTrip(booksToGet, life.PLACES.workshop, now), q = next.queue || [], n = (q[0] || {}).hold ? 1 : 0; next.queue = [...q.slice(0, n), t.step, ...q.slice(n)].slice(0, 8); m = { ...m, bookRun: t.run }; }
   if (r.borrow) { const k = loans.mean(next, m, r.borrow, now); next.queue = k.sim.queue; m = k.m; if (k.problem) problems.push(k.problem); }
   if (r.piles && r.piles.length) { const k = bookcase.mean(next, m, r.piles, now); next.queue = k.sim.queue; m = k.m; if (k.problem) problems.push(k.problem); }
-  if (fetched.length) { toShed(); add(`took ${listed(fetched)} back from the workshop into my pack`, 'make'); }
   // what he carries in his arms to where he wants it needs no room in his pack
   const haul = r.gather && r.gather.lay ? leaveSpot(r.gather.lay, creations, sim.found, m.fires, sim, now) : null, before = pack, arms = haul ? 1 : 0, planned = next.queue || [];
   if (r.gather && r.gather.lay && !haul && pack.length >= roomOf({ pack })) { problems.push(`GATHER: your pack is full, and you could not tell where "${r.gather.lay}" would be, so you left it`); r.gather = null; }
@@ -2352,6 +2358,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       if (!t.problem) next.queue = [{ ...atWork(here, busyWith((t.m.tries.at(-1) || {}).names)), ...faceOfTry(mt, r.try, here) }, ...(next.queue || [])].slice(0, maxSteps); // he is seen at it for a minute
     }
   }
+  if (pendingTry) { const k = carryover.lessFor(next, { ...m, hands }, pendingTry.req.ids || []); next.queue = k.sim.queue; m = k.m; hands = m.hands; }
   // a name for somewhere he found
   { const u = unnamed(sim); if (r.placeName2 && !mind.isEmptyAnswer(r.placeName2) && u) { next.names = { ...(next.names || {}), [u]: r.placeName2 }; next.found = sim.found; life.applyNames(next); add(`named the place he found: ${r.placeName2}`, 'make'); } }
   // a picture: he goes to where he means to make it, and it is made there (art.js)
@@ -2417,7 +2424,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   if (reads && r.lookup && !life.refusal(next, { a: 'use', place: 'cafe' })) { next.queue = goAndRead(next.queue, reads.now, maxSteps); const th = thoughts.at(-1); if (th && th.at === now && !th.plan.some((x) => /cafe|nook/.test(x))) thoughts[thoughts.length - 1] = { ...th, plan: reads.now ? ['use cafe', ...th.plan] : [...th.plan, 'use cafe'] }; }
   const tasteNow = r.taste && r.taste.length ? { tastes: mergeTastes(m, r.taste, now), tasteAt: now } : {};
   // something for his hands to do: he gets up from what can wait and does it, and does not first sit out the rest of it
-  const upAndAt = (r.try && (pendingTry || tryAt === now)) || moved || shelved.length || fetched.length;
+  const upAndAt = (r.try && (pendingTry || tryAt === now)) || moved || V.jobs.length > 0;
   // the bird: he drops whatever he was at and does what he has just decided. If it got hold of him, his legs have decided already
   const free = (x) => { const p = life.pose(sim, now); return { ...x, act: null, pos: { x: p.x, z: p.z } }; };
   if (alarmedNow && m.heron && m.heron.alarm && m.heron.alarm.n === alarmN) m = heron.answered(m); // unless something new has just happened, which wants a thought of its own
