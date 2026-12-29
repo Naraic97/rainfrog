@@ -6,7 +6,7 @@ import * as trial from './src/trial.js';
 import { quietStep } from './src/quiet.js';
 const T = Date.UTC(2026, 11, 29, 0, 30);
 test('a mention of bedding is not a bedding task, and repeated dry bedding work can become a quiet stay', () => {
-  assert.equal(life.stayKind('sitting in the burrow out of the wind, resting on the oak leaves and keeping my feet warm'), 'sit');
+  assert.equal(life.stayKind('sitting in the burrow out of the wind, resting on the oak leaves and keeping my feet warm'), 'warmfeet');
   assert.equal(life.stayKind('sit on the crisp oak leaves'), 'sit');
   assert.equal(life.stayKind('sit on the dry mat'), 'sit');
   assert.equal(life.stayKind('turn over the flat mat of crisp oak leaves'), 'bed');
@@ -26,6 +26,8 @@ test('ordinary sitting, waiting and warm-up are not registered as handwork exper
     assert.equal(trial.passiveTry(intent),true,intent);
     assert.match(trial.canTry(m,{ids:['p1'],intent},T).error,/not an experiment/);
   }
+  const mat={...m,pack:[{id:'p1',name:'a flat mat of oak leaves'}]};
+  assert.ok(trial.canTry(mat,{ids:['p1'],intent:'lie down on it at the back of the burrow, to keep my belly off the cold earth'},T).items);
   for(const intent of ['bend the willow stick to see if it springs back','hold the wet stick beside the fire','sit and then bend the willow stick','sitting on the ledge, trying the hollow']){
     assert.equal(trial.passiveTry(intent),false,intent);
   }

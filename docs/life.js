@@ -1052,6 +1052,8 @@ const HALT = { every: 6, fresh: 1.5, known: 0.4, from: 18 };
 const GATHER_MS = 50_000;
 function buildAct(s, intent, cap = Infinity) {
   const t = s.t;
+  // Old queued plans may still have classified any mention of leaves as bedding work.
+  if (intent.a === 'stay' && intent.what === 'bed' && intent.said) intent = { ...intent, what: stayKind(intent.said) };
   if (intent.a === 'go' && (intent.place === 'cafe' || intent.place === 'nook') && cafeReady(s, intent.place)) intent = { ...intent, a: 'use' };
   // nobody walks all the way to the shrine or the mailbox and does not look at what is there
   // home, and not tired: he is in, and finds something quiet to do there
@@ -1093,7 +1095,7 @@ function buildAct(s, intent, cap = Infinity) {
 
   if (intent.a === 'stay' || intent.stay) {
     const P = stayPlan(s, intent.stay || intent.what || 'sit', !!intent.idle, !!intent.put), ms = Math.min(20, Math.max(1, intent.minutes || P.minutes)) * MIN, k = ms / (STAY_MIN * MIN); place = 'burrow'; addWalk(P.at);
-    addDo({ ms, extra: { use: 'stay', what: P.what, place, doing: P.doing, ...(P.face ? { face: P.face } : {}), ...(intent.text ? { text: intent.text } : {}), restores: { comfort: 10 * k, ...(P.what === 'sit' || P.what === 'lie' ? {} : { curiosity: 5 * k }) }, ...(intent.idle ? {} : { cooldownKey: 'burrow:in', cooldownMs: 25 * MIN }) } });
+    addDo({ ms, extra: { use: 'stay', what: P.what, place, doing: P.doing, ...(P.face ? { face: P.face } : {}), ...(intent.text ? { text: intent.text } : {}), restores: { comfort: 10 * k, ...(['sit', 'lie', 'warmfeet'].includes(P.what) ? {} : { curiosity: 5 * k }) }, ...(intent.idle ? {} : { cooldownKey: 'burrow:in', cooldownMs: 25 * MIN }) } });
     s.stayed = P.what;
   } else if (intent.a === 'use') {
     const useId = firstUse(intent.place);
@@ -1225,23 +1227,28 @@ function sleepAct(s) {
 // Home is somewhere to be, and not only somewhere to sleep. He lies down for a nap when he is tired; in out of the cold and rested, he does one of the
 // quiet things there are to do in there. What there is to do comes from what he really has (s.indoors, set by worker/src/quiet.js).
 export const TIRED = 45, STAY_MIN = 8, STAY_COLD_MIN = 12;
+// Bedding is a target of actual maintenance, not any mention of where he sits.
+const BED_WORD = /\b(?:bed(?:ding)?|mat|leaves|fur|where i sleep|sleeping place)\b/i;
+const BED_WORK = /(?:^|[,;]|\band\b)\s*(?:(?:to|then|just|gently|now|first)\s+)*(?:turn(?:ing)?|fluff(?:ing)?|shak(?:e|ing)|air(?:ing)?|drying|dry(?=\s+(?:out|the|my|this|that|some)\b)|spread(?:ing)?|smooth(?:ing)?|arrang(?:e|ing)|rearrang(?:e|ing)|adjust(?:ing)?|tuck(?:ing)?|tidy(?:ing)?)\s+(?:(?:over|out|up)\s+)?(?:\w+\s+){0,7}(?:bed(?:ding)?|mat|leaves|fur|sleeping place)\b/i;
 const STAYS = [
-  // A rest on the bedding is not a task to turn the bedding over. Match a stated
-  // resting action at the start; an actual bedding task below still wins when asked.
   ['lie', /^(?:(?:to|just|quietly|now|first)\s+)*(?:lie|lying|lay down|rest(?:ing)?|curl(?:ing)? up|settle(?: down)?|settling down)\b/i],
-  // A mentioned mat is not an intention to handle it. Actual bedding work needs a verb.
-  ['bed', /\b(?:turn(?:ing)? over|fluff\w*|shake\w*|shaking|air(?:ing)? out|drying|dry out|arrang\w*|straighten\w*|smooth\w*|tidy\w*|spread\w*|replac\w*)\b[^.!?]{0,70}\b(?:bed(?:ding)?|mat|leaves|fur|where i sleep|sleeping place)\b/i],
   ['pack', /\b(?:pack|sort\w*|tidy\w*|put\w* (?:\w+ ){0,3}away|go(?:ing)? (?:over|through) (?:my|his|the) things|my things|(?:his|her) things)\b/i],
   ['door', /\b(?:doors?|doorway|mouth|look(?:ing)? out|watch\w*|rain|snow|wind|sky|listen\w*|outside)\b/i],
   ['think', /\b(?:think\w*|thought|read|book|page|wonder\w*|remember\w*|turn\w* (?:it )?over|work out)\b/i],
 ];
-// which of them he means, in his own words. Anything else is simply sitting
+const AT_DOOR = /\b(?:at|in|from|by|near) (?:the |my )?(?:burrow )?(?:mouth|door(?:way)?|entrance)\b/i;
+const WARM_FEET = /\b(?:warm(?:ing)? (?:up|(?:my|his|the) (?:feet|toes|belly))|(?:keep|keeping|let|letting) (?:my|his) feet|(?:my|his) feet (?:warm|on)|stay(?:ing)? put)\b/i;
+const LOOK_OUT = /\b(?:watch(?:ing)?|look(?:ing)? out|listen(?:ing)?)\b/i;
 export function stayKind(text) {
   const t = String(text || '');
-  if (/\b(?:out of|away from|sheltered from|shelter from) (?:the )?(?:wind|rain|snow|cold)\b/i.test(t)
-      && !/\b(?:door(?:way)?|mouth|watch\w*|look(?:ing)? out)\b/i.test(t)
-      && !STAYS.slice(0,3).some(([,re])=>re.test(t))) return 'sit';
-  return (STAYS.find(([, re]) => re.test(t)) || ['sit'])[0];
+  if (STAYS[0][1].test(t)) return 'lie';
+  // Require an affirmative maintenance action; dry leaves by themselves are a place to rest.
+  if (BED_WORK.test(t)) return 'bed';
+  if (AT_DOOR.test(t)) return 'door';
+  if (WARM_FEET.test(t) || BED_WORD.test(t) && /\b(?:sit(?:ting)?|rest(?:ing)?|keep(?:ing)?|stay(?:ing)?|feet|belly|on|under)\b/i.test(t)) {
+    return LOOK_OUT.test(t) ? 'watchin' : WARM_FEET.test(t) ? 'warmfeet' : 'sit';
+  }
+  return (STAYS.slice(1).find(([, re]) => re.test(t)) || ['sit'])[0];
 }
 const doorSpot = () => ({ x: HOME.x - HOME.ox * 1.45, z: HOME.z - HOME.oz * 1.45 }), bedSpot = () => ({ x: HOME.x - HOME.ox * 0.95, z: HOME.z - HOME.oz * 0.95 });
 // he is sitting right in the mouth of the burrow, half out of it, and not further in
@@ -1256,8 +1263,8 @@ export function stayPlan(s, what, idle = false, put = false) {
   if (what === 'pack' && !(I.pack || []).length && !put) what = 'sit';
   if (what === 'think' && idle && !I.read) what = 'sit';
   const doing = { pack: put ? 'putting his things away in the burrow' : 'looking over what he is carrying', bed: I.bed ? `turning over ${I.bed} where he sleeps` : 'smoothing the earth where he sleeps', think: I.read ? `sitting in the burrow, thinking over what he read in ${I.read}` : 'sitting in the burrow, thinking',
-    door: doorDescription(s), sit: 'sitting quietly in the burrow', lie: 'lying still at the back of the burrow, to get warm' }[what];
-  return { what, doing, at: what === 'door' ? doorSpot() : what === 'bed' ? bedSpot() : { x: HOME.x, z: HOME.z }, face: what === 'door' ? { x: HOME.x - HOME.ox * 8, z: HOME.z - HOME.oz * 8 } : what === 'bed' ? homeSpot('bed') : null, minutes: idle ? 4 : chill < warmTo(s) ? STAY_COLD_MIN : STAY_MIN };
+    door: doorDescription(s), watchin: 'sitting sheltered in the burrow, watching the mouth from inside', warmfeet: 'sitting quietly in the burrow, keeping his feet warm', sit: 'sitting quietly in the burrow', lie: 'lying still at the back of the burrow, to get warm' }[what];
+  return { what, doing, at: what === 'door' ? doorSpot() : what === 'bed' ? bedSpot() : { x: HOME.x, z: HOME.z }, face: ['door', 'watchin'].includes(what) ? { x: HOME.x - HOME.ox * 8, z: HOME.z - HOME.oz * 8 } : what === 'bed' ? homeSpot('bed') : null, minutes: idle ? 4 : chill < warmTo(s) ? STAY_COLD_MIN : STAY_MIN };
 }
 // left to himself he takes one or another of them, and not the one he has just done
 export function quietChoice(s) {
@@ -1682,7 +1689,7 @@ export function pose(state, now) {
     ...base,
     x: seg.at.x, z: seg.at.z, yaw,
     ...(seg.use === 'stay' ? { stay: seg.what } : {}),
-    mode: seg.use === 'stay' ? { pack: 'tinker', bed: 'tinker', door: 'look', think: 'think' }[seg.what] || 'sit' : seg.use === 'work' && seg.act ? (seg.act === 'make' ? 'sit' : 'place') : modes[seg.use] || 'sit',
+    mode: seg.use === 'stay' ? { pack: 'tinker', bed: 'tinker', door: 'look', watchin: 'look', think: 'think' }[seg.what] || 'sit' : seg.use === 'work' && seg.act ? (seg.act === 'make' ? 'sit' : 'place') : modes[seg.use] || 'sit',
     ...(seg.hold ? { hold: seg.hold, act: seg.act } : {}), u: Math.min(1, Math.max(0, (now - seg.start) / Math.max(1, seg.end - seg.start))),
     label: seg.use === 'stay' && seg.what === 'door' ? doorDescription(state) : seg.doing,
     text: seg.text && now - seg.start < (seg.use === 'say' ? seg.end - seg.start : 9000) ? seg.text : null,
