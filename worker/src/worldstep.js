@@ -71,6 +71,7 @@ import { nettleStep } from './nettles.js';
 import { coneStep } from './pines.js';
 import { leafStep } from './leaves.js';
 import { thirstStep, rainIn } from './fresh.js';
+import { everydayStep } from './everyday.js';
 import { fishStep } from './fish.js';
 import { nervesStep } from './nerves.js';
 import { hurtStep } from './injuries.js';
@@ -139,6 +140,7 @@ export const SYSTEMS = [
   ['mud', (sim, m, now) => mudStep(sim, m, now)],
   ['thatch', (sim, m, now) => thatchStep(sim, m, now)],
   ['firelight', (sim, m) => { const f = (m.fires || []).find((x) => x.state === 'flames' && !x.tree); return { sim: { ...sim, fireAt: f ? { x: f.x, z: f.z } : null }, m }; }],
+  ['what he goes back to', (sim, m, now) => ({ sim, m: everydayStep(sim, m, now) })],
   ['his hat', (sim, m) => ({ sim, m: hatStep(m) })],
   ['the hat in the rain', (sim, m, now) => ({ sim, m: habitStep(sim, m, now) })],
   ['warmth', (sim, m, now) => warmthStep(sim, m, now)],

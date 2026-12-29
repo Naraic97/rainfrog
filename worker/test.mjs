@@ -2833,7 +2833,7 @@ test('sitting at the radio he follows the whole programme minute by minute, sums
 test('he goes round the buildings, never through them', async () => {
   const L = await import('../docs/life.js'), { pushOut } = await import('../docs/solid.js');
   const pts = [...Object.values(L.PLACES).filter((p) => !p.isle), { x: -13.5, z: 3.8 }, { x: -11, z: 6 }, { x: 8.6, z: -3.4 }]; let bad = 0;
-  for (const a of pts) for (const b of pts) { let p = L.clearSpot(a), last = null; for (const q of L.route(p, b)) { for (let i = 0; i <= 60; i++) { const s = pushOut(p.x + (q.x - p.x) * i / 60, p.z + (q.z - p.z) * i / 60, 0.6); if (last && Math.hypot(s.x - last.x, s.z - last.z) > 0.9) bad++; last = s; } p = q; } assert.ok(Math.hypot(p.x - L.clearSpot(b).x, p.z - L.clearSpot(b).z) < 0.01); }
+  for (const a of pts) for (const b of pts) { let p = L.clearSpot(a), last = null; for (const q of L.route(p, b)) { for (let i = 0; i <= 60; i++) { const s = pushOut(p.x + (q.x - p.x) * i / 60, p.z + (q.z - p.z) * i / 60, 0.6); if (last && Math.hypot(s.x - last.x, s.z - last.z) > 0.9) bad++; last = s; } p = q; } assert.ok(Math.hypot(p.x - L.clearSpot(b, true).x, p.z - L.clearSpot(b, true).z) < 0.01); }
   assert.equal(bad, 0);
 });
 test('Quill is his own creature, the soul station can be tuned to, and books open by name', async () => {
@@ -4101,7 +4101,7 @@ test('he can set down and pick up several things in one go, and is told where ev
   const ev = o.m.events.filter((e) => /workshop shelf/.test(e.label || '')); assert.equal(ev.length, 1); assert.match(ev[0].label, /a stone cup, a grey feather and a scrap of leather down/);
   const say = B.whereAll(o.m, 8); assert.match(say, /in your pack \(1 of 8\): \[p2\]/); assert.match(say, /in the workshop: .*stone cup.*grey feather/);
   // what lies in the workshop he works at from the front of it, turned to it, and never from behind its wall
-  const heap = wide(-11.19, 2.35); assert.ok(L.inShed(heap)); const at = L.reachFor(heap, { x: 0, z: 0 }); assert.equal(at.x, L.PLACES.workshop.x);
+  const heap = wide(-11.19, 2.35); assert.ok(L.inShed(heap)); const at = L.reachFor(heap, { x: 0, z: 0 }); assert.ok(L.atBench(at) && L.inShed(at));
   assert.equal(W.busyWith(['a big heap of soft clay']), 'working with the big heap of soft clay');
   // a list of what he carries is never kept in his notes, and what he has worked out is
   const n = M.freshNotes('- Pack (trust this over old notes): stone cup, charcoal. The firm clay lump and dried vines are on the workshop shelf.\n- Dry vine bends without springing back.\n- The workshop is open.'); assert.equal(n, '- Dry vine bends without springing back.\n- The workshop is open.');

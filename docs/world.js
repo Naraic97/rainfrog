@@ -59,6 +59,7 @@ import { faceOf } from './face.js?v=20261221zzzzzzzzzzzzt';
 import { spaced } from './widen.js?v=20261221zzzzzzzzzzzzt';
 import { readState } from './leanstate.js?v=20261221zzzzzzzzzzzzt';
 import { makeGround } from './groundmesh.js?v=20261221zzzzzzzzzzzzt';
+import { makePathWear } from './paths.js?v=20261221zzzzzzzzzzzzt';
 import { air, blow, windy, makeDrift } from './breeze.js?v=20261221zzzzzzzzzzzzt';
 import './picture.js?v=20261221zzzzzzzzzzzzt';
 import { treeSpots, fireSpots } from './plantspots.js?v=20261221zzzzzzzzzzzzt';
@@ -102,6 +103,7 @@ let waterFx = null; try { waterFx = makeWaterFx(THREE, scene, sky); } catch (e) 
 const flora = makeFlora(THREE, scene);
 const forest = makeTrees(THREE, scene, windy), litter = makeLitter(THREE, scene, TREES), drift = makeDrift(scene); addSolids(flora.solids); addSolids(wilds.solids); addSolids(forest.solids);
 
+const pathWear = makePathWear(THREE, scene, ground);
 const outdoors = scene.children.filter((o) => (o.isMesh || o.isGroup) && o !== ground && o !== rim), snow = makeSnow(scene, ground), hareMarks = makeTracks(THREE, scene); // whatever has been put up so far stands out of doors, and snow lies on it
 const stance = makeStance(THREE), shadow = makeGroundShadow(THREE, 1.35 * 0.7), tipped = { x: 0, z: 0 };
 scene.add(shadow);
@@ -317,6 +319,7 @@ renderer.setAnimationLoop(() => {
   const now = nowMs();
 
   if (now - sim.t > 250) sim = life.advance(sim, now).state;
+  pathWear.update(sim, now);
   lastPose = life.pose(sim, now);
   const p = lastPose;
   if (viewAid.fidget) p.fidget = { kind: viewAid.fidget, u: viewAid.u === null ? (t * 0.4) % 1 : viewAid.u };
@@ -335,7 +338,7 @@ renderer.setAnimationLoop(() => {
   if (shownAt && !viewAid.pos && !p.sail && life.ashore(shownAt) === life.ashore(p)) { const n = follow(shownAt, p, solidMod.hurry(Math.hypot(p.x - shownAt.x, p.z - shownAt.z), p.speed) * Math.min(dt, 0.1)); p.x = n.x; p.z = n.z; if (n.behind > 0.8 && !p.sleeping) { p.yaw = n.yaw; p.mode = 'walk'; p.speed = 1.2; p.fidget = null; if (n.behind > 2) { p.use = null; p.hold = null; } } }
   shownAt = { x: p.x, z: p.z };
   // if Quill is in the way and has nowhere to go, he is the one who leans out of the way
-  if (!viewAid.pos) { const q = quillChar.group.position, dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz) || 1, on = quillChar.group.visible && !p.sleeping && !life.inCafe(p) && !life.inHome(p) && d < 1.62 && !(solidMod.walled && solidMod.walled(p, q)), k = Math.min(1, dt * 6); aside.x += ((on ? dx / d * (1.62 - d) : 0) - aside.x) * k; aside.z += ((on ? dz / d * (1.62 - d) : 0) - aside.z) * k; p.x += aside.x; p.z += aside.z; }
+  if (!viewAid.pos) { const q = quillChar.group.position, dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz) || 1, on = quillChar.group.visible && !p.sleeping && !life.inCafe(p) && !life.inHome(p) && !life.inShed(p) && d < 1.62 && !(solidMod.walled && solidMod.walled(p, q)), k = Math.min(1, dt * 6); aside.x += ((on ? dx / d * (1.62 - d) : 0) - aside.x) * k; aside.z += ((on ? dz / d * (1.62 - d) : 0) - aside.z) * k; p.x += aside.x; p.z += aside.z; }
 
   // the tongue flicks, then maybe a gulp: the page plays the sounds for those
   { const st = p.hunt ? p.hunt.stage : null; if (st !== huntStageSeen) { if (st === 'snap') window.dispatchEvent(new Event('frog-tongue')); else if (st === 'gulp') window.dispatchEvent(new Event('frog-gulp')); huntStageSeen = st; } }
@@ -369,13 +372,14 @@ renderer.setAnimationLoop(() => {
   { const s = hearth.sea && hearth.sea.sailing, k = s && s.craft, c = p.sail === 'raft' ? [...(hearth.creations || []), ...(hearth.out || []), ...(hearth.pack || [])].find((o) => o && o.id === k) || (s ? { name: s.name } : { name: 'a raft' }) : null; afloat = isle.afloat({ x: fx, z: fz, sail: p.sail, yaw: heading }, t, c, now); }
   const iceUnder = onIce(fx, fz), swimHere = (inWater(fx, fz) && !iceUnder) || !!(afloat && afloat.wet);
   const gh = Math.hypot(fx - burrowC.x, fz - burrowC.z), indoors = Math.max(0, Math.min(1, (burrowC.r + 0.25 - gh) / 0.4)); // up onto the floor of his home
-  const gy = afloat ? afloat.y : standAt(fx, fz) * (1 - indoors) + (heightAt(burrowC.x, burrowC.z) + burrowC.lift + 0.03) * indoors + benchLift + Math.max(0.05, lieUp) * into;
+  const onFloor = Math.max(0, Math.min(1, (1.35 - Math.hypot(fx - life.BENCH.x, fz - life.BENCH.z)) / 0.3)); // and up onto the boards of the workshop
+  const gy = afloat ? afloat.y : (standAt(fx, fz) * (1 - onFloor) + (heightAt(life.SHED.x, life.SHED.z) + 0.08) * onFloor) * (1 - indoors) + (heightAt(burrowC.x, burrowC.z) + burrowC.lift + 0.03) * indoors + benchLift + Math.max(0.05, lieUp) * into;
   frog.group.position.x = fx;
   frog.group.position.z = fz;
   // on a slope he leans with it part of the way, and each foot comes down on the ground that is under it
-  { const flat = swimHere || iceUnder || afloat || indoors > 0.02 || into > 0.02 || benchLift > 0.04, g = afloat ? afloat.tip : flat ? { x: 0, z: 0 } : slopeAt(fx, fz), e = 1 - Math.exp(-dt * 9); tipped.x += (g.x - tipped.x) * e; tipped.z += (g.z - tipped.z) * e; shadow.lay(fx, fz, indoors > 0.5 || benchLift > 0.04 ? gy : null, tipped); if (indoors < 0.02) shadow.position.y = snow.rise(fx, fz); stance.lean(frog.group, heading, leanOf(tipped), 1); }
+  { const flat = swimHere || iceUnder || afloat || indoors > 0.02 || onFloor > 0.02 || into > 0.02 || benchLift > 0.04, g = afloat ? afloat.tip : flat ? { x: 0, z: 0 } : slopeAt(fx, fz), e = 1 - Math.exp(-dt * 9); tipped.x += (g.x - tipped.x) * e; tipped.z += (g.z - tipped.z) * e; shadow.lay(fx, fz, indoors > 0.5 || onFloor > 0.5 || benchLift > 0.04 ? gy : null, tipped); if (indoors < 0.02) shadow.position.y = snow.rise(fx, fz); stance.lean(frog.group, heading, leanOf(tipped), 1); }
   { const want = swimHere && ['dig', 'look', 'catch', 'idle', 'talk', 'think', 'gather'].includes(p.mode) ? 0.4 : swimHere ? 0.26 : 0; sunk += (want - sunk) * (1 - Math.exp(-dt * 5)); } // whatever he is doing in the pond, he is in it and not on it
-  const foot = afloat || swimHere || indoors > 0.02 || benchLift > 0.04 ? { lift: 0, feet: null } : stance.footing(frog.group, fx, gy, fz, tipped, FROG_SCALE);
+  const foot = afloat || swimHere || indoors > 0.02 || onFloor > 0.02 || benchLift > 0.04 ? { lift: 0, feet: null } : stance.footing(frog.group, fx, gy, fz, tipped, FROG_SCALE);
   const tip = leanOf(tipped), ahead = (tip.x * Math.sin(heading) + tip.z * Math.cos(heading)) * 0.86; // what he holds out in front of him goes up or down as he leans
   shadow.visible = !swimHere && !afloat && into < 0.5;
 

@@ -155,13 +155,19 @@ export function step(sim, m, now) {
 
 // ---- what it does for him ---- how much of the wind a wall he has put up keeps off somebody beside it
 export const tight = (c) => (c.daub ? c.daub.coat * (c.daub.cracked ? 0.7 : 1) : 0);
+// how much of the wind at the open front of the workshop is stopped by what he has standing there: by how much of it is up, and how close the gaps in it are.
+// Only a wall that stands by the front counts. The way in stays open, so some of it always comes through
+const FRONT = life.inShedAt(0, -life.SHED.hd - 0.5);
+export const atFront = (c) => wallish(c) && (c.workshopScreen || near(c, FRONT) < 2.5);
+export const workshopCover = (m) => Math.min(0.9, (m.creations || []).filter(atFront).reduce((n, c) => n + upSoFar(c) * (0.3 + 0.35 * tight(c)), 0));
 export function leeOf(m, p) { let best = null; for (const c of m.creations || []) { if (!wallish(c) || near(c, p) > 2.7) continue; const k = upSoFar(c) * (0.35 + 0.6 * tight(c)); if (!best || k > best.k) best = { k, c }; } return best; }
 export const ovenWarm = (m, p) => Math.max(0, ...(m.creations || []).filter((c) => c.oven && c.oven.heat > 60 && near(c, p) < 3).map((c) => Math.min(9, c.oven.heat / 45) * (1 - Math.max(0, near(c, p) - 1.4) / 2.4)));
 export function mudLines(sim, m, now) {
   const p = life.pose(sim, now), out = []; if (p.sleeping) return out; const wind = Number((m.weather || {}).windKmh) || 0, s = m.stream || {};
   const at = Object.keys(BED).find((k) => (k !== 'stream' || s.on) && life.knows(sim, k) && near(life.PLACES[k], p) < 3.6); if (at) { const a = mudAt(m, at); if (a > 0.8) out.push('The mud is deep here today, and comes up between your toes.'); else if (a < ENOUGH) out.push('The mud here has baked hard and split into plates.'); }
   for (const c of (m.creations || []).filter((c) => c.mudLook && near(c, p) < 4)) out.push(`[${c.id}] ${c.name}: ${c.mudLook}.${c.oven && c.oven.heat > 110 ? ` ${inIt(m, c) ? 'There is fire in it, and' : 'There is no fire in it, and yet'} it is ${c.oven.heat > 430 ? 'fiercely hot' : 'hot'} to stand near.` : c.oven && c.oven.heat > 45 ? ' It is still warm to the hand.' : ''}`);
-  if (wind > 12) { const home = life.inHome(p), l = home ? { c: (m.creations || []).find((c) => wallish(c) && near(c, life.HOME) < life.HOME.r + 2.7) } : leeOf(m, p); if (l && l.c && upSoFar(l.c) > 0.6) out.push(tight(l.c) > 0.8 ? `Behind ${l.c.name || 'the wall'} the air is quite still, though you can hear the wind.` : `The wind comes through ${l.c.name || 'the wall'} in thin cold lines, wherever there is a gap in it.`); }
+  if (wind > 12 && life.inShed(p)) { const l = (m.creations || []).filter(atFront).filter((c) => upSoFar(c) > 0.3).sort((a, b) => tight(b) - tight(a))[0]; if (l) out.push(tight(l) > 0.8 ? `The air in the workshop is stiller than it was. The wind comes in only by the gap that is left beside ${l.name || 'the wall'}.` : `The wind gets into the workshop at the open front, and in thin cold lines through ${l.name || 'the wall'}.`); }
+  else if (wind > 12) { const home = life.inHome(p), l = home ? { c: (m.creations || []).find((c) => wallish(c) && near(c, life.HOME) < life.HOME.r + 2.7) } : leeOf(m, p); if (l && l.c && upSoFar(l.c) > 0.6) out.push(tight(l.c) > 0.8 ? `Behind ${l.c.name || 'the wall'} the air is quite still, though you can hear the wind.` : `The wind comes through ${l.c.name || 'the wall'} in thin cold lines, wherever there is a gap in it.`); }
   return out;
 }
 

@@ -88,10 +88,13 @@ const KEPT = (i) => isHoof(i) || /\b(press|holder|cap|cord|string|twine|rope|rib
 const PUTS = '(?:feed|fed|put|add|lay|throw|drop|burn|toss|give)\\w*';
 const offered = (i, intent) => { if (!KEPT(i)) return true; const w = isHoof(i) ? 'hoof' : String(i.name).match(/\b(press|holder|cap|cord|string|twine|rope|ribbon|thong)\b/i)[0]; return new RegExp(`\\b${PUTS}\\b[^,;.]*\\b${w}\\b[^,;.]*\\b(?:fire|flames?|embers?|coals?|ash|burn\\w*|in|on)\\b|\\bburn\\w*\\b[^,;.]*\\b${w}\\b|\\b${PUTS} (?:it|the fire|the flames?|the embers) [^,;.]*\\b${w}\\b`, 'i').test(intent); };
 // ---- where one can burn ----
-function spotFor(p, oven) { // just in front of him, on dry open ground. In his home the smoke drives him out with it, to the front of the door
+// a ring of stones or a pit that he has made for it, if he stands by one
+const hearthNear = (m, p) => (m.creations || []).filter((c) => !c.oven && !c.dismantleAt && (c.kind !== 'build' || c.done || c.stage >= 5) && life.roleOf(c) === 'hearth' && !/\b(wood\w*|stick|reed|bark|straw|grass)\b/i.test(c.name || '') && near(c, p) < 3).sort((a, b) => near(a, p) - near(b, p))[0];
+function spotFor(p, oven, hearth) { // just in front of him, on dry open ground. In his home the smoke drives him out with it, to the front of the door
   if (life.inHome(p)) return { x: r2(life.HOME.x - life.HOME.ox * 4.1), z: r2(life.HOME.z - life.HOME.oz * 4.1), out: true };
   if (oven) return mouthOf(oven); // it goes where a fire is meant to go
-  for (let k = 0; k < 12; k++) { const a = Math.atan2(-p.x, -p.z) + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.55, x = r2(p.x + Math.sin(a) * 1.35), z = r2(p.z + Math.cos(a) * 1.35); if (!nearWater(x, z, 0.4) && !underBuilding(x, z, 0.5) && !life.inHome({ x, z }) && !life.inCafe({ x, z }, -0.5) && Math.hypot(x, z) < 23 * K) return { x, z }; }
+  if (hearth) return { x: hearth.x, z: hearth.z };
+  p = life.outside(p); for (let k = 0; k < 12; k++) { const a = Math.atan2(-p.x, -p.z) + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.55, x = r2(p.x + Math.sin(a) * 1.35), z = r2(p.z + Math.cos(a) * 1.35); if (!nearWater(x, z, 0.4) && !underBuilding(x, z, 0.5) && !life.inHome({ x, z }) && !life.inCafe({ x, z }, -0.5) && Math.hypot(x, z) < 23 * K) return { x, z }; }
   return null;
 }
 const taking0 = (s) => TAKE.test(s) && !/\b(put|add|feed|throw|bake|cook|roast|heat|burn|melt|set)\w*/i.test(s);
@@ -107,7 +110,7 @@ function goAt(m, sim, req, items, targets, p, now, rnd) {
   const wood = items.filter(isWood), tinder = items.map((i) => [catches(i, said), i]).sort((a, b) => b[0] - a[0])[0] || [0, null], ember = emberIn(items, now);
   const BIGWOOD = /\b(length|logs?|stump|big|thick|heavy)\b/i, drills = new Set();
   const start = (by, i) => { // something is truly glowing: does it become a fire?
-    const s = f && !hot ? f : spotFor(p, ovenNear(m, p, 2.8)); if (!s) return R({ fact: `${by} There was nowhere dry and open to set it down, and it went out.` });
+    const s = f && !hot ? f : spotFor(p, ovenNear(m, p, 2.8), hearthNear(m, p)); if (!s) return R({ fact: `${by} There was nowhere dry and open to set it down, and it went out.` });
     if (raining && !f && !ovenNear(m, p, 2.8) && keptOff(m, p) < 0.85) return R({ fact: `${by} He bent over it to keep the rain off, and one drop found it. It hissed and was gone.`, near: true });
     const foot = s.out || f || ovenNear(m, p, 2.8) ? null : under(footing(req.intent, items)); // carried outside, or on the ashes of the last one, it stands on nothing that he laid
     const all = items.filter((x) => x !== i && !(foot && foot.used.includes(x.id)) && !drills.has(x.id) && !NEVER.test(x.name) && !KEPT(x) && fuelOf(x) && wetOf(x) < 45), small = all.filter((x) => !BIGWOOD.test(x.name)), fuel = small.length ? all : [], bare = all.length > 0 && !small.length, own = i ? fuelOf(i) * 0.6 : 0, hours = Math.max(0.35, own + fuel.reduce((a, x) => a + fuelOf(x), 0));

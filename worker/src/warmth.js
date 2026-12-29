@@ -6,7 +6,7 @@ import { fireApproaches, walkingSeconds } from './fireapproach.js';
 import { wetOf } from './weathering.js';
 import { isSick } from './fungi.js';
 import { forHome, upSoFar } from './shelter.js';
-import { leeOf, tight, ovenWarm } from './mud.js';
+import { leeOf, tight, ovenWarm, workshopCover } from './mud.js';
 import { keptOff } from './thatch.js';
 import { bedWarmth, wetUnder } from './bedding.js';
 import { beats } from '../../docs/chat.js';
@@ -25,6 +25,7 @@ export function feel(sim, m, now) {
   if (home) { /* walls round him */ }
   else if (hot(p)) { f += 12; why.hot = 1; }
   else if (!shed) { const l = leeOf(m, p); if (l) { why.lee = l.k; f += ((Number(w.windKmh) || 0) / 13) * l.k; } if (['rain', 'storm', 'snow'].includes(w.kind)) f -= (w.kind === 'storm' ? 3.5 : 2) * (1 - Math.max(keptOff(m, p), 0.7 * keepsOff(m))); } // a hat keeps the wet off his head and back, and not off his feet
+  else if (life.inShed(p)) { why.draught = ((Number(w.windKmh) || 0) / 13) * 0.4 * (1 - workshopCover(m)); f -= why.draught; } // three walls and a roof: what comes in at the open front
   if (roof) { f += 1; why.roof = roof.under; } // dry earth, and no wind
   if (now - (m.dipAt || 0) < 25 * 60_000) f -= 3; if ((m.pack || []).some((i) => WRAP.test(i.name || '') && wetOf(i) < 45)) { f += 3; why.wrap = 3; }
   { const n = Math.min(3, (m.pack || []).filter((i) => BITS.test(i.name || '') && (!isHat(i) || isWorn(i)) && wetOf(i) < 45).length); if (n) { f += n * 0.8; why.bits = n; } }

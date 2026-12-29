@@ -1,5 +1,5 @@
 // Solid things on the island: bodies slide round them instead of walking through. Buildings and the radio are boxes, trees, boulders and posts are circles.
-import { PLACES, CAFE, SHED, inCafe, inShed, route, HOME } from './life.js?v=20261221zzzzzzzzzzzzt';
+import { PLACES, CAFE, SHED, inCafe, inShed, inBay, route, HOME } from './life.js?v=20261221zzzzzzzzzzzzt';
 const out = (p, d) => { const r = Math.hypot(p.x, p.z) || 1; return { x: p.x + (p.x / r) * d, z: p.z + (p.z / r) * d, ox: p.x / r, oz: p.z / r }; };
 const boxes = [], circles = [];
 // a box that faces the middle of the island, like the buildings do
@@ -65,6 +65,7 @@ export function pushOut(x, z, r0 = 0.4) {
       if (d < min) { const k = d > 1e-4 ? min / d : 0; x = d > 1e-4 ? c.x + dx * k : c.x + min; z = d > 1e-4 ? c.z + dz * k : c.z; }
     }
     for (const b of boxes) {
+      if (b.roomy && inBay({ x, z })) continue; // in at the open front of the shed
       r = b.roomy ? Math.max(r0, 0.93) : r0; // outside the shed there is space for his whole round body; the cafe has a narrow door
       const cs = Math.cos(b.a), sn = Math.sin(b.a), dx = x - b.x, dz = z - b.z;
       const lx = dx * cs - dz * sn, lz = dx * sn + dz * cs;

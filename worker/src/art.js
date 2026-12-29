@@ -112,7 +112,7 @@ export function spent(m, can, id = null) {
 export function keepArt(list, max = KEEP_ART) { let over = list.length - max; return over > 0 ? list.filter((a) => !(a.gone && over-- > 0)) : list; }
 // the picture is there from now on, on what he drew it on
 function hung(sim, m, r, can, d, now, keep) {
-  const here = life.pose(sim, now), id = `a${now.toString(36)}`, used = new Set((m.art || []).filter((a) => a.on === 'wall' && !a.gone).map((a) => a.spot));
+  const here = life.outside(life.pose(sim, now)), id = `a${now.toString(36)}`, used = new Set((m.art || []).filter((a) => a.on === 'wall' && !a.gone).map((a) => a.spot));
   const a = { id, at: now, title: d.title, what: d.what || r.what, ...(r.meaning ? { meaning: r.meaning } : {}), ...(d.plain ? { plain: d.plain, cells: d.cells } : {}), mine: d.mine, on: can.item ? 'item' : r.on, surface: can.surface, scratch: can.scratch, colours: can.colours, ...(can.lasts && can.pots.length ? { hold: can.lasts.hold, keep: can.lasts.keep } : {}), with: can.tools, marks: d.marks, fade: 0, where: can.item ? `on ${can.item.name}` : r.on === 'wall' ? 'on the wall of his burrow' : 'on the ground' };
   if (a.on === 'wall') a.spot = [...Array(WALL_SPOTS).keys()].find((i) => !used.has(i));
   if (a.on === 'ground') { a.x = Math.round((here.x + 1.2) * 100) / 100; a.z = Math.round((here.z + 0.5) * 100) / 100; }
