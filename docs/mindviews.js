@@ -1,5 +1,6 @@
 // The Mind tab's sections about its own little world: radio, workshop, friend, reading and dreams.
 // Kept apart from ui.js so that file stays small enough for the frog to edit.
+import { pictureBit } from './bookview.js?v=20261221zzzzzzzzzzzzt';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 
 // one book: how far he is, how he feels about it and what stood out last, and the rest of what he keeps of it opened with a press
@@ -11,6 +12,7 @@ export function bookNotes(bk, el, ago, more) {
   if (kept.length) { box.append(el('p', 'k', 'What stood out:')); for (const x of kept.slice(0, 2)) box.append(el('p', '', said(x))); }
   if (bk.wonder) rest.append(el('p', 'k', 'What it makes him wonder:'), el('p', 'q', `“${bk.wonder}”`));
   if (bk.soFar) rest.append(el('p', 'k', bk.done ? 'The book, as he understood it:' : 'The book so far, as he understands it:'), el('p', '', bk.soFar));
+  { const pic = pictureBit(bk.pic, 'The last picture he looked at in it. What he saw:'); if (pic) rest.append(pic); }
   if (kept.length > 2) { rest.append(el('p', 'k', 'What else he kept from it:')); for (const x of kept.slice(2)) rest.append(el('p', '', said(x))); }
   if (rest.children.length) { box.append(rest); if (more) box.append(more(el, `book|${bk.title}`, 'More of what he made of it', 'Show less', (on) => rest.classList.toggle('fold', !on))); }
   return box;
