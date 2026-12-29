@@ -555,7 +555,11 @@ export const fetchBack = (D, t) => t >= D.start + (D.end - D.start) * 0.45;
 export const FAR_DEEDS = ['trip', 'camp', 'campsleep', 'move'];
 export const quillAway = (D, t) => !!(D && FAR_DEEDS.includes(D.kind) && t >= D.start && t < D.end);
 // and never inside a tree or a boulder: in the deep wood most of the spots he might pick would be. The last few are kept, since this is asked many times a second
+// the frog has asked him in, and he has come: he sits just inside the burrow until he is warm (worker/src/guest.js)
+const guestAt = (D, t) => (D && D.kind === 'guest' && Number.isFinite(D.x) && t >= D.start && t < D.end ? { id: `d${D.start}`, x: D.x, z: D.z, mode: 'sit', label: D.label, visiting: false, asleep: false, doing: 'guest' } : null);
+export const guestIn = (s, t) => guestAt(((s && s.qctx) || {}).doing, t);
 export function quillAt(t, seed = 1337, ctx = {}) {
+  const G = guestAt(ctx.doing, t); if (G) return G;
   const q = onBank(quillSpot(t, seed, ctx)); if (q.doing === 'swim') return q; const k = `${q.x},${q.z}`; let s = QUILL_AT.get(k);
   if (!s) { const c = slimSpot({ x: q.x, z: q.z }); if (QUILL_AT.size > 200) QUILL_AT.clear(); QUILL_AT.set(k, s = { x: c.x, z: c.z }); } return s.x === q.x && s.z === q.z ? q : { ...q, x: s.x, z: s.z };
 }
@@ -634,7 +638,7 @@ export function quillSearch(reason) {
   if (rest.some(p => !/^(?:look|inspect|check|investigate|watch|gather|collect|fetch|pick up|bring|make|build|repair|eat|drink|forage|learn|read|listen|visit|explore|test|try)\b/i.test(p) || /\b(?:Quill|him|his)\b/i.test(p))) return null;
   return { other: rest.join(' and ') };
 }
-export function quillNear(s, t) { if (!s || !s.qctx || ashore(s.pos) || atSail(s)) return null; const q = quillAt(t, s.seed || 1337, s.qctx); return q.visiting || q.asleep || ['camp', 'swim'].includes(q.doing) || dist(q, s.pos) > HAIL_NEAR ? null : q; }
+export function quillNear(s, t) { if (!s || !s.qctx || ashore(s.pos) || atSail(s)) return null; const q = quillAt(t, s.seed || 1337, s.qctx); return q.visiting || q.asleep || ['camp', 'swim', 'guest'].includes(q.doing) || dist(q, s.pos) > HAIL_NEAR ? null : q; }
 // how much good it does him to go over to one of the others: any of them is company, and one that he knows well is as good as Quill
 export const bondWith = (s, kind) => Math.max(0, Math.min(100, Number(((s && s.bonds) || {})[kind]) || 0));
 export const companyOf = (s, kind) => (kind === 'stranger' ? 35 : 25) + Math.min(10, bondWith(s, kind) / 7.8);
@@ -769,6 +773,7 @@ export function refusal(s, intent) {
   } else if (intent.a === 'greet') {
     const v = callerAt(s, t);
     if (!v && !intent.idle && quillNear(s, t)) return (s.cooldowns['greet:quill'] || 0) > t ? 'you have already said hello to Quill, and he has gone back to what he was doing' : null;
+    if (guestIn(s, t) && (!v || v.kind === 'hedgehog')) return 'Quill is in your burrow already, and the two of you have said hello';
     if (!v) return 'nobody is visiting right now, and Quill is not close by';
     // of his own accord he goes over once. If he means to go back to them a while later, he can (not to Quill, who comes to him)
     const left = (s.cooldowns[`greet:${v.id}`] || 0) - t; if (left > 0 && (intent.idle || v.kind === 'hedgehog' || left > 3 * HOUR - 15 * MIN)) return 'you have only just been to say hello to this visitor';
@@ -1317,14 +1322,15 @@ function doorDescription(s) {
   return `sitting in the mouth of the burrow, ${snowing(w) ? 'watching the snow' : w.wet ? 'watching the rain' : daylight(s.t) < 0.25 ? 'looking out at the dark' : 'looking out'}`;
 }
 export function stayPlan(s, what, idle = false, put = false) {
-  const I = s.indoors || {}, chill = Number.isFinite(s.chill) ? s.chill : 70;
+  const I = s.indoors || {}, chill = Number.isFinite(s.chill) ? s.chill : 70, G = guestIn(s, s.t);
+  if (G && what === 'door') what = 'watchin'; // somebody is sitting there
   if (what === 'pack' && !(I.pack || []).length && !put) what = 'sit';
   if (what === 'book' && !I.book) what = I.read ? 'think' : 'sit'; // there is no book in there with him, or his eyes are tired of print
   if (what === 'think' && idle && !I.read) what = 'sit';
   if (what === 'turn' && !I.lap || what === 'fiddle' && !I.fiddle) what = 'sit';
   const doing = { turn: I.lap && `turning ${I.lap.name} over in his hands`, fiddle: I.fiddle && I.fiddle.doing, book: `reading ${I.book} at home in the burrow`, pack: put ? 'putting his things away in the burrow' : 'looking over what he is carrying', bed: I.bed ? `turning over ${I.bed} where he sleeps` : 'smoothing the earth where he sleeps', think: I.read ? `sitting in the burrow, thinking over what he read in ${I.read}` : 'sitting in the burrow, thinking',
     door: doorDescription(s), watchin: 'sitting sheltered in the burrow, watching the mouth from inside', warmfeet: 'sitting quietly in the burrow, keeping his feet warm', sit: !idle && (s.queue || []).length && chill < warmTo(s) ? 'sitting in the burrow, getting warm before he goes on' : 'sitting quietly in the burrow', lie: chill < warmTo(s) ? 'lying still at the back of the burrow, to get warm' : 'lying still at the back of the burrow, resting' }[what];
-  return { what, doing, ...(what === 'turn' ? { hold: `lap:${I.lap.id}` } : what === 'fiddle' ? { hold: `fiddle:${I.fiddle.k}` } : {}), at: what === 'door' ? doorSpot() : what === 'bed' ? bedSpot() : { x: HOME.x, z: HOME.z }, ...(what === 'book' ? { read: true } : {}), face: ['door', 'watchin'].includes(what) ? { x: HOME.x - HOME.ox * 8, z: HOME.z - HOME.oz * 8 } : what === 'bed' ? homeSpot('bed') : null, minutes: what === 'book' ? 8 : idle ? 4 : put && (s.queue || []).length && chill >= CHILLED ? 3 : chill < warmTo(s) ? STAY_COLD_MIN : STAY_MIN };
+  return { what, doing, ...(what === 'turn' ? { hold: `lap:${I.lap.id}` } : what === 'fiddle' ? { hold: `fiddle:${I.fiddle.k}` } : {}), at: G ? { x: homeSpot('bed').x, z: homeSpot('bed').z } : what === 'door' ? doorSpot() : what === 'bed' ? bedSpot() : { x: HOME.x, z: HOME.z }, ...(what === 'book' ? { read: true } : {}), face: ['door', 'watchin'].includes(what) ? { x: HOME.x - HOME.ox * 8, z: HOME.z - HOME.oz * 8 } : G && ['sit', 'think', 'warmfeet'].includes(what) ? { x: G.x, z: G.z } : what === 'bed' ? homeSpot('bed') : null, minutes: what === 'book' ? 8 : idle ? 4 : put && (s.queue || []).length && chill >= CHILLED ? 3 : chill < warmTo(s) ? STAY_COLD_MIN : STAY_MIN };
 }
 // left to himself he takes one or another of them, and not the one he has just done
 export function quietChoice(s) {

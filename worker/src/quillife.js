@@ -78,6 +78,7 @@ export const DEEDS = {
     came: (c, r) => pick(['Smallest to largest. Then by smell. By smell is right.', 'One of them has moved and he did not move it.'], r) },
   gather: { say: 'fetching what he needs for something he means to make', mode: 'forage', min: 11, at: ['wood'], what: 'fetch what you need for the thing you mean to make', when: (c) => c.gather, came: () => '' },
   make: { say: 'trying to make something', mode: 'sit', min: 12, at: ['den'], what: 'try to make the thing you mean to make', when: (c) => c.make, came: () => '' },
+  guest: { say: 'getting warm in the frog\'s burrow', mode: 'sit', min: 20, at: ['den'], what: 'sit in the frog\'s burrow', when: () => false, came: () => 'It was out of the wind.' }, // only when he has been asked (guest.js)
   bring: { say: 'carrying something over to the frog', mode: 'forage', min: 8, at: ['shrine'], what: 'take one of the things you keep to the frog and leave it for him', when: (c) => c.gift && c.sinceGift > 20, give: true,
     came: (c, r) => 'Left it and went before anybody could make a thing of it.' },
 };

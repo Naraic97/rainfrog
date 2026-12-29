@@ -39,6 +39,7 @@ import { carried, dryPad, noGlass } from './knots.js';
 import { handsStep } from './hands.js';
 import { growStep } from './timber.js';
 import { broodStep } from './brood.js';
+import { guestStep } from './guest.js';
 import { deedStep, unstick } from './quillife.js';
 import { giveFrom, homeOf, mendWhispers, routeNotes, wholeName } from './quill.js';
 import { pelletStep } from './pellets.js';
@@ -160,6 +161,7 @@ export const SYSTEMS = [
   ['sickness', (sim, m, now) => withNeeds(sim, sickNeeds(sim.needs, m, now))],
   ['butterflies', (sim, m, now, o) => broodStep(sim, m, now, o.rnd)],
   ['beds', (sim, m, now) => bedsStep(m, now, cropAt)],
+  ['quill in the cold', (sim, m, now, o) => guestStep(sim, m, now, o.rnd)],
   ['quill', (sim, m, now, o) => deedStep(sim, roofDown(setRight(unstick(mendWhispers(m, now), now), now), now), now, (mm, t) => giveFrom(mm, t, now), o.rnd)],
   ['quill camp', (sim, m, now) => campStep(sim, m, now)],
   ['old nest', (sim, m, now) => ({ sim, m: nestStep(m, now) })],

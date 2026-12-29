@@ -1,0 +1,96 @@
+// How cold Quill really is, and the two of them in the frog's burrow. His spines and his fat keep the cold off him for longer than the frog's bare skin does, but not for ever:
+// wind and wet get into him, his nest keeps them out, and when he shivers it is because of that and not because of a number on the weather. The frog can see it.
+// Nobody tells the frog to ask him in. It may come up when they talk (quill.js), or he may simply say it. Quill makes up his own mind, and goes again when he is warm.
+import * as life from '../../docs/life.js';
+import { beats } from '../../docs/chat.js';
+import { feel } from './warmth.js';
+const MIN = 60_000, H = 3600_000, clamp = (v) => Math.max(0, Math.min(100, v)), near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), r2 = (v) => Math.round(v * 100) / 100;
+export const COLD = life.SHIVERS, EASED = 46, WARM = 52, LONGEST = 45 * MIN, SHORTEST = 8 * MIN;
+const homeOf = (m) => life.quillLives(m.quill), whereIs = (sim, m, now) => life.quillAt(now, sim.seed || 1337, { home: homeOf(m), doing: m.quill.doing });
+export const isCold = (q) => !!(q && q.shivers);
+export const guestNow = (q, now) => !!(q && q.doing && q.doing.kind === 'guest' && now < q.doing.end);
+// what the air in the burrow is like to somebody who is not lying on the frog's bedding and has nothing of the frog's round his shoulders
+export const burrowAir = (sim, m, now) => { const x = feel({ ...sim, act: null, qctx: null, pos: life.homeSpot('bed') }, { ...m, pack: [], dipAt: 0 }, now); return x.f - (x.why.bed || 0); };
+// how it feels to him where he is
+export function quillFeels(sim, m, now) {
+  const q = m.quill, at = whereIs(sim, m, now), w = life.peakAir(at, sim.weather) || {}, t = Number.isFinite(w.tempC) ? w.tempC : 10, fat = ((q.fat ?? 45) - 45) / 40;
+  if (at.doing === 'guest' && life.inHome(at)) return burrowAir(sim, m, now) + fat;
+  if (at.asleep) { const den = q.camp && q.camp.home ? q.camp.den : q.den; return 5 + (t - 5) * 0.5 + Math.min(6, den || 1) * 0.6 + fat; } // rolled up in dry leaves, and the wind goes over
+  const wet = w.kind === 'storm' ? 3.5 : ['rain', 'snow'].includes(w.kind) ? 2 : 0, dark = life.daylight(now) < 0.3 ? 1.5 : 0;
+  const fire = Math.max(0, ...(m.fires || []).filter((x) => ['flames', 'embers'].includes(x.state)).map((x) => { const d = near(x, at); return d < 4 ? (x.state === 'flames' ? 13 : 6) * (1 - Math.max(0, d - 1.4) / 3.4) : 0; }));
+  return t - dark - (life.underRoof(at) ? 0 : 0.6 * ((Number(w.windKmh) || 0) / 13 + wet)) + fat + fire;
+}
+const aimOf = (f) => clamp((f + 7) * 6.25);
+const say = (m, now, label, text = null) => ({ ...m, events: [...(m.events || []), { t: now, kind: 'talk', label, text }].slice(-400) });
+
+// ---------- asking him in ----------
+// words that ask somebody in, in the frog's own mouth. It has to be said, and to be about going in
+const IN = /\b(?:come|get|step|squeeze|creep|crawl|follow me|sit|warm (?:yourself|up)|get warm|there(?:'s| is) room|room for (?:you|two))\b[^.?!]*\b(?:in|inside|into|under|burrow|home|indoors)\b|\b(?:my burrow|inside|my home)\b[^.!]*\b(?:warm\w*|dry|out of the (?:wind|wet|cold|snow|rain)|room|with me|come)\b/i, NOT = /\b(?:don'?t|do not|can'?t|cannot|never|not)\s+(?:come|get|step|squeeze|creep|crawl)\b/i;
+export const asksIn = (t) => { const s = String(t || ''); return IN.test(s) && !NOT.test(s); };
+// where he sits: just inside, to one side of the way out, wherever least stands on the floor
+export function guestSpot(m) {
+  const O = life.HOME, spot = (a) => { const c = Math.cos(a), s = Math.sin(a), fx = -O.ox, fz = -O.oz; return { x: r2(O.x + (fx * c - fz * s) * 1.52), z: r2(O.z + (fz * c + fx * s) * 1.52) }; }, on = (m.out || []).filter((i) => !i.gone && Number.isFinite(i.x) && life.inHome(i) && (i.y || 0) < 0.3);
+  return [0.5, -0.5, 0.35, -0.35].map(spot).map((p) => ({ p, d: Math.min(9, ...on.map((i) => near(i, p))) })).sort((a, b) => b.d - a.d)[0].p;
+}
+// he has said he will: once what they were saying is said, the two of them go in
+export const comesIn = (m, q, now, from) => ({ ...q, doing: { kind: 'guest', mode: 'sit', label: 'getting warm in the frog\'s burrow', where: 'burrow', ...guestSpot(m), start: from, end: from + LONGEST, was: Math.round(q.warm ?? 30) } });
+// what the conversation is told about it, as facts, and what it is asked for afterwards
+export function coldFacts(sim, m) {
+  const q = m.quill; if (!isCold(q)) return []; const n = q.stayedIn || 0;
+  return [`Quill has got cold right through. He is shivering, his spines rattle with it, and the frog can see it. The frog's burrow is on the island: a low round room of earth, out of the wind. ${n ? `Quill has been inside it ${n === 1 ? 'once' : `${n} times`}.` : 'Quill has never been inside it.'} Whether any of this comes up is theirs to say. The frog may ask him in, or only wonder at it, or talk of something else. If Quill is asked, he answers as himself. ${(q.bond || 0) >= 50 ? 'He is very cold, the frog is his friend, and he would most likely grumble and come' : 'He is very cold, and he does not know the frog so well yet: it could go either way'}. He also likes his own ways and his own smell about him, so he may say no and mean it.`];
+}
+export const INSIDE = 'INSIDE: <only what was really said in these lines. came: the frog asked Quill into its burrow, and Quill said that he would. no: the frog asked, and Quill would not. none: nobody asked>';
+export function insideOf(text, lines) {
+  const s = ((String(text || '').match(/^\s*INSIDE\s*:\s*(.+)$/im) || [])[1] || '').trim(), asked = (lines || []).some((l) => l.who === 'frog' && asksIn(l.text));
+  return !asked ? null : /^came\b/i.test(s) ? 'came' : /^no\b/i.test(s) ? 'no' : null;
+}
+// after a talk in which it was asked
+export function settleTalk(m, talk, answer, now) {
+  if (!answer) return m; const q = m.quill;
+  if (answer === 'no') return say({ ...m, quill: { ...q, askedIn: { at: now, said: 'no' } } }, now + 3, `asked ${q.name} into the burrow, and he would not`);
+  const from = beats(talk.lines, talk.start).at(-1)?.until || now + MIN;
+  return say({ ...m, quill: { ...comesIn(m, q, now, from), askedIn: { at: now, said: 'yes', lead: from } } }, now + 3, `asked ${q.name} into the burrow, out of the cold`);
+}
+// he said it aloud by himself, with Quill near enough to hear: no conversation is written for that, and Quill answers in a word or two
+const YES = ['Hm. Only till my feet come back.', 'Move over, then.', 'It smells of frog. Fine.'], NO = ['No. I have my own hole.', 'Not in there. I will walk it off.'];
+function heard(sim, m, now, rnd) {
+  const q = m.quill, p = life.pose(sim, now), seg = sim.act && (sim.act.segs || []).find((g) => g.use === 'say' && now >= g.start && now < g.end), at = seg && life.quillHere({ ...sim, pos: p, qctx: { home: homeOf(m), doing: q.doing } }, now);
+  if (!seg || !at || !isCold(q) || q.heardIn === seg.start || guestNow(q, now) || life.quillAway(q.doing, now) || !asksIn(seg.text)) return m;
+  const yes = rnd() < Math.min(0.92, 0.2 + (q.bond || 0) / 180 + (COLD - (q.warm ?? COLD)) / 60), from = Math.max(now, seg.end) + 1500, talk = { visit: at.id, at: now, start: from, lineMs: 3600, lines: [{ who: 'quill', text: (yes ? YES : NO)[Math.floor(rnd() * (yes ? YES : NO).length)] }], topic: 'coming in out of the cold', shared: false, gift: null };
+  return settleTalk({ ...m, quill: { ...q, heardIn: seg.start, talks: [...(q.talks || []), talk].slice(-8) } }, talk, yes ? 'came' : 'no', now);
+}
+
+// ---------- from one minute to the next ----------
+function done(sim, m, now) {
+  const q = m.quill, D = q.doing, warm = (q.warm ?? 0) >= EASED, been = (D.mins || 0) > 3;
+  const came = `${warm ? 'Earth on every side and no wind in it. The shaking went out of him, from the middle outward, and he had his feet back.' : 'It was better than out there, and no more than that. He was still cold when he left.'}${been ? ' The frog is round and takes up most of the room.' : ' The frog was hardly in, and he had the place to himself.'}`;
+  return say({ ...m, quill: { ...q, doing: null, stayedIn: (q.stayedIn || 0) + 1, did: [...(q.did || []), { at: now, kind: 'guest', where: 'burrow', what: 'sat in the frog\'s burrow, out of the cold', came }].slice(-10), lastThinkAt: 0, thinkTryAt: 0 } }, now, `${q.name} ${warm ? 'had stopped shivering, and went' : 'went off again, not much warmer'}`);
+}
+export function guestStep(sim, m, now, rnd = Math.random) {
+  if (!m.quill) return { sim, m };
+  { const q = m.quill, was = Number.isFinite(q.warm) ? q.warm : 60, dt = Math.min(1, Math.max(0, now - (q.warmAt || now)) / H), aim = aimOf(quillFeels(sim, m, now)), warm = r2(was + (aim - was) * (1 - Math.exp(-dt * (aim > was ? 3.2 : 1.2))));
+    m = { ...m, quill: { ...q, warm, warmAt: now, shivers: warm < COLD || (!!q.shivers && warm < EASED) } }; }
+  m = heard(sim, m, now, rnd);
+  const q = m.quill, D = q.doing; if (!D || D.kind !== 'guest') return { sim, m };
+  // the frog lets him finish what he is saying, and goes in with him. What he does after that is his own affair
+  if (q.askedIn && q.askedIn.lead) {
+    const act = sim.act, go = !life.ashore(sim.pos) && !life.atSail(sim) && !life.pose(sim, now).sleeping, end = q.askedIn.lead, cut = act && ['greet', 'say'].includes(act.kind) && act.end > end;
+    m = { ...m, quill: { ...q, askedIn: { ...q.askedIn, lead: null } } };
+    return { sim: go ? { ...sim, ...(cut ? { act: { ...act, end, segs: act.segs.filter((g) => g.start < end).map((g) => (g.end > end ? { ...g, end } : g)) } } : {}), queue: [{ a: 'stay', what: 'sit', minutes: 10 }, ...(sim.queue || [])].slice(0, 8) } : sim, m };
+  }
+  if (now < D.start) return { sim, m };
+  const p = life.pose(sim, now), both = life.inHome(p), step = Math.min(5 * MIN, now - (D.seen || now));
+  m = { ...m, quill: { ...q, doing: { ...D, seen: now, mins: r2((D.mins || 0) + (both ? step / MIN : 0)) } } };
+  if (both && !p.sleeping && sim.needs) sim = { ...sim, needs: { ...sim.needs, social: Math.max(sim.needs.social, Math.min(90, sim.needs.social + 24 * step / H)) } };
+  if (now >= D.end || (q.warm >= WARM && now - D.start >= SHORTEST)) m = done(sim, m, now);
+  return { sim, m };
+}
+// what the frog can see of it for himself
+export function guestLines(sim, m, now) {
+  const q = m.quill, p = life.pose(sim, now); if (!q || p.sleeping || life.ashore(p)) return [];
+  const G = guestNow(q, now), ctx = { ...sim, pos: p, qctx: { home: homeOf(m), doing: q.doing } }, at = life.quillHere(ctx, now), shook = isCold(q) ? 'He is shivering.' : 'He is not shivering.';
+  if (G && now < q.doing.start) return ['You have asked Quill into your burrow, and he said he would come.'];
+  if (G) return [life.inHome(p) ? `Quill is in your burrow with you, sitting just inside. ${shook}` : 'Quill is in your burrow, getting warm.'];
+  return at && isCold(q) && (!life.inHome(p) || life.inMouth(p)) ? ['Quill is shivering. You can see his spines shake.'] : [];
+}
+export const shiverOf = (q) => (!q || !Number.isFinite(q.warm) ? null : !q.shivers ? 0 : r2(Math.min(1, 0.3 + Math.max(0, COLD - q.warm) / 24)));
