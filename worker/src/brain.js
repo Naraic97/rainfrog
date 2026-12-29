@@ -116,6 +116,7 @@ import { craftsPublic, madeByHim, isShelter } from './crafts.js';
 import { honest } from '../../docs/matter.js';
 import { atWork, busyWith, workingOn, WORK_MIN } from './working.js';
 import { takesHome } from './lapwork.js';
+import * as carryover from './carryover.js';
 import { readMoves, moveIds, keptOn, staysOn, inPack, whereAll, packLines, inFocus } from './belongings.js';
 import { askDear, readDear, feelFor } from './tidy.js';
 import * as reeds from '../../docs/reeds.js';
@@ -2138,12 +2139,10 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     // what is at home goes over to the workshop shelf in his arms, as much at a time as he could have with him
     const home = (!it || (shift && it === shift)) && !over && where && where.id !== 'burrow' ? out.find((o) => o.id === putId && o.place === 'burrow' && !o.gone) : null;
     if (home && where && where.id === 'workshop') {
-      if (!fits(w0.items, shelf.MAX_SHELF, home)) problems.push('PUT DOWN: the shelf is full');
+      if (carried.includes(home)) continue;
+      if (!fits([...w0.items, ...carried.map((i) => ({ ...i, where: 'shelf' }))], shelf.MAX_SHELF, home)) problems.push('PUT DOWN: the shelf is full');
       else if (carried.length >= Math.max(1, roomOf({ pack }) - pack.length)) problems.push(`PUT DOWN: your arms were full, and ${home.name} is still in your burrow`);
-      else {
-        const { x, z, y, place, at2, leftAt, why, seen: _s, inn, up, wild, ...rest } = home; out = out.filter((o) => o !== home); carried.push(home.name);
-        shelfed = { ...w0, nextId: w0.nextId + 1, items: [...w0.items, { ...rest, id: `o${w0.nextId}`, from: 'pack', where: 'shelf', at: now, looked: 0, ignored: 0 }] };
-      }
+      else carried.push(home); // and it is there when he has carried it there (carryover.js)
     }
     else if (home) problems.push(`PUT DOWN: ${home.name} is in your burrow, and not on you`);
     else if (!it || (shift && (!where || where.id !== 'burrow'))) problems.push('PUT DOWN: that is not in your pack');
@@ -2174,9 +2173,10 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   }
   // what he says aloud is said after he has put them down, so a pack that was full is not full as he says it
   if ((moved || shelved.length) && next.queue) next.queue = next.queue.map((q) => (q.a === 'say' && q.text ? { ...q, text: q.text.replace(/\b(my pack) is (still )?full\b/gi, '$1 was full') } : q));
+  if (!moved && !shelved.length && !carried.length && next.queue) next.queue = next.queue.map((q) => (q.put ? { ...q, put: false } : q)); // nothing found a place, so he is not seen putting anything away
   for (const [at, names] of Object.entries(laid)) add(`left ${listed(names)} ${at}`, 'make');
   for (const o of seen) add(`saw that ${o.name} is ${bedding.atOf(o)}${o.y > 0.3 ? ', by the back wall,' : ''} already, where it was to go`, 'make');
-  if (carried.length) { toShed(); if (!life.inHome(life.pose(next, now))) next.queue = [{ a: 'go', place: 'burrow' }, ...(next.queue || [])].slice(0, Math.max(maxSteps, 2)); add(`carried ${listed(carried)} over from the burrow to the workshop shelf`, 'make'); }
+  if (carried.length) { const k = carryover.setOut(m, carried, life.pose(next, now), now); m = k.m; next.queue = [...k.steps, ...(next.queue || [])].slice(0, Math.max(maxSteps, 2)); }
   if (shelved.length) { toShed(); add(`set ${listed(shelved)} down on the workshop shelf to keep ${shelved.length > 1 ? 'them' : 'it'} safe and make room in my pack`, 'make'); }
   const homeward = takesHome(r, m).slice(0, Math.max(0, roomOf({ pack }) - pack.length)); // what he says he will take home, he takes
   for (const pickId of [...new Set([...moveIds(r.picks, null, 8), ...homeward])]) {
