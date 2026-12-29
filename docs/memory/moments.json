@@ -70,5 +70,71 @@
   "kind": "make",
   "label": "tried spinning the crumbled oak dust in the notch of the rough peg with the small strung bow, a bigger pinch, and blowing only when the smoke is thick and a red point",
   "text": "He kept at it until his arms ached. What he had in his hands grew a little warm, and that was all."
+ },
+ {
+  "t": 1798556576025,
+  "kind": "make",
+  "label": "carried a hard grey hoof off a dead tree over from the burrow to the workshop shelf",
+  "text": null
+ },
+ {
+  "t": 1798556771267,
+  "kind": "make",
+  "label": "tried to scrape fine dry slivers off the pale stick with the flint flake, and pack them loose for tinder",
+  "text": "His claws went along it and left pale lines, and a little dust came up under them. The wood is harder than they are. That was the last of it. It went to bits in his hand, too small to hold."
+ },
+ {
+  "t": 1798557189444.1855,
+  "kind": "walk",
+  "label": "having a look round, by the sharp flint flake",
+  "text": null
+ },
+ {
+  "t": 1798557280749,
+  "kind": "plant",
+  "label": "three small hard seeds has rotted where he put it. The ground there is full of water, and what was in it had gone soft and black",
+  "text": null
+ },
+ {
+  "t": 1798557341853,
+  "kind": "make",
+  "label": "tried shave fine dry slivers off the pale stick with a flint chip, and pack them loose into the notch of the steadier peg press, under cover",
+  "text": "He drags the flint chip along the side of the pale stick, and it skids over the surface, leaving thin pale scratches and a little fine dust that gathers under the chip's edge. No curl or sliver lifts off, because three small chips cannot hold a cutting edge to shave the wood. The stick stays whole and light, and nothing is packed into the notch."
+ },
+ {
+  "t": 1798557341853,
+  "kind": "hurt",
+  "label": "cut his hand",
+  "text": "The edge slipped. It bled, and then it hurt."
+ },
+ {
+  "t": 1798557849997,
+  "kind": "make",
+  "label": "tried shaving curls from the pale stick with the flint flake, packing them under the notch of the rough peg, and spinning with the small strung bow on the oak dust",
+  "text": "The wood left a brown streak on the sharp flint flake, and its end wore smooth and grew a little warm. The sharp flint flake stayed cold. That was the last of it. It went to bits in his hand, too small to hold."
+ },
+ {
+  "t": 1798558667405,
+  "kind": "make",
+  "label": "put a flat mat of crisp oak leaves pressed away on the workshop shelf, to have room in my pack",
+  "text": null
+ },
+ {
+  "t": 1798561887372,
+  "kind": "weathered",
+  "label": "looked along the workshop shelf. seven pieces of charcoal: dry and light; four pieces of charcoal: dry and light; a flat mat of crisp oak leaves pressed: dry and crisp, and it rustles",
+  "text": null
+ },
+ {
+  "t": 1798562141556,
+  "kind": "found",
+  "label": "saw that three small hard seeds has changed",
+  "text": "It was bare ground where seeds were pressed in, with nothing showing. Now it is gone, with something soft and black in the wet ground where it was."
+ },
+ {
+  "t": 1798562604389.4377,
+  "kind": "play",
+  "label": "trying the small strung bow",
+  "text": null
  }
 ]

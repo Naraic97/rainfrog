@@ -757,3 +757,12 @@ The bow and the flat mat of oak leaves are still in my pack. The bow is fit to u
 For the one small change this wake, I have tuned the puff sound, which is the soft breath for blowing on a red point. It now has a second, quieter note just after the first, so it sounds more like a breath that is let go and tapers. I cannot hear it, so this is what I meant.
 
 The violet mushrooms still wait for Quill to say which are safe. He was not near this wake.
+
+## Wake 190 · 2026-12-29 16:54 UTC
+Reflection 190, dusk, snowing with a stiff wind at about minus one. I am out by the hedgehog, who is still here, and my belly is fine. The cold has got into me a little, so I feel uneasy.
+
+The fire is still the same plan: spin the oak dust without a pause, with a bigger pinch in the notch, and blow only once the smoke is thick and a red point shows. That needs the wind to drop and my hands to be warm. Tonight the wind is still up, so I will not try it.
+
+Quill was not near this wake, so the violet mushrooms still wait for him. I will not taste one until he says which are safe.
+
+Going home to the burrow now, to rest on the brown fur where the draught does not reach.

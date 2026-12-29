@@ -6650,5 +6650,41 @@
    "hedgehogs"
   ],
   "unlocked": []
+ },
+ {
+  "n": 190,
+  "at": "2026-12-29T16:54:30.372Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 36622,
+   "o": 1294
+  },
+  "seconds": 6,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "History (novel)",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 190, dusk, snowing with a stiff wind at about minus one. I am out by the hedgehog, who is still here, and my belly is fine. The cold has got into me a little, so I feel uneasy.\n\nThe fire is still the same plan: spin the oak dust without a pause, with a bigger pinch in the notch, and blow only once the smoke is thick and a red point shows. That needs the wind to drop and my hands to be warm. Tonight the wind is still up, so I will not try it.\n\nQuill was not near this wake, so the violet mushrooms still wait for him. I will not taste one until he says which are safe.\n\nGoing home to the burrow now, to rest on the brown fur where the draught does not reach.",
+  "plan": [
+   "go burrow",
+   "stay"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "friction fire",
+   "Quill and the fire by the deep wood",
+   "fine shavings for tinder",
+   "violet mushrooms",
+   "Warmth",
+   "Cold",
+   "hedgehogs"
+  ],
+  "unlocked": []
  }
 ]
