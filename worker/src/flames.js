@@ -46,7 +46,7 @@ export function withShelved(m, req) {
 }
 // the go as it is made: his words with the names of things in them, and everything that he speaks of and has on him in his hands
 export function inHand(m, req) {
-  const has = [...(m.pack || []), ...((m.workshop || {}).items || []), ...(m.out || [])], intent = saidPlain(req.intent, has), r = { ...req, intent, ...(req.why ? { why: saidPlain(req.why, has) } : {}) }, items = (req.ids || []).map((id) => has.find((i) => i.id === id)); if (items.some((i) => !i)) return r;
+  const has = [...(m.pack || []), ...((m.workshop || {}).items || []), ...(m.out || [])], intent = saidPlain(req.intent, has), r = { ...req, intent, ...(req.why ? { why: saidPlain(req.why, has) } : {}), ...(req.guess ? { guess: saidPlain(req.guess, has) } : {}) }, items = (req.ids || []).map((id) => has.find((i) => i.id === id)); if (items.some((i) => !i)) return r;
   return { ...r, ids: withNamed(m, r, items).map((i) => i.id) };
 }
 // a thing that he speaks of in what he means to do: it is not the one to put down when his hands are full

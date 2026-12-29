@@ -11,7 +11,7 @@ import { already } from './remember.js';
 import { TRAITS, cleanTraits, traitsOf } from './props.js';
 import * as weathering from './weathering.js';
 import * as flint from './flint.js';
-import { trialConditions } from './knowhow.js';
+import { trialConditions, OUTCOMES } from './knowhow.js';
 
 export const TRY_EVERY_MS = 8 * 60_000;
 export const MAX_TRY_ITEMS = 5; // a cord on a bent stick, two bits of wood and something soft is four
@@ -74,16 +74,17 @@ export function meantTry(m, intents, now, thought = '') {
     for (const re of [/\b(sticks?|twigs?|spindle)\b/i, ...(/\bbow\b/i.test(said) ? [/\b(cord|string|ribbon|thong|twine|rope)\b/i, /\bbow\b/i] : [])]) { const i = any(re) ? null : named(re); if (i && hit.length < MAX_TRY_ITEMS) hit.push(i.id); } }
   return hit.length ? { ids: hit, intent: said.replace(/^trying\s+(?=\S)/i, '') } : null;
 }
+const GUESS = /^\s*(?:my )?guess\s*:\s*/i, NO_GUESS = /^(?:what (?:i|you) think\b.*|none|nothing|n\/a)?[.!]?$/i;
 export function parseTry(section) {
   const line = String(section || '').split('\n')[0];
   if (!line.trim() || /^(none|no|nothing)\b/i.test(line.trim())) return null;
-  const [left, ...rest] = line.split('|');
+  const fields = line.split('|'), g = fields.findIndex((x, k) => k > 0 && GUESS.test(x)), guess = g < 0 ? '' : clip(fields.splice(g, 1)[0].replace(GUESS, ''), 120), [left, ...rest] = fields; // what he thinks will happen is his own, and is never shown to whoever decides what does
   const ids = [...new Set((left.match(/\b[ponsw]\d+\b/gi) || []).map((x) => x.toLowerCase()))].slice(0, MAX_TRY_ITEMS);
   const hasIntent = rest.join(' ').trim().length > 0;
   const intent = (rest.length > 1 && whyIn(rest.slice(1).join(' ')) && rest[0].trim() ? rest[0] : rest.join(' ')).replace(/\s+/g, ' ').trim().replace(/^(?:(?:and|then|next|first)\b[, ]*)+/i, '').slice(0, 600) || (left.trim().split(/\s+/).length > 5 ? left : left.replace(/\b[ponsw]\d+\b/gi, '').replace(/[,\s]+/g, ' ')).trim().slice(0, 300); // in a whole sentence the numbers stand for things, and are read as their names (saidPlain)
   const on = hasIntent ? [...new Set(left.split(/,|;|\+|\band\b|\bwith\b/i).map((x) => x.replace(/\b[ponsw]\d+\b(\s*\([^)]*\))?/gi, '').replace(/[[\]"“”<>]/g, '').replace(/^\s*(?:the|a|an|my|some|on|in|at)\s+/i, '').trim()).filter((x) => x.length >= 3 || /^t\d$/i.test(x)))].slice(0, MAX_TRY_ITEMS - ids.length) : [];
   const why = whyIn(rest.length > 1 ? rest.slice(1).join(' ') : '') || whyIn(rest[0]);
-  return { ids, intent, ...(why ? { why } : {}), ...(on.length ? { on } : {}) };
+  return { ids, intent, ...(why ? { why } : {}), ...(NO_GUESS.test(guess) ? {} : { guess }), ...(on.length ? { on } : {}) };
 }
 
 // what the words in `on` mean: a thing he made (by id or name), a named place, or just something lying or growing there
@@ -258,7 +259,7 @@ export function applyTry(m, req, items, verdict, now) {
     if (items.length && !it.traits.includes('wet') && !it.traits.includes('dry')) item.wet = Math.round(items.reduce((a, i) => a + weathering.wetOf(i), 0) / items.length);
     packNext += 1; pack.push(item); made.push(item);
   }
-  const tries = [...(m.tries || []), { t: now, intent: req.intent, names: items.map((i) => i.name), ids: items.map((i) => i.id), conditions: trialConditions(items), what: verdict.what, made: made.map((x) => x.name), ...(typeof verdict.got === 'boolean' ? { got: verdict.got } : {}), sc: sceneOf(m, req, items, verdict, made) }].slice(-KEEP_TRIES);
+  const tries = [...(m.tries || []), { t: now, intent: req.intent, names: items.map((i) => i.name), ids: items.map((i) => i.id), conditions: trialConditions(items), ...(req.around ? { around: req.around } : {}), ...(req.guess ? { guess: clip(req.guess, 140) } : {}), what: verdict.what, made: made.map((x) => x.name), ...(typeof verdict.got === 'boolean' ? { got: verdict.got } : {}), ...(OUTCOMES.includes(verdict.outcome) ? { outcome: verdict.outcome } : {}), sc: sceneOf(m, req, items, verdict, made) }].slice(-KEEP_TRIES);
   return { pack, packNext, made, tries: thin(tries), tryAt: now, what: verdict.what };
 }
 
