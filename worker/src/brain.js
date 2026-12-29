@@ -88,7 +88,7 @@ import * as tunes from './tunes.js';
 import { look, noteNow } from './ropes.js';
 import { unfinishedLines } from './unfinished.js';
 import { rememberInterrupted, interruptedReminder, interruptedLine, interruptedShown } from './interrupted.js';
-import { withReasons, gotThere, errandLines, againLines } from './errand.js';
+import { withReasons, gotThere, errandLines, againLines, quillChanged } from './errand.js';
 import * as projects from './projects.js';
 import * as croakpad from './croakpad.js';
 import { bookTryLines, bookTryShown } from './frombook.js';
@@ -587,7 +587,7 @@ export function shouldThink(sim, m, now, cfg) {
   if (heron.alarmed(m, now)) return true; // something that big, that near, is thought about before anything else
   // he has come here for something: he thinks now, while he is here to do it, so long as the day's thoughts are not running out
   const spare = used < cfg.maxPerDay * (0.12 + 0.88 * ((now % 86400_000) / 86400_000));
-  if (spare && gotThere(sim, m, now)) return true;
+  if (spare && (gotThere(sim, m, now) || quillChanged(sim, m, now))) return true;
   // nothing left to do: he does not sit about until the next set time, he thinks what to do now. Spread over the day, so there are thoughts left for the evening
   if (now < m.nextThinkAt) {
     const last = ((m.thoughts || []).at(-1) || {}).at || 0;
@@ -773,7 +773,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   if (m.sawPlant && now - m.sawPlant.at < 60 * 60_000) parts.push(`You passed ${m.sawPlant.name} a little while ago and it is not as it was. It was ${m.sawPlant.was}. Now it is ${m.sawPlant.is}.`);
   for (const l of wishLines(m, now)) parts.push(l);
   part('company and sounds');
-  if (sim.needs.social < 40 && life.inHome(life.pose(sim, now)) && m.warm < 46) parts.push('It is quiet in the burrow, and you miss company. Something absorbing to work on or music of your own can make the quiet less oppressive, when you are on your own; it is not the same as having someone beside you.');
+  if (sim.needs.social < 40 && life.inHome(life.pose(sim, now)) && m.warm < 46 && !life.quillHere({ ...sim, pos: life.pose(sim, now) }, now)) parts.push('It is quiet in the burrow, and you miss company. Something absorbing to work on or music of your own can make the quiet less oppressive, when you are on your own; it is not the same as having someone beside you.');
   for (const l of [...hearingLines(sim, m, now), ...folkLines(sim, m, now), ...missedLines(sim, m, now), ...companyLines(m, now), ...owlLines(sim, m, now), ...heron.heronLines(sim, m, now), ...toad.toadLines(sim, m, now)]) parts.push(l);
   part('things he has, workshop and radio');
   for (const l of shelf.promptLines(m, now)) parts.push(l);

@@ -596,6 +596,23 @@ export function visitorAt(t, seed = 1337) {
 export const strayAt = (s, t) => (s && s.stray && t >= s.stray.start && t < s.stray.end ? s.stray : null);
 // Quill is at something of his own, awake and near enough to go up to: that is not a visit, and he does not stay for a talk, but a hello is a hello
 export const HAIL_NEAR = 9, HAIL_AGAIN = 90 * MIN;
+// A nearby Quill is observable even when he is busy with his own business, not formally visiting.
+export function quillHere(s, t) {
+  if (!s || !s.qctx || ashore(s.pos) || atSail(s)) return null;
+  const q = quillAt(t, s.seed || 1337, s.qctx);
+  return !q.asleep && q.doing !== 'swim' && dist(q, s.pos) <= HAIL_NEAR ? q : null;
+}
+// Recognise explicit search/company goals only, never possessions or a project merely mentioning Quill.
+// Separate a mixed errand rather than throwing away the other thing he meant to do.
+const QUILL_GOAL = /^(?:to\s+)?(?:find|look for|search for|meet|visit|see|greet|say hello to|talk (?:to|with)|chat (?:to|with)|catch up with|spend time with|check on)\s+(?:my friend\s+)?Quill(?:\s+(?:there|out there|in the (?:deep )?wood))?[.!?]*$/i;
+export function quillSearch(reason) {
+  const parts = String(reason || '').trim().split(/\s*(?:,\s*and\s+|\s+and\s+(?:then\s+)?|;\s*)/i);
+  if (!parts.some(p => QUILL_GOAL.test(p))) return null;
+  const rest = parts.filter(p => !QUILL_GOAL.test(p));
+  // Leave ambiguous follow-up purposes for his own reflection rather than rewriting what he meant.
+  if (rest.some(p => !/^(?:look|inspect|check|investigate|watch|gather|collect|fetch|pick up|bring|make|build|repair|eat|drink|forage|learn|read|listen|visit|explore|test|try)\b/i.test(p) || /\b(?:Quill|him|his)\b/i.test(p))) return null;
+  return { other: rest.join(' and ') };
+}
 export function quillNear(s, t) { if (!s || !s.qctx || ashore(s.pos) || atSail(s)) return null; const q = quillAt(t, s.seed || 1337, s.qctx); return q.visiting || q.asleep || ['camp', 'swim'].includes(q.doing) || dist(q, s.pos) > HAIL_NEAR ? null : q; }
 // how much good it does him to go over to one of the others: any of them is company, and one that he knows well is as good as Quill
 export const bondWith = (s, kind) => Math.max(0, Math.min(100, Number(((s && s.bonds) || {})[kind]) || 0));
@@ -1364,7 +1381,23 @@ function instinct(s) {
 
 function takeIntent(s, events) {
   while (s.queue.length) {
-    const intent = s.queue.shift();
+    let intent = s.queue.shift();
+    // Recheck a named friend at the moment of departure, not at the time the plan was written.
+    // An independent reason to visit the old destination (e.g. a fire) remains his own.
+    const search = intent.a === 'go' && !intent.gather && quillSearch(intent.for);
+    const q = search && quillHere(s, s.t), dest = q && PLACES[intent.place];
+    if (dest && dist(q, dest) > HAIL_NEAR) {
+      const other = search.other, v = callerAt(s, s.t), greeting = { a: 'greet' };
+      const canGreet = (v ? v.kind === 'hedgehog' && dist(v, s.pos) <= HAIL_NEAR : !!quillNear(s, s.t))
+        && (coldOf(s) < 1 || dist(q, s.pos) <= 3)
+        && !refusal(s, greeting);
+      events.push({ t: s.t, kind: 'folk', label: 'noticed Quill nearby before setting out to find him', text: other ? 'Quill was already here; the other reason to go still stands.' : 'Quill was already here, so there was no need to seek him elsewhere.' });
+      if (other) {
+        intent = { ...intent, for: other };
+        if (canGreet) { s.queue.unshift(intent); return greeting; }
+      } else if (canGreet) return greeting;
+      else continue;
+    }
     const why = refusal(s, intent);
     if (!why) return intent;
     events.push({ t: s.t, kind: 'refused', text: why });

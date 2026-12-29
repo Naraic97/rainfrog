@@ -23,8 +23,21 @@ export function withReasons(sim, steps, thought, now) {
     // around followed by forgetting to eat. A materials or sightseeing errand
     // to exactly the same place remains a go.
     if (s.a === 'go' && life.isFood(s.place) && /^(?:eat|feed|have (?:a |some )?(?:meal|food|breakfast|supper)|get (?:some )?food)\b/i.test(s.for || '') && !/\b(?:look|collect|gather|save|store|bring|carry)\b/i.test(s.for || '')) return (({ for: _, ...rest }) => ({ ...rest, a: 'use' }))(s);
-    if (s.for) return !near && DEED.test(s.for) ? s : (({ for: _, ...rest }) => rest)(s); if (near || home) return s;
+    if (s.for) return life.quillSearch(s.for) || (!near && DEED.test(s.for)) ? s : (({ for: _, ...rest }) => rest)(s); if (near || home) return s;
     const re = new RegExp(`\\b${word(s.place)}\\b([^]*)`, 'i'), hit = said.find((x) => { const m = re.exec(x); return m && DEED.test(m[1]) && /\b(?:i(?:'ll| will| want to| mean to| am going to| would like to)|then|first|let me)\b/i.test(x) && !/\b(?:can wait|will wait|has to wait|not go|later)\b/i.test(x); }); return hit ? { ...s, words: clip(hit, 240) } : s;
+  });
+}
+// A new, observed arrival can prompt a single earlier reflection while he is sitting quietly.
+// Do not interrupt sleep, travel, meals, making, reading or a pending attempt.
+export function quillChanged(sim, m, now) {
+  const last = ((m.thoughts || []).at(-1) || {}).at || 0, act = sim.act;
+  if (!last || now - last < 2 * MIN || m.pendingTry || (m.tryNext || []).length || m.lastError || (act && !['wait', 'stay', 'amble'].includes(act.kind))) return false;
+  const p = life.pose(sim, now), q = !p.sleeping && life.quillHere({ ...sim, pos: p }, now);
+  if (!q) return false;
+  const deed = (sim.qctx || {}).doing, began = q.start || (deed && q.id === `d${deed.start}` ? deed.start : 0);
+  return began > last && (sim.queue || []).some(s => {
+    const P = s.a === 'go' && life.PLACES[s.place];
+    return P && !s.gather && life.quillSearch(s.for) && Math.hypot(q.x - P.x, q.z - P.z) > life.HAIL_NEAR;
   });
 }
 // he has got to where he was going with something in mind, and has not had a thought since: { place, for, words }
