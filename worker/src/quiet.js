@@ -61,11 +61,13 @@ export function homeLines(sim, m, now) {
 }
 
 // "stay in, and mend the crossed sticks" is a thing to do with his hands, and not only to sit with: it becomes a go at it, there
-const HANDWORK = /\b(?:mend|fix|repair|tie|bind|lash|knot|carve|whittle|scrape|cut|shave|sew|stitch|twist|weave|plait|braid|sharpen|bore|untie|wind|rewind|tighten|retie)\b/i;
+const HANDWORK = /\b(?:mend|fix|repair|tie|bind|lash|knot|carve|whittle|scrape|cut|shave|sew|stitch|twist|weave|plait|braid|sharpen|bore|untie|rewind|tighten|retie)\b/i;
+// The wind at the burrow mouth is weather, not a request to wind his watch.
+const WIND_ITEM = /(?:^|[,;]|\band\b)\s*(?:(?:to|then|just|now)\s+)*wind(?:ing)?\s+(?:up\s+)?(?:(?:my|the|a|an|some|this|that)\s+)?(?:\w+\s+){0,2}(?:watch|clock|cord|string|thread|twine|rope|yarn)\b/i;
 const headOf = (n) => (lower(n).replace(/\b(?:of|with|in|on|from)\b.*$/, '').match(/[a-z]+/g) || []).at(-1) || '';
 export function handwork(r, m) {
   if (r.try) { return (r.intents || []).some((i) => i.a === 'stay') && !(r.intents || []).slice(0, (r.intents || []).findIndex((i) => i.a === 'stay')).some((i) => ['use', 'go', 'wander', 'explore'].includes(i.a)) ? { ...r, try: { ...r.try, home: true } } : r; }
-  const k = (r.intents || []).findIndex((i) => i.a === 'stay' && HANDWORK.test(i.said || '')); if (k < 0 || r.intents.slice(0, k).some((i) => !['say', 'think'].includes(i.a))) return r;
+  const k = (r.intents || []).findIndex((i) => i.a === 'stay' && (HANDWORK.test(i.said || '') || WIND_ITEM.test(i.said || ''))); if (k < 0 || r.intents.slice(0, k).some((i) => !['say', 'think'].includes(i.a))) return r;
   const said = r.intents[k].said, words = new Set(lower(said).match(/[a-z]+/g) || []), have = [...(m.pack || []), ...(m.out || []).filter((o) => o.place === 'burrow' && !o.gone), ...shelved(m)], hits = [];
   for (const i of have) { const w = (lower(i.name).match(/[a-z]{4,}/g) || []), h = headOf(i.name), n = w.filter((x) => words.has(x) || words.has(`${x}s`) || words.has(x.replace(/s$/, ''))).length; if ((n >= 2 || (n && (words.has(h) || words.has(`${h}s`)))) && !hits.some((x) => lower(x.name) === lower(i.name))) hits.push(i); }
   if (!hits.length) return r;
