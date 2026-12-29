@@ -50,7 +50,7 @@ export function makeFireFx(THREE, scene) {
       });
       // his breath, when it is cold enough to see
 // three small puffs one after another, that leave his mouth, slow down, swell and go up.
-      breath.forEach((s, k) => { const u = (t * 0.3 + k * 0.075) % 1, on = d.breathe && u < 0.5; s.visible = !!on; if (!on) return; const v = u / 0.5, go = (1 - (1 - v) ** 2) * 0.62, out = 0.86 + go, side = (k - 1) * 0.1 * v; s.position.set(d.frog.x + Math.sin(d.frog.yaw) * out + Math.cos(d.frog.yaw) * side, d.frog.y + 0.42 + v * v * 0.42 + k * 0.03, d.frog.z + Math.cos(d.frog.yaw) * out - Math.sin(d.frog.yaw) * side); s.scale.setScalar(0.12 + v * 0.26); s.material.opacity = 0.5 * Math.sin(Math.min(1, v * 1.15) * Math.PI) ** 0.8; });
+      breath.forEach((s, k) => { const u = (t * 0.3 + k * 0.075) % 1, on = d.breathe && u < 0.5; s.visible = !!on; if (!on) return; const v = u / 0.5, go = (1 - (1 - v) ** 2) * 0.62, out = 0.86 + go, side = (k - 1) * 0.1 * v; s.position.set(d.frog.x + Math.sin(d.frog.yaw) * out + Math.cos(d.frog.yaw) * side, d.frog.y + 0.6 + v * v * 0.42 + k * 0.03, d.frog.z + Math.cos(d.frog.yaw) * out - Math.sin(d.frog.yaw) * side); s.scale.setScalar(0.12 + v * 0.26); s.material.opacity = 0.5 * Math.sin(Math.min(1, v * 1.15) * Math.PI) ** 0.8; });
       // the sky
       let clap = 0; if (d.storm && t > nextFar) { if (nextFar) { flash = Math.max(flash, 0.45); clap = 0.4; } nextFar = t + 28 + Math.random() * 60; }
       const th = d.thunder; if (th && th.at !== seen) { if (seen !== null && now - th.at < 90_000) { flash = 0.5 + th.loud * 0.5; clap = 0.4 + th.loud * 0.6; } seen = th.at; } else if (!th && seen === null) seen = 0;

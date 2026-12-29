@@ -380,7 +380,7 @@ renderer.setAnimationLoop(() => {
   const onFloor = Math.max(0, Math.min(1, (1.35 - Math.hypot(fx - life.BENCH.x, fz - life.BENCH.z)) / 0.3)); // and up onto the boards of the workshop
   // snow that lies there carries him: he presses it down a little, and is not in it up to his chin. Not on ice, in water, at home or under a roof
   const onSnow = afloat || swimHere || iceUnder ? 0 : Math.max(0, snow.rise(fx, fz) - SNOW_GIVES) * (1 - indoors) * (1 - onFloor) * (1 - into);
-  const gy = afloat ? afloat.y : onSnow + (standAt(fx, fz) * (1 - onFloor) + (heightAt(life.SHED.x, life.SHED.z) + 0.08) * onFloor) * (1 - indoors) + (heightAt(burrowC.x, burrowC.z) + burrowC.lift + 0.03) * indoors + benchLift + Math.max(0.05, lieUp) * into;
+  const gy = afloat ? afloat.y : onSnow + (standAt(fx, fz) * (1 - onFloor) + (heightAt(life.SHED.x, life.SHED.z) + 0.08) * onFloor) * (1 - indoors) + (heightAt(burrowC.x, burrowC.z) + burrowC.lift + 0.03) * indoors + benchLift + Math.max(0.05 * sleepIn, lieUp) * into;
   frog.group.position.x = fx;
   frog.group.position.z = fz;
   // on a slope he leans with it part of the way, and each foot comes down on the ground that is under it
@@ -388,7 +388,7 @@ renderer.setAnimationLoop(() => {
   { const want = swimHere && ['dig', 'look', 'catch', 'idle', 'talk', 'think', 'gather'].includes(p.mode) ? 0.4 : swimHere ? 0.26 : 0; sunk += (want - sunk) * (1 - Math.exp(-dt * 5)); } // whatever he is doing in the pond, he is in it and not on it
   const foot = afloat || swimHere || indoors > 0.02 || onFloor > 0.02 || benchLift > 0.04 ? { lift: 0, feet: null } : stance.footing(frog.group, fx, gy - onSnow, fz, tipped, FROG_SCALE);
   const tip = leanOf(tipped), ahead = (tip.x * Math.sin(heading) + tip.z * Math.cos(heading)) * 0.86; // what he holds out in front of him goes up or down as he leans
-  shadow.visible = !swimHere && !afloat && into < 0.5;
+  shadow.visible = !swimHere && !afloat && (into < 0.5 || (lieUp < 0.04 && !p.sleeping));
 
   const swimLevel = (sim.skills || []).filter((k) => life.relatesTo(k.name, ['swim', 'water', 'pond', 'float', 'dive', 'puddle', 'rain', 'wet'])).reduce((a, k) => Math.max(a, k.level || 0), 0);
   // with the radio left on he still hears it near the workshop, and sways a little (not while he is walking, swimming, or asleep)
