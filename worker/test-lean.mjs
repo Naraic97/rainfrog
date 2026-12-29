@@ -38,6 +38,7 @@ test('saying the same thing twice with nothing happening, he lets it be for a wh
   const same = 'The wind presses at the hedge and I listen to the grey rain on the stones.', m = { ...brain.emptyMind(now), warm: 70, water: 70, nextThinkAt: 0, thoughts: thinks(same, same), events: [] }, sim = simAt('burrow'); // last thought 10 minutes ago
   assert.equal(brain.shouldThink(sim, m, now, cfg), false);
   assert.equal(brain.shouldThink(sim, m, now, { ...cfg, quietMax: undefined }), true);
+  assert.equal(brain.shouldThink(sim, m, now, { ...cfg, quietMax: '0' }), true, 'turned off, as it is live');
   assert.equal(brain.shouldThink(sim, m, now + 11 * MIN, cfg), true);
   const go = (patch, s = sim) => brain.shouldThink(s, { ...m, ...patch }, now, cfg);
   assert.equal(go({ gifts: [{ id: 'g', at: now, text: 'hello' }] }), true, 'a note');

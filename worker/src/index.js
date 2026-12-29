@@ -103,7 +103,7 @@ export class Frog {
       m = { ...m, lastDispatchAt: now, wakeDispatch: { at: now, error: err } };
     }
     const held = waits(HEALTH, this.env, now); noteWaits(HEALTH, held, now); // whose allowance for today is spent (budget.js)
-    const cfg = { maxPerDay: Number(this.env.MAX_THINKS_PER_DAY) || 120, idleEvery: held.thoughts ? longer(this.env.IDLE_THINK_EVERY_MIN, 4) : this.env.IDLE_THINK_EVERY_MIN, quietMax: held.thoughts ? longer(this.env.QUIET_THINK_MAX_MIN, 20) : this.env.QUIET_THINK_MAX_MIN };
+    const cfg = { maxPerDay: Number(this.env.MAX_THINKS_PER_DAY) || 120, idleEvery: held.thoughts ? longer(this.env.IDLE_THINK_EVERY_MIN, 4) : this.env.IDLE_THINK_EVERY_MIN, quietMax: this.env.QUIET_THINK_MAX_MIN };
     if (allowThink && (this.env.GEMINI_API_KEY || this.env.ANTHROPIC_API_KEY) && shouldThink(sim, m, now, cfg)) {
       const base = this.env.PAGES_BASE;
       const [interests, found, journal, sightFile] = await Promise.all([
