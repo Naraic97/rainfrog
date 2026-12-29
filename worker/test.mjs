@@ -2603,7 +2603,7 @@ test('weather decides what becomes of a thing he leaves: clay, hide, vines, seed
   assert.equal(key(run({ name: 'clay bowl' }, RAIN, 'open', 6)), 'slumped', 'rain takes the shape out of raw clay');
   assert.equal(key(run({ name: 'clay bowl' }, FAIR, 'hill', 20)), 'dry');
   assert.ok(wx.wetOf(run({ name: 'clay bowl' }, DAMP, 'open', 10)) > wx.wetOf(run({ name: 'clay bowl' }, FAIR, 'open', 10)), 'damp days dry things more slowly');
-  assert.equal(key(run({ name: 'clay bowl' }, RAIN, 'workshop', 6)), 'soft', 'under cover the rain does not reach it, but it hardly dries either');
+  assert.equal(key(run({ name: 'clay bowl' }, RAIN, 'workshop', 6)), 'firm', 'under cover the rain does not reach it, and the raised workspace dries it gradually');
   assert.ok((run({ name: 'clay bowl' }, FROST, 'open', 3).marks || []).includes('cracked'), 'frost cracks wet clay');
   const hide = run({ name: 'hide skin', traits: ['dry'] }, FAIR, 'puddle', 3);
   assert.equal(key(hide), 'soaked'); assert.ok(wx.traitsNow(hide).includes('soft') && !wx.traitsNow(hide).includes('stiff'));
