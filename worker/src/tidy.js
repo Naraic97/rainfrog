@@ -52,7 +52,7 @@ export function tidyStep(sim, m, now, spotFor) {
   if (home && (rest = idle(m, now, p.stay === 'pack').filter((i) => i.dear || i.homeTool)).length) {
     let o = m, first = null; const done = [];
     for (const i of rest) {
-      const s = spotFor(o.out, o.creations); if (!s) break; const { weighed, tookAt, homeTool, ...it } = i, at2 = bedding.atOf({ ...s, place: 'burrow' }), c = weathering.conditionOf(it), why = i.dear ? i.dear.why || 'It matters to him.' : 'He uses it here.';
+      const s = spotFor(o.out, o.creations, false, i); if (!s) break; const { weighed, tookAt, homeTool, ...it } = i, at2 = bedding.atOf({ ...s, place: 'burrow' }), c = weathering.conditionOf(it), why = i.dear ? i.dear.why || 'It matters to him.' : 'He uses it here.';
       o = { ...o, pack: o.pack.filter((x) => x !== i), ...(it.was && !(it.done || []).length ? { creations: [...(o.creations || []), carry.setAgain(it, { x: s.x, z: s.z, y: s.y, near: 'the burrow' })] } : { out: [...(o.out || []), { ...it, x: s.x, z: s.z, y: s.y, place: 'burrow', at2, leftAt: now, why, seen: { key: c.key, text: c.text, at: now } }] }) };
       first = first || [i, s]; done.push(i.name);
     }
