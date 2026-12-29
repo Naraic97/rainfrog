@@ -4,6 +4,7 @@ import { guestLines } from './guest.js';
 import { LUMP_NOTE } from './pellets.js';
 import * as life from '../../docs/life.js';
 import { alight } from './fire.js';
+import { isFood, isGift } from './larder.js';
 import { owlAt } from '../../docs/owl.js';
 import { hasMind, talkLines, mindPublic } from './minds.js';
 const H = 3600_000, d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), clamp = (v) => Math.max(0, Math.min(100, Math.round(v * 10) / 10));
@@ -22,6 +23,9 @@ export const FOLK = {
   owl: { name: 'the owl with the pale face', re: /\bowls?\b/i, about: 'Comes some nights without a sound, sits in a tree, and turns its whole head to look. It hunts mice.' },
 };
 const FOOD = /\b(berr\w+|nuts?|acorns?|seeds?|grains?|bread|crumbs?|hazel)\b/i, first = (n) => String(n || '').replace(/^the /, '');
+// what the mouse will take in a swap: plain food that he left lying. Never a gift, and nothing that only has the name of a food in its own name, like a flask of berry mead
+const NOT_FOOD = /\b(flasks?|bottles?|jars?|jugs?|cups?|pots?|bowls?|baskets?|gourds?|cloths?|drums?|sticks?|stained|painted|paint|ink|dye|juice|wine|mead|beer|cider|string|necklace)\b/i;
+export const swappable = (o) => !!o && !o.made && !o.art && !o.gone && FOOD.test(o.name || '') && !NOT_FOOD.test(o.name) && (isFood(o) || /\b(bread|crumbs?)\b/i.test(o.name)) && !isGift(o);
 // when: what has to be so. do: what happens { say, bond, quill, m }. near: he is close enough for it to be about him
 const dots = (color, n, size) => ({ v: 1, parts: Array.from({ length: n }, (_, i) => ({ shape: 'sphere', size: [size, size * 0.8, size * 1.2], pos: [Math.cos(i * 2.1) * 0.08 * (n > 1), size * 0.4, Math.sin(i * 2.1) * 0.08 * (n > 1)], color })) });
 const ACTS = {
@@ -112,7 +116,7 @@ export function folkStep(sim, m, now, rnd = Math.random, keep = 400, v = life.vi
   const g = sim.act && (sim.act.segs || []).find((s) => s.use === 'greet' && s.visitor === v.id && now >= s.start + 30_000); if (g && r.greeted !== v.id && !hasMind(v.kind)) { r = { ...r, greeted: v.id }; moment('was said hello to', 5); return { ...out, folk: { ...all, [v.kind]: r } }; }
   const dt = Math.min(0.5, (now - (r.actAt || now)) / H); if (r.acts >= 3 || now - (r.actAt || 0) < 8 * 60_000 || rnd() > 0.09) return m;
   const q = life.quillAt(now, sim.seed || 1337, sim.qctx || {}), w = m.weather || {}, last = (m.tries || []).at(-1), light = life.daylight(now), near = (l, k) => (l || []).filter((x) => Number.isFinite(x.x) && d2(x, at) < k), c = { m, d, bond: r.bond || 0, dq: q.asleep ? 99 : d2(q, at), wet: ['rain', 'drizzle', 'storm'].includes(w.kind), night: light < 0.35, dusk: light > 0.2 && light < 0.8, belly: (sim.needs || {}).belly, awake: !p.sleeping, lying: (m.lying || []).length,
-    fire: near(m.fires, 9).some((f) => alight(f) && d2(f, p) < 6), plant: near(m.creations, 7).find((x) => x.kind === 'plant' && (x.at || 0) < now), food: near(m.out, 9).find((o) => !o.made && !o.art && FOOD.test(o.name || '')), dig: p.mode === 'dig' || (last && now - last.at < 20 * 60_000 && /\bdig|dug\b/i.test(last.intent || '')), called: m.events.slice(-12).some((e) => now - e.t < 40 * 60_000 && /\b(called|croak|peep)/i.test(e.label || '')) };
+    fire: near(m.fires, 9).some((f) => alight(f) && d2(f, p) < 6), plant: near(m.creations, 7).find((x) => x.kind === 'plant' && (x.at || 0) < now), food: near(m.out, 9).find(swappable), dig: p.mode === 'dig' || (last && now - last.at < 20 * 60_000 && /\bdig|dug\b/i.test(last.intent || '')), called: m.events.slice(-12).some((e) => now - e.t < 40 * 60_000 && /\b(called|croak|peep)/i.test(e.label || '')) };
   const can = ACTS[v.kind].filter((a) => !(r.did || []).includes(a.id) && a.when(c)); if (!can.length) return dt > 0.4 ? { ...m, folk: { ...all, [v.kind]: { ...r, actAt: now } } } : m;
   const a = can[Math.min(can.length - 1, Math.floor(rnd() * can.length))], x = a.go(c); moment(x.say, seen ? x.bond : 0, x.quill || 0); r = { ...r, acts: r.acts + 1, actAt: now, did: [...(r.did || []), a.id] };
   if (x.m) out = { ...out, ...x.m }; if (x.belly) out = { ...out, fed: (out.fed || 0) + x.belly };

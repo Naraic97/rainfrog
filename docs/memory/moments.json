@@ -1,140 +1,56 @@
 [
  {
-  "t": 1798530426523,
+  "t": 1798577840617,
   "kind": "found",
-  "label": "laid out the sticks, and went over them one at a time",
-  "text": "No two kinds are alike. The reddish one is tacky, and the smell of it stays on his hands. The straight brown one, with pale specks, gives a good way when he leans on it and comes back straight. The dark knobbly one is the heaviest by a long way, and does not give at all, and his claw leaves no mark on it. They are all dry, and knock together with a clean sound, and not all with the same one."
+  "label": "water began to drip through the roof of his home",
+  "text": "A drop, a long wait, another drop. It lands at the back, where he sleeps."
  },
  {
-  "t": 1798531234238,
-  "kind": "feeling",
-  "label": "began to shiver",
-  "text": "It is in his feet and working upward."
+  "t": 1798578644240,
+  "kind": "learned",
+  "label": "took from “The Wind in the Willows, by Kenneth Grahame”",
+  "text": "The Rat has a basket of cold chicken, ham, beef, gherkins, rolls and ginger beer / the river floods in February and leaves mud that smells like plum-cake / the Wild Wood lies across the river, and the river folk keep away from it. / Wants to know: What is a Badger, and why do the river creatures stay away from the Wild Wood while the squirrels and rabbits are said to be \"all right\"?"
  },
  {
-  "t": 1798531234238,
-  "kind": "feeling",
-  "label": "was shivering before he got home",
-  "text": "You were warm when you left home, and about 15 minutes later you were shivering, still out."
- },
- {
-  "t": 1798536832959.5916,
-  "kind": "play",
-  "label": "trying the small strung bow",
-  "text": null
- },
- {
-  "t": 1798549196322,
-  "kind": "feeling",
-  "label": "got badly on edge",
-  "text": "It was something big with round eyes, sitting up in a tree and not moving."
- },
- {
-  "t": 1798549500945,
-  "kind": "feeling",
-  "label": "began to shiver",
-  "text": "It is in his feet and working upward."
- },
- {
-  "t": 1798549500945,
-  "kind": "feeling",
-  "label": "was shivering before he got home",
-  "text": "You were warm when you left home, and about 6 minutes later you were shivering, still out."
- },
- {
-  "t": 1798551454366.1638,
-  "kind": "play",
-  "label": "trying the small strung bow",
-  "text": null
- },
- {
-  "t": 1798552463808,
-  "kind": "talk",
-  "label": "Quill left a stone shaped like a heart at the shrine and went",
-  "text": null
- },
- {
-  "t": 1798553608319,
-  "kind": "make",
-  "label": "tried sitting by the rough pegs and the pale stick with the bow, and spinning the oak dust once the wind stays down",
-  "text": "He sits at the bench with the bow, packs the crumbled oak dust into the notch of the rough peg, and spins it on the clay bed. The dust smokes dark brown and a thin line of black shows in the notch, but there is only a pinch of it, and it stops smoking as soon as his hands stop. No red point shows, and nothing takes light."
- },
- {
-  "t": 1798554764922,
-  "kind": "make",
-  "label": "tried sitting by the rough pegs with the small strung bow, spinning the oak dust in the notch, a bigger pinch, and blowing only when the smoke is thick and a red poin",
-  "text": "He kept at it until his arms ached. What he had in his hands grew a little warm, and that was all."
- },
- {
-  "t": 1798555261894,
-  "kind": "make",
-  "label": "tried spinning the crumbled oak dust in the notch of the rough peg with the small strung bow, a bigger pinch, and blowing only when the smoke is thick and a red point",
-  "text": "He kept at it until his arms ached. What he had in his hands grew a little warm, and that was all."
- },
- {
-  "t": 1798556576025,
-  "kind": "make",
-  "label": "carried a hard grey hoof off a dead tree over from the burrow to the workshop shelf",
-  "text": null
- },
- {
-  "t": 1798556771267,
-  "kind": "make",
-  "label": "tried to scrape fine dry slivers off the pale stick with the flint flake, and pack them loose for tinder",
-  "text": "His claws went along it and left pale lines, and a little dust came up under them. The wood is harder than they are. That was the last of it. It went to bits in his hand, too small to hold."
- },
- {
-  "t": 1798557189444.1855,
-  "kind": "walk",
-  "label": "having a look round, by the sharp flint flake",
-  "text": null
- },
- {
-  "t": 1798557280749,
+  "t": 1798578891984,
   "kind": "plant",
-  "label": "three small hard seeds has rotted where he put it. The ground there is full of water, and what was in it had gone soft and black",
+  "label": "there is nothing left of three small hard seeds but black water",
   "text": null
  },
  {
-  "t": 1798557341853,
-  "kind": "make",
-  "label": "tried shave fine dry slivers off the pale stick with a flint chip, and pack them loose into the notch of the steadier peg press, under cover",
-  "text": "He drags the flint chip along the side of the pale stick, and it skids over the surface, leaving thin pale scratches and a little fine dust that gathers under the chip's edge. No curl or sliver lifts off, because three small chips cannot hold a cutting edge to shave the wood. The stick stays whole and light, and nothing is packed into the notch."
+  "t": 1798579574229,
+  "kind": "learned",
+  "label": "took from “The Wind in the Willows, by Kenneth Grahame”",
+  "text": "The Rat grabbed the Mole by the back of the neck and shoved the oars under his arms to hold him up / The Mole was told to wait until he had had some lessons before rowing, and he rowed anyway and tipped the boat over / \"sculling\" seems to be a way of pushing a boat along with oars at its back end, but I am not sure. / Wants to know: What a towing-path is, and whether a moorhen sniggering is as unkind as it sounds."
  },
  {
-  "t": 1798557341853,
-  "kind": "hurt",
-  "label": "cut his hand",
-  "text": "The edge slipped. It bled, and then it hurt."
+  "t": 1798581051065,
+  "kind": "feeling",
+  "label": "began to shiver",
+  "text": "It is in his feet and working upward."
  },
  {
-  "t": 1798557849997,
-  "kind": "make",
-  "label": "tried shaving curls from the pale stick with the flint flake, packing them under the notch of the rough peg, and spinning with the small strung bow on the oak dust",
-  "text": "The wood left a brown streak on the sharp flint flake, and its end wore smooth and grew a little warm. The sharp flint flake stayed cold. That was the last of it. It went to bits in his hand, too small to hold."
+  "t": 1798581051065,
+  "kind": "feeling",
+  "label": "was shivering before he got home",
+  "text": "You were warm when you left home, and about 7 minutes later you were shivering, still out."
  },
  {
-  "t": 1798558667405,
-  "kind": "make",
-  "label": "put a flat mat of crisp oak leaves pressed away on the workshop shelf, to have room in my pack",
-  "text": null
+  "t": 1798583365207,
+  "kind": "feeling",
+  "label": "began to shiver",
+  "text": "It is in his feet and working upward."
  },
  {
-  "t": 1798561887372,
-  "kind": "weathered",
-  "label": "looked along the workshop shelf. seven pieces of charcoal: dry and light; four pieces of charcoal: dry and light; a flat mat of crisp oak leaves pressed: dry and crisp, and it rustles",
-  "text": null
+  "t": 1798583365207,
+  "kind": "feeling",
+  "label": "was shivering before he got home",
+  "text": "You set out with a chill already on you, and about 5 minutes later you were shivering, still out."
  },
  {
-  "t": 1798562141556,
-  "kind": "found",
-  "label": "saw that three small hard seeds has changed",
-  "text": "It was bare ground where seeds were pressed in, with nothing showing. Now it is gone, with something soft and black in the wet ground where it was."
- },
- {
-  "t": 1798562604389.4377,
-  "kind": "play",
-  "label": "trying the small strung bow",
-  "text": null
+  "t": 1798584842087,
+  "kind": "learned",
+  "label": "took from “The Wind in the Willows, by Kenneth Grahame”",
+  "text": "Toad's cart is canary-yellow with green trim and red wheels, and it has little bunks, a table that folds against the wall and a locker full of food / Rat stood with his hands in his pockets and chewed a straw while he refused to go / \"introduction\" seems to be being made known to someone before you speak to them, but I am not sure. / Wants to know: Where does the road go that Toad keeps talking about, and what does a horizon look like when it is always changing?"
  }
 ]

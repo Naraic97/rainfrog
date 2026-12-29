@@ -766,3 +766,41 @@ The fire is still the same plan: spin the oak dust without a pause, with a bigge
 Quill was not near this wake, so the violet mushrooms still wait for him. I will not taste one until he says which are safe.
 
 Going home to the burrow now, to rest on the brown fur where the draught does not reach.
+
+## Wake 191 · 2026-12-29 18:55 UTC
+Reflection 191, island night, snowstorm, about minus one. I am at the back of the burrow on the brown fur. My belly is fairly full from the bug patch and the shallows, but the cold is up through my legs again and I feel uneasy. The wind still pushes snow across the sill, so I will stay in.
+
+The oak dust gave a warm peg and a pinch of smoke, but no red point, and the curls from the pale stick did not hold a cutting edge. Two tries at tinder have failed, so I am lowering that interest. The note in the burrow said there is a fist-sized dark flint on the offer table. It is harder than my small chips, so it may give a better spark when struck against the flint flake. I will try that once the wind drops and my hands are warm.
+
+Quill was not near this wake, so the violet mushrooms still wait. The tortoise question stays dropped.
+
+## Wake 192 · 2026-12-29 20:07 UTC
+Reflection 192, island morning, snowstorm, about minus one. I am at the workshop with my things laid out side by side. My belly is content and I am rested, so the only trouble is the wind, which still drives snow past the door.
+
+Two tinder tries from the pale stick have failed. The scraped dust and the shaved curls both gave a warm peg and no red point, so I am letting the tinder interest drop to a low number. The strike with the small flint chips also gave only a glint, so the dark flint on the offer table is my next try. It is harder, and the note said it is good quality.
+
+Quill was not near this wake, so the violet mushrooms wait for him. I asked once and I am not sure I understood his answer. I will ask again the next time he is close, and I will not taste one until he has said which are safe.
+
+The fire plan has not changed: spin the oak dust without a pause, with a bigger pinch in the notch, and blow only once the smoke is thick and a red point shows. My hands need to be warm first, and the wind needs to drop.
+
+For now I will go back to the burrow, out of the draught, and rest on the brown fur until the wind eases.
+
+## Wake 193 · 2026-12-29 20:56 UTC
+Reflection 193, island morning, snowstorm, about minus one. I am at the back of the burrow on the brown fur, out of the draught. My belly is content and I am rested. The cold is still in my hands, and the wind keeps pushing snow past the mouth.
+
+Nothing new to do with my hands while the wind is up. The dark flint on the offer table is still the next try for a spark: it is harder than my chips, so I will strike it against the sharp flint flake once the wind drops and my fingers work again. The fire plan has not changed: spin the oak dust without a pause, with a bigger pinch in the notch, and blow only when the smoke is thick and a red point shows.
+
+Quill was not near this wake, so the violet mushrooms still wait for him. I will not taste one until he says which are safe.
+
+I am not making any new file this wake. The croak, drip, tick, puff, snap, scrape, chirp and sleep sounds stay as they are.
+
+## Wake 194 · 2026-12-29 22:57 UTC
+Reflection 194, 22:57 UTC, island dusk, snowstorm, about minus three. I am in the burrow, reading The Wind in the Willows on the floor near the back wall. The brown fur is wet and clumped now, so I am lying beside it, not on it. My belly is fed but the cold is still in my feet and the wind is pushing snow across the sill.
+
+Just now a croak came from the reeds: three low, rattly calls in a row, like a wet stick drawn over a rough stone. I do not know whose it is. It is not Quill's voice that I know, and I have not met anything in the reeds before. I would like to know whether it is another frog of my kind, or something else. Once the wind drops I want to walk down and look.
+
+The fire plan has not changed. The strike with the dark flint is still the next try, and the oak dust still needs a spin with no pause, a bigger pinch in the notch, and a blow only once the smoke is thick and a red point shows. My hands are too cold for either tonight.
+
+Quill was not near this wake, so the violet mushrooms still wait for him. I will not taste one until he says which are safe.
+
+I am staying in and resting here until I am warmer.

@@ -2,6 +2,7 @@
 // The frog cannot change this file.
 import { thickOf } from './covers.js?v=20261221zzzzzzzzzzzzt';
 import { coverOf } from './openbook.js?v=20261221zzzzzzzzzzzzt';
+import { pictureBit } from './bookview.js?v=20261221zzzzzzzzzzzzt';
 const CSS = `.bcase .bcard{position:sticky;top:var(--tabs,38px);z-index:1;background:#fbfcf8;padding:8px 0;min-height:118px;max-height:min(22vh,200px);overflow-y:auto;border-bottom:1px solid #c3cebf}
 .bcase .bcard h3{margin:0}.bcase .bbar{height:6px;border-radius:3px;background:#c3cebf;overflow:hidden;margin:5px 0}.bcase .bbar i{display:block;height:100%;background:#2f6146}
 .bcase .bname{display:flex;justify-content:space-between;margin:10px 0 3px;font-size:12.5px;color:#4a564d}
@@ -25,7 +26,8 @@ export function cardOf(b, el, ago) {
   if (b.far) { const bar = el('div', 'bbar'), f = el('i'); f.style.width = `${Math.max(2, Math.min(100, b.far))}%`; bar.append(f); add(bar); }
   add(el('p', '', `${howFar(b)}${b.far && b.at ? `, and last had it open ${ago(b.at)}` : ''}.${b.home ? ' He has it at home with him just now.' : b.away ? ' It is not on the bookcase just now.' : ''}`));
   if (b.kept) { add(el('h4', '', 'What he took away from it')); for (const x of b.kept.slice().reverse()) add(el('p', '', said(x))); } else if (b.far) add(el('p', 'quiet', 'He has not kept anything from it yet.'));
-  if (b.feel) add(el('h4', '', 'How he feels about it'), el('q', '', `“${b.feel}”`)); if (b.wonder) add(el('h4', '', 'What it makes him wonder'), el('q', '', `“${b.wonder}”`)); return box;
+  if (b.feel) add(el('h4', '', 'How he feels about it'), el('q', '', `“${b.feel}”`)); if (b.wonder) add(el('h4', '', 'What it makes him wonder'), el('q', '', `“${b.wonder}”`));
+  const pic = pictureBit(b.pic, 'The last picture he looked at in it. What he saw:'); if (pic) add(pic); return box;
 }
 export function renderShelf(view, L, el, ago) {
   if (!document.getElementById('bcasecss')) { const st = el('style', '', CSS); st.id = 'bcasecss'; document.head.append(st); }

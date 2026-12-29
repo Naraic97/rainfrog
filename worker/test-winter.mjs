@@ -90,3 +90,10 @@ test('reserve counts only real owned supplies; hungry frog consumes actual food,
   assert.equal(ate.m.events.at(-1).kind,'snack');
   const outside={...sim,pos:snowySpot()}; assert.equal(winter.reserveStep(outside,m,now).sim,outside);
 });
+
+test('winter idle choices avoid dry bedding without suppressing explicit bedding care', () => {
+  const sim = {...body(life.HOME), indoors:{damp:false, bed:'oak leaves'}, chill:49, warmTo:52};
+  assert.equal(life.stayPlan(sim,'bed',true).what,'sit');
+  assert.equal(life.stayPlan(sim,'bed',false).what,'bed');
+  for(let i=0;i<20;i++) assert.notEqual(life.quietChoice({...sim,seed:i}),'bed');
+});

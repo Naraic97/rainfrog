@@ -1361,7 +1361,7 @@ function doorDescription(s) {
 export function stayPlan(s, what, idle = false, put = false) {
   const I = s.indoors || {}, chill = Number.isFinite(s.chill) ? s.chill : 70, G = guestIn(s, s.t);
   if (G && what === 'door') what = 'watchin'; // somebody is sitting there
-  if (what === 'bed' && I.damp === false) what = idle ? 'sit' : I.lap ? 'turn' : 'sit';
+  if (what === 'bed' && idle && I.damp === false) what = 'sit'; // an explicit bedding task is still real handwork
   if (what === 'pack' && !(I.pack || []).length && !put) what = 'sit';
   if (what === 'book' && !I.book) what = I.read ? 'think' : 'sit'; // there is no book in there with him, or his eyes are tired of print
   if (what === 'think' && idle && !I.read) what = 'sit';

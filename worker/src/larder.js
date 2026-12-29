@@ -11,6 +11,9 @@ const H = 3600_000, r2 = (v) => Math.round(v * 100) / 100, d2 = (a, b) => Math.h
 export const MOST = 4; // things that go into one pot
 const NOTFOOD = /\b(wing case|shells?$|cups?|husks?|stones?|cinder)\b/i, LID = /\b(leaf|leaves|bark|hide|skin|cloth|leather|slate|slabs?|stones?|lids?|wood|clay|tiles?|dish|plate|saucer)\b/i, HARD = /\b(slate|slabs?|stones?|clay|tiles?|dish|plate|saucer|fired)\b/i;
 export const isFood = (i) => !!i && !i.brew && !i.sea && !i.holds && !i.art && !NOTFOOD.test(i.name || '') && (['food', 'seed'].includes(kindOf(i.name).id) || !!i.cooked || !!i.fungus || /\bpips?\b/i.test(i.name || ''));
+// what somebody gave him is his, and no mouse has it, though it is good to eat: not from where it lies, and not out of a pot
+export const isGift = (i) => !!i && (['visitor', 'quill'].includes(i.from) || ['you', 'quill'].includes((i.src || {}).by));
+const mousy = (i) => isFood(i) && !isGift(i);
 export const isPot = (i) => !!i && POT.test(i.name || '') && !i.brew && !i.sea && !i.cooked && !/\b(drums?|snail|acorn|crushed)\b/i.test(i.name || '') && !FLAT.test(i.name || '') && !['food', 'seed'].includes(kindOf(i.name).id) || (!!i && /\bbasket\b/i.test(i.name || '') && !/\btrap\b/i.test(i.name || ''));
 // anything else small enough to go down into a pot: charcoal, shells, feathers, chips of flint, clay, sand. Not what is alight, or wet stuff in a pot of its own, nor what is long, wide or big
 const SMALL = /\b(charcoal|coals?|ash|ashes|cinders?|shells?|feathers?|down|fluff|fur|wool|hair|chips?|flakes?|splinters?|shavings?|tinder|flints?|pebbles?|stones?|beads?|rings?|clay|sand|salt|earth|mud|lime|ochre|chalk|resin|pitch|wax|gum|moss|lichen|petals?|leaves|leaf|bark|cones?|acorns?|nuts?|hazelnuts?|bones?|teeth|tooth|claws?|scales?|pellets?|thread|twine|cord|string|scraps?|bits?|crumbs?|powder|dust|pigment|spring|button|coins?|needles?|awl|hooks?|glass|knobs?|lumps?)\b/i;
@@ -57,19 +60,19 @@ const night = (now) => life.daylight(now) < 0.35;
 const safeSpot = (m, i) => ['puddle', 'pond', 'shallows', 'stream', 'marsh', 'lake'].includes(i.place) || (m.fires || []).some((f) => alight(f) && d2(f, i) < 2.6);
 // everything to eat that is lying anywhere but on his back
 function stores(m, now) {
-  const S = life.PLACES.workshop, L = [], add = (i, list, at) => { if (i.wild || i.gone || i.caught || i.bait || now - (i.leftAt || i.at || now) < 5 * H) return; if (i.holds ? i.holds.some((x) => !x.gone && isFood(x)) : isFood(i) && !bad(i)) L.push({ i, list, at }); };
+  const S = life.PLACES.workshop, L = [], add = (i, list, at) => { if (i.wild || i.gone || i.caught || i.bait || now - (i.leftAt || i.at || now) < 5 * H) return; if (i.holds ? i.holds.some((x) => !x.gone && mousy(x)) : mousy(i) && !bad(i)) L.push({ i, list, at }); };
   for (const i of m.out || []) if (Number.isFinite(i.x) && !safeSpot(m, i)) add(i, 'out', i); for (const i of (m.workshop || {}).items || []) if (['shelf', 'bench'].includes(i.where)) add(i, 'shed', S); return L;
 }
 const change = (m, s, f) => (s.list === 'out' ? { ...m, out: m.out.map((i) => (i.id === s.i.id ? f(i) : i)) } : { ...m, workshop: { ...m.workshop, items: m.workshop.items.map((i) => (i.id === s.i.id ? f(i) : i)) } });
 function mouseComes(sim, m, now, dt, rnd) {
-  const p = life.pose(sim, now), k = m.mice || {}, L = stores(m, now).filter((s) => p.sleeping || d2(p, s.at) > 4), smell = L.reduce((a, { i }) => a + (i.holds || [i]).filter(isFood).reduce((b, x) => b + (x.cooked || FISHY.test(x.name) ? 1.6 : 1), 0) * (i.lid ? 0.75 : 1), 0);
+  const p = life.pose(sim, now), k = m.mice || {}, L = stores(m, now).filter((s) => p.sleeping || d2(p, s.at) > 4), smell = L.reduce((a, { i }) => a + (i.holds || [i]).filter(mousy).reduce((b, x) => b + (x.cooked || FISHY.test(x.name) ? 1.6 : 1), 0) * (i.lid ? 0.75 : 1), 0);
   if (!L.length || smell < (m.cookedAt ? 1.4 : 3) || now - (k.last || 0) < 4 * H) return m; const o = owlAt(now, sim.seed || 1337, m.trees || {});
   if (rnd() > dt * 0.05 * Math.min(6, smell) * (night(now) ? 1.6 : 0.6) * (o && o.perched ? 0.3 : 1)) return m;
   const s = L[Math.floor(rnd() * L.length)], mark = (took) => ({ ...k, last: now, n: (k.n || 0) + (took ? 1 : 0), ...(took && plantable(took) && !bad(took) ? { hid: [...(k.hid || []), { at: now, ...loose(took) }].slice(-3) } : {}) });
   if (!s.i.holds) return { ...change(m, s, (i) => ({ ...i, gone: now })), mice: mark(s.i) };
   if (s.i.lid && hard(s.i.lid)) return { ...change(m, s, (i) => ({ ...i, tried: now })), mice: mark(null) };
   if (s.i.lid && !s.i.gnawed) return { ...change(m, s, (i) => ({ ...i, gnawed: now })), mice: mark(null) };
-  const x = s.i.holds.find((y) => !y.gone && !bad(y) && isFood(y)); if (!x) return m; return { ...change(m, s, (i) => ({ ...i, holds: i.holds.map((y) => (y === x ? { ...y, gone: now } : y)) })), mice: mark(x) };
+  const x = s.i.holds.find((y) => !y.gone && !bad(y) && mousy(y)); if (!x) return m; return { ...change(m, s, (i) => ({ ...i, holds: i.holds.map((y) => (y === x ? { ...y, gone: now } : y)) })), mice: mark(x) };
 }
 const hit = (i) => !!i.gone || !!i.tried || (i.holds || []).some((x) => x.gone);
 // he is there and looks: what is gone is gone, and what is left of it is on the ground

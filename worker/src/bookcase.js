@@ -40,7 +40,7 @@ export function caseLine(m) {
 }
 // for the page: every book of his own, what sort it is, how far he is with it and what he has from it, and the shelf it stands on (`shelf` and `n`, from the bottom left). The cafe's own come after them
 const COMES = new Set(ARRIVALS.map((a) => bookIn(a)).filter(Boolean).map((b) => String(b.id))); // one that is to come in the night, or has, is his, and not shown twice
-const tookOf = (r) => ({ ...((r.kept || []).length ? { kept: r.kept.slice(-5) } : {}), ...(r.feel ? { feel: r.feel } : {}), ...(r.wonder ? { wonder: r.wonder } : {}) });
+const tookOf = (r) => ({ ...((r.kept || []).length ? { kept: r.kept.slice(-5) } : {}), ...(r.feel ? { feel: r.feel } : {}), ...(r.wonder ? { wonder: r.wonder } : {}), ...(r.pic ? { pic: r.pic } : {}) });
 export const cafePublic = (m) => { const R = m.reading || {}; return SHELF.filter((b) => !COMES.has(String(b.id))).map((b) => { const r = R[b.id]; return { id: String(b.id), title: b.title, by: b.by, ...(r ? { far: r.done ? 100 : r.far || 1, at: r.at, ...tookOf(r) } : {}), ...((m.pack || []).concat(m.out || []).some((o) => o.loan && !o.loan.own && bookIn(o) === b) ? { home: true } : {}) }; }); };
 export function casePublic(m) {
   const P = shelves(m.out), N = m.caseNames || [], all = [...(m.out || []), ...(m.pack || []), ...((m.workshop && m.workshop.items) || [])].filter((i) => bookIn(i) && !notHis(i)), R = m.reading || {};
