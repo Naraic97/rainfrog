@@ -36,7 +36,7 @@ test('on the ledge it is by the back wall as well, and that counts as done', asy
 });
 test('sticks go with sticks and charcoal with charcoal, in one place, and each is still itself', async () => {
   const full = [...stones([1, 2, 3, 4, 5, 6, 8, 9, 10, 12]), at('p31', 'a small piece of charcoal', 0), at('p32', 'three pieces of charcoal', 11), at('p33', 'a stiff grey stick', 7)];
-  assert.deepEqual(B.roomIn(full, []), { ledge: 0, floor: 0 }); assert.match(brain.homeLine({ out: full }), /charcoal in 2 places/);
+  assert.deepEqual(B.roomIn(full, []), { ledge: 0, floor: 0, stores: 0 }); assert.match(brain.homeLine({ out: full }), /charcoal in 2 places/);
   const m = await put({ out: full, pack: [{ id: 'p9', name: 'four loose sticks', at: T, uses: 0 }] }, 'p9 | the floor of the burrow | dry\np32 | the ledge | with the other'); assert.equal(m.pack.length, 0);
   const piles = P.homePiles(m.out); assert.equal(piles.get('p9'), piles.get('p33')); assert.ok(piles.get('p9')); assert.equal(piles.get('p31'), piles.get('p32')); assert.equal(B.roomIn(m.out, []).floor, 1);
   const shown = brain.publicState(sim(), m, T).out; assert.equal(shown.find((o) => o.id === 'p32').pile, piles.get('p31')); assert.ok(!/charcoal in/.test(brain.homeLine(m)));

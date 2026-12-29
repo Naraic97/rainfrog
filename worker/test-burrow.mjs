@@ -22,8 +22,8 @@ test('an ambiguous sheltered back-wall placement uses the ledge without ignoring
   assert.equal(B.spotIn('floor', stick, [...fiveLedge, ...fullFloor], []), null);
   assert.equal(B.whereIn(B.spotIn('back', stick, fullLedge, [])), 'floor');
   assert.equal(B.spotIn('back', stick, [...fullLedge, ...fullFloor], []), null);
-  assert.deepEqual(B.roomIn([...fiveLedge, ...fullFloor], []), { ledge: 2, floor: 0 });
-  assert.deepEqual(B.roomIn([...fiveLedge, { ...stock(5), gone: true }], [{ ...stock(6), dismantleAt: T }]), { ledge: 2, floor: 6 });
+  assert.deepEqual(B.roomIn([...fiveLedge, ...fullFloor], []), { ledge: 2, floor: 0, stores: 0 });
+  assert.deepEqual(B.roomIn([...fiveLedge, { ...stock(5), gone: true }], [{ ...stock(6), dismantleAt: T }]), { ledge: 2, floor: 6, stores: 0 });
   const r = putAway({ puts: [], thought: '', intents: [{ a: 'stay', said: 'setting the grey stick by the back wall' }] }, { pack: [stick] });
   assert.equal(r.puts[0].where, 'by the back wall of the burrow');
 });

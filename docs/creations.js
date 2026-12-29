@@ -265,6 +265,7 @@ export function makeCreations(scene) {
 
   function sync(list) {
     const ids = new Set();
+    holds = new Map((Array.isArray(list) ? list : []).filter((c) => c && c.pile).map((c) => [c.id, c.pile]));
     for (const c of Array.isArray(list) ? list : []) {
       if (!c || !BUILD[c.kind] || !Number.isFinite(c.x) || !Number.isFinite(c.z)) continue;
       ids.add(c.id);
@@ -295,7 +296,8 @@ export function makeCreations(scene) {
     tidyHome();
   }
   // what stands in his home keeps off the walls and off what stands next to it
-  const tidyHome = () => settleIn(THREE, [...[...items.values()].map((i) => i.g), ...[...small.values()].filter((s) => !s.laid).map((s) => s.g)]);
+  let holds = new Map();
+  const tidyHome = () => { for (const [id, i] of items) i.g.userData.pile = holds.get(id); settleIn(THREE, [...[...items.values()].map((i) => i.g), ...[...small.values()].filter((s) => !s.laid).map((s) => s.g)]); };
 
   const BUILD_MS = 14000;
   const ease = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
@@ -421,7 +423,7 @@ export function makeCreations(scene) {
       if (!o || !Number.isFinite(o.x) || !Number.isFinite(o.z) || shelved(o)) continue;
       ids.add(o.id);
       const had = small.get(o.id);
-      if (had && had.sig === `${sig(o)}|${onHeap}|${inRing}|${o.pile || ''}`) continue;
+      if (had && had.sig === `${sig(o)}|${onHeap}|${inRing}|${o.pile || ''}${o.holder || ''}`) continue;
       if (had) scene.remove(had.g);
       let g; try { g = smallThing(o); } catch { g = smallThing({ ...o, model: null, art: null }); } // one bad drawing gets a plain shape, and never stops the rest
       const homeItem = o.home && Math.hypot(o.x - HOME.x, o.z - HOME.z) < HOME.r, homeY = homeItem ? Math.max(0.05, Number(o.y) || 0) : Number(o.y);
@@ -430,7 +432,7 @@ export function makeCreations(scene) {
       if (o.laid && canLay(o)) { g = laidOut(THREE, o); g.position.set(o.x, heightAt(HOME.x, HOME.z) + HOME.lift + 0.035 + Math.max(0, Number(o.y) - 0.05), o.z); g.rotation.y = Math.atan2(HOME.x - o.x, HOME.z - o.z); laid = g.userData.top; }
       else if (o.laid) { const turn = g.rotation.clone(); g.rotation.set(0, 0, 0); const size = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()), wide = Math.min(3, Math.max(1, (/\b(mat|blanket|hide|pelt|bed|bedding)\b/i.test(o.name || '') ? 1.75 : inRing ? 0.62 : /\bheap of\b.*\bfur$/i.test(o.name || '') ? 1.15 : /\bfur$/i.test(o.name || '') ? 1.05 : 1.1) / (Math.max(size.x, size.z) || 1))); g.scale.x *= wide; g.scale.z *= wide; g.scale.y *= Math.min(1, 0.12 / (size.y || 1)); g.rotation.copy(turn); g.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(g), floor = heightAt(HOME.x, HOME.z) + HOME.lift + Number(o.y); g.position.y += floor - box.min.y - 0.01; laid = Math.max(0.02, box.max.y - box.min.y + Number(o.y) - 0.04); } // laid to lie on: spread out and pressed flat
       if (onHeap) { g.position.y += onHeap; if (laid) laid += onHeap; }
-      scene.add(g); if (o.pile) g.userData.pile = o.pile; small.set(o.id, { g, sig: `${sig(o)}|${onHeap}|${inRing}|${o.pile || ''}`, laid });
+      scene.add(g); if (o.pile) g.userData.pile = o.pile; if (o.holder) g.userData.holder = 1; small.set(o.id, { g, sig: `${sig(o)}|${onHeap}|${inRing}|${o.pile || ''}${o.holder || ''}`, laid });
     }
     for (const [id, x] of small) if (!ids.has(id)) { scene.remove(x.g); small.delete(id); }
     tidyHome();

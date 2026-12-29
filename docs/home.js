@@ -14,7 +14,7 @@ const LEDGE_IN = HOME.r - 0.78, LEDGE_OUT = HOME.r - 0.24, LEDGE_HEIGHT = 0.42, 
 // what is next to it. Only on the page, and only by a hand's breadth: where he put it stays as it was
 export function settleIn(THREE, groups) {
   const base = heightAt(HOME.x, HOME.z) + HOME.lift, v = new THREE.Vector3(), m4 = new THREE.Matrix4(), on = [], piles = new Map(), back = Math.atan2(HOME.ox, HOME.oz), turn = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-  for (const g of groups) {
+  for (const g of [...groups].sort((a, b) => (b.userData.holder || 0) - (a.userData.holder || 0))) { // what other things are kept in goes at the bottom
     const p = g.position; if (Math.hypot(p.x - HOME.x, p.z - HOME.z) > HOME.r - 0.2 || p.y < base - 0.1) continue;
     if (!g.userData.put) {
       const r = Math.hypot(p.x - HOME.x, p.z - HOME.z), a = Math.atan2(p.x - HOME.x, p.z - HOME.z), up = p.y - base > 0.3; if (r < 0.9) { g.userData.put = { free: true }; continue; }
