@@ -1,16 +1,16 @@
 {
- "t": 1798498182971,
+ "t": 1798503631999,
  "pos": {
-  "x": 6.240275607250136,
-  "z": -5.201721847650401
+  "x": -11.56,
+  "z": 3.23
  },
- "yaw": -0.875916947170317,
+ "yaw": -1.1604991811485852,
  "needs": {
-  "belly": 70.4521251575383,
-  "rest": 72.67530539403958,
-  "social": 29.356656584034887,
-  "curiosity": 96.36945555555549,
-  "comfort": 99.14343157552084
+  "belly": 57.99050246909503,
+  "rest": 94.49060226625477,
+  "social": 47.22302848652872,
+  "curiosity": 100,
+  "comfort": 100
  },
  "cooldowns": {
   "berrybush:pick": 1798412902988.2808,
@@ -20,7 +20,7 @@
   "wander": 1798457767455.6372,
   "think": 1798490788847.5857,
   "workshop:workbench": 1798480082855.374,
-  "bugpatch:feed": 1798490223450.1638,
+  "bugpatch:feed": 1798503784989.32,
   "cafe:browse": 1798363176583.126,
   "greet:v332985": 1798130866265.7139,
   "greet:quill": 1798165328937.4507,
@@ -44,7 +44,7 @@
   "nook:readbook": 1798366431566.6868,
   "stray:southwest": 1798710586454.0747,
   "shore:comb": 1798224939942.2556,
-  "burrow:in": 1798499271818.1562,
+  "burrow:in": 1798503993676,
   "greet:v333011": 1798271519456.5881,
   "stray:northeast": 1798813133516.05,
   "greet:v333018": 1798312469179.4229,
@@ -71,10 +71,6 @@
  "queue": [
   {
    "a": "use",
-   "place": "bugpatch"
-  },
-  {
-   "a": "use",
    "place": "burrow"
   },
   {
@@ -82,110 +78,99 @@
    "minutes": 2
   },
   {
-   "a": "think",
-   "text": "I will rest on the oak leaves until I am warm, then look at the charcoal and the high rocks."
+   "a": "say",
+   "text": "Quill, it's Mizzle. Is the fire warm enough to find you by?"
+  },
+  {
+   "a": "go",
+   "place": "wood"
   }
  ],
  "recent": [
-  "use:heath",
-  "greet",
-  "greet",
   "go",
-  "use:mailbox",
-  "use:shallows",
   "go",
-  "use:bugpatch"
+  "go",
+  "go",
+  "go",
+  "go",
+  "go",
+  "go"
  ],
  "act": {
-  "kind": "use",
-  "place": "bugpatch",
+  "kind": "stay",
+  "place": "burrow",
   "segs": [
    {
     "k": "walk",
-    "start": 1798497771818.1562,
-    "end": 1798497772818.1562,
+    "start": 1798503109133,
+    "end": 1798503123738.5435,
     "from": {
+     "x": -11.56,
+     "z": 3.23
+    },
+    "to": {
+     "x": 4.511980992842564,
+     "z": -3.7610630657697697
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798503123738.5435,
+    "end": 1798503125155.2102,
+    "from": {
+     "x": 4.511980992842564,
+     "z": -3.7610630657697697
+    },
+    "to": {
+     "x": 5.817803590394952,
+     "z": -4.849560812079579
+    }
+   },
+   {
+    "k": "walk",
+    "start": 1798503125155.2102,
+    "end": 1798503126155.2102,
+    "from": {
+     "x": 5.817803590394952,
+     "z": -4.849560812079579
+    },
+    "to": {
      "x": 6.240275607250136,
      "z": -5.201721847650401
-    },
-    "to": {
-     "x": 5.817803590394952,
-     "z": -4.849560812079579
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798497772818.1562,
-    "end": 1798497774234.823,
-    "from": {
-     "x": 5.817803590394952,
-     "z": -4.849560812079579
-    },
-    "to": {
-     "x": 4.511980992842564,
-     "z": -3.7610630657697697
-    }
-   },
-   {
-    "k": "walk",
-    "start": 1798497774234.823,
-    "end": 1798497784989.32,
-    "from": {
-     "x": 4.511980992842564,
-     "z": -3.7610630657697697
-    },
-    "to": {
-     "name": "the bug patch",
-     "x": -4.2,
-     "z": 5.76,
-     "uses": {
-      "feed": {
-       "doing": "eating at the bug patch",
-       "minutes": 10,
-       "cooldown": 90,
-       "restores": {
-        "belly": 45
-       }
-      }
-     }
     }
    },
    {
     "k": "do",
-    "start": 1798497784989.32,
-    "end": 1798498384989.32,
+    "start": 1798503126155.2102,
+    "end": 1798503846155.2102,
     "at": {
-     "name": "the bug patch",
-     "x": -4.2,
-     "z": 5.76,
-     "uses": {
-      "feed": {
-       "doing": "eating at the bug patch",
-       "minutes": 10,
-       "cooldown": 90,
-       "restores": {
-        "belly": 45
-       }
-      }
-     }
+     "x": 6.240275607250136,
+     "z": -5.201721847650401
     },
-    "planned": 600000,
-    "use": "feed",
-    "place": "bugpatch",
-    "doing": "eating at the bug patch, crunching small beetles",
-    "bugs": "beetles",
+    "planned": 720000,
+    "use": "stay",
+    "what": "bed",
+    "place": "burrow",
+    "doing": "turning over the flat mat of crisp oak leaves pressed where he sleeps",
+    "face": {
+     "x": 7.22,
+     "z": -6.02,
+     "y": 0.06
+    },
     "restores": {
-     "belly": 45
+     "comfort": 15,
+     "curiosity": 7.5
     },
-    "cooldownKey": "bugpatch:feed",
-    "cooldownMs": 5400000
+    "cooldownKey": "burrow:in",
+    "cooldownMs": 1500000
    }
   ],
-  "start": 1798497771818.1562,
-  "end": 1798498384989.32,
+  "start": 1798503109133,
+  "end": 1798503846155.2102,
   "intent": {
-   "a": "use",
-   "place": "bugpatch"
+   "a": "stay",
+   "what": "bed",
+   "said": "keep my feet on the dry oak leaves and watch the mouth of the burrow for the wind to ease"
   }
  },
  "seed": 1337,
@@ -199,13 +184,13 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798498006410,
+  "at": 1798503611526,
   "kind": "storm",
   "code": 95,
-  "tempC": -1.1,
-  "rainMm": 7.51,
-  "windKmh": 34,
-  "windFrom": 164,
+  "tempC": -0.9,
+  "rainMm": 7.95,
+  "windKmh": 40,
+  "windFrom": 184,
   "cloud": 100,
   "day": false,
   "humidity": 99,
@@ -242,7 +227,7 @@
    "z": -11.681,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798498129490,
+   "watered": 1798503611526,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -638,14 +623,14 @@
    "z": 5.26,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798498129490,
+   "watered": 1798503611526,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 137.6494053918723,
+   "grown": 138.47170379072332,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798498129490,
+   "grownAt": 1798503611526,
    "sawLook": "a small bush of thin upright shoots, too young to spare more than one or two",
    "bitten": 2
   },
@@ -1773,14 +1758,14 @@
    "z": 5.56,
    "at": 1798485273557,
    "madeAt": 1798485273557,
-   "watered": 1798498129490,
+   "watered": 1798503611526,
    "near": "the puddle",
    "from": "o121",
    "species": "elder",
    "grown": 0,
    "sodden": true,
-   "bog": 3.571092499999999,
-   "grownAt": 1798498129490,
+   "bog": 5.093880277777777,
+   "grownAt": 1798503611526,
    "cond": "ok",
    "sawLook": "bare ground where seeds were pressed in, with nothing showing"
   }
@@ -1999,14 +1984,14 @@
    "own": true
   },
   "doing": {
-   "kind": "doze",
-   "where": "den",
-   "x": -7.04,
-   "z": -25.87,
-   "start": 1798496728236,
-   "end": 1798498553508.721,
-   "mode": "sleep",
-   "label": "dozing in his den with one ear up"
+   "kind": "follow",
+   "where": "marsh",
+   "x": 2,
+   "z": 23.09,
+   "start": 1798503417592,
+   "end": 1798504218135.5237,
+   "mode": "sniff",
+   "label": "following a smell"
   }
  },
  "ate": [
@@ -2018,7 +2003,7 @@
   "bugpatch"
  ],
  "fireAt": null,
- "chill": 44,
+ "chill": 55,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -2031,7 +2016,7 @@
   "heath",
   "lake"
  ],
- "strain": 40,
+ "strain": 20,
  "walls": [
   {
    "x": -4.16,
@@ -2081,10 +2066,10 @@
   "snail": 37
  },
  "stray": null,
- "rainAt": 1798498069045,
+ "rainAt": 1798503417592,
  "lastBugs": "worms",
  "felt": {
-  "at": 1798493525540,
+  "at": 1798502969621,
   "words": [
    "uneasy"
   ]
@@ -2092,7 +2077,6 @@
  "bookRest": 0,
  "indoors": {
   "pack": [
-   "p107",
    "p108"
   ],
   "bed": "the flat mat of crisp oak leaves pressed",
@@ -2105,10 +2089,10 @@
  },
  "spaced": 1,
  "trod": {
-  "0,-1": 1798497771818.1562,
-  "-2,0": 1798493589895.5676,
+  "0,-1": 1798502906794.3472,
+  "-2,0": 1798503109133,
   "1,-2": 1798496659552.5383,
-  "-1,0": 1798484823450.1638,
+  "-1,0": 1798498384989.32,
   "-1,-2": 1798495680020.539,
   "0,0": 1798474084726.3967,
   "1,-1": 1798488988847.5857,
@@ -2124,7 +2108,7 @@
   "0,-2": 1798451589544.9578,
   "3,0": 1798387723615.7244,
   "-1,-1": 1798422975638.636,
-  "-1,-3": 1798432521851.3254,
+  "-1,-3": 1798502776304.8762,
   "-2,-4": 1798392379084.597,
   "-4,-1": 1798472875915.989,
   "-5,-1": 1798473153541.5198,
@@ -2242,7 +2226,7 @@
   {
    "key": "warmth in the burrow",
    "name": "warmth in the burrow",
-   "xp": 60,
+   "xp": 64,
    "level": 3
   },
   {
@@ -2360,5 +2344,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798498191202
+ "plannedAt": 1798503642500
 }

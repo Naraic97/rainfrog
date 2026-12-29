@@ -4,16 +4,12 @@
    "key": "charcoal",
    "name": "charcoal",
    "strength": 3,
-   "why": "which pieces stay dry and which take fire; one dry piece is kept apart and the six wet ones are drying on the shelf",
+   "why": "which pieces stay dry and which take fire; six wet pieces still drying, one dry one kept apart",
    "first": 113,
    "firstAt": "2026-12-24 14:03 UTC",
-   "last": 181,
-   "mentions": 45,
+   "last": 182,
+   "mentions": 46,
    "history": [
-    [
-     118,
-     3
-    ],
     [
      119,
      3
@@ -169,6 +165,10 @@
     [
      181,
      3
+    ],
+    [
+     182,
+     3
     ]
    ]
   },
@@ -264,11 +264,11 @@
    "key": "higher ground to the west",
    "name": "higher ground to the west",
    "strength": 2,
-   "why": "I want to see the whole island from a bigger hill; I have not walked past the high rocks yet",
+   "why": "I want to see the whole island from a bigger hill; the high rocks are still between me and it",
    "first": 171,
    "firstAt": "2026-12-28 06:46 UTC",
-   "last": 181,
-   "mentions": 13,
+   "last": 182,
+   "mentions": 14,
    "history": [
     [
      171,
@@ -321,6 +321,10 @@
     [
      181,
      2
+    ],
+    [
+     182,
+     2
     ]
    ]
   },
@@ -331,13 +335,9 @@
    "why": "four flames so far, all from the notch; the blow on a red point is still untried",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 181,
-   "mentions": 47,
+   "last": 182,
+   "mentions": 48,
    "history": [
-    [
-     141,
-     4
-    ],
     [
      142,
      4
@@ -492,6 +492,182 @@
     ],
     [
      181,
+     2
+    ],
+    [
+     182,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "violet mushrooms",
+   "name": "violet mushrooms",
+   "strength": 2,
+   "why": "waiting for Quill to say which are safe",
+   "first": 117,
+   "firstAt": "2026-12-24 20:23 UTC",
+   "last": 182,
+   "mentions": 55,
+   "history": [
+    [
+     132,
+     2
+    ],
+    [
+     133,
+     2
+    ],
+    [
+     134,
+     2
+    ],
+    [
+     135,
+     2
+    ],
+    [
+     136,
+     2
+    ],
+    [
+     137,
+     2
+    ],
+    [
+     138,
+     2
+    ],
+    [
+     139,
+     2
+    ],
+    [
+     140,
+     2
+    ],
+    [
+     141,
+     2
+    ],
+    [
+     142,
+     2
+    ],
+    [
+     143,
+     2
+    ],
+    [
+     145,
+     2
+    ],
+    [
+     146,
+     2
+    ],
+    [
+     147,
+     2
+    ],
+    [
+     148,
+     2
+    ],
+    [
+     149,
+     2
+    ],
+    [
+     150,
+     2
+    ],
+    [
+     151,
+     2
+    ],
+    [
+     153,
+     2
+    ],
+    [
+     154,
+     2
+    ],
+    [
+     156,
+     2
+    ],
+    [
+     157,
+     2
+    ],
+    [
+     158,
+     2
+    ],
+    [
+     159,
+     2
+    ],
+    [
+     160,
+     2
+    ],
+    [
+     161,
+     2
+    ],
+    [
+     162,
+     2
+    ],
+    [
+     164,
+     2
+    ],
+    [
+     165,
+     2
+    ],
+    [
+     166,
+     2
+    ],
+    [
+     167,
+     2
+    ],
+    [
+     168,
+     2
+    ],
+    [
+     171,
+     2
+    ],
+    [
+     172,
+     2
+    ],
+    [
+     175,
+     2
+    ],
+    [
+     176,
+     2
+    ],
+    [
+     180,
+     2
+    ],
+    [
+     181,
+     2
+    ],
+    [
+     182,
      2
     ]
    ]
@@ -656,178 +832,6 @@
     ],
     [
      177,
-     2
-    ],
-    [
-     180,
-     2
-    ],
-    [
-     181,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "violet mushrooms",
-   "name": "violet mushrooms",
-   "strength": 2,
-   "why": "waiting for Quill to say which are safe",
-   "first": 117,
-   "firstAt": "2026-12-24 20:23 UTC",
-   "last": 181,
-   "mentions": 54,
-   "history": [
-    [
-     131,
-     3
-    ],
-    [
-     132,
-     2
-    ],
-    [
-     133,
-     2
-    ],
-    [
-     134,
-     2
-    ],
-    [
-     135,
-     2
-    ],
-    [
-     136,
-     2
-    ],
-    [
-     137,
-     2
-    ],
-    [
-     138,
-     2
-    ],
-    [
-     139,
-     2
-    ],
-    [
-     140,
-     2
-    ],
-    [
-     141,
-     2
-    ],
-    [
-     142,
-     2
-    ],
-    [
-     143,
-     2
-    ],
-    [
-     145,
-     2
-    ],
-    [
-     146,
-     2
-    ],
-    [
-     147,
-     2
-    ],
-    [
-     148,
-     2
-    ],
-    [
-     149,
-     2
-    ],
-    [
-     150,
-     2
-    ],
-    [
-     151,
-     2
-    ],
-    [
-     153,
-     2
-    ],
-    [
-     154,
-     2
-    ],
-    [
-     156,
-     2
-    ],
-    [
-     157,
-     2
-    ],
-    [
-     158,
-     2
-    ],
-    [
-     159,
-     2
-    ],
-    [
-     160,
-     2
-    ],
-    [
-     161,
-     2
-    ],
-    [
-     162,
-     2
-    ],
-    [
-     164,
-     2
-    ],
-    [
-     165,
-     2
-    ],
-    [
-     166,
-     2
-    ],
-    [
-     167,
-     2
-    ],
-    [
-     168,
-     2
-    ],
-    [
-     171,
-     2
-    ],
-    [
-     172,
-     2
-    ],
-    [
-     175,
-     2
-    ],
-    [
-     176,
      2
     ],
     [
@@ -3296,16 +3300,12 @@
    "key": "hedgehogs",
    "name": "hedgehogs",
    "strength": 1,
-   "why": "one came by and I enjoyed its company; I still want to know how they live in the dark",
+   "why": "good company once; I still want to know how they live in the dark",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 181,
-   "mentions": 112,
+   "last": 182,
+   "mentions": 113,
    "history": [
-    [
-     134,
-     2
-    ],
     [
      135,
      2
@@ -3460,6 +3460,10 @@
     ],
     [
      181,
+     1
+    ],
+    [
+     182,
      1
     ]
    ]
@@ -5305,12 +5309,12 @@
   {
    "text": "Blow gently on a red point of the pegged dust while it is still lit.",
    "first": 178,
-   "last": 181
+   "last": 182
   },
   {
    "text": "Walk west past the high rocks and see whether the ground keeps climbing.",
    "first": 172,
-   "last": 181
+   "last": 182
   }
  ],
  "pastWants": [

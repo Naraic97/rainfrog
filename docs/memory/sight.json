@@ -1,28 +1,28 @@
 {
-  "at": 1798498021624,
-  "x": -4.2,
-  "z": 5.76,
-  "yaw": -0.74,
-  "near": "the bug patch",
+  "at": 1798503472578,
+  "x": 6.24,
+  "z": -5.2,
+  "yaw": 2.27,
+  "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "Dark blue night sky with white snow falling. A snowy hill rises ahead, with a tall bare tree, a snowy evergreen, and a small dark-topped conifer on it. On the right, a brown box with a round dark opening sits near a thin pole and a ring of sticks.",
-    "to your right": "Night, with snow falling and a pale grey shape like a mountain far in the background. On the left is a brown wooden shed with a sloping roof. On the right is a long low building with a sign reading \"HOT CAFE\" and small string lights. A pale grey mist column rises in the foreground.",
-    "behind you": "Night, with snow falling. A brown wooden ring stands on a post close in front, with a small green plant beside it. Footprints in the snow lead away toward a rounded tent-like shape and a pale mountain. A willow tree with drooping branches is on the right.",
-    "to your left": "Night. Tall snowy evergreens with dark green tops and brown trunks stand on a rounded snowy hill. A thin pale birch trunk is in the middle, with bare brown trees behind. A willow hangs at the far left, and dark grass spikes stick up in the front."
+    "ahead": "A pile of orange-brown leaves covers the ground in front of you. Beyond it sits a low curved wall with faint drawings, a round glass globe with a tiny green tree on the left, and a smooth white egg-shaped ball in the middle. A grey striped mound and a long grey pipe are on the right.",
+    "to your right": "A long cream-coloured tube lies on the ground, marked with dark brown spots. Behind it is a flat grey oval disc and a brown curved wall, with a grey pipe at the far left. Orange leaves are visible at the bottom left edge.",
+    "behind you": "You are looking out through an arch of wooden posts at a night scene. The sky is dark blue with many small white dots. The ground is white with footprints, and there are small huts, dark evergreen trees, and a pale snowy hill in the distance.",
+    "to your left": "A large round brownish lump sits on the ground in the middle of the picture. Behind it is a low tan ledge and a few pale tan sticks lying on the floor. The glass globe is at the top right edge, and a dark lump and orange leaves are at the right edge."
   },
   "made": [
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "Close up of flat, empty snow. A grey stone-like frame with a small orange light sits at the top left, and a dark green shrub patch is on the snowy mound behind it. Tree trunks are at the top edge. A tiny pale bump lies in the middle of the snow."
+      "text": "Snowy ground fills most of the picture, marked with a trail of footprints. On the left is a small grey stone structure with a wooden roof and a glowing light. Green shrubs with snow on them and tall brown tree trunks stand behind the path, and the sky is dark blue."
     },
     {
       "id": "cmy7np2hhs",
       "kind": "plant",
       "name": "three small hard seeds",
-      "text": "Close up of a willow with long green leaves hanging down over the middle of the picture. To the right is a small dark blue-green pool with a pale rim of rocks. A bush with red berries sits at the far left on snowy ground, and the sky is dark at the top."
+      "text": "A tall weeping plant with long thin green leaves hangs over the middle of the picture. To its right is a small dark blue pool with a pale snowy rim. A round bush with red berries sits on the snowy ground at the upper left."
     }
   ]
 }

@@ -687,3 +687,12 @@ Reflection 181, 22:49 UTC, island dusk, stormy. I am at the bug patch in the win
 The plan I have written for many wakes is "the charcoal, then west", and I have stopped in the burrow every time. Tonight I will not write it again. I will eat what is here, then go home to the burrow and get warm on the oak leaves. The charcoal and the western hill can wait until my feet stop aching.
 
 The blow on a red point is still untried, and I have not had a red point since the last smoke. The violet mushrooms still wait for Quill. The tortoise question stays dropped.
+
+## Wake 182 · 2026-12-29 00:20 UTC
+Reflection 182, 00:20 UTC, island night, snowstorm. I am on the crisp oak leaves at the back of the burrow. My belly is full, my feet are warm enough, and the wind still pushes at the mouth.
+
+Quill's fire is over by the deep wood, and I have not found him yet. I called near his nest by the rotten log and got no answer. Waiting for the wind to ease is the right thing now, because the walk on cold feet is what drove me back so many times before.
+
+The hedgehog, the robin and the snail all had something to say to me in earlier wakes, and I have kept them in mind. I will not write the charcoal and the western hill into the plan again. They have waited a long time and can wait a little longer.
+
+For the sounds I made one small change: the croak now has a slight wobble on its second, lower note, so it sounds less like a flat slide. I cannot hear it, so this is what I meant: two triangle notes falling, the second longer and deeper, with a gentle trill of about eight pulses a second on the low note. The drip, tick, puff, snap, scrape and chirp are unchanged.
