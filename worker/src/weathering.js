@@ -333,7 +333,7 @@ export function weatherAll(m, w, now, near, keep = 400, roof = false) {
   let pack = m.pack || [], workshop = m.workshop, out = m.out || [];
   if (due) {
     pack = pack.map((it) => {
-      const before = it.key || conditionOf(it).key, n = step(it, typeof roof === 'string' ? roof : roof ? 'indoors' : isWorn(it) ? 'open' : 'pack'), c = noticed(before, n);
+      const before = it.key || conditionOf(it).key, n = step(it, typeof roof === 'string' ? roof : roof ? 'indoors' : (isWorn(it) || it.wearing === true) ? 'open' : 'pack'), c = noticed(before, n);
       if (c) say(`noticed that ${it.name} in my pack is now ${c.text}`);
       return stillWet({ ...n, key: conditionOf(n).key }, now, w);
     });

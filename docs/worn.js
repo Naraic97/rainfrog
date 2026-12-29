@@ -13,8 +13,8 @@ function clothOf(i) {
 // which of the things in his pack he has on. Two single mittens make a pair, and one is worn on one hand
 export function wornOf(pack) {
   const l = (pack || []).filter((i) => i && i.name && !(i.marks || []).includes('rotten')), isP = (i) => { const b = bitOf(i); return b ? b.as === 'pouch' : POUCH.test(head(i)); }, isM = (i) => { const b = bitOf(i); return b ? b.as === 'mitt' : MITT.test(head(i)); };
-  const pouch = l.find(isP) || null, cloak = l.find((i) => !bitOf(i) && CLOAK.test(head(i))) || null, hands = [];
-  for (const i of l.filter(isM)) { hands.push(i); if (/s$/i.test(head(i))) hands.push(i); if (hands.length > 1) break; }
+  const pouch = l.find(isP) || null, cloak = l.find((i) => i.wearing === true && CLOAK.test(head(i))) || null, hands = [];
+  for (const i of l.filter(i => i.wearing === true && isM(i))) { hands.push(i); if (/s$/i.test(head(i))) hands.push(i); if (hands.length > 1) break; }
   return { pouch, cloak, hands: hands.slice(0, 2) };
 }
 const A = 1.08, B = 0.95, C = 1; // his body, a squashed ball round (0, 1, 0)
