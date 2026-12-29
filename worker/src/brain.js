@@ -72,7 +72,7 @@ import * as joined from './joined.js';
 import * as pieces from './pieces.js';
 import { noteMix, madeOf, stuffNow } from './madeof.js';
 import * as points from './points.js';
-import { toRead, goAndRead, noIdle, answers } from './meant.js';
+import { toRead, readLater, goAndRead, noIdle, answers } from './meant.js';
 import { asFeel } from './feel.js';
 import { asLook, lookLines, lookOut } from './look.js';
 import { toMind, placeLooks, soundsInMind, dreamInMind } from './tomind.js';
@@ -674,7 +674,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     '=== WISH ===  (optional: something you would like to have, or to be given, that you cannot get or make yourself yet: a thing a visitor could bring (leather, string, metal, a recording), a tool, a book, a kind of company. Before you wish for a thing, ask yourself whether your hands, something in your pack and what the island gives could make it. Visitors can leave things for you, and they only will if they know what you would like. If you are still waiting on a wish and it still matters, you may wish for it again. One line: what | why)',
     '=== INTERESTS ===  (optional, only if something new has caught your attention. Interests can start from anything: a sound on the radio, something on the cafe screen, a page you read, a word in a note, something Quill loves. When you have had what you wanted from one, you can let it rest and follow another. What you are into is what you make things about.)',
     'name | strength 1-5 | why',
-    ...(canLook ? ['=== LOOK UP ===  (optional: anything you want to read about the next time you are at the cafe)', `up to three short searches, one per line, about anything at all; you go through them in one sitting. Start with a source and a colon to choose where: ${mind.sourcesFor(sim.abilities, hasYoutube).join(', ')} (wikipedia if you do not say). A page at the cafe is long, and you read one part of it at a sitting. To go on with the last one, write: read on. To go to one of its headings, write: read on: and the heading. To follow a word on a page to its own page, or open another page the search found, write its name. library: reads a real old book a page at a time and remembers where you got to; how: how people actually do something, the method step by step (for example how: weaving a basket); poetry: poems; sounds: real recordings, such as frog calls, rain or birds${hasYoutube ? '; watch: moving pictures on the screen, with their sounds, of real animals, places and people at whatever they do. You see a minute or two of one' : ''}`, ...croakpad.SECTION] : []),
+    ...(canLook ? ['=== LOOK UP ===  (optional: anything you want to read about the next time you are at the cafe. There is nothing to read anywhere else: away from it you can remember and wonder, but not look a thing up)', `up to three short searches, one per line, about anything at all; you go through them in one sitting. Start with a source and a colon to choose where: ${mind.sourcesFor(sim.abilities, hasYoutube).join(', ')} (wikipedia if you do not say). A page at the cafe is long, and you read one part of it at a sitting. To go on with the last one, write: read on. To go to one of its headings, write: read on: and the heading. To follow a word on a page to its own page, or open another page the search found, write its name. library: reads a real old book a page at a time and remembers where you got to; how: how people actually do something, the method step by step (for example how: weaving a basket); poetry: poems; sounds: real recordings, such as frog calls, rain or birds${hasYoutube ? '; watch: moving pictures on the screen, with their sounds, of real animals, places and people at whatever they do. You see a minute or two of one' : ''}`, ...croakpad.SECTION] : []),
   ].join('\n');
   // Next what is there nearly every time and seldom changes, remembered the same way: only if it is word for word what it was. What comes and goes from one thought to the next is after it
   const mostly = [steady,
@@ -1990,6 +1990,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   }
   const maxSteps = sim.abilities.includes('longer_plans') ? 8 : 5;
   let r = readReply(res.text, maxSteps);
+  if (r.thought && !((sim.act || {}).segs || []).some((g) => ['cafe', 'nook'].includes(g.use) && now >= g.start && now < g.end)) r.thought = readLater(r.thought);
   if (r.thought && !mind.isEmptyAnswer(r.thought)) m = interruptedShown(m, interrupted, now);
   Object.assign(r, quiet.handwork(r, m)); Object.assign(r, putAway(r, m)); ({ r, m } = hat.wearing(r, m, now));
   const next = { ...sim }, over = life.ashore(sim.pos);

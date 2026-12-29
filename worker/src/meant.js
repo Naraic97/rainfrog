@@ -12,13 +12,16 @@ export function toRead(text) {
   const all = String(text || ''), hit = WILL.exec(all); if (!hit) return null;
   const named = words(upTo(hit[2])); let w = named;
   if (!w.length && /it|this|that|them/i.test(hit[1].slice(5, 9))) { // "I will look it up": what he was asking just before
-    const asked = all.slice(0, hit.index).split(/(?<=[.!?])\s+/).filter((s) => /\b(?:how|whether|why|what)\b/i.test(s)).at(-1) || ''; w = words(upTo((asked.match(/\b(?:how|whether|why|what)\b(?!.*\b(?:how|why)\b).*$/i) || [''])[0]));
+    const asked = all.slice(0, hit.index).split(/(?<=[.!?])\s+/).filter((s) => /\b(?:how|whether|why|what)\b/i.test(s)).at(-1) || ''; w = words(upTo((asked.match(/\b(?:how|whether|why|what)\b(?!.*\b(?:how|why)\b).*$/i) || [''])[0]).split(/\b(?:when|if)\b/i)[0]);
   }
   if (!w.length || w.length > 3) return null; // nothing plain enough to put to the screen: it is left to him
   const about = STUFF.map((k) => [k, (all.toLowerCase().match(new RegExp(`\\b${k}s?\\b`, 'g')) || []).length]).filter(([, n]) => n).sort((a, b) => b[1] - a[1])[0];
   if (w.length === 1 && about && w[0].replace(/s$/, '') !== about[0]) w = [...w, about[0]];
   return { topic: w.join(' ').slice(0, 70), now: /\b(now|first|before i|right away|at once)\b/i.test(hit[0]) || /\bnow\b/i.test(all.slice(hit.index, hit.index + hit[0].length + 20)) };
 }
+// only the cafe has anything to read: said from anywhere else, reading it "while I sit here" is for when he gets there
+const HERE = /\b(look (?:it|this|that|them) up|(?:look up|read (?:up )?(?:on|about))\b[^.!?,;]*?)\s+(?:while|as) i(?: am|'m)? (?:sit|wait|rest|stay|warm|dry|sitting|waiting|resting)\b[^.!?,;]*/gi;
+export const readLater = (text) => String(text || '').replace(HERE, '$1 when I am next at the cafe');
 // a page that has nothing to do with what was asked is no answer
 export function answers(topic, page) {
   const q = words(String(topic || '').replace(/^\s*[a-z]+\s*:/i, '')); if (q.length < 2 || !page || !page.title || (page.source && page.source !== 'wikipedia')) return true; // one plain word is what it is, and the other shelves only hold what they hold

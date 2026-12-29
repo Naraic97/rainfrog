@@ -8246,3 +8246,12 @@ test('his things: every one is named with its place, and told of in full when it
 test('he is not told that he knows how to do nothing yet beside what he does know', () => {
   const sim = life.initialState(T0, 1337), t = brain.buildPrompt(sim, brain.emptyMind(), T0, 1, {}, {}).user; assert.doesNotMatch(t, /What you know how to do comes from|nothing yet, since/); assert.match(t, /What your hands and head know|not good at anything in particular yet/);
 });
+
+test('a question he wonders about from the burrow is taken to the cafe, not looked up where he sits', async () => {
+  const Q = await import('./src/meant.js');
+  const said = 'I also want to know whether birch bark really burns when the wood around it is damp, so I will look that up while I sit here.';
+  assert.equal(Q.toRead(said).topic, 'birch bark burns');
+  assert.match(Q.readLater(said), /so I will look that up when I am next at the cafe\.$/);
+  assert.equal(Q.readLater('I will sit with them while I wait.'), 'I will sit with them while I wait.');
+  assert.ok(Q.goAndRead([{ a: 'go', place: 'burrow' }], false, 4).some((s) => s.place === 'cafe'));
+});
