@@ -1,347 +1,15 @@
 {
  "interests": [
   {
-   "key": "charcoal",
-   "name": "charcoal",
-   "strength": 3,
-   "why": "which pieces stay dry and which take fire; six wet pieces still drying, one dry one kept apart",
-   "first": 113,
-   "firstAt": "2026-12-24 14:03 UTC",
-   "last": 182,
-   "mentions": 46,
-   "history": [
-    [
-     119,
-     3
-    ],
-    [
-     120,
-     3
-    ],
-    [
-     121,
-     3
-    ],
-    [
-     122,
-     3
-    ],
-    [
-     123,
-     2
-    ],
-    [
-     124,
-     2
-    ],
-    [
-     125,
-     2
-    ],
-    [
-     126,
-     2
-    ],
-    [
-     127,
-     2
-    ],
-    [
-     128,
-     2
-    ],
-    [
-     129,
-     2
-    ],
-    [
-     159,
-     3
-    ],
-    [
-     160,
-     2
-    ],
-    [
-     160,
-     3
-    ],
-    [
-     161,
-     3
-    ],
-    [
-     161,
-     3
-    ],
-    [
-     162,
-     3
-    ],
-    [
-     162,
-     3
-    ],
-    [
-     164,
-     3
-    ],
-    [
-     165,
-     3
-    ],
-    [
-     166,
-     3
-    ],
-    [
-     167,
-     3
-    ],
-    [
-     167,
-     3
-    ],
-    [
-     168,
-     3
-    ],
-    [
-     169,
-     3
-    ],
-    [
-     170,
-     3
-    ],
-    [
-     171,
-     3
-    ],
-    [
-     172,
-     2
-    ],
-    [
-     173,
-     2
-    ],
-    [
-     173,
-     3
-    ],
-    [
-     174,
-     3
-    ],
-    [
-     175,
-     3
-    ],
-    [
-     176,
-     3
-    ],
-    [
-     177,
-     3
-    ],
-    [
-     178,
-     3
-    ],
-    [
-     178,
-     3
-    ],
-    [
-     179,
-     3
-    ],
-    [
-     180,
-     3
-    ],
-    [
-     181,
-     3
-    ],
-    [
-     182,
-     3
-    ]
-   ]
-  },
-  {
-   "key": "strawberry rain frog calls",
-   "name": "Strawberry rain frog calls",
-   "strength": 3,
-   "why": "I have only words about them, and I want to compare them with my croak.",
-   "first": 34,
-   "firstAt": "2026-12-20 05:16 UTC",
-   "last": 39,
-   "mentions": 6,
-   "history": [
-    [
-     34,
-     4
-    ],
-    [
-     35,
-     4
-    ],
-    [
-     36,
-     4
-    ],
-    [
-     37,
-     3
-    ],
-    [
-     38,
-     3
-    ],
-    [
-     39,
-     3
-    ]
-   ]
-  },
-  {
-   "key": "sounds rain frog call",
-   "name": "sounds: rain frog call",
-   "strength": 3,
-   "why": "I want to match my own call to a real one.",
-   "first": 10,
-   "firstAt": "2026-12-18 23:49 UTC",
-   "last": 39,
-   "mentions": 10,
-   "history": [
-    [
-     10,
-     3
-    ],
-    [
-     17,
-     3
-    ],
-    [
-     33,
-     4
-    ],
-    [
-     34,
-     4
-    ],
-    [
-     35,
-     4
-    ],
-    [
-     36,
-     4
-    ],
-    [
-     36,
-     3
-    ],
-    [
-     37,
-     3
-    ],
-    [
-     38,
-     3
-    ],
-    [
-     39,
-     3
-    ]
-   ]
-  },
-  {
-   "key": "higher ground to the west",
-   "name": "higher ground to the west",
-   "strength": 2,
-   "why": "I want to see the whole island from a bigger hill; the high rocks are still between me and it",
-   "first": 171,
-   "firstAt": "2026-12-28 06:46 UTC",
-   "last": 182,
-   "mentions": 14,
-   "history": [
-    [
-     171,
-     3
-    ],
-    [
-     172,
-     3
-    ],
-    [
-     173,
-     3
-    ],
-    [
-     173,
-     3
-    ],
-    [
-     174,
-     3
-    ],
-    [
-     175,
-     3
-    ],
-    [
-     175,
-     3
-    ],
-    [
-     176,
-     3
-    ],
-    [
-     177,
-     2
-    ],
-    [
-     178,
-     2
-    ],
-    [
-     179,
-     2
-    ],
-    [
-     180,
-     2
-    ],
-    [
-     181,
-     2
-    ],
-    [
-     182,
-     2
-    ]
-   ]
-  },
-  {
    "key": "friction fire",
    "name": "friction fire",
-   "strength": 2,
-   "why": "four flames so far, all from the notch; the blow on a red point is still untried",
+   "strength": 3,
+   "why": "crumbled oak dust smokes hard in the notch but has not yet given a red point; I want to try a longer spin and a bigger pinch",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 182,
-   "mentions": 48,
+   "last": 183,
+   "mentions": 49,
    "history": [
-    [
-     142,
-     4
-    ],
     [
      143,
      4
@@ -497,6 +165,286 @@
     [
      182,
      2
+    ],
+    [
+     183,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "quill and the fire by the deep wood",
+   "name": "Quill and the fire by the deep wood",
+   "strength": 3,
+   "why": "my friend is out there and the fire is near; I want to find him once the wind drops",
+   "first": 183,
+   "firstAt": "2026-12-29 00:49 UTC",
+   "last": 183,
+   "mentions": 1,
+   "history": [
+    [
+     183,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "strawberry rain frog calls",
+   "name": "Strawberry rain frog calls",
+   "strength": 3,
+   "why": "I have only words about them, and I want to compare them with my croak.",
+   "first": 34,
+   "firstAt": "2026-12-20 05:16 UTC",
+   "last": 39,
+   "mentions": 6,
+   "history": [
+    [
+     34,
+     4
+    ],
+    [
+     35,
+     4
+    ],
+    [
+     36,
+     4
+    ],
+    [
+     37,
+     3
+    ],
+    [
+     38,
+     3
+    ],
+    [
+     39,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "sounds rain frog call",
+   "name": "sounds: rain frog call",
+   "strength": 3,
+   "why": "I want to match my own call to a real one.",
+   "first": 10,
+   "firstAt": "2026-12-18 23:49 UTC",
+   "last": 39,
+   "mentions": 10,
+   "history": [
+    [
+     10,
+     3
+    ],
+    [
+     17,
+     3
+    ],
+    [
+     33,
+     4
+    ],
+    [
+     34,
+     4
+    ],
+    [
+     35,
+     4
+    ],
+    [
+     36,
+     4
+    ],
+    [
+     36,
+     3
+    ],
+    [
+     37,
+     3
+    ],
+    [
+     38,
+     3
+    ],
+    [
+     39,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "charcoal",
+   "name": "charcoal",
+   "strength": 2,
+   "why": "six wet pieces still drying and one dry piece apart; the fire work has taken over for now",
+   "first": 113,
+   "firstAt": "2026-12-24 14:03 UTC",
+   "last": 183,
+   "mentions": 47,
+   "history": [
+    [
+     120,
+     3
+    ],
+    [
+     121,
+     3
+    ],
+    [
+     122,
+     3
+    ],
+    [
+     123,
+     2
+    ],
+    [
+     124,
+     2
+    ],
+    [
+     125,
+     2
+    ],
+    [
+     126,
+     2
+    ],
+    [
+     127,
+     2
+    ],
+    [
+     128,
+     2
+    ],
+    [
+     129,
+     2
+    ],
+    [
+     159,
+     3
+    ],
+    [
+     160,
+     2
+    ],
+    [
+     160,
+     3
+    ],
+    [
+     161,
+     3
+    ],
+    [
+     161,
+     3
+    ],
+    [
+     162,
+     3
+    ],
+    [
+     162,
+     3
+    ],
+    [
+     164,
+     3
+    ],
+    [
+     165,
+     3
+    ],
+    [
+     166,
+     3
+    ],
+    [
+     167,
+     3
+    ],
+    [
+     167,
+     3
+    ],
+    [
+     168,
+     3
+    ],
+    [
+     169,
+     3
+    ],
+    [
+     170,
+     3
+    ],
+    [
+     171,
+     3
+    ],
+    [
+     172,
+     2
+    ],
+    [
+     173,
+     2
+    ],
+    [
+     173,
+     3
+    ],
+    [
+     174,
+     3
+    ],
+    [
+     175,
+     3
+    ],
+    [
+     176,
+     3
+    ],
+    [
+     177,
+     3
+    ],
+    [
+     178,
+     3
+    ],
+    [
+     178,
+     3
+    ],
+    [
+     179,
+     3
+    ],
+    [
+     180,
+     3
+    ],
+    [
+     181,
+     3
+    ],
+    [
+     182,
+     3
+    ],
+    [
+     183,
+     2
     ]
    ]
   },
@@ -507,13 +455,9 @@
    "why": "waiting for Quill to say which are safe",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 182,
-   "mentions": 55,
+   "last": 183,
+   "mentions": 56,
    "history": [
-    [
-     132,
-     2
-    ],
     [
      133,
      2
@@ -669,6 +613,10 @@
     [
      182,
      2
+    ],
+    [
+     183,
+     2
     ]
    ]
   },
@@ -679,8 +627,8 @@
    "why": "its minerals may be worth keeping, but wet ash soaks into clay, so it stays away from the pot",
    "first": 160,
    "firstAt": "2026-12-27 16:42 UTC",
-   "last": 181,
-   "mentions": 19,
+   "last": 183,
+   "mentions": 20,
    "history": [
     [
      160,
@@ -756,6 +704,78 @@
     ],
     [
      181,
+     2
+    ],
+    [
+     183,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "higher ground to the west",
+   "name": "higher ground to the west",
+   "strength": 2,
+   "why": "I want to see the whole island from a bigger hill; the high rocks are still between me and it",
+   "first": 171,
+   "firstAt": "2026-12-28 06:46 UTC",
+   "last": 182,
+   "mentions": 14,
+   "history": [
+    [
+     171,
+     3
+    ],
+    [
+     172,
+     3
+    ],
+    [
+     173,
+     3
+    ],
+    [
+     173,
+     3
+    ],
+    [
+     174,
+     3
+    ],
+    [
+     175,
+     3
+    ],
+    [
+     175,
+     3
+    ],
+    [
+     176,
+     3
+    ],
+    [
+     177,
+     2
+    ],
+    [
+     178,
+     2
+    ],
+    [
+     179,
+     2
+    ],
+    [
+     180,
+     2
+    ],
+    [
+     181,
+     2
+    ],
+    [
+     182,
      2
     ]
    ]
@@ -5307,27 +5327,17 @@
  ],
  "wants": [
   {
-   "text": "Blow gently on a red point of the pegged dust while it is still lit.",
-   "first": 178,
-   "last": 182
+   "text": "Spin the bow on the crumbled oak dust without stopping, with a bigger pinch in the notch, and blow gently on any red point.",
+   "first": 183,
+   "last": 183
   },
   {
-   "text": "Walk west past the high rocks and see whether the ground keeps climbing.",
-   "first": 172,
-   "last": 182
+   "text": "Walk out to the deep wood when the wind drops and find Quill and the fire.",
+   "first": 183,
+   "last": 183
   }
  ],
  "pastWants": [
-  {
-   "text": "to ask Quill about the tall ones' coverings, while he is near",
-   "first": 66,
-   "last": 115
-  },
-  {
-   "text": "to hear the bells on the radio up close, to see whether they come after the same kind of talk",
-   "first": 109,
-   "last": 115
-  },
   {
    "text": "to look closely at the hollow end of the hedgehog spine somewhere warm",
    "first": 116,
@@ -5417,6 +5427,16 @@
    "text": "Set the hard grey hoof down by the back wall of the burrow to dry out of the wind.",
    "first": 179,
    "last": 179
+  },
+  {
+   "text": "Blow gently on a red point of the pegged dust while it is still lit.",
+   "first": 178,
+   "last": 182
+  },
+  {
+   "text": "Walk west past the high rocks and see whether the ground keeps climbing.",
+   "first": 172,
+   "last": 182
   }
  ]
 }

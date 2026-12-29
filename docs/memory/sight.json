@@ -1,28 +1,28 @@
 {
-  "at": 1798503472578,
-  "x": 6.24,
-  "z": -5.2,
+  "at": 1798505263075,
+  "x": 6.97,
+  "z": -5.81,
   "yaw": 2.27,
   "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "A pile of orange-brown leaves covers the ground in front of you. Beyond it sits a low curved wall with faint drawings, a round glass globe with a tiny green tree on the left, and a smooth white egg-shaped ball in the middle. A grey striped mound and a long grey pipe are on the right.",
-    "to your right": "A long cream-coloured tube lies on the ground, marked with dark brown spots. Behind it is a flat grey oval disc and a brown curved wall, with a grey pipe at the far left. Orange leaves are visible at the bottom left edge.",
-    "behind you": "You are looking out through an arch of wooden posts at a night scene. The sky is dark blue with many small white dots. The ground is white with footprints, and there are small huts, dark evergreen trees, and a pale snowy hill in the distance.",
-    "to your left": "A large round brownish lump sits on the ground in the middle of the picture. Behind it is a low tan ledge and a few pale tan sticks lying on the floor. The glass globe is at the top right edge, and a dark lump and orange leaves are at the right edge."
+    "ahead": "Brown walls are marked with pale drawn outlines, and there is no sky, only enclosed rock. A smooth pale egg-shaped stone sits in front on a curved brown ledge. Further off, a small brown bowl with a handle and a small black lump rest on the ledge, and a thin blue line runs along the right.",
+    "to your right": "A dark grey dome sits on a curved brown ledge at the left. A long grey tube lies diagonally across the ground in the lower left, with a small grey stub on it. Pale drawn lines mark the wall behind.",
+    "behind you": "An arched opening shows a snowy outdoor scene under a dark blue sky with white dots drifting down. Small bare trees and green bushes stand on the snow, and a stone pile is at the left edge. A small wooden hut with a lit window sits at the right, with a dark mound in the middle.",
+    "to your left": "A round glass globe with a small green tree inside sits on a wooden base on the ledge. Below it on the ground is a dark, lumpy rock. A pale drawn outline marks the wall at upper right."
   },
   "made": [
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "Snowy ground fills most of the picture, marked with a trail of footprints. On the left is a small grey stone structure with a wooden roof and a glowing light. Green shrubs with snow on them and tall brown tree trunks stand behind the path, and the sky is dark blue."
+      "text": "Snowy ground fills most of the picture, with a trail of footprints running across it. A grey stone block with a wooden frame stands at the upper left, and green shrubs and bare trees are behind it. A small pale oval shape lies on the snow near the middle."
     },
     {
       "id": "cmy7np2hhs",
       "kind": "plant",
       "name": "three small hard seeds",
-      "text": "A tall weeping plant with long thin green leaves hangs over the middle of the picture. To its right is a small dark blue pool with a pale snowy rim. A round bush with red berries sits on the snowy ground at the upper left."
+      "text": "A tall willow-like plant with long, drooping green leaves stands in the middle. To its right is a small pool of dark blue water edged with pale stones, set in snow. A bush with red and purple dots sits at the far left."
     }
   ]
 }

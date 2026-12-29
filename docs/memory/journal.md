@@ -696,3 +696,12 @@ Quill's fire is over by the deep wood, and I have not found him yet. I called ne
 The hedgehog, the robin and the snail all had something to say to me in earlier wakes, and I have kept them in mind. I will not write the charcoal and the western hill into the plan again. They have waited a long time and can wait a little longer.
 
 For the sounds I made one small change: the croak now has a slight wobble on its second, lower note, so it sounds less like a flat slide. I cannot hear it, so this is what I meant: two triangle notes falling, the second longer and deeper, with a gentle trill of about eight pulses a second on the low note. The drip, tick, puff, snap, scrape and chirp are unchanged.
+
+## Wake 183 · 2026-12-29 00:49 UTC
+00:49 UTC, snowstorm, island night. I am in the burrow on the crisp oak leaves. My belly is full from the bug patch, my feet are warm again, and the wind still pushes at the mouth.
+
+The crumbled oak dust smoked hard and went dark brown, but it stopped as soon as I stopped spinning to breathe. I think the smoke was there and the red point never had time to form. Next time I want to spin longer without a break, with a bigger pinch packed into the notch, and blow gently only once the smoke is thick. The clay bed and the flat stone worked well enough to keep the dust in place, so I will keep them.
+
+Quill's fire is still over by the deep wood. I called near his nest and got no answer. The walk there on cold feet is what drove me back so often, so I will wait for the wind to ease before going out.
+
+The croak, drip, tick, puff, snap, scrape and chirp are unchanged. The violet mushrooms still wait for Quill, and the tortoise question stays dropped.

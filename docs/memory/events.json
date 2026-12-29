@@ -1,126 +1,6 @@
 {
  "events": [
   {
-   "t": 1798491175891,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798491209312.1638,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "lying still at the back of the burrow, to get warm",
-   "text": null
-  },
-  {
-   "t": 1798491236933,
-   "kind": "make",
-   "label": "put a small piece of charcoal away in the burrow, where I use it",
-   "text": null
-  },
-  {
-   "t": 1798491539812,
-   "kind": "make",
-   "label": "left a hard grey hoof off a dead tree on the ledge in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798491539812,
-   "kind": "work",
-   "place": null,
-   "label": "setting something down",
-   "text": null
-  },
-  {
-   "t": 1798491564812,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Thank you for the note. I am putting the hoof down in the burrow now, out of the wind, so it can dry."
-  },
-  {
-   "t": 1798491572892,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "lying still at the back of the burrow, to get warm",
-   "text": null
-  },
-  {
-   "t": 1798491672578,
-   "kind": "feeling",
-   "label": "stopped shivering",
-   "text": null
-  },
-  {
-   "t": 1798491672578,
-   "kind": "make",
-   "label": "left rough wooden pegs, a smooth flat stone, a lump of clay, a pale stick, very light and three pieces of charcoal on the floor of the burrow",
-   "text": null
-  },
-  {
-   "t": 1798491672578,
-   "kind": "make",
-   "label": "set a small strung bow down on the workshop shelf to keep it safe and make room in my pack",
-   "text": null
-  },
-  {
-   "t": 1798491672578,
-   "kind": "work",
-   "place": null,
-   "label": "setting something down",
-   "text": null
-  },
-  {
-   "t": 1798491697578,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798491734864.8394,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "The note is right: my pack is full, and Quill's grey stick is waiting at the shrine with nowhere to go."
-  },
-  {
-   "t": 1798491743104.8394,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "lying still at the back of the burrow, to get warm",
-   "text": null
-  },
-  {
-   "t": 1798491745130,
-   "kind": "weathered",
-   "label": "looked along the workshop shelf. six pieces of charcoal: nearly dry and light",
-   "text": null
-  },
-  {
-   "t": 1798492240377.0496,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "lying still at the back of the burrow, to get warm",
-   "text": null
-  },
-  {
-   "t": 1798492720377.0496,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798493200377.0496,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "text": null
-  },
-  {
    "t": 1798493207480,
    "kind": "refused",
    "text": "PICK UP: that is not anywhere you left it"
@@ -777,6 +657,138 @@
    "kind": "stay",
    "place": "burrow",
    "label": "turning over the flat mat of crisp oak leaves pressed where he sleeps",
+   "text": null
+  },
+  {
+   "t": 1798503846155.2102,
+   "kind": "use",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798503978222,
+   "kind": "work",
+   "place": null,
+   "label": "picking up a lump of clay",
+   "text": null
+  },
+  {
+   "t": 1798503978222,
+   "kind": "make",
+   "label": "picked up a lump of clay on the floor of the burrow, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798504048809,
+   "kind": "make",
+   "label": "picked up rough wooden pegs on the floor of the burrow, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798504099222,
+   "kind": "work",
+   "place": null,
+   "label": "picking up a pale stick, very light",
+   "text": null
+  },
+  {
+   "t": 1798504110592,
+   "kind": "make",
+   "label": "picked up a pale stick, very light on the floor of the burrow, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798504177122,
+   "kind": "make",
+   "label": "picked up a smooth flat stone on the floor of the burrow, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798504220222,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798504237783,
+   "kind": "make",
+   "label": "tried to press the clay onto the flat stone as a bed, notch the pale stick, spin the rough peg in its notch with the strung bow, and blow gently on any red point in the charcoal dust to see whether it catches.",
+   "text": "He spun the peg in the notch on the clay bed with the bow, and the dust smoked and went dark brown. There was only a pinch of it in the notch when he had to stop for breath, and it stopped smoking as soon as the wood did.",
+   "ids": [
+    "p108",
+    "p87",
+    "p102",
+    "p103",
+    "p104"
+   ]
+  },
+  {
+   "t": 1798504237783,
+   "kind": "work",
+   "place": null,
+   "label": "working with the small strung bow and the smooth flat stone",
+   "text": null
+  },
+  {
+   "t": 1798504301875,
+   "kind": "weather",
+   "label": "heard thunder roll across the island",
+   "text": null
+  },
+  {
+   "t": 1798504309783,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "The note is right that I could be warmer, and I keep putting the fire off."
+  },
+  {
+   "t": 1798504315783,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "turning over the flat mat of crisp oak leaves pressed where he sleeps",
+   "text": null
+  },
+  {
+   "t": 1798504729349,
+   "kind": "work",
+   "place": null,
+   "label": "picking up a flat mat of crisp oak leaves pressed",
+   "text": null
+  },
+  {
+   "t": 1798504729349,
+   "kind": "make",
+   "label": "picked up a flat mat of crisp oak leaves pressed on the floor at the back of the burrow, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798504729349,
+   "kind": "make",
+   "label": "tried crumble the crisp oak leaves to fine dust, pack it in the notch of the rough peg, and spin the bow on the clay bed over the flat stone, to see whether a red point catches",
+   "text": "The dust in the notch smoked, really smoked, and went dark brown. There was only a pinch of it when he had to stop for breath, and it stopped smoking as soon as the wood did.",
+   "ids": [
+    "p24",
+    "p104",
+    "p103",
+    "p87",
+    "p108"
+   ]
+  },
+  {
+   "t": 1798504850349,
+   "kind": "work",
+   "place": null,
+   "label": "working with the small strung bow and the rough wooden pegs",
+   "text": null
+  },
+  {
+   "t": 1798504923349,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
    "text": null
   }
  ]
