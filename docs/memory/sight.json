@@ -1,28 +1,28 @@
 {
-  "at": 1798541402009,
-  "x": -5.91,
-  "z": -9.8,
-  "yaw": -2.1,
-  "near": "the offering shrine",
+  "at": 1798555934356,
+  "x": 10.9,
+  "z": 6.56,
+  "yaw": 0.16,
+  "near": "the berry bush",
   "inCafe": false,
   "views": {
-    "ahead": "A round, brown-and-cream hedgehog figure sits on the snow ahead of you, close enough to look large. Behind it rises a tall, snowy grey mountain, with bare trees and a snowy green tree on the right. A dark grey mound fills the bottom of the picture, and the sky is night-blue with falling snow dots.",
-    "to your right": "To your right stands a wooden shelter with a brown roof on two grey posts, sitting on a grey stone base. Beyond it is a snowy hill with bare trees, snowy pine trees, and a pale, dim moon in the dark blue sky.",
-    "behind you": "Behind you, a path of footprints runs through the snow toward a snowy mountain in the distance. A red sign stands on a post on the left, and a small round hut with a round door sits at the right edge. The sky is dark blue and full of falling snow.",
-    "to your left": "To your left is an open wooden hall with a dark brown sloped roof and pillars, standing behind a low tan wall. On the left, a round-topped canopy stands over a small round-doored structure and some flat log stumps. A snowy pine tree is on the far right."
+    "ahead": "Ahead there is a snowy slope that rises toward a pale grey sky. A large green bush with snow on it sits at the left edge, and a few bare pale trees stand on the right. A small dark green bush is far off in the middle.",
+    "to your right": "To the right, a row of small snow-covered evenly spaced cone-shaped evergreens climbs a white hill. A willow with long green hanging branches stands beside a pale pond with a green rim. At the right edge is a tan building with a snowy roof, and a pale mountain sits behind it.",
+    "behind you": "Behind you, a snowy hill rises on the right under a pale sky. In the middle, a green and white mound sits near a row of small buildings and bare trees. Pale grey oval shapes are scattered on the snow in the foreground, and a snowy mountain shows far to the left.",
+    "to your left": "To the left, a snowy slope falls away in the foreground. A large green bush with snow on its leaves fills the right side, with round red and purple dots on it. Bare brown trees stand far off on the left under a pale grey sky."
   },
   "made": [
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "This is a close view of a low snowy mound with mostly plain white snow. A small green bush with snow on it sits near the middle, and a grey stone-based wooden shelter is at the upper left. Footprints show at the lower left corner, and a small dark stick lies near the top right."
+      "text": "This is a close view of snowy ground that fills most of the picture. A small pale mound and a tiny round pebble lie in the open snow. At the top left is a grey stone block with a flat top, and a few green tufts poke through the snow on the slope behind."
     },
     {
       "id": "cmy7np2hhs",
       "kind": "plant",
       "name": "three small hard seeds",
-      "text": "A large willow-like plant with long, drooping green leaves fills the middle of the picture, on a thin dark trunk. Behind its right side is a pale blue patch like a small pool or shadow on the snow. A snowy bush with red berries sits at the back left, on white ground."
+      "text": "A willow tree with long, drooping green branches fills the middle and right of the picture. Beside it is a pool with a pale stone rim, and its edge is green. At the top left, a round brown bundle sits next to some snowy green bushes with red and purple dots, on snow marked with small tracks."
     }
   ]
 }

@@ -4,16 +4,12 @@
    "key": "friction fire",
    "name": "friction fire",
    "strength": 4,
-   "why": "the smoke is real and stops when the spinning stops; next I spin without a pause and blow on a red point",
+   "why": "the smoke is real but has not yet held a red point; next I try fine shavings as tinder, then a steady spin",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 188,
-   "mentions": 55,
+   "last": 189,
+   "mentions": 56,
    "history": [
-    [
-     149,
-     4
-    ],
     [
      150,
      4
@@ -169,18 +165,22 @@
     [
      188,
      4
+    ],
+    [
+     189,
+     4
     ]
    ]
   },
   {
    "key": "quill and the fire by the deep wood",
    "name": "Quill and the fire by the deep wood",
-   "strength": 4,
-   "why": "he is a friend close by, and I want to ask him about his fire and the violet mushrooms",
+   "strength": 3,
+   "why": "a friend close by, and I still want to ask him about his fire and the violet mushrooms",
    "first": 183,
    "firstAt": "2026-12-29 00:49 UTC",
-   "last": 188,
-   "mentions": 6,
+   "last": 189,
+   "mentions": 7,
    "history": [
     [
      183,
@@ -205,6 +205,26 @@
     [
      188,
      4
+    ],
+    [
+     189,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "fine shavings for tinder",
+   "name": "fine shavings for tinder",
+   "strength": 3,
+   "why": "the book says thin curls catch better than crumbs, and the pale stick is light enough to shave",
+   "first": 189,
+   "firstAt": "2026-12-29 14:54 UTC",
+   "last": 189,
+   "mentions": 1,
+   "history": [
+    [
+     189,
+     3
     ]
    ]
   },
@@ -303,13 +323,9 @@
    "why": "waiting for Quill to say which are safe; I am not sure I understood his answer",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 188,
-   "mentions": 61,
+   "last": 189,
+   "mentions": 62,
    "history": [
-    [
-     138,
-     2
-    ],
     [
      139,
      2
@@ -465,6 +481,10 @@
     [
      188,
      2
+    ],
+    [
+     189,
+     2
     ]
    ]
   },
@@ -475,8 +495,8 @@
    "why": "I want to see the whole island from a bigger hill",
    "first": 171,
    "firstAt": "2026-12-28 06:46 UTC",
-   "last": 188,
-   "mentions": 19,
+   "last": 189,
+   "mentions": 20,
    "history": [
     [
      171,
@@ -553,6 +573,10 @@
     [
      188,
      2
+    ],
+    [
+     189,
+     2
     ]
    ]
   },
@@ -563,8 +587,8 @@
    "why": "the brown fur at the back of the burrow keeps the cold off my belly",
    "first": 184,
    "firstAt": "2026-12-29 04:50 UTC",
-   "last": 188,
-   "mentions": 5,
+   "last": 189,
+   "mentions": 6,
    "history": [
     [
      184,
@@ -584,6 +608,114 @@
     ],
     [
      188,
+     2
+    ],
+    [
+     189,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "maps",
+   "name": "maps",
+   "strength": 2,
+   "why": "I can only draw the island from places I have walked to",
+   "first": 158,
+   "firstAt": "2026-12-27 10:40 UTC",
+   "last": 189,
+   "mentions": 23,
+   "history": [
+    [
+     158,
+     2
+    ],
+    [
+     159,
+     2
+    ],
+    [
+     160,
+     3
+    ],
+    [
+     161,
+     2
+    ],
+    [
+     162,
+     2
+    ],
+    [
+     162,
+     2
+    ],
+    [
+     164,
+     2
+    ],
+    [
+     165,
+     2
+    ],
+    [
+     166,
+     2
+    ],
+    [
+     167,
+     2
+    ],
+    [
+     168,
+     2
+    ],
+    [
+     169,
+     2
+    ],
+    [
+     170,
+     2
+    ],
+    [
+     171,
+     2
+    ],
+    [
+     175,
+     2
+    ],
+    [
+     177,
+     2
+    ],
+    [
+     180,
+     2
+    ],
+    [
+     181,
+     2
+    ],
+    [
+     184,
+     2
+    ],
+    [
+     185,
+     2
+    ],
+    [
+     186,
+     2
+    ],
+    [
+     188,
+     2
+    ],
+    [
+     189,
      2
     ]
    ]
@@ -696,106 +828,6 @@
     ],
     [
      183,
-     2
-    ],
-    [
-     184,
-     2
-    ],
-    [
-     185,
-     2
-    ],
-    [
-     186,
-     2
-    ],
-    [
-     188,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "maps",
-   "name": "maps",
-   "strength": 2,
-   "why": "I can only draw the island from places I have walked to",
-   "first": 158,
-   "firstAt": "2026-12-27 10:40 UTC",
-   "last": 188,
-   "mentions": 22,
-   "history": [
-    [
-     158,
-     2
-    ],
-    [
-     159,
-     2
-    ],
-    [
-     160,
-     3
-    ],
-    [
-     161,
-     2
-    ],
-    [
-     162,
-     2
-    ],
-    [
-     162,
-     2
-    ],
-    [
-     164,
-     2
-    ],
-    [
-     165,
-     2
-    ],
-    [
-     166,
-     2
-    ],
-    [
-     167,
-     2
-    ],
-    [
-     168,
-     2
-    ],
-    [
-     169,
-     2
-    ],
-    [
-     170,
-     2
-    ],
-    [
-     171,
-     2
-    ],
-    [
-     175,
-     2
-    ],
-    [
-     177,
-     2
-    ],
-    [
-     180,
-     2
-    ],
-    [
-     181,
      2
     ],
     [
@@ -3447,13 +3479,9 @@
    "why": "good company; I still want to know how they live in the dark",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 188,
-   "mentions": 118,
+   "last": 189,
+   "mentions": 119,
    "history": [
-    [
-     142,
-     2
-    ],
     [
      143,
      2
@@ -3608,6 +3636,10 @@
     ],
     [
      188,
+     1
+    ],
+    [
+     189,
      1
     ]
    ]
@@ -5451,32 +5483,22 @@
  ],
  "wants": [
   {
-   "text": "Spin the bow on the crumbled oak dust without a pause, with a bigger pinch in the notch, and blow gently on any red point once the smoke is ",
-   "first": 183,
-   "last": 188
+   "text": "Shave thin dry curls off the pale stick with the flint flake, and pack them under the notch of the rough peg.",
+   "first": 189,
+   "last": 189
+  },
+  {
+   "text": "Lay the small strung bow and the flat mat of oak leaves on the bedding at the back, beside the brown fur.",
+   "first": 189,
+   "last": 189
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
    "first": 185,
-   "last": 188
-  },
-  {
-   "text": "Lay the small strung bow on the floor at the back of the burrow, out of the draught, to dry.",
-   "first": 188,
-   "last": 188
+   "last": 189
   }
  ],
  "pastWants": [
-  {
-   "text": "to tap the crude clay pot in daylight and listen closely for a ring from its hole",
-   "first": 112,
-   "last": 119
-  },
-  {
-   "text": "to look closely at the three violet mushrooms by the hill, from the grass side",
-   "first": 117,
-   "last": 125
-  },
   {
    "text": "to feel whether the charcoal streaks on the crude clay pot have set",
    "first": 119,
@@ -5566,6 +5588,16 @@
    "text": "Set the small strung bow down on the ledge to dry, once there is room.",
    "first": 187,
    "last": 187
+  },
+  {
+   "text": "Spin the bow on the crumbled oak dust without a pause, with a bigger pinch in the notch, and blow gently on any red point once the smoke is ",
+   "first": 183,
+   "last": 188
+  },
+  {
+   "text": "Lay the small strung bow on the floor at the back of the burrow, out of the draught, to dry.",
+   "first": 188,
+   "last": 188
   }
  ]
 }
