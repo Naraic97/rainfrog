@@ -33,6 +33,7 @@ export function ownBooks(list, el, ago) {
       const r = el('div', 'brow'); r.append(el('span', '', b.title), el('small', '', b.waiting ? 'He has not found it yet' : b.far >= 100 ? 'Finished' : b.far ? `${b.far}% read` : 'Not opened yet')); rows.append(r);
     }
     box.replaceChildren(el('h2', '', 'HIS OWN BOOKS'), chips, pick, rows);
+    for (const c of [chips, pick]) { const on = c.querySelector('.on'); if (on) c.scrollLeft = on.offsetLeft - c.offsetLeft - 40; }
   };
   draw(); return box;
 }

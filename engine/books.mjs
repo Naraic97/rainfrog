@@ -26,6 +26,7 @@ export const GIFT_BOOKS = [
 ];
 // Books that come to the island in the night (worker/src/arrivals.js). They are nowhere until they have come, so none of them is on the shelf above.
 export const NIGHT_BOOKS = [
+  { id: 59, title: 'A Discourse on Method', by: 'René Descartes', kind: 'a short book of ideas by a man who sat in a warm room and doubted everything he could, to see what was left' },
   { id: 50922, title: 'Perpetual Peace', by: 'Immanuel Kant', kind: 'a short book of ideas about how neighbours who quarrel could stop for good' },
   { id: 829, title: 'Gulliver\'s Travels', by: 'Jonathan Swift', kind: 'a story book about a traveller who is washed up in lands of very small people, very large people and talking horses' },
   { id: 2690, title: 'Coral Reefs', by: 'Charles Darwin', kind: 'a book of facts about how rings of coral grow up in warm seas, and make islands' },
@@ -142,7 +143,7 @@ export const SORTS = {
   'Food and drink': [46377, 63355],
   'How things work': [48516, 14474, 5000],
   'Stories': [289, 14375, 11, 1597, 113, 236, 11757, 4018, 708, 902, 55, 1874, 13815, 46, 164, 35, 982, 22381, 829],
-  'Big ideas': [50922, 216, 2680, 1656, 1571, 150, 1998, 61, 52881],
+  'Big ideas': [59, 50922, 216, 2680, 1656, 1571, 150, 1998, 61, 52881],
   'Walks and waters': [32540, 683, 2690],
 };
 export const sortOf = (id) => (Object.entries(SORTS).find(([, l]) => l.includes(Number(id))) || ['Other books'])[0];
