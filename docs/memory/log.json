@@ -6765,5 +6765,49 @@
    "hedgehogs"
   ],
   "unlocked": []
+ },
+ {
+  "n": 193,
+  "at": "2026-12-29T20:56:23.012Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 37061,
+   "o": 2371
+  },
+  "seconds": 9,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Michael Brauer",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [
+   "interests: only 12 are kept"
+  ],
+  "name": "Mizzle",
+  "journal": "Reflection 193, island morning, snowstorm, about minus one. I am at the back of the burrow on the brown fur, out of the draught. My belly is content and I am rested. The cold is still in my hands, and the wind keeps pushing snow past the mouth.\n\nNothing new to do with my hands while the wind is up. The dark flint on the offer table is still the next try for a spark: it is harder than my chips, so I will strike it against the sharp flint flake once the wind drops and my fingers work again. The fire plan has not changed: spin the oak dust without a pause, with a bigger pinch in the notch, and blow only when the smoke is thick and a red point shows.\n\nQuill was not near this wake, so the violet mushrooms still wait for him. I will not taste one until he says which are safe.\n\nI am not making any new file this wake. The croak, drip, tick, puff, snap, scrape, chirp and sleep sounds stay as they are.",
+  "plan": [
+   "use burrow",
+   "think: Waiting for the wind to drop. The brown fur, out of the draught, and the dark flint when my hands are warm.",
+   "wait 3"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "friction fire",
+   "flint for sparks",
+   "Quill and the fire by the deep wood",
+   "violet mushrooms",
+   "Warmth",
+   "Cold",
+   "higher ground to the west",
+   "maps",
+   "wood ash",
+   "Bramble windbreak",
+   "fine shavings for tinder",
+   "hedgehogs"
+  ],
+  "unlocked": []
  }
 ]

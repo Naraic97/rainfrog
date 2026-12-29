@@ -1,28 +1,28 @@
 {
-  "at": 1798570351014,
-  "x": 6.97,
-  "z": -5.81,
-  "yaw": 2.27,
-  "near": "the burrow",
+  "at": 1798577614010,
+  "x": -35.6,
+  "z": -4.6,
+  "yaw": -0.85,
+  "near": "the open heath",
   "inCafe": false,
   "views": {
-    "ahead": "A pale grey-white oval stone sits close in front, with a grey tube lying on the ground at the lower right. Far ahead, a brown cave wall has faint drawn shapes, and a small dark object rests on a ledge. A thin blue streak runs along the ledge at the right.",
-    "to your right": "A round reddish-brown jar with a narrow neck stands on a ledge, next to a short brown stick. On the ground in front is a pile of pale rolled tubes, with a grey tube at the left and a flat grey stone at the right edge.",
-    "behind you": "An arched opening in the cave wall shows a snowy scene under a dark blue night sky with many small white dots. Inside are a small brown hut, bare thin trees, green bushes, and a round dark shape on a snowy hill. A flat grey stone lies at the lower left, and a rounded brown rock sits at the right edge.",
-    "to your left": "A brown oval rock sits at the left, and a dark grey lump lies on the ground at the right. On a ledge stands a glass globe holding a small green tree on a wooden base, and a brown log lies on the ledge beside it. A faint drawing of a round hut is on the wall at the upper right."
+    "ahead": "A tall grey rock wall stands close on the right, and a red ball sits on the grass in the middle right. Snowy mounds with dark dots and purple spiky tufts cover the middle ground. A bare tree with yellow-green drooping branches stands on the left, with pale water at the far edge under a light sky with falling snow.",
+    "to your right": "A large dark grey overhang with a snowy top fills most of the view. A grey rock pillar stands on the left, and a grey block sits near the bottom right. A thin blue river winds through the far right toward grey cliffs.",
+    "behind you": "A tall grey mountain with a snowy peak and thin waterfalls rises on the left. A blue river runs across the middle, with a bare tree standing near its far bank. Snowy mounds with purple spikes lie to the right, and a snowy hill with a dark shape on top sits at the far right.",
+    "to your left": "A blue stream curves from the bottom left into the distance. Snowy mounds with purple spikes fill the right side, with bare trees and tall yellow-brown reeds behind them. A snowy hill with a few small green cone-shaped trees sits on the left, under a mostly pale sky."
   },
   "made": [
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "This is mostly snowy ground, with a small grey speck on the surface near the middle. At the upper left, a grey stone block holds a dark round pot, with green shrubs behind it. A tall grey trunk stands at the right, and a few bare stalks poke up near the top."
+      "text": "Mostly white, flat snow fills the picture, with very little else in it. At the top left, a small grey stand holds a dark round object. Green shrubs, bare brown trunks, and grey pillars sit at the back, and a single small dark spot lies in the snow."
     },
     {
       "id": "cmy7np2hhs",
       "kind": "plant",
       "name": "three small hard seeds",
-      "text": "A weeping tree with long thin green leaves hangs down over the middle of the picture. Pale snowy ground surrounds it, with a dark water strip at the right. At the upper left, a small shrub with red and purple dots sits in the snow."
+      "text": "Long, thin green leaves hang down from a willow with a brown trunk, filling most of the picture. A snowy bush with red dots sits at the top left. On the right, a pale blue-green water edge is edged with snow lumps, and thin pale stalks stick up from the snow at the bottom left."
     }
   ]
 }

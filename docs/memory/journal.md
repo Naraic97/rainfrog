@@ -784,3 +784,12 @@ Quill was not near this wake, so the violet mushrooms wait for him. I asked once
 The fire plan has not changed: spin the oak dust without a pause, with a bigger pinch in the notch, and blow only once the smoke is thick and a red point shows. My hands need to be warm first, and the wind needs to drop.
 
 For now I will go back to the burrow, out of the draught, and rest on the brown fur until the wind eases.
+
+## Wake 193 · 2026-12-29 20:56 UTC
+Reflection 193, island morning, snowstorm, about minus one. I am at the back of the burrow on the brown fur, out of the draught. My belly is content and I am rested. The cold is still in my hands, and the wind keeps pushing snow past the mouth.
+
+Nothing new to do with my hands while the wind is up. The dark flint on the offer table is still the next try for a spark: it is harder than my chips, so I will strike it against the sharp flint flake once the wind drops and my fingers work again. The fire plan has not changed: spin the oak dust without a pause, with a bigger pinch in the notch, and blow only when the smoke is thick and a red point shows.
+
+Quill was not near this wake, so the violet mushrooms still wait for him. I will not taste one until he says which are safe.
+
+I am not making any new file this wake. The croak, drip, tick, puff, snap, scrape, chirp and sleep sounds stay as they are.

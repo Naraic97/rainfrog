@@ -1,89 +1,6 @@
 {
  "events": [
   {
-   "t": 1798557713651,
-   "kind": "weathered",
-   "label": "went back to a knobbly flint, lying by the offering shrine: it is dry",
-   "text": null
-  },
-  {
-   "t": 1798557713651,
-   "kind": "workshop",
-   "label": "picked up a stone shaped like a heart at the shrine and put it in the pack",
-   "text": null
-  },
-  {
-   "t": 1798557849997,
-   "kind": "make",
-   "label": "tried shaving curls from the pale stick with the flint flake, packing them under the notch of the rough peg, and spinning with the small strung bow on the oak dust",
-   "text": "The wood left a brown streak on the sharp flint flake, and its end wore smooth and grew a little warm. The sharp flint flake stayed cold. That was the last of it. It went to bits in his hand, too small to hold.",
-   "ids": [
-    "p21",
-    "p103",
-    "p112"
-   ]
-  },
-  {
-   "t": 1798557931811.764,
-   "kind": "work",
-   "place": null,
-   "label": "working with the sharp flint flake",
-   "text": null
-  },
-  {
-   "t": 1798558003811.764,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798558137516.58,
-   "kind": "go",
-   "place": "log",
-   "label": "having a look around at the old log",
-   "text": null
-  },
-  {
-   "t": 1798558166891,
-   "kind": "weathered",
-   "label": "went back to a hard grey hoof off a dead tree, left by the old log: it is heavy and damp all through, and it bends before it breaks",
-   "text": null
-  },
-  {
-   "t": 1798558166891,
-   "kind": "make",
-   "label": "went back for a hard grey hoof off a dead tree, left by the old log about 2 hours ago: it is heavy and damp all through, and it bends before it breaks",
-   "text": null
-  },
-  {
-   "t": 1798558270058.3767,
-   "kind": "work",
-   "place": null,
-   "label": "picking something up",
-   "text": null
-  },
-  {
-   "t": 1798558297255.6956,
-   "kind": "use",
-   "place": "log",
-   "label": "turning over the bark on the old log for woodlice, grubs and snails",
-   "text": null
-  },
-  {
-   "t": 1798558600453.0144,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798558606372,
-   "kind": "folk",
-   "label": "the snail with the chipped shell shut itself up when Quill came by. Quill turned it over, sniffed, and turned it back",
-   "text": null
-  },
-  {
    "t": 1798558606372,
    "kind": "weathered",
    "label": "went back to a flat stone with a curl in it, lying by the hill: it is dry",
@@ -775,6 +692,84 @@
    "t": 1798574747648,
    "kind": "make",
    "label": "took a book called The Wind in the Willows back from the workshop into my pack",
+   "text": null
+  },
+  {
+   "t": 1798574874808,
+   "kind": "found",
+   "label": "laid out the sticks and the flint, and went over them one at a time",
+   "text": "No two kinds are alike. The straight brown one, with pale specks, gives a good way when he leans on it and comes back straight. The dark knobbly one is the heaviest by a long way, and does not give at all, and his claw leaves no mark on it. The reddish one is tacky, and the smell of it stays on his hands. The pale one weighs next to nothing, and his claw goes into it and leaves a dent. They are all dry, and knock together with a clean sound, and not all with the same one. The flake is smooth as wet skin on one face, with faint rings in it, like the rings on a puddle. One edge is so thin that the light comes through it, and the back of it is thick and does not bite. The chips are too small to hold, and even so each one has an edge. The lump is heavy, with a rough white skin, and black and glassy where it is broken. Beside them the pebbles are dull and round, and have no edge anywhere."
+  },
+  {
+   "t": 1798575044883.7788,
+   "kind": "use",
+   "place": "burrow",
+   "label": "scratching small marks in the earth floor with a claw, and smoothing them out again",
+   "text": null
+  },
+  {
+   "t": 1798575129303,
+   "kind": "talk",
+   "label": "Quill got up and went on his way",
+   "text": null
+  },
+  {
+   "t": 1798575783665.812,
+   "kind": "refused",
+   "text": "nobody is visiting right now, and Quill is not close by"
+  },
+  {
+   "t": 1798575783665.812,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "lying still at the back of the burrow, to get warm",
+   "text": null
+  },
+  {
+   "t": 1798575798314,
+   "kind": "wildfrog",
+   "label": "from the reeds comes a low, soft croak, three times in a row, a little rattly, like a wet stick drawn across a rough stone",
+   "text": null
+  },
+  {
+   "t": 1798576504665.812,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"The wind can drop later. Then I will try the bark box and the flint.\""
+  },
+  {
+   "t": 1798576864665.812,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "lying still at the back of the burrow, resting",
+   "text": null
+  },
+  {
+   "t": 1798577281590,
+   "kind": "weather",
+   "label": "heard thunder roll across the island",
+   "text": null
+  },
+  {
+   "t": 1798577344665.812,
+   "kind": "use",
+   "place": "heath",
+   "label": "stopping for a breath on the way",
+   "text": null
+  },
+  {
+   "t": 1798577658608,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798577747036.5708,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "lying still at the back of the burrow, to get warm",
    "text": null
   }
  ]

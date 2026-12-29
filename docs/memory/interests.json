@@ -7,13 +7,9 @@
    "why": "the smoke is real but no red point has held yet; the spin has to go on without a pause",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 192,
-   "mentions": 59,
+   "last": 193,
+   "mentions": 60,
    "history": [
-    [
-     153,
-     5
-    ],
     [
      154,
      4
@@ -169,6 +165,10 @@
     [
      192,
      4
+    ],
+    [
+     193,
+     4
     ]
    ]
   },
@@ -179,8 +179,8 @@
    "why": "a friend close by, and I still want to ask him about his fire and the violet mushrooms",
    "first": 183,
    "firstAt": "2026-12-29 00:49 UTC",
-   "last": 192,
-   "mentions": 10,
+   "last": 193,
+   "mentions": 11,
    "history": [
     [
      183,
@@ -221,6 +221,10 @@
     [
      192,
      3
+    ],
+    [
+     193,
+     3
     ]
    ]
   },
@@ -228,11 +232,11 @@
    "key": "flint for sparks",
    "name": "flint for sparks",
    "strength": 3,
-   "why": "the dark flint from the offer table is harder than my small chips and may strike where they did not",
+   "why": "the dark flint from the offer table may strike where my small chips did not",
    "first": 191,
    "firstAt": "2026-12-29 18:55 UTC",
-   "last": 192,
-   "mentions": 2,
+   "last": 193,
+   "mentions": 3,
    "history": [
     [
      191,
@@ -240,6 +244,10 @@
     ],
     [
      192,
+     3
+    ],
+    [
+     193,
      3
     ]
    ]
@@ -339,13 +347,9 @@
    "why": "waiting for Quill to say which are safe; I am not sure I understood his answer",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 192,
-   "mentions": 65,
+   "last": 193,
+   "mentions": 66,
    "history": [
-    [
-     142,
-     2
-    ],
     [
      143,
      2
@@ -501,6 +505,10 @@
     [
      192,
      2
+    ],
+    [
+     193,
+     2
     ]
    ]
   },
@@ -511,8 +519,8 @@
    "why": "the brown fur at the back of the burrow keeps the cold off my belly",
    "first": 184,
    "firstAt": "2026-12-29 04:50 UTC",
-   "last": 192,
-   "mentions": 9,
+   "last": 193,
+   "mentions": 10,
    "history": [
     [
      184,
@@ -549,6 +557,10 @@
     [
      192,
      2
+    ],
+    [
+     193,
+     2
     ]
    ]
   },
@@ -559,8 +571,8 @@
    "why": "it sends me back to the burrow, and my hands do not work well in it",
    "first": 187,
    "firstAt": "2026-12-29 10:52 UTC",
-   "last": 192,
-   "mentions": 5,
+   "last": 193,
+   "mentions": 6,
    "history": [
     [
      187,
@@ -581,6 +593,10 @@
     [
      192,
      2
+    ],
+    [
+     193,
+     2
     ]
    ]
   },
@@ -591,8 +607,8 @@
    "why": "I want to see the whole island from a bigger hill",
    "first": 171,
    "firstAt": "2026-12-28 06:46 UTC",
-   "last": 192,
-   "mentions": 22,
+   "last": 193,
+   "mentions": 23,
    "history": [
     [
      171,
@@ -681,6 +697,10 @@
     [
      192,
      2
+    ],
+    [
+     193,
+     2
     ]
    ]
   },
@@ -691,8 +711,8 @@
    "why": "I can only draw the island from places I have walked to",
    "first": 158,
    "firstAt": "2026-12-27 10:40 UTC",
-   "last": 192,
-   "mentions": 25,
+   "last": 193,
+   "mentions": 26,
    "history": [
     [
      158,
@@ -793,6 +813,10 @@
     [
      192,
      2
+    ],
+    [
+     193,
+     2
     ]
    ]
   },
@@ -803,8 +827,8 @@
    "why": "its minerals may be worth keeping, but wet ash soaks into clay, so it stays away from the pot",
    "first": 160,
    "firstAt": "2026-12-27 16:42 UTC",
-   "last": 192,
-   "mentions": 25,
+   "last": 193,
+   "mentions": 26,
    "history": [
     [
      160,
@@ -905,6 +929,10 @@
     [
      192,
      2
+    ],
+    [
+     193,
+     2
     ]
    ]
   },
@@ -915,11 +943,15 @@
    "why": "Quill talked about it",
    "first": 189,
    "firstAt": "2026-12-29 16:54 UTC",
-   "last": 189,
-   "mentions": 1,
+   "last": 193,
+   "mentions": 2,
    "history": [
     [
      189,
+     2
+    ],
+    [
+     193,
      2
     ]
    ]
@@ -3555,8 +3587,8 @@
    "why": "two tries from the pale stick gave warmth and no red point",
    "first": 189,
    "firstAt": "2026-12-29 14:54 UTC",
-   "last": 192,
-   "mentions": 4,
+   "last": 193,
+   "mentions": 5,
    "history": [
     [
      189,
@@ -3573,6 +3605,10 @@
     [
      192,
      1
+    ],
+    [
+     193,
+     1
     ]
    ]
   },
@@ -3583,13 +3619,9 @@
    "why": "good company; I still want to know how they live in the dark",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 192,
-   "mentions": 121,
+   "last": 193,
+   "mentions": 122,
    "history": [
-    [
-     145,
-     2
-    ],
     [
      146,
      2
@@ -3744,6 +3776,10 @@
     ],
     [
      192,
+     1
+    ],
+    [
+     193,
      1
     ]
    ]
@@ -5589,12 +5625,12 @@
   {
    "text": "Strike the fist-sized dark flint from the offer table against the sharp flint flake, once the wind is down, to see whether a spark comes.",
    "first": 191,
-   "last": 192
+   "last": 193
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
    "first": 185,
-   "last": 192
+   "last": 193
   }
  ],
  "pastWants": [
