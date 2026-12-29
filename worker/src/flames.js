@@ -1,6 +1,6 @@
 // What goes with a go at making fire, besides the fire itself (fire.js): what he speaks of and has on him is in his hands, what he speaks of and has not is missed, nothing is told that
 // did not happen, and the goes that ended in a flame stay with him. He is told none of the rest.
-import { twirls, freshCurls } from './fire.js';
+import { twirls, freshCurls, chipShavingsBlocked } from './fire.js';
 import { MAX_TRY_ITEMS, saidPlain } from './trial.js';
 import { isEmptyAnswer, clip } from '../../engine/mind.mjs';
 const name = (i) => String((i && i.name) || '');
@@ -72,7 +72,9 @@ export function onShavings(m) {
 }
 // what he counts on to catch the glow, and has not got
 export function missed(req, items) {
-  if (!forFire(req) || GETS.test(req.intent)) return ''; const gone = PARTS.filter(([w, said]) => LOOSE.has(w) && said.test(req.intent) && !items.some((i) => said.test(name(i)))).map(([w]) => w);
+  if (!forFire(req)) return '';
+  if (chipShavingsBlocked(req.intent, items)) return 'The flint chips were too small to hold as a blade, so he made no fresh shavings.';
+  if (GETS.test(req.intent)) return ''; const gone = PARTS.filter(([w, said]) => LOOSE.has(w) && said.test(req.intent) && !items.some((i) => said.test(name(i)))).map(([w]) => w);
   return gone.length ? `He felt about for the ${gone.join(' and the ')}, and there was none with him.` : '';
 }
 // ---- nothing is told that did not happen ----
