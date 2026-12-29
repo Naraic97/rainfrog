@@ -121,7 +121,7 @@ export function tidyBench(m, now) {
 }
 
 const section = (text, name) => { const m = String(text || '').match(new RegExp(`=== ${name} ===\\s*([\\s\\S]*?)(?:\\n=== [A-Z ]+ ===|$)`)); return m ? m[1].trim() : ''; };
-const weatherLine = (sim) => (sim.weather ? `The weather: ${life.weatherSentence(sim.weather) || 'quiet'}.` : '');
+const weatherLine = (sim) => (sim.weather ? `The weather: ${life.weatherTold(sim.weather) || 'quiet'}.` : '');
 
 // ---------- Quill's own thoughts, whether or not the frog is about ----------
 // Every few hours Quill watches a short stretch of a video about something he is into, on the cafe's screen, and remembers what it showed.

@@ -511,6 +511,8 @@ export function weatherSentence(w) {
   const i = weatherInfo(w);
   return i ? `${i.kind === 'storm' && snowing(i) ? 'snowstorm' : i.word}, ${Math.round(i.tempC)}°C${windWord(w) ? `, ${windWord(w)}` : ''}` : null;
 }
+// the same, as he and the others are told it: that it is calm is said, and not only left out
+export const weatherTold = (w) => { const t = weatherSentence(w); return t && Number.isFinite(Number(w.windKmh)) && !windWord(w) ? `${t}, hardly any wind${['clear', 'partly', 'overcast'].includes(w.kind) ? ', and nothing falling' : ''}` : t; };
 // the wind, in a word, if there is enough of it to feel
 export const windWord = (w) => { const k = Number(w && w.windKmh) || 0; return k >= 55 ? 'a gale' : k >= 38 ? 'very windy' : k >= 24 ? 'windy' : k >= 12 ? 'a light breeze' : ''; };
 
@@ -1142,9 +1144,10 @@ function buildAct(s, intent, cap = Infinity) {
   const POOL = MERE, bank = () => { const d = dist(at, POOL); return onBank(d > 0.8 ? { x: POOL.x + (at.x - POOL.x) / d, z: POOL.z + (at.z - POOL.z) / d } : { ...POOL }); };
   if (['wait', 'think'].includes(intent.a) && dist(at, POOL) < 4) addWalk(bank());
 
+  // sitting quietly does not tire him, and lying still rests him a little: nothing like a sleep. Looking on is only new the first time in a while
   if (intent.a === 'stay' || intent.stay) {
     const P = stayPlan(s, intent.stay || intent.what || 'sit', !!intent.idle, !!intent.put), ms = Math.min(20, Math.max(1, intent.minutes || P.minutes)) * MIN, k = ms / (STAY_MIN * MIN); place = 'burrow'; addWalk(P.at);
-    addDo({ ms, extra: { use: P.read ? 'readbook' : 'stay', what: P.what, place, doing: P.doing, ...(P.face ? { face: P.face } : {}), ...(intent.text ? { text: intent.text } : {}), restores: P.read ? { comfort: 12, curiosity: 26 } : { comfort: 10 * k, ...(['sit', 'lie', 'warmfeet'].includes(P.what) ? {} : { curiosity: 5 * k }) }, ...(intent.idle ? {} : { cooldownKey: 'burrow:in', cooldownMs: 25 * MIN }) } });
+    addDo({ ms, extra: { use: P.read ? 'readbook' : 'stay', what: P.what, place, doing: P.doing, ...(P.face ? { face: P.face } : {}), ...(intent.text ? { text: intent.text } : {}), restores: P.read ? { comfort: 12, curiosity: 26, rest: 0.7 * k } : { comfort: 10 * k, rest: (P.what === 'lie' ? 2.5 : ['sit', 'warmfeet', 'think', 'door', 'watchin'].includes(P.what) ? 0.7 : 0) * k, ...(['sit', 'lie', 'warmfeet'].includes(P.what) || intent.idle || (s.cooldowns['burrow:in'] || 0) > s.t ? {} : { curiosity: 5 * k }) }, ...(intent.idle ? {} : { cooldownKey: 'burrow:in', cooldownMs: 25 * MIN }) } });
     s.stayed = P.what;
   } else if (intent.a === 'use') {
     const useId = firstUse(intent.place);
@@ -1314,7 +1317,7 @@ export function stayPlan(s, what, idle = false, put = false) {
   if (what === 'book' && !I.book) what = I.read ? 'think' : 'sit'; // there is no book in there with him, or his eyes are tired of print
   if (what === 'think' && idle && !I.read) what = 'sit';
   const doing = { book: `reading ${I.book} at home in the burrow`, pack: put ? 'putting his things away in the burrow' : 'looking over what he is carrying', bed: I.bed ? `turning over ${I.bed} where he sleeps` : 'smoothing the earth where he sleeps', think: I.read ? `sitting in the burrow, thinking over what he read in ${I.read}` : 'sitting in the burrow, thinking',
-    door: doorDescription(s), watchin: 'sitting sheltered in the burrow, watching the mouth from inside', warmfeet: 'sitting quietly in the burrow, keeping his feet warm', sit: 'sitting quietly in the burrow', lie: 'lying still at the back of the burrow, to get warm' }[what];
+    door: doorDescription(s), watchin: 'sitting sheltered in the burrow, watching the mouth from inside', warmfeet: 'sitting quietly in the burrow, keeping his feet warm', sit: 'sitting quietly in the burrow', lie: chill < warmTo(s) ? 'lying still at the back of the burrow, to get warm' : 'lying still at the back of the burrow, resting' }[what];
   return { what, doing, at: what === 'door' ? doorSpot() : what === 'bed' ? bedSpot() : { x: HOME.x, z: HOME.z }, ...(what === 'book' ? { read: true } : {}), face: ['door', 'watchin'].includes(what) ? { x: HOME.x - HOME.ox * 8, z: HOME.z - HOME.oz * 8 } : what === 'bed' ? homeSpot('bed') : null, minutes: what === 'book' ? 8 : idle ? 4 : chill < warmTo(s) ? STAY_COLD_MIN : STAY_MIN };
 }
 // left to himself he takes one or another of them, and not the one he has just done

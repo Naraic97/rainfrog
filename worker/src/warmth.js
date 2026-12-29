@@ -99,6 +99,7 @@ export function shortTripLines(sim, m, now) {
   }
   const base = [...((sim.abilities || []).includes('cafe') ? ['cafe'] : []), 'workshop', 'mailbox', 'shrine', 'bugpatch', 'hill', 'log', 'puddle'];
   if ((sim.abilities || []).includes('mirror')) base.unshift('mirror');
+  base.push(...['shallows', 'berrybush', 'radio', 'antheap', 'stream'].filter((id) => life.PLACES[id]));
   const trips = base.filter(id => life.knows(sim, id)).flatMap(id => {
     const seconds = roundTripSeconds(sim, p, life.standAt(id));
     return seconds == null ? [] : [`${life.PLACES[id].name}: ${timeWords(seconds)}${id === 'mirror' ? ' (looking in it takes another four minutes)' : id === 'cafe' ? ` (${(m.feltAt || {}).cafe && now - m.feltAt.cafe.at < 14 * 24 * H ? 'there is a roof over you once you are there, and the last time it was a little warm inside' : 'there is a roof over you once you are there, and the lamps are lit in it'})` : ''}`];
@@ -112,7 +113,7 @@ export function shortTripLines(sim, m, now) {
       return seconds == null ? [] : [`${i.name} [${i.id}]: ${timeWords(seconds + 24)} to fetch and bring back`];
     });
   const time = Math.floor(window.reserveMinutes);
-  out.push(`At today's cold and wind, you have roughly ${time} minute${time === 1 ? '' : 's'} outside before your spare warmth is used up, if you stay out in the open. That is a rough guide, not a promise; wet feet, a storm or difficult ground can change things. A short trip to bring something useful back is different from staying out there for a long while. You do not need to be perfectly warm to do something worthwhile, and you can come back inside to warm yourself afterwards.`);
+  out.push(`At today's cold${life.windWord(sim.weather) ? ' and wind' : ', with hardly any wind'}, you have roughly ${time} minute${time === 1 ? '' : 's'} outside before your spare warmth is used up, if you stay out in the open. That is a rough guide, not a promise; wet feet, a storm or difficult ground can change things. A short trip to bring something useful back is different from staying out there for a long while. You do not need to be perfectly warm to do something worthwhile, and you can come back inside to warm yourself afterwards.`);
   if (trips.length) out.push('Rough walking time from here to a familiar spot and back into the burrow, before any time spent there: ' + trips.join('; ') + '.');
   if (items.length) out.push('A few of your things outside, including a little time to pick them up: ' + items.join('; ') + '.');
   return out;

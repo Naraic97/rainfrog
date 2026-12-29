@@ -1,5 +1,6 @@
 // What comes back to him. He keeps far more than he can have in his head at once: the last few things he found out are always there, and older ones return when something
 // in front of him or on his mind has to do with them. They are his own words from the time, and nothing is added to them.
+import { staleBow } from './bowdry.js';
 import { pagesInMind } from './tomind.js';
 import { READ_BEFORE } from './readbefore.js';
 const SMALL = new Set('about after again along also another anything around back because been before being below beside between both came come could does doing down each either even ever every from found gave give goes going have here hold holds into itself just keep kept know last left like little long look looked made make many more most much near never next nothing once only other over rather same seem seen should small some something still take than that their them then there these they thing things this those through time together tried trying under until very want wanted well were what when where whether which while will with without would your hand hands'.split(' '));
@@ -18,7 +19,7 @@ export function comesBack(sim, m, memory, now, inMind = []) {
   // what he once wanted and has not spoken of since: when it has to do with now, or now and then for no reason, the way old wishes do
   const past = (D.pastWants || []).filter((w) => w && w.text), pw = weights(past.map((w) => w.text)), near = past.map((w) => [score(w.text, cue, pw), w]).filter(([s]) => s >= 0.9).sort((a, b) => b[0] - a[0]).slice(0, 2).map(([, w]) => w), H = Math.floor(now / 3600_000);
   if (!near.length && past.length && H % 3 === 0) near.push(past[Math.floor(H / 3) % past.length]);
-  if (near.length) out.push(`Something you used to want: ${near.map((w) => w.text).join('; ')}. You have not spoken of it for a while. You may have done it since, or it may not matter to you now.`);
+  const still = near.filter((w) => !staleBow(m, w.text)); if (still.length) out.push(`Something you used to want: ${still.map((w) => w.text).join('; ')}. You have not spoken of it for a while. You may have done it since, or it may not matter to you now.`);
   const all = D.interests || [], last = Math.max(0, ...all.map((i) => i.last || 0)), quiet = all.filter((i) => (i.last || 0) < last - 3 && score(i.name, cue, () => 1) >= 1).slice(0, 4).map((i) => i.name);
   if (quiet.length) out.push(`Things you used to be more taken with, that this puts you in mind of: ${quiet.join(', ')}.`);
   return out;
