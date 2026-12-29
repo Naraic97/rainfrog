@@ -76,7 +76,7 @@ export function padStep(m, act, seg, now, keep = 400) {
 export function padLines(m, now) {
   const b = box(m), out = [];
   if (b.files.length || b.noted) out.push(`Your files in Croakpad on the cafe computer: ${[...b.files.map((f) => `“${f.name}” (begins: ${clip(f.text.replace(/\s+/g, ' '), 50)})`), ...(b.noted ? [`“${DAYS}”, where your days are typed up`] : [])].join('; ')}.`);
-  if (waiting(m)) out.push('You have new notes in your head that are not typed up yet. You can only change your notes at the computer in the cafe: until you next sit at it, the old ones stay as they are.');
+  if (waiting(m)) out.push(`You have new notes in your head that are not typed up yet. You can only change your notes at the computer in the cafe: until you next sit at it, the old ones stay as they are.${now - waiting(m).at > 3 * 60 * MIN ? ` You have been carrying them in your head for about ${Math.round((now - waiting(m).at) / (60 * MIN))} hours.` : ''}`);
   if (b.wait.length) out.push(`You have this in your head to do in Croakpad the next time you are at the cafe screen: ${b.wait.map((w) => `${{ write: 'write in', over: 'write over', open: 'open', rename: 'rename', rub: 'rub out' }[w.do]} “${w.name}”`).join(', ')}.`);
   if (b.on && b.on.read && now - b.on.at < 30 * MIN) out.push(`You have just read your file “${b.on.name}” again. It says:\n${b.on.text}`);
   return out;

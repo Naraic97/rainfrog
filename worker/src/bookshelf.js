@@ -124,9 +124,9 @@ const seat = (sim) => { const act = sim.act, seg = act && (act.segs || []).at(-1
 // under this there is a chill on him (life.js), and it does not go off by itself where he sits: he looks up from the book and thinks what to do about it
 const CHILLED = 46;
 // what his body says as he comes to the end of a page. He is only told how it is, and turns the page or not as he likes
-const bodyNow = (sim, m) => { const n = sim.needs || {}, w = m.warm ?? 60; return [w < life.SHIVERS ? 'You are cold, and shivering.' : w < CHILLED ? 'There is a chill on you, and it is not going off while you sit here.' : '', (n.belly ?? 60) < 40 ? 'You are hungry.' : '', (n.rest ?? 60) < 38 ? 'You are tired.' : ''].filter(Boolean).join(' '); };
+const bodyNow = (sim, m) => { const n = sim.needs || {}, w = m.warm ?? 60; return [w < life.SHIVERS ? 'You are cold, and shivering.' : w < CHILLED ? m.warming ? 'There is a chill on you, and it is slowly going off while you sit here.' : 'There is a chill on you, and it is not going off while you sit here.' : '', (n.belly ?? 60) < 40 ? 'You are hungry.' : '', (n.rest ?? 60) < 38 ? 'You are tired.' : ''].filter(Boolean).join(' '); };
 // nothing in him says that he should be getting up
-const easy = (sim, m) => { const n = sim.needs || {}; return (n.belly ?? 60) > 34 && (n.rest ?? 60) > 26 && (n.social ?? 60) > 22 && (n.comfort ?? 60) > 28 && (m.warm ?? 60) >= CHILLED && !life.sleepy(sim) && !(m.gifts || []).some((g) => !g.seenAt); };
+const easy = (sim, m) => { const n = sim.needs || {}; return (n.belly ?? 60) > 34 && (n.rest ?? 60) > 26 && (n.social ?? 60) > 22 && (n.comfort ?? 60) > 28 && ((m.warm ?? 60) >= CHILLED || (m.warming && m.warm >= life.SHIVERS)) && !life.sleepy(sim) && !(m.gifts || []).some((g) => !g.seenAt); };
 export async function readEnd(sim, m, now, env, ask, addLesson) {
   const b = m.browsing; if (!b || !b.book || b.noted || !b.extract || now - b.at > 25 * MIN || now < (b.tryAt || 0) || !(env.ANTHROPIC_API_KEY || env.GEMINI_API_KEY)) return { sim, m };
   const s = seat(sim), here = s && b.actStart === s.act.start; if (here && s.seg.end - now > 75_000) return { sim, m };
@@ -142,7 +142,7 @@ export async function readEnd(sim, m, now, env, ask, addLesson) {
   const wants = m.fromBook && m.fromBook.at === now ? m.fromBook.text : null;
   const next = { ...m, reading: { ...m.reading, [b.book.id]: { ...old, soFar: b.book.peek ? old.soFar || null : soFar, kept: [...kept, ...add].slice(-14), wonder: wonder || old.wonder || null, feel, eager } }, lessons: add.reduce((L, x) => addLesson(L, { at: now, by: 'page', text: `${b.book.title}: ${x}` }), m.lessons),
     browsing: { ...b, noted: now, tookAt: b.tookAt || now, pieces: n, ...(stays ? { turn: true } : {}) }, ...(took || wants ? { events: [...(m.events || []), { t: now, kind: 'learned', label: `took from “${b.title}”`, text: [took, wants ? `Wants to try: ${wants}` : ''].filter(Boolean).join(' / ') }].slice(-400) } : {}) };
-  if (!stays) return { sim, m: here && (n >= LONG || (m.warm ?? 60) < CHILLED) ? { ...next, bookShut: now } : next }; // after a long read, or with a chill on him, he looks up and thinks what he will do now
+  if (!stays) return { sim, m: here && (n >= LONG || ((m.warm ?? 60) < CHILLED && !m.warming)) ? { ...next, bookShut: now } : next }; // after a long read, or with a chill on him, he looks up and thinks what he will do now
   const end = s.seg.end + STRETCH, seg = { ...s.seg, end, planned: (s.seg.planned || STRETCH) + STRETCH };
   return { sim: { ...sim, act: { ...s.act, end, segs: [...s.act.segs.slice(0, -1), seg] } }, m: next };
 }

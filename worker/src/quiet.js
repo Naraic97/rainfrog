@@ -24,7 +24,7 @@ export function quietStep(sim, m, now) {
 
 // ---- how cold it was, where he has been ----
 export function feltPlace(m, p, x, now) {
-  const k = life.inHome(p) ? 'home' : life.inShed(p) || Math.hypot(p.x - W.x, p.z - W.z) < 1.5 ? 'shed' : null; return k ? { ...m, feltAt: { ...(m.feltAt || {}), [k]: { at: now, f: Math.round(x.f * 10) / 10 } } } : m;
+  const k = life.inHome(p) ? 'home' : life.inCafe(p, 0) ? 'cafe' : life.inShed(p) || Math.hypot(p.x - W.x, p.z - W.z) < 1.5 ? 'shed' : null; return k ? { ...m, feltAt: { ...(m.feltAt || {}), [k]: { at: now, f: Math.round(x.f * 10) / 10 } } } : m;
 }
 const word = (f) => (f < 0 ? 'bitterly cold' : f < 4 ? 'very cold' : f < 7 ? 'cold' : 'cool');
 

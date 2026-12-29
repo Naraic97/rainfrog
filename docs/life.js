@@ -1346,7 +1346,7 @@ function appetite(s, pid) {
 const CHILLED = 46, WARMED = 52, warmTo = (s) => (Number.isFinite(s.warmTo) ? s.warmTo : WARMED);
 function warmFirst(s) {
   const c = Number.isFinite(s.chill) ? s.chill : 70, home = inHome(s.pos);
-  if (c >= (home ? warmTo(s) : CHILLED) || ashore(s.pos) || s.needs.belly < INSTINCT.belly || !s.weather || !(Number(s.weather.tempC) < 9) || (s.fireAt && dist(s.pos, s.fireAt) < 5)) return null;
+  if (c >= (home ? warmTo(s) : CHILLED) || ashore(s.pos) || s.needs.belly < INSTINCT.belly || !s.weather || !(Number(s.weather.tempC) < 9) || (s.fireAt && dist(s.pos, s.fireAt) < 5) || (c >= SHIVERS && inCafe(s.pos))) return null; // a little warmth in the cafe will do him, unless he is shivering
   if (home) return { a: 'stay', what: c < SHIVERS ? 'lie' : quietChoice(s), idle: true }; // shivering he only lies still
   return { a: 'work', x: HOME.x, z: HOME.z, minutes: 1.5, idle: true, doing: 'back in the burrow, out of the cold' };
 }
