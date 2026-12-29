@@ -2,10 +2,10 @@
 // One pass of the copies present when recovery begins, oldest first before retention removes them.
 // No public snapshots (which have no trustworthy epoch), conversations, reading or model calls.
 import { archiveKey } from './memoryarchive.js';
-import { INDEX, epochOf, experienceText, addPostings, recall } from './memoryrecall.js';
+import { INDEX, epochOf, experienceText, addPostings, recall, recallQuill } from './memoryrecall.js';
 import { keepGoes } from './knowhow.js';
 
-export const BACKFILL_PREFIX = 'memory-backfill:v2:', BACKFILL_EVERY = 60_000, BACKFILL_SCAN = 64, BACKFILL_BATCH = 8;
+export const BACKFILL_PREFIX = 'memory-backfill:v2:', QUILL_BACKFILL_PREFIX = 'memory-backfill:quill:v1:', BACKFILL_EVERY = 60_000, BACKFILL_SCAN = 64, BACKFILL_BATCH = 8;
 const DAYS = 30 * 86400_000, MAX_SAVES = 24, MAX_RECORD = 8192;
 const stamp = (r) => r?.at ?? r?.t;
 const validTime = (at, start, end) => Number.isSafeInteger(at) && at >= start && at <= end;
@@ -14,7 +14,10 @@ const goodEpoch = (m, epoch) => (m.memoryEpoch === undefined || Number.isSafeInt
 
 // Older snapshots may predate the compact goes history. Use the existing deterministic
 // keepGoes conversion on the recorded tries only; do not infer a missing result or use event prose.
-export function candidates(saved, at) {
+export function candidates(saved, at, actor = 'mizzle') {
+  if (actor==='quill') return array(saved.quill?.did)
+    .filter(record=>validTime(stamp(record),saved.started,at) && experienceText('quill.did',record) && new TextEncoder().encode(JSON.stringify(record)).length<=MAX_RECORD)
+    .map(record=>({kind:'quill.did',record,source:'quill.did'}));
   const goes = array(saved.goes), existing = new Set(goes.map(stamp));
   const tries = array(saved.tries).filter(t => validTime(t?.t, saved.started, at) && typeof t.intent === 'string' && t.intent.trim() && typeof t.what === 'string' && t.what.trim() && !existing.has(t.t)).sort((a,b) => a.t-b.t);
   const derived = keepGoes({ tries, goes: [], goesAt: 0 }).goes;
@@ -38,13 +41,13 @@ async function mapCopy(storage, source, m, epoch) {
   return !!old && old.started === m.started && goodEpoch(old,epoch) && !old[window.flag];
 }
 const validId = id => typeof id === 'string' && /^s[a-z0-9]+$/.test(id);
-const checkpoint = m => `${BACKFILL_PREFIX}${epochOf(m)}:${m.started}`;
+const checkpoint = (m,actor='mizzle') => `${actor==='quill'?QUILL_BACKFILL_PREFIX:BACKFILL_PREFIX}${epochOf(m)}:${m.started}`;
 const view = (p, epoch, status) => ({ epoch, status, copies: p.copies, retainedCopies:p.retainedCopies, mapCopies:p.mapCopies, legacyBarriers:p.legacyBarriers, checkedCopies: p.copy, skippedCopies: p.skippedCopies, scanned: p.scanned, imported: p.imported, existing: p.existing, active: p.active, fromTries: p.fromTries, indexWrites: p.indexWrites, failures: p.failures, oldest: p.oldest, newest: p.newest, doneAt: p.doneAt });
 
-export async function backfillStep(storage, m, now, enabled) {
+export async function backfillStep(storage, m, now, enabled, actor='mizzle') {
   if (!enabled || INDEX !== 'memory-index:v2:' || !validTime(m?.started, 1, now)) return null;
   const epoch = epochOf(m); if (!goodEpoch(m, epoch)) return null;
-  const key = checkpoint(m);
+  const key = checkpoint(m,actor);
   let p = await storage.get(key);
   if (!p || (!p.copies && now >= p.nextAt)) {
     const all = array(await storage.get('saves')).filter(s => validId(s?.id) && validTime(s.at,m.started,now));
@@ -72,7 +75,7 @@ export async function backfillStep(storage, m, now, enabled) {
       if (!saved || saved.started !== m.started || !goodEpoch(saved,epoch)) {
         p = {...p, copy:p.copy+1, offset:0, skippedCopies:p.skippedCopies+1};
       } else {
-        const list = candidates(saved,source.at), active = new Set(candidates(m,now).map(({kind,record}) => `${kind}:${JSON.stringify(record)}`));
+        const list = candidates(saved,source.at,actor), active = new Set(candidates(m,now,actor).map(({kind,record}) => `${kind}:${JSON.stringify(record)}`));
         const batch = []; let i = p.offset, exists = 0, kept = 0;
         while (i < list.length && i-p.offset < BACKFILL_SCAN && batch.length < BACKFILL_BATCH) {
           const {kind,record,source:field} = list[i++], text = JSON.stringify(record), at = stamp(record);
@@ -116,6 +119,20 @@ export async function guardedRecall(storage, sim, m, now) {
   if (!ready) {
     if (lines.length) await storage.put(activeKey,true);
     return {mode:'dry-run',matches:lines.length,lines:[]};
+  }
+  return {mode:'active',matches:lines.length,lines};
+}
+
+// Quill can learn prospectively even if no recoverable full saves remain. A matching
+// dry run is still required on each timeline, and any recovered records pass the
+// same epoch and bounded-selection rules. This never changes Mizzle's ready flag.
+export async function guardedQuillRecall(storage,m,now) {
+  if (!validTime(m?.started,1,now) || !goodEpoch(m,epochOf(m)) || !m.quill) return {mode:'waiting',matches:0,lines:[]};
+  const activeKey=checkpoint(m,'quill')+':recall-ready', ready=await storage.get(activeKey);
+  const lines=await recallQuill(storage,m,now,true);
+  if (!ready) {
+    if(lines.length) await storage.put(activeKey,true);
+    return {mode:lines.length?'dry-run':'waiting',matches:lines.length,lines:[]};
   }
   return {mode:'active',matches:lines.length,lines};
 }

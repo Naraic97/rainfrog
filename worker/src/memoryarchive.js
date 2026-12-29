@@ -12,6 +12,7 @@ const FIELDS = {
   'quill.thoughts': (m) => m.quill?.thoughts,
   'quill.journal': (m) => m.quill?.journal,
   'quill.talks': (m) => m.quill?.talks,
+  'quill.did': (m) => m.quill?.did,
 };
 const enc = new TextEncoder();
 const stamp = (r) => { const t = r?.at ?? r?.t; return Number.isFinite(t) && t >= 0 ? Math.trunc(t) : 0; };

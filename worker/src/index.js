@@ -22,9 +22,9 @@ import { run, runAsync, mend, fit } from './steady.js';
 import { noteStore, noteArchive, noteReindex, noteBackfill, noteRecall, noteWaits } from './gauge.js';
 import { waits, unasked, longer } from './budget.js';
 import { memoryArchive } from './memoryarchive.js';
-import { recall, epochOf } from './memoryrecall.js';
+import { recall, epochOf, quillCue } from './memoryrecall.js';
 import { reindexStep } from './memoryreindex.js';
-import { backfillStep, guardedRecall } from './memorybackfill.js';
+import { backfillStep, guardedRecall, guardedQuillRecall } from './memorybackfill.js';
 import { drawStep, artWeather } from './art.js';
 import { markStep } from './signs.js';
 import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead, quillReflect, tidyBench, routeNotes, whisperFrog, WHISPER } from './quill.js';
@@ -150,7 +150,16 @@ export class Frog {
     // the hedgehog has thoughts of its own, and when it visits they really talk
     await slot('quill home', (a, b) => quillHomeStep(b, now));
     await slot('quill visit', (a, b) => quillVisitStep(a, b, now));
-    if (allowThink) for (const [name, fn] of [['quill reply', quillReply], ['quill watch', quillWatch], ['quill read', quillRead], ['quill decide', quillDecide], ['quill reflect', quillReflect], ['quill think', quillThink], ['quill talk', quillTalk]]) await slot(name, (a, b) => fn(a, b, now, quillEnv));
+    // Lookup is lazy: only Quill's due thoughts/reflections request it, never an ordinary tick or GET.
+    // At most one bounded lookup per wake, including a count-only diagnostic. No model call.
+    let quillRecallCache, quillRecallCue;
+    const quillMemory = async b => {
+      if(quillEnv.QUILL_MEMORY_RECALL!=='1') return [];
+      const cue=quillCue(b).join(' ');
+      if(!quillRecallCache) { quillRecallCue=cue; quillRecallCache=guardedQuillRecall(s,b,now).then(r=>{noteRecall(HEALTH,r,now,'quill'); return r.lines;}).catch(()=>[]); }
+      return quillRecallCue===cue ? quillRecallCache : [];
+    };
+    if (allowThink) for (const [name, fn] of [['quill reply', quillReply], ['quill watch', quillWatch], ['quill read', quillRead], ['quill decide', quillDecide], ['quill reflect', quillReflect], ['quill think', quillThink], ['quill talk', quillTalk]]) await slot(name, (a, b) => (fn===quillReflect || fn===quillThink) ? fn(a,b,now,quillEnv,undefined,quillMemory) : fn(a,b,now,quillEnv));
     // the others who come by have minds of their own as well, and talk when he goes over to them
     if (allowThink) await slot('folk talk', (a, b) => folkTalk(a, b, now, env));
     // at the end of each island day it writes a few lines in its diary
@@ -177,6 +186,12 @@ export class Frog {
         const p = await backfillStep(s, m, now, true);
         if (p) { noteBackfill(HEALTH, p, now); if (p.status === 'done') this._backfilledEpoch = p.epoch; }
       } catch { console.error('memory backfill: unavailable this time'); }
+    }
+    if (allowThink && this.env.MEMORY_ARCHIVE === '1' && this.env.QUILL_MEMORY_BACKFILL === '1' && this._quillBackfilledEpoch !== epochOf(m)) {
+      try {
+        const p=await backfillStep(s,m,now,true,'quill');
+        if(p){noteBackfill(HEALTH,p,now,'quill'); if(p.status==='done') this._quillBackfilledEpoch=p.epoch;}
+      } catch { console.error('Quill memory backfill: unavailable this time'); }
     }
     try { noteStore(HEALTH, m, now); } catch (e) { console.error('his memory was not measured this time', e); }
     m = { ...m, health: healthSnapshot() };

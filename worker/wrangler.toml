@@ -27,6 +27,9 @@ MEMORY_RECALL_REQUIRE_BACKFILL = "1"
 MEMORY_REINDEX_V2 = "1"
 # Recover real firsthand handwork from retained full saves. Recall waits for verified recovery.
 MEMORY_BACKFILL_V1 = "1"
+# Quill uses the same private archive, but his own index and a separate first-match dry run.
+QUILL_MEMORY_RECALL = "1"
+QUILL_MEMORY_BACKFILL = "1"
 # tried in order; the first one that answers is used
 # used first when an ANTHROPIC_API_KEY secret exists
 CLAUDE_FAST_MODEL = "claude-haiku-5-5"

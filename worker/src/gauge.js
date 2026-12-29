@@ -57,10 +57,10 @@ export function noteReindex(h, p, now) {
 }
 
 // Count-only progress for the private historical recovery; no source IDs or memory text.
-export function noteBackfill(h, p, now) {
-  const d = today(h, dayOf(now));
-  d.backfill = { status: ['running','retry','done','waiting'].includes(p.status) ? p.status : 'unknown' };
-  for (const k of ['epoch','copies','retainedCopies','mapCopies','legacyBarriers','checkedCopies','skippedCopies','scanned','imported','existing','active','fromTries','indexWrites','failures','oldest','newest','doneAt']) d.backfill[k] = p[k] == null ? null : num(p[k]);
+export function noteBackfill(h, p, now, actor='mizzle') {
+  const d = today(h, dayOf(now)), k0=actor==='quill'?'quillBackfill':'backfill';
+  d[k0] = { status: ['running','retry','done','waiting'].includes(p.status) ? p.status : 'unknown' };
+  for (const k of ['epoch','copies','retainedCopies','mapCopies','legacyBarriers','checkedCopies','skippedCopies','scanned','imported','existing','active','fromTries','indexWrites','failures','oldest','newest','doneAt']) d[k0][k] = p[k] == null ? null : num(p[k]);
 }
 
 // dollars for a million tokens, as listed in December 2026. MODEL_PRICES (JSON, the same shape) puts others in their place without touching the code.
@@ -69,9 +69,9 @@ export const PRICES = { 'claude-haiku-5-5': { in: 0.1, kept: 0.01, put: 0.2, out
 export function pricesFrom(env) { try { const own = JSON.parse((env && env.MODEL_PRICES) || '{}'); return own && typeof own === 'object' && !Array.isArray(own) ? { ...PRICES, ...own } : PRICES; } catch { return PRICES; } }
 
 // Counts only: never publish the recalled words or search cues.
-export function noteRecall(h, r, now) {
-  const d=today(h,dayOf(now));
+export function noteRecall(h, r, now, actor='mizzle') {
+  const d=today(h,dayOf(now)), k=actor==='quill'?'quillRecall':'recall';
   const mode=['waiting','dry-run','active'].includes(r.mode)?r.mode:'unknown';
-  const old=d.recall||{};
-  d.recall={mode,checks:num(old.checks)+1,matches:num(old.matches)+num(r.matches)};
+  const old=d[k]||{};
+  d[k]={mode,checks:num(old.checks)+1,matches:num(old.matches)+num(r.matches)};
 }

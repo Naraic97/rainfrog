@@ -321,6 +321,8 @@ export function spendingLines(h, log = []) {
     if (g && g.held) lines.push(`The day's allowance was spent for: ${Object.entries(g.held).map(([k, t]) => `${k} (from ${new Date(t).toISOString().slice(11, 16)} UTC)`).join(', ')}. ${g.held.drawings ? 'New drawings of things wait for the next day. ' : ''}${g.held.thoughts || g.held.quill ? 'Thoughts come further apart. ' : ''}Notes and talks are never held back.`);
     if (g && g.store) lines.push(`His memory: ${short(g.store.all)} letters.${Number.isFinite(g.store.stored) ? ` In the store it takes ${short(g.store.stored)} of the 3m bytes where the oldest is moved to the archive.` : ''}${Number.isFinite(g.store.utf8Bytes) ? ` Measured JSON size: ${short(g.store.utf8Bytes)} UTF-8 bytes.` : ''} Most room: ${Object.entries(g.store.most).slice(0, 5).map(([k, n]) => `${k} ${short(n)}`).join(', ')}.`);
     if (g && g.archive) lines.push(`Retired memory records written: ${g.archive.written || 0}; ${short(g.archive.bytes || 0)} bytes written; failed: ${g.archive.failed || 0}. Handwork index writes: ${g.archive.indexed || 0}; failed: ${g.archive.indexFailed || 0}.`);
+    if (g && g.quillBackfill) lines.push(`Quill’s historical memory: ${g.quillBackfill.status}; ${g.quillBackfill.imported || 0} recovered deeds, ${g.quillBackfill.checkedCopies || 0}/${g.quillBackfill.copies || 0} copies checked.`);
+    if (g && g.quillRecall) lines.push(`Quill’s recall: ${g.quillRecall.mode}; ${g.quillRecall.checks || 0} checks, ${g.quillRecall.matches || 0} relevant memories found.`);
     out.push({ day, lines });
   }
   return out;
