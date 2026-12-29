@@ -4,6 +4,7 @@
 // Pure: no clock, no network, no model.
 import { drySnap } from './sticks.js';
 import { sizeSaid } from './flint.js';
+import { isBow } from './bowdry.js';
 import { inWater } from '../../docs/terrain.js';
 import { traitsOf, cleanTraits } from './props.js';
 import { seen as knotSeen } from './knots.js';
@@ -55,7 +56,8 @@ export function airAt(w, place) {
   const kind = (w && w.kind) || 'overcast';
   const temp = s.temp !== undefined ? s.temp : w && Number.isFinite(w.tempC) ? w.tempC : 10;
   const rh = clamp(s.rh !== undefined ? s.rh : (w && Number.isFinite(w.humidity) ? w.humidity / 100 : RH_OF[kind] || 0.84) + (s.damp ? 0.1 : 0), 0.1, 0.99);
-  const falling = Math.max(RAIN_OF[kind] || 0, w && w.rainMm ? w.rainMm * 4 : 0);
+  const powder = place === 'pack' && temp <= 0.5 && ['snow', 'storm'].includes(kind); // snow lies on the flap of a pack and is shaken off it. It does not soak in
+  const falling = powder ? 0 : Math.max(RAIN_OF[kind] || 0, w && w.rainMm ? w.rainMm * 4 : 0);
   const rain = Math.max(0, falling - (place === 'pack' ? 0.3 : 0)) * (s.rain || 0); // the flap of a pack turns drizzle
   const sun = w && w.day && !RAIN_OF[kind] ? (s.sun || 0) * (1 - (Number.isFinite(w.cloud) ? w.cloud : 80) / 100) : 0;
   const wind = (w && Number.isFinite(w.windKmh) ? w.windKmh : 10) * (s.wind || 0);
@@ -201,6 +203,7 @@ const FEELS = [[/\b(?:reed|straw|grass|rush)\b.*\bhat$/i, 'light and springy'], 
 export function feelOf(item) {
   if (item && item.brew && item.brew.given) return { dry: 'dry on the outside', hard: 'hard' }; if (!item || item.sea || item.brew) return null; const k = kindOf(item.name).id, w = wetOf(item), n = String(item.name || ''), has = (x) => (item.marks || []).includes(x), clay = k === 'clay' || k === 'mud', damp = w >= 45, dry = w < 22, of = {};
   of.dry = ['stone', 'iron', 'salt', 'pot'].includes(k) || ALWAYS_HARD.test(n) && !SOAKS.test(n) && k === 'other' ? (damp ? 'wet on the outside' : 'dry') : k === 'other' && !damp && /\b(cup|mug|glass|bottle|bucket|jar|bowl|flask) of\b/i.test(n) ? 'dry on the outside' : clay ? (w >= 88 ? 'sodden' : w >= 65 ? 'wet' : damp ? 'still damp' : w >= 34 ? 'starting to dry' : w >= 18 ? 'nearly dry, but not all the way through' : 'dry all the way through') : damp && ['food', 'flower', 'withy', 'fibre', 'grass'].includes(k) && !has('dead') && !onceDry(item) ? 'fresh, with water in it' : w >= 75 ? 'soaked' : damp ? 'damp' : dry ? 'dry' : 'nearly dry';
+  if (isBow(item) && !damp && !dry) of.dry = 'dry enough to use';
   const own = FEELS.find(([re]) => re.test(n)), hard = item.cold && k !== 'stone' ? 'frozen hard' : has('rotten') ? 'soft, and falling apart' : isAsh(item) && damp ? 'soft and slippery, like paste' : own ? own[1] : ALWAYS_SOFT.test(n) ? 'soft' : /\bsticks?\b/i.test(n) ? (damp ? 'hard, but it bends a little' : 'hard and stiff') : clay ? (w >= 88 ? 'too soft to hold a shape' : damp ? 'soft' : w >= 18 ? 'firm, but not hard yet' : 'hard, but it would break if it fell')
     : k === 'pot' || k === 'stone' || k === 'iron' || k === 'gourd' ? 'hard' : k === 'hide' ? (w >= 60 ? 'soft, limp and stretchy' : w >= 24 ? 'half soft: it bends and gives a little' : 'hard and stiff') : k === 'leather' ? (has('stiffened') && dry ? 'stiff' : 'soft and bendy')
       : k === 'drum' ? (w >= 50 ? 'a hard body, with a slack skin' : w >= 24 ? 'a hard body, with the skin a little loose' : 'a hard body, with a tight skin') : k === 'wood' ? (damp ? 'hard, but it bends a little' : 'hard and stiff') : k === 'withy' ? (dry ? 'stiff' : 'bendy') : k === 'bark' ? (dry ? 'stiff' : 'bendy')
@@ -247,7 +250,7 @@ function stateOf(item) {
     case 'moss': return dry ? c('dry', 'dry, pale and crisp', ['dry', 'light', 'burns', 'soaks'], ['wet']) : damp ? c('wet', 'plump and full of water', ['wet', 'soft', 'soaks'], ['dry', 'burns']) : c('plain', 'springy and barely damp', ['soft', 'soaks'], ['wet', 'dry']);
     case 'grass': return dry ? c('dry', 'dry and crisp, and it rustles', ['dry', 'light', 'brittle', 'burns'], ['wet', 'soft', 'springy']) : damp ? c('fresh', sodden ? 'wet and limp' : onceDry(item) ? 'damp and limp' : 'fresh and bendy', ['soft', 'light', ...(sodden ? ['wet'] : [])], ['dry', 'burns', 'brittle']) : c('wilted', 'wilted and limp', ['soft', 'light'], ['dry', 'burns', 'wet']);
     case 'wood': { const bad = has('split') ? `, with ${has('warped') ? 'a twist in it and ' : ''}a crack running down it that was not there before` : has('warped') ? ', and gone crooked' : ''; if (bad) { const s = damp ? c('wet', `heavy and damp all through${bad}`, ['springy', 'heavy'], ['dry', 'burns', 'brittle', 'stiff', 'light']) : c('moved', `${dry ? 'dry' : 'not quite dry'}${bad}`, dry ? ['dry', 'stiff', 'burns'] : ['stiff'], dry ? ['wet', 'springy'] : ['wet', 'dry']); return s; }
-      return damp ? c('wet', 'heavy and damp all through, and it bends before it breaks', ['springy', 'heavy'], ['dry', 'burns', 'brittle', 'stiff', 'light']) : dry ? c('dry', /\b(hoof|felt|touchwood|cones?)\b/i.test(item.name) ? 'dry and light' : `dry and light, ${drySnap(item)}`, ['dry', 'stiff', 'burns'], ['wet', 'springy']) : c('plain', 'not quite dry', ['stiff'], ['wet', 'dry']); }
+      return damp ? c('wet', 'heavy and damp all through, and it bends before it breaks', ['springy', 'heavy'], ['dry', 'burns', 'brittle', 'stiff', 'light']) : dry ? c('dry', /\b(hoof|felt|touchwood|cones?)\b/i.test(item.name) ? 'dry and light' : `dry and light, ${drySnap(item)}`, ['dry', 'stiff', 'burns'], ['wet', 'springy']) : isBow(item) ? c('plain', 'fit to use: it springs back when it is pulled, and its cord is tight', [], ['wet']) : c('plain', 'not quite dry', ['stiff'], ['wet', 'dry']); }
     case 'shavings': return damp ? c('wet', 'wet, flat and stuck together', ['wet', 'soft'], ['dry', 'burns', 'light']) : dry ? c('dry', 'dry and crisp, and it stirs at a breath', ['dry', 'light', 'burns'], ['wet', 'soft']) : c('plain', 'a little damp, and limp', ['light'], ['dry', 'burns', 'wet']);
     case 'feather': return damp ? c('wet', 'wet and clumped together', ['wet'], ['dry', 'light']) : c('dry', 'dry and soft', ['dry', 'soft', 'light'], ['wet']);
     case 'coal': if (isAsh(item)) return damp ? c('wet', 'wet, and gone to a dark grey paste that is slippery between the fingers', ['wet', 'heavy'], ['dry', 'light', 'burns']) : c('dry', 'dry, pale grey and as light as dust', ['dry', 'light'], ['wet']);

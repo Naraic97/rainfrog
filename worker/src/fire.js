@@ -291,7 +291,7 @@ export function fireLines(sim, m, now) {
     // in the bow is not moisture at the friction surface or in the tinder.
     const bow = (m.pack || []).find(i => /\b(?:strung|fire) bow\b/i.test(i.name || '') && !/\bbroken\b/i.test(i.name));
     if (bow && wetOf(bow) >= 25 && (m.tries || []).some(t => /\bbow\b/i.test(t.intent || '') && /\b(?:spin|twirl|drill|rub)\w*\b/i.test(t.intent || '') && /\b(?:warm|smok|glow|turn|dust)\w*\b/i.test(t.what || ''))) {
-      out.push(`Your ${plain(bow.name)} (${bow.id}) is ${conditionOf(bow).text}. In your earlier goes the bow turned the wood; the rubbing wood and what catches the glow have their own wetness, separate from the bow. The bow being a little damp does not in itself tell you whether those other things will work.`);
+      out.push(`Your ${plain(bow.name)} (${bow.id}) is ${conditionOf(bow).text}. In your earlier goes the bow turned the wood; the rubbing wood and what catches the glow have their own wetness, separate from the bow. How dry the bow is does not in itself tell you whether those other things will work.`);
     }
   }
   return out;

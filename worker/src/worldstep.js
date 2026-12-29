@@ -13,6 +13,7 @@ import { falseSparks } from './fire.js';
 import { oldFlames, noBlankNames, onShavings } from './flames.js';
 import { saidRight } from './deed.js';
 import { bowBack } from './bowback.js';
+import { bowDry } from './bowdry.js';
 import { unsnapped, bowMade, bowKept } from './bending.js';
 import { neverWas } from './neverwas.js';
 import { meantStep, unread, dryTests } from './meant.js';
@@ -165,6 +166,7 @@ export const SYSTEMS = [
   // and names that start with a capital, as at the head of a sentence
   ['small letters', (sim, m) => { const big = (t) => !!t && lowerFirst(t.name) !== String(t.name || ''), fix = (l) => ((l || []).some(big) ? l.map((t) => (big(t) ? { ...t, name: lowerFirst(t.name) } : t)) : l), w = m.workshop, q = m.quill, o = { pack: fix(m.pack), out: fix(m.out), creations: fix(m.creations) }, wi = w && fix(w.items), qt = q && fix(q.things); if (o.pack === m.pack && o.out === m.out && o.creations === m.creations && (!w || wi === w.items) && (!q || qt === q.things)) return m; return { ...m, ...o, ...(w ? { workshop: { ...w, items: wi } } : {}), ...(q ? { quill: { ...q, things: qt } } : {}) }; }],
   // he sleeps a little further from the ledge than he did, and the leaves he had laid under him come with him
+  ['his bow', (sim, m, now) => bowDry(m, now)],
   ['his bed', (sim, m) => { const H = life.HOME, b = life.homeSpot('bed'), was = (o) => o && o.place === 'burrow' && (o.y || 0) < 0.3 && Math.hypot(o.x - H.x - H.ox * 0.65, o.z - H.z - H.oz * 0.65) < 0.02; return (m.out || []).some(was) ? { ...m, out: m.out.map((o) => (was(o) ? { ...o, x: b.x, z: b.z } : o)) } : m; }],
   // lists of chat subjects that were once taken for things he cares about are let go
   ['stray interests', (sim, m) => { const odd = (i) => / talked about it$/.test(i.why || '') && /,| and /i.test(i.name || '') && (i.strength || 0) <= 3; return (m.interests || []).some(odd) ? { ...m, interests: m.interests.filter((i) => !odd(i)) } : m; }],
