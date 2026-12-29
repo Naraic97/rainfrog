@@ -2,6 +2,7 @@
 // One Durable Object holds the island's state and keeps its own clock with an alarm.
 // The Worker answers the page (GET /state) and a cron trigger makes sure the clock never stops.
 
+import { windStep } from './weatherwas.js';
 import { givePresent } from './present.js';
 import { readEnd } from './bookshelf.js';
 import { keepGifts, allGifts } from './giftlog.js';
@@ -94,7 +95,7 @@ export class Frog {
     const now = Date.now();
     let { sim, m, wake, file, wakeInfo } = await this.load();
     const archive = memoryArchive(this.env.MEMORY_ARCHIVE === '1'); archive.observe(m);
-    m = refreshWeather(m, now);
+    m = windStep(refreshWeather(m, now), now);
     ({ sim, m } = worldStep(sim, m, now, { wake }));
     ({ sim, m } = adoptWakePlan(sim, m, file)); archive.observe(m);
     // GitHub's timer can miss runs, so with a token it starts a wake itself every few hours

@@ -671,7 +671,7 @@ export function describeBody(sim, events, n, nowMs) {
     life.callerAt({ ...sim, stray: null }, nowMs) ? `A ${life.callerAt({ ...sim, stray: null }, nowMs).kind} is visiting the island right now. It will not stay all day.` : null,
     'You can plant a "plant" with MAKE: it grows by itself over real time, a seedling at first and in flower after about two days.',
     (sim.things || []).length ? null : 'You have not made anything for the island yet. Things you make stay and make it yours. They are made out there, by your own hands and from what you find. From in here you can make a sound in docs/sounds.json, if your skills allow it.',
-    life.weatherSentence(sim.weather) ? `The weather outside right now is ${life.weatherSentence(sim.weather)}. Rain suits you; cold and heat wear you down, and shelter helps.` : null,
+    life.weatherTold(sim.weather) ? `The weather outside right now is ${life.weatherTold(sim.weather)}. Rain suits you; cold and heat wear you down, and shelter helps.` : null,
     sight.lookAround(sim, null, nowMs),
     'Places you can use:',
     ...places,

@@ -4,7 +4,7 @@ export const STRUNG = /\b(?:strung|fire) bow\b/i, FIT = 45;
 export const isBow = (i) => !!i && STRUNG.test(i.name || '') && !/\bbroken\b/i.test(i.name);
 const wet = (i) => (Number.isFinite(i.wet) ? i.wet : 14), WETNESS = /\b(?:damp|wet|dull|slack|not quite dry|dr(?:y|ies|ying))\b/i;
 // what he said of a wet bow is not read back to him when the bow he has is fit to use
-export const staleBow = (m, s) => /\bbow\b/i.test(s) && WETNESS.test(s) && (m.pack || []).some((i) => isBow(i) && wet(i) < FIT);
+export const staleBow = (m, s) => /\bbow\b/i.test(s) && WETNESS.test(s) && [...(m.pack || []), ...((m.workshop || {}).items || []), ...(m.out || []).filter((o) => !o.gone)].some((i) => isBow(i) && wet(i) < FIT);
 // one time: twelve hours in a warm lap have dried it, and he finds it so
 const PLAYED = /^playing the small strung bow: It was damp and slack/i, SAT = /^sit beside the small strung bow to see if it dries/i;
 export function bowDry(m, now) {

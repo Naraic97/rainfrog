@@ -1,6 +1,8 @@
 // What he goes somewhere for, and what he keeps saying and does not do. He used to walk to the workshop with something in mind, look about him for a moment and be off again
 // before he had a thought there. Now the step keeps what it is for, he stops when he has got there, and he thinks there and then, with what he came for in front of him.
 // Nothing is done for him, and he may always think better of it.
+import { waitIsOver } from './weatherwas.js';
+import { staleBow } from './bowdry.js';
 import * as life from '../../docs/life.js';
 import { stems } from './remember.js';
 const H = 3600_000, MIN = 60_000, share = (a, b) => { let n = 0; for (const x of a) if (b.has(x)) n += 1; return n; };
@@ -61,7 +63,7 @@ export function saidAgain(m, now) {
   const T = (m.thoughts || []).filter((t) => t && now - t.at < 8 * H && now >= t.at), ev = (m.events || []).filter((e) => now - e.t < 8 * H), tries = m.tries || [], at = (t) => t.at || t.t || 0;
   const said = T.flatMap((t) => parts(t.text).map((s) => ({ at: t.at, s, w: stems(s) }))); let best = null;
   for (const a of said) {
-    if (a.w.size < 4) continue; const like = said.filter((b) => share(a.w, b.w) >= Math.max(3, Math.ceil(a.w.size * 0.4))), when = [...new Set(like.map((b) => b.at))].sort((x, y) => x - y); if (when.length < 4 || when.at(-1) - when[0] < 40 * MIN || now - when.at(-1) > 2 * H) continue;
+    if (a.w.size < 4 || waitIsOver(a.s, m.weather) || staleBow(m, a.s)) continue; const like = said.filter((b) => share(a.w, b.w) >= Math.max(3, Math.ceil(a.w.size * 0.4))), when = [...new Set(like.map((b) => b.at))].sort((x, y) => x - y); if (when.length < 4 || when.at(-1) - when[0] < 40 * MIN || now - when.at(-1) > 2 * H) continue;
     const done = [...tries.filter((t) => at(t) > when[0]).map((t) => stems(`${t.intent} ${(t.names || []).join(' ')}`)), ...ev.filter((e) => e.t > when[0] && (HANDS(e) || /^(?:left|saw that|looked closely at)\b/.test(e.label || '') || ['use', 'browse', 'radio'].includes(e.kind))).map((e) => stems(e.label))].some((w) => share(a.w, w) >= Math.max(3, Math.ceil(a.w.size * 0.4)));
     if (!done && (!best || when.length > best.n)) best = { n: when.length, s: a.s, span: when.at(-1) - when[0], key: [...a.w].sort().slice(0, 4).join('-') };
   }
