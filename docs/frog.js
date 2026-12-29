@@ -298,7 +298,7 @@ export function makeFrog() {
     const q = a.pivot, shoulder = q.position.clone(), hand = new THREE.Vector3(...at).applyMatrix4(mInv), rest = new THREE.Vector3(a.side * 0.06, -0.66, 0.1).applyQuaternion(q.quaternion).add(shoulder);
     hand.lerpVectors(rest, hand, k);
     elbow.copy(shoulder).add(hand).multiplyScalar(0.5); elbow.set(elbow.x / A, (elbow.y - CY) / B, elbow.z / C);
-    const out = 1.34; if (elbow.length() < out) { elbow.x += a.side * 0.45; elbow.setLength(out); } elbow.set(elbow.x * A, elbow.y * B + CY, elbow.z * C);
+    const out = 1.34; if (elbow.length() < out) { elbow.x += a.side * 0.45; elbow.y -= 0.34; elbow.setLength(out); /* it hangs, and does not stand up in front of his eye */ } elbow.set(elbow.x * A, elbow.y * B + CY, elbow.z * C);
     lay(a.bent[0], shoulder, elbow); lay(a.bent[1], elbow, hand); a.arm.visible = false;
     restDir.copy(hand).sub(elbow).normalize(); qReach.setFromUnitVectors(reachTo.set(a.side * 0.06, -0.66, 0.1).normalize(), restDir); q.quaternion.copy(qReach); q.scale.y = 1;
     q.position.copy(hand).sub(reachTo.set(a.side * 0.06, -0.66, 0.1).applyQuaternion(qReach)); // the hand, and what is on it, goes to the very spot
