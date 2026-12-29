@@ -37,7 +37,7 @@ export function findings(i, near = []) {
   if (t.has('stiff') && !t.has('springy')) add('stiff', `${n} will not bend for you, however you lean on ${p ? 'them' : 'it'}`);
   return out;
 }
-const felt = (m) => m.felt || [], had = (m, i) => new Set(felt(m).filter((f) => f.id === i.id).map((f) => f.k));
+const felt = (m) => (Array.isArray(m.lapFelt) ? m.lapFelt : Array.isArray(m.felt) ? m.felt : []), /* `m.felt` belongs to feel.js, which keeps a line of words there */ had = (m, i) => new Set(felt(m).filter((f) => f.id === i.id).map((f) => f.k));
 // the next thing he would take up: not the one he had last, and one with something still to find in it
 export function lapThing(m) {
   const near = nearHim(m), last = (i) => Math.max(0, ...felt(m).filter((f) => f.id === i.id).map((f) => f.at)), l = near.map((i) => ({ i, f: findings(i, near).find((f) => !had(m, i).has(f.k)), at: last(i) })).filter((x) => x.f).sort((a, b) => a.at - b.at);
@@ -67,7 +67,7 @@ export function lapStep(sim, m, now) {
     return learn({ ...m, lapAt: a.start, fiddles: { ...F, [k]: { n, at: now } }, ...(up ? { events: [...(m.events || []), { t: now, kind: 'feeling', label: 'noticed that his hands have got better at something', text: BETTER[k][skill(n) - 1] }] } : {}) }, KINDS[k].words);
   }
   const id = String(p.hold || '').replace(/^lap:/, ''), near = nearHim(m), i = near.find((x) => x.id === id), f = i && findings(i, near).find((x) => !had(m, i).has(x.k)); if (!f) return m;
-  return learn({ ...m, lapAt: a.start, felt: [...felt(m), { id, name: i.name, k: f.k, at: now, say: f.say }].slice(-KEEP), events: [...(m.events || []), { t: now, kind: 'feeling', label: `found something out about ${the(i.name)}`, text: `${f.say}.` }], ...(m.hands ? {} : { hands: { id: p.hold, act: 'turn', at: a.start, x: Number.isFinite(i.x) ? i.x : p.x, z: Number.isFinite(i.z) ? i.z : p.z, ...(i.y ? { y: i.y } : {}), item: slim(i), shows: i.id } }) }, i.name);
+  return learn({ ...m, lapAt: a.start, lapFelt: [...felt(m), { id, name: i.name, k: f.k, at: now, say: f.say }].slice(-KEEP), events: [...(m.events || []), { t: now, kind: 'feeling', label: `found something out about ${the(i.name)}`, text: `${f.say}.` }], ...(m.hands ? {} : { hands: { id: p.hold, act: 'turn', at: a.start, x: Number.isFinite(i.x) ? i.x : p.x, z: Number.isFinite(i.z) ? i.z : p.z, ...(i.y ? { y: i.y } : {}), item: slim(i), shows: i.id } }) }, i.name);
 }
 export function lapLines(m, now) {
   const l = felt(m).filter((f) => now - f.at < 24 * H).slice(-3); return l.length ? [`What your own hands have found lately, sitting at home with nothing else to do: ${l.map((f) => f.say).join('. ')}.`] : [];
