@@ -10,6 +10,7 @@ import { woodOf } from './points.js';
 import { treeStick } from './sticks.js';
 import { legsOf, heatOf } from './legs.js';
 import { asFire, meansFire } from './flames.js';
+import * as life from '../../docs/life.js';
 const KEEP = 12, BIG = 1800;
 // the first word of doing in what he meant to do says what his hands do
 const ACTS = [
@@ -118,13 +119,20 @@ const kept = (l) => ({ ...l, ...Object.fromEntries(['work', 'tool', 'bow', 'cord
 const inTurn = (sc, legs) => { if (!legs || sc.on) return sc; const L = legs.map(kept), { bow, cord, work, tool, ...rest } = sc, { n, ...one } = L[0]; return { ...rest, ...one, work: one.work || null, tool: one.tool || null, legs: L }; };
 // what he had in his hands for one that is past, as far as it is still to be found, and by its name where it is not
 const hadThen = (m, t) => (t.ids || []).map((id, k) => { const name = (t.names || [])[k], own = ['work', 'tool', 'bow', 'cord'].map((w) => t.sc[w]).find((x) => x && x.id === id && (x.model || x.art)); if (own) return own; const i = [...(m.pack || []), ...((m.workshop || {}).items || []), ...(m.out || [])].find((x) => x.id === id && x.name === name); return i || (name ? { id, name } : null); }).filter(Boolean);
+// Compact, immutable context captured at the time of the actual action, not from
+// today's weather or the place he happens to be in when the scene is watched.
+export function sceneEnvironment(sim, m, now) {
+  const p = life.pose(sim, now), w = life.weatherInfo(sim.weather || m.weather);
+  const id = life.inHome(p) ? 'burrow' : life.inCafe(p,0) ? 'cafe' : life.inShed(p) ? 'workshop' : Object.entries(life.knownPlaces(sim)).filter(([,q])=>q && Math.hypot(q.x-p.x,q.z-p.z)<4).sort(([,a],[,b])=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0]?.[0];
+  return { x:Math.round(p.x*100)/100, z:Math.round(p.z*100)/100, place:id||'open', label:id && life.PLACES[id]?.name || 'out on the island', sheltered:['burrow','cafe','workshop'].includes(id), ...(w ? {weather:life.weatherSentence(sim.weather||m.weather), falling:life.snowing(w)?'snow':w.wet?'rain':'none'} : {}), snow: Math.max(0,Math.min(1,Number(m.snow?.deep)||0)), light: Math.max(0,Math.min(1,life.daylight(now))) };
+}
 export function sceneOf(m, req, items, verdict, made = []) {
-  const says = req.intent, on = standing(m, req), act0 = /^He tied\b.*\bThat was as far as he got\b/i.test(verdict.what || '') ? 'tie' : actOf(says), noStick = act0 === 'drill' && !SPUN.test(says) && !on && !(items || []).some((i) => STICKISH.test(i.name || '')), act = noStick ? 'rub' : act0, bareHands = noStick ? handsAlone(items) : null, // with no stick there is nothing to spin, and he is only rubbing
+  const environment = req.sceneEnv ? { environment:req.sceneEnv } : {}, says = req.intent, on = standing(m, req), act0 = /^He tied\b.*\bThat was as far as he got\b/i.test(verdict.what || '') ? 'tie' : actOf(says), noStick = act0 === 'drill' && !SPUN.test(says) && !on && !(items || []).some((i) => STICKISH.test(i.name || '')), act = noStick ? 'rub' : act0, bareHands = noStick ? handsAlone(items) : null, // with no stick there is nothing to spin, and he is only rubbing
     h = bareHands || handsOf(says, items || [], on, act, !!(req.on || []).length), e = endOf(verdict.what, made);
   const at = act === 'drill' && SPUN.test(says) ? spun({ work: h.work, tool: h.tool }) : h; if (act === 'drill' && !on && (!at.work || h.cord && STICKISH.test(at.work.name || ''))) at.work = namedIn(m, says, [at.tool, h.cord]) || at.work;
   const legs = made.length ? null : legsOf(says, items, verdict.what), S = inTurn({ act, work: at.work, tool: at.tool, ...(h.bow ? { bow: h.bow } : {}), ...(h.cord ? { cord: h.cord } : {}), on }, legs);
-  if (legs && !on) { const { on: _on, ...seen } = S; return { n: timesOf(says), hard: forceOf(says), end: e, ...more(says, verdict.what, { ...S, end: e }), mood: moodOf(e, verdict.what), say: saysBefore(says), after: saysAfter(verdict.what), ...seen }; }
-  return { act, n: timesOf(says), hard: forceOf(says), end: e, ...more(says, verdict.what, { act, end: e, work: at.work, tool: at.tool }), mood: moodOf(e, verdict.what), say: saysBefore(says), after: saysAfter(verdict.what), work: asWas(at.work), tool: asWas(at.tool), ...(h.bow ? { bow: asWas(h.bow) } : {}), ...(h.cord ? { cord: asWas(h.cord) } : {}), ...(!on && !h.work && h.tool && (req.on || []).length ? { up: 1 } : {}), ...(on ? { on: { ...asWas(on), x: on.x, z: on.z } } : {}), ...(made.length ? { got: asWas(made[0]) } : {}) };
+  if (legs && !on) { const { on: _on, ...seen } = S; return { ...environment, n: timesOf(says), hard: forceOf(says), end: e, ...more(says, verdict.what, { ...S, end: e }), mood: moodOf(e, verdict.what), say: saysBefore(says), after: saysAfter(verdict.what), ...seen }; }
+  return { ...environment, act, n: timesOf(says), hard: forceOf(says), end: e, ...more(says, verdict.what, { act, end: e, work: at.work, tool: at.tool }), mood: moodOf(e, verdict.what), say: saysBefore(says), after: saysAfter(verdict.what), work: asWas(at.work), tool: asWas(at.tool), ...(h.bow ? { bow: asWas(h.bow) } : {}), ...(h.cord ? { cord: asWas(h.cord) } : {}), ...(!on && !h.work && h.tool && (req.on || []).length ? { up: 1 } : {}), ...(on ? { on: { ...asWas(on), x: on.x, z: on.z } } : {}), ...(made.length ? { got: asWas(made[0]) } : {}) };
 }
 // only the last few are kept whole, so that it does not grow
 export const thin = (tries) => { let left = KEEP; const out = []; for (const t of [...tries].reverse()) { if (t && t.sc && left-- <= 0) { const { sc, ...rest } = t; out.push(rest); } else out.push(t); } return out.reverse(); };

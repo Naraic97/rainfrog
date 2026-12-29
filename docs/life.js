@@ -1229,13 +1229,20 @@ const STAYS = [
   // A rest on the bedding is not a task to turn the bedding over. Match a stated
   // resting action at the start; an actual bedding task below still wins when asked.
   ['lie', /^(?:(?:to|just|quietly|now|first)\s+)*(?:lie|lying|lay down|rest(?:ing)?|curl(?:ing)? up|settle(?: down)?|settling down)\b/i],
+  // A mentioned mat is not an intention to handle it. Actual bedding work needs a verb.
+  ['bed', /\b(?:turn(?:ing)? over|fluff\w*|shake\w*|shaking|air(?:ing)? out|drying|dry out|arrang\w*|straighten\w*|smooth\w*|tidy\w*|spread\w*|replac\w*)\b[^.!?]{0,70}\b(?:bed(?:ding)?|mat|leaves|fur|where i sleep|sleeping place)\b/i],
   ['pack', /\b(?:pack|sort\w*|tidy\w*|put\w* (?:\w+ ){0,3}away|go(?:ing)? (?:over|through) (?:my|his|the) things|my things|(?:his|her) things)\b/i],
-  ['bed', /\b(?:bed(?:ding)?|mat|leaves|fur|where i sleep|sleeping place)\b/i],
   ['door', /\b(?:doors?|doorway|mouth|look(?:ing)? out|watch\w*|rain|snow|wind|sky|listen\w*|outside)\b/i],
   ['think', /\b(?:think\w*|thought|read|book|page|wonder\w*|remember\w*|turn\w* (?:it )?over|work out)\b/i],
 ];
 // which of them he means, in his own words. Anything else is simply sitting
-export const stayKind = (text) => (STAYS.find(([, re]) => re.test(String(text || ''))) || ['sit'])[0];
+export function stayKind(text) {
+  const t = String(text || '');
+  if (/\b(?:out of|away from|sheltered from|shelter from) (?:the )?(?:wind|rain|snow|cold)\b/i.test(t)
+      && !/\b(?:door(?:way)?|mouth|watch\w*|look(?:ing)? out)\b/i.test(t)
+      && !STAYS.slice(0,3).some(([,re])=>re.test(t))) return 'sit';
+  return (STAYS.find(([, re]) => re.test(t)) || ['sit'])[0];
+}
 const doorSpot = () => ({ x: HOME.x - HOME.ox * 1.45, z: HOME.z - HOME.oz * 1.45 }), bedSpot = () => ({ x: HOME.x - HOME.ox * 0.95, z: HOME.z - HOME.oz * 0.95 });
 // he is sitting right in the mouth of the burrow, half out of it, and not further in
 export const inMouth = (p) => inHome(p) && (HOME.x - p.x) * HOME.ox + (HOME.z - p.z) * HOME.oz > 1.2;
@@ -1245,6 +1252,7 @@ function doorDescription(s) {
 }
 export function stayPlan(s, what, idle = false, put = false) {
   const I = s.indoors || {}, chill = Number.isFinite(s.chill) ? s.chill : 70;
+  if (what === 'bed' && I.bed && I.damp === false && (idle || (Number.isFinite(I.turnedAt) && s.t - I.turnedAt < 2 * HOUR))) what = 'sit';
   if (what === 'pack' && !(I.pack || []).length && !put) what = 'sit';
   if (what === 'think' && idle && !I.read) what = 'sit';
   const doing = { pack: put ? 'putting his things away in the burrow' : 'looking over what he is carrying', bed: I.bed ? `turning over ${I.bed} where he sleeps` : 'smoothing the earth where he sleeps', think: I.read ? `sitting in the burrow, thinking over what he read in ${I.read}` : 'sitting in the burrow, thinking',

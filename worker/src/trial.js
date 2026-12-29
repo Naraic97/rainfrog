@@ -101,8 +101,17 @@ export function targetsOf(req, creations, places) {
 // a number in his own words is the thing that it stands for
 export const saidPlain = (s, items) => String(s || '').replace(/(?:\bthe\s+)?\b([ponsw]\d+)\b/gi, (all, id) => { const i = items.find((x) => x.id === id.toLowerCase()); return i ? `the ${plain(i.name)}` : all; });
 
+// Waiting for something, keeping warm, and sitting quietly are plans, not completed
+// experiments. A subsequent deliberately performed physical test still qualifies.
+export function passiveTry(intent) {
+  const t = String(intent || '').trim().replace(/^(?:(?:to|i will|i want to|try to|trying to|just|simply)\s+)+/i, '');
+  return /^(?:wait\w*|sit(?:ting)?|stay\w*|rest\w*|lie|lying|keep(?:ing)? warm|warm\w* (?:my|his) (?:hands|feet|paws))\b/i.test(t)
+    && !/(?:\b(?:and|then|before)\s+|,\s*)(?:try\w*|test\w*|rub\w*|scrap\w*|spin\w*|drill\w*|bend\w*|tie|tying|tap\w*|knock\w*|press\w*|pull\w*|hold\w*|lift\w*|inspect\w*|check\w*)\b/i.test(t);
+}
+
 export function canTry(m, req, now) {
   if (!req) return { error: 'TRY: say what you are working with, then what you hope to find out' };
+  if (passiveTry(req.intent)) return { error: 'TRY: sitting, waiting or getting warm is a plan to do, not an experiment that has happened. Use PLAN for it.' };
   if (!req.ids.length && !(req.on || []).length) return { error: 'TRY: say what you are working with: things in your pack by id, like p1, or something out on the island by its name' };
   const items = req.ids.map((id) => (m.pack || []).find((p) => p.id === id) || onShelf(m, id) || lying(m, id));
   if (items.some((x) => !x)) return { error: `TRY: there is nothing in your pack or your workshop, or lying about, with the id ${req.ids[items.findIndex((x) => !x)]}` };

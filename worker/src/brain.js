@@ -5,7 +5,7 @@ import { K } from '../../docs/widen.js';
 import { placed as placedSteps, spotFor, groundAt } from './wherever.js';
 import { noteTokens, effortFor, keptFor, promptProfile, minutesSetting, ROOM } from './tokens.js';
 import * as gauge from './gauge.js';
-import { scenesPublic, standing, upTo } from './scenes.js';
+import { sceneEnvironment, scenesPublic, standing, upTo } from './scenes.js';
 import * as sight from '../../engine/sight.mjs';
 import { RESTORE_CLAY } from './restore.js';
 import { layRow } from './quilloldnest.js';
@@ -1713,7 +1713,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   const same = (problem) => ({ m, needs: sim.needs, problem });
   const can = trial.canTry(m, req, now);
   if (can.error) return same(can.error);
-  req = { ...req, intent: honest(req.intent, [...(m.pack || []), ...((m.workshop || {}).items || []), ...(m.out || []), ...(m.creations || [])].map((i) => i.name)) };
+  req = { ...req, sceneEnv: sceneEnvironment(sim,m,now), intent: honest(req.intent, [...(m.pack || []), ...((m.workshop || {}).items || []), ...(m.out || []), ...(m.creations || [])].map((i) => i.name)) };
   // a picture is drawn for real, however he came to make it (art.js)
   { const d = await artwork.drawTry(sim, m, req, can.items, now, env, ask, fetchFn, KEEP_EVENTS); if (d && d.problem) return same(d.problem); if (d) { const t = trial.applyTry(d.m, req, can.items, { what: d.what, usedUp: [], worn: [], items: [], changes: [], got: true }, now); return { m: { ...d.m, pack: t.pack, packNext: t.packNext, tries: t.tries, tryAt: now }, needs: sim.needs }; } }
   { const i = can.items.find(sticks.isLot), t = i && roomOf(m) > (m.pack || []).length && !sticks.work(req, can.items, 1) ? sticks.takeOne(i, req.intent, `p${m.packNext || 1}`, now, can.items) : null; // the one he speaks of is the one he uses, and the others have no part in it

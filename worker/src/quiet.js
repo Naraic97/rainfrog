@@ -11,7 +11,7 @@ const the = (n) => `the ${lower(n).replace(/^(?:a|an|the|some|my) /, '')}`;
 // what his body goes by when it is in there with nothing else in mind (docs/life.js), and what his hands really do to the bed when he sees to it
 export function quietStep(sim, m, now) {
   const p = life.pose(sim, now), bed = bedding(m), last = Object.values(m.reading || {}).filter((b) => b.title && now - (b.at || 0) < 8 * H).sort((a, b) => b.at - a.at)[0];
-  const indoors = { pack: (m.pack || []).map((i) => i.id), bed: bed.length ? the(bed[0].name).slice(0, 40) : null, damp: bed.some((o) => wetOf(o) > 35), read: last ? String(last.title).slice(0, 50) : null };
+  const indoors = { pack: (m.pack || []).map((i) => i.id), bed: bed.length ? the(bed[0].name).slice(0, 40) : null, damp: bed.some((o) => wetOf(o) > 35), ...(Number.isFinite(m.turnedBed) ? { turnedAt: m.turnedBed } : {}), read: last ? String(last.title).slice(0, 50) : null };
   const s = JSON.stringify(sim.indoors) === JSON.stringify(indoors) ? sim : { ...sim, indoors };
   // turned over, damp bedding gives up some of its wet to the air. Once for each time he does it
   if (p.stay === 'bed' && sim.act && m.turnedBed !== sim.act.start) { const ids = new Set(bed.map((o) => o.id)); m = { ...m, turnedBed: sim.act.start, out: (m.out || []).map((o) => (ids.has(o.id) && wetOf(o) > 25 ? { ...o, wet: Math.max(25, Math.round(wetOf(o) * 0.8 * 100) / 100) } : o)) }; }
