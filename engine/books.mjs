@@ -27,10 +27,10 @@ export const GIFT_BOOKS = [
 // Books that come to the island in the night (worker/src/arrivals.js). They are nowhere until they have come, so none of them is on the shelf above.
 // `opens`: the first words of the book itself, where whoever printed it has put a long talk of their own in front
 export const NIGHT_BOOKS = [
-  { id: 14838, title: 'The Tale of Peter Rabbit', by: 'Beatrix Potter', kind: 'a very short story book about a young rabbit who goes into a garden where he has been told not to go' },
+  { id: 14838, opens: '(?:ONCE|Once) upon a time there were four', title: 'The Tale of Peter Rabbit', by: 'Beatrix Potter', kind: 'a very short story book about a young rabbit who goes into a garden where he has been told not to go' },
   { id: 52824, title: 'The Story of a Loaf of Bread', by: 'T. B. Wood', kind: 'a book of facts about how grain is grown, ground into flour and baked into bread' },
   { id: 4511, title: 'The Life of the Bee', by: 'Maurice Maeterlinck', kind: 'a book about how bees live together in a hive, by a man who sat and watched them for years' },
-  { id: 500, title: 'The Adventures of Pinocchio', by: 'Carlo Collodi', kind: 'a story book about a boy made out of a piece of wood, who comes alive and will not do as he is told' },
+  { id: 500, opens: 'Centuries ago there lived', title: 'The Adventures of Pinocchio', by: 'Carlo Collodi', kind: 'a story book about a boy made out of a piece of wood, who comes alive and will not do as he is told' },
   { id: 44228, title: 'Boat-Building and Boating', by: 'Daniel Carter Beard', kind: 'a how-to book about making things that float, from a raft of logs to a small boat' },
   { id: 14339, title: 'Music Talks with Children', by: 'Thomas Tapper', kind: 'a book of short talks about music: how to listen, and what makes a sound worth making' },
   { id: 1661, title: 'The Adventures of Sherlock Holmes', by: 'Arthur Conan Doyle', kind: 'a story book about a man who finds things out by looking very closely at small clues' },
