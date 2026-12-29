@@ -24,6 +24,8 @@ import * as felt from './felt.js';
 import * as reedpaper from './reedpaper.js';
 import * as basket from './basket.js';
 import * as hat from './hat.js';
+import * as clothing from './clothing.js';
+import * as winter from './winter.js';
 import * as boughs from './boughs.js';
 import * as timber from './timber.js';
 import { handle } from './hands.js';
@@ -103,7 +105,7 @@ import { lessRadio, earLines, earful, ENOUGH } from './earful.js';
 import { spend, mentioned, stuffOf } from './spend.js';
 import { climate } from './climate.js';
 import { hearingLines } from './hearing.js';
-import { snowLines, snowPublic, marksPublic } from './snow.js';
+import { snowLines, snowPublic, marksPublic, clearWork, wantsClear } from './snow.js';
 import { peakLines, atTop } from './peak.js';
 import { caughtLines, caughtNow } from './caughtout.js';
 import * as mending from './mend.js';
@@ -212,7 +214,8 @@ export function tick(sim, m, now, wake) {
   const care = tendPlants(sim, m, now);
   const things = care.creations.map((c) => ({ ...drums.view(c), state: plantState(c, now) }));
   const interests = skillsOf(sim, m).map((k) => ({ key: k.key, name: k.name }));
-  const body = { ...(wake === undefined ? sim : { ...sim, abilities: [...mind.abilitiesFor(wake), ...(m.granted || [])] }), things, interests, slow: Math.min(brew.slowOf(m, now), high.slowOf(m, now), trip.slowOf(m, now), toad.slowOf(m, now), injuries.slowOf(m)), taste: tasteMap(m) };
+  const body = { ...(wake === undefined ? sim : { ...sim, abilities: [...mind.abilitiesFor(wake), ...(m.granted || [])] }), snowGround: m.snow ? {deep:m.snow.deep, fallen:m.snow.fallen, top:m.snow.top, cleared:m.snow.cleared} : null, things, interests, slow: Math.min(brew.slowOf(m, now), high.slowOf(m, now), trip.slowOf(m, now), toad.slowOf(m, now), injuries.slowOf(m)), taste: tasteMap(m) };
+  if (!body.snowGround || body.snowGround.deep < .012) delete body.snowTracks;
   const r = life.advance(body, now);
   let events = [...care.events, ...r.events].slice(-KEEP_EVENTS);
   let mHigh = m;
@@ -760,7 +763,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   for (const l of wingLines(m, now)) parts.push(l);
   for (const l of [...timber.treeLines(sim, m, now), ...woods.knownLines(sim, m, now, timber.around(m, life.pose(sim, now)))]) parts.push(l);
   part('warmth, hurts, fire, home');
-  for (const l of [...injuries.hurtLines(m), ...bodyLines(m, now), ...growlLines(sim, m, now), ...nerveLines(m, now), ...warmthLines(sim, m, now), ...hat.hatLines(sim, m, now), ...quiet.homeLines(sim, m, now), ...fire.fireLines(sim, m, now), ...caughtLines(sim, m, now), ...clay.clayLines(m, now), ...earLines(m, now)]) parts.push(l);
+  for (const l of [...injuries.hurtLines(m), ...bodyLines(m, now), ...growlLines(sim, m, now), ...nerveLines(m, now), ...warmthLines(sim, m, now), ...hat.hatLines(sim, m, now), ...clothing.lines(m), ...winter.lines(sim, m, now), ...quiet.homeLines(sim, m, now), ...fire.fireLines(sim, m, now), ...caughtLines(sim, m, now), ...clay.clayLines(m, now), ...earLines(m, now)]) parts.push(l);
   { const p = life.pose(sim, now), raw = (m.creations || []).filter((c) => clay.isRaw(c) && c.clayLook && Math.hypot(c.x - p.x, c.z - p.z) < 3.6).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)).slice(0, 4); if (raw.length && !p.sleeping) parts.push(`Clay things of yours close by: ${raw.map((c) => `[${c.id}] ${c.name}: ${c.clayLook}${c.cover ? `, with ${c.cover.name} over it` : ''}`).join('; ')}.`); }
   for (const l of fungi.fungiLines(m, now)) parts.push(l);
   for (const l of boughs.boughLines(m, now)) parts.push(l);
@@ -1710,7 +1713,7 @@ function whereTo(sim, m, req0, now) {
   if (bedding.homeWork(req) && !life.inHome(here) && !life.ashore(here) && (!far || far.id === 'burrow')) return go({ place: 'burrow' }, [{ a: 'go', place: 'burrow' }, { a: 'wait', minutes: 3 }]);
   if (far && Math.hypot(here.x - far.x, here.z - far.z) > 4) { const place = far.type === 'place' ? far.id : nearestPlaceId(far.x, far.z); return go({ place }, [{ a: 'go', place }, { a: 'wait', minutes: 3 }]); }
   // small, dry work he can do anywhere: he takes it in out of the cold, or home because he said so, and what it needs comes with him (aimTry). What flies, drips or fills a room he does not do where he sleeps
-  const B = life.PLACES.burrow, small = !quiet.messy(req, m) && !OUTDOORS.test(req.intent || '') && !life.ashore(here), atB = Math.hypot(here.x - B.x, here.z - B.z) <= 3;
+  const B = life.PLACES.burrow, small = !wantsClear(req) && !quiet.messy(req, m) && !OUTDOORS.test(req.intent || '') && !life.ashore(here), atB = Math.hypot(here.x - B.x, here.z - B.z) <= 3;
   if (small && atB && (req.home || m.warm < 52)) return null;
   if (small && !far && (req.home || (m.warm < 46 && !fire.nearest(m, here, 5, true))) && !waterFor(sim, m, req, here)) return go({ place: 'burrow' }, [{ a: 'go', place: 'burrow' }, { a: 'work', x: B.x, z: B.z, minutes: 5, doing: 'working at something indoors, out of the cold' }]);
   if (!small && atB && !far && life.inHome(here) && quiet.messy(req, m) && !waterFor(sim, m, req, here)) return go({ place: 'workshop' }, [{ a: 'go', place: 'workshop' }, { a: 'wait', minutes: 3 }]);
@@ -1777,7 +1780,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   // what he names in what he means to do, and which stands right there, is there to be worked on as well
   if (targets.some((x) => x.type === 'made')) for (const c of (m.creations || []).filter((c) => c.name && c.kind !== 'plant' && Math.hypot(c.x - here.x, c.z - here.z) < 5 && !targets.some((x) => x.id === c.id)).sort((a, b) => Math.hypot(a.x - here.x, a.z - here.z) - Math.hypot(b.x - here.x, b.z - here.z))) { const w = String(c.name).toLowerCase().split(/\s+/).at(-1); if (targets.length < 3 && !targets.some((x) => String(x.name).toLowerCase().endsWith(w)) && new RegExp(`\\b${w.replace(/[^a-z]/g, '')}s?\\b`, 'i').test(req.intent)) targets.push({ type: 'made', id: c.id, name: c.name, c, x: c.x, z: c.z }); }
   const flame = fire.FIREISH.test((req.on || []).join(' ')) ? fire.nearest(m, here, 6) : null; if (flame) targets.push({ type: 'fire', id: flame.id, name: flame.buried ? 'the heap of earth over his fire' : flame.state === 'out' ? 'the cold ash of a fire' : 'the fire', x: flame.x, z: flame.z });
-  const stood = targets.find((t) => t.type === 'made'), mended = stood ? clay.tend(stood.c, req, can.items) : null, salted = mended ? null : stuck || mending.work(req, can.items, now) || peel.work(req, can.items) || sow.work(m, req, can.items, here, placeId ? life.PLACES[placeId].name : null, now) || ice.work(m, sim, req, can.items, here, now, room) || roof.work(m, sim, req, can.items, targets, here, now) || hat.work(m, req, can.items) || basket.work(m, req, can.items) || bending.work(req, can.items) || present.work(req, can.items, now) || crossing.work(m, sim, req, can.items, targets, here, now, (c) => partsMadeOf(c).join(' ')) || crossing.steam(sim, req, can.items, here, larder.isFood) || paint.work(m, sim, req, can.items, targets, here, now) || ashwater.work(m, sim, req, can.items, targets, here, now) || mudwork.work(m, sim, req, can.items, targets, here, placeId, now, room) || thatch.work(m, sim, req, can.items, targets, now) || leaves.work(m, sim, req, can.items, timber.treeFor(req, m, here), here, now, room) || boughs.work(m, sim, req, can.items, timber.treeFor(req, m, here), here, now, room) || (wantsPlants ? nettles.pickTry(m, req, can.items, now, room) : nettles.work(m, sim, req, can.items, targets, here, now, room)) || pines.work(m, sim, req, can.items, targets, here, timber.treeFor(req, m, here), now, room) || felt.work(m, sim, req, can.items) || reedpaper.work(m, sim, req, can.items) || pellets.work(req, can.items) || fur.work(req, can.items, room, ['puddle', 'pond', 'shallows', 'stream', 'shore', 'sands', 'springs'].includes(placeId)) || sewing.work(m, req, can.items) || thread.work(m, req, can.items, room) || drums.work(req, can.items, targets, now) || fish.feed(req, can.items, targets, now) || fish.work(m, sim, req, can.items, targets, here, now) || fresh.work(m, sim, req, can.items, targets, here, now) || salt.work(m, sim, req, can.items, targets, here, now) || tar.work(m, sim, req, can.items, targets, here) || larder.work(m, sim, req, can.items, targets, room) || kindle.work(req, can.items, roomOf(m) - (m.pack || []).length) || points.work(m, req, can.items, targets, sim.weather || {}, now) || (targets.length ? null : knots.work(req, can.items, { worked: carry.worked, kindOf: weathering.kindOf, wetOf: weathering.wetOf }, now)), burnt = mended || salted ? null : fire.work(m, sim, req, can.items, targets, here, now);
+  const stood = targets.find((t) => t.type === 'made'), mended = stood ? clay.tend(stood.c, req, can.items) : null, salted = mended ? null : stuck || mending.work(req, can.items, now) || peel.work(req, can.items) || sow.work(m, req, can.items, here, placeId ? life.PLACES[placeId].name : null, now) || ice.work(m, sim, req, can.items, here, now, room) || clearWork(m, sim, req, can.items, here, now) || roof.lineWall(m, req, can.items, here, now) || roof.work(m, sim, req, can.items, targets, here, now) || clothing.work(m, req, can.items) || hat.work(m, req, can.items) || basket.work(m, req, can.items) || bending.work(req, can.items) || present.work(req, can.items, now) || crossing.work(m, sim, req, can.items, targets, here, now, (c) => partsMadeOf(c).join(' ')) || crossing.steam(sim, req, can.items, here, larder.isFood) || paint.work(m, sim, req, can.items, targets, here, now) || ashwater.work(m, sim, req, can.items, targets, here, now) || mudwork.work(m, sim, req, can.items, targets, here, placeId, now, room) || thatch.work(m, sim, req, can.items, targets, now) || leaves.work(m, sim, req, can.items, timber.treeFor(req, m, here), here, now, room) || boughs.work(m, sim, req, can.items, timber.treeFor(req, m, here), here, now, room) || (wantsPlants ? nettles.pickTry(m, req, can.items, now, room) : nettles.work(m, sim, req, can.items, targets, here, now, room)) || pines.work(m, sim, req, can.items, targets, here, timber.treeFor(req, m, here), now, room) || felt.work(m, sim, req, can.items) || reedpaper.work(m, sim, req, can.items) || pellets.work(req, can.items) || fur.work(req, can.items, room, ['puddle', 'pond', 'shallows', 'stream', 'shore', 'sands', 'springs'].includes(placeId)) || sewing.work(m, req, can.items) || thread.work(m, req, can.items, room) || drums.work(req, can.items, targets, now) || fish.feed(req, can.items, targets, now) || fish.work(m, sim, req, can.items, targets, here, now) || fresh.work(m, sim, req, can.items, targets, here, now) || salt.work(m, sim, req, can.items, targets, here, now) || tar.work(m, sim, req, can.items, targets, here) || larder.work(m, sim, req, can.items, targets, room) || kindle.work(req, can.items, roomOf(m) - (m.pack || []).length) || points.work(m, req, can.items, targets, sim.weather || {}, now) || (targets.length ? null : knots.work(req, can.items, { worked: carry.worked, kindOf: weathering.kindOf, wetOf: weathering.wetOf }, now)), burnt = mended || salted ? null : fire.work(m, sim, req, can.items, targets, here, now);
   const tree = mended || salted || burnt ? null : timber.treeFor(req, m, here), axe = tree ? timber.chop(m, tree, req, can.items, now, roomOf(m) - (m.pack || []).length, here) : null;
   ctx.wood = [...timber.facts(tree, m, can.items), ...bending.facts(req, can.items), ...pellets.facts(can.items), ...ashwater.facts(can.items), ...paint.facts(can.items), ...felt.facts(can.items, req)]; const brewed = axe || mended || salted || burnt || can.items.some((i) => i.sea && !i.sea.fresh) ? null : brew.work(m, sim, req, can.items.map((i) => (fresh.isFresh(i) ? { ...i, name: i.sea.pot, sea: undefined, wetIn: true } : i)), here, now), cropped = axe || mended || salted || burnt || brewed ? null : crops.cut(req, targets), moved = axe || burnt || salted || mended || brewed || cropped ? null : mechanics.work(m, req, can.items, targets, sim.weather || {}); if (axe || burnt || mended || salted || moved || brewed || cropped) ctx.settled = (axe || burnt || mended || salted || brewed || cropped || moved).fact;
   const jp = trial.judgePrompt(m, can.items, req.intent, ctx);
@@ -1825,6 +1828,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
     if (salted.sown) o = { ...o, creations: [...(o.creations || []), salted.sown] };
     if (salted.patch) o = { ...o, creations: o.creations.map((c) => (c.id === salted.patch.id ? { ...c, ...salted.patch } : c)) }; if (salted.bed) o = { ...o, mudBeds: [...(o.mudBeds || []), salted.bed].slice(-6) };
     if (salted.roof) o = { ...o, roof: salted.roof };
+    if (salted.snowClear) o = { ...o, snow:salted.snowClear };
     if (salted.head) o = { ...o, creations: o.creations.map((c) => (c.id === salted.head.id ? { ...c, skin: salted.head.skin } : c)) };
     if (salted.ice) o = { ...o, ice: salted.ice }; if (salted.curiosity) needs.curiosity = Math.min(100, needs.curiosity + salted.curiosity);
     if (salted.pool) o = { ...o, pool: salted.pool }; if (salted.wets) o = { ...o, water: Math.min(100, (Number.isFinite(o.water) ? o.water : fresh.START) + salted.wets), dryNow: null };
@@ -2088,7 +2092,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   let r = readReply(res.text, maxSteps);
   if (r.thought && !((sim.act || {}).segs || []).some((g) => ['cafe', 'nook'].includes(g.use) && now >= g.start && now < g.end)) r.thought = readLater(r.thought);
   if (r.thought && !mind.isEmptyAnswer(r.thought)) m = interruptedShown(m, interrupted, now);
-  Object.assign(r, quiet.handwork(r, m)); Object.assign(r, putAway(r, m)); ({ r, m } = hat.wearing(r, m, now));
+  Object.assign(r, quiet.handwork(r, m)); Object.assign(r, putAway(r, m)); ({ r, m } = hat.wearing(r, m, now)); if (!life.atSail(sim) && !['swim','soak'].includes(life.pose(sim,now).mode)) ({ r, m } = clothing.wearing(r,m,now));
   const next = { ...sim }, over = life.ashore(sim.pos);
   m = feelFor(m, r.dear);
   if (life.atSail(sim)) { for (const k of ['make', 'use', 'takeApart', 'gather', 'strike', 'twist', 'try', 'draw']) r[k] = null; r.tries = []; r.puts = []; r.picks = []; } // out on the water his hands are full

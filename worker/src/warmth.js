@@ -11,10 +11,11 @@ import { keptOff } from './thatch.js';
 import { bedWarmth, wetUnder } from './bedding.js';
 import { beats } from '../../docs/chat.js';
 import * as quiet from './quiet.js';
-import { keepsOff, isHat, isWorn } from './hat.js';
-import { roofChill } from './roof.js';
+import { keepsOff } from './hat.js';
+import { roofChill, liningWarmth } from './roof.js';
+import { protection } from './clothing.js';
 const H = 3600_000, clamp = (v) => Math.max(0, Math.min(100, v)), near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), hot = (p) => life.ashore(p) && near(p, life.PLACES.springs) < 3;
-const DOOR = /\b(door|screen|flap|curtain|hurdle|shutter|(?:woven|wattle) panel)\b/i, WRAP = /\b(cloak|cape|blanket|wrap|coat|shawl|jacket|jerkin|tunic|vest|poncho|robe)\b/i, BITS = /\b(hat|hood|cap to wear|scarf|mittens?|gloves?|boots?|shoes?|socks?|leggings)\b/i;
+const DOOR = /\b(door|screen|flap|curtain|hurdle|shutter|(?:woven|wattle) panel)\b/i;
 // the lamps, the screen and the walls take the edge off the cold in the cafe: a little warmth, and on a warm day none at all
 export const cafeWarmth = (t) => Math.max(t, 7.5 + (t - 7.5) * 0.4);
 export function feel(sim, m, now) {
@@ -22,7 +23,7 @@ export function feel(sim, m, now) {
   let f = home ? 7 + (t - 7) * 0.45 : t - (life.daylight(now) < 0.3 ? 1.5 : 0) - (shed ? 0 : (Number(w.windKmh) || 0) / 13);
   if (!home && !away && life.inCafe(p, 0)) { f = cafeWarmth(t); why.cafe = 1; }
   if (home) { why.bed = bedWarmth(m); // only what is under him, and as much as there is of it
-    why.door = 2.5 * Math.max(0, ...[...(m.creations || []), ...(m.out || [])].filter((o) => (DOOR.test(o.name || '') || forHome(o)) && near(o, life.HOME) < life.HOME.r + 2.7).map((o) => upSoFar(o) * (1 + 0.7 * tight(o)))); f += why.bed + why.door; if (roofChill(m)) { why.damp = roofChill(m); f -= why.damp; } }
+    why.door = 2.5 * Math.max(0, ...[...(m.creations || []), ...(m.out || [])].filter((o) => (DOOR.test(o.name || '') || forHome(o)) && near(o, life.HOME) < life.HOME.r + 2.7).map((o) => upSoFar(o) * (1 + 0.7 * tight(o)))); why.lining = liningWarmth(m); f += why.bed + why.door + why.lining; if (roofChill(m)) { why.damp = roofChill(m); f -= why.damp; } }
   // in the mouth of the burrow he is half out in it: off his bedding, and the wind and the wet reach him. Further in it is as warm as ever (x.deep)
   const deep = f; if (home && !p.sleeping && life.inMouth(p)) { const out = t - (life.daylight(now) < 0.3 ? 1.5 : 0) - (Number(w.windKmh) || 0) / 13 - (w.kind === 'storm' ? 3.5 : ['rain', 'snow'].includes(w.kind) ? 2 : 0); f -= why.bed; f += Math.min(0, out - f) * 0.35; why.mouth = 1; why.bed = 0; }
   if (home) { /* walls round him */ }
@@ -31,8 +32,9 @@ export function feel(sim, m, now) {
   else if (life.inShed(p)) { why.draught = ((Number(w.windKmh) || 0) / 13) * 0.4 * (1 - workshopCover(m)); f -= why.draught; } // three walls and a roof: what comes in at the open front
   if (home && life.guestIn(sim, now)) { f += 0.8; why.company = 1; } // a warm-blooded somebody in a small room
   if (roof) { f += 1; why.roof = roof.under; } // dry earth, and no wind
-  if (now - (m.dipAt || 0) < 25 * 60_000) f -= 3; if ((m.pack || []).some((i) => WRAP.test(i.name || '') && wetOf(i) < 45)) { f += 3; why.wrap = 3; }
-  { const n = Math.min(3, (m.pack || []).filter((i) => BITS.test(i.name || '') && (!isHat(i) || isWorn(i)) && wetOf(i) < 45).length); if (n) { f += n * 0.8; why.bits = n; } }
+  if (now - (m.dipAt || 0) < 25 * 60_000) f -= 3;
+  const clothing = protection(m); if (clothing.body) { f += clothing.body; why.wrap = clothing.body; } if (clothing.bits) { f += clothing.bits; why.bits = clothing.bits; }
+  if (!home && !shed && clothing.wind) f += clothing.wind * (Number(w.windKmh) || 0) / 13;
   for (const x of m.fires || []) if (alight(x)) { const d = near(x, at); if (d < (home ? 5 : 4)) { const g = (x.state === 'flames' ? 13 : x.banked ? 3 : 7) * (home ? 0.3 : 1 - Math.max(0, d - 1.4) / 3.4); why.fire = Math.max(why.fire || 0, g); } }
   { const g = ovenWarm(m, at) * (home ? 0.3 : 1); if (g > (why.fire || 0)) { why.oven = g; why.fire = g; } }
   return { f: f + (why.fire || 0), deep: deep + (why.fire || 0), home, sleeping: !!p.sleeping, why, t };
@@ -64,7 +66,7 @@ export function roundTripSeconds(sim, from, to) {
       // obstacles, rough footing and the few seconds at the door.
       if (life.farOut(q) || life.upPeak(q) > 0) return null;
       const d = near(at, q);
-      if (d > 0.3) total += Math.max(1, d / (life.SPEED * slow)) * 1.5;
+      if (d > 0.3) total += Math.max(1, d / (life.SPEED * slow)) * 1.5 * life.snowWalkingFactor(sim,at,q);
       at = q;
     }
   }
@@ -195,6 +197,7 @@ export function warmthLines(sim, m, now) {
   if (v >= 46 && v < 58 && !x.home && !(x.why.fire > 5) && life.daylight(now) < 0.3) out.push('It is dark, and the warmth is going out of you a little at a time. ' + (life.ashore(life.pose(sim, now)) ? 'The black rock still gives a little back.' : choices.length ? '' : life.windWord(sim.weather) ? 'Your burrow is out of the wind.' : 'Your burrow holds a little warmth.'));
   if (x.why.cafe && x.t < 10 && !(x.why.fire > 5)) out.push(`The lamps and the screen make a little warmth in the cafe, and the wind and the wet stay outside.${m.warming ? ' The chill is going out of you slowly while you are in here.' : v < 58 ? ' You are not losing any more of your warmth in here, and not gaining much either.' : ''}`);
   else if (v < 46 && !x.home && !(x.why.fire > 5)) out.push(`It is not going off by itself, out here.${life.ashore(life.pose(sim, now)) || choices.length ? '' : life.windWord(sim.weather) ? ' Your burrow is out of the wind.' : ' Your burrow holds a little warmth.'} The colder you are, the lower you feel and the worse your hands work.`); else if (x.why.fire > 5) out.push(v >= WARMED ? `You are warm all through, more on the side toward the ${x.why.oven ? 'oven' : 'fire'}.` : `You feel heat on the side toward the ${x.why.oven ? 'oven' : 'fire'}, though the cold is still in you.`);
+  if (x.why.lining && x.home && x.t < 12) out.push('The lining against the earth wall takes a little of the cold off the room.');
   if (x.why.wrap && x.t < 12) out.push('What you have round your shoulders keeps the wind off your back.');
   if (x.why.mouth && x.deep - x.f > 2) out.push(`You are in the mouth of your burrow, and the cold${life.windWord(sim.weather) ? ' and the wind come' : ' comes'} in on you there. Further in it is stiller, and not so cold.`);
   if (x.home && !x.why.mouth && x.t < 12) out.push(x.why.bed >= 2.8 ? 'What lies on the floor where you sleep is dry, and you do not feel the cold of the earth through it.' : x.why.bed >= 1.2 ? 'What lies on the floor where you sleep is dry. It takes the worst of the cold off you, and some still comes up through it.' : x.why.bed ? 'There is something soft and dry on the floor where you sleep. One small part of your belly is warm on it, and the rest is on the cold earth.' : wetUnder(m) ? 'What lies on the floor where you sleep is wet, and the cold comes up through it into your belly.' : 'The floor where you sleep is bare earth, and you feel the cold of it coming up into your belly.');

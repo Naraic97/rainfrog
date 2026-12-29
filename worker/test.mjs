@@ -3778,7 +3778,7 @@ test('Quill keeps to the bank of the pond unless he went to swim, and is said to
 });
 test('what he wears, lies on and sits by keeps him warm, and he can feel that it does', async () => {
   const W = await import('./src/warmth.js'), H = life.HOME, sim = (p) => ({ ...life.initialState(T0, 1337), t: T0, act: null, pos: p, weather: { kind: 'clear', tempC: 4, windKmh: 12 } }), out = { x: 0, z: 3 }, m = brain.emptyMind(T0), f = (s, mm) => W.feel(s, { ...m, ...mm }, T0).f, it = (name, o = {}) => ({ id: name, name, at: T0, ...o });
-  assert.ok(f(sim(out), { pack: [it('a leather cloak')] }) > f(sim(out), {}) + 2); assert.ok(f(sim(out), { pack: [it('a fur hood')] }) > f(sim(out), {})); const home = sim({ x: H.x, z: H.z }), mat = (n) => ({ out: [it(n, { ...life.homeSpot('bed'), home: true })] });
+  assert.ok(f(sim(out), { pack: [it('a leather cloak', {wearing:true})] }) > f(sim(out), {}) + 2); assert.ok(f(sim(out), { pack: [it('a fur hood', {wearing:true})] }) > f(sim(out), {})); const home = sim({ x: H.x, z: H.z }), mat = (n) => ({ out: [it(n, { ...life.homeSpot('bed'), home: true })] });
   assert.ok(f(home, mat('a flat mat of crisp oak leaves pressed')) > f(home, {}) + 1); assert.ok(Math.abs(f(home, mat('a loop of dry grass stems')) - f(home, {})) < 0.01, 'a loop of grass is not a bed');
   assert.match(W.warmthLines(home, { ...m, warm: 60, ...mat('a flat mat of crisp oak leaves pressed') }, T0).join(' '), /takes the worst of the cold off you/);
 });
@@ -7225,8 +7225,8 @@ test('gathering is seen: he goes there, stoops and picks it up, and what he has 
   const plain = life.advance({ ...life.initialState(T0), act: null, queue: [{ a: 'go', place: 'hill' }] }, T0 + 1000).state; assert.ok(!plain.act.segs.some((x) => x.use === 'gather'));
   net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\nI need clay.\n=== PLAN ===\nwait 5\n=== GATHER ===\npond | some soft clay\n=== END ===') }) }); const r = await brain.think(life.initialState(T0), brain.emptyMind(), T0, 3, {}, env()); assert.ok(r.sim.queue.some((q) => q.a === 'go' && q.gather) || r.sim.act, JSON.stringify(r.problems));
   const G = await import('../docs/gathering.js'); for (const k of ['bush', 'low', 'gather', 'lookout']) for (const sort of ['stems', 'lumps']) { let was = null; for (let t = 0; t < 25; t += 0.02) { const P = G.picking(k, t, sort); for (const h of P.hands) if (h) assert.ok(h.every(Number.isFinite)); if (was) P.hands.forEach((h, i) => { if (h && was[i]) assert.ok(Math.hypot(...h.map((v, n) => v - was[i][n])) < 0.2, `${k} ${sort} jumps at ${t}`); }); was = P.hands; } }
-  const { wornOf } = await import('../docs/worn.js'), w = wornOf([{ id: 'a', name: 'a pair of red woolly mittens' }, { id: 'b', name: 'a cloak of moss' }, { id: 'c', name: 'a leather pouch' }]); assert.equal(w.hands.length, 2); assert.equal(w.cloak.id, 'b'); assert.equal(w.pouch.id, 'c');
-  const n = wornOf([{ id: 'a', name: 'a stitched hide mitten' }, { id: 'b', name: 'a bag of seeds' }, { id: 'c', name: 'a scrap of leather' }]); assert.equal(n.hands.length, 1); assert.ok(!n.cloak && !n.pouch);
+  const { wornOf } = await import('../docs/worn.js'), w = wornOf([{ id: 'a', name: 'a pair of red woolly mittens', wearing:true }, { id: 'b', name: 'a cloak of moss', wearing:true }, { id: 'c', name: 'a leather pouch' }]); assert.equal(w.hands.length, 2); assert.equal(w.cloak.id, 'b'); assert.equal(w.pouch.id, 'c');
+  const n = wornOf([{ id: 'a', name: 'a stitched hide mitten', wearing:true }, { id: 'b', name: 'a bag of seeds' }, { id: 'c', name: 'a scrap of leather' }]); assert.equal(n.hands.length, 1); assert.ok(!n.cloak && !n.pouch);
 });
 
 test('ash water: it clears, bites, cleans what the fire blackened and feeds a plant, and too much of it scorches', async () => {

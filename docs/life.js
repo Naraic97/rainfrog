@@ -801,7 +801,7 @@ export function refusal(s, intent) {
 function stepRates(s, seg) {
   const r = {};
   for (const n of NEEDS) r[n] = START_NEED / (NEED_HOURS[n] * HOUR);
-  if (seg.k === 'walk') r.rest *= 2;
+  if (seg.k === 'walk') r.rest *= 2 * (seg.snowEffort || 1);
   if (seg.k === 'do' && seg.use === 'sleep') r.belly *= 0.2;
   // the weather only touches it when it is outside: rain suits a rain frog, cold and heat do not
   const w = weatherInfo(s.weather);
@@ -834,6 +834,34 @@ const growsBack = (s, t) => (s.paths && t > s.paths.at ? Math.pow(0.5, (t - s.pa
 export const wornAt = (s, p, t = s.t) => { const w = s && s.paths && s.paths.c && s.paths.c[wornCell(p)]; return w > 0 ? Math.min(1, w) * growsBack(s, t) : 0; };
 // ground with something growing on it: not floors, water, bare sand, the path up the mountain or the black island
 const wears = (p) => !ashore(p) && !inHome(p) && !inCafe(p, 0) && !inShed(p) && upPeak(p) <= 0 && lakeAt(p) > 1 && inland(p.x, p.z) > 1.2 && Math.hypot(p.x - WATER.x, p.z - WATER.z) > 3.6;
+// Snow tracks are separate from grass wear. New snow fills them; summer paths
+// do not magically remove a new blanket of snow.
+export function snowDepthAt(s, p) {
+  if (!s?.snowGround || !wears(p)) return 0;
+  const deep = Math.max(0, Number(s.snowGround.deep)||0);
+  if (deep < .012) return 0;
+  return Math.max(0,deep - snowReliefAt(s,p));
+}
+export function snowReliefAt(s,p) {
+  const k=wornCell(p), f=s?.snowGround?.fallen||0;
+  const left=r=>Math.max(0,(r?.reduction||0)-Math.max(0,f-(r?.fallen||0)));
+  return Math.max(left(s?.snowTracks?.[k]),left(s?.snowGround?.cleared?.[k]));
+}
+export function snowWalkingFactor(s, from, to) {
+  if (!s?.snowGround?.deep) return 1;
+  let depth=0; for(let i=0;i<=8;i++) depth += snowDepthAt(s,{x:from.x+(to.x-from.x)*i/8,z:from.z+(to.z-from.z)*i/8})/9;
+  return 1+Math.min(.9,Math.max(0,depth-.02)*3.2);
+}
+export function treadSnow(s, cells) {
+  if (!(s.snowGround?.deep >= .04)) { if(s.snowGround && s.snowGround.deep<.012) delete s.snowTracks; return; }
+  const c={...(s.snowTracks||{})}, fallen=s.snowGround.fallen||0, deep=s.snowGround.deep;
+  for (const k of cells) {
+    const old=c[k], remaining=Math.max(0,(old?.reduction||0)-Math.max(0,fallen-(old?.fallen||0)));
+    c[k]={fallen,reduction:Math.min(deep*.8,remaining+deep*.24),at:s.t};
+  }
+  s.snowTracks=Object.fromEntries(Object.entries(c).filter(([,r])=>r.reduction-Math.max(0,fallen-r.fallen)>.003).sort((a,b)=>b[1].at-a[1].at).slice(0,PATHS.most));
+}
+
 // what he has just walked, once it is done: each square he crossed on the way is trodden once more
 function tread(s, act) {
   const on = new Set();
@@ -841,6 +869,7 @@ function tread(s, act) {
     if (seg.k !== 'walk' || seg.sail || !(seg.end <= s.t)) continue; const L = dist(seg.from, seg.to), n = Math.ceil(L / (PATHS.cell / 4)); if (L < 0.3) continue;
     for (let i = 0; i <= n; i++) { const p = { x: seg.from.x + (seg.to.x - seg.from.x) * i / n, z: seg.from.z + (seg.to.z - seg.from.z) * i / n }; if (wears(p)) on.add(wornCell(p)); }
   }
+  treadSnow(s,on);
   if (!on.size) return; const g = growsBack(s, s.t), c = {}, r3 = (v) => Math.round(v * 1000) / 1000;
   for (const [k, w] of Object.entries((s.paths && s.paths.c) || {})) { const v = r3(Math.min(1, w) * g); if (v >= PATHS.least) c[k] = v; }
   for (const k of on) c[k] = r3(Math.min(1, (c[k] || 0) + PATHS.tread));
@@ -853,8 +882,9 @@ function walkSeg(from, to, start, s = null) {
   let rough = 0; for (let i = 0; i <= 8; i++) { const p = { x: from.x + (to.x - from.x) * i / 8, z: from.z + (to.z - from.z) * i / 8 }; if (Math.hypot(p.x, p.z) > 15.5 * K) rough += (1 - wornAt(s, p, start)) / 9; } // (and as much easier as it is worn)
   if (ashore(from)) rough = 0.35; // black rock and loose sand: slow, but nowhere is it far
   const steep = Math.min(1, Math.abs(upPeak(from) - upPeak(to)) * PEAK.h / (dist(from, to) || 1)); // and up or down the mountain it is slower again
-  const ms = Math.max(1000, (dist(from, to) / (SPEED * SLOW)) * 1000 * (1 + 1.6 * rough + 3 * steep));
-  return { k: 'walk', start, end: start + ms, from: { ...from }, to: { ...to } };
+  const snowEffort = snowWalkingFactor(s,from,to);
+  const ms = Math.max(1000, (dist(from, to) / (SPEED * SLOW)) * 1000 * (1 + 1.6 * rough + 3 * steep) * snowEffort);
+  return { k: 'walk', start, end: start + ms, from: { ...from }, to: { ...to }, ...(snowEffort>1?{snowEffort}: {}) };
 }
 
 // going to the internet cafe is going to use it: he does not have to say "use" for the screen to be of any use to him,
@@ -1331,6 +1361,7 @@ function doorDescription(s) {
 export function stayPlan(s, what, idle = false, put = false) {
   const I = s.indoors || {}, chill = Number.isFinite(s.chill) ? s.chill : 70, G = guestIn(s, s.t);
   if (G && what === 'door') what = 'watchin'; // somebody is sitting there
+  if (what === 'bed' && I.damp === false) what = idle ? 'sit' : I.lap ? 'turn' : 'sit';
   if (what === 'pack' && !(I.pack || []).length && !put) what = 'sit';
   if (what === 'book' && !I.book) what = I.read ? 'think' : 'sit'; // there is no book in there with him, or his eyes are tired of print
   if (what === 'think' && idle && !I.read) what = 'sit';
@@ -1341,7 +1372,7 @@ export function stayPlan(s, what, idle = false, put = false) {
 }
 // left to himself he takes one or another of them, and not the one he has just done
 export function quietChoice(s) {
-  const I = s.indoors || {}, all = ['door', 'door', 'sit', 'sit', ...((I.pack || []).length ? ['pack'] : []), ...(I.damp ? ['bed'] : []), ...(I.read ? ['think', 'think'] : []), ...(I.book ? ['book', 'book', 'book'] : []), ...(I.lap ? ['turn', 'turn', 'turn'] : []), ...(I.fiddle ? ['fiddle', 'fiddle'] : [])], cold = Number.isFinite(s.warmTo) && s.chill < s.warmTo, some = all.filter((k) => k !== s.stayed && !(cold && k === 'door')); return some.length ? some[Math.floor(rnd(s.seed, s.t, 71) * some.length)] : 'sit';
+  const I = s.indoors || {}, all = ['door', 'door', 'sit', 'sit', ...((I.pack || []).length ? ['pack'] : []), ...(I.damp ? ['bed'] : []), ...(I.read ? ['think', 'think'] : []), ...(I.book ? ['book', 'book', 'book'] : []), ...(I.lap ? ['turn', 'turn', 'turn'] : []), ...(I.fiddle ? ['fiddle', 'fiddle'] : [])], cold = Number.isFinite(s.warmTo) && s.chill < s.warmTo, some = all.filter((k) => k !== s.stayed && !(cold && k === 'door')); const productive=some.filter(k=>['book','turn','fiddle','think','pack','bed'].includes(k)); const options=cold && productive.length && s.needs.rest>30 && rnd(s.seed,s.t,72)<.75 ? productive : some; return options.length ? options[Math.floor(rnd(s.seed, s.t, 71) * options.length)] : 'sit';
 }
 
 // the weather nudges where it likes to be: out in the wet, in the burrow when it is cold

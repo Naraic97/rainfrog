@@ -28,6 +28,7 @@ export const lieAt = (m, p) => { const s = m.snow, k = life.upPeak(p); return !s
 export function snowStep(sim, m, now, keep = KEEP_EVENTS) {
   const was = m.snow, dt = was ? now - was.at : Infinity; if (dt <= 0) return m;
   let s = !was ? since({ deep: 0, fallen: 0, wet: 0 }, now - 3 * 24 * H, now) : dt > H ? since(was, Math.max(was.at, now - 6 * 24 * H), now) : lay(was, m.weather || climate(now), dt / H);
+  if (s.deep < SHOWS) delete s.cleared;
   s = { ...s, deep: r6(s.deep), fallen: r6(s.fallen), wet: r6(s.wet), top: r6(topOf(was, m, now)), at: now };
   // what he sees of it changing, if he is out in it on the home island
   const p = life.pose(sim, now), sees = m.started && !p.sleeping && !life.ashore(p) && !life.atSail(sim) && !life.inHome(p), stage = s.deep >= DEEP ? 3 : s.deep >= LIES ? 2 : s.deep >= SHOWS ? 1 : 0, had = (was && was.seen) || 0; let events = m.events || [];
@@ -65,6 +66,7 @@ export function snowLines(sim, m, now) {
   const w = m.weather || {}, bare = keptOff(m, p) > 0.6;
   if (bare) return ['All round you the ground is white. Under here, where nothing comes through, it is bare and dark.'];
   out.push(s.deep >= DEEP ? 'The ground is gone. There is white over all of it, deeper than your feet, and it closes round your legs and touches your belly. Low things are only humps now.' : s.deep >= LIES ? 'The ground is white wherever you look, and so are the tops of the stones and the upper side of every branch.' : 'There is a thin white over the ground, and the grass still comes through it.');
+  if (s.deep >= LIES && life.snowReliefAt(sim,p) > s.deep*.35) out.push('The snow under your feet is packed down here. The untouched snow beside it is deeper and harder going.');
   if (s.deep >= LIES) out.push(s.wet > 0.55 ? 'It is wet and heavy. What you press in your hand stays pressed, with your fingers in it, and water runs down your wrist.' : 'It is dry and light. It squeaks when you put your foot down, and what you pick up runs out between your fingers.');
   const M = m.marks || { m: [], q: [] }, fresh = (l) => l.filter((x) => now - x[3] * 1000 > 30_000 && Math.hypot(x[0] - p.x, x[1] - p.z) < 4), mine = fresh(M.m), his = fresh(M.q), fill = (l) => l.every((x) => s.fallen - x[2] > FILLS * 0.45);
   if (mine.length > 3) out.push(`${s.deep >= DEEP ? 'Where you have been there is a furrow as wide as your belly, with a row of holes down each side of it' : 'Where you have walked there is a row of marks on the ground, the size of your feet, one side and then the other'}${fill(mine) ? ', and their edges have gone soft and they are filling in' : ''}.`);
@@ -75,3 +77,14 @@ export function snowLines(sim, m, now) {
 const toward = (l) => { const e = l.at(-1), P = Object.entries(life.PLACES).filter(([, q]) => !q.isle).map(([, q]) => [near(q, { x: e[0], z: e[1] }), q]).sort((a, b) => a[0] - b[0])[0]; return P[1].name; };
 export const snowPublic = (m) => (m.snow ? { deep: Math.round(m.snow.deep * 1e4) / 1e4, top: Math.round((m.snow.top || 0) * 1e3) / 1e3, fallen: m.snow.fallen, wet: r2(m.snow.wet), at: m.snow.at } : null);
 export const marksPublic = (m) => { const M = m.marks || {}; return { m: M.m || [], q: M.q || [] }; };
+
+// One little patch at his feet, not a whole route cleared by saying it.
+export const wantsClear = req => /^(?:to )?(?:clear|brush|sweep|scrap[e]?|push|shovel|dig)(?:ing|s)?\b[^.;]{0,60}\bsnow\b/i.test(String(req.intent||'')) && !/\b(?:fire|ember|tinder|not|never|if|might)\b/i.test(String(req.intent||''));
+export function clearWork(m, sim, req, items, here, now) {
+  if (!wantsClear(req)) return null;
+  if (!holds(here.x,here.z) || !(m.snow?.deep>=LIES)) return {used:[],edit:{},made:[],got:false,fact:'There was no lying snow there to clear.'};
+  const k=`${Math.floor(here.x/life.PATHS.cell)},${Math.floor(here.z/life.PATHS.cell)}`, fallen=m.snow.fallen||0, cleared={...(m.snow.cleared||{})};
+  const old=cleared[k]; if (old && old.reduction-Math.max(0,fallen-old.fallen)>=m.snow.deep*.9) return {used:[],edit:{},made:[],got:false,fact:'The little patch was already clear.'};
+  cleared[k]={reduction:m.snow.deep,fallen,at:now};
+  return {used:[],edit:{},made:[],got:true,snowClear:{...m.snow,cleared:Object.fromEntries(Object.entries(cleared).filter(([,v])=>v.reduction-Math.max(0,fallen-v.fallen)>.003).sort((a,b)=>b[1].at-a[1].at).slice(0,life.PATHS.most))},fact:'He pushed the snow to either side of the patch where he stood. Bare ground showed under his feet.'};
+}

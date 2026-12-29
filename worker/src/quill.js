@@ -1,3 +1,4 @@
+import { talkEvidence } from './winter.js';
 // Quill, the hedgehog. A second small mind that lives its own life beyond the island, thinks on its own, gathers interests nobody gave it,
 // and visits the frog every few hours. When they meet they really talk, and what they talk about moves both of their interests on.
 // The friendship is a number that grows from talking and fades a little when they do not meet.
@@ -287,6 +288,7 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
     q.thoughts.length ? `On Quill's mind lately: ${q.thoughts.slice(-2).map((t) => scrub(t.text)).join(' / ')}` : '',
     frog.length ? `The frog is interested in: ${frog.join(', ')}.` : 'The frog has not settled on interests yet.',
     (m.thoughts || []).length ? `On the frog's mind lately: ${m.thoughts.slice(-2).map((t) => scrub(t.text)).join(' / ')}` : '',
+    ...talkEvidence(m,now).map(x=>`Something the frog actually experienced, which he may choose to tell Quill: ${x}`),
     frogNews(m) ? `What the frog has been trying with its hands lately: ${frogNews(m)}` : '',
     (m.lessons || []).some((l) => l.by === 'hands') ? `Something the frog has found out for itself and could show Quill: ${m.lessons.filter((l) => l.by === 'hands').at(-1).text}` : '',
     broughtBy(m, q).length ? `Quill has already brought the frog: ${broughtBy(m, q).slice(-8).join(', ')}. He would not bring the same again.` : '',

@@ -110,6 +110,8 @@ import { galeStep } from './gale.js';
 import { caughtStep } from './caughtout.js';
 import { joinsLater } from './mend.js';
 import { roofStep } from './roof.js';
+import * as clothing from './clothing.js';
+import * as winter from './winter.js';
 import { crossingStep, putOut, airOver } from './crossing.js';
 const withNeeds = (sim, r) => ({ sim: r.needs === sim.needs ? sim : { ...sim, needs: r.needs }, m: r.m });
 export const SYSTEMS = [
@@ -128,6 +130,7 @@ export const SYSTEMS = [
   ['memory', (sim, m, now) => ({ sim, m: readList(wholeLessons(backfill(unread(dryTests(bowKept(bowMade(unsnapped(falseSparks(burntTree(neverWas(m, now))))))))))) })],
   ['flames', (sim, m, now) => { const r = noBlankNames(sim, m); return { sim: r.sim, m: keepGoes(countGoes(countCoals(coalThere(benchTrue(trueReasons(flakeBack(hoofBack(stickBack(onShavings(bowBack(saidRight(oldFlames(r.m)))))))))))), now) }; }],
   ['snow', (sim, m, now) => snowStep(sim, m, now)], ['ice', (sim, m, now) => iceStep(sim, m, now)], ['ice he took', (sim, m, now) => ({ sim, m: meltStep(m, now) })], ['marks', (sim, m, now) => marksStep(sim, m, now)],
+  ['winter reserve', (sim, m, now) => winter.reserveStep(sim, m, now)],
   ['body', (sim, m, now, o) => tick(sim, m, now, o.wake || 0)],
   ['what he carries over', (sim, m, now) => moveStep(sim, m, now)],
   ['roof', (sim, m, now) => ({ sim, m: roofStep(sim, m, now) })],
@@ -152,6 +155,7 @@ export const SYSTEMS = [
   ['thatch', (sim, m, now) => thatchStep(sim, m, now)],
   ['firelight', (sim, m) => { const f = (m.fires || []).find((x) => x.state === 'flames' && !x.tree); return { sim: { ...sim, fireAt: f ? { x: f.x, z: f.z } : null }, m }; }],
   ['what he goes back to', (sim, m, now) => ({ sim, m: everydayStep(sim, m, now) })],
+  ['clothes put away', (sim, m) => clothing.step(m)],
   ['his hat', (sim, m) => ({ sim, m: hatStep(m) })],
   ['the hat in the rain', (sim, m, now) => ({ sim, m: habitStep(sim, m, now) })],
   ['warmth', (sim, m, now) => warmthStep(sim, m, now)],

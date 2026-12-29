@@ -1,3 +1,4 @@
+import { snowReliefAt } from './life.js?v=20261221zzzzzzzzzzzzt';
 // Snow that has settled: white on whatever faces up out of doors, ground that rises as it gets deeper, and the marks of whoever has walked there.
 // How deep it lies and where they walked come from the always-on part (worker/src/snow.js). This is only the drawing. The frog cannot change this file.
 import { K } from './widen.js?v=20261221zzzzzzzzzzzzt';
@@ -97,6 +98,8 @@ const GAIT = { frog: { side: 0.36, size: 0.46, shape: 0, stride: STRIDE, belly: 
 
 export function makeSnow(scene, ground) {
   const P = ground.geometry.attributes.position, here = new Float32Array(P.count); for (let i = 0; i < P.count; i++) here[i] = takes(P.getX(i), P.getZ(i)); ground.geometry.setAttribute('snowHere', new THREE.BufferAttribute(here, 1));
+  const baseSnow = here.slice(); let trackState=null, trackSig='';
+  const coverAt=(x,z,k=takes(x,z))=> {const d=trackState?.snowGround?.deep||0; return d>0 ? k*Math.max(0,1-snowReliefAt(trackState,{x,z})/d) : k;};
   let deep = 0, top = 0, set = null, known = false, prints = null, onAt = -9, count = 0, marks = { m: [], q: [] }, sig = '', seen = [], fresh = [], dirty = false, furrow = false; const legs = new Map();
   // from one spot on a walk to the next, foot after foot
   function step(who, x, z, fallen, keep, broken = false) {
@@ -110,9 +113,11 @@ export function makeSnow(scene, ground) {
     for (const a of fresh) put(a); for (const a of feet) prints.put(...a); legs.clear(); for (const [k, v] of was) legs.set(k, v); prints.end(); dirty = false;
   }
   return {
-    get deep() { return deep; }, rise: (x, z) => U.value.y * takes(x, z),
+    get deep() { return deep; }, rise: (x, z) => U.value.y * coverAt(x,z),
     // from the always-on part
-    sync(s, m) { set = s || null; if (set && !known) { known = true; deep = set.deep || 0; top = set.top || 0; } // as it is when the page is opened, and after that a little at a time
+    sync(s, m, tracks) { set = s || null;
+      const nextTracks=tracks ? {snowGround:{deep:s?.deep,fallen:s?.fallen,cleared:tracks.snowGround?.cleared},snowTracks:tracks.snowTracks} : null;
+      const ts=JSON.stringify(nextTracks); if(ts!==trackSig){trackSig=ts;trackState=nextTracks;for(let i=0;i<P.count;i++) here[i]=baseSnow[i]?coverAt(P.getX(i),P.getZ(i),baseSnow[i]):0;ground.geometry.attributes.snowHere.needsUpdate=true;} if (set && !known) { known = true; deep = set.deep || 0; top = set.top || 0; } // as it is when the page is opened, and after that a little at a time
       if (set && (set.deep > 0.09) !== furrow) { furrow = set.deep > 0.09; dirty = true; } const k = JSON.stringify(m || null); if (k !== sig) { sig = k; marks = { m: (m && m.m) || [], q: (m && m.q) || [] }; dirty = true; } },
     // roots: whatever stands out of doors. who: [kind, x, z, on the ground or not] of everybody about
     update(t, dt, now, light, roots, who) {
