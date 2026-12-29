@@ -114,7 +114,7 @@ import { missedLines } from './friends.js';
 import { companyLines } from './company.js';
 import { craftsPublic, madeByHim, isShelter } from './crafts.js';
 import { honest } from '../../docs/matter.js';
-import { atWork, busyWith, workingOn, WORK_MIN } from './working.js';
+import { atWork, busyWith, triedWith, workingOn, WORK_MIN } from './working.js';
 import * as carryover from './carryover.js'; export { goesTo, roomOf, leaveSpot as spotNamed };
 import { readMoves, moveIds, keptOn, staysOn, inPack, whereAll, packLines, inFocus } from './belongings.js';
 import { askDear, readDear, feelFor } from './tidy.js';
@@ -1947,7 +1947,7 @@ function atItNow(sim, m, done, p, here, now) {
   else if (far && Math.hypot(far.x - here.x, far.z - here.z) > 1.6) spot = life.reachFor(far, here); // up to the thing itself
   else if (face && Math.hypot(face.x - here.x, face.z - here.z) < 0.3) face = null;
   const idle = seg && ['look', 'wait'].includes(seg.use), queue = [...(sim.queue || [])]; if (queue[0] && queue[0].a === 'wait') queue.shift(); // the wait was only so that he would be there for it
-  const step = { ...atWork(spot, busyWith((done.tries.at(-1) || {}).names)), ...(wet ? { minutes: WORK_MIN + 0.4 } : {}), ...(face ? { face } : {}) };
+  const step = { ...atWork(spot, busyWith(...triedWith(done.tries))), ...(wet ? { minutes: WORK_MIN + 0.4 } : {}), ...(face ? { face } : {}) };
   return { ...sim, ...(idle ? { act: null, pos: { x: here.x, z: here.z } } : {}), queue: [step, ...queue].slice(0, 8) };
 }
 // a try he set out for: it happens once he has got there. If he never gets there, he lets it go.
@@ -1966,7 +1966,7 @@ export async function tryStep(sim, m, now, env, fetchFn = fetch) {
     const aim = aimTry(sim, m1, req, now), max = 8; if (aim) return { sim: { ...sim, queue: [...aim.steps, ...(sim.queue || [])].slice(0, max) }, m: { ...m1, pendingTry: aim.pend } };
     const t = await resolveTry(sim, m1, req, now, env, null, fetchFn); if (t.problem) return { sim, m: { ...m, tryNext: rest } };
     if (t.bolt) return { sim: { ...t.bolt, needs: t.needs }, m: t.m };
-    return { sim: { ...sim, needs: t.needs, queue: [{ ...atWork(life.pose(sim, now), busyWith((t.m.tries.at(-1) || {}).names)), ...faceOfTry(m1, req, life.pose(sim, now)) }, ...(sim.queue || [])].slice(0, max) }, m: t.m };
+    return { sim: { ...sim, needs: t.needs, queue: [{ ...atWork(life.pose(sim, now), busyWith(...triedWith(t.m.tries))), ...faceOfTry(m1, req, life.pose(sim, now)) }, ...(sim.queue || [])].slice(0, max) }, m: t.m };
   }
   if (!p) return { sim, m };
   if (now - p.at > 40 * 60_000) return { sim, m: { ...rememberInterrupted(unburden(sim, m, p.req.ids, now), [p.req], p.at, now), pendingTry: null } };
@@ -2355,7 +2355,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       if (t.problem) problems.push(t.problem); fled = t.bolt || null;
       ({ pack, packNext, tries, tryAt, events, creations } = t.m); placeMarks = t.m.placeMarks || {};
       m = t.m; next.needs = t.needs; if (!t.problem && shelfed) shelfed = t.m.workshop;
-      if (!t.problem) next.queue = [{ ...atWork(here, busyWith((t.m.tries.at(-1) || {}).names)), ...faceOfTry(mt, r.try, here) }, ...(next.queue || [])].slice(0, maxSteps); // he is seen at it for a minute
+      if (!t.problem) next.queue = [{ ...atWork(here, busyWith(...triedWith(t.m.tries))), ...faceOfTry(mt, r.try, here) }, ...(next.queue || [])].slice(0, maxSteps); // he is seen at it for a minute
     }
   }
   if (pendingTry) { const k = carryover.lessFor(next, { ...m, hands }, pendingTry.req.ids || []); next.queue = k.sim.queue; m = k.m; hands = m.hands; }

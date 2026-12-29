@@ -5,11 +5,14 @@ const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export const WORK_MIN = 1.2;
 export const atWork = (p, doing = 'working something with his hands') => ({ a: 'work', x: Math.round(p.x * 100) / 100, z: Math.round(p.z * 100) / 100, minutes: WORK_MIN, doing });
 // in plain words, what he can be seen to be busy with: the things themselves, and not only "something"
-export function busyWith(names) {
-  const n = [...new Set((names || []).filter(Boolean).map((x) => String(x).replace(/^(?:a|an|the|some|my)\s+/i, '').replace(/^a big heap/i, 'big heap').toLowerCase()))].slice(0, 2);
-  const short = (x) => x.replace(/\s+(?:off|from|with|made of|in) .*$/, ''), long = `working with the ${n.join(' and the ')}`; if (long.length > 60) { const two = `working with the ${n.map(short).join(' and the ')}`; return two.length <= 60 ? two : `working with the ${short(n[0])}`.slice(0, 60); }
+// intent: what he said he would do with them. Of three things or more, those his hands are really on come first: a bow that he spins with, and the stick in its loop
+export function busyWith(names0, intent = '') {
+  const names = [...(names0 || [])].filter(Boolean), bow = /\b(spin\w*|twirl\w*|drill\w*|saw\w*)\b/i.test(intent) && names.find((x) => /\bbow\b/i.test(x)), stick = bow && names.find((x) => x !== bow && /\b(stick|spindle|twig|rod|stem)\b/i.test(x)); if (bow) names.sort((a, b) => (b === bow) - (a === bow) || (b === stick) - (a === stick));
+  const n = [...new Set(names.filter(Boolean).map((x) => String(x).replace(/^(?:a|an|the|some|my)\s+/i, '').replace(/^a big heap/i, 'big heap').toLowerCase()))].slice(0, 2);
+  const short = (x) => x.replace(/,.*$/, '').replace(/\s+(?:off|from|with|made of|in) .*$/, ''), long = `working with the ${n.join(' and the ')}`; if (long.length > 60) { const two = `working with the ${n.map(short).join(' and the ')}`; return two.length <= 60 ? two : `working with the ${short(n[0])}`.slice(0, 60); }
   return n.length ? `working with the ${n.join(' and the ')}`.slice(0, 60).replace(/\s+\S*$/, (t) => (`working with the ${n.join(' and the ')}`.length > 60 ? '' : t)) : 'working something with his hands';
 }
+export const triedWith = (tries) => { const t = (tries || []).at(-1) || {}; return [t.names, t.intent]; };
 // which things he has in his hands for it: first the one that is worked, then the one he works it with
 export function inHands(t) {
   const L = (t.ids || []).map((id, i) => ({ id, name: String((t.names || [])[i] || '').toLowerCase() })), s = String(t.intent || '').toLowerCase(), tool = (s.match(/\b(?:with|using) (.*)$/) || [])[1] || '';
