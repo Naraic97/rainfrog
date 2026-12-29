@@ -7,7 +7,7 @@ const TAU = Math.PI * 2, rnd = (s) => { const v = Math.sin(s * 91.7 + 47.3) * 43
 // when the ball with the island in it was last shaken, so that what is loose inside it is in the air (the page says when)
 export const shaken = { at: 0 };
 const plainShape = (n) => { const s = shapeOf(n); return s ? `shaped:${s.form}` : null; };
-const kindIn = (n0) => { const n = String(n0 || '').toLowerCase().trim(); const is = (re) => re.test(n); const f = foundKind(n); if (f) return 'found:' + f;
+const kindIn = (n0) => { const n = String(n0 || '').toLowerCase().trim().replace(/[.!,;\s]+$/, ''); const is = (re) => re.test(n); const f = foundKind(n); if (f) return 'found:' + f;
   if (is(/\bclick drum$/)) return 'clickdrum'; // no skin on it: the spring and the disc out of the sound button
   if (is(/\bbright red parcel\b/)) return 'parcel';
   if (is(/\bclear ball with a tiny island\b/)) return 'snowball';
