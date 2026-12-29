@@ -123,7 +123,7 @@ let liveCreations = [];
 let qTalking = false;
 const groundCol = new THREE.Color(0x9fb592), tmpCol = new THREE.Color();
 const frog = makeFrog();
-const FROG_SCALE = 0.7;
+const FROG_SCALE = 0.7, SNOW_GIVES = 0.06; // how far his weight presses the snow down
 frog.group.scale.setScalar(FROG_SCALE);
 scene.add(frog.group);
 // invisible, generous hit areas so a body is easy to point at (thin ears, spikes and hands would be hard to hit)
@@ -376,13 +376,15 @@ renderer.setAnimationLoop(() => {
   const iceUnder = onIce(fx, fz), swimHere = (inWater(fx, fz) && !iceUnder) || !!(afloat && afloat.wet);
   const gh = Math.hypot(fx - burrowC.x, fz - burrowC.z), indoors = Math.max(0, Math.min(1, (burrowC.r + 0.25 - gh) / 0.4)); // up onto the floor of his home
   const onFloor = Math.max(0, Math.min(1, (1.35 - Math.hypot(fx - life.BENCH.x, fz - life.BENCH.z)) / 0.3)); // and up onto the boards of the workshop
-  const gy = afloat ? afloat.y : (standAt(fx, fz) * (1 - onFloor) + (heightAt(life.SHED.x, life.SHED.z) + 0.08) * onFloor) * (1 - indoors) + (heightAt(burrowC.x, burrowC.z) + burrowC.lift + 0.03) * indoors + benchLift + Math.max(0.05, lieUp) * into;
+  // snow that lies there carries him: he presses it down a little, and is not in it up to his chin. Not on ice, in water, at home or under a roof
+  const onSnow = afloat || swimHere || iceUnder ? 0 : Math.max(0, snow.rise(fx, fz) - SNOW_GIVES) * (1 - indoors) * (1 - onFloor) * (1 - into);
+  const gy = afloat ? afloat.y : onSnow + (standAt(fx, fz) * (1 - onFloor) + (heightAt(life.SHED.x, life.SHED.z) + 0.08) * onFloor) * (1 - indoors) + (heightAt(burrowC.x, burrowC.z) + burrowC.lift + 0.03) * indoors + benchLift + Math.max(0.05, lieUp) * into;
   frog.group.position.x = fx;
   frog.group.position.z = fz;
   // on a slope he leans with it part of the way, and each foot comes down on the ground that is under it
   { const flat = swimHere || iceUnder || afloat || indoors > 0.02 || onFloor > 0.02 || into > 0.02 || benchLift > 0.04, g = afloat ? afloat.tip : flat ? { x: 0, z: 0 } : slopeAt(fx, fz), e = 1 - Math.exp(-dt * 9); tipped.x += (g.x - tipped.x) * e; tipped.z += (g.z - tipped.z) * e; shadow.lay(fx, fz, indoors > 0.5 || onFloor > 0.5 || benchLift > 0.04 ? gy : null, tipped); if (indoors < 0.02) shadow.position.y = snow.rise(fx, fz); stance.lean(frog.group, heading, leanOf(tipped), 1); }
   { const want = swimHere && ['dig', 'look', 'catch', 'idle', 'talk', 'think', 'gather'].includes(p.mode) ? 0.4 : swimHere ? 0.26 : 0; sunk += (want - sunk) * (1 - Math.exp(-dt * 5)); } // whatever he is doing in the pond, he is in it and not on it
-  const foot = afloat || swimHere || indoors > 0.02 || onFloor > 0.02 || benchLift > 0.04 ? { lift: 0, feet: null } : stance.footing(frog.group, fx, gy, fz, tipped, FROG_SCALE);
+  const foot = afloat || swimHere || indoors > 0.02 || onFloor > 0.02 || benchLift > 0.04 ? { lift: 0, feet: null } : stance.footing(frog.group, fx, gy - onSnow, fz, tipped, FROG_SCALE);
   const tip = leanOf(tipped), ahead = (tip.x * Math.sin(heading) + tip.z * Math.cos(heading)) * 0.86; // what he holds out in front of him goes up or down as he leans
   shadow.visible = !swimHere && !afloat && into < 0.5;
 
@@ -417,7 +419,7 @@ renderer.setAnimationLoop(() => {
     wetWas = wetNow;
   }
   if (SN) {
-    const at = { x: fx, y: gy + foot.lift + ahead * 0.6, z: fz, yaw: heading, size: FROG_SCALE }, W = sceneP.W, s = Math.sin(heading), c = Math.cos(heading); at.ground = (x, z) => (heightAt(fx + (x * c + z * s) * FROG_SCALE, fz + (z * c - x * s) * FROG_SCALE) - at.y) / FROG_SCALE; props.update(String(SN.sc.at), SN.sc, sceneP, SN.C, at, false);
+    const at = { x: fx, y: gy + foot.lift + ahead * 0.6, z: fz, yaw: heading, size: FROG_SCALE }, W = sceneP.W, s = Math.sin(heading), c = Math.cos(heading); at.ground = (x, z) => (heightAt(fx + (x * c + z * s) * FROG_SCALE, fz + (z * c - x * s) * FROG_SCALE) + (onSnow ? onSnow + SNOW_GIVES : 0) - at.y) / FROG_SCALE; props.update(String(SN.sc.at), SN.sc, sceneP, SN.C, at, false);
     const noise = landed(SN.sc, sceneWas, SN.C) && noiseOf(SN.sc, sceneWas, SN.C); if (noise) workFx.once(noise.fx, { x: fx + (s * W.z + c * W.x) * FROG_SCALE, y: at.y + (W.y + 0.12) * FROG_SCALE, z: fz + (c * W.z - s * W.x) * FROG_SCALE }, heading, gy, noise.snd); sceneWas = SN.C;
   }
   const using = !SN && (p.use === 'work' || p.stay === 'pack') && !p.hold && !hands && !p.sleeping ? atHand(hearth.work, hearth, nowMs()) : [], grips = atWork.update(t, using, wk, { x: fx, y: gy + foot.lift + ahead * 0.6, z: fz, yaw: heading }, FROG_SCALE), handIds = grips.ids; // the very things he is working with
@@ -460,7 +462,7 @@ renderer.setAnimationLoop(() => {
   heron.update(hearth.heron, now, t, dt, { x: fx, z: fz }, airNow); if (heron.group) airNow.beak = heron.beak;
   visitors.update(now, t, dt, sim.seed, { x: fx, z: fz, moving: p.mode === 'walk' }, airNow); visitors.odd(life.strayAt(sim, now), now, t, dt, sim.seed, { x: fx, z: fz, moving: p.mode === 'walk' }, airNow);
   const qs = quillChar.update(now, t, dt, { unsure: !!mindUrl && !quillState, frogListens: p.use === 'listen', home: quillState && quillState.home, doing: quillState && quillState.doing, den: quillState, trip: !!(quillState && quillState.trip), merry: (quillState && quillState.merry && quillState.merry.k) || 0, seed: sim.seed, frog: { x: p.x, z: p.z }, meet: !!p.withQuill || out2, thunderAt: (hearth.thunder || {}).at || 0, tempC: (weatherNow() || {}).tempC, heron: heronHere, guest: about.length ? about[0] : null, frogYawns: !!(p.fidget && p.fidget.kind === 'yawn'), build: window.rfThing, hit: (k, at, yaw, y) => workFx.once(k, at, yaw, y, null), beat, talking: qTalking }); withQuill = !!(qs && qs.with); quillSeen = qs && quillChar.group.visible && !qs.asleep ? { x: qs.x, z: qs.z, moving: qs.moving } : null;
-  { const g = quillChar.group; if (g.visible) quillChar.stand(stance, dt); } // (he keeps out of walls and trees by himself: quill.js)
+  { const g = quillChar.group; if (g.visible) quillChar.stand(stance, dt, snow.rise); } // (he keeps out of walls and trees by himself: quill.js)
   applyDaylight(life.daylight(now), wx);
   { const air = life.weatherInfo(weatherNow()), clap = fireFx.update(t, dt, nowMs(), { fires: hearth.fires, pots: (hearth.out || []).filter((o) => o.steam), day: life.daylight(now), storm: air && air.kind === 'storm', bolt: hearth.bolt, thunder: hearth.thunder, breathe: air && air.tempC < 6 && !p.sleeping && !swimHere && p.mode !== 'walk', frog: { x: fx, y: gy - (p.mode === 'nap' ? 0.22 : 0), z: fz, yaw: heading } }); hemi.intensity += fireFx.flash * 2.4; if (clap) window.dispatchEvent(new CustomEvent('rf-thunder', { detail: clap })); }
 
