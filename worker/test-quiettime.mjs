@@ -51,3 +51,10 @@ test('what he spins for fire with is in his hands when it lies by him at home, a
   const all = [...pack, ...out], here = life.HOME, low = fire.work(m, sim(), full, all, [], here, T, () => 0.99), hi = fire.work(m, sim(), full, all, [], here, T, () => 0); assert.match(low.fact, /smoked/); assert.match(hi.fact, /red point/); assert.ok(!hi.lit);
   assert.match(F.withoutPeg(full, all, low.fact), /^There is no notch in the peg\. The notch is in the pale stick/); const bare = fire.work(m, sim(), full, pack, [], here, T); assert.match(bare.fact, /no stick and no peg/); assert.ok(bare.sure);
 });
+test('with only the bow there is no dust to see, with the rest the peg stands in the notched stick; and Quill at the pond is not in the burrow', async () => {
+  const S = await import('./src/scenes.js'), m = mind(), bow = { id: 'p112', name: 'a small strung bow', wood: 'hazel' }, peg = { id: 'p104', name: 'rough wooden pegs', note: 'Three short, crude pegs.' }, stick = { id: 'p103', name: 'a pale stick, very light', wood: 'willow', note: 'There is a notch in one side.' };
+  const intent = 'spinning the crumbled oak dust in the notch of the rough peg with the small strung bow, and blowing only when a red point shows', v = { what: 'It smoked, really smoked, and the dust went dark brown.' };
+  const alone = S.sceneOf(m, { intent }, [bow], { what: 'Nothing grew warm.' }); assert.equal(alone.act, 'look'); assert.ok(!alone.smoke); const old = S.scenesPublic({ ...m, tries: [{ t: T, ids: ['p112'], names: ['a small strung bow'], intent, what: 'It grew a little warm.', sc: { act: 'rub', n: 0, end: 'same', work: bow, tool: null } }] })[0]; assert.equal(old.act, 'look');
+  const all = S.sceneOf(m, { intent }, [bow, peg, stick], v), l = all.legs.find((x) => x.act === 'drill'); assert.match(l.tool.name, /peg/); assert.match(l.work.name, /pale stick/); assert.match(l.bow.name, /bow/);
+  for (let x = 4; x < 18; x += 0.5) for (let z = -18; z < 0; z += 0.5) if (!life.inHome({ x, z })) assert.ok(!life.inHome(life.quillAt(1000, 1337, { doing: { kind: 'count', x, z, start: 0, end: 2000 } })), `${x},${z}`);
+});

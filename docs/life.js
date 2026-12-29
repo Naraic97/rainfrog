@@ -543,7 +543,9 @@ function visitAt(v, t, seed, ctx) {
   return at;
 }
 // a hedgehog stands on the bank, not on the water, whatever he has gone to the pond for (unless it was to swim)
-export const onBank = (q) => { const dx = q.x - MERE.x, dz = q.z - MERE.z, d = Math.hypot(dx, dz); if (d >= 4.7 || q.doing === 'swim') return q; const h = Math.hypot(MERE.x, MERE.z), ux = d > 0.8 ? dx / d : -MERE.x / h, uz = d > 0.8 ? dz / d : -MERE.z / h, p = { x: MERE.x + ux * 4.8, z: MERE.z + uz * 4.8 }, far = Math.hypot(p.x, p.z) > 13.2 * K, k = far ? { x: MERE.x - (MERE.x / h) * 4.8, z: MERE.z - (MERE.z / h) * 4.8 } : p; return { ...q, ...k }; };
+export const onBank = (q) => { const dx = q.x - MERE.x, dz = q.z - MERE.z, d = Math.hypot(dx, dz); if (d >= 4.7 || q.doing === 'swim') return q; const h = Math.hypot(MERE.x, MERE.z), ux = d > 0.8 ? dx / d : -MERE.x / h, uz = d > 0.8 ? dz / d : -MERE.z / h, p = { x: MERE.x + ux * 4.8, z: MERE.z + uz * 4.8 }, far = Math.hypot(p.x, p.z) > 13.2 * K, k = far ? { x: MERE.x - (MERE.x / h) * 4.8, z: MERE.z - (MERE.z / h) * 4.8 } : p; return { ...q, ...offHome(k) }; };
+// the bank runs close behind the burrow. Whoever is at the pond stands on the open bank there, and not in the frog's room
+const offHome = (p) => { const by = (o) => Math.hypot(o.x - HOME.x, o.z - HOME.z) < HOME.r + 0.9; if (!by(p)) return p; const a = Math.atan2(p.z - MERE.z, p.x - MERE.x); for (let k = 1; k <= 30; k++) { const b = a + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.2, o = { x: MERE.x + Math.cos(b) * 4.8, z: MERE.z + Math.sin(b) * 4.8 }; if (!by(o) && Math.hypot(o.x, o.z) <= 13.2 * K) return o; } return p; };
 // where he lives: the home that was made for him, or else the far place he has moved out to (worker/src/quillcamp.js). null is the old nest under the hedge
 export const quillLives = (q) => (q && q.stay && q.stay.state === 'settled' ? q.stay.home : q && q.camp && q.camp.home ? { x: r2(q.camp.x - 0.9), z: r2(q.camp.z - 0.6), name: 'a place of his own, far off', own: true } : null);
 const r2 = (v) => Math.round(v * 100) / 100;
