@@ -91,6 +91,30 @@ export function trialConditions(items) {
 }
 const sameIds=(a,b)=>a.length===b.length && a.every(i=>b.some(j=>i.id===j.id));
 const unchanged=(a,b)=>sameIds(a,b)&&a.every(i=>b.some(j=>j.id===i.id&&i.name===j.name&&i.key===j.key&&Math.abs(i.wet-j.wet)<=4&&i.note===j.note));
+// A change in a previously used item is evidence, not a prediction that the next
+// attempt will work. Away from the pack use only a later firsthand observation,
+// never the unseen current moisture/state of something left elsewhere.
+export function observedTrialChange(m, now, matches = () => true, already = []) {
+  const held = new Map((m.pack || []).map(i => [i.id, { key: conditionOf(i).key, text: conditionOf(i).text, at: now }]));
+  for (const i of [...(m.workshop?.items || []), ...(m.out || [])].filter(i => !i.gone && !i.wild && !i.button)) {
+    if (!held.has(i.id) && i.seen?.key && i.seen?.text && Number.isFinite(i.seen.at)) held.set(i.id, i.seen);
+  }
+  const checked = new Set();
+  for (const t of [...(m.tries || [])].reverse()) {
+    if (!Number.isFinite(t.t) || t.t > now || now - t.t > 7 * DAY || !matches(t) || !Array.isArray(t.conditions)) continue;
+    const relevant = ['not', 'partly', 'waiting'].includes(outcomeOf(t));
+    for (const c of t.conditions) {
+      if (!c.id || checked.has(c.id)) continue;
+      checked.add(c.id); // do not resurrect an older condition after using it again
+      const seen = held.get(c.id);
+      if (!relevant || !seen || seen.at <= t.t || seen.at > now || !c.key || seen.key === c.key) continue;
+      const key = [t.t, c.id, seen.key].join(':');
+      if (already.includes(key)) continue;
+      return { key, text: `When you tried "${tidy(t.intent)}", ${c.name} was ${c.key}. When you last had it before you, it was ${seen.text}. That is a change, not proof of what will happen next.` };
+    }
+  }
+  return null;
+}
 export function retryEvidence(m,now,cue) {
   const held=[...(m.pack||[]),...(m.workshop?.items||[]),...(m.out||[]).filter(i=>!i.gone)];
   const missedFire=t=>atFire(t)&&/\b(?:make|start|light|get|kindle) (?:a |the |my |some )?(?:fire|flame)\b/i.test(t.intent||'')&&howFar(t.what)<4;

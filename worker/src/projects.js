@@ -6,6 +6,7 @@ import * as life from '../../docs/life.js';
 import { clip } from '../../engine/mind.mjs';
 import * as heron from './heron.js';
 import { foggy } from './high.js';
+import { observedTrialChange } from './knowhow.js';
 const MIN = 60_000, H = 60 * MIN;
 export const MAX_OPEN = 2, KEEP_STEPS = 24, KEEP_ASIDE = 6, KEEP_OVER = 20;
 const TAKE_EVERY = 2 * H, STALE = 72 * H, BACK_EVERY = 24 * H;
@@ -94,9 +95,13 @@ export function projectStep(sim, m, now) {
     for (const [i] of keeping(m)) { if (!(i.at > since) || had.includes(bare(i.name)) || add.some((s) => [...(s.made || []), s.got].some((x) => bare(x) === bare(i.name)))) continue; const lack = (p.lacks || []).find((l) => fits(l.text, i.name)); if (lack) fit = { at: now, text: `You had said you were missing ${lack.text}. You have ${i.name} now.` }; if (isOpen(p) && (lack || (/^picked up at\b/.test(i.note || '') && share(words(p.name), words(i.name))))) add.push({ at: i.at, did: `got ${i.name}`, came: '', got: i.name }); }
     // or somebody, or a page, has told him something that has to do with it
     if (!fit) { const l = (m.lessons || []).filter((x) => x.at > since && x.by !== 'hands' && about(p, x.text)).at(-1); if (l) fit = { at: now, text: `Something you ${l.by === 'page' ? 'read' : 'heard'} since has to do with it: ${clip(l.text, 220)}` }; }
-    if (isOpen(p) && !add.length && now - Math.max(p.touched || 0, p.at) > STALE) { events = [...events, { t: now, kind: 'project', label: `let something slip to the back of his mind: ${p.name}`, text: null }]; changed = true; return { ...p, is: 'aside', over: now, end: null, slipped: true }; }
+    // The experiment log already knows what was used and in what condition.
+    // Reuse its firsthand evidence; an observation can matter even if the project was set aside.
+    const change = observedTrialChange(m, now, t => forIt(p, t.intent, t.names || []), p.conditionCues || []);
+    if (change) fit = { at: now, text: change.text };
+    if (isOpen(p) && !add.length && !fit && now - Math.max(p.touched || 0, p.at) > STALE) { events = [...events, { t: now, kind: 'project', label: `let something slip to the back of his mind: ${p.name}`, text: null }]; changed = true; return { ...p, is: 'aside', over: now, end: null, slipped: true }; }
     if (!add.length && !fit) return p; changed = true; const last = Math.max(since, ...add.map((s) => s.at), ...(fit ? [now] : []));
-    return { ...p, seen: last, ...(add.length ? { steps: [...(p.steps || []), ...add.sort((a, b) => a.at - b.at)].slice(-KEEP_STEPS), count: (p.count || 0) + add.length, touched: now, shown: 0 } : {}), ...(fit ? { fit } : {}) };
+    return { ...p, seen: last, ...(add.length ? { steps: [...(p.steps || []), ...add.sort((a, b) => a.at - b.at)].slice(-KEEP_STEPS), count: (p.count || 0) + add.length, touched: now, shown: 0 } : {}), ...(fit ? { fit } : {}), ...(change ? { conditionCues: [...(p.conditionCues || []), change.key].slice(-16) } : {}) };
   });
   return changed ? { ...put(m, next, { asleep, wokeAt: woke }), events: events.slice(-400) } : m;
 }
@@ -115,19 +120,23 @@ export function keen(p, now) {
 }
 
 // ---- when it comes back to him
-// food, water, cold, sleep and danger come first: nothing is said of it then
-const pressed = (sim, m, now, cold = 46) => { const n = sim.needs || {}; return n.belly < 35 || n.rest < 22 || (m.warm ?? 70) < cold || (m.water ?? 72) < 30 || heron.alarmed(m, now) || foggy(m, now); };
-const WARMS = /\b(?:fires?|flames?|embers?|warm\w*|cold)\b/i;
+// Acute danger or incapacity takes precedence. Ordinary hunger is a reason to
+// weigh a plan against eating, not a reason for his own plans to disappear.
+const urgent = (sim, m, now) => { const n = sim.needs || {}; return n.belly <= 20 || n.rest <= 12 || (m.warm ?? 70) < life.SHIVERS || (m.water ?? 72) <= 20 || heron.alarmed(m, now) || foggy(m, now); };
+const WARMS = /\b(?:fires?|flames?|embers?|warm\w*|cold|roof\w*|leak\w*|shelter\w*|draught\w*|draft\w*|insulat\w*|bedding|blanket\w*)\b/i;
 const gap = (p) => Math.min(12 * H, 2 * H * 2 ** Math.min(3, p.shown || 0)); // left alone, it comes back less and less
 export function coming(sim, m, now) {
-  // a chill puts the rest out of his head, but not what he took on to be warm: that it goes with. Shivering puts out everything
-  const chilled = pressed(sim, m, now); if (chilled && pressed(sim, m, now, life.SHIVERS)) return []; const P = box(m), out = [];
-  for (const p of P.list.filter((x) => isOpen(x) && (!chilled || WARMS.test(`${x.name} ${x.why || ''}`)))) {
-    const since = now - (p.shownAt || 0), why = keen(p, now) ? 'keen' : p.fit && p.fit.at > (p.shownAt || 0) ? 'fits' : (P.wokeAt || 0) > (p.shownAt || 0) && now - P.wokeAt < 2 * H ? 'woke' : (p.steps || []).some((s) => s.at > (p.shownAt || 0)) && since > 10 * MIN ? 'went on' : since >= gap(p) ? 'quiet' : null;
+  if (urgent(sim, m, now)) return [];
+  const chilled = (m.warm ?? 70) < 46, P = box(m), out = [];
+  const fitsNeed = (p) => !chilled || WARMS.test(`${p.name} ${p.why || ''}`);
+  for (const p of P.list.filter(x => isOpen(x) && fitsNeed(x))) {
+    const since = now - (p.shownAt || 0), why = keen(p, now) ? 'keen' : p.fit && p.fit.at > (p.shownAt || 0) ? 'fits' : (P.wokeAt || 0) > (p.shownAt || 0) && now - P.wokeAt < 2 * H ? 'woke' : (p.steps || []).some(s => s.at > (p.shownAt || 0)) && since > 10 * MIN ? 'went on' : since >= gap(p) ? 'quiet' : null;
     if (why) out.push({ p, why });
   }
-  // what he set aside comes to mind when something turns up that has to do with it, or now and then on waking, one at a time
-  if (chilled) return out; const A = P.list.filter((p) => p.is === 'aside'), a = A.find((p) => p.fit && p.fit.at > (p.shownAt || 0)) || (!out.length && (P.wokeAt || 0) > now - 2 * H && now - (P.backAt || 0) > BACK_EVERY ? A.filter((p) => now - p.over > BACK_EVERY).sort((x, y) => (x.shownAt || 0) - (y.shownAt || 0))[0] : null);
+  // One set-aside project can return when new evidence bears on it, even
+  // when he is chilly, if it concerns warmth. A casual old reminder can wait.
+  const A = P.list.filter(p => p.is === 'aside' && fitsNeed(p));
+  const a = A.find(p => p.fit && p.fit.at > (p.shownAt || 0)) || (!chilled && !out.length && (P.wokeAt || 0) > now - 2 * H && now - (P.backAt || 0) > BACK_EVERY ? A.filter(p => now - p.over > BACK_EVERY).sort((x, y) => (x.shownAt || 0) - (y.shownAt || 0))[0] : null);
   if (a) out.push({ p: a, why: 'aside' }); return out;
 }
 export function shown(sim, m, now) {

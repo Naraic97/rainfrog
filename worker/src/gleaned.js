@@ -11,7 +11,8 @@ const FRESH = 3 * 3600_000, OLD = 2 * 3600_000, one = (s) => String(s || '').rep
 const lastGo = (m, now) => { const g = (m.goes || []).at(-1); return g && g.out && !['waiting', 'unknown'].includes(g.out) && g.at > (box(m).asked || 0) && now - g.at < FRESH ? g : null; };
 export function gleanSection(m, now) {
   const g = lastGo(m, now); if (!g) return [];
-  return [`=== NOTICED ===  (optional, and only if something struck you in what came of your last go${g.guess ? `, where you had thought: "${g.guess}"` : ''}. One plain line about the stuff itself, or the way of doing it, that you think may hold for other things too. If you already hold something like it that now seems wrong, put its number first, like g2 | how it seems now)`, 'one line, or nothing'];
+  // asked plainly, with the go itself in front of him: as one more optional thing among many he passed it over every time. "nothing" is as good an answer
+  return [`=== NOTICED ===  (about your last go: ${clip(g.did, 110)}. What came of it: ${clip(one(g.end), 170)}${g.guess ? ` You had thought: "${g.guess}".` : ''} Write one plain line on what it showed you of the stuff itself, or of the way of doing it, that may hold for other things too. If it showed you nothing new, write: nothing. If you already hold something like it that now seems wrong, put its number first, like g2 | how it seems now)`, 'one line, or nothing'];
 }
 export const asked = (m, now) => (lastGo(m, now) ? { ...m, gleaned: { ...box(m), asked: lastGo(m, now).at } } : m);
 const EMPTY = /^(?:none|no|nothing\b.{0,20}|n\/a|one line(?:, or nothing)?|\(?leave (?:it )?(?:empty|blank)\)?)[.!]?$/i;

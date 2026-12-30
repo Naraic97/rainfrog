@@ -88,3 +88,9 @@ test('it is asked for once, in a thought he has anyway, and what he writes is ke
     assert.doesNotMatch(brain.buildPrompt(r.sim, r.m, T + 2 * MIN, 3, {}, env).system, /=== NOTICED ===/); assert.equal(brain.publicState(r.sim, r.m, T + 2 * MIN).gleaned.length, 1);
   } finally { globalThis.fetch = real; }
 });
+test('he is asked with the go itself in front of him, may say nothing, and is not told what to make of it', () => {
+  const m = K.keepGoes({ ...brain.emptyMind(T), tries: [{ ...ASH, guess: 'the ash will fill it' }] }, T + MIN), q = G.gleanSection(m, T + MIN).join('\n');
+  assert.match(q, /about your last go: rub the ash into the clay pot/); assert.match(q, /did not soak through/); assert.match(q, /You had thought: "the ash will fill it"/); assert.match(q, /write: nothing/); assert.doesNotMatch(q, /because|worked|failed/i); assert.ok(q.length < 950, `${q.length}`);
+  assert.equal(G.applyGlean(m, G.readGlean('nothing'), T + MIN), m); assert.equal(G.readGlean('nothing new'), null); assert.equal(G.readGlean('Nothing.'), null);
+  const long = K.keepGoes({ ...brain.emptyMind(T), tries: [go(0, 'spin the peg '.repeat(60), 'The dust smoked and went dark. '.repeat(40), { guess: 'it will glow '.repeat(40) })] }, T + MIN); assert.ok(G.gleanSection(long, T + MIN).join('').length < 1000);
+});

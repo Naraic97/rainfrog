@@ -60,10 +60,11 @@ export function hurtStep(sim, m, now, rnd = Math.random) {
     if (isOpen(h)) {
       const age = (now - h.at) / H, open = h.wrap ? 0.25 : 1;
       let d = h.dirt || 0; if (washed) d -= dt * 90; else if (h.deep > 0.12 && age < 48) d += dt * open * (DIRTY.includes(p.mode) ? 14 : lying ? 0.4 : 1.8); if (age >= 48 || h.wrap) d -= dt * 2.4;
-      h.dirt = Math.round(clamp(d, 0, 100) * 100) / 100;
+      // Keep the fractional progress across the live minute (or quicker) alarm ticks.
+      h.dirt = clamp(d, 0, 100);
     }
     const wrap = h.wrap ? 1 + 0.5 * h.wrap.good : 1, rest = lying ? 1.9 : still ? 1.2 : h.part === 'leg' && p.mode === 'walk' ? 0.6 : 0.9;
-    h.deep = r3(h.deep - dt * 0.02 * rest * wrap * fed * warm * (1 + 0.3 * tough) * (isHot(h) ? 0.35 : 1) * (h.kind === 'sting' ? 3.2 : 1));
+    h.deep = Math.max(0, h.deep - dt * 0.02 * rest * wrap * fed * warm * (1 + 0.3 * tough) * (isHot(h) ? 0.35 : 1) * (h.kind === 'sting' ? 3.2 : 1));
     return h;
   }).filter((h) => { if (h.deep > 0.02) return true; healed.push(h); return false; });
   // it gets hot and sore if dirt has got into it, once, and he feels that
