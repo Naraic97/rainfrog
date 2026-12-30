@@ -56,6 +56,11 @@ export function snowTook(m) {
     events: (m.events || []).map((e) => (e.t === ONSNOW && e.kind === 'make' ? { ...e, label: say(e.label), text: TOOK } : e)), lessons: (m.lessons || []).map((l) => (l.at === ONSNOW && /set it down on the snow/.test(l.text || '') ? { ...l, text: `lay the bark curls against the glowing end of the bracket fungus and blow gently, to make a small flame: ${TOOK}` } : l)),
     ...(bark ? { pack: [...(m.pack || []), { id: 'p109', name: 'a stick with its white bark peeled off', note: 'Pale, dry and light. The curls that came off it went into the fire.', wood: 'birch', wet: 14 }] } : {}) };
 }
+// what went on the fire of 30 December before it was written down on the fire itself. Once
+export function fedSeed(m) {
+  const f = (m.fires || []).find((x) => x.id === 'f7' && !x.tree); if (m.fedSeed1 || !f || !(m.tries || []).some((t) => t && t.t === FED)) return m;
+  return { ...m, fedSeed1: 1, fires: m.fires.map((x) => (x !== f ? x : { ...x, laid: [{ t: FED, names: ['four loose sticks'], h: 1 }, { t: 1798656096685, names: ['two short pieces of stick'], h: 0.35 }, { t: ONSNOW, names: ['curls of white bark'], h: 0.1 }, ...(x.laid || [])].slice(-8) })) };
+}
 export function notDinner(m) {
   if (m.notDinner1) return m; const b = (m.baking || []).find((x) => x.item && x.heat === 'cooked' && WOODY(x.item)), un = (i) => (/\b(?:cooked|burnt|black\w*)\b.*\bbracket\b/i.test(i.name || '') ? { ...i, cooked: undefined, wet: 14, name: 'a piece of dried bracket fungus', note: 'A tough, dry fungus that once grew on the side of a tree. It is black and scorched along one edge. A gift from Quill.', traits: undefined, model: undefined } : i);
   return { ...m, notDinner1: 1, ...(b ? { baking: m.baking.filter((x) => x !== b), pack: [...(m.pack || []), b.item] } : {}), ...((m.pack || []).some((i) => un(i) !== i) ? { pack: m.pack.map(un) } : {}), ...((m.out || []).some((i) => un(i) !== i) ? { out: m.out.map(un) } : {}) };

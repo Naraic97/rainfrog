@@ -21,6 +21,7 @@ const H = 3600_000, clamp = (v) => Math.max(0, Math.min(100, v)), near = (a, b) 
 const DOOR = /\b(door|screen|flap|curtain|hurdle|shutter|(?:woven|wattle) panel)\b/i;
 // the lamps, the screen and the walls take the edge off the cold in the cafe: a little warmth, and on a warm day none at all
 export const cafeWarmth = (t) => Math.max(t, 7.5 + (t - 7.5) * 0.4);
+// Close beside a fire the heat goes straight into him, and he warms two or three times as fast as he does lying in his bed (why.beside, for warmthStep)
 export function feel(sim, m, now) {
   const p = life.pose(sim, now), w = life.peakAir(p, sim.weather) || {}, t = Number.isFinite(w.tempC) ? w.tempC : 10, away = life.ashore(p), roof = away ? null : life.underRoof(p), cave = away ? near(p, life.PLACES.hollow) < 2.4 : !!roof, home = life.inHome(p) || (p.sleeping && !p.away), shed = life.inShed(p) || life.inCafe(p, 0) || cave, at = home ? life.HOME : p, why = {};
   let f = home ? 7 + (t - 7) * 0.45 : t - (life.daylight(now) < 0.3 ? 1.5 : 0) - (shed ? 0 : (Number(w.windKmh) || 0) / 13);
@@ -38,7 +39,7 @@ export function feel(sim, m, now) {
   if (now - (m.dipAt || 0) < 25 * 60_000) f -= 3;
   const clothing = protection(m); if (clothing.body) { f += clothing.body; why.wrap = clothing.body; } if (clothing.bits) { f += clothing.bits; why.bits = clothing.bits; }
   if (!home && !shed && clothing.wind) f += clothing.wind * (Number(w.windKmh) || 0) / 13;
-  for (const x of m.fires || []) if (alight(x)) { const d = near(x, at); if (d < (home ? 5 : 4)) { const g = (x.state === 'flames' ? 13 : x.banked ? 3 : 7) * (home ? 0.3 : 1 - Math.max(0, d - 1.4) / 3.4); why.fire = Math.max(why.fire || 0, g); } }
+  for (const x of m.fires || []) if (alight(x)) { const d = near(x, at); if (d < (home ? 5 : 4)) { const g = (x.state === 'flames' ? 16 : x.banked ? 3 : 8) * (home ? 0.3 : 1 - Math.max(0, d - 1.4) / 3.4); if (!home && d < 2.7 && !x.banked) why.beside = Math.max(why.beside || 0, x.state === 'flames' ? 7.5 : 5); why.fire = Math.max(why.fire || 0, g); } }
   { const g = ovenWarm(m, at) * (home ? 0.3 : 1); if (g > (why.fire || 0)) { why.oven = g; why.fire = g; } }
   return { f: f + (why.fire || 0), deep: deep + (why.fire || 0), home, sleeping: !!p.sleeping, why, t };
 }
@@ -180,7 +181,7 @@ export function insideFirst(sim) {
 }
 export function warmthStep(sim, m, now, keep = 400) {
   const p = life.pose(sim, now), wading = (['soak', 'swim'].includes(p.mode) && !hot(p)) || (Math.hypot(p.x - life.PLACES.puddle.x, p.z - life.PLACES.puddle.z) < 1.5 && !life.iced(sim, 'puddle')); if (wading) m = { ...m, dipAt: now }; // sitting quietly in the puddle is still sitting in the puddle
-  const x = feel(sim, m, now), aim = clamp((x.f + 4) * 6.25), was = Number.isFinite(m.warm) ? m.warm : 70, dt = Math.min(1, (now - (m.warmAt || now)) / H), v = was + (aim - was) * (1 - Math.exp(-dt * (aim > was ? 3.2 : 1.5 * bitter(aim) * coldKeeps(m))));
+  const x = feel(sim, m, now), aim = clamp((x.f + 4) * 6.25), was = Number.isFinite(m.warm) ? m.warm : 70, dt = Math.min(1, (now - (m.warmAt || now)) / H), v = was + (aim - was) * (1 - Math.exp(-dt * (aim > was ? x.why.beside || 3.2 : 1.5 * bitter(aim) * coldKeeps(m))));
   if (!!m.warming !== aim > v + 1) m = { ...m, warming: aim > v + 1 }; // it is going off by itself where he is
   let events = m.events || [], needs = sim.needs, sim2 = sim, cold = m.coldNow || null; const say = (label, text = null) => { events = [...events, { t: now, kind: 'feeling', label, text }].slice(-keep); };
   const gentle = isSick(m, now) || (m.trip && !m.trip.over) ? 0.4 : 1, bite = Math.max(0, 38 - v) / 38 * gentle * coldBites(m);
