@@ -314,7 +314,7 @@ export function fireStep(sim, m, now, rnd = Math.random, keep = 400) {
 export function fireLines(sim, m, now) {
   const p = life.pose(sim, now), out = []; if (p.sleeping) return out; const FR = (f) => (f.tree ? 'the tree the sky struck' : `your fire near ${life.PLACES[placeOf(f)].name}`);
   for (const f of m.fires || []) { const d = near(f, p), here = d < 5;
-    if (f.state === 'flames' && d < 16) out.push(here ? `${f.tree ? 'The tree the sky struck is burning slowly from inside' : `Your fire is burning ${f.fuel > 4 ? 'high and hot' : f.fuel > 1 ? 'well' : 'low, with not much left to burn'}`}. It is light and warm close to it.` : `You can see the light and the smoke of ${FR(f)}.`);
+    if (f.state === 'flames' && d < 16) out.push(here ? `${f.tree ? 'The tree the sky struck is burning slowly from inside' : `Your fire ${!f.tree && life.inHome(p) && !life.inHome(f) ? 'just outside your door ' : ''}is burning ${f.fuel > 4 ? 'high and hot' : f.fuel > 1 ? 'well' : 'low, with not much left to burn'}`}. It is light and warm close to it.` : `You can see the light and the smoke of ${FR(f)}.`);
     else if (f.buried && here) out.push('The heap of earth over your fire is dark and warm. You can see nothing of what is under it.');
     else if (f.banked && f.state === 'embers' && here) out.push('Your fire is grey all over, and gives no light. A hand held over it is warm.');
     else if (f.state === 'embers' && here) out.push(`${f.tree ? 'The struck tree' : 'Your fire'} is down to a red glow with grey over it. It is still hot.`);

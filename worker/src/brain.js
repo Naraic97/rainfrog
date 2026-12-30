@@ -146,6 +146,7 @@ import * as sewing from './sewing.js';
 import * as pines from './pines.js';
 import { roomOf } from './sewing.js';
 import { goesSoFar } from './spinning.js';
+import { gladLines } from './glad.js';
 import { sideBySide, distinct, retryEvidence, aroundNow } from './knowhow.js';
 import { gleanSection, readGlean, applyGlean, gleanLines, gleanedPublic, asked as gleanAsked } from './gleaned.js';
 import { lyingThere, together, lifted } from './pickings.js';
@@ -783,7 +784,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   for (const l of wingLines(m, now)) parts.push(l);
   for (const l of [...timber.treeLines(sim, m, now), ...woods.knownLines(sim, m, now, timber.around(m, life.pose(sim, now)))]) parts.push(l);
   part('warmth, hurts, fire, home');
-  for (const l of [...injuries.hurtLines(m), ...bodyLines(m, now), ...growlLines(sim, m, now), ...nerveLines(m, now), ...warmthLines(sim, m, now), ...hat.hatLines(sim, m, now), ...clothing.lines(m), ...winter.lines(sim, m, now), ...quiet.homeLines(sim, m, now), ...fire.fireLines(sim, m, now), ...caughtLines(sim, m, now), ...clay.clayLines(m, now), ...earLines(m, now)]) parts.push(l);
+  for (const l of [...gladLines(m, now), ...injuries.hurtLines(m), ...bodyLines(m, now), ...growlLines(sim, m, now), ...nerveLines(m, now), ...warmthLines(sim, m, now), ...hat.hatLines(sim, m, now), ...clothing.lines(m), ...winter.lines(sim, m, now), ...quiet.homeLines(sim, m, now), ...fire.fireLines(sim, m, now), ...caughtLines(sim, m, now), ...clay.clayLines(m, now), ...earLines(m, now)]) parts.push(l);
   { const p = life.pose(sim, now), raw = (m.creations || []).filter((c) => clay.isRaw(c) && c.clayLook && Math.hypot(c.x - p.x, c.z - p.z) < 3.6).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)).slice(0, 4); if (raw.length && !p.sleeping) parts.push(`Clay things of yours close by: ${raw.map((c) => `[${c.id}] ${c.name}: ${c.clayLook}${c.cover ? `, with ${c.cover.name} over it` : ''}`).join('; ')}.`); }
   for (const l of fungi.fungiLines(m, now)) parts.push(l);
   for (const l of boughs.boughLines(m, now)) parts.push(l);
