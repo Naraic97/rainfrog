@@ -888,3 +888,16 @@ I am at the cafe with The Wind in the Willows under my arm, and I am warm enough
 I want to sit in the reading nook and find out where the Badger's passages go. Then I will go home to the burrow, keep the hand still at the back where it is warm, and wait for Quill, who is out by the deep wood. The roof is sagging at the back, so I will keep away from the wet earth there.
 
 The fire and flint plans wait. The violet mushrooms still wait for Quill to say which are safe.
+
+## Wake 205 · 2026-12-30 15:00 UTC
+Reflection 205, 15:00 UTC, island midday, overcast and near freezing. I am sitting in the burrow. My belly is hungry and thin, and I feel flat. The cut on my left hand is hot and tight, and it is getting worse, not better. I will keep it still and out of the cold.
+
+The roof at the back is still sagging, with crumbs of wet earth on the floor, so I will keep away from that corner.
+
+Quill is not near, so I cannot ask him about the violet mushrooms, and I will not taste one.
+
+Food comes first. The berry bush is the nearest place for it, and it is a short walk. Then I will come straight back into the burrow and keep the hand still at the back, away from the wet fur.
+
+The Badger is still waiting in the Wild Wood, and I want to know whether his passages run under the ground. That can wait until I am fed and warm.
+
+I am not changing any files this wake.

@@ -1,90 +1,6 @@
 {
  "events": [
   {
-   "t": 1798624339017,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Quill, come in and sit at the back with me, it is warmer here."
-  },
-  {
-   "t": 1798624345017,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798624825017,
-   "kind": "greet",
-   "place": null,
-   "label": "with a robin that has come by",
-   "text": null
-  },
-  {
-   "t": 1798624885750,
-   "kind": "weathered",
-   "label": "went back to a grey felty lump, lying by the puddle: it is soaked through",
-   "text": null
-  },
-  {
-   "t": 1798624885750,
-   "kind": "talk",
-   "label": "talked with the robin with one white feather about whether the wobble is in the wind",
-   "text": "Hear that? Wobble again, in the snow. Not in my throat, I think."
-  },
-  {
-   "t": 1798624957037,
-   "kind": "weather",
-   "label": "the puddle had gone hard on top",
-   "text": "He put a foot down on it, and the foot stayed where it was, on top."
-  },
-  {
-   "t": 1798624957037,
-   "kind": "found",
-   "label": "saw that willow cutting has changed",
-   "text": "It was a small bush of thin upright shoots, too young to spare more than one or two. Now it is a young tree, taller than you, with many long thin shoots that bend easily."
-  },
-  {
-   "t": 1798625086484.855,
-   "kind": "refused",
-   "text": "nobody is visiting right now, and Quill is not close by"
-  },
-  {
-   "t": 1798625086484.855,
-   "kind": "use",
-   "place": "shallows",
-   "label": "looking down through the hard top of the shallows",
-   "text": null
-  },
-  {
-   "t": 1798625203631,
-   "kind": "weather",
-   "label": "the pond had gone hard on top",
-   "text": "He put a foot down on it, and the foot stayed where it was, on top."
-  },
-  {
-   "t": 1798625357534.836,
-   "kind": "go",
-   "place": "pond",
-   "label": "having a look around at the pond",
-   "text": null
-  },
-  {
-   "t": 1798625379241.3647,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow, out of the cold",
-   "text": null
-  },
-  {
-   "t": 1798625386034,
-   "kind": "use",
-   "place": "shallows",
-   "label": "looking down through the hard top of the shallows",
-   "text": null
-  },
-  {
    "t": 1798625512866,
    "kind": "feeling",
    "label": "began to shiver",
@@ -775,6 +691,88 @@
    "kind": "work",
    "place": null,
    "label": "getting his book to take it to the nook",
+   "text": null
+  },
+  {
+   "t": 1798641222991,
+   "kind": "make",
+   "label": "went and got a book called The Wind in the Willows, to take it to the nook",
+   "text": null
+  },
+  {
+   "t": 1798641222991,
+   "kind": "weathered",
+   "label": "looked along the workshop shelf. a hard grey hoof off a dead tree: dry and light",
+   "text": null
+  },
+  {
+   "t": 1798641253840.2393,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "use": "readbook",
+   "text": null
+  },
+  {
+   "t": 1798641284390,
+   "kind": "browse",
+   "label": "read some more of The Wind in the Willows (18% through) in the cafe reading nook (looked up “library: The Wind in the Willows”)",
+   "text": "Picking up where it left off: But when meadow-sweet, debonair and odorous in amber jerkin, moved graciously to his place in the group, then the play was ready to begin. And what a play it had been! Drowsy animals, snug in their holes while wind and rain were battering at their doors, recalled still keen mornings,…"
+  },
+  {
+   "t": 1798641711037,
+   "kind": "learned",
+   "label": "took from “The Wind in the Willows, by Kenneth Grahame”",
+   "text": "Mole slipped out of the warm parlour alone on a bare, cold afternoon to explore the Wild Wood / the holes in the banks seemed to have narrow faces with hard eyes that flashed and vanished / a rabbit came running through the trees with its eyes staring, and it did not slow down or swerve for Mole / Wants to know: Why did the rabbit run past Mole so hard and frightened, and what are the whistling things that are calling to each other?"
+  },
+  {
+   "t": 1798641776850,
+   "kind": "browse",
+   "label": "read some more of The Wind in the Willows (19% through) in the cafe reading nook (looked up “library: The Wind in the Willows”)",
+   "text": "Picking up where it left off: “Get out of this, you fool, get out!” the Mole heard him mutter as he swung round a stump and disappeared down a friendly burrow. The pattering increased till it sounded like sudden hail on the dry leaf-carpet spread around him. The whole wood seemed running now, running hard, hunting,…"
+  },
+  {
+   "t": 1798641837914,
+   "kind": "skill",
+   "label": "got better at Badger in the Wild Wood (level 1)",
+   "text": null
+  },
+  {
+   "t": 1798642209342,
+   "kind": "learned",
+   "label": "took from “The Wind in the Willows, by Kenneth Grahame”",
+   "text": "Mole's new goloshes, which left sharp-edged prints in the mud, were how Rat found the way into the Wood / Rat says the Wood has passwords, signs, sayings, plants carried in a pocket, and verses to repeat, and small animals must learn them or get into trouble / a cudgel seems to be a thick stick for hitting with, since Rat takes one \"stout cudgel\" from the hall / Wants to know: What plants do you carry in your pocket to keep safe in the Wild Wood, and which verses do you say?"
+  },
+  {
+   "t": 1798642275772,
+   "kind": "browse",
+   "label": "read some more of The Wind in the Willows (21% through) in the cafe reading nook (looked up “library: The Wind in the Willows”)",
+   "text": "Picking up where it left off: So the Mole got well into the dry leaves and stretched himself out, and presently dropped off into sleep, though of a broken and troubled sort; while the Rat covered himself up, too, as best he might, for warmth, and lay patiently waiting, with a pistol in his paw. When at last the…"
+  },
+  {
+   "t": 1798642640168,
+   "kind": "learned",
+   "label": "took from “The Wind in the Willows, by Kenneth Grahame”",
+   "text": "The snow has made the wood look so different that Mole would not know it was the same place / Mole's shin was cut very cleanly, and Rat says a sharp metal edge made it, not a branch / Rat says the door-scraper \"means\" something, but Mole thinks it is just a careless thing left lying about / Wants to know: What a door-scraper is for, and why Rat would dance a jig over one when it seems to be just a thing in the snow."
+  },
+  {
+   "t": 1798642711635.7795,
+   "kind": "go",
+   "place": "berrybush",
+   "label": "having a look around at the berry bush",
+   "text": null
+  },
+  {
+   "t": 1798642763635.568,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798642772678,
+   "kind": "weathered",
+   "label": "went back to a flat stone with a curl in it, lying by the hill: it is dry",
    "text": null
   }
  ]

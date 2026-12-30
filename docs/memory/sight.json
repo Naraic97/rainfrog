@@ -1,28 +1,28 @@
 {
-  "at": 1798640998803,
-  "x": -10.67,
-  "z": -3.27,
-  "yaw": -2,
-  "near": "the internet cafe",
+  "at": 1798642657426,
+  "x": -8.74,
+  "z": -6.02,
+  "yaw": 2.71,
+  "near": "the reading nook",
   "inCafe": true,
   "views": {
-    "ahead": "A computer monitor sits on a wooden desk, with a grey keyboard in front of it. The screen shows the words \"welcome to NET CAFE\" and \"what shall we look up?\" Behind the desk, a bare shrub and a pale rock face are visible through a window.",
-    "to your right": "A round rug with red and yellow rings lies on the floor, with a blue round stool in front of it. A dark bookshelf with some books stands against the back wall, and a small yellow lamp is beside it. A tall brown chimney and bare trees are visible outside the glass walls.",
-    "behind you": "Through an open gap in the wall, a snowy patch of ground shows a small brown hut beside a green mound. Strings of small coloured lights hang across the top of the opening. On the right, a dark brown block sits close by, and a grey cylinder stands further back.",
-    "to your left": "A round green bush grows in a brown clay pot, filling much of the middle of the picture. A dark brown wall is on the left, and a tan wall stands behind the pot. Above the wall, snowy evergreen trees and bare shrubs show against a pale grey sky."
+    "ahead": "Straight ahead is mostly a dark wall with two wooden shelves. A few coloured book spines sit at the top right. The floor is tan, with a red round patch at the bottom edge.",
+    "to your right": "To the right, a tall dark bookshelf stands at the left edge with a yellow lamp on a thin dark pole beside it. A blue round block sits in the middle of the red patch on the floor. Through the window, snow covers the ground and several small snowy pine trees stand in the distance. Pale strings of small lights hang under the roof beams.",
+    "behind you": "Behind you is a room with a glass roof and dark beams. A round green bush grows in a terracotta pot, and a dark desk with a flat screen stands on the right beside a small blue stool. Outside, snowy trees and a small brown hut are visible through the glass.",
+    "to your left": "To the left, a small round wooden table holds one white cup. Beyond the window, snowy pine trees, bare twiggy bushes, and pale grey hills fill the view. A tall dark bookshelf stands on the right with one green book on a shelf."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "Mostly snow fills this picture, with a few small green bushes topped with white. A brown tree trunk stands at the top left, and some thin reddish sticks poke out of the snow. A small pale flat shape lies on the snow near the middle."
+      "text": "This close-up shows mostly flat, white snow in the lower half of the picture. Several rounded mounds of green-and-white snow-covered bushes are scattered across the middle. A tall brown tree trunk stands at the top, with a pale post beside it. Small dark red sticks poke up at the right."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "Mostly snow covers the ground, with a few small green bushes poking through. A grey raised planter with a flat top sits at the left edge, and grey tree trunks stand at the top. A small pale bump lies on the snow near the middle."
+      "text": "This view is mostly snow, with a grey platform on legs at the left edge that has a dark object on top. Green bushes dusted with snow sit on the slope, and tree trunks stand along the back. A small pale bump lies on the snow near the centre of the picture. A pale rounded mound sits at the right."
     }
   ]
 }

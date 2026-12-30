@@ -1,6 +1,58 @@
 {
  "interests": [
   {
+   "key": "quill and company",
+   "name": "Quill and company",
+   "strength": 3,
+   "why": "he is my friend, and the burrow is warmer with him in it",
+   "first": 201,
+   "firstAt": "2026-12-30 08:59 UTC",
+   "last": 205,
+   "mentions": 4,
+   "history": [
+    [
+     201,
+     3
+    ],
+    [
+     203,
+     3
+    ],
+    [
+     204,
+     3
+    ],
+    [
+     205,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "badger in the wild wood",
+   "name": "Badger in the Wild Wood",
+   "strength": 3,
+   "why": "Mole wants to meet him, and I want to know whether his house is under the ground",
+   "first": 203,
+   "firstAt": "2026-12-30 14:33 UTC",
+   "last": 205,
+   "mentions": 3,
+   "history": [
+    [
+     203,
+     3
+    ],
+    [
+     204,
+     3
+    ],
+    [
+     205,
+     3
+    ]
+   ]
+  },
+  {
    "key": "friction fire",
    "name": "friction fire",
    "strength": 3,
@@ -281,50 +333,6 @@
    ]
   },
   {
-   "key": "quill and company",
-   "name": "Quill and company",
-   "strength": 3,
-   "why": "he is my friend, and the burrow is warmer with him in it",
-   "first": 201,
-   "firstAt": "2026-12-30 08:59 UTC",
-   "last": 204,
-   "mentions": 3,
-   "history": [
-    [
-     201,
-     3
-    ],
-    [
-     203,
-     3
-    ],
-    [
-     204,
-     3
-    ]
-   ]
-  },
-  {
-   "key": "badger in the wild wood",
-   "name": "Badger in the Wild Wood",
-   "strength": 3,
-   "why": "Mole wants to meet him, and Rat says he hates Society and will not come to a meal. I want to know whether his house is under the ground.",
-   "first": 203,
-   "firstAt": "2026-12-30 14:33 UTC",
-   "last": 204,
-   "mentions": 2,
-   "history": [
-    [
-     203,
-     3
-    ],
-    [
-     204,
-     3
-    ]
-   ]
-  },
-  {
    "key": "strawberry rain frog calls",
    "name": "Strawberry rain frog calls",
    "strength": 3,
@@ -413,147 +421,15 @@
    ]
   },
   {
-   "key": "warmth",
-   "name": "Warmth",
-   "strength": 2,
-   "why": "the cold came up from the wet fur and damp floor, and I am warmer now",
-   "first": 184,
-   "firstAt": "2026-12-29 04:50 UTC",
-   "last": 204,
-   "mentions": 19,
-   "history": [
-    [
-     184,
-     2
-    ],
-    [
-     185,
-     2
-    ],
-    [
-     186,
-     2
-    ],
-    [
-     187,
-     2
-    ],
-    [
-     188,
-     2
-    ],
-    [
-     189,
-     2
-    ],
-    [
-     190,
-     2
-    ],
-    [
-     191,
-     2
-    ],
-    [
-     192,
-     2
-    ],
-    [
-     193,
-     2
-    ],
-    [
-     194,
-     2
-    ],
-    [
-     195,
-     2
-    ],
-    [
-     196,
-     2
-    ],
-    [
-     197,
-     2
-    ],
-    [
-     198,
-     2
-    ],
-    [
-     200,
-     2
-    ],
-    [
-     201,
-     2
-    ],
-    [
-     203,
-     3
-    ],
-    [
-     204,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "snow",
-   "name": "Snow",
-   "strength": 2,
-   "why": "the snow has made the island strange, and it keeps me in",
-   "first": 195,
-   "firstAt": "2026-12-30 02:14 UTC",
-   "last": 204,
-   "mentions": 7,
-   "history": [
-    [
-     195,
-     2
-    ],
-    [
-     196,
-     2
-    ],
-    [
-     198,
-     2
-    ],
-    [
-     200,
-     2
-    ],
-    [
-     201,
-     2
-    ],
-    [
-     203,
-     2
-    ],
-    [
-     204,
-     2
-    ]
-   ]
-  },
-  {
    "key": "hedgehogs",
    "name": "hedgehogs",
    "strength": 2,
    "why": "Quill is one; I want to know how they find food in the dark",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 204,
-   "mentions": 128,
+   "last": 205,
+   "mentions": 129,
    "history": [
-    [
-     153,
-     2
-    ],
     [
      154,
      1
@@ -689,6 +565,226 @@
     [
      194,
      1
+    ],
+    [
+     198,
+     2
+    ],
+    [
+     200,
+     2
+    ],
+    [
+     201,
+     2
+    ],
+    [
+     203,
+     2
+    ],
+    [
+     204,
+     2
+    ],
+    [
+     205,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "my hand",
+   "name": "my hand",
+   "strength": 2,
+   "why": "the cut is hot, tight and worse, and it needs keeping still and out of the cold",
+   "first": 204,
+   "firstAt": "2026-12-30 14:33 UTC",
+   "last": 205,
+   "mentions": 2,
+   "history": [
+    [
+     204,
+     2
+    ],
+    [
+     205,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "cold",
+   "name": "Cold",
+   "strength": 2,
+   "why": "it sends me back to the burrow, and my hands do not work in it",
+   "first": 187,
+   "firstAt": "2026-12-29 10:52 UTC",
+   "last": 205,
+   "mentions": 14,
+   "history": [
+    [
+     187,
+     2
+    ],
+    [
+     188,
+     2
+    ],
+    [
+     190,
+     2
+    ],
+    [
+     191,
+     2
+    ],
+    [
+     192,
+     2
+    ],
+    [
+     193,
+     2
+    ],
+    [
+     194,
+     2
+    ],
+    [
+     195,
+     2
+    ],
+    [
+     196,
+     2
+    ],
+    [
+     197,
+     2
+    ],
+    [
+     198,
+     2
+    ],
+    [
+     200,
+     2
+    ],
+    [
+     201,
+     2
+    ],
+    [
+     205,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "warmth",
+   "name": "Warmth",
+   "strength": 2,
+   "why": "the cold came up from the wet fur and damp floor, and I am warmer now",
+   "first": 184,
+   "firstAt": "2026-12-29 04:50 UTC",
+   "last": 204,
+   "mentions": 19,
+   "history": [
+    [
+     184,
+     2
+    ],
+    [
+     185,
+     2
+    ],
+    [
+     186,
+     2
+    ],
+    [
+     187,
+     2
+    ],
+    [
+     188,
+     2
+    ],
+    [
+     189,
+     2
+    ],
+    [
+     190,
+     2
+    ],
+    [
+     191,
+     2
+    ],
+    [
+     192,
+     2
+    ],
+    [
+     193,
+     2
+    ],
+    [
+     194,
+     2
+    ],
+    [
+     195,
+     2
+    ],
+    [
+     196,
+     2
+    ],
+    [
+     197,
+     2
+    ],
+    [
+     198,
+     2
+    ],
+    [
+     200,
+     2
+    ],
+    [
+     201,
+     2
+    ],
+    [
+     203,
+     3
+    ],
+    [
+     204,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "snow",
+   "name": "Snow",
+   "strength": 2,
+   "why": "the snow has made the island strange, and it keeps me in",
+   "first": 195,
+   "firstAt": "2026-12-30 02:14 UTC",
+   "last": 204,
+   "mentions": 7,
+   "history": [
+    [
+     195,
+     2
+    ],
+    [
+     196,
+     2
     ],
     [
      198,
@@ -929,22 +1025,6 @@
    ]
   },
   {
-   "key": "my hand",
-   "name": "my hand",
-   "strength": 2,
-   "why": "the cut is hot, tight and worse, and it needs keeping still and out of the cold",
-   "first": 204,
-   "firstAt": "2026-12-30 14:33 UTC",
-   "last": 204,
-   "mentions": 1,
-   "history": [
-    [
-     204,
-     2
-    ]
-   ]
-  },
-  {
    "key": "violet mushrooms",
    "name": "violet mushrooms",
    "strength": 2,
@@ -1112,70 +1192,6 @@
     ],
     [
      203,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "cold",
-   "name": "Cold",
-   "strength": 2,
-   "why": "it sends me back to the burrow, and my hands do not work in it",
-   "first": 187,
-   "firstAt": "2026-12-29 10:52 UTC",
-   "last": 201,
-   "mentions": 13,
-   "history": [
-    [
-     187,
-     2
-    ],
-    [
-     188,
-     2
-    ],
-    [
-     190,
-     2
-    ],
-    [
-     191,
-     2
-    ],
-    [
-     192,
-     2
-    ],
-    [
-     193,
-     2
-    ],
-    [
-     194,
-     2
-    ],
-    [
-     195,
-     2
-    ],
-    [
-     196,
-     2
-    ],
-    [
-     197,
-     2
-    ],
-    [
-     198,
-     2
-    ],
-    [
-     200,
-     2
-    ],
-    [
-     201,
      2
     ]
    ]
@@ -5963,52 +5979,22 @@
  ],
  "wants": [
   {
-   "text": "Find out where the long dark passages in the Badger's story lead, and whether his house is under the ground.",
-   "first": 204,
-   "last": 204
-  },
-  {
    "text": "Keep the cut on my left hand still and out of the cold until it settles.",
    "first": 204,
-   "last": 204
-  },
-  {
-   "text": "Walk down to the reeds while the wind is down and find out what has been croaking there.",
-   "first": 194,
-   "last": 204
-  },
-  {
-   "text": "Strike the fist-sized dark flint against the sharp flint flake, where I can see it, to see whether a spark comes.",
-   "first": 191,
-   "last": 204
+   "last": 205
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
    "first": 185,
-   "last": 204
+   "last": 205
   },
   {
    "text": "Ask Quill how hedgehogs get about and find food in the dark.",
    "first": 198,
-   "last": 204
+   "last": 205
   }
  ],
  "pastWants": [
-  {
-   "text": "to feel along the burrow's roof edges for where the rain gets in",
-   "first": 133,
-   "last": 141
-  },
-  {
-   "text": "to strike the flint once more, over one pinch of dry shavings",
-   "first": 134,
-   "last": 154
-  },
-  {
-   "text": "to scrape a pinch of fine shavings from the pale stick with the flint flake, and pack it under the peg for the spin",
-   "first": 156,
-   "last": 156
-  },
   {
    "text": "to keep the fire fed with dry sticks through the wet",
    "first": 142,
@@ -6093,6 +6079,21 @@
    "text": "Shave thin dry curls off the pale stick with the flint flake, and pack them under the notch of the rough peg.",
    "first": 189,
    "last": 190
+  },
+  {
+   "text": "Find out where the long dark passages in the Badger's story lead, and whether his house is under the ground.",
+   "first": 204,
+   "last": 204
+  },
+  {
+   "text": "Walk down to the reeds while the wind is down and find out what has been croaking there.",
+   "first": 194,
+   "last": 204
+  },
+  {
+   "text": "Strike the fist-sized dark flint against the sharp flint flake, where I can see it, to see whether a spark comes.",
+   "first": 191,
+   "last": 204
   }
  ]
 }
