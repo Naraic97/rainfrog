@@ -1,28 +1,28 @@
 {
-  "at": 1798642657426,
-  "x": -8.74,
-  "z": -6.02,
-  "yaw": 2.71,
-  "near": "the reading nook",
-  "inCafe": true,
+  "at": 1798649900585,
+  "x": 6.97,
+  "z": -5.81,
+  "yaw": 2.27,
+  "near": "the burrow",
+  "inCafe": false,
   "views": {
-    "ahead": "Straight ahead is mostly a dark wall with two wooden shelves. A few coloured book spines sit at the top right. The floor is tan, with a red round patch at the bottom edge.",
-    "to your right": "To the right, a tall dark bookshelf stands at the left edge with a yellow lamp on a thin dark pole beside it. A blue round block sits in the middle of the red patch on the floor. Through the window, snow covers the ground and several small snowy pine trees stand in the distance. Pale strings of small lights hang under the roof beams.",
-    "behind you": "Behind you is a room with a glass roof and dark beams. A round green bush grows in a terracotta pot, and a dark desk with a flat screen stands on the right beside a small blue stool. Outside, snowy trees and a small brown hut are visible through the glass.",
-    "to your left": "To the left, a small round wooden table holds one white cup. Beyond the window, snowy pine trees, bare twiggy bushes, and pale grey hills fill the view. A tall dark bookshelf stands on the right with one green book on a shelf."
+    "ahead": "Ahead is a dark brown cave wall with faint carved outlines of shapes. A low dark bump sits on the ledge in the middle, and a small heap of sandy gravel lies to the left. Orange-brown leaf-like pieces cover the foreground, around a dark hollow ringed by rocks. A thin blue streak of water runs along the ledge on the right.",
+    "to your right": "To the right, a round red-brown vase with banded lines sits on a low ledge against the dark wall. A pile of white cylinders lies on the ground, with orange-brown leaf-like pieces in front of them. A flat grey-blue pool fills the right edge.",
+    "behind you": "Behind you, an arched opening frames a snowy scene under a dark blue night sky with small white specks falling. A snowy hill rises in the middle, with small green-topped trees, a wooden hut with a lit window, and a dark round shape at its base. A pale grey pool sits at the left edge, and a rounded brown rock sits at the right edge.",
+    "to your left": "To the left, a large rounded brown rock sits near the frame's edge. A dark grey rock cluster lies in the middle, and a glass dome holding a small tree and white flecks sits on a ledge at the right. Faint sketched lines show a round hut with a small dark opening on the wall at the upper right."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "This close-up shows mostly flat, white snow in the lower half of the picture. Several rounded mounds of green-and-white snow-covered bushes are scattered across the middle. A tall brown tree trunk stands at the top, with a pale post beside it. Small dark red sticks poke up at the right."
+      "text": "This is a close view of mostly bare white snow filling the whole frame. Small green mounds dusted with snow sit in the middle and on the right. A dark tree trunk stands at the top left, a pale trunk rises at the top centre, and thin dark reeds stick out at the right. A grey pool edge shows at the far left."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "This view is mostly snow, with a grey platform on legs at the left edge that has a dark object on top. Green bushes dusted with snow sit on the slope, and tree trunks stand along the back. A small pale bump lies on the snow near the centre of the picture. A pale rounded mound sits at the right."
+      "text": "Most of the frame is flat white snow. A grey stone-like ledge with a small dark object on top sits at the upper left, beside a snow-dusted green bush. A second green bush with snow on top sits further back, and a small pale pebble lies in the middle. A pale tree trunk stands at the upper right under a dim, bluish sky."
     }
   ]
 }
