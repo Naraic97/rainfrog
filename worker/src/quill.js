@@ -20,6 +20,7 @@ import { offerItem } from './workshop.js';
 import { stageOf } from './shelf.js';
 import { kindOf } from './weathering.js';
 import { quillMerry, phaseOf as drunkPhase } from './brew.js';
+import * as herbs from './herbs.js';
 import { plan as planMake, line as makeLine, flopLine, gatherText, makeText, handmade, canGive, TOOLS } from './quillmake.js';
 import { doorAnswer, doorTalk, coldFacts, INSIDE, insideOf, settleTalk, isCold, atDoor, shiverOf } from './guest.js';
 import { knowsHow, waysLine, learningPublic } from './quilllearn.js';
@@ -152,6 +153,7 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
   { const k = free ? habit(q, could, DEEDS, now) : null; if (k) noteHabit(HEALTH, 'Quill by habit', now); if (k) return { ...m, quill: begin({ ...q, lastThinkAt: now, thinkTryAt: 0 }, k, sim, now, Math.random, m) }; }
   // what he does goes on as before; only stopping to think again waits a little longer. A whisper, or a trip just over, sets lastThinkAt to 0 and does not wait
   if (q.lastThinkAt && now - (q.mulledAt || q.lastThinkAt) < minutesSetting(env.QUILL_THINK_EVERY_MIN, THINK_EVERY_MS / 60_000) * 60_000) return m;
+  if (free && !herbs.phaseOf(q, now) && herbs.quillItem(q)) could.push('herb');
   const system = [
     `You are ${q.name}, a small hedgehog who lives in the hedgerow beyond a little island, with a life of your own: you forage, wander, collect, notice things and get curious. You are a bit gruff and shy, warm underneath.`,
     HEDGEHOG, knowsHow(q), `How you sound (said of you by others): ${QUILL_VOICE}.`,
@@ -178,7 +180,7 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
     `Right now you are ${qat(m, now, sim).label}. It is ${seasonOf(now)}.`,
     broughtBy(m, q).length ? `Things you have already found or given away, so they are old news: ${[...broughtBy(m, q), ...(q.finds || []).map((f) => f.name)].slice(-10).join(', ')}.` : '',
     frogNews(m) ? `What the frog has been trying with its hands lately, as far as you know: ${frogNews(m)}` : '',
-    quillTrip(q, now), merryLine(q, now),
+    quillTrip(q, now), merryLine(q, now), ...herbs.lines(q, now),
     (q.did || []).length ? `What you have really been doing, newest last:\n${didLines(q, Math.max(3, Math.min(6, q.did.filter((d) => d.at > (q.mulledAt || 0)).length))).map((x) => `- ${x}`).join('\n')}` : `What has happened on your rounds since you last stopped to think: ${whatHappened(sim, now).join('; ')}.`,
     isCold(q) ? 'You are cold right through, and shivering.' : '',
     coldNose(m, now),
@@ -191,7 +193,7 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
     (q.fat ?? 45) < 25 ? 'You are thin for the time of year, and hungry.' : (q.fat ?? 45) > 80 ? 'You are splendidly fat and rolling up is getting difficult.' : '',
     q.plan && !q.plan.done ? `What you have been meaning to do, in your own words: ${q.plan.text}` : '',
     longWalk(sim, m, q, now) ? 'Your legs want a long walk, as they do most nights, and there is no arguing with them. The cold feet and the small jobs at home will keep.' : '',
-    could.length ? `What you could do next:\n${could.map((k, i) => `${i + 1}. ${k === 'camp' ? doText(q) : k === 'campsleep' ? sleepText(q) : k === 'move' ? moveText(q) : k === 'gather' ? gatherText(q) : k === 'make' ? makeText(q) : DEEDS[k].what}`).join('\n')}` : '',
+    could.length ? `What you could do next:\n${could.map((k, i) => `${i + 1}. ${k === 'camp' ? doText(q) : k === 'campsleep' ? sleepText(q) : k === 'move' ? moveText(q) : k === 'gather' ? gatherText(q) : k === 'make' ? makeText(q) : k === 'herb' ? `try the ${herbs.quillItem(q).name.replace(/^(?:a|an|some|the) /, '')} you keep, or leave it alone` : DEEDS[k].what}`).join('\n')}` : '',
     q.interests.length ? `What you are interested in: ${ownFirst(q.interests, q, m).slice(0, 6).map((i) => `${i.name} (${i.strength})`).join(', ')}.` : 'You have not settled on any interests yet.',
     q.talks.length ? `Last time you talked with the frog you spoke about ${q.talks.at(-1).topic}.` : 'You have hardly talked to the frog yet.',
     (() => { const t = q.thoughts.filter((x) => !x.old).at(-1); return t ? `The last thing you thought, which is done with: ${scrub(t.text).slice(0, 220)}` : ''; })(),
@@ -206,7 +208,7 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
   const thought = clean(section(res.text, 'THOUGHT') || res.text, 2000);
   // saying nearly the same thing again is not a thought: it is let go, and next time he starts from what he has been doing
   const same = q.thoughts.slice(-3).some((t) => overlapOf(t.text, thought) > 0.45);
-  const choice = could[(parseInt((section(res.text, 'DO').match(/\d+/) || [])[0], 10) || 0) - 1] || could.find((k) => k !== 'doze') || could[0];
+  const choice = could[(parseInt((section(res.text, 'DO').match(/\d+/) || [])[0], 10) || 0) - 1] || could.find((k) => k !== 'doze' && k !== 'herb') || could.find(k => k !== 'herb');
   const found = mind.parseInterests(section(res.text, 'INTERESTS')).list.filter((i) => !/^=/.test(String(i.name)) && !STRAY.test(i.name) && (!TOOLS.test(i.name) || stickWise(q, i.name)));
   const interests = [...q.interests.map((i) => ({ ...i }))];
   // everything stays at most a strong interest for a while: an old one that nothing new feeds slowly fades, so new ones can come up
@@ -224,7 +226,7 @@ export async function quillThink(sim, m, now, env, fetchFn = fetch) {
   if (fl[0] && !mind.isEmptyAnswer(fl[0]) && !STRAY.test(fl[0]) && !handmade(fl[0], fl[1]) && now - ((finds.at(-1) || {}).at || 0) > 3 * 3600_000 && freshFind(m, q, fl[0])) finds.push({ at: now, name: wholeName(fl[0]), note: fl[1] || '' });
   const own = clean(section(res.text, 'OWN').split('\n')[0], 180), ownOk = own && !mind.isEmptyAnswer(own) && !STRAY.test(own) ? own : null;
   const nq = { ...q, own: choice === 'own' ? ownOk : null, interests: oneEach(interests).slice(0, 8), thoughts: same ? q.thoughts : [...q.thoughts, { at: now, text: thought }].slice(-12), finds: finds.slice(-6), lastThinkAt: now, mulledAt: now, thinkTryAt: 0, idea: ['home', 'camp'].includes(choice) ? readIdea(section(res.text, 'HOME')) : null };
-  return { ...m, quill: choice && !qat(m, now, sim).visiting && !qat(m, now, sim).asleep && !(q.doing && now < q.doing.end) ? begin(nq, choice === 'own' && !ownOk ? could.find((k) => !['own', 'doze', 'home'].includes(k)) || 'watch' : choice, sim, now, Math.random, m) : nq };
+  return { ...m, quill: choice && !qat(m, now, sim).visiting && !qat(m, now, sim).asleep && !(q.doing && now < q.doing.end) ? (choice === 'herb' ? herbs.quillUse(nq, now) : begin(nq, choice === 'own' && !ownOk ? could.find((k) => !['own', 'doze', 'home', 'herb'].includes(k)) || 'watch' : choice, sim, now, Math.random, m)) : nq };
 }
 
 // ---------- when they meet ----------
@@ -280,7 +282,7 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
   const user = [...whisperLines(m.quill, now), 
     quillTrip(q, now) ? `How Quill is (said to Quill): ${quillTrip(q, now)}` : '',
     quillSees(m, now),
-    drunkLine(m), merryLine(q, now),
+    drunkLine(m), merryLine(q, now), herbs.observed(m, now), ...herbs.lines(q, now),
     m.trip && !m.trip.over && now - m.trip.at > 28 * 60_000 ? `The frog is not himself: he ate a strange mushroom, his eyes are enormous and what he says jumps about and hardly makes sense. It is going ${m.trip.good ? 'well' : 'badly, and he is frightened; Quill, gruffly, stays by him'}.` : '',
     (q.did || []).length ? `What Quill has really been doing, newest last:\n${didLines(q, 4).map((x) => `- ${x}`).join('\n')}` : `What has happened on Quill's rounds: ${whatHappened(sim, now).join('; ')}.`,
     coldNose(m, now) ? 'Quill can feel in his feet that a hard cold night is coming, and he may well say so.' : '',
@@ -351,7 +353,7 @@ export function quillPublic(m, now) {
     quill: {
       name: q.name, bond: Math.round(q.bond), stage: stageOf(q.bond), shelf: (q.shelf || []).length, things: (q.things || []).slice(-8).map((t) => ({ name: t.name, note: t.note })), read: (q.read || []).slice(-3).map((r) => ({ at: r.at, title: r.title })), journal: (q.journal || []).slice(-3).map((j) => ({ at: j.at, text: j.text })), plan: q.plan ? q.plan.text : null, stay: q.stay ? q.stay.state : null, home: life.quillLives(q), interests: q.interests.slice(0, 8), thought: q.thoughts.at(-1) || null, thoughts: q.thoughts.slice(-8), watched: (q.watched || []).slice(-3), waiting: (q.inbox || []).length,
       learning: learningPublic(q), doing: q.doing || null, did: (q.did || []).slice(-10), den: q.den || 1, built: (q.built || []).map((b) => ({ kind: b.kind, use: b.use, side: b.side, n: b.n, how: b.how, at: b.at, ...(b.up ? { up: true } : {}), ...(b.lean ? { lean: true } : {}) })), denAt: life.quillDen(1337, q.stay && q.stay.state === 'settled' ? q.stay.home : null), fat: Math.round(q.fat ?? 45), ...campPublic(q), ...nestPublic(q),
-      merry: quillMerry(q, now), shiver: shiverOf(q),
+      merry: quillMerry(q, now), herbal: herbs.publicOf(q, now), shiver: shiverOf(q),
       trip: q.trip && tripPhase(q.trip, now) && now - q.trip.at > 28 * 60_000 ? { good: !!q.trip.good } : null,
       reply: q.reply || null, replies: (q.replies || []).slice(-4), activity: life.quillAt(now, 1337, { home: homeOf(m), doing: q.doing }).label, talk: last, talks: q.talks.slice(-5).map((t) => ({ at: t.at, topic: t.topic, shared: t.shared, gift: t.gift, lines: t.lines })), gifts: q.gifts,
     },

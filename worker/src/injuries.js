@@ -1,3 +1,4 @@
+import { painScale } from './herbs.js';
 // Real hurts, and how they mend. There is no life bar: a cut hand is clumsy, a hurt leg is slow, and each one heals by itself, sooner with rest, food and a bit of sense about it.
 // What helps is what really helps (clean water, something soft over it, a stiff thing bound to a wrenched leg, lying still). He is never told that: he only feels how it is, and sees what comes of
 // what he does. Nothing here can kill him. The worst of it is a bad few days.
@@ -73,7 +74,7 @@ export function hurtStep(sim, m, now, rnd = Math.random) {
     if (h.worst >= 0.25) o = { ...o, body: { ...(o.body || {}), tough: r3(clamp(tough + 0.12 * h.worst * (1 - tough))) } };
   }
   // what it takes out of him, and never past what a rest will mend
-  const pain = (o.dull && now >= o.dull.from && now < o.dull.until ? 0.35 : 1) * Math.min(1, next.reduce((a, h) => a + h.deep * (isHot(h) ? 1.6 : 1), 0)); if (pain > 0.12 && s.needs) { const d = (k, r) => (n[k] > 18 ? Math.max(18, n[k] - r * dt * pain) : n[k]); s = { ...s, needs: { ...s.needs, comfort: d('comfort', 9), rest: d('rest', lying ? 0 : 4) } }; }
+  const pain = (o.dull && now >= o.dull.from && now < o.dull.until ? 0.35 : 1) * painScale(o, now) * Math.min(1, next.reduce((a, h) => a + h.deep * (isHot(h) ? 1.6 : 1), 0)); if (pain > 0.12 && s.needs) { const d = (k, r) => (n[k] > 18 ? Math.max(18, n[k] - r * dt * pain) : n[k]); s = { ...s, needs: { ...s.needs, comfort: d('comfort', 9), rest: d('rest', lying ? 0 : 4) } }; }
   return { sim: s, m: { ...o, hurts: next } };
 }
 // how much slower he goes: 1 when he is whole

@@ -84,6 +84,7 @@ import { toadStep } from './toadskin.js';
 import { heronStep } from './heron.js';
 import { whenceStep } from './whence.js';
 import { brewStep, tipsyStep, quillSips } from './brew.js';
+import { step as herbStep } from './herbs.js';
 import { folkStep, owlStep, hearsay } from './folk.js';
 import { strayStep } from './stray.js';
 import { peakStep } from './peak.js';
@@ -200,6 +201,7 @@ export const SYSTEMS = [
   ['paint', (sim, m, now) => ({ sim, m: paintStep(sim, m, now) })],
   ['brewing', (sim, m, now, o) => quillSips(sim, brewStep(sim, m, now), now, o.rnd)],
   ['merry', (sim, m, now) => tipsyStep(sim, m, now)],
+  ['herbal effects', (sim, m, now) => herbStep(sim, m, now)],
   ['crafts', (sim, m, now) => craftStep(sim, m, now)],
   ['story', (sim, m, now) => storyStep(sim, m, now)],
   ['projects', (sim, m, now) => projectStep(sim, m, now)],

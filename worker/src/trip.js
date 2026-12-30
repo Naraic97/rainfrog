@@ -28,7 +28,7 @@ export const deep = (t, now) => { const p = phaseOf(t, now); return !!p && (p.id
 // how likely it is to turn on him: tired, hungry, cold, in the dark, away from what he knows, alone, frightened by it before
 export function badOdds(sim, m, now, all) {
   const n = sim.needs || {}, p = life.pose(sim, now), q = life.quillAt(now, sim.seed || 1337, sim.qctx || {}), last = (m.trips || []).at(-1);
-  let o = 0.1 + (n.rest < 40 ? 0.16 : 0) + (n.belly < 30 ? 0.1 : 0) + (n.comfort < 45 ? 0.16 : 0) + (life.daylight(now) < 0.3 ? 0.1 : 0) + (Math.hypot(p.x, p.z) > 15 * K ? 0.1 : 0) + (all ? 0.12 : 0) + (last && !last.good ? 0.08 : 0);
+  let o = 0.1 + (n.rest < 40 ? 0.16 : 0) + (n.belly < 30 ? 0.1 : 0) + (n.comfort < 45 ? 0.16 : 0) + (life.daylight(now) < 0.3 ? 0.1 : 0) + (Math.hypot(p.x, p.z) > 15 * K ? 0.1 : 0) + (all ? 0.12 : 0) + (last && !last.good ? 0.08 : 0) + ((m.nerves||{}).v>=40 ? .08 : 0) + (Number.isFinite(m.water)&&m.water<30?.07:0);
   if (q && !q.asleep && Math.hypot(q.x - p.x, q.z - p.z) < 5) o -= 0.12; if (life.inHome(p)) o -= 0.06;
   return Math.max(0.04, Math.min(0.75, o));
 }
@@ -53,7 +53,7 @@ export function step(needs, m, now, keep = 400) {
   const p = phaseOf(t, now);
   if (!p) return { m: { ...m, trip: { ...t, over: now }, events: [...m.events, { t: now, kind: 'make', label: t.good ? 'everything has gone back to being itself' : 'it is over, and everything is ordinary again', text: null }].slice(-keep), nextThinkAt: now }, needs };
   if (p.id === t.phase) return { m, needs };
-  const n = { ...needs }; if (!t.good && p.id === 'peak') { n.comfort = Math.max(5, n.comfort - 25); n.rest = Math.max(5, n.rest - 12); }
+  const n = { ...needs }; if (!t.good && p.id === 'peak') { n.comfort = Math.max(5, n.comfort - 25); n.rest = Math.max(5, n.rest - 12); } if(p.id==='softening'&&Number.isFinite(n.rest)) n.rest=Math.max(5,n.rest-(t.good?4:7));
   return { m: { ...m, trip: { ...t, phase: p.id }, nextThinkAt: now, events: [...m.events, { t: now, kind: 'make', label: said(p, t)[0], text: null }].slice(-keep) }, needs: n };
 }
 export function lines(m, now) {

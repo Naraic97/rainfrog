@@ -34,7 +34,7 @@ export const phaseOf = (high, now) => { if (!high) return null; const min = (now
 export const slowOf = (m, now) => { const p = phaseOf(m && m.high, now); return p ? p.slow : 1; };
 export const foggy = (m, now) => !!phaseOf(m && m.high, now); // a foggy memory: he cannot recall much of what he did lately
 
-export function begin(m, now) { return { ...m, high: { at: now, phase: null }, highs: (m.highs || 0) + 1 }; }
+export function begin(m, now, sim = {}) { const n=sim.needs||{}, uneasy=(m.nerves||{}).v>=40 || n.comfort<30 || n.social<25, tired=n.rest<35; return { ...m, high: { at: now, phase: null, way: uneasy?'uneasy':tired?'sleepy':'curious' }, highs: (m.highs || 0) + 1 }; }
 
 // moves him through the phases; each phase gives its small push to his needs once. Returns the new mind, the needs and any events.
 export function step(needs, m, now, keep = 80) {
@@ -44,7 +44,7 @@ export function step(needs, m, now, keep = 80) {
   if (!p) return { m: { ...m, high: null, events: [...m.events, { t: now, kind: 'make', label: 'the strangeness has gone and his head is his own again', text: null }].slice(-keep) }, needs, events: [] };
   if (h.phase === p.id) return { m, needs, events: [] };
   const n = { ...needs };
-  for (const [k, v] of Object.entries(p.effect)) if (typeof n[k] === 'number') n[k] = Math.max(0, Math.min(100, n[k] + v));
+  for (const [k, v] of Object.entries(p.effect)) if (typeof n[k] === 'number') n[k] = Math.max(0, Math.min(100, n[k] + (h.way==='uneasy' && v>0 && k==='comfort' ? 0 : v))); if(p.id==='uneasy'&&h.way==='uneasy'&&Number.isFinite(n.comfort)) n.comfort=Math.max(0,n.comfort-5); if(p.id==='dozy'&&Number.isFinite(n.rest)) n.rest=Math.max(0,n.rest-(h.way==='sleepy'?8:4));
   return { m: { ...m, high: { ...h, phase: p.id }, events: [...m.events, { t: now, kind: 'make', label: p.label, text: null }].slice(-keep) }, needs: n, events: [] };
 }
 
@@ -52,7 +52,7 @@ export function step(needs, m, now, keep = 80) {
 export function lines(m, now) {
   const out = [];
   const p = phaseOf(m.high, now);
-  if (p) out.push(`Something is happening to your head (it began a while ago after you breathed smoke from a burning plant). ${p.line} How your thoughts go right now: ${p.style} Your memory is foggy too: you cannot quite remember what you were doing a minute ago or what you meant to do next. This will pass. You decide whether you like it.`);
+  if (p) out.push(`Something is happening to your head (it began a while ago after you breathed smoke from a burning plant). ${p.line} How your thoughts go right now: ${p.style} ${m.high.way==='uneasy'?'Things that were bothering you earlier feel much larger. ':m.high.way==='sleepy'?'Your tiredness makes the feeling especially heavy. ':'Little sounds and textures catch your attention in unexpected ways. '}Your memory is foggy too: you cannot quite remember what you were doing a minute ago or what you meant to do next. This will pass. You decide whether you like it.`);
   else if ((m.highs || 0) > 0) out.push(`You have felt your head go strange from burning those dried flowers ${m.highs === 1 ? 'once' : m.highs + ' times'} before. What you made of it is yours to decide.`);
   return out;
 }

@@ -17,6 +17,15 @@ export const PLANTS = {
   campion: P('Pink campion', 'Pink petals, each notched like a small heart.', ['The petals give a pink colour'], [], 'campions?'),
   daisy: P('Daisy', 'Tall and white, with a yellow middle.', ['The petals and leaves are safe to eat, though there is not much in them'], [], 'dais(?:y|ies)'),
   bluebell: P('Bluebell', 'Bells hanging along one side of a bent stem.', ['The flowers give a violet blue colour'], ['Poisonous, all of it'], 'bluebells?'),
+  greypoppy: P('Grey poppy', 'Pale flowers on tall grey-green stems.', [], ['An unfamiliar plant; its sample can cause marked impairment in the simulation'], 'grey[- ]poppy|opium poppy'),
+  sage: P("Sage", "soft grey-green wrinkled leaves; muted violet flowers.", [], [], "sage"),
+  chamomile: P("Chamomile", "fine feathery green leaves; small white flowers with yellow centres.", [], [], "chamomile"),
+  lavender: P("Lavender", "narrow fragrant grey-green leaves; purple flower spikes.", [], [], "lavender"),
+  lemonbalm: P("Lemon balm", "bright crinkled green leaves; tiny pale flowers.", [], [], "lemon balm"),
+  lotus: P("Blue lotus", "broad rounded leaves; blue violet flowers.", [], [], "blue lotus"),
+  coca: P("Coca", "a small shrub with smooth green leaves; small pale flowers.", [], [], "coca"),
+  nightshade: P("Deadly nightshade", "dark leaves on branching stems; dusky flowers and dark berries.", [], ['Poisonous; causes sickness and confusion in the simulation'], "deadly nightshade"),
+  henbane: P("Henbane", "low grey-green uneven leaves; pale veined flowers.", [], ['Poisonous; causes sickness and confusion in the simulation'], "henbane"),
   poppy: P('Orange poppy', 'Four papery petals round a dark middle.', ['The petals give an orange red colour'], [], 'popp(?:y|ies)'),
   cane: P('Cane', 'Tall hollow stems, closed at every joint. It grows only on the far island.', ['Splits straight down its length', 'Light, and floats high, so it makes a good raft', 'A piece with a joint at the foot holds water', 'Pieces of different lengths make pipes to blow'], [], 'canes?|bamboo'),
   gourd: P('Gourd', 'Fat fruits on a creeping vine. It grows only on the far island.', ['Old dry ones are hard, hollow and watertight', 'Dry ones float high in the water', 'Something loose shut up inside makes a rattle'], ['Green ones are still soft'], 'gourds?'),
@@ -24,7 +33,7 @@ export const PLANTS = {
 };
 // what a tree gives besides its wood, which has a card of its own in woods.js
 export const TREE_GIVES = {
-  birch: ['Bark shut in a pot with fire round it gives tar'], hazel: ['The nuts are food, in autumn', 'Rods woven in and out make a frame for a mud wall'], willow: ['A fresh shoot pushed into wet ground takes root'], pine: ['Green needles in hot water make a clean, sharp tea', 'Cones and sticky wood make a torch'],
+  birch: ['Bark shut in a pot with fire round it gives tar'], hazel: ['The nuts are food, in autumn', 'Rods woven in and out make a frame for a mud wall'], willow: ['A fresh shoot pushed into wet ground takes root', 'The bark can temporarily dull pain in the island simulation; it does not heal an injury'], poplar: ['The bark can temporarily dull pain in the island simulation'], pine: ['Green needles in hot water make a clean, sharp tea', 'Cones and sticky wood make a torch'],
   oak: ['Acorns are food once the bitterness has been soaked out of them'], beech: ['The nuts are food, in autumn', 'The new leaves are safe to eat, in spring'], lime: ['The flowers in hot water make a calming tea, in summer', 'The new leaves are safe to eat, in spring'],
 };
 // what he has to do with it so far. Only what has really happened to him
