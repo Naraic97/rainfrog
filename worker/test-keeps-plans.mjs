@@ -127,3 +127,12 @@ test('the fur he means is the one on his own ledge, not another one lying out in
   assert.equal(asFeel(sim, { pack: [], out }, { a: 'touch', thing: 'brown fur' }).hold, 'feel:p111');
   assert.equal(asFeel(sim, { pack: [], out }, { a: 'touch', thing: 'tuft of soft brown fur' }).hold, 'feel:w46'); // the other one by its own name
 });
+const lyingAs = (what, t, said) => ({ ...life.initialState(t, 5), t, pos: { x: life.HOME.x, z: life.HOME.z }, queue: [], act: { kind: 'stay', place: 'burrow', start: t - 60_000, end: t + 3600_000, intent: { a: 'stay', what, ...(said ? { said } : {}) }, segs: [{ k: 'do', use: 'stay', what, place: 'burrow', start: t - 60_000, end: t + 3600_000, at: { x: life.HOME.x, z: life.HOME.z }, doing: 'lying still' }] } });
+test('the fur he says he has under him is under him, and is laid there once', async () => {
+  const { pullUnder } = await import('./src/feel.js'), { whereIn } = await import('./src/bedding.js'), T = 1798650000000, MIN = 60_000;
+  const fur = { id: 'p111', name: 'a tuft of brown fur', x: 7.66, z: -7.67, y: 0.47, place: 'burrow', wet: 10 }, wild = { id: 'w46', name: 'a tuft of soft brown fur', x: 14.7, z: 6.19, place: 'berrybush', wild: true };
+  const s = lyingAs('lie', T, 'lying at the back of the burrow with the brown fur under my belly, the cut hand kept still'), m = { ...B.emptyMind(), out: [wild, fur] }, a = pullUnder(s, m, T), it = a.out.find((i) => i.id === 'p111');
+  assert.equal(whereIn(it), 'bed'); assert.match(a.events.at(-1).label, /pulled the tuft of brown fur under him/); assert.equal(pullUnder(s, a, T + MIN), a); assert.deepEqual(a.out.find((i) => i.id === 'w46'), wild);
+  assert.equal(pullUnder(lyingAs('lie', T, 'lying still'), m, T), m); assert.equal(pullUnder(lyingAs('sit', T, 'sitting with the brown fur under my belly'), m, T), m);
+  const no = { ...B.emptyMind(), out: [wild] }; assert.equal(pullUnder(s, no, T), no);
+});

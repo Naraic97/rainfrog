@@ -3,6 +3,7 @@
 import * as life from '../../docs/life.js';
 import * as weathering from './weathering.js';
 import { isSet, isTrap } from './fish.js';
+import { layTried, whereIn } from './bedding.js';
 const bare = (n) => String(n || '').toLowerCase().replace(/^(?:the|a|an|my|some|his)\s+/, '').replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim();
 function where(m, q, p = null) { // the thing he means, and where it is: with him, in the workshop, or lying out
   const w = bare(q); if (w.length < 3) return null; const at = (l, k) => { const c = (l || []).filter((i) => i && i.name && !i.button), e = c.find((i) => bare(i.name) === w || i.id === q) || c.find((i) => bare(i.name).includes(w) || (w.includes(bare(i.name)) && bare(i.name).length > 3)); return e ? { i: e, k } : null; };
@@ -22,4 +23,13 @@ function inside(i) {
 export function feelStep(sim, m, now) {
   const g = sim.act && (sim.act.segs || []).find((s) => s.use === 'work' && /^feel:/.test(s.hold || '') && now >= s.start + 15_000); if (!g || m.felt === `${g.hold}@${Math.round(g.start)}`) return m; const id = g.hold.slice(5), i = [...(m.pack || []), ...((m.workshop || {}).items || []), ...(m.out || [])].find((x) => x.id === id), key = `${g.hold}@${Math.round(g.start)}`; if (!i) return { ...m, felt: key };
   const c = weathering.conditionOf(i), name = bare(i.name); return { ...m, felt: key, ...(m.out ? { out: m.out.map((x) => (x.id === id ? { ...x, seen: { key: c.key, text: c.text, at: now } } : x)) } : {}), events: [...(m.events || []), { t: now, kind: 'touch', label: `had a feel of the ${name}: it is ${c.text}${inside(i)}`, text: null }].slice(-400) };
+}
+// "Lying at the back with the brown fur under my belly": if it is there in the burrow, or with him, he pulls it under him as he lies down. He used to be told that he lay on it while it was still up on the ledge
+const UNDER = /\bwith (?:the |my |that |a )?([a-z' -]{3,50}?) (?:laid |spread |tucked |pulled )?(?:under|underneath|beneath) (?:my |me\b|his |him\b)/i;
+export function pullUnder(sim, m, now) {
+  const p = life.pose(sim, now); if (p.stay !== 'lie' || !life.inHome(p)) return m;
+  const said = [sim.act && sim.act.intent, ...(sim.queue || [])].filter((q) => q && q.a === 'stay' && q.said).map((q) => UNDER.exec(q.said)).find(Boolean); if (!said) return m;
+  const f = where({ pack: m.pack, out: (m.out || []).filter((i) => i.place === 'burrow' && !i.gone) }, said[1], p); if (!f || (f.k === 'out' && whereIn(f.i) === 'bed')) return m;
+  const o = layTried(m, { ids: [f.i.id], intent: `lay the ${bare(f.i.name)} under my belly where I sleep` }, p, now), it = (o.out || []).find((i) => i.id === f.i.id); if (!it || whereIn(it) !== 'bed') return m;
+  return { ...o, events: [...(o.events || []), { t: now, kind: 'make', label: `pulled the ${bare(f.i.name)} under him where he lies`, text: null }].slice(-400) };
 }

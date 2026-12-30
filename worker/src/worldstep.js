@@ -19,7 +19,7 @@ import { bowDry } from './bowdry.js';
 import { unsnapped, bowMade, bowKept } from './bending.js';
 import { neverWas } from './neverwas.js';
 import { meantStep, unread, dryTests } from './meant.js';
-import { feelStep } from './feel.js';
+import { feelStep, pullUnder } from './feel.js';
 import { lookStep, goneStep } from './look.js';
 import { backfill, readList } from './remember.js';
 import { noticeStep } from './notice.js';
@@ -126,6 +126,7 @@ export const SYSTEMS = [
   ['his bookcase', (sim, m, now) => ({ sim, m: caseStep(sim, m, now) })],
   ['the book he borrowed', (sim, m, now) => ({ sim, m: loanStep(sim, m, now) })],
   ['feel', (sim, m, now) => feelStep(sim, m, now)],
+  ['under him', (sim, m, now) => pullUnder(sim, m, now)],
   ['look', (sim, m, now) => goneStep(sim, lookStep(sim, m, now), now)],
   ['music', (sim, m, now, o) => musicStep(sim, m, now, o.rnd)],
   ['clayround', (sim, m, now) => roundStep(sim, m, now)],
