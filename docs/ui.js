@@ -332,6 +332,7 @@ function openTab(label) {
   if (!panel.classList.contains('open')) button.click();
   show(i); panel.scrollTop = 0;
 }
+window.addEventListener('rf-section', e => { if (['Mind','Quill','Radio'].includes(e.detail)) openTab(e.detail); });
 window.addEventListener('rf-open-mail', () => { openTab('Letters'); refreshMail(); });
 const syncMail = () => {
   const b = tabsEl.querySelector('.mail-tab'), n = unreadMail();
