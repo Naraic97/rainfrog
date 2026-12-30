@@ -49,3 +49,10 @@ test('a glow that he has is blown into curls he cuts for it, and the stick he cu
   for (const say of ['scrape fine curls from the pale stick onto the glowing bracket fungus and blow on it to get a flame', 'hold dry shavings from the pale stick to the glowing edge of the fungus and blow']) { const r0 = Fl.inHand(m, { ids: ['p6', 'p1'], intent: say }); assert.ok(r0.ids.includes('p2'), say); const r = F.work(m, sim, r0, r0.ids.map((id) => m.pack.find((i) => i.id === id)), [], b, T); assert.ok(r.lit, r.fact); assert.match(r.fact, /fresh wood shavings/); assert.ok(!r.used.includes('p1')); }
   assert.ok(!F.work(m, sim, { ids: [], intent: 'blow on the glowing fungus' }, [lit], [], b, T).lit);
 });
+test('glowing bracket and two sticks laid to a fire feed it: nobody roasts a bracket', async () => {
+  const { notDinner } = await import('./src/spinning.js'), { heatFor } = await import('./src/heat.js'); assert.equal(heatFor([fungus]), null); assert.equal(heatFor([kit(16)[2]]), null); assert.ok(heatFor([{ name: 'a brown mushroom' }]));
+  const lit = { ...fungus, ember: T + 3_600_000 }, two = { id: 'p7', name: 'two short pieces of stick', wet: 14 }, m = { rubs: 40, flames: [], fires: [{ id: 'f7', x: b.x, z: b.z, state: 'flames', fuel: 0.3, last: T }], creations: [], out: [], tries: [] };
+  const r = F.work(m, { ...life.initialState(T), t: T, pos: b, weather: snow }, { ids: [], intent: 'lay the glowing fungus against the low embers, blow on it, and add the two short sticks to feed the fire to keep a flame going in the burrow' }, [lit, two], [], b, T); assert.ok(!r.bake); assert.ok(r.used.includes('p7')); assert.ok(r.fires[0].fuel > 0.4, `${r.fires[0].fuel}`);
+  const o = notDinner({ pack: [], baking: [{ item: lit, heat: 'cooked', fire: 'f7' }] }); assert.equal(o.pack[0].name, fungus.name); assert.equal(o.baking.length, 0); assert.equal(notDinner(o), o);
+  assert.equal(notDinner({ pack: [], out: [{ id: 'q', name: 'cooked piece of dried bracket fungus', cooked: 1 }] }).out[0].name, fungus.name);
+});

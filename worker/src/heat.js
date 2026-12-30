@@ -3,7 +3,9 @@
 import { kindOf } from './weathering.js';
 const t = (i) => `${i.name || ''}`, any = (l, re) => l.find((i) => re.test(t(i)));
 const COAL = /\bcharcoal\b/i, SAND = /\b(sand|quartz|white grit)\b/i, ASHY = /\b(ash(?:es)?|seaweed|weed|kelp|soda)\b/i, REDEARTH = /\b(ochre|rust\w*|red (?:earth|rock|stone|clay|powder|lumps?|dust)|iron ?stone|bog iron|ore)\b/i, PALE = /\b(chalk|limestone|sea ?shells?|shells?|quicklime)\b/i, YELLOW = /\byellow (?:earth|ochre|clay|powder)\b/i, BONE = /\b(bones?|antlers?)\b/i, SPONGY = /\bspongy\b.*\blump\b/i;
-const FOOD = (i) => kindOf(t(i)).id === 'food' || !!i.fungus;
+// bracket and hoof off a tree are as tough as wood: they smoulder, and nobody roasts them
+export const WOODY = (i) => /\b(?:bracket|touchwood|amadou|hoof|punk ?wood)\b/i.test(t(i));
+const FOOD = (i) => !WOODY(i) && (kindOf(t(i)).id === 'food' || !!i.fungus);
 export const HEATS = [
   { id: 'ashglaze', of: (l) => [l.find((i) => i.fired && kindOf(t(i)).id === 'pot' && !/\bglassy\b/i.test(t(i))), any(l, /\b(ashes|(?:heap|handful) of (?:soft )?grey ash|wood ash|seaweed|kelp)\b/i)], hot: 1060, hours: 0.7, gives: (i) => ({ name: `a glassy ${plain(t(i))}`.slice(0, 60), note: 'A thin greenish shine has run down it in streaks and stopped in drops. Water stands on it in beads.', fired: true, traits: ['hard', 'smooth', 'dry'], ...(i.model ? { model: i.model } : {}) }) },
   { id: 'iron', of: (l) => [any(l, REDEARTH), any(l, COAL)], hot: 1080, hours: 1.6, gives: { name: 'a black spongy lump, very heavy', note: 'Rough and full of holes, with grey glassy drips on it. Far heavier than a stone that size. It does not crumble when it is struck: it dents.', traits: ['heavy', 'hard', 'tough'] }, less: { name: 'a crust of black grit', note: 'The red has gone out of it. It is black now, and it crumbles.' } },

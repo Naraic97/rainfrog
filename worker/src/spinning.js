@@ -1,6 +1,7 @@
 // What comes of spinning wood on wood, told so that there is something in it to learn from: what he could see and feel that held it back, and never what to do about it.
 // How far each way of doing it has got is his own memory, counted out of his own goes.
 import { forFire, howFar } from './flames.js';
+import { WOODY } from './heat.js';
 const H = 3600_000;
 const SLOW = /\b(?:slow(?:ly)?|gentl[ey]|gently|one (?:even |steady |slow )?(?:stroke|turn)(?: at a time)?|unhurried|careful(?:ly)?)\b/i, FAST = /\b(?:fast(?:er)?|quick(?:ly|er)?|hard(?:er)?|speed\w*|as (?:fast|hard|long) as|without stopping|not stop(?:ping)?|keep (?:on|going|it going|spinning)|longer)\b/i;
 // blowing gently, or leaning in slowly, says nothing of how he spins
@@ -38,6 +39,11 @@ export function trueDust(m) {
   if (m.tries) o.tries = l(m.tries, 'what'); if (m.events) o.events = l(m.events, 'text'); if (m.lessons) o.lessons = l(m.lessons, 'text'); if (m.story) o.story = l(m.story, 'text');
   if (m.projects && m.projects.list) o.projects = { ...m.projects, list: m.projects.list.map((p) => ({ ...p, ...(p.steps ? { steps: l(p.steps, 'came') } : {}) })) };
   return o;
+}
+// on 30 December the glowing bracket that he laid to the fire with two sticks was taken for his dinner and set to roast. He has it again, as it was when he laid it there
+export function notDinner(m) {
+  if (m.notDinner1) return m; const b = (m.baking || []).find((x) => x.item && x.heat === 'cooked' && WOODY(x.item)), un = (i) => (/\b(?:cooked|burnt|black\w*)\b.*\bbracket\b/i.test(i.name || '') ? { ...i, cooked: undefined, wet: 14, name: 'a piece of dried bracket fungus', note: 'A tough, dry fungus that once grew on the side of a tree. It is black and scorched along one edge. A gift from Quill.', traits: undefined, model: undefined } : i);
+  return { ...m, notDinner1: 1, ...(b ? { baking: m.baking.filter((x) => x !== b), pack: [...(m.pack || []), b.item] } : {}), ...((m.pack || []).some((i) => un(i) !== i) ? { pack: m.pack.map(un) } : {}), ...((m.out || []).some((i) => un(i) !== i) ? { out: m.out.map(un) } : {}) };
 }
 export function trueReasons(m) {
   if (m.trueReasons1) return m; const o = { ...m, trueReasons1: 1, ...(m.flames ? { flames: first(m) } : {}) }, by = new Map((m.tries || []).filter(Boolean).map((t) => [t.t, t.intent]));
