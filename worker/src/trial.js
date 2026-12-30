@@ -64,16 +64,47 @@ export function byName(m, req) {
   const { on: _o, ...rest } = req; return { ...rest, ids, ...(on.length ? { on } : {}) };
 }
 // he says he is staying in to try something with things he has, and asked for no try: what he said is the try, or he would only sit there
-const HANDS_ON = /\b(?:try(?:ing)?|rub(?:s|bing)?|scrap(?:e|es|ing)|drill(?:s|ing)?|spin(?:s|ning)?|twirl\w*|rotat\w+|strik(?:e|es|ing)|knock(?:s|ing)?|tie|tying|lash\w*|scoop\w*|carv(?:e|es|ing))\b/i, NOT_THE_THING = /^(?:some|hard|soft|grey|sharp|dead|tree|small|long|short|thin|thick|piece|with|from|that|this|brown|white|black|green|flat|round|smooth|crude|little|tough|loose|broken|dried|heap|handful|bundle|pinch)$/;
+const HANDS_ON = /\b(?:try(?:ing)?|rub(?:s|bing)?|scrap(?:e|es|ing)|drill(?:s|ing)?|spin(?:s|ning)?|twirl\w*|rotat\w+|strik(?:e|es|ing)|knock(?:s|ing)?|tie|tying|lash\w*|scoop\w*|carv(?:e|es|ing))\b/i;
+// A conditional or explicitly deferred stay is not a command to do the later
+// work now. Let the next thought decide whether the stated condition is met.
+export function deferredHandwork(said) {
+  const s = String(said || '');
+  const prerequisite = /\b(?:warm(?:ing|ed)?(?: up)?|get(?:ting)? warm|rest(?:ing)?|wait(?:ing)?|dry(?:ing)?|settle|settling|recover|recovering)\b/i;
+  const later = /\b(?:then|before|after|once|until|when|if|as soon as)\b/i;
+  const cut = s.search(HANDS_ON), lead = cut < 0 ? s : s.slice(0, cut);
+  return (prerequisite.test(lead) && later.test(lead)) ||
+    (/^\s*(?:once|when|after|if|as soon as)\b/i.test(s) && prerequisite.test(s)) ||
+    (/\b(?:once|when|after|as soon as)\b[^.!?]*\b(?:hands?|feet|paws|body|i|it|wood|bow)\b[^.!?]*\b(?:warm\w*|steady|dry|rested|stop\w* shivering)\b/i.test(s));
+}
+const normWord = w => w.toLowerCase().replace(/s$/, '');
+const nameWords = n => (String(n || '').toLowerCase().match(/[a-z]+/g) || []).map(normWord);
+// Match the object itself, not an adjective or a body part in its name. A
+// group such as "sticks and twigs" has two legitimate heads.
+const objectHeads = n => String(n || '').toLowerCase().split(/,|\b(?:with|off|from|tied|bound|that|very|on|in)\b/)[0]
+  .replace(/^.*\b(?:pieces?|bits?|lumps?|flakes?|heaps?|handfuls?|bundles?|pinches?|tufts?) of /, '')
+  .split(/\band\b/).map(part => nameWords(part).at(-1)).filter(w => w && w.length >= 3);
 export function meantTry(m, intents, now, thought = '') {
   if (m.pendingTry || (m.tryNext || []).length || now - (m.tryAt || 0) < TRY_EVERY_MS) return null;
-  const said = (intents || []).filter((i) => i.a === 'stay' && i.said && HANDS_ON.test(i.said)).map((i) => i.said)[0]; if (!said) return null;
-  const words = new Set((said.toLowerCase().match(/[a-z]+/g) || []).map((w) => w.replace(/s$/, ''))), have = [...(m.pack || []).slice().reverse(), ...(m.out || []).filter((i) => i.place === 'burrow' && !i.gone && Number.isFinite(i.x)), ...((m.workshop && m.workshop.items) || []).filter((i) => onShelf(m, i.id))];
-  const hit = [], taken = new Set(); for (const i of have) { const w = (String(i.name || '').toLowerCase().match(/[a-z]+/g) || []).map((x) => x.replace(/s$/, '')).filter((x) => x.length >= 4 && !NOT_THE_THING.test(x) && words.has(x) && !taken.has(x)); if (w.length && hit.length < MAX_TRY_ITEMS) { hit.push(i.id); for (const x of w) taken.add(x); } }
-  // for spinning a stick, or a bow to spin it with, he takes what he was thinking of doing it with, though the plan is only half of it
-  if (hit.length && /\b(?:drill\w*|spin\w*|twirl\w*|bow)\b/i.test(said)) { const T = String(thought).toLowerCase(), named = (re) => (m.pack || []).find((i) => re.test(i.name || '') && !hit.includes(i.id) && (i.name.toLowerCase().match(re) || []).some((w) => w && T.includes(w.replace(/s$/, '')))), any = (re) => (m.pack || []).some((i) => hit.includes(i.id) && re.test(i.name || ''));
-    for (const re of [/\b(sticks?|twigs?|spindle)\b/i, ...(/\bbow\b/i.test(said) ? [/\b(cord|string|ribbon|thong|twine|rope)\b/i, /\bbow\b/i] : [])]) { const i = any(re) ? null : named(re); if (i && hit.length < MAX_TRY_ITEMS) hit.push(i.id); } }
-  return hit.length ? { ids: hit, intent: said.replace(/^trying\s+(?=\S)/i, '') } : null;
+  const said = (intents || []).find(i => i.a === 'stay' && i.said && HANDS_ON.test(i.said) && !deferredHandwork(i.said))?.said;
+  if (!said) return null;
+  const words = new Set(nameWords(said)), have = [...(m.pack || []).slice().reverse(), ...(m.out || []).filter((i) => i.place === 'burrow' && !i.gone && Number.isFinite(i.x)), ...((m.workshop && m.workshop.items) || []).filter((i) => onShelf(m, i.id))];
+  const hit = [], taken = new Set();
+  // Prefer the more specifically named item and, on ties, an item already held.
+  const ranked = have.map((i, k) => ({i, k, heads: objectHeads(i.name).filter(w => words.has(w)), score: nameWords(i.name).filter(w => w.length > 3 && words.has(w)).length}))
+    .filter(x => x.heads.length).sort((a,b) => b.score-a.score || a.k-b.k);
+  for (const {i, heads} of ranked) {
+    if (hit.length >= MAX_TRY_ITEMS || heads.every(w => taken.has(w))) continue;
+    hit.push(i.id); heads.forEach(w => taken.add(w));
+  }
+  // For a drill, use the other parts he actually named in his thought, not
+  // an arbitrary unrelated item or a tool he has not discovered.
+  if (hit.length && /\b(?:drill\w*|spin\w*|twirl\w*|bow)\b/i.test(said)) {
+    const T = new Set(nameWords(thought)), named = re => (m.pack || []).find(i => re.test(i.name || '') && !hit.includes(i.id) && objectHeads(i.name).some(w => T.has(w))), any = re => have.some(i => hit.includes(i.id) && re.test(i.name || ''));
+    for (const re of [/\b(sticks?|twigs?|spindle)\b/i, /\bpegs?\b/i, ...(/\bbow\b/i.test(said) ? [/\b(cord|string|ribbon|thong|twine|rope)\b/i, /\bbow\b/i] : [])]) {
+      const i = any(re) ? null : named(re); if (i && hit.length < MAX_TRY_ITEMS) hit.push(i.id);
+    }
+  }
+  return hit.length ? { ids: hit, intent: said.replace(/^trying\s+(?=\S)/i, ''), home: true } : null;
 }
 const GUESS = /^\s*(?:my )?guess\s*:\s*/i, NO_GUESS = /^(?:what (?:i|you) think\b.*|none|nothing|n\/a)?[.!]?$/i;
 export function parseTry(section) {
@@ -117,6 +148,7 @@ export function canTry(m, req, now) {
   if (!req.ids.length && !(req.on || []).length) return { error: 'TRY: say what you are working with: things in your pack by id, like p1, or something out on the island by its name' };
   const items = req.ids.map((id) => (m.pack || []).find((p) => p.id === id) || onShelf(m, id) || lying(m, id));
   if (items.some((x) => !x)) return { error: `TRY: there is nothing in your pack or your workshop, or lying about, with the id ${req.ids[items.findIndex((x) => !x)]}` };
+  if (deferredHandwork(req.intent)) return { error: 'TRY: the work is for after a condition you have not yet checked. Do the first part and decide again when ready.' };
   if (passiveTry(req.intent) && !(layingIn(req) === 'bed' && items.some(i => isSoft(i) && whereIn(i) !== 'bed'))) return { error: 'TRY: sitting, waiting or getting warm is a plan to do, not an experiment that has happened. Use PLAN for it.' };
   if (!req.intent || req.intent.length < 6) return { error: 'TRY: say what you hope to make or find out' };
   { const a = items.some((i) => i.wv && i.wv.as === 'hat') ? null : already(m, req, now, (i) => weathering.conditionOf(i).text); if (a) return { error: `TRY: ${a}` }; }

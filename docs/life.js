@@ -748,12 +748,21 @@ function firstUse(placeId) { const u = PLACES[placeId]?.uses; return u ? Object.
 
 const HOT = new Set(['springs']); // water that is warm by itself
 export const FULL = 75;
+// A visit with a single, explicit feeding goal means using the food spot,
+// not merely looking at it. Leave mixed errands and experiments untouched.
+const foodVisit = intent => intent.a === 'go' && !intent.gather && PLACES[intent.place] && isFood(intent.place) &&
+  /^(?:to\s+)?(?:find (?:some )?food|look for (?:some )?food|forage(?: for (?:some )?food)?|eat(?: (?:some )?(?:food|bugs|beetles|tadpoles|ants))?|feed(?: myself)?|catch (?:some )?(?:bugs|beetles|tadpoles|ants))\s*[.!?]*$/i.test(String(intent.for || '').trim());
+const purposefulVisit = intent => foodVisit(intent) ? { ...intent, a:'use' } : intent;
 export function refusal(s, intent) {
+  intent = purposefulVisit(intent);
   const t = s.t;
   if (intent.a === 'amble') return null;
   if (intent.a === 'stay' || (intent.a === 'use' && intent.place === 'burrow')) return canReach(s, 'burrow') ? null : OVER; // home is always open to him
   { const far = setsOut(s, intent); if (far) return far; }
   if (s.bookRest > t && ['use', 'go'].includes(intent.a) && intent.place === 'nook') return 'you have not long put the book down, and your eyes are tired of small print';
+  // An explicitly food-seeking trip to visibly frozen water cannot feed
+  // him. Ordinary visits to inspect or try breaking the ice stay available.
+  if (['use','go'].includes(intent.a) && iced(s,intent.place) && foodVisit({ ...intent, a:'go' })) return 'the water at ' + PLACES[intent.place].name + ' is frozen over; there is no food within reach through the ice';
   if (intent.a === 'use') {
     const useId = firstUse(intent.place);
     const u = useOf(intent.place, useId);
@@ -783,6 +792,8 @@ export function refusal(s, intent) {
     if (!v) return 'nobody is visiting right now, and Quill is not close by';
     // of his own accord he goes over once. If he means to go back to them a while later, he can (not to Quill, who comes to him)
     const left = (s.cooldowns[`greet:${v.id}`] || 0) - t; if (left > 0 && (intent.idle || v.kind === 'hedgehog' || left > 3 * HOUR - 15 * MIN)) return 'you have only just been to say hello to this visitor';
+  } else if (intent.a === 'say' && /^\s*(?:oh[ ,]+|hello[ ,]+|hey[ ,]+)?quill(?:[,!:?]|\s*$)/i.test(intent.text || '') && !quillHere(s,t) && !quillNear(s,t)) {
+    return 'Quill is not close enough to hear you right now';
   } else if (intent.a === 'touch') {
     const th = findThing(s, intent.thing);
     if (!th) return `there is nothing called "${String(intent.thing || '').slice(0, 30)}" to touch${thingsHere(s).length ? ` (things you can touch: ${thingsHere(s).map((x) => x.name || x.kind).slice(0, 8).join(', ')})` : ' (you have not made anything yet)'}`;
@@ -1500,7 +1511,7 @@ function instinct(s) {
 
 function takeIntent(s, events) {
   while (s.queue.length) {
-    let intent = s.queue.shift();
+    let intent = purposefulVisit(s.queue.shift());
     // Recheck a named friend at the moment of departure, not at the time the plan was written.
     // An independent reason to visit the old destination (e.g. a fire) remains his own.
     const search = intent.a === 'go' && !intent.gather && quillSearch(intent.for);
@@ -1536,7 +1547,7 @@ function startNext(s, events) {
     const kind = intent.a === 'use' ? 'use:' + intent.place : intent.a;
     if (['use', 'wander', 'think', 'go', 'greet', 'touch', 'explore'].includes(intent.a)) s.recent = [...s.recent, kind].slice(-8);
   }
-  if (act.kind === 'use' && act.place && isFood(act.place)) s.ate = [...(s.ate || []), act.place].slice(-6);
+  if (act.kind === 'use' && act.place && isFood(act.place) && act.segs.some(g => g.k === 'do' && (g.restores?.belly || 0) > 0)) s.ate = [...(s.ate || []), act.place].slice(-6);
   s.act = act;
   const doSeg = act.segs.find((g) => g.k === 'do');
   events.push({
@@ -1544,6 +1555,7 @@ function startNext(s, events) {
     kind: act.kind,
     place: act.place || null,
     label: doSeg ? doSeg.doing : 'walking',
+    ...(act.kind === 'use' && doSeg ? { use: doSeg.use } : {}),
     text: doSeg && doSeg.text ? doSeg.text : null,
     ...(act.kind==='say' && doSeg && inHome(doSeg.at) && s.qctx?.doing?.kind==='call' && !s.qctx.doing.left && s.t<s.qctx.doing.end ? {toQuill:s.qctx.doing.visit,sayEnds:doSeg.end} : {}),
   });

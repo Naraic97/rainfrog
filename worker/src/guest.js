@@ -43,15 +43,29 @@ export function coldFacts(sim, m) {
 }
 export const INSIDE = 'INSIDE: <only what was really said in these lines. came: the frog asked Quill into its burrow, and Quill said that he would. no: the frog asked, and Quill would not. none: nobody asked>';
 export function insideOf(text, lines) {
-  const s = ((String(text || '').match(/^\s*INSIDE\s*:\s*(.+)$/im) || [])[1] || '').trim(), asked = (lines || []).some((l) => l.who === 'frog' && asksIn(l.text));
-  return !asked ? null : /^came\b/i.test(s) ? 'came' : /^no\b/i.test(s) ? 'no' : null;
+  const s = ((String(text || '').match(/^\s*INSIDE\s*:\s*(.+)$/im) || [])[1] || '').trim();
+  let asked = false, answer = null;
+  // The outcome field is useful for nuanced dialogue. An unmistakable answer
+  // in the actual dialogue takes precedence if the two disagree.
+  for (const l of lines || []) {
+    if (l.who === 'frog' && asksIn(l.text)) { asked = true; answer = null; continue; }
+    if (!asked || l.who !== 'quill') continue;
+    const said = String(l.text || '').trim().replace(/^hm[.!?,\s]+/i, '');
+    if (/^(?:no[.!?,]|no thanks\b|not in there\b|i (?:won't|will not) come in\b)/i.test(said)) answer = 'no';
+    else if (/^(?:yes[.!?,]|move over(?:,? then)?[.!?]|i(?:'ll| will) come (?:in|inside)[.!?])/i.test(said) && !/\b(?:but|later|not now|tomorrow)\b/i.test(said)) answer = 'came';
+  }
+  return !asked ? null : answer || (/^came\b/i.test(s) ? 'came' : /^no\b/i.test(s) ? 'no' : null);
 }
 // after a talk in which it was asked
 export function settleTalk(m, talk, answer, now) {
   if (!answer) return m; const q = m.quill;
-  if (answer === 'no') return say({ ...m, quill: { ...q, askedIn: { at: now, said: 'no' } } }, now + 3, `asked ${q.name} into the burrow, and he would not`);
+  // One response to one invitation. Never restart an already accepted visit
+  // or contradict a response recorded from the same actual encounter.
+  if (q.askedIn?.visit === talk.visit && talk.visit != null) return m;
+  if (q.doing?.kind === 'guest' && now < q.doing.end) return m;
+  if (answer === 'no') return say({ ...m, quill: { ...q, askedIn: { at: now, said: 'no', visit: talk.visit } } }, now + 3, `asked ${q.name} into the burrow, and he would not`);
   const from = beats(talk.lines, talk.start).at(-1)?.until || now + MIN;
-  return say({ ...m, quill: { ...comesIn(m, q, now, from), askedIn: { at: now, said: 'yes', lead: from } } }, now + 3, `asked ${q.name} into the burrow${isCold(q) ? ', out of the cold' : ''}`);
+  return say({ ...m, quill: { ...comesIn(m, q, now, from), askedIn: { at: now, said: 'yes', lead: from, visit: talk.visit } } }, now + 3, `asked ${q.name} into the burrow${isCold(q) ? ', out of the cold' : ''}`);
 }
 // he said it aloud by himself, with Quill near enough to hear: no conversation is written for that, and Quill answers in a word or two
 const YES = ['Hm. Only till my feet come back.', 'Move over, then.', 'It smells of frog. Fine.'], NO = ['No. I have my own hole.', 'Not in there. I will walk it off.'];
@@ -63,9 +77,9 @@ export function doorAnswer(m,now) {
 }
 function heard(sim, m, now, rnd) {
   const q = m.quill, p = life.pose(sim, now), saved=doorAnswer(m,now), seg = saved || (sim.act && (sim.act.segs || []).find((g) => g.use === 'say' && now >= g.start && now < g.end)), at = saved ? {id:q.doing.visit} : seg && life.quillHere({ ...sim, pos: p, qctx: { home: homeOf(m), doing: q.doing } }, now);
-  if (!seg || !at || q.heardIn === seg.start || guestNow(q, now) || life.quillAway(q.doing, now) || !asksIn(seg.text)) return m;
+  if (!seg || !at || q.askedIn?.visit === at.id || q.heardIn === seg.start || guestNow(q, now) || life.quillAway(q.doing, now) || !asksIn(seg.text)) return m;
   const yes = rnd() < Math.min(0.92, 0.2 + (q.bond || 0) / 180 + (COLD - (q.warm ?? COLD)) / 60), from = Math.max(now, seg.end) + 1500, talk = { visit: at.id, at: now, start: from, lineMs: 3600, lines: [{ who: 'quill', text: (yes ? YES : NO)[Math.floor(rnd() * (yes ? YES : NO).length)] }], topic: 'coming in out of the cold', shared: false, gift: null };
-  return settleTalk({ ...m, quill: { ...q, heardIn: seg.start, talks: [...(q.talks || []), talk].slice(-8) } }, talk, yes ? 'came' : 'no', now);
+  return settleTalk({ ...m, quill: { ...q, heardIn: seg.start, lastTalkAt: now, visits: [...new Set([...(q.visits || []), at.id])].slice(-30), talks: [...(q.talks || []), talk].slice(-8) } }, talk, yes ? 'came' : 'no', now);
 }
 
 // ---------- a visit while the frog is at home ----------

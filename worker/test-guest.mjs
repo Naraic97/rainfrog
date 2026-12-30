@@ -27,7 +27,7 @@ test('asking is asking', () => {
   for (const s of ['The wind is loud today.', 'My burrow has a new mat.', 'Do not come into the water.', 'You are shaking.', 'I found a shell in the wet sand.']) assert.ok(!G.asksIn(s), s);
   const l = [{ who: 'frog', text: 'You are shaking.' }]; assert.equal(G.insideOf('INSIDE: came', l), null, 'nobody asked, so nobody comes'); assert.equal(G.insideOf('INSIDE: no: too proud', [{ who: 'frog', text: 'Come into my burrow.' }]), 'no');
 });
-const reply = (inside, ask = 'You shake. Come into my burrow, out of the wind.') => async () => new Response(JSON.stringify({ content: [{ type: 'text', text: `QUILL: Wind has teeth.\nFROG: ${ask}\nQUILL: Hm. Move over, then.\nFROG: There is room.\nTOPIC: the wind\nINSIDE: ${inside}` }], stop_reason: 'end_turn' }), { status: 200 });
+const reply = (inside, ask = 'You shake. Come into my burrow, out of the wind.') => async () => new Response(JSON.stringify({ content: [{ type: 'text', text: `QUILL: Wind has teeth.\nFROG: ${ask}\nQUILL: ${inside === 'no' ? 'No. I have my own hole.' : 'Hm. Move over, then.'}\nFROG: There is room.\nTOPIC: the wind\nINSIDE: ${inside}` }], stop_reason: 'end_turn' }), { status: 200 });
 const greeting = () => ({ kind: 'greet', start: T - 1000, end: T + 4 * MIN, segs: [{ k: 'do', use: 'greet', visitor: visit.id, start: T - 1000, end: T + 4 * MIN, at: { x: visit.x + 1.9, z: visit.z } }] });
 test('asked in a talk he comes, the frog goes with him, he sits in there, warms up and goes', async () => {
   let m = await quillTalk(sim0({ act: greeting() }), m0(), T, { ANTHROPIC_API_KEY: 'x' }, reply('came')), sim = sim0({ act: greeting() });

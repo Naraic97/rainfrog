@@ -81,7 +81,7 @@ const WIND_ITEM = /(?:^|[,;]|\band\b)\s*(?:(?:to|then|just|now)\s+)*wind(?:ing)?
 const headOf = (n) => (lower(n).replace(/\b(?:of|with|in|on|from)\b.*$/, '').match(/[a-z]+/g) || []).at(-1) || '';
 export function handwork(r, m) {
   if (r.try) { return (r.intents || []).some((i) => i.a === 'stay') && !(r.intents || []).slice(0, (r.intents || []).findIndex((i) => i.a === 'stay')).some((i) => ['use', 'go', 'wander', 'explore'].includes(i.a)) ? { ...r, try: { ...r.try, home: true } } : r; }
-  const k = (r.intents || []).findIndex((i) => i.a === 'stay' && (HANDWORK.test(i.said || '') || WIND_ITEM.test(i.said || ''))); if (k < 0) return r;
+  const k = (r.intents || []).findIndex((i) => i.a === 'stay' && !trial.deferredHandwork(i.said) && (HANDWORK.test(i.said || '') || WIND_ITEM.test(i.said || ''))); if (k < 0) return r;
   // "walk to the flint flake, then stay in and shave the stick with it": the flake is what he goes out for, so it comes home with him (aimTry fetches it). Anything else he means to do first is done first
   const said = r.intents[k].said, words = new Set(lower(said).match(/[a-z]+/g) || []), first = r.intents.slice(0, k), far = (o) => Math.hypot(o.x - life.HOME.x, o.z - life.HOME.z), about = (m.out || []).filter((o) => !o.gone && o.place !== 'burrow' && Number.isFinite(o.x)).sort((a, b) => far(a) - far(b));
   const goesFor = (s) => { if (s.a !== 'walk' || !s.to) return null; const w = new Set(lower(s.to).match(/[a-z]+/g) || []); const fit = about.filter((o) => { const h = headOf(o.name); return h.length > 2 && w.has(h) && words.has(h); }); return (!w.has('burrow') && fit.find(EDGE)) || fit[0] || null; }; // of two alike, the one with an edge still on it
