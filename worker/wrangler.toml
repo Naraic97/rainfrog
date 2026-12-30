@@ -4,6 +4,8 @@ compatibility_date = "2026-01-01"
 compatibility_flags = ["nodejs_compat"]
 
 [vars]
+# External post office: remains idle until mizzlesworld.com appears on its live roster and MAIL_KEY is installed.
+POST_OFFICE_ENABLED = "1"
 # where the frog's published memory lives (the Pages site)
 PAGES_BASE = "https://naraic97.github.io/rainfrog"
 # live thinking: how often it may think, and the most it may think in a day

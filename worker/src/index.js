@@ -31,6 +31,7 @@ import { leadIn } from './guest.js';
 import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead, quillReflect, tidyBench, routeNotes, whisperFrog, WHISPER } from './quill.js';
 import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep, designOwnStep, handThingStep, followWant, overhearWant, overhearNote, followHear, followNote, followEnd, buildStep, shrineStep } from './workshop.js';
 import { dueAt } from './carryover.js';
+import { enabled as postalEnabled, postalStep, postalPublic, postalNotices } from './postoffice.js';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store' };
 
@@ -180,6 +181,17 @@ export class Frog {
         if (p) { noteBackfill(HEALTH, p, now); if (p.status === 'done') this._backfilledEpoch = p.epoch; }
       } catch { console.error('memory backfill: unavailable this time'); }
     }
+    // Postal correspondence has its own durable store; it never changes physical plans. A read of /state or /mail cannot trigger it.
+    if (allowThink && postalEnabled(env)) {
+      try {
+        const postalNow = Date.now();
+        const thought = (m.thoughts || []).at(-1);
+        await postalStep({ storage: s, env, now: postalNow, ask,
+          allowDecision: !!(env.GEMINI_API_KEY || env.ANTHROPIC_API_KEY) && !waits(HEALTH, env, postalNow).thoughts && !life.pose(sim, postalNow).sleeping,
+          context: { thoughts: (m.thoughts || []).slice(-3).map(t => t.text), where: thought && thought.where } });
+        m = await postalNotices(s, m);
+      } catch { console.error('post office: skipped this turn'); }
+    }
     try { noteStore(HEALTH, m, now); } catch (e) { console.error('his memory was not measured this time', e); }
     m = { ...m, health: healthSnapshot() };
     await s.put('sim', sim);
@@ -218,6 +230,7 @@ export class Frog {
 
   async fetch(request) {
     const url = new URL(request.url);
+    if (request.method === 'GET' && url.pathname === '/mail') return json(await postalPublic(this.state.storage, this.env));
     await this.ensureAlarm();
     if (request.method === 'POST' && url.pathname === '/gift') return this.locked(() => this.receiveGift(request));
     if (request.method === 'POST' && url.pathname === '/picture') return this.locked(() => this.receivePicture(request));
@@ -399,6 +412,7 @@ export default {
         return json({ booth, status: r.status, bytes: body.length, head: body.slice(0, 120), wild, werr, kept: mindmod.keptSound(q).length, audio });
       } catch (e) { return json({ error: String(e.message || e).slice(0, 160) }); }
     }
+    if (request.method === 'GET' && url.pathname === '/mail') return stub.fetch(new Request(new URL('/mail', request.url), { method: 'GET' }));
     if (url.pathname === '/gifts') return stub.fetch(new Request(new URL('/gifts', request.url), { method: 'GET' }));
     if (url.pathname !== '/state' && url.pathname !== '/') return json({ error: 'not found' }, 404);
     return stub.fetch(new Request(new URL(`/state${url.searchParams.has('have') ? `?have=${encodeURIComponent(url.searchParams.get('have').slice(0, 4000))}` : ''}`, request.url), { method: 'GET' }));
