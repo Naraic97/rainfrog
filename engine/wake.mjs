@@ -56,6 +56,7 @@ export function checkPath(p, abilities = null, wake = 0, skills = null) {
     const g = life.canUnlock('sound', skills);
     if (!g.ok) return `docs/sounds.json is locked until you have ${g.missing.join(' and ')}. You get better at an interest by doing things about it`;
   }
+  if (['docs/mailbox.css', 'docs/mailbox.js', 'docs/postbox-model.js'].includes(p)) return `${p} is the read-only postal interface and cannot be changed`;
   if (p === 'docs/config.json') return 'docs/config.json says where the always-on part lives and cannot be changed';
   if (abilities && mind.CORE_FILES.includes(p) && !abilities.includes('reshape')) {
     const a = mind.ABILITIES.find((x) => x.id === 'reshape');
