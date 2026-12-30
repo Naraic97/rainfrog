@@ -45,6 +45,14 @@ export function slipOf(m, req, items, now, rnd, shaking) {
 }
 
 const DIRTY = ['dig', 'place'];
+// The public 30 Dec 11:53 UTC snapshot already showed Mizzle's minor left-hand flint cut.
+// Give that particular pre-fix wound a small one-time recovery credit for the missed lying rest.
+// Never apply this to future cuts, other body parts, or serious injuries.
+const OLD_HAND_SNAPSHOT = Date.UTC(2026, 11, 30, 11, 53, 47, 32);
+function repairOldHand(h) {
+  if (h.restCredit || h.part !== 'hand' || h.side !== 'left' || h.kind !== 'cut' || h.by !== 'a sharp edge that slipped' || !(h.at > 0 && h.at <= OLD_HAND_SNAPSHOT) || !(h.worst <= 0.3) || !isHot(h)) return h;
+  return { ...h, restCredit: true, deep: Math.max(Math.min(h.deep, 0.025), h.deep - 0.035), dirt: Math.min(h.dirt, 55) };
+}
 export function hurtStep(sim, m, now, rnd = Math.random) {
   const p = life.pose(sim, now), w = m.weather || {}, dt = Math.max(0, Math.min(1, (now - (m.hurtStepAt || now)) / H)); let o = { ...m, hurtStepAt: now }, s = sim;
   // a bad footing: ice, or a gale out on the rough ground
@@ -59,7 +67,7 @@ export function hurtStep(sim, m, now, rnd = Math.random) {
   const fed = Number(n.belly) < 25 ? 0.55 : 1, warm = Number(m.warm) < 30 ? 0.7 : 1;
   let healed = [];
   const next = list.map((h0) => {
-    let h = { ...h0 }; if (h.wrap && now >= h.wrap.until) h = { ...h, wrap: null };
+    let h = repairOldHand({ ...h0 }); if (h.wrap && now >= h.wrap.until) h = { ...h, wrap: null };
     if (isOpen(h)) {
       const age = (now - h.at) / H, open = h.wrap ? 0.25 : 1;
       let d = h.dirt || 0;
