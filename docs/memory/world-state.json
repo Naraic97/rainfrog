@@ -1,16 +1,16 @@
 {
- "t": 1798613472197,
+ "t": 1798613963926,
  "pos": {
-  "x": 6.97,
-  "z": -5.81
+  "x": 5.856210137381787,
+  "z": -4.881575451676927
  },
- "yaw": 2.265675706419477,
+ "yaw": -0.8759169471703167,
  "needs": {
-  "belly": 30.99428560332791,
-  "rest": 99.97297704822931,
-  "social": 41.44772674543966,
-  "curiosity": 51.463570477295065,
-  "comfort": 100
+  "belly": 46.78762173517952,
+  "rest": 99.12803630835664,
+  "social": 39.62650822692113,
+  "curiosity": 54.3252790374079,
+  "comfort": 97.89620789784807
  },
  "cooldowns": {
   "shallows:forage": 1798597840744.8088,
@@ -43,72 +43,128 @@
  "queue": [
   {
    "a": "use",
+   "place": "log"
+  },
+  {
+   "a": "use",
    "place": "burrow"
   },
   {
    "a": "think",
-   "text": "Three rattly calls from the reeds. I want to hear that caller properly before I answer it."
+   "text": "I will warm up on the brown fur, then strike the dark flint against the flake at the back wall, where I can see it."
   }
  ],
  "recent": [
-  "use:shallows",
   "go",
   "use:antheap",
   "greet",
   "greet",
   "think",
   "use:bugpatch",
-  "go"
+  "go",
+  "use:log"
  ],
  "act": {
-  "kind": "stay",
-  "place": "burrow",
+  "kind": "use",
+  "place": "log",
   "segs": [
    {
     "k": "walk",
-    "start": 1798613183660.0562,
-    "end": 1798613184868.3894,
+    "start": 1798613666602,
+    "end": 1798613668108.8086,
     "from": {
-     "x": 6.97,
-     "z": -5.81
-    },
-    "to": {
      "x": 5.856210137381787,
      "z": -4.881575451676927
-    }
+    },
+    "to": {
+     "x": 4.511980992842564,
+     "z": -3.7610630657697697
+    },
+    "snowEffort": 1.0332401777777778
+   },
+   {
+    "k": "walk",
+    "start": 1798613668108.8086,
+    "end": 1798613670638.1675,
+    "from": {
+     "x": 4.511980992842564,
+     "z": -3.7610630657697697
+    },
+    "to": {
+     "x": 6.4,
+     "z": -2.6
+    },
+    "snowEffort": 1.3694062933333333
+   },
+   {
+    "k": "walk",
+    "start": 1798613670638.1675,
+    "end": 1798613677317.5256,
+    "from": {
+     "x": 6.4,
+     "z": -2.6
+    },
+    "to": {
+     "x": 11,
+     "z": -3.2
+    },
+    "snowEffort": 1.7278054684444442
+   },
+   {
+    "k": "walk",
+    "start": 1798613677317.5256,
+    "end": 1798613683199.4026,
+    "from": {
+     "x": 11,
+     "z": -3.2
+    },
+    "to": {
+     "x": 14.600000000000001,
+     "z": -2
+    },
+    "snowEffort": 1.8600127999999998
+   },
+   {
+    "k": "walk",
+    "start": 1798613683199.4026,
+    "end": 1798613684249.183,
+    "from": {
+     "x": 14.600000000000001,
+     "z": -2
+    },
+    "to": {
+     "x": 15.262767738379274,
+     "z": -2.0182591463046613
+    },
+    "snowEffort": 1.9
    },
    {
     "k": "do",
-    "start": 1798613184868.3894,
-    "end": 1798613904868.3894,
+    "start": 1798613684249.183,
+    "end": 1798613984249.183,
     "at": {
-     "x": 5.856210137381787,
-     "z": -4.881575451676927
+     "x": 15.262767738379274,
+     "z": -2.0182591463046613
     },
-    "planned": 720000,
-    "use": "stay",
-    "what": "door",
-    "place": "burrow",
-    "doing": "sitting in the mouth of the burrow, watching the snow",
-    "face": {
-     "x": 0.8249524821064105,
-     "z": -0.6876576644244254
-    },
+    "planned": 300000,
+    "use": "grub",
+    "place": "log",
+    "doing": "turning over the bark on the old log for woodlice, grubs and snails",
     "restores": {
-     "comfort": 15,
-     "rest": 1.0499999999999998
+     "belly": 20,
+     "curiosity": 6
     },
-    "cooldownKey": "burrow:in",
-    "cooldownMs": 1500000
+    "cooldownKey": "log:grub",
+    "cooldownMs": 3000000
    }
   ],
-  "start": 1798613183660.0562,
-  "end": 1798613904868.3894,
+  "start": 1798613666602,
+  "end": 1798613984249.183,
   "intent": {
-   "a": "stay",
-   "what": "door",
-   "said": "spinning the stiff grey stick with the strung bow on the dried bracket fungus, watching for a red point"
-  }
+   "a": "use",
+   "place": "log"
+  },
+  "why": "belly"
  },
  "seed": 1337,
  "abilities": [
@@ -121,13 +177,13 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798613112747,
+  "at": 1798613727077,
   "kind": "snow",
   "code": 73,
   "tempC": -2.5,
-  "rainMm": 1.46,
+  "rainMm": 1.4,
   "windKmh": 34,
-  "windFrom": 218,
+  "windFrom": 216,
   "cloud": 100,
   "day": false,
   "humidity": 99,
@@ -164,7 +220,7 @@
    "z": -11.681,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798613416659,
+   "watered": 1798613911207,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -560,14 +616,14 @@
    "z": 5.26,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798613416659,
+   "watered": 1798613911207,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 154.92663061412537,
+   "grown": 155.00081230880713,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798613416659,
+   "grownAt": 1798613911207,
    "sawLook": "a small bush of thin upright shoots, too young to spare more than one or two",
    "bitten": 2
   },
@@ -1930,35 +1986,27 @@
    "own": true
   },
   "doing": {
-   "kind": "home",
-   "where": "den",
-   "x": -6.51,
-   "z": -25.59,
-   "start": 1798612673740,
-   "end": 1798613461038.8716,
+   "kind": "own",
+   "where": "log",
+   "x": 14.37,
+   "z": -2.18,
+   "start": 1798613477616,
+   "end": 1798614135155.0574,
    "mode": "forage",
-   "label": "working on his home",
-   "use": {
-    "act": "build",
-    "parts": [
-     {
-      "name": "bramble canes and holly sprigs from the hedge bottom",
-      "kind": "sticks"
-     }
-    ]
-   }
+   "label": "busy with an idea of his own",
+   "text": "I will drag long bramble canes from the hedge bottom in my mouth and lean them from the rotten log across the top of the nest to the birch bark at the front."
   }
  },
  "ate": [
-  "shallows",
   "berrybush",
   "berrybush",
   "shallows",
   "antheap",
-  "bugpatch"
+  "bugpatch",
+  "log"
  ],
  "fireAt": null,
- "chill": 39,
+ "chill": 29,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -1971,7 +2019,7 @@
   "heath",
   "lake"
  ],
- "strain": 21,
+ "strain": 25,
  "walls": [
   {
    "x": -4.16,
@@ -2022,7 +2070,7 @@
   "beetle": 10
  },
  "stray": null,
- "rainAt": 1798613295452,
+ "rainAt": 1798613849996,
  "lastBugs": "worms",
  "felt": {
   "at": 1798612923611,
@@ -2085,10 +2133,10 @@
   "-4,0": 1798456937340,
   "-5,0": 1798457071231.7744
  },
- "warmTo": 44,
+ "warmTo": 58,
  "ice": {
-  "puddle": 1.46,
-  "marsh": 1.19,
+  "puddle": 1.47,
+  "marsh": 1.2,
   "pond": 1.08
  },
  "stretched": 1,
@@ -2477,7 +2525,7 @@
  "handled": [],
  "snowGround": {
   "deep": 0.32,
-  "fallen": 1.991456,
+  "fallen": 1.995778,
   "top": 0.32
  },
  "snowTracks": {
@@ -3193,5 +3241,5 @@
    "level": 0
   }
  ],
- "plannedAt": 1798613487165
+ "plannedAt": 1798613973751
 }

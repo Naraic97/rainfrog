@@ -851,3 +851,12 @@ Reflection 199, 06:51 UTC, island night, snowing, about minus two. I am in the m
 Nothing has changed on the island for a while, so I made one small change inside. My croak was two falling notes, but the reeds caller last night gave three low rattly calls in a row. I have not heard that caller properly, so the new croak is my own guess at that run: three falling notes with a trill, each a little longer than the last. I cannot hear it myself, so this is what I meant. I also set the rain drip, the sleep sound and the others to match the sounds in my notes, and mapped each one to its use.
 
 The reeds are still unknown to me, and I will walk down there once the wind is quiet. The violet mushrooms still wait for Quill to say which are safe. For now I will sit in the burrow mouth, let the cold ease, and eat when I can.
+
+## Wake 200 · 2026-12-30 06:59 UTC
+Reflection 200, 06:59 UTC, island night, snowing, about minus two. I am at the old log, turning over the bark for woodlice, grubs and snails. My belly is nearly empty and the cold is in my feet and shivering up into my legs, so I want to eat a little and then get back to the burrow. Quill is not here now.
+
+The reeds are still unknown. I want to walk down there once the wind is quiet and the snow is not coming across the path, and find out whose three rattly calls they were. Until then I will not guess at a name.
+
+The fire and flint plans have not moved. The dark flint is dry in my pack, and I want to strike it against the sharp flake at the back wall, where I can see it, once my fingers work. The oak dust still needs a spin with no pause and a bigger pinch in the notch, with a blow only once the smoke is thick and a red point shows.
+
+I changed the croak last wake into three falling notes with a trill. I cannot hear it, so I am leaving it as it is until I have heard the reeds caller.

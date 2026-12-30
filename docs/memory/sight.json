@@ -1,28 +1,28 @@
 {
-  "at": 1798613296390,
-  "x": 5.86,
-  "z": -4.88,
-  "yaw": -0.88,
-  "near": "the burrow",
+  "at": 1798613806459,
+  "x": 15.26,
+  "z": -2.02,
+  "yaw": -2.64,
+  "near": "the old log",
   "inCafe": false,
   "views": {
-    "ahead": "The sky is dark blue with many small white dots, which look like falling snow. On the left is a pile of grey rocks with snow on top, and a row of pine trees stands behind them. A snowy path runs toward a small round mound with a dark round opening, and a low building with a lit sign sits on the right.",
-    "to your right": "A large brown rock wall fills the top of the picture. A rounded brown lump sits in the lower right, in front of a flat ledge with a thin stick lying on it. On the far left, a small building shows faintly through a pale, see-through edge.",
-    "behind you": "Brown cave-like walls curve around the scene. A clear glass ball holding a tiny green tree sits on the left, and a pale white egg-shaped stone rests in the middle. A large patch of orange-brown leaves covers the ground, and a red-brown jar stands on the right beside a pile of pale white sticks.",
-    "to your left": "A brown rock wall rises on the left and centre. A flat, smooth grey stone lies in the lower middle, and a pile of pale white sticks sits on the left edge. Through a gap on the right you can see grey rocks and a snowy scene."
+    "ahead": "Snow covers the ground, and a long brown bank with green patches on its top sits in the middle of the view. A spiky brown ball fills the left edge close by. Behind them are small evergreen and bare trees, a few small huts, and a snowy green hill on the left under a dark blue night sky with white snowflakes.",
+    "to your right": "A large bare tree trunk stands close on the right, with thin branches reaching up out of the picture. In the middle distance is a round, dark green snowy bush beside a reddish-brown trunk. Pale thin grass and bare sticks poke up on the left, and a darker grey mound fills the bottom of the picture.",
+    "behind you": "A bare brown tree with thin branches stands in the middle, and its dark trunk is close to the ground. Rolling snowy hills fill the background under a dark blue sky with snowflakes. A tall tree trunk is at the far left edge, and a small green bush sits far off on the right.",
+    "to your left": "A spiky, cream-and-brown creature sits close on the right, facing left. The foreground is a wide snowy slope with little snow-covered sticks. In the distance are small evergreen trees and a brown hut with a light in it, and a green-and-white hill shows at the far right edge."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "Most of the picture is bare, smooth snow. Two mounds of green, snow-dusted bushes sit in the middle and upper middle, and a dark tree trunk stands at the top left. Thin red sticks poke up near the top, and a pale rounded edge of something sits at the far left. I cannot clearly make out a flat stone in this view."
+      "text": "This is close snow ground with two snow-dusted green mounds, one in the middle and one to the upper right. A tall tree trunk and a snowy evergreen with red specks stand at the top left, and a pale post is at the top edge. A cluster of dark bare sticks lies on the right, and a flat grey dip sits at the left edge."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "Nearly the whole picture is flat, grey-white snow. A small green-and-snow bush sits in the upper middle, and a grey stone block with a wooden top stands at the far left. A tiny pale bump lies near the centre of the snow, but it is too small to make out clearly."
+      "text": "Mostly snow fills the picture. A small pale bump lies in the lower middle. A green-and-snow mound sits in the centre, and a grey wooden-framed stand with a small warm light is at the top left. Bare pale and brown tree trunks stand in the background under a dark sky."
     }
   ]
 }

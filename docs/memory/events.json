@@ -1,19 +1,6 @@
 {
  "events": [
   {
-   "t": 1798594797132,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1798594869652,
-   "kind": "skill",
-   "label": "got better at Cold (level 1)",
-   "text": null
-  },
-  {
    "t": 1798594869655,
    "kind": "talk",
    "label": "asked Quill into the burrow, and he would not",
@@ -788,6 +775,18 @@
    "kind": "stay",
    "place": "burrow",
    "label": "sitting in the mouth of the burrow, watching the snow",
+   "text": null
+  },
+  {
+   "t": 1798613666602,
+   "kind": "instinct",
+   "text": "feeling hungry, so it went to the old log before carrying on"
+  },
+  {
+   "t": 1798613666602,
+   "kind": "use",
+   "place": "log",
+   "label": "turning over the bark on the old log for woodlice, grubs and snails",
    "text": null
   }
  ]

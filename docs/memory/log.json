@@ -7041,5 +7041,49 @@
   "lookedUp": [],
   "interests": [],
   "unlocked": []
+ },
+ {
+  "n": 200,
+  "at": "2026-12-30T06:59:23.780Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 36499,
+   "o": 2277
+  },
+  "seconds": 9,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Magnolia acuminata",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [
+   "interests: only 12 are kept"
+  ],
+  "name": "Mizzle",
+  "journal": "Reflection 200, 06:59 UTC, island night, snowing, about minus two. I am at the old log, turning over the bark for woodlice, grubs and snails. My belly is nearly empty and the cold is in my feet and shivering up into my legs, so I want to eat a little and then get back to the burrow. Quill is not here now.\n\nThe reeds are still unknown. I want to walk down there once the wind is quiet and the snow is not coming across the path, and find out whose three rattly calls they were. Until then I will not guess at a name.\n\nThe fire and flint plans have not moved. The dark flint is dry in my pack, and I want to strike it against the sharp flake at the back wall, where I can see it, once my fingers work. The oak dust still needs a spin with no pause and a bigger pinch in the notch, with a blow only once the smoke is thick and a red point shows.\n\nI changed the croak last wake into three falling notes with a trill. I cannot hear it, so I am leaving it as it is until I have heard the reeds caller.",
+  "plan": [
+   "use log",
+   "use burrow",
+   "think: I will warm up on the brown fur, then strike the dark flint against the flake at the back wall, where I can see it."
+  ],
+  "lookedUp": [],
+  "interests": [
+   "friction fire",
+   "flint for sparks",
+   "croak from the reeds",
+   "Quill and the fire by the deep wood",
+   "violet mushrooms",
+   "Warmth",
+   "Cold",
+   "hedgehogs",
+   "Snow",
+   "higher ground to the west",
+   "maps",
+   "wood ash"
+  ],
+  "unlocked": []
  }
 ]
