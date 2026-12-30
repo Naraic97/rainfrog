@@ -94,5 +94,29 @@
   "kind": "feeling",
   "label": "began to shiver",
   "text": "Even in here. It comes in at the door and up out of the floor."
+ },
+ {
+  "t": 1798599563359,
+  "kind": "feeling",
+  "label": "began to shiver",
+  "text": "It is in his feet and working upward."
+ },
+ {
+  "t": 1798599563359,
+  "kind": "feeling",
+  "label": "was shivering before he got home",
+  "text": "You were warm when you left home, and about 7 minutes later you were shivering, still out."
+ },
+ {
+  "t": 1798601393751,
+  "kind": "make",
+  "label": "tried to strike the dark flint against the sharp flint flake at the back wall of the burrow, to see whether a spark comes and stays alight in the dust",
+  "text": "A dull quick glint now and then, just where they met and gone as soon as it came, and a smell like hot dust. Nothing fell from it, and nothing near it was even warm."
+ },
+ {
+  "t": 1798602129052,
+  "kind": "make",
+  "label": "tried striking the dark flint against the sharp flake at the back wall, watching for a spark",
+  "text": "A dull quick glint now and then, just where they met and gone as soon as it came, and a smell like hot dust. Nothing fell from it, and nothing near it was even warm."
  }
 ]

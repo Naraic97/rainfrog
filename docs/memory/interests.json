@@ -7,13 +7,9 @@
    "why": "the spin still has no red point that holds; it needs no pause and more dust",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 197,
-   "mentions": 64,
+   "last": 198,
+   "mentions": 65,
    "history": [
-    [
-     158,
-     3
-    ],
     [
      159,
      2
@@ -169,6 +165,10 @@
     [
      197,
      3
+    ],
+    [
+     198,
+     3
     ]
    ]
   },
@@ -176,11 +176,11 @@
    "key": "flint for sparks",
    "name": "flint for sparks",
    "strength": 3,
-   "why": "the dark flint is harder than my chips and may strike where they did not; I will try it at the back wall",
+   "why": "the dark flint is harder than my chips; I still have not struck it where I can see it",
    "first": 191,
    "firstAt": "2026-12-29 18:55 UTC",
-   "last": 197,
-   "mentions": 7,
+   "last": 198,
+   "mentions": 8,
    "history": [
     [
      191,
@@ -209,6 +209,10 @@
     [
      197,
      3
+    ],
+    [
+     198,
+     3
     ]
    ]
   },
@@ -216,11 +220,11 @@
    "key": "croak from the reeds",
    "name": "croak from the reeds",
    "strength": 3,
-   "why": "three rattly calls last night, and the reeds are quiet now; I want to know whose they were",
+   "why": "three rattly calls from the reeds last night; I want to know whose they were",
    "first": 194,
    "firstAt": "2026-12-29 22:57 UTC",
-   "last": 197,
-   "mentions": 4,
+   "last": 198,
+   "mentions": 5,
    "history": [
     [
      194,
@@ -236,6 +240,10 @@
     ],
     [
      197,
+     3
+    ],
+    [
+     198,
      3
     ]
    ]
@@ -332,11 +340,11 @@
    "key": "quill and the fire by the deep wood",
    "name": "Quill and the fire by the deep wood",
    "strength": 2,
-   "why": "a friend I want to ask about his fire and the violet mushrooms",
+   "why": "a friend with a fire of his own; I want to ask about it",
    "first": 183,
    "firstAt": "2026-12-29 00:49 UTC",
-   "last": 197,
-   "mentions": 15,
+   "last": 198,
+   "mentions": 16,
    "history": [
     [
      183,
@@ -397,6 +405,10 @@
     [
      197,
      2
+    ],
+    [
+     198,
+     2
     ]
    ]
   },
@@ -407,13 +419,9 @@
    "why": "Quill is the one to ask which are safe",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 197,
-   "mentions": 71,
+   "last": 198,
+   "mentions": 72,
    "history": [
-    [
-     149,
-     2
-    ],
     [
      150,
      2
@@ -569,6 +577,10 @@
     [
      197,
      2
+    ],
+    [
+     198,
+     2
     ]
    ]
   },
@@ -579,8 +591,8 @@
    "why": "the brown fur keeps the cold off my belly when it is dry",
    "first": 184,
    "firstAt": "2026-12-29 04:50 UTC",
-   "last": 197,
-   "mentions": 14,
+   "last": 198,
+   "mentions": 15,
    "history": [
     [
      184,
@@ -637,6 +649,10 @@
     [
      197,
      2
+    ],
+    [
+     198,
+     2
     ]
    ]
   },
@@ -644,11 +660,11 @@
    "key": "cold",
    "name": "Cold",
    "strength": 2,
-   "why": "it sends me back to the burrow, and my hands do not work well in it",
+   "why": "it sends me back to the burrow, and my hands do not work in it",
    "first": 187,
    "firstAt": "2026-12-29 10:52 UTC",
-   "last": 197,
-   "mentions": 10,
+   "last": 198,
+   "mentions": 11,
    "history": [
     [
      187,
@@ -689,6 +705,10 @@
     [
      197,
      2
+    ],
+    [
+     198,
+     2
     ]
    ]
   },
@@ -699,8 +719,8 @@
    "why": "I want to see the whole island from a bigger hill",
    "first": 171,
    "firstAt": "2026-12-28 06:46 UTC",
-   "last": 196,
-   "mentions": 26,
+   "last": 198,
+   "mentions": 27,
    "history": [
     [
      171,
@@ -805,6 +825,10 @@
     [
      196,
      2
+    ],
+    [
+     198,
+     2
     ]
    ]
   },
@@ -815,8 +839,8 @@
    "why": "the snow has been falling for days and has made the island strange",
    "first": 195,
    "firstAt": "2026-12-30 02:14 UTC",
-   "last": 196,
-   "mentions": 2,
+   "last": 198,
+   "mentions": 3,
    "history": [
     [
      195,
@@ -824,6 +848,182 @@
     ],
     [
      196,
+     2
+    ],
+    [
+     198,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "hedgehogs",
+   "name": "hedgehogs",
+   "strength": 2,
+   "why": "Quill is here in the burrow with me; I want to know how they live in the dark",
+   "first": 53,
+   "firstAt": "2026-12-21 04:02 UTC",
+   "last": 198,
+   "mentions": 124,
+   "history": [
+    [
+     148,
+     2
+    ],
+    [
+     149,
+     2
+    ],
+    [
+     150,
+     2
+    ],
+    [
+     151,
+     2
+    ],
+    [
+     153,
+     2
+    ],
+    [
+     154,
+     1
+    ],
+    [
+     156,
+     1
+    ],
+    [
+     157,
+     1
+    ],
+    [
+     158,
+     1
+    ],
+    [
+     159,
+     1
+    ],
+    [
+     161,
+     1
+    ],
+    [
+     164,
+     1
+    ],
+    [
+     165,
+     1
+    ],
+    [
+     166,
+     1
+    ],
+    [
+     167,
+     1
+    ],
+    [
+     168,
+     1
+    ],
+    [
+     169,
+     1
+    ],
+    [
+     170,
+     2
+    ],
+    [
+     171,
+     2
+    ],
+    [
+     172,
+     2
+    ],
+    [
+     173,
+     3
+    ],
+    [
+     175,
+     3
+    ],
+    [
+     176,
+     3
+    ],
+    [
+     177,
+     2
+    ],
+    [
+     178,
+     2
+    ],
+    [
+     179,
+     1
+    ],
+    [
+     180,
+     1
+    ],
+    [
+     181,
+     1
+    ],
+    [
+     182,
+     1
+    ],
+    [
+     184,
+     1
+    ],
+    [
+     185,
+     1
+    ],
+    [
+     186,
+     1
+    ],
+    [
+     187,
+     1
+    ],
+    [
+     188,
+     1
+    ],
+    [
+     189,
+     1
+    ],
+    [
+     190,
+     1
+    ],
+    [
+     192,
+     1
+    ],
+    [
+     193,
+     1
+    ],
+    [
+     194,
+     1
+    ],
+    [
+     198,
      2
     ]
    ]
@@ -3479,8 +3679,8 @@
    "why": "I can only draw the island from places I have walked to",
    "first": 158,
    "firstAt": "2026-12-27 10:40 UTC",
-   "last": 194,
-   "mentions": 27,
+   "last": 198,
+   "mentions": 28,
    "history": [
     [
      158,
@@ -3589,6 +3789,10 @@
     [
      194,
      1
+    ],
+    [
+     198,
+     1
     ]
    ]
   },
@@ -3599,8 +3803,8 @@
    "why": "its minerals may be worth keeping, but wet ash soaks into clay",
    "first": 160,
    "firstAt": "2026-12-27 16:42 UTC",
-   "last": 194,
-   "mentions": 27,
+   "last": 198,
+   "mentions": 28,
    "history": [
     [
      160,
@@ -3709,177 +3913,9 @@
     [
      194,
      1
-    ]
-   ]
-  },
-  {
-   "key": "hedgehogs",
-   "name": "hedgehogs",
-   "strength": 1,
-   "why": "good company; I still want to know how they live in the dark",
-   "first": 53,
-   "firstAt": "2026-12-21 04:02 UTC",
-   "last": 194,
-   "mentions": 123,
-   "history": [
-    [
-     147,
-     2
     ],
     [
-     148,
-     2
-    ],
-    [
-     149,
-     2
-    ],
-    [
-     150,
-     2
-    ],
-    [
-     151,
-     2
-    ],
-    [
-     153,
-     2
-    ],
-    [
-     154,
-     1
-    ],
-    [
-     156,
-     1
-    ],
-    [
-     157,
-     1
-    ],
-    [
-     158,
-     1
-    ],
-    [
-     159,
-     1
-    ],
-    [
-     161,
-     1
-    ],
-    [
-     164,
-     1
-    ],
-    [
-     165,
-     1
-    ],
-    [
-     166,
-     1
-    ],
-    [
-     167,
-     1
-    ],
-    [
-     168,
-     1
-    ],
-    [
-     169,
-     1
-    ],
-    [
-     170,
-     2
-    ],
-    [
-     171,
-     2
-    ],
-    [
-     172,
-     2
-    ],
-    [
-     173,
-     3
-    ],
-    [
-     175,
-     3
-    ],
-    [
-     176,
-     3
-    ],
-    [
-     177,
-     2
-    ],
-    [
-     178,
-     2
-    ],
-    [
-     179,
-     1
-    ],
-    [
-     180,
-     1
-    ],
-    [
-     181,
-     1
-    ],
-    [
-     182,
-     1
-    ],
-    [
-     184,
-     1
-    ],
-    [
-     185,
-     1
-    ],
-    [
-     186,
-     1
-    ],
-    [
-     187,
-     1
-    ],
-    [
-     188,
-     1
-    ],
-    [
-     189,
-     1
-    ],
-    [
-     190,
-     1
-    ],
-    [
-     192,
-     1
-    ],
-    [
-     193,
-     1
-    ],
-    [
-     194,
+     198,
      1
     ]
    ]
@@ -5757,17 +5793,22 @@
   {
    "text": "Walk down to the reeds while the wind is down and find out what has been croaking there.",
    "first": 194,
-   "last": 196
+   "last": 198
   },
   {
    "text": "Strike the fist-sized dark flint against the sharp flint flake, to see whether a spark comes.",
    "first": 191,
-   "last": 196
+   "last": 198
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
    "first": 185,
-   "last": 196
+   "last": 198
+  },
+  {
+   "text": "Ask Quill how hedgehogs get about and find food in the dark.",
+   "first": 198,
+   "last": 198
   }
  ],
  "pastWants": [

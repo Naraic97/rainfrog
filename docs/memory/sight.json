@@ -1,28 +1,28 @@
 {
-  "at": 1798599333397,
-  "x": 10.83,
-  "z": 6.19,
-  "yaw": 1.05,
-  "near": "the berry bush",
+  "at": 1798606582701,
+  "x": 7.22,
+  "z": -6.02,
+  "yaw": -0.59,
+  "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "A large round green bush with snow on its top stands in front of you, with red berries and a few purple berries on it. Two bare, thin trees and a low snowy hill sit behind it under a pale grey-green sky. The ground in the foreground is plain white snow.",
-    "to your right": "To your right there is a low snowy hill with bare, pale-trunked trees on it. Small cone-shaped evergreens with snow on their tops stand among them, and a few green bushes sit at the bottom of the slope. A grey, flat-topped shape fills the bottom edge of the picture.",
-    "behind you": "Behind you, a tall willow with long drooping green branches stands beside a small house with a brown roof. Snowy cone-shaped trees and bare trees are scattered around it. In the snow in front of you are flat, pale blue-grey round pads, and white flower-like shapes stand on thin stalks. A green hill with snow on top sits at the right edge, and a faint grey haze hangs in the sky.",
-    "to your left": "To your left is a big smooth snowy mound with a few white daisy-like flowers on thin green stems. Pale blue round pads and small oval marks lie in the snow at the bottom of the picture. Small evergreen trees and a green snowy hill are at the far left, and a few bare trees stand on the right. Most of the top of the picture is pale sky."
+    "ahead": "A round, spiky hedgehog figure stands on the left, facing the opening in the rock wall. Through the arch you can see a dark blue night sky with small white stars, and a snowy hill with a small brown hut and a bare tree. A flat grey stone lies under the hedgehog, and a pile of brown leaves fills the bottom of the picture.",
+    "to your right": "A smooth brown oval rock sits on the ground to the left, and a small pile of dark grey rocks lies near the front. A glass snow globe with a tiny green tree inside stands on a ledge at the right. A long brown log lies on the ledge beside it.",
+    "behind you": "A large pale egg-shaped object sits close on the right. A cream-coloured bowl and a dark cylinder rest on the ledge further back, and a glass dome is at the far left edge. The wall behind has thin dark drawings, and brown leaves fill the bottom of the picture.",
+    "to your left": "A red-brown clay vase with a round lid stands on the ledge in the middle. A brown log lies on the ledge to the right, and a pile of white sticks sits on the ground at the right. A grey tube lies across the brown leaves in the foreground."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "This is a close-up of snow with several low green bushes dusted with white. A thick grey-brown trunk and a pale grey pole stand near the top, with a bush bearing red dots behind them. Thin brown sticks poke up on the right and a few small white sprigs stand in the snow. Most of the lower half of the picture is empty, flat snow."
+      "text": "This is mostly snow, with a few green-tufted bushes dusted white and a dark tree trunk at the top left. A pale post stands near the top, and some thin brown twigs poke up at the right. The lower half of the picture is empty, flat snow."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "This is a close-up of snow with a row of pale blue-grey pads leading across the ground in a line, some with small ridges along their edges. A low grey bench-like shape with a wooden frame stands at the upper left. Green bushes and a few bare, thin trees with orange-brown trunks sit farther back, and a small pale mound lies at the right."
+      "text": "This is mostly snow, rising in a gentle hill toward the back. A small pale disc lies on the snow near the middle, and a few green-tufted bushes and a grey stone bench with a hanging lantern sit at the top left. Tall bare trunks stand along the back, under a dark blue sky."
     }
   ]
 }
