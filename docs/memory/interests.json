@@ -7,13 +7,9 @@
    "why": "the spin still has no red point that holds; it needs no pause and more dust",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 201,
-   "mentions": 67,
+   "last": 203,
+   "mentions": 68,
    "history": [
-    [
-     161,
-     2
-    ],
     [
      162,
      2
@@ -169,6 +165,10 @@
     [
      201,
      3
+    ],
+    [
+     203,
+     3
     ]
    ]
   },
@@ -176,11 +176,11 @@
    "key": "flint for sparks",
    "name": "flint for sparks",
    "strength": 3,
-   "why": "the dark flint is harder than my chips; I have not struck it where I can see it",
+   "why": "the dark flint is harder than my chips; I have struck it once and saw a glint, but no spark caught",
    "first": 191,
    "firstAt": "2026-12-29 18:55 UTC",
-   "last": 201,
-   "mentions": 10,
+   "last": 203,
+   "mentions": 11,
    "history": [
     [
      191,
@@ -221,6 +221,10 @@
     [
      201,
      3
+    ],
+    [
+     203,
+     3
     ]
    ]
   },
@@ -231,8 +235,8 @@
    "why": "three rattly calls came from the reeds, and I want to know whose they were",
    "first": 194,
    "firstAt": "2026-12-29 22:57 UTC",
-   "last": 201,
-   "mentions": 7,
+   "last": 203,
+   "mentions": 8,
    "history": [
     [
      194,
@@ -261,6 +265,10 @@
     [
      201,
      3
+    ],
+    [
+     203,
+     3
     ]
    ]
   },
@@ -268,14 +276,102 @@
    "key": "quill and company",
    "name": "Quill and company",
    "strength": 3,
-   "why": "he is my friend, and the burrow has been too quiet without him",
+   "why": "he is my friend, and the burrow is warmer and less quiet with him in it",
    "first": 201,
    "firstAt": "2026-12-30 08:59 UTC",
-   "last": 201,
-   "mentions": 1,
+   "last": 203,
+   "mentions": 2,
    "history": [
     [
      201,
+     3
+    ],
+    [
+     203,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "warmth",
+   "name": "Warmth",
+   "strength": 3,
+   "why": "the cold in my feet and belly is the main trouble now, and it comes from the wet fur and the damp floor",
+   "first": 184,
+   "firstAt": "2026-12-29 04:50 UTC",
+   "last": 203,
+   "mentions": 18,
+   "history": [
+    [
+     184,
+     2
+    ],
+    [
+     185,
+     2
+    ],
+    [
+     186,
+     2
+    ],
+    [
+     187,
+     2
+    ],
+    [
+     188,
+     2
+    ],
+    [
+     189,
+     2
+    ],
+    [
+     190,
+     2
+    ],
+    [
+     191,
+     2
+    ],
+    [
+     192,
+     2
+    ],
+    [
+     193,
+     2
+    ],
+    [
+     194,
+     2
+    ],
+    [
+     195,
+     2
+    ],
+    [
+     196,
+     2
+    ],
+    [
+     197,
+     2
+    ],
+    [
+     198,
+     2
+    ],
+    [
+     200,
+     2
+    ],
+    [
+     201,
+     2
+    ],
+    [
+     203,
      3
     ]
    ]
@@ -369,158 +465,14 @@
    ]
   },
   {
-   "key": "warmth",
-   "name": "Warmth",
-   "strength": 2,
-   "why": "the brown fur keeps the cold off my belly when it is dry",
-   "first": 184,
-   "firstAt": "2026-12-29 04:50 UTC",
-   "last": 201,
-   "mentions": 17,
-   "history": [
-    [
-     184,
-     2
-    ],
-    [
-     185,
-     2
-    ],
-    [
-     186,
-     2
-    ],
-    [
-     187,
-     2
-    ],
-    [
-     188,
-     2
-    ],
-    [
-     189,
-     2
-    ],
-    [
-     190,
-     2
-    ],
-    [
-     191,
-     2
-    ],
-    [
-     192,
-     2
-    ],
-    [
-     193,
-     2
-    ],
-    [
-     194,
-     2
-    ],
-    [
-     195,
-     2
-    ],
-    [
-     196,
-     2
-    ],
-    [
-     197,
-     2
-    ],
-    [
-     198,
-     2
-    ],
-    [
-     200,
-     2
-    ],
-    [
-     201,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "cold",
-   "name": "Cold",
-   "strength": 2,
-   "why": "it sends me back to the burrow, and my hands do not work in it",
-   "first": 187,
-   "firstAt": "2026-12-29 10:52 UTC",
-   "last": 201,
-   "mentions": 13,
-   "history": [
-    [
-     187,
-     2
-    ],
-    [
-     188,
-     2
-    ],
-    [
-     190,
-     2
-    ],
-    [
-     191,
-     2
-    ],
-    [
-     192,
-     2
-    ],
-    [
-     193,
-     2
-    ],
-    [
-     194,
-     2
-    ],
-    [
-     195,
-     2
-    ],
-    [
-     196,
-     2
-    ],
-    [
-     197,
-     2
-    ],
-    [
-     198,
-     2
-    ],
-    [
-     200,
-     2
-    ],
-    [
-     201,
-     2
-    ]
-   ]
-  },
-  {
    "key": "snow",
    "name": "Snow",
    "strength": 2,
-   "why": "the snow has made the island strange",
+   "why": "the snow has made the island strange, and it keeps me in",
    "first": 195,
    "firstAt": "2026-12-30 02:14 UTC",
-   "last": 201,
-   "mentions": 5,
+   "last": 203,
+   "mentions": 6,
    "history": [
     [
      195,
@@ -540,6 +492,10 @@
     ],
     [
      201,
+     2
+    ],
+    [
+     203,
      2
     ]
    ]
@@ -551,13 +507,9 @@
    "why": "Quill is one; I want to know how they find food in the dark",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 201,
-   "mentions": 126,
+   "last": 203,
+   "mentions": 127,
    "history": [
-    [
-     150,
-     2
-    ],
     [
      151,
      2
@@ -713,85 +665,9 @@
     [
      201,
      2
-    ]
-   ]
-  },
-  {
-   "key": "quill and the fire by the deep wood",
-   "name": "Quill and the fire by the deep wood",
-   "strength": 2,
-   "why": "a friend with a fire of his own; I want to ask about it",
-   "first": 183,
-   "firstAt": "2026-12-29 00:49 UTC",
-   "last": 200,
-   "mentions": 17,
-   "history": [
-    [
-     183,
-     3
     ],
     [
-     184,
-     3
-    ],
-    [
-     185,
-     4
-    ],
-    [
-     186,
-     4
-    ],
-    [
-     187,
-     4
-    ],
-    [
-     188,
-     4
-    ],
-    [
-     189,
-     3
-    ],
-    [
-     190,
-     3
-    ],
-    [
-     191,
-     3
-    ],
-    [
-     192,
-     3
-    ],
-    [
-     193,
-     3
-    ],
-    [
-     194,
-     3
-    ],
-    [
-     195,
-     3
-    ],
-    [
-     196,
-     2
-    ],
-    [
-     197,
-     2
-    ],
-    [
-     198,
-     2
-    ],
-    [
-     200,
+     203,
      2
     ]
    ]
@@ -803,13 +679,9 @@
    "why": "Quill is the one to ask which are safe",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 200,
-   "mentions": 73,
+   "last": 203,
+   "mentions": 74,
    "history": [
-    [
-     151,
-     2
-    ],
     [
      153,
      2
@@ -965,6 +837,10 @@
     [
      200,
      2
+    ],
+    [
+     203,
+     2
     ]
    ]
   },
@@ -975,8 +851,8 @@
    "why": "I want to see the whole island from a bigger hill",
    "first": 171,
    "firstAt": "2026-12-28 06:46 UTC",
-   "last": 200,
-   "mentions": 28,
+   "last": 203,
+   "mentions": 29,
    "history": [
     [
      171,
@@ -1080,6 +956,154 @@
     ],
     [
      196,
+     2
+    ],
+    [
+     198,
+     2
+    ],
+    [
+     200,
+     2
+    ],
+    [
+     203,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "cold",
+   "name": "Cold",
+   "strength": 2,
+   "why": "it sends me back to the burrow, and my hands do not work in it",
+   "first": 187,
+   "firstAt": "2026-12-29 10:52 UTC",
+   "last": 201,
+   "mentions": 13,
+   "history": [
+    [
+     187,
+     2
+    ],
+    [
+     188,
+     2
+    ],
+    [
+     190,
+     2
+    ],
+    [
+     191,
+     2
+    ],
+    [
+     192,
+     2
+    ],
+    [
+     193,
+     2
+    ],
+    [
+     194,
+     2
+    ],
+    [
+     195,
+     2
+    ],
+    [
+     196,
+     2
+    ],
+    [
+     197,
+     2
+    ],
+    [
+     198,
+     2
+    ],
+    [
+     200,
+     2
+    ],
+    [
+     201,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "quill and the fire by the deep wood",
+   "name": "Quill and the fire by the deep wood",
+   "strength": 2,
+   "why": "a friend with a fire of his own; I want to ask about it",
+   "first": 183,
+   "firstAt": "2026-12-29 00:49 UTC",
+   "last": 200,
+   "mentions": 17,
+   "history": [
+    [
+     183,
+     3
+    ],
+    [
+     184,
+     3
+    ],
+    [
+     185,
+     4
+    ],
+    [
+     186,
+     4
+    ],
+    [
+     187,
+     4
+    ],
+    [
+     188,
+     4
+    ],
+    [
+     189,
+     3
+    ],
+    [
+     190,
+     3
+    ],
+    [
+     191,
+     3
+    ],
+    [
+     192,
+     3
+    ],
+    [
+     193,
+     3
+    ],
+    [
+     194,
+     3
+    ],
+    [
+     195,
+     3
+    ],
+    [
+     196,
+     2
+    ],
+    [
+     197,
      2
     ],
     [
@@ -3743,8 +3767,8 @@
    "why": "I can only draw the island from places I have walked to",
    "first": 158,
    "firstAt": "2026-12-27 10:40 UTC",
-   "last": 200,
-   "mentions": 29,
+   "last": 203,
+   "mentions": 30,
    "history": [
     [
      158,
@@ -3861,6 +3885,10 @@
     [
      200,
      1
+    ],
+    [
+     203,
+     1
     ]
    ]
   },
@@ -3871,8 +3899,8 @@
    "why": "its minerals may be worth keeping, but wet ash soaks into clay",
    "first": 160,
    "firstAt": "2026-12-27 16:42 UTC",
-   "last": 200,
-   "mentions": 29,
+   "last": 203,
+   "mentions": 30,
    "history": [
     [
      160,
@@ -3988,6 +4016,10 @@
     ],
     [
      200,
+     1
+    ],
+    [
+     203,
      1
     ]
    ]
@@ -5865,22 +5897,22 @@
   {
    "text": "Walk down to the reeds while the wind is down and find out what has been croaking there.",
    "first": 194,
-   "last": 201
+   "last": 203
   },
   {
    "text": "Strike the fist-sized dark flint against the sharp flint flake, where I can see it, to see whether a spark comes.",
    "first": 191,
-   "last": 201
+   "last": 203
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
    "first": 185,
-   "last": 201
+   "last": 203
   },
   {
    "text": "Ask Quill how hedgehogs get about and find food in the dark.",
    "first": 198,
-   "last": 201
+   "last": 203
   }
  ],
  "pastWants": [

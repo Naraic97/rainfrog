@@ -1,28 +1,28 @@
 {
-  "at": 1798628218423,
-  "x": 8.07,
-  "z": -12.51,
-  "yaw": 2.49,
-  "near": "the pond shallows",
+  "at": 1798635438980,
+  "x": 15.49,
+  "z": 15.75,
+  "yaw": 0.06,
+  "near": "the ant heap",
   "inCafe": false,
   "views": {
-    "ahead": "A snowy field stretches out in front, with a few snow-dusted pine trees and round dark-green bushes standing at varying distances. Tall thin green poles stand near the middle and at the left edge, and a pale snowy bank rises behind them under a dark blue, speckled sky. A bare, grey-brown tree stands in the distance on the left.",
-    "to your right": "The ground to the right is a wide, flat grey-white disc with a grassy green rim. Two green posts stand in the foreground, one with a dark brown top, and several dark grey stones lie on the snow with small shadows. A small black shape sits on the disc a little way off, and a snowy green hill fills the right edge.",
-    "behind you": "A narrow path of pale snow runs ahead between banks, marked with round and oval footprint-like dents. On the left, a large rounded green mound is capped with snow, and on the right a dark-green bush sits near a small brown-roofed hut. Tall reed-like stalks with brown tops stand close in the foreground.",
-    "to your left": "Snowy ground covers most of the view, with two dark grey flat stones lying on it near the middle. Bare brown trees and snow-topped pines stand in a row in the background, and a pale grey shape looms faintly behind them. A tall reed with a brown tip is at the far left, and the ground at the bottom is shaded."
+    "ahead": "A snowy slope rises on the left, and a heap of dark, speckled bits sits on the white ground to the left. A tall bare tree with a pale trunk stands ahead, beside a small snowy green tree. Dark blue sky with many white dots fills the top, and a dark blue strip of water shows at the horizon.",
+    "to your right": "A bare, dark brown tree with a thick trunk stands in the middle of a snowy hill. A grey bare tree is on the right, and a small wooden hut with a snowy roof sits at the far right. Pale birch trunks stand on the left, with small green trees further back under a starry sky.",
+    "behind you": "Round footprints press into the snow in the foreground. A bare tree with reddish branches stands on a ridge on the right. In the distance on the left are dim huts and a grey shape that might be a hill or cloud, under a dark sky with falling snowflakes.",
+    "to your left": "Mostly sky and snow. The dark blue sky fills the top half, and a snowy slope curves across the middle. Small grass tufts line the faint horizon, and a dark speckled heap shows at the right edge."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "Mostly bare, pale snow fills the picture, with only a few low mounds of dark-green, snow-dusted plants. A thick tree trunk and a pale pole stand at the top, and a small cluster of thin brown sticks sits at the right edge. Part of a dark-edged pool or hollow shows at the far left."
+      "text": "Close up, the ground is mostly empty white snow. A dark tree trunk and a pale birch trunk are at the top left. Two snowy green bushes sit on the ground, and a ring of brown sticks lies at the right edge. A grey patch of shadowed ground is at the left edge."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "Mostly flat grey snow covers the ground, with a gentle snowy rise behind it. A low grey stone block with a wooden frame stands at the upper left, and two dark-green snow-dusted mounds sit on the slope. A few thin dry stems poke up, and a small pale dot lies on the snow near the middle."
+      "text": "Mostly flat white snow fills the picture. A grey stand with two posts sits at the upper left, next to a snowy green bush. Another snowy green bush is on the hill in the middle, and bare brown trunks stand at the top. A tiny grey bump lies near the centre, and a few snowflakes are falling."
     }
   ]
 }

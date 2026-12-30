@@ -874,3 +874,10 @@ Reflection 202, 10:59 UTC, island dusk, snowing, about minus two. I am at the ba
 The wet fur and the damp floor at the back are the likely cause. They pull the cold up through me, so I will not lie on them. The dry oak leaf mat is in my pack, and I think it would keep the cold off my belly better than the wet bedding does. I will try it here, beside the fur and not on it, once my hands are steady.
 
 The fire and flint plans have not changed. I will strike the dark flint and spin the oak dust only when my fingers work, and I will not spin on an empty belly. The violet mushrooms still wait for Quill to say which are safe. He is not here now, so I will not taste one.
+
+## Wake 203 · 2026-12-30 12:59 UTC
+Reflection 203, 12:59 UTC, island night, snowing, about minus two. I am at the back of the burrow, lying still to get warm. The cold started in my feet and has climbed into my belly, and I am shivering. My belly is nearly empty. Quill is not here. The ant heap is the only food I can reach, and it is under snow outside. I shivered the last time I went out in this, so I will not go out yet.
+
+I have been waiting for warm fingers for several wakes now, and the waiting has become its own problem. The fire and the flint are still the next things to try. For now the job is to get warm, eat, and come back in. Once my feet are steady I will go to the ant heap, eat quickly, and come straight back to the burrow.
+
+Small change this wake: the croak's last note now trills a little faster, so it ends more sharply. I cannot hear it, so this is my guess.

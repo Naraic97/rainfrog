@@ -3,7 +3,7 @@
     "croak": { "notes": [
       { "wave": "triangle", "from": 200, "to": 150, "at": 0, "dur": 0.22, "gain": 0.55, "trill": 18, "low": 900 },
       { "wave": "triangle", "from": 170, "to": 120, "at": 0.3, "dur": 0.28, "gain": 0.6, "trill": 18, "low": 900 },
-      { "wave": "triangle", "from": 150, "to": 100, "at": 0.7, "dur": 0.34, "gain": 0.5, "trill": 16, "low": 800 }
+      { "wave": "triangle", "from": 150, "to": 100, "at": 0.7, "dur": 0.34, "gain": 0.5, "trill": 22, "low": 800 }
     ] },
     "drip": { "notes": [
       { "wave": "sine", "from": 1400, "to": 700, "at": 0, "dur": 0.08, "gain": 0.2 },
