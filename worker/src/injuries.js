@@ -53,23 +53,39 @@ export function hurtStep(sim, m, now, rnd = Math.random) {
     if (ice || (blown && far)) { const n = mishap(o, now, rnd, dt * (ice && far ? 0.5 : 0.25), { part: 'leg', kind: 'wrench', deep: 0.12, by: ice ? 'the ice' : 'the wind' }); if (n) o = say(n, now, 'went over and wrenched his leg', ice ? 'The ground was ice and his feet went two ways at once.' : 'The wind took him just as he stepped.'); }
   }
   const list = hurtsOf(o); if (!list.length) return { sim: s, m: o };
-  const n = s.needs || {}, tough = ((m.body || {}).tough || 0), lying = p.sleeping || p.mode === 'nap', still = lying || ['sit', 'think', 'bench', 'readbook'].includes(p.mode), washed = ['soak', 'swim'].includes(p.mode);
+  // pose() deliberately renders an awake lie as sit, and exposes the actual posture in stay.
+  const n = s.needs || {}, tough = ((m.body || {}).tough || 0), lying = p.sleeping || p.mode === 'nap' || p.stay === 'lie', still = lying || ['sit', 'think', 'bench', 'readbook'].includes(p.mode), washed = ['soak', 'swim'].includes(p.mode);
+  const shelteredRest = lying && (life.inHome(p) || life.inCafe(p, 0));
   const fed = Number(n.belly) < 25 ? 0.55 : 1, warm = Number(m.warm) < 30 ? 0.7 : 1;
   let healed = [];
   const next = list.map((h0) => {
     let h = { ...h0 }; if (h.wrap && now >= h.wrap.until) h = { ...h, wrap: null };
     if (isOpen(h)) {
       const age = (now - h.at) / H, open = h.wrap ? 0.25 : 1;
-      let d = h.dirt || 0; if (washed) d -= dt * 90; else if (h.deep > 0.12 && age < 48) d += dt * open * (DIRTY.includes(p.mode) ? 14 : lying ? 0.4 : 1.8); if (age >= 48 || h.wrap) d -= dt * 2.4;
+      let d = h.dirt || 0;
+      if (washed) d -= dt * 90;
+      else if (h.deep > 0.12 && age < 48 && !shelteredRest) d += dt * open * (DIRTY.includes(p.mode) ? 14 : lying ? 0.4 : 1.8);
+      // Quiet sheltered rest and a nearly closed cut allow irritation to subside naturally.
+      // Washing and covering remain much more useful than merely waiting.
+      if (age >= 48 || h.wrap || shelteredRest || h.deep <= 0.12) d -= dt * 2.4;
       // Keep the fractional progress across the live minute (or quicker) alarm ticks.
       h.dirt = clamp(d, 0, 100);
     }
     const wrap = h.wrap ? 1 + 0.5 * h.wrap.good : 1, rest = lying ? 1.9 : still ? 1.2 : h.part === 'leg' && p.mode === 'walk' ? 0.6 : 0.9;
-    h.deep = Math.max(0, h.deep - dt * 0.02 * rest * wrap * fed * warm * (1 + 0.3 * tough) * (isHot(h) ? 0.35 : 1) * (h.kind === 'sting' ? 3.2 : 1));
+    // Small cuts and grazes inconvenience rather than halt a whole day. Scale smoothly from
+    // the original severity so a serious wound does not suddenly gain a minor-wound bonus.
+    const minor = ['cut', 'graze'].includes(h.kind) ? clamp((0.45 - (h.worst ?? h.deep)) / 0.25) : 0;
+    const hot = isHot(h) ? 0.35 + 0.35 * minor : 1;
+    h.deep = Math.max(0, h.deep - dt * 0.02 * (1 + 0.9 * minor) * rest * wrap * fed * warm * (1 + 0.3 * tough) * hot * (h.kind === 'sting' ? 3.2 : 1));
     return h;
   }).filter((h) => { if (h.deep > 0.02) return true; healed.push(h); return false; });
   // it gets hot and sore if dirt has got into it, once, and he feels that
-  for (const h of next) { const was = list.find((x) => x.id === h.id); if (isHot(h) && !isHot(was) && !h.told) { h.told = true; o = say(o, now, `${nameOf(h)} has gone hot and tight`, 'It was getting better, and now it is not.'); } }
+  for (const h of next) {
+    const was = list.find((x) => x.id === h.id);
+    if (isHot(h) && !isHot(was) && !h.told) { h.told = true; o = say(o, now, `${nameOf(h)} has gone hot and tight`, 'The skin around it feels hotter and more sore.'); }
+    if (isHot(was) && !isHot(h) && !h.cooledTold) { h.cooledTold = true; o = say(o, now, `${nameOf(h)} has cooled`, 'The heat and throbbing have eased. It is still tender.'); }
+    if (h.part === 'hand' && was.deep >= 0.18 && h.deep < 0.18) o = say(o, now, `${nameOf(h)} is less stiff`, 'He can close his fingers more easily now, though the skin is still tender.');
+  }
   for (const h of healed) {
     o = say(o, now, `${nameOf(h)} has healed`, h.worst >= 0.68 && isOpen(h) ? 'There is a pale line where it was. It does not go away.' : null);
     if (h.worst >= 0.68 && isOpen(h)) o = { ...o, scars: [...(o.scars || []), { part: h.part, side: h.side, by: h.by, at: h.at }].slice(-4) };
@@ -117,8 +133,8 @@ export const settleWraps = (list, now) => list.map((h) => (h.wrap && !h.wrap.unt
 const feels = (h) => {
   const where = h.part === 'hand' || h.part === 'leg' ? `your ${h.side} ${h.part}` : `your ${h.part}`, d = h.deep;
   const it = h.kind === 'sting' ? `${where} is covered in small white lumps that burn and itch` : h.kind === 'wrench' ? `${where} is wrenched` : h.kind === 'bruise' ? `there is a bruise on ${where}` : `there is a ${h.kind} ${h.kind === 'gash' ? 'in' : 'on'} ${where}`;
-  const how = isHot(h) ? 'It is hot and tight and beats like a small heart, and it is not getting better' : d >= 0.6 ? 'It is bad. You feel it with every breath' : d >= 0.35 ? 'It hurts whenever you move it' : d >= 0.15 ? 'It is sore, and closing' : 'It is nearly gone';
-  const does = h.part === 'leg' && d >= 0.15 ? ', and you go slowly on it' : h.part === 'hand' && d >= 0.18 ? ', and you cannot grip hard with it' : '';
+  const how = isHot(h) ? `It is hot and tight and beats like a small heart${d < 0.15 ? ', though the wound itself has almost closed' : d < 0.35 ? ', though the wound is closing' : ''}` : d >= 0.6 ? 'It is bad. You feel it with every breath' : d >= 0.35 ? 'It hurts whenever you move it' : d >= 0.15 ? 'It is sore, and closing' : 'It is nearly gone';
+  const does = h.part === 'leg' && d >= 0.15 ? ', and you go slowly on it' : h.part === 'hand' ? d >= 0.18 ? ', and you cannot grip hard with it' : '. The injury itself does not prevent gentle gripping' : '';
   return `${it[0].toUpperCase()}${it.slice(1)}${h.by ? `, from ${h.by}` : ''}. ${how}${does}.${h.wrap ? ` There is ${h.wrap.name} on it.` : ''}`;
 };
 export function hurtLines(m) {
@@ -127,3 +143,4 @@ export function hurtLines(m) {
 const word = (h) => (isHot(h) ? 'hot and sore' : h.deep >= 0.6 ? 'bad' : h.deep >= 0.35 ? 'hurting' : h.deep >= 0.15 ? 'closing up' : 'nearly healed');
 const plainly = (h) => { const s = ['hand', 'leg'].includes(h.part) ? `${h.side} ${h.part}` : h.part, w = isOpen(h) || h.deep < 0.15 || h.deep >= 0.35 ? word(h) : 'easing'; return `${{ cut: `a cut on his ${s}`, gash: `a gash in his ${s}`, burn: `a burn on his ${s}`, graze: `a graze on his ${s}`, bruise: `a bruise on his ${s}`, sting: `a sting on his ${s}` }[h.kind] || `a wrenched ${s}`}, ${w}${h.wrap ? `, with ${h.wrap.name} on it` : ''}`; };
 export const hurtsPublic = (m) => ({ now: hurtsOf(m).map((h) => ({ part: h.part, side: h.side, kind: h.kind, by: h.by, text: plainly(h), word: isOpen(h) || h.deep < 0.15 || h.deep >= 0.35 ? word(h) : 'easing', open: isOpen(h) && !h.wrap && h.deep >= 0.3, wrap: h.wrap ? h.wrap.name : null })), limp: legHurt(m) >= 0.15 ? Math.round(legHurt(m) * 100) / 100 : 0, scars: (m.scars || []).map((s) => ({ part: s.part, side: s.side, by: s.by })) });
+
