@@ -53,7 +53,7 @@ export function step(needs, m, now, keep = 400) {
   const p = phaseOf(t, now);
   if (!p) return { m: { ...m, trip: { ...t, over: now }, events: [...m.events, { t: now, kind: 'make', label: t.good ? 'everything has gone back to being itself' : 'it is over, and everything is ordinary again', text: null }].slice(-keep), nextThinkAt: now }, needs };
   if (p.id === t.phase) return { m, needs };
-  const n = { ...needs }; if (!t.good && p.id === 'peak') { n.comfort = Math.max(5, n.comfort - 25); n.rest = Math.max(5, n.rest - 12); } if(p.id==='softening'&&Number.isFinite(n.rest)) n.rest=Math.max(5,n.rest-(t.good?4:7));
+  const n = { ...needs }; if (!t.good && p.id === 'peak') { n.comfort = Math.max(5, n.comfort - 25); n.rest = Math.max(5, n.rest - 12); } if(!t.good&&p.id==='softening'&&Number.isFinite(n.rest)) n.rest=Math.max(5,n.rest-7);
   return { m: { ...m, trip: { ...t, phase: p.id }, nextThinkAt: now, events: [...m.events, { t: now, kind: 'make', label: said(p, t)[0], text: null }].slice(-keep) }, needs: n };
 }
 export function lines(m, now) {
