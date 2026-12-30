@@ -56,6 +56,21 @@ export function roomBy(him, want, gap = 1.8, r = 0.5) {
   for (let k = 0; k <= 24; k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.262, x = him.x + Math.cos(a) * gap, z = him.z + Math.sin(a) * gap, s = pushOut(x, z, r), off = Math.hypot(s.x - x, s.z - z); if (off < 0.06) return { x, z }; if (!best || off < best.off) best = { x: s.x, z: s.z, off }; }
   return { x: best.x, z: best.z };
 }
+// Two of them in the burrow. There is no going round anybody in there, so each makes way: the frog shifts back toward his bed as far as he must, and whoever is his guest steps to the side while he goes past
+const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), indoors = (p, more = 0) => near(p, HOME) < HOME.r + more, BED = { x: HOME.x + HOME.ox * 0.33, z: HOME.z + HOME.oz * 0.33 };
+export const closeIn = (p, him) => indoors(p) || (indoors(p, 1.2) && !!him && indoors(him));
+export function shiftBack(p, him, gap = 1.72) {
+  if (!indoors(p, -0.3) || !indoors(him, 0.9) || near(p, him) >= gap) return { x: 0, z: 0 };
+  for (let k = 0.1; k < 1; k += 0.1) { const at = { x: p.x + (BED.x - p.x) * k, z: p.z + (BED.z - p.z) * k }; if (near(at, him) >= gap) return { x: at.x - p.x, z: at.z - p.z }; } return { x: BED.x - p.x, z: BED.z - p.z };
+}
+// nobody stays in the thickness of the earth wall, however he got there: out of it on the side he is going to
+export function offWall(p, to, r = 0.45) {
+  const dx = p.x - HOME.x, dz = p.z - HOME.z, d = Math.hypot(dx, dz) || 1; if (d < HOME.r - r || d > HOME.r + 0.4 || (dx * -HOME.ox + dz * -HOME.oz) / d >= 0.9) return p;
+  const k = (d < HOME.r || indoors(to) ? HOME.r - r : HOME.r + 0.41) / d; return { x: HOME.x + dx * k, z: HOME.z + dz * k };
+}
+export function stepAside(spot) { // against the wall, on the side where he sits
+  const dx = spot.x - HOME.x, dz = spot.z - HOME.z, side = dx * -HOME.oz + dz * HOME.ox >= 0 ? 1 : -1; return { x: HOME.x - HOME.ox * 0.55 - HOME.oz * side * 1.45, z: HOME.z - HOME.oz * 0.55 + HOME.ox * side * 1.45 };
+}
 export function pushOut(x, z, r0 = 0.4) {
   let r = r0;
   for (let pass = 0; pass < 6; pass++) { // pushed off one thing he can land against another, so it is looked over until he stands clear

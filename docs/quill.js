@@ -4,7 +4,7 @@
 // Cannot be changed by the frog.
 import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzzzt';
 import { standAt } from './stance.js?v=20261221zzzzzzzzzzzzt';
-import { roomBy, goRound, pushOut, walled } from './solid.js?v=20261221zzzzzzzzzzzzt';
+import { roomBy, goRound, pushOut, walled, closeIn, stepAside, offWall } from './solid.js?v=20261221zzzzzzzzzzzzt';
 import { makeDen } from './den.js?v=20261221zzzzzzzzzzzzt';
 import { jobOf, roam, pose, feelOf, waking, mouthfuls } from './quillmoves.js?v=20261221zzzzzzzzzzzzt';
 import { during, play, endFrom, makeQuillProps } from './quillscene.js?v=20261221zzzzzzzzzzzzt';
@@ -117,7 +117,8 @@ export function makeQuill(THREE, scene, life) {
     if (!known && o.den) { known = true; pos = null; } // until word comes of what he is at he is only put where he would be by the clock. When it comes he is simply there, and does not set out across the island
     if (!pos) { pos = pushOut(q.x, q.z, BODY); goalKey = ''; }
     { const c = pushOut(q.x, q.z, BODY), n = Math.hypot(c.x - q.x, c.z - q.z); if (n > 1e-3 && n < 2) q = { ...q, x: c.x, z: c.z }; } // where he is going is somewhere he can stand: beside a thing that has been built there, not in the middle of it
-    const F0 = o.frog && !walled(pos, o.frog) ? o.frog : null; // somebody on the other side of a wall is not in his way
+    if (q.doing === 'guest' && o.frog && o.frog.walks && Math.hypot(o.frog.x - life.HOME.x, o.frog.z - life.HOME.z) < 3.3 && life.inHome(pos)) q = { ...q, ...stepAside(q) }; // the frog is on his way past
+    const F0 = o.frog && !closeIn(pos, o.frog) && !walled(pos, o.frog) ? o.frog : null; // somebody on the other side of a wall is not in his way
     // he goes round buildings, like anybody
     const goal = `${q.x.toFixed(1)},${q.z.toFixed(1)}`; if (goal !== goalKey || (t - plannedAt > 0.5 && path.length && walled(pos, path[0]))) { plannedAt = t;
       if (goal !== goalKey) { stuck = 0; best = 1e9; } goalKey = goal; const r = F0 && !shove ? Math.min(1.85, Math.hypot(pos.x - F0.x, pos.z - F0.z) - 0.05, Math.hypot(q.x - F0.x, q.z - F0.z) - 0.05) : 0;
@@ -137,6 +138,7 @@ export function makeQuill(THREE, scene, life) {
       if (n < 1e-4) slip = 0; else if (n < 0.5 && !walled(pos, s) && !shove) { // and slides along it, one way round, rather than walk on the spot against it
         pos = { x: s.x, z: s.z }; if (moving) { const tx = -nz / n, tz = nx / n; slip = slip || (tx * dx + tz * dz >= 0 ? 1 : -1); const e = pushOut(pos.x + tx * slip * SPEED * dt * 0.8, pos.z + tz * slip * SPEED * dt * 0.8, BODY); if (Math.hypot(e.x - pos.x, e.z - pos.z) < SPEED * dt * 1.2 && !walled(pos, e)) pos = { x: e.x, z: e.z }; }
       } }
+    { const w = offWall(pos, q); if (w !== pos) { const k = Math.min(1, dt * 8); pos = { x: pos.x + (w.x - pos.x) * k, z: pos.z + (w.z - pos.z) * k }; } }
     // and if the two of them only get in each other's way, he brushes past
     { let left = 0, a = pos; for (const p of path) { left += Math.hypot(p.x - a.x, p.z - a.z); a = p; } if (left < best - 0.2) { best = left; stuck = 0; } else if (moving) stuck += dt; if (stuck > 2.5) { stuck = 0; if (slip && !turned) { slip = -slip; turned = true; } else { shove = 3; best = 1e9; goalKey = ''; turned = false; } } if (!slip) turned = false; if (shove) shove = Math.max(0, shove - dt); }
     wide += ((o.trip ? 1 : 0) - wide) * Math.min(1, dt * 0.5); for (const e of eyes) e.pupil.scale.setScalar(1 + 0.48 * wide);

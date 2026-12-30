@@ -65,7 +65,7 @@ export function settleTalk(m, talk, answer, now) {
   if (q.doing?.kind === 'guest' && now < q.doing.end) return m;
   if (answer === 'no') return say({ ...m, quill: { ...q, askedIn: { at: now, said: 'no', visit: talk.visit } } }, now + 3, `asked ${q.name} into the burrow, and he would not`);
   const from = beats(talk.lines, talk.start).at(-1)?.until || now + MIN;
-  return say({ ...m, quill: { ...comesIn(m, q, now, from), askedIn: { at: now, said: 'yes', lead: from, visit: talk.visit } } }, now + 3, `asked ${q.name} into the burrow${isCold(q) ? ', out of the cold' : ''}`);
+  return say({ ...m, quill: { ...comesIn(m, q, now, from + 2500), askedIn: { at: now, said: 'yes', lead: from, visit: talk.visit } } }, now + 3, `asked ${q.name} into the burrow${isCold(q) ? ', out of the cold' : ''}`);
 }
 // he said it aloud by himself, with Quill near enough to hear: no conversation is written for that, and Quill answers in a word or two
 const YES = ['Hm. Only till my feet come back.', 'Move over, then.', 'It smells of frog. Fine.'], NO = ['No. I have my own hole.', 'Not in there. I will walk it off.'];
@@ -127,6 +127,15 @@ function done(sim, m, now) {
   const came = `${warm && !D.cold ? 'Dry, and quiet, and no wind in it.' : warm ? 'Earth on every side and no wind in it. The shaking went out of him, from the middle outward, and he had his feet back.' : 'It was better than out there, and no more than that. He was still cold when he left.'}${been ? ' The frog is round and takes up most of the room.' : ' The frog was hardly in, and he had the place to himself.'}`;
   return say({ ...m, quill: { ...q, doing: left, stayedIn: (q.stayedIn || 0) + 1, did: [...(q.did || []), { at: now, kind: 'guest', where: 'burrow', what: D.cold ? 'sat in the frog\'s burrow, out of the cold' : 'sat in the frog\'s burrow for a while', came }].slice(-10), lastThinkAt: 0, thinkTryAt: 0 } }, now, `${q.name} ${warm && !D.cold ? 'got up and went on his way' : warm ? 'had stopped shivering, and went' : 'went off again, not much warmer'}`);
 }
+// the frog lets him finish what he is saying, and goes in ahead of him, to the back, so that there is room to come in. What he does after that is his own affair
+export function leadIn(sim, m, now) {
+  const q = m.quill; if (!q || !q.askedIn || !q.askedIn.lead) return { sim, m };
+  {
+    const act = sim.act, go = !life.ashore(sim.pos) && !life.atSail(sim) && !life.pose(sim, now).sleeping, end = q.askedIn.lead, cut = act && ['greet', 'say'].includes(act.kind) && act.end > end;
+    m = { ...m, quill: { ...q, askedIn: { ...q.askedIn, lead: null } } };
+    return { sim: go ? { ...sim, qctx: { home: homeOf(m), doing: q.doing }, ...(cut ? { act: { ...act, end, segs: act.segs.filter((g) => g.start < end).map((g) => (g.end > end ? { ...g, end } : g)) } } : {}), queue: (sim.queue || []).some((x) => x.a === 'stay' && x.what === 'book') ? sim.queue : [{ a: 'stay', what: 'sit', minutes: 10 }, ...(sim.queue || [])].slice(0, 8) } : sim, m };
+  }
+}
 export function guestStep(sim, m, now, rnd = Math.random) {
   if (!m.quill) return { sim, m };
   { const q = m.quill, was = Number.isFinite(q.warm) ? q.warm : 60, dt = Math.min(1, Math.max(0, now - (q.warmAt || now)) / H), aim = aimOf(quillFeels(sim, m, now)), warm = r2(was + (aim - was) * (1 - Math.exp(-dt * (aim > was ? 3.2 : 1.2))));
@@ -136,11 +145,7 @@ export function guestStep(sim, m, now, rnd = Math.random) {
   if (m.quill.doing && m.quill.doing.left && now - m.quill.doing.start < 2 * MIN && sim.act && (sim.act.segs || []).some((g) => g.use === 'greet' && g.visitor === m.quill.doing.visit)) { const p = life.pose(sim, now); sim = { ...sim, act: null, pos: { x: p.x, z: p.z }, yaw: p.yaw ?? sim.yaw }; } // nobody goes on chatting to somebody who has gone
   const q = m.quill, D = q.doing; if (!D || D.kind !== 'guest') return { sim, m };
   // the frog lets him finish what he is saying, and goes in with him. What he does after that is his own affair
-  if (q.askedIn && q.askedIn.lead) {
-    const act = sim.act, go = !life.ashore(sim.pos) && !life.atSail(sim) && !life.pose(sim, now).sleeping, end = q.askedIn.lead, cut = act && ['greet', 'say'].includes(act.kind) && act.end > end;
-    m = { ...m, quill: { ...q, askedIn: { ...q.askedIn, lead: null } } };
-    return { sim: go ? { ...sim, ...(cut ? { act: { ...act, end, segs: act.segs.filter((g) => g.start < end).map((g) => (g.end > end ? { ...g, end } : g)) } } : {}), queue: (sim.queue||[]).some(x=>x.a==='stay'&&x.what==='book') ? sim.queue : [{ a: 'stay', what: 'sit', minutes: 10 }, ...(sim.queue || [])].slice(0, 8) } : sim, m };
-  }
+  if (q.askedIn && q.askedIn.lead) return leadIn(sim, m, now);
   if (now < D.start) return { sim, m };
   const p = life.pose(sim, now), both = life.inHome(p), step = Math.min(5 * MIN, now - (D.seen || now));
   m = { ...m, quill: { ...q, doing: { ...D, seen: now, mins: r2((D.mins || 0) + (both ? step / MIN : 0)) } } };

@@ -27,6 +27,7 @@ import { reindexStep } from './memoryreindex.js';
 import { backfillStep, guardedRecall } from './memorybackfill.js';
 import { drawStep, artWeather } from './art.js';
 import { markStep } from './signs.js';
+import { leadIn } from './guest.js';
 import { quillWatch, quillThink, quillTalk, quillPublic, quillVisitStep, quillReply, tellQuill, quillHomeStep, offerQuill, quillDecide, quillRead, quillReflect, tidyBench, routeNotes, whisperFrog, WHISPER } from './quill.js';
 import { radioStep, showStep, workshopStep, workshopPublic, offerItem, peepStep, modelStep, designOwnStep, handThingStep, followWant, overhearWant, overhearNote, followHear, followNote, followEnd, buildStep, shrineStep } from './workshop.js';
 import { dueAt } from './carryover.js';
@@ -151,6 +152,7 @@ export class Frog {
     await slot('quill home', (a, b) => quillHomeStep(b, now));
     await slot('quill visit', (a, b) => quillVisitStep(a, b, now));
     if (allowThink) for (const [name, fn] of [['quill reply', quillReply], ['quill watch', quillWatch], ['quill read', quillRead], ['quill decide', quillDecide], ['quill reflect', quillReflect], ['quill think', quillThink], ['quill talk', quillTalk]]) await slot(name, (a, b) => fn(a, b, now, quillEnv));
+    await slot('quill asked in', (a, b) => leadIn(a, b, now)); // at once, so that whoever is watching sees the frog make room
     // the others who come by have minds of their own as well, and talk when he goes over to them
     if (allowThink) await slot('folk talk', (a, b) => folkTalk(a, b, now, env));
     // at the end of each island day it writes a few lines in its diary
