@@ -20,7 +20,7 @@ const values = {};
 let live = {}, status = {}, selected;
 const buttons = Object.keys(names).map((key,i) => {
   const b = document.createElement('button');
-  b.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>';
+  b.innerHTML = '<svg aria-hidden="true" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" stroke="currentColor" opacity=".16" stroke-width="4"/><circle class="meter" cx="22" cy="22" r="18" stroke-width="4" transform="rotate(-90 22 22)" stroke-dasharray="0 114"/><path transform="translate(10 10)" d="'+paths[i]+'"/></svg>';
   b.onclick = () => { selected = selected === key ? null : key; describe(); };
   row.append(b);
   return [key,b];
@@ -31,32 +31,66 @@ function describe() {
   for (const [key,b] of buttons) b.setAttribute('aria-pressed', String(selected === key));
 }
 function update() {
-  const needs = {...status.needs, water:live.water, warmth:live.warm};
+  const needs = {...live.sim?.needs, ...status.needs, water:live.water, warmth:live.warm};
   for (const [key,b] of buttons) {
     const v = Number.isFinite(needs[key]) ? Math.round(Math.min(100,Math.max(0,needs[key]))) : null;
     if (values[key] === v) continue;
     values[key] = v;
-    b.style.setProperty('--fill',(v ?? 0)+'%');
+    b.querySelector('.meter').setAttribute('stroke-dasharray', ((v ?? 0)*Math.PI*0.36)+' 114');
     b.style.setProperty('--tone',v > 55 ? '#398066' : v > 30 ? '#bd7c18' : '#c34831');
     b.title = names[key] + (v == null ? ' unavailable' : ' '+v+'%');
     b.setAttribute('aria-label',b.title);
     if (key === selected) describe();
   }
-  row.hidden = !status.needs;
+  row.hidden = !status.needs && !live.sim?.needs;
 }
 function sky() {
   const minutes = Math.floor(Date.now() % ISLAND_DAY / ISLAND_DAY * 1440);
-  const two = n => String(n).padStart(2,'0');
-  clock.textContent = two(Math.floor(minutes/60))+':'+two(minutes%60);
+  clock.textContent = (Math.floor(minutes/60)%12 || 12)+':'+String(minutes%60).padStart(2,'0')+(minutes<720?' am':' pm');
   const w = live.weather;
-  if (!w) return;
-  const kind = snowing(w) ? 'snow' : w.kind;
-  const icon = ({snow:'❄',rain:'☂',drizzle:'☂',storm:'ϟ',cloud:'☁',cloudy:'☁',clear:status.dark?'☾':'☀'})[kind] || '';
-  readings.textContent = [icon,kind,Number.isFinite(w.tempC)?Math.round(w.tempC)+'°C':'',Number.isFinite(w.windKmh)?'· '+Math.round(w.windKmh)+' km/h':''].filter(Boolean).join(' ');
+  const kind = !w ? '' : snowing(w) ? 'snow' : w.kind;
+  readings.textContent = kind ? kind[0].toUpperCase()+kind.slice(1) : 'Island time';
+  byId('weatherIcon').setAttribute('href','#wx-'+(/snow|rain|drizzle|storm/.test(kind)?'wet':/cloud|fog|mist|overcast/.test(kind)?'cloud':status.dark?'moon':'sun'));
+  byId('conditions').textContent = [Number.isFinite(w?.tempC)?Math.round(w.tempC)+'°C':'',Number.isFinite(w?.windKmh)?'Wind '+Math.round(w.windKmh)+' km/h':''].filter(Boolean).join(' · ') || 'Waiting for weather';
 }
-weather.title = 'Island time, weather and wind speed';
-window.addEventListener('frog-mind', e => { live = e.detail; update(); sky(); });
-window.addEventListener('frog-status', e => { status = e.detail; update(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { selected = null; describe(); } });
+weather.onclick = () => {
+  const info = byId('conditions');
+  info.hidden = !info.hidden;
+  weather.setAttribute('aria-expanded',String(!info.hidden));
+};
+const audio = byId('sound'), toggle = byId('listen');
+function syncSound() {
+  const on = audio.classList.contains('on');
+  toggle.setAttribute('aria-pressed',String(on));
+  toggle.setAttribute('aria-label',on?'Mute sound':'Enable sound');
+}
+toggle.onclick = () => audio.click();
+new MutationObserver(syncSound).observe(audio,{attributes:true,attributeFilter:['class']});
+syncSound();
+const qcard = byId('qcard');
+function quill() {
+  const q = live.quill;
+  byId('friend').hidden = !q;
+  if (!q) return;
+  byId('qname').textContent = q.name || 'Quill';
+  byId('qdoing').textContent = qcard.querySelector('.act')?.textContent || q.activity || 'In the hedgerow';
+  byId('qstage').textContent = (q.stage || '').replace(/^(are|is) /,'');
+}
+new MutationObserver(quill).observe(qcard,{childList:true});
+for (const [id,label] of [['friend','Quill'],['resident','Mind'],['tuneRadio','Radio']]) {
+  byId(id).onclick = e => { e.stopPropagation(); window.dispatchEvent(new CustomEvent('rf-section',{detail:label})); };
+}
+window.addEventListener('frog-mind', e => { live = e.detail; update(); sky(); quill(); });
+window.addEventListener('frog-status', e => {
+  if (status.dark!==e.detail.dark) {status=e.detail;sky();}
+  status=e.detail;
+  const label = status.label || 'On the island';
+  if (byId('activity').textContent !== label) byId('activity').textContent = label;
+  byId('mood').textContent = status.mood || '';
+  update();
+});
+document.addEventListener('keydown', e => {
+  if (e.key==='Escape') { selected=null;describe();byId('conditions').hidden=true;weather.setAttribute('aria-expanded','false'); }
+});
 sky();
 setInterval(sky, 10000);
