@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>a frog</title>
+<title>Mizzle’s Island</title>
 <link rel="stylesheet" href="mailbox.css?v=20261221zzzzzzzzzzzzt">
 <style>
   html, body { margin: 0; height: 100%; background: #dfe6dc; overflow: hidden; font-family: Georgia, serif; color: #2b332c; }
@@ -192,11 +192,83 @@
 </style>
 <style>#mnav,#mtoast{display:none}</style>
 <link rel="stylesheet" href="mobile.css?v=20261224b">
+<style>
+  body #hud, body #nowbar, body #qcard {
+    box-shadow: 0 4px 18px #132a211c, inset 0 0 0 1px #ffffff18;
+    backdrop-filter: blur(12px);
+  }
+  body #dock #hud, body #hud { border-radius: 18px; }
+  #hud #name { padding-right: 96px; }
+  #quiet, #restore, body #tabs button, body #mnav button {
+    font-family: system-ui, sans-serif;
+  }
+  #quiet, #restore {
+    pointer-events: auto; border: 1px solid #ffffff47; border-radius: 24px;
+    background: #294738; color: #fffaf0; font-size: 12px; font-weight: 600;
+    padding: 0 12px; cursor: pointer;
+  }
+  #quiet { position: absolute; top: 6px; right: 8px; min-height: 32px; }
+  #hud { position: fixed; }
+  body #dock #hud { position: relative; }
+  #restore { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 12px; min-height: 44px; z-index: 7; }
+  #quiet:hover, #restore:hover { background: #41684e; }
+  body button:focus-visible { outline: 3px solid #eb9547; outline-offset: 2px; }
+  body #tabs button { border-radius: 16px; min-height: 32px; }
+  body #tabs button.on { background: #294738; color: #fffaf0; }
+  body.island-only :is(#dock,#side,#hud,#qcard,#open,#sound,#radiosound,#radiobox,#nowbar,#mnav,#news,#cafe) { display: none !important; }
+  @media (max-width: 760px) {
+    #hud #name { padding-right: 112px; }
+    #quiet { right: 30px; }
+    #hud #doing { padding-right: 8px; margin-top: 10px; }
+    body #mnav { overflow-x: auto; scrollbar-width: thin; }
+    body #mnav button { min-width: 44px; font-size: 11px; gap: 3px; padding-top: 0; }
+    body #mnav button.on { box-shadow: inset 0 3px #cf824e; background: #bb98601a; }
+  }
+
+  #sky { display:flex; align-items:center; gap:9px; margin:12px 0 6px; font: 12px/1.4 system-ui,sans-serif; font-variant-numeric:tabular-nums; }
+  #clock { font-weight:700; padding:2px 7px; border-radius:8px; color:#273c31; background:#f6dab2; }
+  #readings { text-transform:capitalize; }
+  #rings:not([hidden]) { display:flex; }
+  #rings { position:fixed; left:50%; transform:translateX(-50%); bottom:22px; z-index:3; padding:5px 7px; box-sizing:border-box; max-width:calc(100vw - 12px); border-radius:40px; background:#fff9eaf5; color:#243e34; box-shadow:0 4px 18px #152d282b; }
+  #rings button { position:relative; width:clamp(40px,12.6vw,50px); height:46px; border:0; background:none; color:inherit; cursor:pointer; border-radius:50%; display:grid; place-items:center; padding:0; }
+  #rings button::before { content:""; position:absolute; inset:0; margin:auto; width:36px; height:36px; border-radius:50%; background:conic-gradient(var(--tone) var(--fill),#89918138 0); mask:radial-gradient(circle,transparent 55%,black 58%); }
+  #rings svg { width:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  #rings button[aria-pressed=true] { background:#db955c33; }
+  #reading { position:absolute; bottom:calc(100% + 6px); left:50%; transform:translateX(-50%); white-space:nowrap; background:#243e34; color:#fff9ea; padding:8px 14px; font: 13px system-ui,sans-serif; border-radius:18px; }
+  .night #rings { background:#202e42f5; color:#f9efdc; }
+  .night #rings button::before { filter:brightness(1.45); }
+  .panelopen #rings, .m-cafe #rings, body.island-only #rings, body:has(#hud.full) #rings, body:has(#cafe.on,#radiobox.on) #rings { display:none; }
+  body #hud:not(.full) #needs, body #nowbar { display:none !important; }
+  body #hud #doing { margin-top:5px; }
+  body #hud #name { font: 600 19px/1.3 Georgia,serif; }
+  body #dock #hud, body #hud { background:#203d32ed; color:#faf5e8; }
+  .night body #dock #hud, .night body #hud { background:#202e42ed; }
+  #hud #name, body #dock #name { color:#f7c59a; }
+  body #hud #doing span, body #hud #meta, body #hud #mind { color:#d1ddcf; }
+  #hud #sky { margin-top:8px; }
+  body #mnav button b { font: 22px/1 Georgia,serif; }
+  body #mnav button.on { color:#27533f; background:#bfa57522; }
+  .night body #mnav button.on { color:#ffdbb2; }
+  body #mnav button.optional:not(.live):not(.on) { display:none; }
+  @media (max-width:760px) {
+    #rings { bottom:calc(var(--nav) + 18px); }
+    body #sound { bottom:calc(var(--nav) + 86px) !important; }
+    body #hud #doing b { font-weight:600; }
+    body #hud #doing span { display:none; }
+    body #hud.full #doing span { display:inline; }
+    body #hud.full #needs { color:#eef2e6; }
+    body #mnav { background:#fff9f0f7; }
+    .night body #mnav { background:#202e42f7; }
+  }
+  @media(max-height:480px) { body #rings:not([hidden]) {display:none} }
+  @media(min-width:761px) and (max-width:900px) { body #hud #meta, body #hud #skillsline {display:none} }
+  @media(prefers-reduced-motion: reduce) { body #journal { transition:none !important; } }
+</style>
 </head>
 <body>
 <canvas id="scene"></canvas>
 <style>html.shot body > :not(canvas):not(script) { display: none !important; } html.shot canvas { position: fixed; inset: 0; }</style>
-<div id="hud"><h1 id="name">no name yet</h1><p id="meta"></p><p id="doing"></p><p id="mind"></p><p id="skillsline"></p><div id="needs"></div><p id="lowneeds"></p><div id="hudgo"></div></div>
+<div id="hud"><button id="quiet">Hide UI</button><h1 id="name">no name yet</h1><p id="meta"></p><div id="sky"><time id="clock"></time><span id="readings"></span></div><p id="doing"></p><p id="mind"></p><p id="skillsline"></p><div id="needs"></div><p id="lowneeds"></p><div id="hudgo"></div></div>
 <div id="bubble"></div>
 <div id="qbubble"></div>
 <div id="news" role="status" hidden></div>
@@ -213,10 +285,32 @@
 <aside id="journal"><div id="tabs"></div><div id="gift"></div><div id="view"></div></aside>
 <div id="qcard" title="Open Quill's page"></div>
 <script type="importmap">{ "imports": { "three": "./vendor/three.min.js" } }</script>
-<script type="module" src="world.js?v=20261221zzzzzzzzzzzzt"></script>
-<script type="module" src="ui.js?v=20261221zzzzzzzzzzzztzzzzzzzzzzzz"></script>
+<script type="module" src="world.js?v=pickup31"></script>
+<script type="module" src="ui.js?v=sky30"></script>
 <script type="module" src="layout.js?v=20261221zzzzzzzzzzzzt"></script>
-<script src="mobile.js?v=20261224b" defer></script>
+<script src="mobile.js?v=20261230hud" defer></script>
 <div id="audiocredit">Rain frog recording: <a href="https://xeno-canto.org/1162628" target="_blank" rel="noopener">Walter Wallner, XC1162628</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> (shortened and filtered)</div>
+<div id="rings" role="group" aria-label="Mizzle’s needs" hidden><output id="reading" hidden></output></div>
+<script type="module" src="islandhud.js?v=1"></script>
+<button id="restore" hidden>Show controls</button>
+<script>
+(() => {
+  const quiet = document.getElementById('quiet');
+  const restore = document.getElementById('restore');
+  function islandOnly(on) {
+    document.body.classList.toggle('island-only', on);
+    restore.hidden = !on;
+    (on ? restore : quiet).focus({ preventScroll: true });
+  }
+  quiet.addEventListener('click', event => {
+    event.stopPropagation();
+    islandOnly(true);
+  });
+  restore.addEventListener('click', () => islandOnly(false));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !restore.hidden) islandOnly(false);
+  });
+})();
+</script>
 </body>
 </html>

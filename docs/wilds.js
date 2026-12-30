@@ -1,9 +1,10 @@
+import { windfalls } from './windfalls.js?v=1';
 // The land further out: a stony shore, a deep wood, a marsh and a high ridge, the rough ground between them, and the sea all round.
 // Plain scenery from fixed seeds. Nearly everything is drawn in batches, so it costs a phone little, and what is out of view costs nothing.
 import { nearestLast, thins } from './thinned.js?v=20261221zzzzzzzzzzzzt';
 import { boulder, blades, foliage } from './handmade.js?v=20261221zzzzzzzzzzzzt';
 import { windy } from './breeze.js?v=20261221zzzzzzzzzzzzt';
-import { wildDice } from './trees.js?v=20261221zzzzzzzzzzzzt';
+import { wildDice, windfallSource } from './trees.js?v=branch31';
 import { PLACES as NOW, DRAWN } from './life.js?v=20261221zzzzzzzzzzzzt';
 import { waterDisc, waterMaterial, setTide } from './water.js?v=20261221zzzzzzzzzzzzt';
 import { wide, narrow, moved, K, LAND, inland } from './widen.js?v=20261221zzzzzzzzzzzzt';
@@ -170,6 +171,51 @@ export function makeWilds(THREE, scene, sky) {
       for (let k = 0; k < 7; k++) { const b = rand() * 6.283, r = 0.8 + rand() * 0.8, x = x0 + Math.cos(b) * r, z = z0 + Math.sin(b) * r; list.push({ x, y: heightAt(x, z) + 0.02, z, sx: 0.15 + rand() * 0.25, sy: 0.7, sz: 0.12 + rand() * 0.2, ry: rand() * 6, rx: (rand() - 0.5) * 0.4, rz: (rand() - 0.5) * 0.4, c: pick(cs) }); }
     }
     batch(sheet, std(0xffffff, { flatShading: true, roughness: 0.8 }), list); lies('slate', 'ridge', 0.2, 0.2, list);
+  }
+  // Each piece represents one unit of the existing local reserve. Keep its
+  // position stable across updates and leave every other scenery seed alone.
+  {
+    const limb = driftwood(THREE), bark = std(0xffffff);
+    const sources = new Map();
+    const twig = new THREE.CylinderGeometry(0.72,1,1,5);
+    const up = new THREE.Vector3(0,1,0), start = new THREE.Vector3(), delta = new THREE.Vector3();
+    function addBranches(place, sorted) {
+      if (!sorted.length) return;
+      const im = new THREE.InstancedMesh(twig,bark,sorted.length*4);
+      const parents = [];
+      sorted.forEach((piece,i) => {
+        const tree = piece.tree;
+        parents.push(tree.id);
+        if (!sources.has(tree.id)) sources.set(tree.id,windfallSource(tree));
+        const cos = Math.cos(piece.ry), sin = Math.sin(piece.ry);
+        function point(target,[u,v],lift) {
+          const x = piece.x + ((u-0.45)*cos + v*sin)*piece.sx;
+          const z = piece.z + (v*cos - (u-0.45)*sin)*piece.sx;
+          return target.set(x,groundAt(x,z)+lift,z);
+        }
+        const segments = sources.get(tree.id)(i);
+        const lift = segments[0].radius*piece.sx*0.85;
+        segments.forEach(({a,b,c,radius},j) => {
+          point(start,a,lift);
+          point(delta,b,lift).sub(start);
+          const r = radius*piece.sx, length = delta.length();
+          start.addScaledVector(delta,0.5);
+          m.compose(start,q.setFromUnitVectors(up,delta.normalize()),s.set(r,length+0.45*r,r));
+          im.setMatrixAt(4*i+j,m);
+          im.setColorAt(4*i+j,col.set(c));
+        });
+      });
+      im.userData.parentTrees = parents;
+      im.computeBoundingSphere();
+      scene.add(im);
+      const update = lies('sticks',place,0.1,0.12,sorted,1,true,true);
+      thins(im,place,'sticks',4,n => update(n/4));
+    }
+    for (const [place, sorted] of Object.entries(windfalls())) {
+      const beach = place === 'blackshore', kind = beach ? 'driftwood' : 'sticks';
+      if (!beach) { addBranches(place,sorted); continue; }
+      thins(batch(limb,bark,sorted,true),place,kind,1,lies(kind,place,0.1,0.12,sorted,1,true,true));
+    }
   }
   makeShore(THREE, batch, std, leafG, stoneG, scene, sky, lies);
   const heap = makeHeap(THREE, batch, std, scene); solids.push(heap.solid); lies('antheap', 'antheap', 0.3, 0.42, [{ ...heap.solid, y: groundAt(heap.solid.x, heap.solid.z) }], 1, false, true);

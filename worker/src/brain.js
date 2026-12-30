@@ -1,3 +1,4 @@
+import { gatheredWoods } from '../../docs/windfalls.js';
 // The always-on part of the frog's mind, written so it has no Cloudflare in it and can be tested anywhere.
 // index.js gives it storage and the clock; this file decides what to do.
 
@@ -2360,7 +2361,13 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     }
     else {
       const min = minerals.gathered(g.where, g.name);
-      pack = [...pack, min ? { id: `p${packNext}`, ...min, at: now, uses: 0 } : { id: `p${packNext}`, name: g.name, ...stock.counted(g.name, Math.min(stock.amountIn(g.name), (stock.leftOf(m, g.where, stock.kindOf(g.name)) || { left: 0 }).left)), note: `picked up at ${gatherAt2(sim)[g.where]}${g.where === 'stream' && /\b(stones?|pebbles?|cobbles?|rocks?)\b/i.test(g.name) ? ', worn round and smooth by running water' : ''}${timber.LOOSE.test(g.name) && timber.kindAt(g.where) ? `, fallen from ${timber.WOODS[timber.kindAt(g.where)].look}` : ''}`, ...(timber.LOOSE.test(g.name) && timber.kindAt(g.where) ? { wood: timber.kindAt(g.where) } : {}), at: now, uses: 0 }]; packNext += 1; gatherAt = now;
+      const local = stock.kindOf(g.name) === 'sticks' ? stock.leftOf(m,g.where,'sticks') : null;
+      const batch = local ? gatheredWoods(g.where,local.left,stock.amountIn(g.name)) : [];
+      const from = batch.length ? batch[0] : timber.LOOSE.test(g.name) && timber.kindAt(g.where);
+      const pickup = batch.length > 1 ? { n: batch.length, loose: true, woods: batch }
+        : batch.length ? { wood: from } : { ...stock.counted(g.name,Math.min(stock.amountIn(g.name),Math.floor(local?.left || 0))), ...(from ? { wood: from } : {}) };
+      const origin = new Set(batch).size > 1 ? ', fallen from different trees' : from ? `, fallen from ${timber.WOODS[from].look}` : '';
+      pack = [...pack, min ? { id: `p${packNext}`, ...min, at: now, uses: 0 } : { id: `p${packNext}`, name: g.name, ...pickup, note: `picked up at ${gatherAt2(sim)[g.where]}${g.where === 'stream' && /\b(stones?|pebbles?|cobbles?|rocks?)\b/i.test(g.name) ? ', worn round and smooth by running water' : ''}${origin}`, at: now, uses: 0 }]; packNext += 1; gatherAt = now;
       next.queue = [{ a: 'go', place: g.where, gather: g.name }, ...(next.queue || [])].slice(0, maxSteps);
       add(`went to ${gatherAt2(sim)[g.where]} to gather ${g.name}`, 'make'); { const t = takes().trim(); if (t) events[events.length - 1] = { ...events.at(-1), text: t }; }
       if (/\b(reeds?|rush(?:es)?|bulrush\w*|cattails?)\b/i.test(g.name) && ['pond', 'shallows'].includes(g.where)) m = { ...m, reedCuts: [...reeds.cutsLeft(m.reedCuts, now), now] };
