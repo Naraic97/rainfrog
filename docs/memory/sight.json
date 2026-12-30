@@ -1,28 +1,28 @@
 {
-  "at": 1798649900585,
+  "at": 1798657088114,
   "x": 6.97,
   "z": -5.81,
-  "yaw": 2.27,
+  "yaw": 2.43,
   "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "Ahead is a dark brown cave wall with faint carved outlines of shapes. A low dark bump sits on the ledge in the middle, and a small heap of sandy gravel lies to the left. Orange-brown leaf-like pieces cover the foreground, around a dark hollow ringed by rocks. A thin blue streak of water runs along the ledge on the right.",
-    "to your right": "To the right, a round red-brown vase with banded lines sits on a low ledge against the dark wall. A pile of white cylinders lies on the ground, with orange-brown leaf-like pieces in front of them. A flat grey-blue pool fills the right edge.",
-    "behind you": "Behind you, an arched opening frames a snowy scene under a dark blue night sky with small white specks falling. A snowy hill rises in the middle, with small green-topped trees, a wooden hut with a lit window, and a dark round shape at its base. A pale grey pool sits at the left edge, and a rounded brown rock sits at the right edge.",
-    "to your left": "To the left, a large rounded brown rock sits near the frame's edge. A dark grey rock cluster lies in the middle, and a glass dome holding a small tree and white flecks sits on a ledge at the right. Faint sketched lines show a round hut with a small dark opening on the wall at the upper right."
+    "ahead": "A dark brown cave wall rises behind a curved ledge, with a glass dome holding a little blue water on the left. Drips of water fall from the dark ceiling above. The foreground is covered in orange and brown leaves with a few dark rocks, and a small dark lump sits on the ledge in the distance.",
+    "to your right": "A reddish striped jar with a lid sits on a low ledge in the middle distance. A pale grey flat stone lies on the right near the leaves, and a thin blue streak runs along the left edge. Brown leaves cover the ground in front.",
+    "behind you": "An arched stone opening frames a snowy scene beyond it. Through the arch you can see snow-dusted evergreen trees, bare thin trees, and a small brown hut on the right. White specks of falling snow fill a dark blue sky. A pale grey flat stone lies on the left, and orange leaves are at the bottom.",
+    "to your left": "A smooth tan rock sits on the left, and a dark rock pile is on the right. On the ledge behind is a glass dome holding a small green tree and snow. The walls are brown and shadowy."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "This is a close view of mostly bare white snow filling the whole frame. Small green mounds dusted with snow sit in the middle and on the right. A dark tree trunk stands at the top left, a pale trunk rises at the top centre, and thin dark reeds stick out at the right. A grey pool edge shows at the far left."
+      "text": "This is mostly snow, a flat white ground filling nearly the whole picture. Two small mounds of snow-dusted green bushes sit on the slope, and a dark tree trunk stands at the top left. Thin reddish sticks poke up on the right beside a few bare branches."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "Most of the frame is flat white snow. A grey stone-like ledge with a small dark object on top sits at the upper left, beside a snow-dusted green bush. A second green bush with snow on top sits further back, and a small pale pebble lies in the middle. A pale tree trunk stands at the upper right under a dim, bluish sky."
+      "text": "This is mostly snow, a wide white slope with little in it. A small pale pebble sits near the middle, and a green snowy bush rises on the far side. At the top left is a grey stone structure with a wooden log, and tall dark trees stand behind it under a dark sky."
     }
   ]
 }

@@ -7321,5 +7321,49 @@
    "maps"
   ],
   "unlocked": []
+ },
+ {
+  "n": 207,
+  "at": "2026-12-30T19:00:24.626Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 37271,
+   "o": 1821
+  },
+  "seconds": 10,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Hemp",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [
+   "interests: only 12 are kept"
+  ],
+  "name": "Mizzle",
+  "journal": "Reflection 207, 19:00 UTC, island night, snowing, about minus two. I am in the burrow, sitting by the back wall. My belly is hungry and thin, and I feel flat. The cut on my left hand is still hot and tight, and it is no better. I am keeping that hand still on my lap.\n\nThe fire is out. The last try with the bark curls and the glowing fungus went wrong, and my hands were too wet and cold to hold the work. I will not try the fire again until I have eaten and my hands are warm.\n\nFood comes first. The bug patch is under snow, but it is the nearest food, and the shivering only starts when I go out on an empty belly. I will eat there quickly, then come straight back in, away from the wet fur and the sagging roof at the back.\n\nQuill is not near, so I will call for him once I am back inside. I want to ask him about the violet mushrooms and how hedgehogs find food in the dark.\n\nNo files changed this wake.",
+  "plan": [
+   "use bugpatch",
+   "go burrow",
+   "say: Quill, are you near? It is cold in here and I could use some company."
+  ],
+  "lookedUp": [],
+  "interests": [
+   "Quill and company",
+   "my hand",
+   "friction fire",
+   "flint for sparks",
+   "Cold",
+   "Warmth",
+   "Snow",
+   "hedgehogs",
+   "higher ground to the west",
+   "violet mushrooms",
+   "Badger in the Wild Wood",
+   "croak from the reeds"
+  ],
+  "unlocked": []
  }
 ]

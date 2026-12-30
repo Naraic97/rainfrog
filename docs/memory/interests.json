@@ -7,8 +7,8 @@
    "why": "I miss him, and he is the one who would keep me warm and talking",
    "first": 201,
    "firstAt": "2026-12-30 08:59 UTC",
-   "last": 206,
-   "mentions": 6,
+   "last": 207,
+   "mentions": 7,
    "history": [
     [
      201,
@@ -33,6 +33,10 @@
     [
      206,
      3
+    ],
+    [
+     207,
+     3
     ]
    ]
   },
@@ -43,13 +47,9 @@
    "why": "the spin still has no red point that holds; it needs no pause and more dust",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 206,
-   "mentions": 70,
+   "last": 207,
+   "mentions": 71,
    "history": [
-    [
-     165,
-     2
-    ],
     [
      166,
      2
@@ -205,69 +205,9 @@
     [
      206,
      3
-    ]
-   ]
-  },
-  {
-   "key": "flint for sparks",
-   "name": "flint for sparks",
-   "strength": 3,
-   "why": "the dark flint is harder than my chips; a glint, but no spark yet",
-   "first": 191,
-   "firstAt": "2026-12-29 18:55 UTC",
-   "last": 206,
-   "mentions": 13,
-   "history": [
-    [
-     191,
-     2
     ],
     [
-     192,
-     3
-    ],
-    [
-     193,
-     3
-    ],
-    [
-     194,
-     3
-    ],
-    [
-     195,
-     3
-    ],
-    [
-     196,
-     3
-    ],
-    [
-     197,
-     3
-    ],
-    [
-     198,
-     3
-    ],
-    [
-     200,
-     3
-    ],
-    [
-     201,
-     3
-    ],
-    [
-     203,
-     3
-    ],
-    [
-     204,
-     3
-    ],
-    [
-     206,
+     207,
      3
     ]
    ]
@@ -276,11 +216,11 @@
    "key": "my hand",
    "name": "my hand",
    "strength": 3,
-   "why": "the cut is hot, tight and getting worse, and it needs keeping still and out of the cold",
+   "why": "the cut is hot and tight and getting worse, so it needs keeping still and out of the cold",
    "first": 204,
    "firstAt": "2026-12-30 14:33 UTC",
-   "last": 206,
-   "mentions": 3,
+   "last": 207,
+   "mentions": 4,
    "history": [
     [
      204,
@@ -292,6 +232,10 @@
     ],
     [
      206,
+     3
+    ],
+    [
+     207,
      3
     ]
    ]
@@ -385,14 +329,82 @@
    ]
   },
   {
+   "key": "flint for sparks",
+   "name": "flint for sparks",
+   "strength": 2,
+   "why": "the dark flint is harder than my chips; a glint, but no spark yet",
+   "first": 191,
+   "firstAt": "2026-12-29 18:55 UTC",
+   "last": 207,
+   "mentions": 14,
+   "history": [
+    [
+     191,
+     2
+    ],
+    [
+     192,
+     3
+    ],
+    [
+     193,
+     3
+    ],
+    [
+     194,
+     3
+    ],
+    [
+     195,
+     3
+    ],
+    [
+     196,
+     3
+    ],
+    [
+     197,
+     3
+    ],
+    [
+     198,
+     3
+    ],
+    [
+     200,
+     3
+    ],
+    [
+     201,
+     3
+    ],
+    [
+     203,
+     3
+    ],
+    [
+     204,
+     3
+    ],
+    [
+     206,
+     3
+    ],
+    [
+     207,
+     2
+    ]
+   ]
+  },
+  {
    "key": "badger in the wild wood",
    "name": "Badger in the Wild Wood",
    "strength": 2,
    "why": "I want to know whether his passages run under the ground",
    "first": 203,
    "firstAt": "2026-12-30 14:33 UTC",
-   "last": 206,
-   "mentions": 4,
+   "last": 207,
+   "mentions": 5,
    "history": [
     [
      203,
@@ -409,6 +421,10 @@
     [
      206,
      2
+    ],
+    [
+     207,
+     2
     ]
    ]
   },
@@ -419,8 +435,8 @@
    "why": "three rattly calls came from the reeds, and I still do not know whose they were",
    "first": 194,
    "firstAt": "2026-12-29 22:57 UTC",
-   "last": 206,
-   "mentions": 10,
+   "last": 207,
+   "mentions": 11,
    "history": [
     [
      194,
@@ -461,6 +477,10 @@
     [
      206,
      2
+    ],
+    [
+     207,
+     2
     ]
    ]
   },
@@ -471,13 +491,9 @@
    "why": "Quill is one; I want to know how they find food in the dark",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 206,
-   "mentions": 130,
+   "last": 207,
+   "mentions": 131,
    "history": [
-    [
-     156,
-     1
-    ],
     [
      157,
      1
@@ -633,6 +649,10 @@
     [
      206,
      2
+    ],
+    [
+     207,
+     2
     ]
    ]
   },
@@ -643,8 +663,8 @@
    "why": "it sends me back to the burrow, and my hands do not work in it",
    "first": 187,
    "firstAt": "2026-12-29 10:52 UTC",
-   "last": 206,
-   "mentions": 15,
+   "last": 207,
+   "mentions": 16,
    "history": [
     [
      187,
@@ -705,6 +725,10 @@
     [
      206,
      2
+    ],
+    [
+     207,
+     2
     ]
    ]
   },
@@ -712,11 +736,11 @@
    "key": "warmth",
    "name": "Warmth",
    "strength": 2,
-   "why": "the cold came up from the wet fur and damp floor",
+   "why": "the cold comes up from the wet fur and the damp floor",
    "first": 184,
    "firstAt": "2026-12-29 04:50 UTC",
-   "last": 206,
-   "mentions": 20,
+   "last": 207,
+   "mentions": 21,
    "history": [
     [
      184,
@@ -797,6 +821,10 @@
     [
      206,
      2
+    ],
+    [
+     207,
+     2
     ]
    ]
   },
@@ -807,8 +835,8 @@
    "why": "I want to see the whole island from a bigger hill",
    "first": 171,
    "firstAt": "2026-12-28 06:46 UTC",
-   "last": 206,
-   "mentions": 31,
+   "last": 207,
+   "mentions": 32,
    "history": [
     [
      171,
@@ -933,6 +961,10 @@
     [
      206,
      2
+    ],
+    [
+     207,
+     2
     ]
    ]
   },
@@ -943,13 +975,9 @@
    "why": "Quill is the one to ask which are safe",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 206,
-   "mentions": 75,
+   "last": 207,
+   "mentions": 76,
    "history": [
-    [
-     154,
-     2
-    ],
     [
      156,
      2
@@ -1105,6 +1133,10 @@
     [
      206,
      2
+    ],
+    [
+     207,
+     2
     ]
    ]
   },
@@ -1115,8 +1147,8 @@
    "why": "the snow has made the island strange, and it keeps me in",
    "first": 195,
    "firstAt": "2026-12-30 02:14 UTC",
-   "last": 204,
-   "mentions": 7,
+   "last": 207,
+   "mentions": 8,
    "history": [
     [
      195,
@@ -1144,6 +1176,10 @@
     ],
     [
      204,
+     2
+    ],
+    [
+     207,
      2
     ]
    ]
@@ -6021,22 +6057,22 @@
   {
    "text": "Keep the cut on my left hand still and out of the cold until it settles.",
    "first": 204,
-   "last": 206
+   "last": 207
   },
   {
    "text": "Prop up the sagging roof at the back of the burrow before the wet earth comes down.",
    "first": 206,
-   "last": 206
+   "last": 207
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
    "first": 185,
-   "last": 206
+   "last": 207
   },
   {
    "text": "Ask Quill how hedgehogs get about and find food in the dark.",
    "first": 198,
-   "last": 206
+   "last": 207
   }
  ],
  "pastWants": [
