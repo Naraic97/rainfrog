@@ -50,7 +50,8 @@ function sky() {
   const w = live.weather;
   const kind = !w ? '' : snowing(w) ? 'snow' : w.kind;
   readings.textContent = kind ? kind[0].toUpperCase()+kind.slice(1) : 'Island time';
-  byId('weatherIcon').setAttribute('href','#wx-'+(/snow|rain|drizzle|storm/.test(kind)?'wet':/cloud|fog|mist|overcast/.test(kind)?'cloud':status.dark?'moon':'sun'));
+  const symbol = /snow|sleet|blizzard/i.test(kind) ? 'snow' : /storm|thunder/i.test(kind) ? 'storm' : /drizzle/i.test(kind) ? 'drizzle' : /rain/i.test(kind) ? 'wet' : /fog|mist/i.test(kind) ? 'fog' : /cloud|overcast/i.test(kind) ? 'cloud' : status.dark ? 'moon' : 'sun';
+  byId('weatherIcon').setAttribute('href','#wx-'+symbol);
   byId('conditions').textContent = [Number.isFinite(w?.tempC)?Math.round(w.tempC)+'°C':'',Number.isFinite(w?.windKmh)?'Wind '+Math.round(w.windKmh)+' km/h':''].filter(Boolean).join(' · ') || 'Waiting for weather';
 }
 weather.onclick = () => {
