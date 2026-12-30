@@ -180,7 +180,7 @@ const foodOf = (id) => life.PLACES[id] ? life.PLACES[id].name : id;
 export function tasteMap(m) { const out = {}; for (const [id, t] of Object.entries(m.tastes || {})) out[id] = t.bias || 0; return out; }
 export function noteMeals(m, evs) {
   const meals = [...(m.meals || [])];
-  for (const e of evs || []) if (e.place && life.PLACES[e.place] && life.isFood(e.place) && !meals.some((x) => x.at === e.t)) meals.push({ at: e.t, place: e.place, ...(e.place === 'bugpatch' && /, (.+)$/.test(e.label || '') ? { what: /, (.+)$/.exec(e.label)[1] } : {}) });
+  for (const e of evs || []) if (e.kind === 'use' && e.use !== 'onice' && e.place && life.PLACES[e.place] && life.isFood(e.place) && !meals.some((x) => x.at === e.t)) meals.push({ at: e.t, place: e.place, ...(e.place === 'bugpatch' && /, (.+)$/.test(e.label || '') ? { what: /, (.+)$/.exec(e.label)[1] } : {}) });
   for (const e of evs || []) if (e.kind === 'snack' && e.label && !meals.some((x) => x.at === e.t)) meals.push({ at: e.t, place: e.label });
   return meals.slice(-14);
 }
@@ -317,9 +317,18 @@ export function practiseOn(m, keys, amount) {
 const USE_XP = 4;
 const MAKE_XP = { build: 6, flower: 3, mushroom: 3, plant: 5, mound: 4, garden: 9, cairn: 4, bench: 5, lantern: 5, chime: 5, hut: 9, workshop: 9, sign: 4, library: 9, observatory: 9 };
 // what making something teaches: the interests it is about, or the interest the thing is named for
+// Practice requires stronger evidence than a passing mention in a thought.
+// A compound interest must share at least two meaningful words; one generic
+// word ("dark", "wood", "things") is not a whole topic.
+const PRACTICE_STOP = new Set('about what that this thing things something making using with from when where how have does into their them for your the and it a an of to in on is'.split(' '));
+export function practiceMentions(text, name) {
+  const words = s => [...new Set(life.interestKey(s).split(' ').filter(w => w.length >= 3 && !PRACTICE_STOP.has(w)))];
+  const topic = words(name), said = words(text), match = (a,b) => a === b || (a.length >= 4 && b.length >= 4 && ((Math.abs(a.length-b.length)<=2 && (a.startsWith(b)||b.startsWith(a))) || (a.length>=6 && b.length>=6 && a.slice(0,-2)===b.slice(0,-2))));
+  return topic.length > 0 && topic.filter(w => said.some(x => match(w,x))).length >= Math.min(2,topic.length);
+}
 export function makeLearners(skills, kind, name) {
   const r = life.MAKE_REQS[kind] || {};
-  return skills.filter((k) => (r.words && life.relatesTo(k.name, r.words)) || (name && life.mentions(name, k.name))).map((k) => k.key);
+  return skills.filter((k) => (r.words && life.relatesTo(k.name, r.words)) || (name && practiceMentions(name, k.name))).map((k) => k.key);
 }
 
 // what kind of plant comes of a thing he puts in the ground, and whether anything will
@@ -1969,9 +1978,16 @@ function atItNow(sim, m, done, p, here, now) {
 }
 // a try he set out for: it happens once he has got there. If he never gets there, he lets it go.
 export async function tryStep(sim, m, now, env, fetchFn = fetch) {
-  const p = m.pendingTry; if (life.atSail(sim)) return { sim, m }; if (p && crossing.overThere(sim, m, trial.byName(m, p.req), now)) return { sim, m: { ...m, pendingTry: null } };
+  const p = m.pendingTry; if (life.atSail(sim)) return { sim, m };
+  const pose = life.pose(sim,now);
+  // An old fetch or queued experiment is not permission to work while
+  // asleep, reading, feeding, walking or talking. Keep the task to resume.
+  const active = (sim.act?.segs || []).find(g => now >= g.start && now < g.end);
+  if (pose.sleeping || active?.k === 'walk' || ['nap','readbook','browse','feed','forage','grub','comb','rootle','swim','say','greet'].includes(active?.use)) return {sim,m};
+  if (p && trial.deferredHandwork(p.req.intent)) return {sim,m:{...m,pendingTry:null,nextThinkAt:0}};
+  if (p && crossing.overThere(sim, m, trial.byName(m, p.req), now)) return { sim, m: { ...m, pendingTry: null } };
   // something he said he would stay in and try, a little while ago, and it was never started: it is taken up now
-  { const last = (m.thoughts || []).at(-1); if (!p && !(m.tryNext || []).length && last && m.meantFrom !== last.at && now - last.at < 45 * 60_000 && (m.tryAt || 0) < last.at) { const req = trial.meantTry(m, (last.plan || []).map((s) => ({ a: 'stay', said: (/^stay in: (.*)/.exec(s) || [])[1] })), now, last.text); if (req) m = { ...m, meantFrom: last.at, tryNext: [flames.withShelved(m, flames.asFire(m, req))], tryNextAt: now }; } }
+  { const last = (m.thoughts || []).at(-1); if (!p && !(m.tryNext || []).length && last && m.meantFrom !== last.at && !((m.lastProblemsAt || 0) >= last.at && (m.lastProblems || []).some(x => /^TRY:/.test(x))) && now - last.at < 45 * 60_000 && (m.tryAt || 0) < last.at) { const req = trial.meantTry(m, (last.plan || []).map((s) => ({ a: 'stay', said: (/^stay in: (.*)/.exec(s) || [])[1] })), now, last.text); if (req) m = { ...m, meantFrom: last.at, tryNext: [flames.withShelved(m, flames.asFire(m, req))], tryNextAt: now }; } }
   // one that was sending him to water only because a hollow was called a dip is done where he is
   if (p && !p.fetch && !p.tree && WATERS.includes(p.place) && /\b(?:the|a) dip\b/i.test(p.req.intent || '') && !waterFor(sim, m, p.req, life.pose(sim, now))) { const h = life.pose(sim, now); return { sim, m: { ...m, pendingTry: { ...p, at: now, place: nearestPlaceId(h.x, h.z), x: h.x, z: h.z, spot: 'where you are' } } }; }
   // the next go he had in mind, once he has seen how the last one came out
@@ -2185,7 +2201,8 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
           const stuff = seedy ? [] : stuffOf(it); // the thing in his hand is what it is made of
           creations = [...creations, { ...placed.creation, from: it.id, ...(stuff.length ? { used: stuff } : {}), ...(!seedy && (it.woods || it.wood) ? { woods: it.woods || [it.wood] } : {}), ...(seedy ? plantedAs(it) : {}), ...(r.use.purpose ? { for: r.use.purpose } : {}) }];
           // working a material is practice at whatever it is about (clay, wood, seeds...), the same as making something
-          m = practiseOn(m, makeLearners(skillsOf(sim, m, memory), seedy ? 'plant' : 'own', `${it.name} ${name} ${r.use.purpose || ''}`), seedy ? MAKE_XP.plant : USE_XP);
+          const shaping = !seedy && /\bclay\b/i.test(it.name) ? ' shaping' : '';
+          m = practiseOn(m, makeLearners(skillsOf(sim, m, memory), seedy ? 'plant' : 'own', `${it.name} ${name} ${r.use.purpose || ''}${shaping}`), seedy ? MAKE_XP.plant : USE_XP);
           if (seedy || /seed|berry|nut|bulb|grain|food|spore/i.test(it.name)) pack = pack.filter((p) => p.id !== it.id);
           else if ((left !== null && left <= 1) || (left === null && stuff.length)) { pack = pack.filter((p) => p.id !== it.id); add(`${it.name} is all used up`, 'make'); }
           else pack = pack.map((p) => (p.id === it.id ? { ...p, uses: (p.uses || 0) + 1, lastUsedAt: now, ...(left !== null && !sticks.isLot(p) && !isCoal(p) ? { left: left - 1 } : {}), ...(isCoal(p) ? fewer(p) : sticks.isLot(p) ? sticks.fewer(p, 3) : {}) } : p));
@@ -2357,11 +2374,11 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   // trying things: the island decides what comes of it, from what the things are like and where he is. If what he wants to work on is
   // somewhere else, he walks there first and the try happens when he arrives (tryStep).
   let tryAt = m.tryAt || 0, tries = m.tries || [], pendingTry = m.pendingTry || null, placeMarks = m.placeMarks || {}, fled = null; const alarmedNow = heron.alarmed(m, now), alarmN = alarmedNow ? m.heron.alarm.n : 0;
-  if (!r.try && !life.atSail(next)) r.try = trial.meantTry({ ...m, pack, pendingTry, tryAt, ...(shelfed ? { workshop: shelfed } : {}) }, r.intents, now, r.thought || '');
-  if (r.try) { const by = { ...m, pack, out, ...(shelfed ? { workshop: shelfed } : {}) }; r.try = flames.withShelved(by, flames.asFire(by, r.try)); }
+  if (!r.try && !life.atSail(next)) r.try = trial.meantTry({ ...m, pack, out, pendingTry, tryAt, ...(shelfed ? { workshop: shelfed } : {}) }, r.intents, now, r.thought || '');
+  if (r.try) { m = { ...m, meantFrom: now }; const by = { ...m, pack, out, ...(shelfed ? { workshop: shelfed } : {}) }; r.try = flames.withShelved(by, flames.asFire(by, r.try)); }
   if (r.try) {
-    const m0 = { ...m, pack, creations, out, ...(shelfed ? { workshop: shelfed } : {}) }, off = crossing.overThere(next, m0, trial.byName(m0, r.try), now), can = off ? { error: off } : trial.canTry(m0, trial.byName(m0, r.try), now);
-    const w0 = shelfed || btn.workshop || m.workshop, mt = { ...m, pack, creations, ...(w0 ? { workshop: w0 } : {}) };
+    const m0 = { ...m, pack, creations, out, ...((shelfed || btn.workshop) ? { workshop: shelfed || btn.workshop } : {}) }, off = crossing.overThere(next, m0, trial.byName(m0, r.try), now), can = off ? { error: off } : trial.canTry(m0, trial.byName(m0, r.try), now);
+    const w0 = shelfed || btn.workshop || m.workshop, mt = { ...m, pack, creations, out, ...(w0 ? { workshop: w0 } : {}) };
     const here = life.pose(next, now), aim = can.error ? null : aimTry(next, mt, r.try, now), lack = aim && quiet.notHere(next, mt, aim, now, r.intents);
     if (can.error) problems.push(can.error);
     else if (lack) { problems.push(lack.problem); m = { ...m, lacked: lack.lacked }; }
@@ -2371,7 +2388,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
       const t = await resolveTry(next, { ...mt, packNext, tries, tryAt, events, placeMarks }, r.try, now, env, memory, fetchFn);
       if (t.problem) problems.push(t.problem); fled = t.bolt || null;
       ({ pack, packNext, tries, tryAt, events, creations } = t.m); placeMarks = t.m.placeMarks || {};
-      m = t.m; next.needs = t.needs; if (!t.problem && shelfed) shelfed = t.m.workshop;
+      m = t.m; out = t.m.out || []; next.needs = t.needs; if (t.m.workshop) shelfed = t.m.workshop;
       if (!t.problem) next.queue = [{ ...atWork(here, busyWith(...triedWith(t.m.tries))), ...faceOfTry(mt, r.try, here) }, ...(next.queue || [])].slice(0, maxSteps); // he is seen at it for a minute
     }
   }

@@ -43,13 +43,17 @@ export function tidyStep(sim, m, now, spotFor) {
   const p = life.pose(sim, now); if (p.sleeping || p.mode === 'walk' || p.mode === 'nap' || life.ashore(p)) return m;
   const shed = life.inShed(p) || Math.hypot(p.x - W.x, p.z - W.z) < 1.5, home = !shed && life.inHome(p); let rest;
   if (shed) {
+    const tidying = p.use === 'work' && sim.act?.intent?.doing === STEP;
+    // Being close to a shelf is not permission to reorganise the pack
+    // during another task or while a pending action needs those materials.
+    if (!tidying && (!free(sim,m) || !['sit','idle','think','look'].includes(p.mode))) return m;
     rest = idle(m, now).filter((i) => !i.dear && !i.homeTool); if (!rest.length) return m;
     let w = m.workshop || shelf.emptyWorkshop(m.started || 0), pack = m.pack; const done = [];
     for (const i of rest) { if (!fits(w.items, shelf.MAX_SHELF, i)) continue; const { weighed, tookAt, ...it } = i; pack = pack.filter((x) => x !== i); w = { ...w, nextId: w.nextId + 1, items: [...w.items, { ...it, id: `o${w.nextId}`, from: 'pack', where: 'shelf', at: now, looked: 0, ignored: 0 }] }; done.push(`${i.name}${piledUp(w.items, w.items.at(-1).id) ? ' (with the others like it)' : ''}`); }
     if (!done.length) return m;
     return { sim: { ...sim, queue: (sim.queue || []).filter((q) => q.doing !== STEP) }, m: { ...m, pack, workshop: w, events: [...(m.events || []), { t: now, kind: 'make', label: `put ${listed(done)} away on the workshop shelf, to have room in my pack`, text: null }].slice(-400) } };
   }
-  if (home && (rest = idle(m, now, p.stay === 'pack').filter((i) => i.dear || i.homeTool)).length) {
+  if (home && (p.stay === 'pack' || (free(sim,m) && ['sit','idle','think','look'].includes(p.mode))) && (rest = idle(m, now, p.stay === 'pack').filter((i) => i.dear || i.homeTool)).length) {
     let o = m, first = null; const done = [];
     for (const i of rest) {
       const s = spotFor(o.out, o.creations, false, i); if (!s) break; const { weighed, tookAt, homeTool, ...it } = i, at2 = bedding.atOf({ ...s, place: 'burrow' }), c = weathering.conditionOf(it), why = i.dear ? i.dear.why || 'It matters to him.' : 'He uses it here.';

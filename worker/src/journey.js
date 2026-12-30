@@ -90,7 +90,7 @@ const HEATWARD = /\b(?:rub\w*|drill\w*|spin\w*|twirl\w*|rotat\w*|spark\w*)\b[^.]
 // sitting with a thing in his lap to get warm is no go at anything
 export const RESTS = /^(?:to |i will |try )*(?:warm\w* (?:my|his|up)|rest\w*|sit\w*)\b/i;
 export const wentWrong = (what) => WRONG.test(String(what || ''));
-export const failed = (t) => { if (!t || (t.made || []).length || RESTS.test(t.intent || '')) return false; if (typeof t.got === 'boolean') return !t.got; return WRONG.test(t.what || '') || (HEATWARD.test(t.intent || '') && /\bwarm\w*|\bhot\b|\bnothing\b/i.test(t.what || '') && !CAUGHT.test(t.what || '')); };
+export const failed = (t) => { if (!t || (t.made || []).length) return false; if (t.outcome === 'not') return true; if (['worked','partly','waiting','unknown'].includes(t.outcome)) return false; if (typeof t.got === 'boolean') return !t.got; if (RESTS.test(t.intent || '')) return false; return WRONG.test(t.what || '') || (HEATWARD.test(t.intent || '') && /\bwarm\w*|\bhot\b|\bnothing\b/i.test(t.what || '') && !CAUGHT.test(t.what || '')); };
 export const alike = (a, b) => { const x = stems(a), y = stems(b); let n = 0; for (const s of x) if (y.has(s)) n += 1; return n >= Math.max(3, Math.ceil(Math.min(x.size, y.size) * 0.55)); };
 const tail = (s) => s.replace(/(?:[,;]?\s+(?:to|then|and|so|for|with|in|on|the|a|his))+(?=…?$)/i, '').replace(/[,;.\s]+(?=…?$)/, '');
 export const wanted = (t) => tail(clip(deed(t.intent).replace(/^(?:to|then|i will|i hope to)\s+/i, '').split(/,?\s*\b(?:to (?:see|hear|find)|and see|and listen|so i know|then pull)\b/i)[0].replace(/\bmy\b/g, 'his').replace(/[.;,]\s*I (?:mean|want|hope)$/, '').replace(/[,;.\s…]+$/, ''), 600));

@@ -14,7 +14,7 @@ import { ownLine, doText, sleepText, moveText, talkLines, TOLD, heardOf, meeting
 import { nestPublic } from './quilloldnest.js';
 import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
-import { overlapOf, ask, skillsOf, practiseOn, KEEP_EVENTS, describeVideo, HEALTH } from './brain.js';
+import { overlapOf, ask, skillsOf, practiseOn, practiceMentions, KEEP_EVENTS, describeVideo, HEALTH } from './brain.js';
 import { noteHabit } from './gauge.js';
 import { offerItem } from './workshop.js';
 import { stageOf } from './shelf.js';
@@ -331,7 +331,7 @@ export async function quillTalk(sim, m, now, env, fetchFn = fetch) {
   if (stayAsked) out.events = [...out.events, { t: now + 1, kind: 'talk', label: `${q.name} said he would like to stay on the island`, text: null }].slice(-KEEP_EVENTS);
   // the frog picks up a faint interest from what they talked about, if it is new to him
   if (hisToo && topicName && !mind.isEmptyAnswer(topicName) && !STRAY.test(topicName) && !(out.interests || m.interests || []).some((i) => life.mentions(topicName, i.name) || life.mentions(i.name, topicName)) && !frog.some((n) => life.mentions(topicName, n))) out.interests = [...(m.interests || []), { name: topicName, strength: 2, why: `${q.name} talked about it`, at: now }].slice(-12);
-  out = practiseOn(out, skillsOf(sim, out).filter((k) => life.mentions(blob, k.name)).map((k) => k.key), 3);
+  out = practiseOn(out, skillsOf(sim, out).filter((k) => practiceMentions(blob, k.name)).map((k) => k.key), 3);
   const given = t.gift && has.find((x) => likeAny(x.name, [t.gift.name])); t.gift = given ? { ...given, find: true, note: t.gift.note || given.note } : null; // he cannot give what he has not got
   if (!t.gift && canGift && (q.finds || []).length && life.rnd(sim.seed, now, 92) < 0.5) { const f = q.finds.filter((x) => !handmade(x.name, x.note) && !likeAny(x.name, broughtBy(m, q))).at(-1); if (f) t.gift = { name: f.name, note: f.note, find: true }; }
   if (t.gift && canGift) {

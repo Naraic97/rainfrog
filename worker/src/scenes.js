@@ -11,7 +11,7 @@ import { treeStick } from './sticks.js';
 import { legsOf, heatOf } from './legs.js';
 import { asFire, meansFire } from './flames.js';
 import * as life from '../../docs/life.js';
-const KEEP = 12, BIG = 1800;
+const KEEP = 12, BIG = 3600;
 // the first word of doing in what he meant to do says what his hands do
 const ACTS = [
   ['drill', /\b(drill\w*|spin\w*|spun|twirl\w*|bore|boring)\b/i],
@@ -81,12 +81,35 @@ export function more(intent, what, sc) {
   }
   return out;
 }
-// a drawing too big to keep leaves its colour behind
+// Compact the saved drawing rather than replacing it with a coloured sack.
+// Round insignificant coordinates and omit non-geometric descriptive labels;
+// preserve the actual parts, colour, orientation, scale and material.
 const hueOf = (o) => (((o.model || {}).parts || [])[0] || {}).color;
-// one stick out of a lot is drawn as that one stick, and not as the lot
+const compactModel = model => {
+  if (!model || !Array.isArray(model.parts)) return model;
+  const round = xs => Array.isArray(xs) ? xs.map(x => Number.isFinite(x) ? Math.round(x*1000)/1000 : x) : xs;
+  return {...model,parts:model.parts.map(({is, ...p})=>({...p,size:round(p.size),pos:round(p.pos),...(p.rot ? {rot:round(p.rot)} : {})}))};
+};
 const single = (o) => { const m = o && treeStick(o); return m ? { ...o, model: m } : o; };
-// a thing as it was at that moment, with its own drawing if that is not too much to keep
-export function asWas(i0) { if (!i0) return null; const i = i0.done && !Array.isArray(i0.done) ? i0 : look(i0), o = { id: i.id, name: i.name }; for (const k of ['model', 'state', 'kind', 'wood', 'woods', 'art', 'tip', 'fletch', 'traits']) if (i[k] !== undefined && i[k] !== null) o[k] = i[k]; if (!o.model && !o.art) { const p = handParts(i.name, i.note || '', woodOf(i), i); if (p) o.model = sized(i, { v: 3, parts: p }); } if (JSON.stringify(o).length > BIG) { const c = hueOf(o); delete o.model; if (c) o.color = c; } return single(o); }
+// A thing as it was then. For exceptional elaborate models retain as many
+// original visible parts as fit the bounded replay budget (largest first).
+export function asWas(i0) {
+  if (!i0) return null;
+  const i = i0.done && !Array.isArray(i0.done) ? i0 : look(i0), o = { id:i.id,name:i.name };
+  for (const k of ['model','state','kind','wood','woods','art','tip','fletch','traits']) if (i[k] !== undefined && i[k] !== null) o[k]=i[k];
+  if (!o.model && !o.art) { const p=handParts(i.name,i.note||'',woodOf(i),i); if(p) o.model=sized(i,{v:3,parts:p}); }
+  if (o.model && JSON.stringify(o).length > 1800) { const c=hueOf(o); if(c)o.color=c; }
+  if (JSON.stringify(o).length > BIG && o.model) {
+    const c=hueOf(o); o.model=compactModel(o.model);
+    if(JSON.stringify(o).length>BIG && o.model.parts?.length>1) {
+      const volume=p=>(p.size||[]).reduce((n,v)=>n*(Number(v)||1),1);
+      const parts=[...o.model.parts].sort((a,b)=>volume(b)-volume(a)); o.model={...o.model,parts};
+      while(parts.length>1 && JSON.stringify(o).length>BIG) parts.pop();
+    }
+    if(JSON.stringify(o).length>BIG){delete o.model;if(c)o.color=c;}
+  }
+  return single(o);
+}
 // a ribbon or a cord wound round what he spins is pulled to and fro, and is not what he spins it in
 const isLine = (o) => !!o && /\b(ribbons?|cords?|twine|string|rope|thread|yarn|vines?|laces?|thongs?|strips?|strands?|sinews?)\b/i.test(String(o.name || '').split(/\b(?:with|tied|bound|on|and|in|from|round)\b/i)[0]) && !STICKISH.test(o.name || '');
 // what he named and had by him all along, for the place it is spun in

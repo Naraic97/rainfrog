@@ -83,6 +83,26 @@ try {
   // Let the short original test playback end naturally.
   await music.waitForFunction(() => document.querySelector('#test button.play').textContent.includes('listen'), null, { timeout:10000 });
   await music.close();
+  // The replay controls must remain readable on a narrow phone, including a
+  // long weather/location description. Exercise the actual shared stage UI.
+  const replay=await browser.newPage({viewport:{width:320,height:650}});
+  await replay.goto(`http://127.0.0.1:${port}/replay-test`);
+  await replay.setContent('<button id="open">Open</button>');
+  await replay.evaluate(async()=>{
+    const {showIn}=await import('/stage.js');
+    const canvas=document.createElement('canvas');
+    showIn(canvas,{label:'Experiment',when:'10:52 · the burrow · snowing, -2°C, a light breeze · sheltered',total:2,draw:()=> 'Nothing grew warm.',again:()=>{}});
+  });
+  const layout=await replay.locator('.watchrow').evaluate(row=>{
+    const [play,when,close]=row.children, a=play.getBoundingClientRect(), b=when.getBoundingClientRect(), c=close.getBoundingClientRect();
+    return {sameRow:Math.abs(a.top-c.top)<2,metadataAbove:b.bottom<=a.top,inside:row.scrollWidth<=row.clientWidth+1,wrap:getComputedStyle(play).whiteSpace};
+  });
+  if(!layout.sameRow||!layout.metadataAbove||!layout.inside||layout.wrap!=='nowrap') errors.push('mobile replay footer is cramped: '+JSON.stringify(layout));
+  await replay.getByRole('button',{name:'Play it again'}).click();
+  await replay.getByRole('button',{name:'Close'}).click();
+  await replay.locator('#watch').waitFor({state:'detached'});
+  await replay.close();
+
 
 } finally { await browser.close(); server.close(); }
 if (errors.length) { console.error('page smoke test failed:\n- ' + errors.join('\n- ')); process.exit(1); }
