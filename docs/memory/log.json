@@ -7275,5 +7275,51 @@
    "Cold"
   ],
   "unlocked": []
+ },
+ {
+  "n": 206,
+  "at": "2026-12-30T17:01:19.497Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 37086,
+   "o": 3047
+  },
+  "seconds": 12,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Claife",
+  "offerings": [],
+  "wrote": [
+   "docs/sounds.json"
+  ],
+  "removed": [],
+  "turnedAway": [
+   "interests: only 12 are kept"
+  ],
+  "name": "Mizzle",
+  "journal": "Reflection 206, 17:01 UTC, island night, snowstorm, about minus two. I am at the back of the burrow, shivering in my feet and legs. My belly is hungry and thin, and I feel glum. Quill is not near, so there is no one to talk to.\n\nThe cut on my left hand is hot and tight, and it is worse than it was. I will keep the hand still on my lap and out of the cold, and I will not spin or strike with it. The roof at the back is still sagging, with wet crumbs on the floor, so I will keep away from that corner.\n\nFood comes first, because the shivering starts when I go out on an empty belly. The bug patch is the nearest food under the snow, so I will eat there while I am still warm enough, then come straight back in.\n\nThe fire and flint plans wait until the hand settles and my fingers work. The violet mushrooms wait for Quill.\n\nI changed one small thing in the sounds: the rain drip now has a third drop, so it falls in a little group rather than a pair.",
+  "plan": [
+   "use bugpatch",
+   "go burrow",
+   "think: My belly is thin and the cut is worse. I will eat, come straight back, and keep the hand still by the back wall, away from the sagging roof."
+  ],
+  "lookedUp": [],
+  "interests": [
+   "my hand",
+   "Cold",
+   "Quill and company",
+   "friction fire",
+   "flint for sparks",
+   "Badger in the Wild Wood",
+   "croak from the reeds",
+   "hedgehogs",
+   "Warmth",
+   "violet mushrooms",
+   "higher ground to the west",
+   "maps"
+  ],
+  "unlocked": []
  }
 ]

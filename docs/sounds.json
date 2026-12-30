@@ -7,7 +7,8 @@
     ] },
     "drip": { "notes": [
       { "wave": "sine", "from": 1400, "to": 700, "at": 0, "dur": 0.08, "gain": 0.2 },
-      { "wave": "sine", "from": 1400, "to": 700, "at": 0.35, "dur": 0.08, "gain": 0.2 }
+      { "wave": "sine", "from": 1400, "to": 700, "at": 0.35, "dur": 0.08, "gain": 0.2 },
+      { "wave": "sine", "from": 1400, "to": 700, "at": 0.7, "dur": 0.08, "gain": 0.16 }
     ] },
     "tick": { "notes": [
       { "wave": "sine", "from": 2200, "to": 1800, "at": 0, "dur": 0.03, "gain": 0.3 }

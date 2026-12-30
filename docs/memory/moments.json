@@ -76,5 +76,35 @@
   "kind": "learned",
   "label": "took from “The Wind in the Willows, by Kenneth Grahame”",
   "text": "The snow has made the wood look so different that Mole would not know it was the same place / Mole's shin was cut very cleanly, and Rat says a sharp metal edge made it, not a branch / Rat says the door-scraper \"means\" something, but Mole thinks it is just a careless thing left lying about / Wants to know: What a door-scraper is for, and why Rat would dance a jig over one when it seems to be just a thing in the snow."
+ },
+ {
+  "t": 1798643621651,
+  "kind": "make",
+  "label": "tried to spin the rough peg in the notch of the short stick with the strung bow, the bracket fungus packed on the bare earth by the ledge, to get a red point and a flame to warm my hands",
+  "text": "The peg smoked hard in the notch as it spun, and the dust went dark brown. He had only a pinch of dust there when he had to stop for breath, and it stopped smoking as soon as the wood did."
+ },
+ {
+  "t": 1798644679001,
+  "kind": "make",
+  "label": "tried to scrape fine dust from the pale stick with the flint flake, pack it into the hoof's notch, and spin the rough peg in it with the strung bow",
+  "text": "The notch smoked hard as the peg spun, and the dust went dark brown. He had only a pinch of dust there when he had to stop for breath, and it stopped smoking as soon as the wood did."
+ },
+ {
+  "t": 1798646695582,
+  "kind": "feeling",
+  "label": "began to shiver",
+  "text": "It is in his feet and working upward."
+ },
+ {
+  "t": 1798646695582,
+  "kind": "feeling",
+  "label": "was shivering before he got home",
+  "text": "You set out with a chill already on you, and about 8 minutes later you were shivering, still out."
+ },
+ {
+  "t": 1798647807382,
+  "kind": "found",
+  "label": "looked into the pool in the rock and found something he had never seen",
+  "text": "In it: fat black winkles going along at no speed at all, each leaving a line."
  }
 ]
