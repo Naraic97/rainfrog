@@ -4,12 +4,12 @@ import * as life from '../../docs/life.js';
 import * as weathering from './weathering.js';
 import { isSet, isTrap } from './fish.js';
 const bare = (n) => String(n || '').toLowerCase().replace(/^(?:the|a|an|my|some|his)\s+/, '').replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim();
-function where(m, q) { // the thing he means, and where it is: with him, in the workshop, or lying out
+function where(m, q, p = null) { // the thing he means, and where it is: with him, in the workshop, or lying out
   const w = bare(q); if (w.length < 3) return null; const at = (l, k) => { const c = (l || []).filter((i) => i && i.name && !i.button), e = c.find((i) => bare(i.name) === w || i.id === q) || c.find((i) => bare(i.name).includes(w) || (w.includes(bare(i.name)) && bare(i.name).length > 3)); return e ? { i: e, k } : null; };
-  return at(m.pack, 'pack') || at((m.workshop || {}).items, 'shed') || at((m.out || []).filter((i) => Number.isFinite(i.x)), 'out');
+  return at(m.pack, 'pack') || at((m.workshop || {}).items, 'shed') || at((m.out || []).filter((i) => Number.isFinite(i.x)).sort((a, b) => (a.wild ? 1 : 0) - (b.wild ? 1 : 0) || (p ? Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z) : 0)), 'out'); // what he put down himself comes before what only lies about, and then the nearest
 }
 export function asFeel(sim, m, step) {
-  if (step.a !== 'touch' || life.findThing({ ...sim, things: m.creations || [] }, step.thing)) return step; const f = where(m, step.thing); if (!f) return step;
+  if (step.a !== 'touch' || life.findThing({ ...sim, things: m.creations || [] }, step.thing)) return step; const f = where(m, step.thing, life.pose(sim, sim.t || Date.now())); if (!f) return step;
   const p = life.pose(sim, sim.t || Date.now()), W = life.PLACES.workshop, at = f.k === 'shed' ? { x: W.x, z: W.z } : f.k === 'out' ? life.reachFor(f.i, p) : null, name = bare(f.i.name);
   return { a: 'work', ...(at || { x: Math.round(p.x * 100) / 100, z: Math.round(p.z * 100) / 100 }), ...(f.k === 'out' ? { face: { x: f.i.x, z: f.i.z } } : {}), minutes: 1.2, hold: `feel:${f.i.id}`, doing: `having a feel of the ${name}`.slice(0, 60) };
 }

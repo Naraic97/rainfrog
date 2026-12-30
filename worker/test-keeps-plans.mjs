@@ -121,3 +121,9 @@ test('30 December, 16:13: hungry and cold, he eats where he had decided to, and 
   const own = life.advance({ ...s0, queue: [{ a: 'stay', what: 'lie', minutes: 8, warmup: true }, { a: 'use', place: 'bugpatch' }] }, T + 5000); assert.equal(own.state.act.place, 'bugpatch'); assert.ok(!own.events.some((e) => e.kind === 'instinct')); assert.ok(!own.state.queue.some((q) => q.place === 'bugpatch'), 'and only once');
   for (let seed = 1; seed < 12; seed++) { const r = life.advance({ ...s0, seed, queue: [] }, T + 5000).state; const P = life.PLACES[r.act.place]; assert.ok(!P || Math.hypot(P.x - life.HOME.x, P.z - life.HOME.z) < 11, `${r.act.place} is a long way for somebody that cold`); }
 });
+test('the fur he means is the one on his own ledge, not another one lying out in the storm', async () => {
+  const { asFeel } = await import('./src/feel.js'), t = 1798650000000, sim = { ...life.initialState(t, 5), t };
+  const out = [{ id: 'w46', name: 'a tuft of soft brown fur', x: 14.7, z: 6.19, wild: true }, { id: 'p111', name: 'a tuft of brown fur', x: 7.66, z: -7.67 }];
+  assert.equal(asFeel(sim, { pack: [], out }, { a: 'touch', thing: 'brown fur' }).hold, 'feel:p111');
+  assert.equal(asFeel(sim, { pack: [], out }, { a: 'touch', thing: 'tuft of soft brown fur' }).hold, 'feel:w46'); // the other one by its own name
+});
