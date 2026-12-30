@@ -44,3 +44,8 @@ test('what stopped him is told as it was, the replay has him spin in the hoof, a
   const legs = Lg.legsOf(SAY.replace('pack them', 'pack them and the dry bracket fungus'), [fungus, ...kit(16)], ''); assert.match(legs.at(-1).work.name, /hoof/); assert.equal(legs[0].act, 'scrape');
   const m = { ...B.emptyMind(T), earned1: 1, levels: {}, practice: { curls: 11, knots: 11 }, interests: [{ name: 'Curls', strength: 2, why: 'the snail with the chipped shell talked about it' }, { name: 'knots', strength: 3, why: 'they hold' }] }, e = B.tick({ ...life.initialState(T), t: T }, m, T + 60_000).m.events.filter((x) => x.kind === 'skill').map((x) => x.label).join(); assert.match(e, /knots/); assert.doesNotMatch(e, /Curls/);
 });
+test('a glow that he has is blown into curls he cuts for it, and the stick he cut them off stays his', () => {
+  const [stick, flake] = kit(16), lit = { ...fungus, ember: T + 3_600_000 }, m = { rubs: 40, flames: [], fires: [], creations: [], out: [], tries: [], pack: [stick, flake, lit] }, sim = { ...life.initialState(T), t: T, pos: b, weather: snow };
+  for (const say of ['scrape fine curls from the pale stick onto the glowing bracket fungus and blow on it to get a flame', 'hold dry shavings from the pale stick to the glowing edge of the fungus and blow']) { const r0 = Fl.inHand(m, { ids: ['p6', 'p1'], intent: say }); assert.ok(r0.ids.includes('p2'), say); const r = F.work(m, sim, r0, r0.ids.map((id) => m.pack.find((i) => i.id === id)), [], b, T); assert.ok(r.lit, r.fact); assert.match(r.fact, /fresh wood shavings/); assert.ok(!r.used.includes('p1')); }
+  assert.ok(!F.work(m, sim, { ids: [], intent: 'blow on the glowing fungus' }, [lit], [], b, T).lit);
+});

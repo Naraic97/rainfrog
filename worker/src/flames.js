@@ -14,7 +14,7 @@ export const PARTS = [
 export const LOOSE = new Set(['shavings', 'grass', 'moss', 'fluff', 'bark', 'leaves', 'fibres']), GETS = /\b(scrap\w*|shav(?:e|ing) (?!s)|whittl\w*|peel\w*|cut\w*|gather\w*|fetch\w*|find\w*|without|no more|instead of)\b/i;
 // what is on him and named in what he means to do is in his hands with the rest
 export function withNamed(m, req, items) {
-  if (!forFire(req)) return items; const out = [...items];
+  if (!forFire(req)) { const i = items.some((x) => x.ember) && wantsEdge(req.intent, items) && (m.pack || []).find((x) => isEdge(x) && !items.includes(x)); return i ? [...items, i] : items; } const out = [...items];
   for (const [, said, is = said] of PARTS) if (out.length < MAX_TRY_ITEMS + 1 && said.test(req.intent) && !out.some((i) => is.test(name(i)))) { const i = (m.pack || []).find((x) => is.test(name(x)) && !out.includes(x)); if (i) out.push(i); }
   // he can only write down five things, and the flake was the sixth: with one on him he does not scrape with his bare fingers
   if (wantsEdge(req.intent, out)) { const i = (m.pack || []).find((x) => isEdge(x) && !out.includes(x)); if (i) out.push(i); }
