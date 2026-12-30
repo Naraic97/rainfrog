@@ -1,28 +1,28 @@
 {
-  "at": 1798664455592,
-  "x": 6.53,
-  "z": -6.22,
-  "yaw": -2.32,
-  "near": "the burrow",
+  "at": 1798671537325,
+  "x": -13.01,
+  "z": 3.53,
+  "yaw": -1.3,
+  "near": "the workshop",
   "inCafe": false,
   "views": {
-    "ahead": "A brown wall curves across the middle of the picture, with a pale tan rounded mound at the far left edge. A long grey tube lies on the floor with a short stub resting across it. A glass bowl with blue water and a wooden stand sits at the right edge, and the background is dim and brown.",
-    "to your right": "A glass dome with a small green tree inside sits on a wooden base at the left, and a tan dish with a handle rests on the ledge beside it. A small dark blob is further away on the ledge at the right. Dark grey lumps are in the bottom left, and an orange-brown crinkled patch fills the bottom right.",
-    "behind you": "A reddish-brown striped vase stands on the ledge in the background, with a thin blue line along the ledge at the left. A dark lumpy shape lies on the ground in the middle, and a flat pale grey-blue oval stone sits at the right. The floor is covered in orange-brown crinkled bits, with a tangle of dry grass at the bottom left.",
-    "to your left": "A tall arch of dark brown twigs frames a snowy outdoor scene. Through the arch you can see dark green pine trees, small bare trees, a stone wall at the left, and a small brown mound with snow on it. A pale tan rounded shape sits in the right foreground, and faint white specks fall through the pale sky."
+    "ahead": "Shelves line the wall ahead in a dim brown room. On the upper shelf sit a glass jar with reddish contents, a grey rounded stone, and a pale lumpy shape. A yellow box sits at the left end, and a dark curved shape hangs on the right wall.",
+    "to your right": "To the right, a wooden shelf holds a pale rounded object, a small heap of yellow-green material, a dark pile of black pieces, and a tiny red item. A large pale blob sits in the bottom front. Through the opening, snowy ground stretches out under a dark blue night sky with a few stars, and a low pale wall runs along the edge.",
+    "behind you": "Behind you, the night sky is full of small white dots, which look like falling snow. An open-sided wooden structure with warm yellow lights sits at the left edge. The snowy ground has faint footprints and a large dark shadow on it. In the distance are a pale domed mound, a small brown hut, snow-covered green trees, and some bare thin trees.",
+    "to your left": "To the left, snowy ground slopes away under a dark blue sky with one small star. Snow-covered pine trees stand in the distance, along with a bare thin tree beside a small brown stand. A grey stone sits on the snow. Close on the right, wooden shelves hold a blue-grey bowl, a pale lumpy object, and a dark stick."
   },
   "made": [
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A brown rounded shape with three knobs sticks up at the lower right, close to the camera. The ground is white snow with faint paw-like marks and a grey-green shadow across the left. A small grey rock sits in the snow at the centre left, and a green leafy tuft grows nearby. A grey-roofed shelter with pillars stands at the upper left."
+      "text": "Close up, the snow is pale and smooth with faint footprints. A grey stone ledge with a wooden post sits at the upper left, next to a glowing round light. Two mounds of dark green shrubs dusted with snow sit near the top. A small flat brownish object lies in the middle, and a small dark ring-shaped object sits lower left. Bare tree trunks stand at the top."
     },
     {
       "id": "cmyaj7ju1",
       "kind": "own",
       "name": "little thing",
-      "text": "A grey-roofed little shelter with pillars stands at the left edge over smooth white snow. Two green leafy tufts rise from the snow, one in the centre and one further back. A small brown-and-white disc lies flat in the snow in the middle, and faint prints show at the lower left."
+      "text": "Close up, a grey stone ledge with wooden posts sits at the left, beside a glow"
     }
   ]
 }

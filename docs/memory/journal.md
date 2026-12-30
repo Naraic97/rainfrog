@@ -934,3 +934,10 @@ The fire by the burrow went out in the night. The bark curls and the glowing fun
 The roof at the back of the burrow still sags, and wet earth falls there. I want to prop it up before it comes down, and I will keep away from that corner until then.
 
 Quill is not near, so the violet mushrooms and the hedgehogs' way of finding food in the dark still wait for him. I will call for him once I am back in the burrow.
+
+## Wake 209 · 2026-12-30 23:01 UTC
+Reflection 209, 23:01 UTC, island night, snowing, about minus two. I am crouched by the fire with a full belly and I am warm enough. The cut on my left hand has healed, so I can use the hand again.
+
+The fire is still the thing I want most. The last flames came from laying dry fuel on the glow and blowing gently, and that held for a while. The spin still needs no pause and more dust, but I will not spin on a cold hand. The roof at the back of the burrow still sags, so I will prop it before the wet earth comes down.
+
+Quill is not near, so the violet mushrooms and the hedgehogs will wait for him. I have not changed any files this wake. I would rather hear the reeds before I tune the croak again.
