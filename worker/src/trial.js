@@ -72,7 +72,7 @@ export function deferredHandwork(said) {
   const s = String(said || '');
   const prerequisite = /\b(?:warm(?:ing|ed)?(?: up)?|get(?:ting)? warm|rest(?:ing)?|wait(?:ing)?|dry(?:ing)?|settle|settling|recover|recovering)\b/i;
   const later = /\b(?:then|before|after|once|until|when|if|as soon as)\b/i;
-  const cut = s.search(HANDS_ON), lead = cut < 0 ? s : s.slice(0, cut);
+  const at = [s.search(HANDS_ON), s.search(FEEDING)].filter((x) => x >= 0), cut = at.length ? Math.min(...at) : -1, lead = cut < 0 ? s : s.slice(0, cut);
   return (prerequisite.test(lead) && later.test(lead)) ||
     (/^\s*(?:once|when|after|if|as soon as)\b/i.test(s) && prerequisite.test(s)) ||
     (/\b(?:once|when|after|as soon as)\b[^.!?]*\b(?:hands?|feet|paws|body|i|it|wood|bow)\b[^.!?]*\b(?:warm\w*|steady|dry|rested|stop\w* shivering)\b/i.test(s));

@@ -1303,8 +1303,8 @@ test('an item left in his pack (not the workbench) can be planted: seeds become 
   assert.equal(a.m.pack.length, 1); assert.equal(a.m.pack[0].id, 'p1'); assert.equal((a.m.workshop || { items: [] }).items.filter((i) => i.where === 'offered').length, 0, 'not on the offer table');
   const b = ws.offerItem(a.m, 'a stub of pencil', 'soft lead', T0 + 1, 'pack');
   assert.equal(b.m.pack[1].id, 'p2');
-  let n = 0; while (n < 8) { const x = ws.offerItem(b.m, 'thing', '', T0, 'pack'); if (x.error) break; n++; }
-  { const full = ws.offerItem({ ...b.m, pack: new Array(8).fill({ id: 'x', name: 'y' }) }, 'z', '', T0, 'pack'); assert.ok(!full.error && full.m.pack.length === 8, 'a full pack sends it to the offer table'); }
+  let n = 0; while (n < 10) { const x = ws.offerItem(b.m, 'thing', '', T0, 'pack'); if (x.error) break; n++; }
+  { const full = ws.offerItem({ ...b.m, pack: new Array(10).fill({ id: 'x', name: 'y' }) }, 'z', '', T0, 'pack'); assert.ok(!full.error && full.m.pack.length === 10, 'a full pack sends it to the offer table'); }
   const prompt = shelf.promptLines(b.m, T0).join('\n');
   assert.match(prompt, /\[p1\] a small bag of mixed seeds/);
   const rr = brain.readReply('=== THOUGHT ===\nSeeds.\n=== PLAN ===\nwait 5\n=== USE ===\np1 | near hill | a patch of the mixed seeds', 5);
@@ -1851,9 +1851,9 @@ test('taking something he made apart: it stays until he is done, then goes and i
   assert.deepEqual(after.creations.map((c) => c.id), ['c2']);
   assert.deepEqual(after.pack.map((p) => p.name), ['a lump of clay', 'some sticks and twigs']); // clay was already in the pack
   assert.match(after.events[0].label, /took apart clay bowl/);
-  const full = { creations: [{ ...c1, dismantleAt: 1 }], pack: Array.from({ length: 8 }, (_, i) => ({ id: `p${i}`, name: `x${i}` })), packNext: 9, events: [] };
+  const full = { creations: [{ ...c1, dismantleAt: 1 }], pack: Array.from({ length: 10 }, (_, i) => ({ id: `p${i}`, name: `x${i}` })), packNext: 11, events: [] };
   const lost = brain.finishDismantle(full, 5);
-  assert.equal(lost.pack.length, 8);
+  assert.equal(lost.pack.length, 10);
   assert.match(lost.events[0].label, /on the ground/);
 });
 
@@ -2044,7 +2044,7 @@ test('striking flint: a flake, a useless chip, or it breaks, and flint wears out
   assert.ok(knap.canStrike(base, true, T0).flint);
   assert.ok(knap.canStrike({ pack: [flint, { id: 'p2', name: 'a smooth pebble' }] }, false, T0).flint);
   assert.match(knap.canStrike({ ...base, strikeAt: T0 - 1000 }, true, T0).error, /only just struck it/);
-  assert.match(knap.canStrike({ pack: Array.from({ length: 8 }, (_, i) => ({ id: `q${i}`, name: i ? `thing ${i}` : 'flint' })) }, true, T0).error, /full/);
+  assert.match(knap.canStrike({ pack: Array.from({ length: 10 }, (_, i) => ({ id: `q${i}`, name: i ? `thing ${i}` : 'flint' })) }, true, T0).error, /full/);
 });
 
 test('a live think that says STRIKE turns flint into a flake, once, and not without a stone', async () => {
@@ -2212,9 +2212,9 @@ test('TRY: parsing, checks, and the judge reply is cleaned before it touches his
   assert.ok(!out.pack.some((p) => p.id === 'p2') && out.pack.some((p) => p.name === 'a crude bow' && p.traits.includes('springy')));
   assert.equal(out.tries.length, 1);
   // a full pack leaves new things out rather than overflowing
-  const full = { ...m, pack: Array.from({ length: 8 }, (_, i) => ({ id: `p${i + 1}`, name: `thing ${i}`, note: '' })), packNext: 9 };
+  const full = { ...m, pack: Array.from({ length: 10 }, (_, i) => ({ id: `p${i + 1}`, name: `thing ${i}`, note: '' })), packNext: 11 };
   const o2 = trial.applyTry(full, { intent: 'to see' }, [full.pack[0]], { what: 'x', usedUp: [], worn: [], items: [{ name: 'a new thing', note: '', traits: [] }] }, T0);
-  assert.equal(o2.pack.length, 8);
+  assert.equal(o2.pack.length, 10);
 });
 
 test('completed handwork eases restlessness without manufacturing a catch or rewarding stale plans', async () => {
@@ -2492,8 +2492,8 @@ test('food memory: meals are noted, his own tastes parsed, and they steer where 
 });
 test('a gift meant for a full pack goes on the offer table instead of being turned away', () => {
   let m = brain.emptyMind();
-  for (let i = 0; i < 8; i++) m = ws.offerItem(m, `stone ${i}`, '', 1000 + i, 'pack').m;
-  assert.equal((m.pack || []).length, 8);
+  for (let i = 0; i < 10; i++) m = ws.offerItem(m, `stone ${i}`, '', 1000 + i, 'pack').m;
+  assert.equal((m.pack || []).length, 10);
   const r = ws.offerItem(m, 'two pieces of flint', 'grey and hard', 2000, 'pack');
   assert.ok(!r.error);
   assert.ok(r.m.workshop.items.some((i) => /flint/.test(i.name) && i.where === 'offered'));
@@ -2558,13 +2558,13 @@ test('a full pack: the shrine visit says so in his log, and he can set something
   // the shrine with a full pack
   let m = brain.emptyMind();
   m = ws.offerItem(m, 'a bundle of green vines', 'long and strong, still with leaves', T0).m;
-  m = { ...m, pack: Array.from({ length: 8 }, (_, i) => ({ id: `p${i + 1}`, name: `thing ${i}`, note: '' })), packNext: 9 };
+  m = { ...m, pack: Array.from({ length: 10 }, (_, i) => ({ id: `p${i + 1}`, name: `thing ${i}`, note: '' })), packNext: 11 };
   const sim = life.initialState(1337, T0);
   const seg = { k: 'do', use: 'offerings', place: 'shrine', at: { x: life.PLACES.shrine.x, z: life.PLACES.shrine.z }, start: T0 + 1000, end: T0 + 300000 };
   const there = { ...sim, act: { start: T0, segs: [seg] } };
   const out = await ws.shrineStep(there, m, T0 + 2000, env(), async () => { throw new Error('no call needed'); });
   assert.ok(out.events.some((e) => /my pack is full/.test(e.label) && /vines/.test(e.label)), 'the log says why he left them');
-  assert.equal(out.pack.length, 8);
+  assert.equal(out.pack.length, 10);
 });
 
 test('PUT DOWN moves a pack item onto the workshop shelf; PICK UP brings it back, and both keep the pack within its limit', async () => {
@@ -3468,13 +3468,13 @@ test('nothing is used from across the island: he fetches the charcoal, has it on
   const judge = '{"what_happens":"It left dark streaks on the pot.","used_up":[],"worn":[],"new_items":[],"effect":{},"catch":""}'; net({ model: () => ({ status: 200, body: okBody(judge) }) });
   const W = life.PLACES.workshop, stand = (p) => ({ ...life.initialState(T0), pos: { x: p.x, z: p.z }, act: null, queue: [{ a: 'think' }] }), coal = { id: 'p23', name: 'A small piece of charcoal', note: 'black', x: 7.36, z: -3.81, y: 0.47, place: 'burrow', at2: 'in the burrow', leftAt: 1, at: 1, uses: 0 }, pot = { id: 'o56', name: 'crude clay pot', note: 'soft', where: 'shelf', from: 'pack', looked: 0, ignored: 0, at: 1 };
   const base = { ...brain.emptyMind(), warm: 70, pack: [], packNext: 40, out: [coal], workshop: { nextId: 60, items: [pot] } }, req = { ids: ['p23', 'o56'], intent: 'rub the charcoal across the pot to see if it leaves a mark' };
-  for (const n of [0, 8]) { // with empty hands, and with a full pack
+  for (const n of [0, 10]) { // with empty hands, and with a full pack
     const m = { ...base, pack: Array.from({ length: n }, (_, i) => ({ id: `p${i + 1}`, name: `a round thing ${i}`, note: '', at: 1, uses: 0 })) }, home = stand(life.reachFor(coal, life.HOME));
     const a = brain.aimTry(home, m, req, T0); assert.equal(a.pend.fetch, 'p23', 'in the burrow beside it, he picks it up first');
     const r = await brain.tryStep(home, { ...m, pendingTry: a.pend }, T0 + 60_000, env());
     assert.ok(r.m.pack.some((i) => i.id === 'p23'), 'it is on him'); assert.ok(!r.m.out.some((i) => i.id === 'p23')); assert.equal((r.m.tries || []).length, 0, 'nothing is marked from the burrow'); assert.equal(r.m.pendingTry.place, 'workshop'); assert.equal(r.sim.queue[0].place, 'workshop');
     const still = await brain.tryStep(stand(life.PLACES.burrow), r.m, T0 + 120_000, env()); assert.equal((still.m.tries || []).length, 0);
-    const d = await brain.tryStep(stand(W), r.m, T0 + 300_000, env()); assert.equal(d.m.tries.length, 1); assert.equal(d.m.pendingTry, null); assert.ok(d.m.pack.length <= 8); assert.ok(d.m.workshop.items.some((i) => i.name === 'crude clay pot'));
+    const d = await brain.tryStep(stand(W), r.m, T0 + 300_000, env()); assert.equal(d.m.tries.length, 1); assert.equal(d.m.pendingTry, null); assert.ok(d.m.pack.length <= 10); assert.ok(d.m.workshop.items.some((i) => i.name === 'crude clay pot'));
     assert.equal([...d.m.pack, ...d.m.workshop.items, ...d.m.out].filter((i) => /charcoal/.test(i.name)).length, 1, 'one piece, in one place'); if (!n) assert.ok(d.m.pack.some((i) => i.id === 'p23'), 'and he still has it');
   }
   // what is too big to carry he goes to, with the thing off the shelf in his pack
@@ -3485,11 +3485,11 @@ test('nothing is used from across the island: he fetches the charcoal, has it on
 test('he works with what is on his shelves or lying about without carrying it first, several goes in a row, even with a full pack', async () => {
   const Tr = await import('./src/trial.js'), judge = '{"what_happens":"It worked, roughly.","used_up":["o4"],"worn":[],"new_items":[{"name":"a crude pointed stick","note":"scraped","traits":["sharp","long"]}],"effect":{},"catch":""}';
   net({ model: () => ({ status: 200, body: okBody(judge) }) });
-  const full = Array.from({ length: 8 }, (_, i) => ({ id: `p${i + 1}`, name: `a round thing ${i}`, note: '', at: 1, uses: 0 })), W = life.PLACES.workshop, sim = { ...life.initialState(T0), pos: { x: W.x, z: W.z } };
-  const m = { ...brain.emptyMind(), pack: full, packNext: 9, workshop: { nextId: 9, items: [{ id: 'o3', name: 'a sharp flint flake', note: '', where: 'shelf', from: 'pack', looked: 0, ignored: 0, at: 1 }, { id: 'o4', name: 'a bent root', note: '', where: 'bench', from: 'visitor', looked: 2, ignored: 0, at: 1 }] }, out: [{ id: 'w2', name: 'a tuft of brown fur', x: 10.6, z: 3.9, y: 0, place: 'berrybush', at2: 'by the berry bush', leftAt: 1, wild: true, at: 1 }] };
+  const full = Array.from({ length: 10 }, (_, i) => ({ id: `p${i + 1}`, name: `a round thing ${i}`, note: '', at: 1, uses: 0 })), W = life.PLACES.workshop, sim = { ...life.initialState(T0), pos: { x: W.x, z: W.z } };
+  const m = { ...brain.emptyMind(), pack: full, packNext: 11, workshop: { nextId: 9, items: [{ id: 'o3', name: 'a sharp flint flake', note: '', where: 'shelf', from: 'pack', looked: 0, ignored: 0, at: 1 }, { id: 'o4', name: 'a bent root', note: '', where: 'bench', from: 'visitor', looked: 2, ignored: 0, at: 1 }] }, out: [{ id: 'w2', name: 'a tuft of brown fur', x: 10.6, z: 3.9, y: 0, place: 'berrybush', at2: 'by the berry bush', leftAt: 1, wild: true, at: 1 }] };
   const req = Tr.parseTries('o3, o4 | to put a point on the root\n2. the pointed stick, w2 | to see if fur sticks to it\nnone'); assert.equal(req.length, 2); assert.deepEqual(req[0].ids, ['o3', 'o4']);
   const r = await brain.resolveTry(sim, m, req[0], T0, env(), {}); assert.ok(!r.problem, r.problem);
-  assert.equal(r.m.pack.length, 8); assert.ok(r.m.workshop.items.some((i) => i.id === 'o3' && i.where === 'shelf'), 'the flake is back'); assert.ok(!r.m.workshop.items.some((i) => i.id === 'o4')); const made = r.m.workshop.items.find((i) => /pointed stick/.test(i.name)); assert.ok(made, 'no room to carry it, so it is on the shelf'); assert.match(made.id, /^o\d+$/);
+  assert.equal(r.m.pack.length, 10); assert.ok(r.m.workshop.items.some((i) => i.id === 'o3' && i.where === 'shelf'), 'the flake is back'); assert.ok(!r.m.workshop.items.some((i) => i.id === 'o4')); const made = r.m.workshop.items.find((i) => /pointed stick/.test(i.name)); assert.ok(made, 'no room to carry it, so it is on the shelf'); assert.match(made.id, /^o\d+$/);
   assert.equal(brain.aimTry(sim, m, req[0], T0), null, 'already there'); const away = brain.aimTry({ ...sim, pos: { x: 12, z: 9 } }, m, req[0], T0); assert.equal(away.steps[0].place, 'workshop'); assert.equal(away.pend.place, 'workshop');
   // the next go: what he just made, by its name, and the fur where it lies
   const by = Tr.byName(r.m, req[1]); assert.deepEqual(by.ids, ['w2', made.id]); const aim = brain.aimTry(sim, r.m, req[1], T0); assert.ok(aim.pend.spot); assert.equal(aim.steps.at(-1).a, 'work');
@@ -5415,7 +5415,7 @@ test('thread can be made of many things, and each says what it came from', async
 test('a spine and a thread sew soft things together, a pouch carries more, and cord will not go through', async () => {
   const S = await import('./src/sewing.js'), spine = { id: 's', name: 'one loose hedgehog spine' }, th = { id: 't', name: 'a length of fine bark thread', of: 'bark', left: 2 }, skin = { id: 'l', name: 'a scrap of leather' }, hard = { id: 'r', name: 'dried rawhide cap', wet: 10 }, go = (intent, items, r = 0.5) => S.work({}, { intent }, items, () => r);
   const p = go('to sew the leather into a pouch', [spine, th, skin]), it = { ...p.made[0], ...p.made[0].kept }; assert.equal(it.name, 'a small stitched leather pouch'); assert.match(it.note, /sewn with bark thread/); assert.deepEqual(p.used, ['l']); assert.deepEqual(p.edit.t, { left: 1 });
-  assert.equal(S.roomOf({ pack: [] }), 8); assert.equal(S.roomOf({ pack: [it] }), 11);
+  assert.equal(S.roomOf({ pack: [] }), 10); assert.equal(S.roomOf({ pack: [it] }), 13);
   assert.deepEqual(go('to sew the hide', [spine, th, hard], 0.2).used, ['s']); assert.match(go('to stitch the leather', [spine, { id: 'c', name: 'double bark cord' }, skin]).fact, /far too thick/); assert.equal(go('to poke a hole in the leather', [spine, skin]).edit.l.holed, true);
   assert.match(go('to sew the two leaves together', [spine, th, { id: 'q', name: 'a broad dock leaf' }, { id: 'w', name: 'a flat oak leaf' }], 0.8).fact, /came undone/); assert.match(go('to sew the leather and bark', [spine, th, skin, { id: 'b', name: 'a piece of bark' }]).made[0].name, /two pieces of bark sewn/);
   assert.equal(go('to look at the spine', [spine, skin]), null); assert.equal(brain.missingFor({ pack: [spine, th, skin] }, 'a stitched leather bag'), null); assert.ok(brain.missingFor({ pack: [spine, skin] }, 'a stitched leather bag'));
@@ -5584,16 +5584,16 @@ test('the card of a made thing says what went into it, and says one thing about 
 test('lying down on the mat and the loop with a full pack puts them under him, dry, and nothing goes to and fro', async () => {
   const Bd = await import('./src/bedding.js'), W = await import('./src/warmth.js'), St = await import('./src/steady.js'), WE = await import('./src/weathering.js'), H = life.HOME, said = 'lie down on them at the back of the burrow, to keep my belly off the cold earth. I hope they hold the cold off and stay dry enough to rustle.';
   const lies = (id, name, i) => ({ id, name, at: T0, uses: 0, wet: 12, place: 'burrow', at2: 'in the burrow', leftAt: T0, ...life.homeSpot(i) }), rain = { kind: 'rain', tempC: 4, rainMm: 2, windKmh: 20, humidity: 95 };
-  let sim = { ...life.initialState(T0, 1337), t: T0, act: null, queue: [], pos: { x: H.x, z: H.z }, weather: rain }, m = { ...brain.emptyMind(T0), started: T0 - 1e6, warm: 60, weather: rain, matKept: true, out: [lies('p24', 'a flat mat of crisp oak leaves pressed', 1), lies('p20', 'a loop of dry grass stems', 3)], pack: Array.from({ length: 8 }, (_, i) => ({ id: `p${i + 1}`, name: `a smooth flat stone ${i}`, at: T0, uses: 0 })), packNext: 60, tryNext: [{ ids: ['p24', 'p20'], intent: said, on: [] }], tryNextAt: T0 };
+  let sim = { ...life.initialState(T0, 1337), t: T0, act: null, queue: [], pos: { x: H.x, z: H.z }, weather: rain }, m = { ...brain.emptyMind(T0), started: T0 - 1e6, warm: 60, weather: rain, matKept: true, out: [lies('p24', 'a flat mat of crisp oak leaves pressed', 1), lies('p20', 'a loop of dry grass stems', 3)], pack: Array.from({ length: 10 }, (_, i) => ({ id: `p${i + 1}`, name: `a smooth flat stone ${i}`, at: T0, uses: 0 })), packNext: 60, tryNext: [{ ids: ['p24', 'p20'], intent: said, on: [] }], tryNextAt: T0 };
   net({ model: () => ({ status: 200, body: okBody(JSON.stringify({ what_happens: 'He drags the mat to the back of the burrow and lowers his belly onto it.' })) }) });
-  let n = 0; for (let t = T0 + 1000; n < 12 && !(m.tries || []).length; n++, t += 60_000) { ({ sim, m } = await brain.tryStep(sim, m, t, env())); const st = (sim.queue || [])[0]; if (st && Number.isFinite(st.x)) sim = { ...sim, act: null, pos: { x: st.x, z: st.z }, queue: [] }; ({ sim, m } = St.mend(sim, m, t)); assert.ok(m.pack.length <= 8, 'never more than he can carry'); }
+  let n = 0; for (let t = T0 + 1000; n < 12 && !(m.tries || []).length; n++, t += 60_000) { ({ sim, m } = await brain.tryStep(sim, m, t, env())); const st = (sim.queue || [])[0]; if (st && Number.isFinite(st.x)) sim = { ...sim, act: null, pos: { x: st.x, z: st.z }, queue: [] }; ({ sim, m } = St.mend(sim, m, t)); assert.ok(m.pack.length <= 10, 'never more than he can carry'); }
   assert.ok((m.tries || []).length, 'he gets to do it'); assert.ok(n < 6, `without going to and fro (${n})`); assert.ok(!m.mended || !JSON.stringify(m.mended).includes('too full'));
   const at = (id) => m.out.find((i) => i.id === id); assert.equal(Bd.whereIn(at('p24')), 'bed'); assert.equal(Bd.whereIn(at('p20')), 'bed'); assert.equal(at('p24').at2, 'on the floor at the back of the burrow'); assert.ok(W.feel({ ...sim, pos: { x: H.x, z: H.z } }, m, T0).why.bed > 1.5); assert.equal(m.out.filter((i) => i.place !== 'burrow').length, 0, 'what he put down for it is in his home');
   // other ways of saying it, and what does not lay anything
   const m0 = { ...brain.emptyMind(T0), out: [lies('p24', 'a flat mat of crisp oak leaves pressed', 1)] }, lay = (intent) => Bd.whereIn(Bd.layTried(m0, { ids: ['p24'], intent }, H, T0).out[0]);
   for (const t of ['sit on it', 'curl up on the mat and sleep', 'settle down on it for the night']) assert.equal(lay(t), 'bed', t); for (const t of ['sniff it', 'see whether it would do to rustle', 'not lie on it yet, only look']) assert.equal(lay(t), 'ledge', t);
   // too much on him at home: it goes down in the burrow, where no rain gets at it
-  const over = St.mend({ ...sim, act: null, pos: { x: H.x, z: H.z } }, { ...m0, out: [], pack: [...Array.from({ length: 8 }, (_, i) => ({ id: `p${i + 1}`, name: 'a stone', at: T0 })), lies('p24', 'a flat mat of crisp oak leaves pressed', 1)].map(({ x, z, y, place, ...i }) => i) }, T0).m; assert.equal(over.out[0].place, 'burrow');
+  const over = St.mend({ ...sim, act: null, pos: { x: H.x, z: H.z } }, { ...m0, out: [], pack: [...Array.from({ length: 10 }, (_, i) => ({ id: `p${i + 1}`, name: 'a stone', at: T0 })), lies('p44', 'a flat mat of crisp oak leaves pressed', 1)].map(({ x, z, y, place, ...i }) => i) }, T0).m; assert.equal(over.out[0].place, 'burrow');
   // wet leaves under him are said to be wet, and on the card they are not fresh
   const wet = { ...m, out: [{ ...at('p24'), wet: 88 }] }; assert.match(W.warmthLines({ ...sim, pos: { x: H.x, z: H.z } }, wet, T0).join(' '), /where you sleep is wet/); assert.equal(WE.feelOf({ name: 'a flat mat of crisp oak leaves pressed', wet: 88 }).dry, 'soaked'); assert.match(WE.feelOf({ name: 'some green grass', wet: 88 }).dry, /^fresh/);
   // the one that went wrong on 25 December is put where he laid it, once
@@ -6838,21 +6838,21 @@ test('a basket comes of enough bendy stems, dry ones crack, and green ones go sl
   assert.match(go(say, [shoots({ wet: 12 })]).fact, /cracked across/); assert.match(go(say, [{ id: 'p1', name: 'a willow shoot', wet: 70 }]).fact, /It was a ring/); assert.match(go(say, [{ id: 'p1', name: 'some willow shoots', wet: 70 }]).fact, /nothing left to go round with/);
   assert.equal(go(say, [shoots()], {}, () => 0.9).got, false); assert.equal(go(say, [shoots()], { tries: [1, 2, 3].map(() => ({ intent: 'to weave a basket' })) }, () => 0.9).got, true, 'he gets better at it');
   const a = go(say, [shoots()]), it = { id: 'p2', ...a.made[0], ...a.made[0].kept }; assert.deepEqual(a.used, ['p1']); assert.equal(it.name, 'a woven willow basket');
-  assert.equal(S.roomOf({ pack: [it] }), 12); const dry = { ...it, wet: 14 }; assert.equal(S.roomOf({ pack: [dry] }), 11); assert.match(R.noteNow(dry), /gaps between the rows/); assert.equal(R.look(dry).model.bit.slack, 1); assert.equal(R.look(it).model.bit.slack, 0);
-  const t = go('to push the rows down tighter', [dry]).edit.p2; assert.equal(S.roomOf({ pack: [{ ...dry, ...t }] }), 12); const cord = { id: 'p3', name: 'a length of twisted bark cord' }, h = go('to tie the cord across as a handle', [it, cord]); assert.deepEqual(h.used, ['p3']); assert.match(h.fact, /hung at his back/); assert.match(h.edit.p2.note, /Two long loops/); assert.equal(S.roomOf({ pack: [{ ...it, ...h.edit.p2 }] }), 13);
-  assert.equal(S.roomOf({ pack: [{ ...it, marks: ['rotten'] }] }), 8); assert.equal(S.roomOf({ pack: [{ ...it, holds: [{ name: 'a nut' }] }] }), 8);
+  assert.equal(S.roomOf({ pack: [it] }), 14); const dry = { ...it, wet: 14 }; assert.equal(S.roomOf({ pack: [dry] }), 13); assert.match(R.noteNow(dry), /gaps between the rows/); assert.equal(R.look(dry).model.bit.slack, 1); assert.equal(R.look(it).model.bit.slack, 0);
+  const t = go('to push the rows down tighter', [dry]).edit.p2; assert.equal(S.roomOf({ pack: [{ ...dry, ...t }] }), 14); const cord = { id: 'p3', name: 'a length of twisted bark cord' }, h = go('to tie the cord across as a handle', [it, cord]); assert.deepEqual(h.used, ['p3']); assert.match(h.fact, /hung at his back/); assert.match(h.edit.p2.note, /Two long loops/); assert.equal(S.roomOf({ pack: [{ ...it, ...h.edit.p2 }] }), 15);
+  assert.equal(S.roomOf({ pack: [{ ...it, marks: ['rotten'] }] }), 10); assert.equal(S.roomOf({ pack: [{ ...it, holds: [{ name: 'a nut' }] }] }), 10);
   const reed = go('to weave a basket', [{ id: 'p1', name: 'a bundle of reeds', wet: 70 }]).made[0]; assert.ok(S.roomOf({ pack: [reed.kept] }) < 12);
   for (const s of ['to weave the shoots into a fish trap', 'to weave a mat', 'to weave them into a wall', 'to push one into the ground', 'to see if they float']) assert.equal(go(s, [shoots()]), null, s);
   for (const w of [a.fact, a.made[0].note, h.fact]) assert.ok(!/\b(more room|carry more|slots?|limit)\b/i.test(w));
 });
-test('sticks tied into a frame go on his back, two of them only fold, and he can never have more than sixteen things', async () => {
+test('sticks tied into a frame go on his back, two of them only fold, and he can never have more than eighteen things', async () => {
   const B = await import('./src/basket.js'), S = await import('./src/sewing.js'), ST = await import('./src/sticks.js'), cord = { id: 'p8', name: 'a length of twisted bark cord' }, sticks = (n) => ({ id: 'p1', name: `${['', '', 'two', 'three', 'four'][n]} loose sticks`, n, wet: 14 }), go = (intent, items, r = () => 0.1) => B.work({ pack: items, tries: [] }, { intent }, items, r), say = 'to tie the sticks into a frame to carry things on my back, with loops for my arms';
   assert.match(go(say, [sticks(4)]).fact, /round his feet/); assert.match(go(say, [sticks(2), cord]).fact, /folded shut/); assert.equal(go('to tie the sticks into a frame for drying a skin', [sticks(4), cord]), null); assert.equal(ST.share({ intent: say }, [{ id: 'p1', name: 'six loose sticks', n: 6 }]).k, 4);
-  const bare = go(say, [sticks(4), cord]), f0 = { id: 'p2', ...bare.made[0], ...bare.made[0].kept }; assert.equal(f0.name, 'a frame of crossed sticks'); assert.equal(S.roomOf({ pack: [f0] }), 9);
-  const looped = go('to tie a strap on it for my shoulders', [f0, { ...cord, id: 'p9' }]), f = { ...f0, ...looped.edit.p2 }; assert.match(f.name, /shoulder loops/); assert.equal(S.roomOf({ pack: [f] }), 11);
+  const bare = go(say, [sticks(4), cord]), f0 = { id: 'p2', ...bare.made[0], ...bare.made[0].kept }; assert.equal(f0.name, 'a frame of crossed sticks'); assert.equal(S.roomOf({ pack: [f0] }), 11);
+  const looped = go('to tie a strap on it for my shoulders', [f0, { ...cord, id: 'p9' }]), f = { ...f0, ...looped.edit.p2 }; assert.match(f.name, /shoulder loops/); assert.equal(S.roomOf({ pack: [f] }), 13);
   const two = go(say, [sticks(4), cord, { id: 'p9', name: 'a thin hide lace' }]); assert.match(two.made[0].name, /shoulder loops/); assert.deepEqual(two.used, ['p1', 'p8', 'p9']);
-  const b = { wv: { as: 'basket', of: 'willow', loop: 1 }, name: 'a woven willow basket', wet: 14 }, pouch = { sewn: { as: 'pouch', wears: 1, big: 1 } }; assert.equal(S.roomOf({ pack: [b] }), 13); assert.equal(S.roomOf({ pack: [b, f, pouch] }), 16); assert.equal(S.roomOf({ pack: [b, b] }), 13, 'one hand, one basket');
-  assert.equal(S.roomOf({ pack: [{ name: 'a wicker basket' }] }), 11); assert.equal(S.roomOf({ pack: [{ name: 'a basket of apples' }, { name: 'a broken basket' }] }), 8);
+  const b = { wv: { as: 'basket', of: 'willow', loop: 1 }, name: 'a woven willow basket', wet: 14 }, pouch = { sewn: { as: 'pouch', wears: 1, big: 1 } }; assert.equal(S.roomOf({ pack: [b] }), 15); assert.equal(S.roomOf({ pack: [b, f, pouch] }), 18); assert.equal(S.roomOf({ pack: [b, b] }), 15, 'one hand, one basket');
+  assert.equal(S.roomOf({ pack: [{ name: 'a wicker basket' }] }), 13); assert.equal(S.roomOf({ pack: [{ name: 'a basket of apples' }, { name: 'a broken basket' }] }), 10);
 });
 test('a basket woven in a real try is kept with him, lets him pick up more, and what it was made of is told to whoever watches', async () => {
   const off = async () => { throw new Error('off'); }, SH = await import('../docs/shapes.js'), M = await import('./src/madeof.js'), C = await import('./src/crafts.js'), ST = await import('./src/steady.js'), TD = await import('./src/tidy.js'), R0 = Math.random; Math.random = () => 0.05;
@@ -6860,7 +6860,7 @@ test('a basket woven in a real try is kept with him, lets him pick up more, and 
     const at = { ...life.initialState(T0, 7), pos: { x: 1, z: 2 }, act: null, weather: { kind: 'clear', tempC: 9, windKmh: 6 } }, thing = (n) => ({ id: `p${n}`, name: `a smooth pebble ${n}`, note: '', at: T0, wet: 10 }), go = (pack, ids, intent, x = {}) => brain.resolveTry(at, { ...brain.emptyMind(T0), pack, packNext: 40, creations: [], lessons: [], ...x }, { ids, intent }, T0, {}, null, off);
     const r = await go([{ id: 'p1', name: 'a bundle of straight green rods', note: '', at: T0, wet: 70, wood: 'hazel' }, { id: 'p2', name: 'a length of twisted bark cord', note: '', at: T0, wet: 14 }, ...[3, 4, 5, 6, 7, 8].map(thing)], ['p1', 'p2'], 'to weave the rods into a basket with a handle of cord, to carry my stones in');
     assert.ok(!r.problem, r.problem); const b = r.m.pack.find((i) => i.wv); assert.ok(b, JSON.stringify(r.m.pack.map((i) => i.name))); assert.equal(b.wood, undefined); assert.ok(!r.m.pack.some((i) => ['p1', 'p2'].includes(i.id))); assert.equal(r.m.pack.length, 7); assert.ok(SH.cleanModel(b.model).bit.sling); assert.match(M.madeOf(b).how, /straight green rods/); assert.ok(C.craftsWhy(r.m).basket && C.craftsWhy(r.m).weave);
-    const full = { ...r.m, pack: [...r.m.pack, ...[11, 12, 13, 14, 15, 16].map(thing)] }; assert.equal(ST.mend(at, full, T0).m.pack.length, 13); const none = ST.mend(at, { ...full, pack: full.pack.filter((i) => !i.wv) }, T0).m; assert.equal(none.pack.length, 8); assert.equal(none.out.length, 4);
+    const full = { ...r.m, pack: [...r.m.pack, ...[11, 12, 13, 14, 15, 16, 17, 18].map(thing)] }; assert.equal(ST.mend(at, full, T0).m.pack.length, 15); const none = ST.mend(at, { ...full, pack: full.pack.filter((i) => !i.wv) }, T0).m; assert.equal(none.pack.length, 10); assert.equal(none.out.length, 4);
     assert.ok(!TD.idle({ ...full, pack: full.pack.map((i) => ({ ...i, weighed: true, at: T0 - 9e7 })) }, T0).some((i) => i.wv)); assert.ok(ST.mend(at, { ...full, pack: [...full.pack.filter((i) => !i.wv), thing(17), thing(18), b] }, T0).m.pack.some((i) => i.wv), 'the basket is not what he puts down');
     const f = await go([{ id: 'p1', name: 'six loose sticks', n: 6, loose: true, note: '', at: T0, wet: 14 }, { id: 'p2', name: 'a length of twisted bark cord', note: '', at: T0, wet: 14 }, { id: 'p3', name: 'a thin hide lace', note: '', at: T0, wet: 14 }], ['p1', 'p2', 'p3'], 'to lash the sticks into a frame for carrying loads on my back, with straps for my shoulders');
     const fr = f.m.pack.find((i) => i.wv); assert.ok(fr, f.m.tries.at(-1).what); assert.equal(fr.asm, undefined); assert.equal(f.m.pack.find((i) => i.id === 'p1').n, 2); assert.ok(C.craftsWhy(f.m).backframe);
@@ -6868,12 +6868,12 @@ test('a basket woven in a real try is kept with him, lets him pick up more, and 
 });
 
 test('an armful of fallen sticks comes home even when his pack is full, and is worth as much on the fire as it holds', async () => {
-  const F = await import('./src/fire.js'), St2 = await import('./src/stock.js'), t = T0, sim = { ...life.initialState(t, 5), pos: { x: 2, z: 3 }, found: ['wood'] }, m0 = { ...brain.emptyMind(), started: t - 1e8 }, full = { ...m0, pack: Array.from({ length: 8 }, (_, k) => ({ id: `p${k + 1}`, name: `a round pebble ${k}`, at: t - 1000, uses: 0 })), packNext: 9 };
+  const F = await import('./src/fire.js'), St2 = await import('./src/stock.js'), t = T0, sim = { ...life.initialState(t, 5), pos: { x: 2, z: 3 }, found: ['wood'] }, m0 = { ...brain.emptyMind(), started: t - 1e8 }, full = { ...m0, pack: Array.from({ length: 10 }, (_, k) => ({ id: `p${k + 1}`, name: `a round pebble ${k}`, at: t - 1000, uses: 0 })), packNext: 11 };
   const go = async (line, m = full) => { net({ model: () => ({ status: 200, body: okBody(`=== THOUGHT ===\nI want wood.\n=== PLAN ===\nwander\n=== GATHER ===\n${line}\n=== END ===`) }) }); return brain.think(sim, m, t, 3, {}, env()); };
-  let r = await go('deep wood | an armful of fallen sticks | workshop'); assert.equal(r.m.pack.length, 8, JSON.stringify(r.problems)); const got = r.m.workshop.items.find((i) => /armful/.test(i.name)); assert.equal(got.n, 8); assert.ok(F.fuelOf(got) > 1.5 * F.fuelOf({ name: 'a stick', wood: got.wood }) * 4);
+  let r = await go('deep wood | an armful of fallen sticks | workshop'); assert.equal(r.m.pack.length, 10, JSON.stringify(r.problems)); const got = r.m.workshop.items.find((i) => /armful/.test(i.name)); assert.equal(got.n, 8); assert.ok(F.fuelOf(got) > 1.5 * F.fuelOf({ name: 'a stick', wood: got.wood }) * 4);
   assert.equal(St2.leftOf(r.m, 'wood', 'sticks').left, 52); const q = r.sim.queue.concat(r.sim.act ? [r.sim.act.intent] : []).filter((x) => x.a === 'go').map((x) => x.place); assert.ok(q.includes('wood') && q.includes('workshop'), q.join());
   r = await go('deep wood | an armful of fallen sticks'); assert.ok(r.problems.some((x) => /pack is full/.test(x))); assert.ok(!r.m.stock || !Object.keys(r.m.stock).length);
-  r = await go('deep wood | some dry twigs | mailbox'); assert.equal(r.m.pack.length, 8); assert.equal(r.m.out.find((i) => /twigs/.test(i.name)).place, 'mailbox');
+  r = await go('deep wood | some dry twigs | mailbox'); assert.equal(r.m.pack.length, 10); assert.equal(r.m.out.find((i) => /twigs/.test(i.name)).place, 'mailbox');
   r = await go('deep wood | some dry twigs', m0); assert.equal(r.m.pack.length, 1);
   assert.deepEqual(St2.fallen(m0, 'wood'), ['Fallen sticks lie about under the trees here.']);
 });
@@ -7025,8 +7025,8 @@ test('charcoal lying in the ash of an old fire can be gathered up, all of it as 
   const go = async (line, m = m0) => { net({ model: () => ({ status: 200, body: okBody(`=== THOUGHT ===\nI will fetch it.\n=== PLAN ===\nwander\n=== GATHER ===\n${line}\n=== END ===`) }) }); return brain.think(sim, m, T0, 3, {}, env()); };
   let r = await go('the heap of grey ash | the charcoal'); assert.equal(r.m.pack.length, 1, JSON.stringify(r.problems)); assert.match(r.m.pack[0].name, /^(six|seven|eight|nine|ten|eleven|twelve|a heap of) ?(?:pieces of )?charcoal$/); assert.equal(r.m.pack[0].char, 1); assert.ok(!r.m.out.some((i) => ['w34', 'w41'].includes(i.id)) && r.m.out.some((i) => i.id === 'w35') && r.m.out.some((i) => i.id === 'w32')); assert.ok(r.m.events.some((e) => /gathered all of it up/.test(e.label)));
   r = await go('burrow | the pieces of charcoal'); assert.equal(r.m.pack.length, 1, JSON.stringify(r.problems)); assert.ok(!r.m.out.some((i) => i.id === 'w32'), 'the nearest that he has seen');
-  const full = { ...m0, pack: Array.from({ length: 8 }, (_, k) => ({ id: `p${k + 1}`, name: `a thing ${k}`, note: '', at: T0, uses: 0 })), packNext: 9 };
-  r = await go('the old fire | some pieces of charcoal | the burrow', full); assert.equal(r.m.pack.length, 8); assert.ok(r.m.out.some((i) => i.home || i.place === 'burrow' && /charcoal/.test(i.name)), JSON.stringify(r.problems));
+  const full = { ...m0, pack: Array.from({ length: 10 }, (_, k) => ({ id: `p${k + 1}`, name: `a thing ${k}`, note: '', at: T0, uses: 0 })), packNext: 11 };
+  r = await go('the old fire | some pieces of charcoal | the burrow', full); assert.equal(r.m.pack.length, 10); assert.ok(r.m.out.some((i) => i.home || i.place === 'burrow' && /charcoal/.test(i.name)), JSON.stringify(r.problems));
   r = await go('the old fire | some pieces of charcoal', full); assert.ok(r.problems.some((x) => /pack is full/.test(x)));
   r = await go('pond | charcoal', { ...m0, out: [], lying: [] }); assert.equal((r.m.pack || []).length, 0);
   const { coalThere } = await import('./src/pickings.js'), f = coalThere({ events: [{ t: 1, kind: 'make', label: 'looked for some pieces of charcoal by the heap of grey ash and came away with nothing', text: 'Nothing of that kind lay there or grew there.' }] }); assert.match(f.events[0].label, /left it lying/); assert.equal(coalThere(f), f);
@@ -7132,7 +7132,7 @@ test('the reed hat somebody left becomes one he can wear, plain at first, and be
   const at = { ...life.initialState(T0, 7), pos: { x: 1, z: 9 }, act: null, weather: { kind: 'rain', tempC: 6, windKmh: 6, rainMm: 2 } }, seg = { k: 'do', use: 'offerings', start: T0 - 1000, end: T0 + 9e5, at: { x: 0, z: 0 } };
   const got = await WK.shrineStep({ ...at, act: { kind: 'use', start: T0 - 1000, end: T0 + 9e5, segs: [seg] } }, m0, T0, {}); assert.ok(HT.isHat(got.pack[0]), 'picked up'); const hat = got.pack[0];
   const off = async () => { throw new Error('off'); }, go = async (pack, ids, intent) => { const r = await brain.resolveTry(at, { ...brain.emptyMind(T0), pack, packNext: 40 }, { ids, intent }, T0, {}, null, off); assert.ok(!r.problem, r.problem); return r.m; }, last = (m) => m.tries.at(-1).what;
-  const on = await go([hat], [hat.id], 'to put the hat on my head'); assert.ok(HT.hatOn(on)); assert.match(last(on), /under his chin/); assert.equal(S.roomOf(on), 9, 'on his head it is not in his hands'); assert.equal(S.roomOf({ pack: [hat] }), 8); assert.equal(R.look(on.pack[0]).model.bit.on, 1);
+  const on = await go([hat], [hat.id], 'to put the hat on my head'); assert.ok(HT.hatOn(on)); assert.match(last(on), /under his chin/); assert.equal(S.roomOf(on), 11, 'on his head it is not in his hands'); assert.equal(S.roomOf({ pack: [hat] }), 10); assert.equal(R.look(on.pack[0]).model.bit.on, 1);
   assert.ok(!TD.idle({ ...on, pack: on.pack.map((i) => ({ ...i, weighed: true, at: T0 - 9e7, lastUsedAt: 0 })) }, T0).length);
   assert.match(HT.hatLines(at, on, T0).join(), /on your head.*comes through the gaps/); assert.deepEqual(HT.hatLines(at, { pack: [hat] }, T0), []); assert.doesNotMatch(HT.hatLines({ ...at, weather: { kind: 'clear' } }, on, T0).join(), /rain is/);
   const f = (m) => WM.feel(at, m, T0).f; assert.ok(f(on) > f({ ...on, pack: [hat] })); assert.ok(!HT.hatOn(await go(on.pack, [hat.id], 'to take the hat off')));

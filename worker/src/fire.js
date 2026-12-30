@@ -121,7 +121,7 @@ export function onlyFed(m, req, items) {
 }
 // what he said of a fire that was out is not read back to him beside one that burns
 const FIRE_WAS = /\b(?:fire|flames?|embers?|hearth)\b[^.!?]{0,20}\b(?:is|are|has|have|was|went|gone)\b[^.!?]{0,14}\b(?:out|dead|died|cold|gone)\b|\b(?:no|without a) (?:fire|flame)\b|\blast of the red\b|\bnot (?:try|make|light|start) (?:the|a|another) fire (?:again|until)\b/i;
-export const oldFire = (s, m) => FIRE_WAS.test(String(s || '')) && (m.fires || []).some((f) => !f.tree && f.state === 'flames');
+export const oldFire = (s, m) => FIRE_WAS.test(String(s || '')) && (m.fires || []).some((f) => !f.tree && (f.state === 'flames' || (f.state === 'embers' && !f.buried && !f.banked)));
 // ---- where one can burn ----
 // a ring of stones or a pit that he has made for it, if he stands by one
 const hearthNear = (m, p) => (m.creations || []).filter((c) => !c.oven && !c.dismantleAt && (c.kind !== 'build' || c.done || c.stage >= 5) && life.roleOf(c) === 'hearth' && !/\b(wood\w*|stick|reed|bark|straw|grass)\b/i.test(c.name || '') && near(c, p) < 3).sort((a, b) => near(a, p) - near(b, p))[0];

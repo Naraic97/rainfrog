@@ -3,7 +3,7 @@
 import * as life from '../../docs/life.js';
 import { handHurt, hurtsOf, isHot } from './injuries.js';
 const H = 3600_000, SPAN = 8 * H, GRIPS = 0.18; // under that he can grip as he always did (injuries.js)
-const HAND = /\b(?:hands?|fingers?|cut|wound)\b/i, SPARES = /\b(?:will not|won't|not (?:strike|spin|scrape|use|yet)|keep\w* (?:my |the |it )[^.!?]{0,30}\b(?:still|out of)|kept still|rest(?:ing)? (?:my|the)|(?:until|till|once|when|after) (?:my|the|it)|can(?:not|'t) (?:grip|strike|spin|scrape|work|hold)|wait\w*)\b/i, SORE = /\b(?:hot|tight|beat(?:s|ing)|worse|throb\w*)\b/i;
+const HAND = /\b(?:hands?|fingers?|cut|wound)\b/i, SPARES = /\b(?:tuck\w*|cut (?:left |right )?hand|will not|won't|not (?:strike|spin|scrape|use|yet)|keep\w* (?:my |the |it )[^.!?]{0,30}\b(?:still|out of)|kept still|rest(?:ing)? (?:my|the)|(?:until|till|once|when|after) (?:my|the|it)|can(?:not|'t) (?:grip|strike|spin|scrape|work|hold)|wait\w*)\b/i, SORE = /\b(?:hot|tight|beat(?:s|ing)|worse|throb\w*)\b/i;
 const UNTIL_WARM = /\b(?:until|till|once|when|after) (?:[^.!?]{0,40}\band )?(?:i am|i'm|i have|i feel|i get)(?: \w+){0,3} (?:warm\w*|less cold)\b|\bwarm enough (?:to|for)\b/i;
 const COLD_EASES = /\b(?:until|till|once|when|after) (?:the )?(?:cold|frost|snow|weather) (?:eases|lifts|passes|lets|goes|stops|breaks)\b/i;
 // "it would cost me heat I cannot spare": work with the hands takes strength, and never warmth (warmth.js)

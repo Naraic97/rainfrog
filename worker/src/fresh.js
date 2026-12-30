@@ -17,6 +17,10 @@ export function freshAt(p, m) {
   if (nearWater(p.x, p.z, 1.6) && near(p, P.marsh) >= 7 && !shut(m, lakeOut(p.x, p.z) < 1.6 ? 'lake' : 'pond')) return 'the pond'; if (near(p, P.marsh) < 7 && (nearWater(p.x, p.z, 1.6) || near(p, P.marsh) < 5) && !shut(m, 'marsh')) return 'the dark pool';
   return (m.channels || []).some((c) => c.wet > 1 && c.pts.slice(0, c.wet).some((q) => near(q, p) < 1.2)) ? 'the channel' : null;
 }
+// the snow over his roof melts through at the back, a drop at a time, once the earth up there is full of it
+export const dripping = (m, p) => life.inHome(p) && !life.ashore(p) && ((m.roof || {}).stage || 0) >= 2;
+const UNDER = /\b(?:under|beneath|below|where) (?:the |those |that )?(?:drips?|drops?|dripping|roof drips)\b/i, AWAY = /\b(?:out of|away from|off|not|clear of|cannot reach|can't reach)\b[^,.;]{0,24}\bdrips?\b|\bdrips? (?:cannot|can't|do not|don't|does not) /i;
+export const underDrips = (s) => String(s || '').split(/[,;.]/).some((x) => UNDER.test(x) && !AWAY.test(x));
 export function work(m, sim, req, items, targets, p, now) {
   const said = String(req.intent || ''), R = (o) => ({ used: [], edit: {}, made: [], ...o }), full = items.find(isFresh), from = freshAt(p, m), w = sim.weather || m.weather || {}, raining = ['rain', 'storm', 'drizzle'].includes(w.kind) && !life.inShed(p) && !life.inHome(p), fire = targets.find((t) => t.type === 'fire'), plant = targets.find((t) => t.type === 'made' && t.c.kind === 'plant');
   if (full) {
@@ -34,6 +38,7 @@ export function work(m, sim, req, items, targets, p, now) {
     const s = { pot: pot.name, model: pot.model || null, flat: FLAT.test(pot.name), fresh: true, water: from ? 100 : 18, salt: 0, at: now };
     return R({ edit: { [pot.id]: dress(pot, s) }, fact: from ? `He pushed it under in ${from} and it filled with a gulp. It is a good deal heavier now, and it slops when he walks.` : 'He held it out in the rain. Drops rang in the bottom of it, and then they made no sound, and there was a little water there.' });
   }
+  if (dripping(m, p) && !items.some((i) => i.brew || i.sea) && !pot && (DRINK.test(said) && /\bdrip|\bdrops?\b|\broof\b/i.test(said) || (underDrips(said) && /\b(?:sit\w*|lie|lying|stand\w*|skin|belly|back)\b/i.test(said)))) return R({ wets: 30, comfort: 3, fact: 'He sat down where the drops come through and kept still. They were very cold, and each one ran down his back and in under his belly, and his skin drank it before it could reach the floor.' });
   if (DRINK.test(said) && !items.some((i) => i.brew || i.sea) && (from || raining) && !/\b(sea|juice|milk|sap)\b/i.test(said)) return R({ wets: from ? 70 : 30, comfort: 5, fact: from ? `He let himself down into the edge of ${from} until his belly was under. It went in through his skin, cold, and he could feel himself filling out again.` : 'He spread himself flat in the open and let it fall on him. It went in all over his back.' });
   return null;
 }
@@ -50,8 +55,8 @@ export function thirstStep(sim, m, now, keep = 400) {
   const seg = sim.act && (sim.act.segs || []).find((g) => g.k === 'do' && now >= g.start && now < g.end), bath = (life.ashore(p) && near(p, COLD_POOL) < 1.4) || !!seg && ['soak', 'swim', 'dip', 'wade', 'forage'].includes(seg.use), wet = !roof && ['rain', 'storm', 'drizzle'].includes(w.kind);
   const fire = (m.fires || []).some((f) => alight(f) && near(f, p) < 3.4), out = 7.5 * (p.sleeping ? 0.35 : home ? 0.55 : roof ? 0.8 : 1 + Math.max(0, t - 10) * 0.06 + (Number(w.windKmh) || 0) / 60) * (fire ? 1.9 : 1) * (Number(w.humidity) > 85 && !fire ? 0.75 : 1);
   // with ice on the water, the damp earth of his home still gives a dry skin a little, as it does for any frog that sits out the cold underground
-  const earth = home && !life.ashore(p) && was < 34 && Object.keys(sim.ice || {}).length ? 16 : 0;
-  let v = Math.max(0, Math.min(100, was + ((bath ? 420 : wet ? 26 : earth) - out) * dt)), events = m.events || [], needs = sim.needs, sim2 = sim, dry = m.dryNow || null; const say = (label, text) => { events = [...events, { t: now, kind: 'feeling', label, text }].slice(-keep); };
+  const drops = dripping(m, p) && !p.sleeping && underDrips(((sim.act || {}).intent || {}).said) && !/\b(?:feed\w*|lay\w*)\b/i.test(sim.act.intent.said.split(/\bthen\b/i).at(-1)), earth = home && !life.ashore(p) && was < 50 && Object.keys(sim.ice || {}).length ? 16 : 0; // up to where he is not thirsty any longer: at 34 he stayed just as thirsty as he was for as long as the frost held
+  let v = Math.max(0, Math.min(100, was + ((bath ? 420 : wet ? 26 : drops ? 60 : earth) - out) * dt)), events = m.events || [], needs = sim.needs, sim2 = sim, dry = m.dryNow || null; const say = (label, text) => { events = [...events, { t: now, kind: 'feeling', label, text }].slice(-keep); };
   if (v < 30) { const bite = (30 - v) / 30, d = (n, r) => (n > 24 ? Math.max(24, n - r * dt * bite) : n); needs = { ...needs, comfort: d(needs.comfort, 34), rest: d(needs.rest, 12) }; }
   if (!dry && v < 30) { dry = { at: now }; if (!p.sleeping) say('began to feel dry', 'His skin has gone dull, and it pulls a little when he bends.'); } else if (dry && v > 62) { say('was not thirsty any more', bath ? 'It went in all along his belly until he was round again.' : wet ? 'The rain did it, a drop at a time.' : null); dry = null; }
   // very dry, and his body goes to water by itself, as any frog's would
