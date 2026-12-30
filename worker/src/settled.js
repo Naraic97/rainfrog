@@ -2,6 +2,7 @@ import { keenWords } from './projects.js';
 import { notOnHim } from './belongings.js';
 import { staleBow } from './bowdry.js';
 import { oldWeather, calm } from './weatherwas.js';
+import { oldHand } from './putoff.js';
 // When he has had the answer, or has been round the same thing several times, he is told so, plainly. Never what to do instead: that is his.
 const H = 3600_000, norm = (t) => String(t || '').toLowerCase().replace(/^\s*[a-z]+\s*:\s*/, '').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
 const KNOWN = [['leaves', /\brain on (the )?leaves\b/i, 'rain on leaves'], ['roof', /\brain on (the|a) roof\b/i, 'rain on a roof'], ['needles', /\brain on (the )?(pine )?needles\b/i, 'rain on pine needles']];
@@ -21,7 +22,7 @@ const alike = (a, b) => { const n = Math.min(a.size, b.size); return n >= 3 && [
 export function lastThoughts(m, now, show = 3, back = 8) {
   const T = (m.thoughts || []).slice(-back).map((t) => ({ t, parts: sentences(t.text).map((s) => ({ s: s.trim(), g: gist(s) })).filter((p) => p.s) })), own = [...keenWords(m, now)].filter((k) => k.length > 2), out = [], said = [];
   for (const x of T.slice(-show).reverse()) {
-    const keep = x.parts.filter((p) => !said.some((q) => alike(p.g, q.g)) && !notOnHim(m, p.s).length && !staleBow(m, p.s) && !oldWeather(p.s, m.weather)); said.push(...keep);
+    const keep = x.parts.filter((p) => !said.some((q) => alike(p.g, q.g)) && !notOnHim(m, p.s).length && !staleBow(m, p.s) && !oldWeather(p.s, m.weather) && !oldHand(p.s, m)); said.push(...keep);
     const text = keep.map((p) => { const n = own.some((k) => [...p.g].some((w) => w.startsWith(k))) ? 0 : T.filter((y) => y.parts.some((q) => alike(p.g, q.g))).length; return n >= 4 ? `${p.s} (You have said much the same in ${n} of your last ${T.length} thoughts.)` : p.s; }).join(' ');
     out.unshift({ t: x.t, text });
   }

@@ -15,6 +15,8 @@ import { keepsOff } from './hat.js';
 import { roofChill, liningWarmth } from './roof.js';
 import { protection } from './clothing.js';
 import { coldKeeps, coldBites } from './body.js';
+import { onlyRest, thinkAgain } from './interrupted.js';
+import { putOffLines } from './putoff.js';
 const H = 3600_000, clamp = (v) => Math.max(0, Math.min(100, v)), near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), hot = (p) => life.ashore(p) && near(p, life.PLACES.springs) < 3;
 const DOOR = /\b(door|screen|flap|curtain|hurdle|shutter|(?:woven|wattle) panel)\b/i;
 // the lamps, the screen and the walls take the edge off the cold in the cafe: a little warmth, and on a warm day none at all
@@ -46,7 +48,8 @@ export function warmTo(sim, x) {
   const w = sim.weather || {}, out = (Number.isFinite(w.tempC) ? w.tempC : 10) - (Number(w.windKmh) || 0) / 13, target = out >= 1 ? WARMED : WARM_THROUGH;
   // Do not wait for an impossible temperature in a cold burrow: when lying still brings him no further than a shiver, more of it is no use to him,
   // and what he meant to do goes on, shivering or not. Numb with cold he stays in all the same: out there it is only worse
-  return x.home ? Math.max(life.NUMB, Math.min(target, clamp((x.deep + 4) * 6.25) - 4)) : target;
+  const reach = clamp((x.deep + 4) * 6.25); // the last few degrees come so slowly that they are not worth lying still for, as long as he no longer shivers
+  return x.home ? Math.max(life.NUMB, Math.min(target, Math.max(Math.min(life.SHIVERS, reach - 4), reach - 6))) : target;
 }
 // a new plan does not send him out again while he is still getting warm: it waits until he is (warmthStep lets go of it)
 export const stayWarm = (sim, steps, max = 8) => { const held = (sim.queue || []).filter((q) => q.warmup); return held.length ? [...held, ...steps].slice(0, max + held.length) : steps; };
@@ -146,11 +149,12 @@ function nearbyWarmthLines(sim, m, now, x) {
     `The ${o.fire.state === 'flames' ? 'fire' : 'embers'} ${o.aim > m.warm + 2 ? 'could warm you' : o.aim >= m.warm - 2 ? 'could help you keep what warmth you have' : 'would not be enough to warm you in this weather'}. The burrow keeps the wind off; ${homeAim > o.aim + 5 ? 'it is warmer deep inside' : o.aim > homeAim + 5 ? 'the heat beside the fire is stronger' : 'the warmth in the two spots is much alike'}. The fire is still out in the weather and can go out.`];
 }
 // What he set out for in earnest: food when he wants it, something to fetch or bring, a place to see to, a go with his hands. Not a stroll, not company, not looking about
-const EARNEST = /\b(?:fetch\w*|gather\w*|collect\w*|bring\w*|get|pick(?:ing)? up|carry\w*|mend\w*|repair\w*|fix\w*|patch\w*|cover\w*|lay|build\w*|feed(?:ing)?|firewood|clay|sticks?|reeds?|bark|leaves|try\w*)\b/i;
+const EARNEST = /\b(?:fetch\w*|gather\w*|collect\w*|bring\w*|get|pick(?:ing)? up|carry\w*|mend\w*|repair\w*|fix\w*|patch\w*|cover\w*|lay|build\w*|feed(?:ing)?|firewood|clay|sticks?|reeds?|bark|leaves|try\w*|check\w*|find|work\w*|mak(?:e|ing)|cut\w*|strik\w*|shav\w*|scrap\w*|spin\w*|see (?:what|whether|if|how)|look (?:at|for|in|into|over)|left for)\b/i;
+const ERRAND = new Set(['shrine', 'workshop', 'mailbox', 'bench']);
 export function inEarnest(sim, m, q) {
   if (!q || q.warmup || q.idle) return false; const P = q.place && life.PLACES[q.place];
   if (q.gather) return true;
-  if (q.a === 'use') return !!P && life.isFood(q.place) && (sim.needs || {}).belly < 45;
+  if (q.a === 'use') return ERRAND.has(q.place) || (!!P && life.isFood(q.place) && (sim.needs || {}).belly < 45);
   if (m.pendingTry && q.a === 'go' && q.place && q.place === m.pendingTry.place) return true;
   return ['go', 'walk'].includes(q.a) && q.place !== 'burrow' && EARNEST.test(q.for || '');
 }
@@ -164,6 +168,13 @@ export function canFinish(sim, m, now, v, aim, p) {
 function brokenOff(talk, now) {
   for (let n = 1; n <= talk.lines.length; n++) { const until = beats(talk.lines.slice(0, n), talk.start).at(-1)?.until; if (until > now) return { until, lines: talk.lines.slice(0, n) }; }
   return null;
+}
+// Getting warm keeps him from going out, and from nothing else: whatever he means to do in his own burrow he does at once, since he warms up there as well with a drum in his lap as flat on his belly
+const INSIDE = (q) => !q.idle && (q.a === 'stay' ? !['door', 'watchin'].includes(q.what) : ['play', 'say', 'think'].includes(q.a));
+export function insideFirst(sim) {
+  const q = sim.queue || [], held = q.filter((s) => s.warmup), rest = q.filter((s) => !s.warmup), lies = !!(sim.act && sim.act.intent && sim.act.intent.warmup); if (!held.length && !lies) return sim;
+  const k = rest.findIndex((s) => !INSIDE(s)), first = k < 0 ? rest : rest.slice(0, k); if (!first.length || (!lies && !q[0].warmup)) return sim;
+  return { ...sim, queue: [...first, ...held, ...rest.slice(first.length)] , ...(lies ? { act: null } : {}) };
 }
 export function warmthStep(sim, m, now, keep = 400) {
   const p = life.pose(sim, now), wading = (['soak', 'swim'].includes(p.mode) && !hot(p)) || (Math.hypot(p.x - life.PLACES.puddle.x, p.z - life.PLACES.puddle.z) < 1.5 && !life.iced(sim, 'puddle')); if (wading) m = { ...m, dipAt: now }; // sitting quietly in the puddle is still sitting in the puddle
@@ -203,6 +214,9 @@ export function warmthStep(sim, m, now, keep = 400) {
   else if (shivers && x.why.mouth && !(x.why.fire > 5) && !hungry && p.mode !== 'walk' && act && act.kind !== 'work') sim2 = { ...sim2, act: null, pos: { x: p.x, z: p.z }, yaw: p.yaw ?? sim.yaw, queue: [...lies, ...q0.filter((q) => !q.warmup)].slice(0, 8) };
   // warm through, he has no more to stay in for, and gets on with what he meant to do. Nor does he lie there and starve
   if ((v >= to || (needs.belly < 22 && v >= life.SHIVERS)) && (sim2.queue || []).some((q) => q.warmup)) sim2 = { ...sim2, queue: sim2.queue.filter((q) => !q.warmup) };
+  if (x.home && !x.why.mouth && !x.sleeping && !p.hold && p.mode !== 'walk' && v >= life.NUMB) { const o = insideFirst(sim2); if (o !== sim2) sim2 = o.act === null ? { ...o, pos: { x: p.x, z: p.z }, yaw: p.yaw ?? sim.yaw } : o; }
+  // he was too cold for what he had in mind, and now he is not: he thinks again soon, if there is nothing else he means to do
+  if (x.home && !x.sleeping && (sim.queue || []).concat(act ? [act.intent || {}] : []).some((q) => q.warmup) && !(sim2.queue || []).some((q) => q.warmup) && v >= to && onlyRest(sim2)) m = thinkAgain(m, now + 30_000, now);
   // how a night was, on waking
   // his sleeps are short and there are several in a day, so it is the bed that counts: how cold it is where he lies
   let night = m.night || null; if (x.sleeping) night = { at: now, f: Math.min(night && now - night.at < 20 * 60_000 && !night.told ? night.f : 99, x.f), said: night && night.said }; else if (night && !night.told && now - night.at < 20 * 60_000) { const bad = night.f < 4.6; if (bad && now - (night.said || 0) > 10 * H) { say('slept badly for the cold', 'He kept waking and turning round, and there was no warm side.'); night = { ...night, said: now }; } night = { ...night, told: true, bad }; }
@@ -224,5 +238,5 @@ export function warmthLines(sim, m, now) {
   if (x.home && !x.why.mouth && x.f < 5.5) out.push(`It is cold in your home.${x.why.door ? '' : ' You can feel the air moving in at the open door.'}`);
   if (x.home && !x.why.mouth && v < WARMED && clamp((x.f + 4) * 6.25) < WARMED) out.push('Even after lying still, this spot may not get you properly warm in this weather. The burrow keeps the wind off, but it does not make heat by itself.');
   if (m.night && m.night.bad && now - m.night.at < 3 * H) out.push('You slept badly last night because of the cold.');
-  return [...out, ...choices, ...shortTripLines(sim, m, now)];
+  return [...out, ...putOffLines(sim, m, now, clamp((x.f + 4) * 6.25)), ...choices, ...shortTripLines(sim, m, now)];
 }

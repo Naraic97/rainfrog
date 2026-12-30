@@ -80,5 +80,5 @@ export function wantsThought(sim, m, now) {
   if (m.rethinkAt && now >= m.rethinkAt) return true;
   if (!onlyRest(sim) || tooCold(sim, m, now) && (sim.queue || []).length) return false; // he has something else to do first, by his own plan
   const go = (m.tries || []).at(-1); if (go && go.t >= last && now - go.t >= 90_000) return true;
-  return !!m.warmFirst && now - last >= 3 * MIN && (m.warm ?? 60) >= 50;
+  return !!m.warmFirst && now - last >= 3 * MIN && (m.warm ?? 60) >= Math.min(50, Math.max(life.SHIVERS, sim.warmTo ?? 50)); // in hard frost his burrow never brings him to 50, and what he had put off "until I am warm" never came back to him
 }
