@@ -31,7 +31,7 @@ export const STEEPS = {
   yew: { name: 'pale water with flat needles in it', color: '#b7bd8a', cold: 0, look: 'Hardly any colour at all.', went: 'The flat needles lay on top and nothing much seemed to happen. The water went a very little yellow.' },
   acorns: { name: 'water with acorns in it', color: '#a5794a', cold: 1, look: 'The acorns lie at the bottom.', went: 'They sank and lay there.' },
 };
-export const steepOf = (i) => (i.leafOf && STEEPS[i.leafOf] ? i.leafOf : /\bbark\b/i.test(nm(i)) && !i.box && !/\b(cord|thread|box|cup|tray|bucket|boat|raft)\b/i.test(nm(i)) && { oak: 'oakbark', willow: 'willowbark' }[i.wood] || null);
+export const steepOf = (i) => (i.leafOf && STEEPS[i.leafOf] ? i.leafOf : /\bbark\b/i.test(nm(i)) && !i.box && !/\b(cord|thread|box|cup|tray|bucket|boat|raft)\b/i.test(nm(i)) && { oak: 'oakbark', willow: 'willowbark', poplar: 'willowbark' }[i.wood || (/\bpoplar\b/i.test(nm(i)) ? 'poplar' : '')] || null);
 export const steepName = (s) => STEEPS[s.steep.k].name, steepColor = (s) => STEEPS[s.steep.k].color;
 export const steepLook = (s) => `${STEEPS[s.steep.k].look}${s.inside && s.inside.k === 'hide' ? ' A skin lies in it, weighed down by its own wet.' : ''}`;
 const strength = (s, now) => (s.steep.hot ? 1 : clamp((now - s.steep.at) / (24 * H)) * STEEPS[s.steep.k].cold);

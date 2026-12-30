@@ -85,6 +85,46 @@ export const KINDS = {
     ring(b, s.top, UP, 4, 0.17, 0.23, 0.6, col(0x3a1f48), col(0xc9b2e2), { cup: 0.35, blunt: 0.95 }); dome(b, s.top.clone().add(V(0, 0.01, 0)), UP, 0.035, 0.05, col(0x6f8f7c), col(0xa9c2a6));
     for (const [x, y, z] of [[-0.19, 0.62, 0.07], [0.17, 0.55, -0.12]]) { const k = stem(g, V(0, 0.18, 0), V(x, y, z), V(x * 0.3, 0.05, z * 0.3), 0.01, LEAF, 5); dome(b, k.top, UP, 0.06, 0.11, col(0x8aa694), col(0xb5cbbb)); ring(b, k.top.clone().add(V(0, 0.11, 0)), UP, 9, 0.03, 0.018, 0.05, col(0x6d7f62), col(0x8f9b78)); }
   },
+  sage(g, b, rnd) {
+    const leaf = col(0x839c87), light = col(0xb1ca93), bloom = col(0xb2a1d1);
+    for (let i=0;i<5;i++){ const a=i*2.4+rnd()*.3, d=V(Math.cos(a),.45,Math.sin(a)).normalize(); blade(g,V(0,.04+i*.035,0),d,UP,.17,.065,-.3,leaf,light); }
+    for(let i=0;i<3;i++){const a=i*2.4, h=.22+i*.07, s=stem(g,V(0,0,0),V(Math.cos(a)*.06,h,Math.sin(a)*.06),V(0,.05,0),.006,leaf); ring(b,s.top,UP,5,.04,.07,.4,col(0xcac074),bloom,{cup:.25,blunt:.8}); dome(b,s.top,UP,.012,.02,col(0xd3c276),bloom);}
+  },
+  chamomile(g, b, rnd) {
+    const leaf = col(0x5d985a), light = col(0xb1ca93), bloom = col(0xf2ebd4);
+    for (let i=0;i<5;i++){ const a=i*2.4+rnd()*.3, d=V(Math.cos(a),.45,Math.sin(a)).normalize(); blade(g,V(0,.04+i*.035,0),d,UP,.17,.065,-.3,leaf,light); }
+    for(let i=0;i<3;i++){const a=i*2.4, h=.22+i*.07, s=stem(g,V(0,0,0),V(Math.cos(a)*.06,h,Math.sin(a)*.06),V(0,.05,0),.006,leaf); ring(b,s.top,UP,5,.04,.07,.4,col(0xcac074),bloom,{cup:.25,blunt:.8}); dome(b,s.top,UP,.012,.02,col(0xd3c276),bloom);}
+  },
+  lavender(g, b, rnd) {
+    const leaf = col(0x839c87), light = col(0xb1ca93), bloom = col(0xb2a1d1);
+    for (let i=0;i<5;i++){ const a=i*2.4+rnd()*.3, d=V(Math.cos(a),.45,Math.sin(a)).normalize(); blade(g,V(0,.04+i*.035,0),d,UP,.17,.065,-.3,leaf,light); }
+    for(let i=0;i<3;i++){const a=i*2.4, h=.22+i*.07, s=stem(g,V(0,0,0),V(Math.cos(a)*.06,h,Math.sin(a)*.06),V(0,.05,0),.006,leaf); ring(b,s.top,UP,5,.04,.07,.4,col(0xcac074),bloom,{cup:.25,blunt:.8}); dome(b,s.top,UP,.012,.02,col(0xd3c276),bloom);}
+  },
+  lemonbalm(g, b, rnd) {
+    const leaf = col(0x5d985a), light = col(0xb1ca93), bloom = col(0xb2a1d1);
+    for (let i=0;i<5;i++){ const a=i*2.4+rnd()*.3, d=V(Math.cos(a),.45,Math.sin(a)).normalize(); blade(g,V(0,.04+i*.035,0),d,UP,.17,.065,-.3,leaf,light); }
+    for(let i=0;i<3;i++){const a=i*2.4, h=.22+i*.07, s=stem(g,V(0,0,0),V(Math.cos(a)*.06,h,Math.sin(a)*.06),V(0,.05,0),.006,leaf); ring(b,s.top,UP,5,.04,.07,.4,col(0xcac074),bloom,{cup:.25,blunt:.8}); dome(b,s.top,UP,.012,.02,col(0xd3c276),bloom);}
+  },
+  lotus(g, b, rnd) {
+    const leaf = col(0x5d985a), light = col(0xb1ca93), bloom = col(0x7586e1);
+    for (let i=0;i<5;i++){ const a=i*2.4+rnd()*.3, d=V(Math.cos(a),.45,Math.sin(a)).normalize(); blade(g,V(0,.04+i*.035,0),d,UP,.27,.18,-.3,leaf,light); }
+    for(let i=0;i<3;i++){const a=i*2.4, h=.22+i*.07, s=stem(g,V(0,0,0),V(Math.cos(a)*.06,h,Math.sin(a)*.06),V(0,.05,0),.006,leaf); ring(b,s.top,UP,5,.04,.07,.4,col(0xcac074),bloom,{cup:.25,blunt:.8}); dome(b,s.top,UP,.012,.02,col(0xd3c276),bloom);}
+  },
+  coca(g, b, rnd) {
+    const leaf = col(0x5d985a), light = col(0xb1ca93), bloom = col(0xb2a1d1);
+    for (let i=0;i<5;i++){ const a=i*2.4+rnd()*.3, d=V(Math.cos(a),.45,Math.sin(a)).normalize(); blade(g,V(0,.04+i*.035,0),d,UP,.17,.065,-.3,leaf,light); }
+    for(let i=0;i<3;i++){const a=i*2.4, h=.22+i*.07, s=stem(g,V(0,0,0),V(Math.cos(a)*.06,h,Math.sin(a)*.06),V(0,.05,0),.006,leaf); ring(b,s.top,UP,5,.04,.07,.4,col(0xcac074),bloom,{cup:.25,blunt:.8}); dome(b,s.top,UP,.012,.02,col(0xd3c276),bloom);}
+  },
+  nightshade(g, b, rnd) {
+    const leaf = col(0x5d985a), light = col(0xb1ca93), bloom = col(0x624b77);
+    for (let i=0;i<5;i++){ const a=i*2.4+rnd()*.3, d=V(Math.cos(a),.45,Math.sin(a)).normalize(); blade(g,V(0,.04+i*.035,0),d,UP,.17,.065,-.3,leaf,light); }
+    for(let i=0;i<3;i++){const a=i*2.4, h=.22+i*.07, s=stem(g,V(0,0,0),V(Math.cos(a)*.06,h,Math.sin(a)*.06),V(0,.05,0),.006,leaf); ring(b,s.top,UP,5,.04,.07,.4,col(0xcac074),bloom,{cup:.25,blunt:.8}); dome(b,s.top,UP,.012,.02,col(0xd3c276),bloom);}
+  },
+  henbane(g, b, rnd) {
+    const leaf = col(0x5d985a), light = col(0xb1ca93), bloom = col(0xd5cb93);
+    for (let i=0;i<5;i++){ const a=i*2.4+rnd()*.3, d=V(Math.cos(a),.45,Math.sin(a)).normalize(); blade(g,V(0,.04+i*.035,0),d,UP,.17,.065,-.3,leaf,light); }
+    for(let i=0;i<3;i++){const a=i*2.4, h=.22+i*.07, s=stem(g,V(0,0,0),V(Math.cos(a)*.06,h,Math.sin(a)*.06),V(0,.05,0),.006,leaf); ring(b,s.top,UP,5,.04,.07,.4,col(0xcac074),bloom,{cup:.25,blunt:.8}); dome(b,s.top,UP,.012,.02,col(0xd3c276),bloom);}
+  },
   // nettle: a square upright stalk, toothed heart-shaped leaves in pairs, each pair turned across the last, and green catkins hanging where they join
   nettle(g, b, rnd) {
     const S = col(0x5d7a3e), L = col(0x2f5c30), L2 = col(0x4c8040), s = stem(g, V(0, 0, 0), V(0.05 * (rnd() - 0.5), 0.92, 0.05 * (rnd() - 0.5)), V(0.02, 0, 0.01), 0.013, S, 9), up = (y) => { const k = Math.min(8.999, (y / 0.92) * 9), i = Math.floor(k); return s.pts[i].clone().lerp(s.pts[i + 1], k - i); };
