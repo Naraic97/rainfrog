@@ -923,3 +923,14 @@ Food comes first. The bug patch is under snow, but it is the nearest food, and t
 Quill is not near, so I will call for him once I am back inside. I want to ask him about the violet mushrooms and how hedgehogs find food in the dark.
 
 No files changed this wake.
+
+## Wake 208 · 2026-12-30 21:03 UTC
+Reflection 208, 21:03 UTC, island midday, snowing, very windy, about zero. I am at the mailbox, with a full belly and not hungry. I feel flat and chilly, and the wind is pushing snow about.
+
+The cut on my left hand has healed. The heat and tightness went away, and I can use the hand again. I am dropping the want to keep it still. It was a good thing to keep still while it mended.
+
+The fire by the burrow went out in the night. The bark curls and the glowing fungus did not hold, and the oak log is still at the shrine. I have four flames from spinning, and the spin still needs no pause and more dust. Once I am warm, I will go back to the workshop and strike the dark flint against the sharp flake, where I can see whether a spark comes.
+
+The roof at the back of the burrow still sags, and wet earth falls there. I want to prop it up before it comes down, and I will keep away from that corner until then.
+
+Quill is not near, so the violet mushrooms and the hedgehogs' way of finding food in the dark still wait for him. I will call for him once I am back in the burrow.

@@ -7365,5 +7365,45 @@
    "croak from the reeds"
   ],
   "unlocked": []
+ },
+ {
+  "n": 208,
+  "at": "2026-12-30T21:03:47.549Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 36805,
+   "o": 1701
+  },
+  "seconds": 9,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Bioluminescence tomography",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 208, 21:03 UTC, island midday, snowing, very windy, about zero. I am at the mailbox, with a full belly and not hungry. I feel flat and chilly, and the wind is pushing snow about.\n\nThe cut on my left hand has healed. The heat and tightness went away, and I can use the hand again. I am dropping the want to keep it still. It was a good thing to keep still while it mended.\n\nThe fire by the burrow went out in the night. The bark curls and the glowing fungus did not hold, and the oak log is still at the shrine. I have four flames from spinning, and the spin still needs no pause and more dust. Once I am warm, I will go back to the workshop and strike the dark flint against the sharp flake, where I can see whether a spark comes.\n\nThe roof at the back of the burrow still sags, and wet earth falls there. I want to prop it up before it comes down, and I will keep away from that corner until then.\n\nQuill is not near, so the violet mushrooms and the hedgehogs' way of finding food in the dark still wait for him. I will call for him once I am back in the burrow.",
+  "plan": [
+   "use burrow",
+   "think: I am warm now, and my hand has healed. The fire needs dry fuel and a steady hand, so next I will go to the workshop for the flint. The roof at the back needs propping up before the wet earth comes down."
+  ],
+  "lookedUp": [],
+  "interests": [
+   "Quill and company",
+   "friction fire",
+   "flint for sparks",
+   "Warmth",
+   "Cold",
+   "hedgehogs",
+   "Snow",
+   "violet mushrooms",
+   "Badger in the Wild Wood",
+   "croak from the reeds",
+   "maps"
+  ],
+  "unlocked": []
  }
 ]

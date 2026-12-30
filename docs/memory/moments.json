@@ -153,7 +153,7 @@
   "t": 1798655643316,
   "kind": "make",
   "label": "tried to lay the glowing fungus against the low embers, blow on it, and add the two short sticks to feed the fire to keep a flame going in the burrow",
-  "text": "He pushed it in with a stick, where the red was. It is too bright to look at in there."
+  "text": "He held the glowing end of the fungus to the low embers and blew, and both went bright. The two short sticks were still in his pack when he stopped."
  },
  {
   "t": 1798655825199,
@@ -171,7 +171,7 @@
   "t": 1798655955708,
   "kind": "make",
   "label": "tried to lay the four loose sticks a few at a time on the low embers and blow gently so the red keeps going and a small flame holds",
-  "text": "He laid the three dry pale sticks across the low embers a few at a time and blew gently. The white bark curled and caught first, then the wood, and a small flame stood up and held while the sticks burned, filling the burrow with smoke. The sticks were used up in the fire."
+  "text": "He laid the four loose sticks across the low embers a few at a time and blew gently. The bark on them curled and caught first, then the wood, and a small flame stood up and held."
  },
  {
   "t": 1798656096685,
@@ -202,5 +202,89 @@
   "kind": "make",
   "label": "tried to lay the bark curls against the glowing end of the bracket fungus and blow gently, to make a small flame, spinning a peg in the notch of the hard grey hoof off a dead tree with the small strung bow",
   "text": "He put the glowing end to the bark curls and blew. He set it down on the snow, which sank and turned to water, hissed, and was gone. His hands are wet and cold."
+ },
+ {
+  "t": 1798656993025,
+  "kind": "make",
+  "label": "tried to lay the bark curls against the glowing end of the bracket fungus and blow gently, to make a small flame",
+  "text": "He put the glowing end to the bark curls and blew, and a small flame stood up. He laid it on the black ground where his fire had been, and the fire took hold again."
+ },
+ {
+  "t": 1798657939663,
+  "kind": "feeling",
+  "label": "began to shiver",
+  "text": "It is in his feet and working upward."
+ },
+ {
+  "t": 1798657939663,
+  "kind": "feeling",
+  "label": "was shivering before he got home",
+  "text": "You were warm when you left home, and about 6 minutes later you were shivering, still out."
+ },
+ {
+  "t": 1798658764687,
+  "kind": "hurt",
+  "label": "the cut on his left hand has healed",
+  "text": null
+ },
+ {
+  "t": 1798659136297,
+  "kind": "workshop",
+  "label": "Used a handful of bog moss and a length of cord to make a soft, damp patch of pale green moss in. I pressed the bog moss into the damp earth where the rain drips off the stones, and I firmed it with my fingers so it would stay. It soaked up water at once and went dark and heavy.",
+  "text": "I like how the moss drinks the rain, and I hope it stays cool and wet and grows."
+ },
+ {
+  "t": 1798659593568,
+  "kind": "found",
+  "label": "laid out the sticks, and went over them one at a time",
+  "text": "No two kinds are alike. The white one sheds thin curls that are dry and a bit greasy between the toes, and it creaks when it is leaned on. The straight brown one, with pale specks, gives a good way when he leans on it and comes back straight. The dark knobbly one is the heaviest by a long way, and does not give at all, and his claw leaves no mark on it. The reddish one is tacky, and the smell of it stays on his hands. They are all dry, and knock together with a clean sound, and not all with the same one."
+ },
+ {
+  "t": 1798659842482,
+  "kind": "feeling",
+  "label": "began to shiver",
+  "text": "It is in his feet and working upward."
+ },
+ {
+  "t": 1798659842482,
+  "kind": "feeling",
+  "label": "was shivering before he got home",
+  "text": "You set out with a chill already on you, and about 6 minutes later you were shivering, still out."
+ },
+ {
+  "t": 1798660296437,
+  "kind": "make",
+  "label": "tried to lay the bark curls against the glowing end of the bracket fungus and blow gently, to make a small flame",
+  "text": "The bark curled up as if it were alive and crackled, then burned bright yellow with black smoke. For a while there was only smoke, and then a flame ran along it. The warmth came right through his skin."
+ },
+ {
+  "t": 1798661004446,
+  "kind": "fire",
+  "label": "saw the flames go down to a red glow",
+  "text": null
+ },
+ {
+  "t": 1798661504377,
+  "kind": "make",
+  "label": "tried the glowing bracket fungus and bark curls against the embers, feeding any flame with the dry fuel I carry, and calling softly for Quill",
+  "text": "He pressed the dried fungus into the bigger fire on the burrow embers and blew softly. Its edge caught and glowed orange, and a red glow crept slowly through the brown fibres, but it did not flare into a flame of its own. He had no other dry fuel in his pack to feed a flame with, and his soft call for Quill went unanswered in the still burrow, with only the snow and wind outside."
+ },
+ {
+  "t": 1798662186221,
+  "kind": "feeling",
+  "label": "began to shiver",
+  "text": "It is in his feet and working upward."
+ },
+ {
+  "t": 1798662186221,
+  "kind": "feeling",
+  "label": "was shivering before he got home",
+  "text": "You were warm when you left home, and about 16 minutes later you were shivering, still out."
+ },
+ {
+  "t": 1798663066842,
+  "kind": "make",
+  "label": "tried to lay the oak log across the red glow by the door, so the heat catches it and it burns long",
+  "text": "For a while only smoke, and then a flame ran along it. The warmth comes right through his skin."
  }
 ]
