@@ -1184,7 +1184,7 @@ function buildAct(s, intent, cap = Infinity) {
   // in and out of the cafe by its door, and up to the desk or the nook head on, so he never walks through a wall or backs into furniture
   // A long way out he does not go in one breath. Past the ground he lives on he stops now and then: for a good look round where he has not stood lately, for a breath where he has
   const addWalk = (to) => {
-    if (dist(at, to) < 0.3 || !sameSide(at, to)) return; const line = route(at, to); if (dist(at, to) < 10 || !farOut(to)) { for (const p of line) walkTo(p); return; }
+    if (dist(at, to) < 0.3 || !sameSide(at, to)) return; const line = route(at, to, s.heatZones || []); if (dist(at, to) < 10 || !farOut(to)) { for (const p of line) walkTo(p); return; }
     const L = line.reduce((n, p, i) => n + dist(i ? line[i - 1] : at, p), 0); let gone = 0, since = 0;
     for (const p of line) for (;;) {
       const d = dist(at, p), need = HALT.every - since; if (gone + need > L - 4 || need > d) { walkTo(p); gone += d; since += d; break; }
