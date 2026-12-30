@@ -227,3 +227,47 @@ export function makeTrees(THREE, scene, windy = null) {
     update(now) { if (sixHours(now) !== season) { season = sixHours(now); draw(now); } if (!falling.size) return; draw(now); for (const [id, at] of falling) if (now - at > 2100) falling.delete(id); },
   };
 }
+
+// Sample a fork from the same seeded crown used when the leaves come off.
+// Return four joined segments so stock changes always remove one whole fork.
+export function windfallSource(t) {
+  const all = parts(t);
+  if (t.kind === 'pine' || t.kind === 'yew') {
+    const limbs = all.filter(p => p.geo === 'limb');
+    return i => {
+      const limb = limbs[i % limbs.length];
+      return Array.from({length:4}, (_, j) => ({
+        a:[j/4,0], b:[(j+1)/4,0], c:limb.c, radius:0.048 * (1 - j * 0.1) * (0.6 + limb.sx * 0.6)
+      }));
+    };
+  }
+  const wood = branches(t.kind, t.id, all).wood;
+  const key = (x,y,z) => [x,y,z].map(n => Math.round(n*1e6)).join('/');
+  const starts = new Map(), end = p => {
+    const len = p.sy / 1.03, h = -Math.sin(p.rz)*len;
+    return [p.x + h*Math.cos(p.ry), p.y + len*Math.cos(p.rz), p.z - h*Math.sin(p.ry)];
+  };
+  for (const p of wood) {
+    const k = key(p.x,p.y,p.z);
+    if (!starts.has(k)) starts.set(k,[]);
+    starts.get(k).push(p);
+  }
+  const children = p => starts.get(key(...end(p))) || [];
+  const forks = wood.filter(p => children(p).length >= 2 && children(p).some(q => children(q).length));
+  return i => {
+    const first = forks[i % forks.length], pair = children(first);
+    const next = pair.find(q => children(q).length), side = pair.find(q => q !== next);
+    const last = children(next)[0];
+    // Lay the fork flat, retaining the angles between adjacent segments.
+    const scale = 1 / (first.sy + next.sy + last.sy);
+    const turn = (p,q) => Math.acos(Math.min(1,Math.max(-1,
+      Math.cos(p.rz)*Math.cos(q.rz) + Math.sin(p.rz)*Math.sin(q.rz)*Math.cos(p.ry-q.ry))));
+    const segment = (p,a,angle) => ({
+      a, b:[a[0]+Math.cos(angle)*p.sy*scale,a[1]+Math.sin(angle)*p.sy*scale],
+      c:p.c, radius:Math.max(0.013,Math.min(0.06,p.sx*scale))
+    });
+    const sign = i%2 ? -1 : 1, angle = sign*turn(first,next);
+    const root = segment(first,[0,0],0), arm = segment(next,root.b,angle);
+    return [root,arm,segment(side,root.b,-sign*turn(first,side)),segment(last,arm.b,angle-sign*turn(next,last))];
+  };
+}
