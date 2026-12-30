@@ -1,65 +1,6 @@
 {
  "events": [
   {
-   "t": 1798581051065,
-   "kind": "feeling",
-   "label": "was shivering before he got home",
-   "text": "You were warm when you left home, and about 7 minutes later you were shivering, still out."
-  },
-  {
-   "t": 1798581051065,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798581084412.1025,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "lying still at the back of the burrow, to get warm",
-   "text": null
-  },
-  {
-   "t": 1798581112284,
-   "kind": "weathered",
-   "label": "went back to a tuft of brown fur, left on the floor at the back of the burrow: it is wet and clumped together",
-   "text": null
-  },
-  {
-   "t": 1798581354682,
-   "kind": "wildfrog",
-   "label": "in the reeds something croaks, slow and deep, and stops, and a little later croaks again, as if answering itself",
-   "text": null
-  },
-  {
-   "t": 1798581564412.1025,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "lying still at the back of the burrow, to get warm",
-   "text": null
-  },
-  {
-   "t": 1798582044412.1025,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "lying still at the back of the burrow, to get warm",
-   "text": null
-  },
-  {
-   "t": 1798582524412.1025,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "lying still at the back of the burrow, resting",
-   "text": null
-  },
-  {
-   "t": 1798583001943,
-   "kind": "weather",
-   "label": "heard thunder roll across the island",
-   "text": null
-  },
-  {
    "t": 1798583001943,
    "kind": "feeling",
    "label": "stopped shivering",
@@ -764,6 +705,66 @@
    "kind": "use",
    "place": "berrybush",
    "label": "picking berries from the bush",
+   "text": null
+  },
+  {
+   "t": 1798597127975,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798597168672.944,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "lying still at the back of the burrow, to get warm",
+   "text": null
+  },
+  {
+   "t": 1798597648672.944,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "lying still at the back of the burrow, to get warm",
+   "text": null
+  },
+  {
+   "t": 1798598128672.944,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "lying still at the back of the burrow, to get warm",
+   "text": null
+  },
+  {
+   "t": 1798598404127,
+   "kind": "wildfrog",
+   "label": "a deep, dry croak from the reeds, and after a gap, a higher one that sounds further off",
+   "text": null
+  },
+  {
+   "t": 1798598608672.944,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "lying still at the back of the burrow, resting",
+   "text": null
+  },
+  {
+   "t": 1798598952041,
+   "kind": "feeling",
+   "label": "stopped shivering",
+   "text": null
+  },
+  {
+   "t": 1798599088672.944,
+   "kind": "use",
+   "place": "berrybush",
+   "label": "picking berries from the bush",
+   "text": null
+  },
+  {
+   "t": 1798599133998,
+   "kind": "weathered",
+   "label": "went back to a flat stone roof propped on two pebbles, left by the berry bush: it is dry",
    "text": null
   }
  ]

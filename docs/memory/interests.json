@@ -4,16 +4,12 @@
    "key": "friction fire",
    "name": "friction fire",
    "strength": 3,
-   "why": "the spin still has no red point that holds; I have to keep it going without a pause",
+   "why": "the spin still has no red point that holds; it needs no pause and more dust",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 196,
-   "mentions": 63,
+   "last": 197,
+   "mentions": 64,
    "history": [
-    [
-     157,
-     4
-    ],
     [
      158,
      3
@@ -169,6 +165,10 @@
     [
      196,
      3
+    ],
+    [
+     197,
+     3
     ]
    ]
   },
@@ -176,11 +176,11 @@
    "key": "flint for sparks",
    "name": "flint for sparks",
    "strength": 3,
-   "why": "the dark flint may strike where my small chips did not; I want to try it when my hands are warm",
+   "why": "the dark flint is harder than my chips and may strike where they did not; I will try it at the back wall",
    "first": 191,
    "firstAt": "2026-12-29 18:55 UTC",
-   "last": 196,
-   "mentions": 6,
+   "last": 197,
+   "mentions": 7,
    "history": [
     [
      191,
@@ -205,6 +205,10 @@
     [
      196,
      3
+    ],
+    [
+     197,
+     3
     ]
    ]
   },
@@ -212,11 +216,11 @@
    "key": "croak from the reeds",
    "name": "croak from the reeds",
    "strength": 3,
-   "why": "a low rattly call from the reeds last night; I want to know whose it is and whether it is another frog of my kind",
+   "why": "three rattly calls last night, and the reeds are quiet now; I want to know whose they were",
    "first": 194,
    "firstAt": "2026-12-29 22:57 UTC",
-   "last": 196,
-   "mentions": 3,
+   "last": 197,
+   "mentions": 4,
    "history": [
     [
      194,
@@ -228,6 +232,10 @@
     ],
     [
      196,
+     3
+    ],
+    [
+     197,
      3
     ]
    ]
@@ -327,8 +335,8 @@
    "why": "a friend I want to ask about his fire and the violet mushrooms",
    "first": 183,
    "firstAt": "2026-12-29 00:49 UTC",
-   "last": 196,
-   "mentions": 14,
+   "last": 197,
+   "mentions": 15,
    "history": [
     [
      183,
@@ -385,6 +393,10 @@
     [
      196,
      2
+    ],
+    [
+     197,
+     2
     ]
    ]
   },
@@ -395,13 +407,9 @@
    "why": "Quill is the one to ask which are safe",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 196,
-   "mentions": 70,
+   "last": 197,
+   "mentions": 71,
    "history": [
-    [
-     148,
-     2
-    ],
     [
      149,
      2
@@ -557,6 +565,10 @@
     [
      196,
      2
+    ],
+    [
+     197,
+     2
     ]
    ]
   },
@@ -564,11 +576,11 @@
    "key": "warmth",
    "name": "Warmth",
    "strength": 2,
-   "why": "the brown fur at the back of the burrow keeps the cold off my belly, when it is dry",
+   "why": "the brown fur keeps the cold off my belly when it is dry",
    "first": 184,
    "firstAt": "2026-12-29 04:50 UTC",
-   "last": 196,
-   "mentions": 13,
+   "last": 197,
+   "mentions": 14,
    "history": [
     [
      184,
@@ -621,6 +633,10 @@
     [
      196,
      2
+    ],
+    [
+     197,
+     2
     ]
    ]
   },
@@ -631,8 +647,8 @@
    "why": "it sends me back to the burrow, and my hands do not work well in it",
    "first": 187,
    "firstAt": "2026-12-29 10:52 UTC",
-   "last": 196,
-   "mentions": 9,
+   "last": 197,
+   "mentions": 10,
    "history": [
     [
      187,
@@ -668,6 +684,10 @@
     ],
     [
      196,
+     2
+    ],
+    [
+     197,
      2
     ]
    ]

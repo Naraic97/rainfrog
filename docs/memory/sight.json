@@ -1,28 +1,28 @@
 {
-  "at": 1798596761334,
-  "x": 6.97,
-  "z": -5.81,
-  "yaw": 2.27,
-  "near": "the burrow",
+  "at": 1798599333397,
+  "x": 10.83,
+  "z": 6.19,
+  "yaw": 1.05,
+  "near": "the berry bush",
   "inCafe": false,
   "views": {
-    "ahead": "A pale wooden boat-like shape with a ring at one end sits on a ledge at left, and a small dark object sits further along it. A smooth white egg-shaped ball is in front of the ledge, with a dark round hole in the ground below it. The foreground is a pile of orange-brown dry leaves, and a grey pipe runs in from the right. Faint carved drawings cover the dark walls behind.",
-    "to your right": "A red-brown striped vase with a stopper sits on the ledge at left, and a thin brown stick lies on the same ledge. In front, a heap of orange leaves holds a bundle of white rolled sticks. A grey pipe lies at the left edge, and a grey flat shape sits at the right edge.",
-    "behind you": "An arch of dark brown curved branches frames an opening onto a snowy outdoor scene. Through it you can see small bare trees, a few green cone-shaped trees, and a wooden structure at the right under a pale sky. Inside the frame the ground is brown, with a grey flat shape at the left and a rounded pinkish lump at the right edge. Orange leaves show at the bottom left.",
-    "to your left": "A rounded pinkish-tan stone sits at the left. Dark grey chunks lie on the ground at the right. On a ledge behind, a brown stick lies near a glass globe on a wooden base, and inside the globe is a small green tree with white speckles. The walls are dark brown."
+    "ahead": "A large round green bush with snow on its top stands in front of you, with red berries and a few purple berries on it. Two bare, thin trees and a low snowy hill sit behind it under a pale grey-green sky. The ground in the foreground is plain white snow.",
+    "to your right": "To your right there is a low snowy hill with bare, pale-trunked trees on it. Small cone-shaped evergreens with snow on their tops stand among them, and a few green bushes sit at the bottom of the slope. A grey, flat-topped shape fills the bottom edge of the picture.",
+    "behind you": "Behind you, a tall willow with long drooping green branches stands beside a small house with a brown roof. Snowy cone-shaped trees and bare trees are scattered around it. In the snow in front of you are flat, pale blue-grey round pads, and white flower-like shapes stand on thin stalks. A green hill with snow on top sits at the right edge, and a faint grey haze hangs in the sky.",
+    "to your left": "To your left is a big smooth snowy mound with a few white daisy-like flowers on thin green stems. Pale blue round pads and small oval marks lie in the snow at the bottom of the picture. Small evergreen trees and a green snowy hill are at the far left, and a few bare trees stand on the right. Most of the top of the picture is pale sky."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "Most of the frame is smooth white snow. Green-and-white lumpy bushes are scattered across it, and a tall grey-brown trunk stands at the top. Red sticks poke up from the snow at the left, and brown twigs lie at the right. A grey-white post is at the top left edge."
+      "text": "This is a close-up of snow with several low green bushes dusted with white. A thick grey-brown trunk and a pale grey pole stand near the top, with a bush bearing red dots behind them. Thin brown sticks poke up on the right and a few small white sprigs stand in the snow. Most of the lower half of the picture is empty, flat snow."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A line of round grey-blue footprints, each with a row of small toe dots, runs diagonally across the snow toward the upper left. A small white pebble sits near the middle. A grey frame stands at the upper left, with green-dotted bushes and orange-trunked trees behind it. A small rounded snow mound sits at the right."
+      "text": "This is a close-up of snow with a row of pale blue-grey pads leading across the ground in a line, some with small ridges along their edges. A low grey bench-like shape with a wooden frame stands at the upper left. Green bushes and a few bare, thin trees with orange-brown trunks sit farther back, and a small pale mound lies at the right."
     }
   ]
 }

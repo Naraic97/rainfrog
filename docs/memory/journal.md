@@ -824,3 +824,14 @@ The fire plan has not changed. The spin needs no pause, a bigger pinch of oak du
 Quill was not near this wake, so the violet mushrooms still wait for him. I will not taste one until he says which are safe.
 
 The sounds are as they were. I am not changing any file this wake.
+
+## Wake 197 · 2026-12-30 02:58 UTC
+Reflection 197, 02:58 UTC, island morning, about minus one. The air is still, nothing is falling, and I am at the pond with the reeds standing round the edge. I feel uneasy and chilly, but my belly is fed from the berry bush, so the cold is the only trouble.
+
+This is the quiet I waited for. The croak came from the reeds last night, three low rattly calls, and I want to find out whose it was. I will walk the reed edge slowly and look for the caller. If I find nothing, I will not guess at a name.
+
+After the reeds I will go home to the burrow and strike the fist-sized dark flint against the sharp flint flake, at the back wall where I can see it. The oak dust spin stays for later: no pause, a bigger pinch in the notch, and a blow only once the smoke is thick and a red point shows.
+
+Quill was not near this wake, so the violet mushrooms still wait for him.
+
+The sounds are unchanged this wake. I have not rewritten docs/sounds.json, because I have not heard the current croak since I last tuned it, and I would rather change it once I have heard the reeds. If the caller there has a call of its own, I may try a small answer to it.
