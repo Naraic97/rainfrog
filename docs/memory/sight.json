@@ -1,28 +1,28 @@
 {
-  "at": 1798613806459,
-  "x": 15.26,
-  "z": -2.02,
-  "yaw": -2.64,
-  "near": "the old log",
+  "at": 1798621011296,
+  "x": 6.97,
+  "z": -5.81,
+  "yaw": 2.27,
+  "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "Snow covers the ground, and a long brown bank with green patches on its top sits in the middle of the view. A spiky brown ball fills the left edge close by. Behind them are small evergreen and bare trees, a few small huts, and a snowy green hill on the left under a dark blue night sky with white snowflakes.",
-    "to your right": "A large bare tree trunk stands close on the right, with thin branches reaching up out of the picture. In the middle distance is a round, dark green snowy bush beside a reddish-brown trunk. Pale thin grass and bare sticks poke up on the left, and a darker grey mound fills the bottom of the picture.",
-    "behind you": "A bare brown tree with thin branches stands in the middle, and its dark trunk is close to the ground. Rolling snowy hills fill the background under a dark blue sky with snowflakes. A tall tree trunk is at the far left edge, and a small green bush sits far off on the right.",
-    "to your left": "A spiky, cream-and-brown creature sits close on the right, facing left. The foreground is a wide snowy slope with little snow-covered sticks. In the distance are small evergreen trees and a brown hut with a light in it, and a green-and-white hill shows at the far right edge."
+    "ahead": "A large, smooth, pale white egg-shaped object sits close in front of you, with a dark brown flat patch on the ground beneath it. Behind it is a curved ledge with a small dark object on top, and the cave wall is covered in faint carved drawings. A pile of orange-brown leaves fills the bottom of the picture.",
+    "to your right": "A red-brown striped vase-like object stands on a ledge to your right, against a dim brown wall. In front of it is a pile of pale white sticks lying together, with orange leaves around their base. At the right edge sits a long, flat, grey-blue shape.",
+    "behind you": "Behind you, a bright arch-shaped opening in the dark rock shows a snowy outdoor scene. Small bare and green trees stand in the snow, and a brown wooden hut sits on the right. A grey-blue flat shape is at the left edge, and a pinkish-brown rounded rock is at the right edge.",
+    "to your left": "To your left, a pinkish-brown oval rock lies on the ground. A dark grey, lumpy pile sits on the ground to the right of it. On a ledge further back is a round clear glass globe on a small brown base, holding a little green tree in a blue-tinted bottom. A faint carved drawing is on the wall above it."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "This is close snow ground with two snow-dusted green mounds, one in the middle and one to the upper right. A tall tree trunk and a snowy evergreen with red specks stand at the top left, and a pale post is at the top edge. A cluster of dark bare sticks lies on the right, and a flat grey dip sits at the left edge."
+      "text": "This close view is mostly snow-covered ground, which fills the lower half of the picture. Several green bushes with snow on their tops sit in the middle, and a grey tree trunk stands at the upper left. Thin brown sticks poke up at the right, and a few small pale twigs lie in the snow."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "Mostly snow fills the picture. A small pale bump lies in the lower middle. A green-and-snow mound sits in the centre, and a grey wooden-framed stand with a small warm light is at the top left. Bare pale and brown tree trunks stand in the background under a dark sky."
+      "text": "This close view shows mostly flat, empty snow. A grey block with thin posts stands at the upper left, and a couple of small green snow-dusted mounds are at the top. A low, rounded snow bump sits at the upper right, and a few small pale bumps lie in the snow in the middle."
     }
   ]
 }

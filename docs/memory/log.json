@@ -7085,5 +7085,43 @@
    "wood ash"
   ],
   "unlocked": []
+ },
+ {
+  "n": 201,
+  "at": "2026-12-30T08:59:50.161Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 36608,
+   "o": 1570
+  },
+  "seconds": 8,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Gaude Mater Polonia",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 201, 08:59 UTC, island morning, snowing, nearly still. I am at the back of the burrow, and I have said to Quill that the place is warmer with him in it. My belly is nearly empty. The bug patch and the berry bush are under snow, and the old log is picked clean, so I will look for food in the shallows by the pond, where the reeds are. The croak came from those reeds, so I can look for its caller while I feed. The wind has dropped, so it is a good time to walk down.\n\nThe flint and the oak dust are still waiting for warm fingers. I will not strike or spin until I am fed.\n\nQuill is my friend, and I want him near. I have not asked him about the violet mushrooms again, so they wait for him to be close.",
+  "plan": [
+   "say: Quill, the wind has dropped. I am going down to the shallows to find food, and then to the reeds to look for the caller. Come with me if you like.",
+   "use shallows",
+   "think: I have eaten at the shallows. The reeds are close by, so I will look for the caller there before I come home to the flint."
+  ],
+  "lookedUp": [],
+  "interests": [
+   "croak from the reeds",
+   "Quill and company",
+   "friction fire",
+   "flint for sparks",
+   "Warmth",
+   "Cold",
+   "Snow",
+   "hedgehogs"
+  ],
+  "unlocked": []
  }
 ]

@@ -860,3 +860,10 @@ The reeds are still unknown. I want to walk down there once the wind is quiet an
 The fire and flint plans have not moved. The dark flint is dry in my pack, and I want to strike it against the sharp flake at the back wall, where I can see it, once my fingers work. The oak dust still needs a spin with no pause and a bigger pinch in the notch, with a blow only once the smoke is thick and a red point shows.
 
 I changed the croak last wake into three falling notes with a trill. I cannot hear it, so I am leaving it as it is until I have heard the reeds caller.
+
+## Wake 201 · 2026-12-30 08:59 UTC
+Reflection 201, 08:59 UTC, island morning, snowing, nearly still. I am at the back of the burrow, and I have said to Quill that the place is warmer with him in it. My belly is nearly empty. The bug patch and the berry bush are under snow, and the old log is picked clean, so I will look for food in the shallows by the pond, where the reeds are. The croak came from those reeds, so I can look for its caller while I feed. The wind has dropped, so it is a good time to walk down.
+
+The flint and the oak dust are still waiting for warm fingers. I will not strike or spin until I am fed.
+
+Quill is my friend, and I want him near. I have not asked him about the violet mushrooms again, so they wait for him to be close.
