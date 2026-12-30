@@ -69,13 +69,16 @@ export const heldFor = (m, req, now) => told(m, `means to do it next: ${tidy(req
 export const thinkAgain = (m, at, now) => (now - (m.rethoughtAt || 0) < 10 * MIN ? m : { ...m, rethinkAt: Math.min(m.rethinkAt || Infinity, at) });
 export const thoughtAgain = (m, now) => (m.rethinkAt || m.warmFirst ? { ...m, rethinkAt: 0, warmFirst: 0, rethoughtAt: m.rethinkAt && now >= m.rethinkAt ? now : m.rethoughtAt || 0 } : m);
 // Is there something that wants a thought now: what came of his last go, what stopped him, or being warm enough for what he put off until he was?
+// Too cold for it? In his own burrow he gets no less warm for having something in his hands, so there only being numb stops him. To go out he waits until he has stopped shivering,
+// or is as warm as the burrow will make him
+export const tooCold = (sim, m, now, out = false) => { const v = m.warm ?? 60; return v < (life.inHome(life.pose(sim, now)) ? (out ? Math.max(life.NUMB, Math.min(life.SHIVERS, sim.warmTo ?? life.SHIVERS)) : life.NUMB) : life.SHIVERS); };
 const RESTING = new Set(['stay', 'think', 'wait']);
 export const onlyRest = (sim) => (sim.queue || []).every((q) => q && RESTING.has(q.a));
 export function wantsThought(sim, m, now) {
   if (m.pendingTry || (m.tryNext || []).length || m.pendingDraw || m.lastError) return false;
   const last = ((m.thoughts || []).at(-1) || {}).at || 0; if (!last || now - last < 90_000) return false;
   if (m.rethinkAt && now >= m.rethinkAt) return true;
-  if (!onlyRest(sim) || (m.warm ?? 60) < life.SHIVERS && (sim.queue || []).length) return false; // he has something else to do first, by his own plan
+  if (!onlyRest(sim) || tooCold(sim, m, now) && (sim.queue || []).length) return false; // he has something else to do first, by his own plan
   const go = (m.tries || []).at(-1); if (go && go.t >= last && now - go.t >= 90_000) return true;
   return !!m.warmFirst && now - last >= 3 * MIN && (m.warm ?? 60) >= 50;
 }

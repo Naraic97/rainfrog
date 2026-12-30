@@ -16,7 +16,7 @@ const IN_POOL = {
 const listed = (l) => (l.length < 2 ? l[0] || '' : `${l.slice(0, -1).join('; ')}; and ${l.at(-1)}`), told = (p) => listed(p.in.map((k) => IN_POOL[k]));
 const STAND = { x: r2(ROCKS.x - ROCKS.ux * 1.05 + ROCKS.uz * 0.1), z: r2(ROCKS.z - ROCKS.uz * 1.05 - ROCKS.ux * 0.1) };
 const levelOf = (t) => { const v = life.tideAt(t); return v < life.WELL_OUT ? 'out' : v > 0.4 ? 'in' : 'half'; };
-const atBeach = (p) => d2(p, life.PLACES.sands) < 6.5, busy = (sim, m) => !!m.pendingTry || !!m.bookRun || (sim.queue || []).some((q) => ['work', 'snack', 'sail'].includes(q.a));
+const atBeach = (p) => d2(p, life.PLACES.sands) < 6.5, busy = (sim, m) => (m.warm ?? 60) < 46 || !!m.pendingTry || !!m.bookRun || (sim.queue || []).some((q) => ['work', 'snack', 'sail'].includes(q.a));
 // what the judge knows of the pool, when he tries something there
 export const poolLife = (sim, now) => { const p = life.poolsAt(sim, now); return p ? `. The tide is out and one small rock pool is open. In it now: ${told(p)}` : '. The tide is in, and the sea washes over the rock and its pool'; };
 

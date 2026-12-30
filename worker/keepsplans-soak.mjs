@@ -1,7 +1,7 @@
 // Days on the island with his thinking, his goes, the weather, hunger, sleep, a sore hand and what comes between them all going at once. A stand-in writes his thoughts (nobody is paid), and every
-// go he writes down is followed to its end: done, told as put off, or gone without a word. Run: node keepsplans-soak.mjs [days] [seed] [root of another copy to compare]
+// go he writes down is followed to its end: done, told as put off, or gone without a word. Run: node keepsplans-soak.mjs [days] [seed] [root of another copy to compare, or -] [bitter]
 import { pathToFileURL } from 'node:url';
-export async function days(n = 3, seed = 1, root = new URL('../', import.meta.url).href) {
+export async function days(n = 3, seed = 1, root = new URL('../', import.meta.url).href, bitter = false) {
   const life = await import(new URL('docs/life.js', root)), B = await import(new URL('worker/src/brain.js', root)), { worldStep } = await import(new URL('worker/src/worldstep.js', root));
   const real = Math.random; let s = seed * 7919 + 17; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }, pick = (l) => l[Math.floor(rnd() * l.length)]; Math.random = rnd;
   const T0 = Date.UTC(2026, 11, 29), MIN = 60_000, says = (text) => { const b = { content: [{ type: 'text', text }], stop_reason: 'end_turn' }; return { ok: true, status: 200, headers: new Map(), json: async () => b, text: async () => JSON.stringify(b) }; };
@@ -13,7 +13,8 @@ export async function days(n = 3, seed = 1, root = new URL('../', import.meta.ur
   try {
     for (let i = 0; i < n * 1440; i++) {
       const now = T0 + i * MIN; B.HEALTH.counts = {}; const wet = Math.sin(i / 390), kind = wet > 0.75 ? 'storm' : wet > 0 ? 'snow' : 'cloudy';
-      m = { ...m, weather: { at: now, kind, tempC: 1 + 2 * Math.sin(i / 500), windKmh: kind === 'storm' ? 38 : 12, rainMm: kind === 'cloudy' ? 0 : 1, humidity: 85, cloud: 80, day: life.daylight(now) > 0.5 } };
+      m = { ...m, weather: { at: now, kind, tempC: (bitter ? -1 : 1) + 2 * Math.sin(i / 500), windKmh: kind === 'storm' ? 38 : 12, rainMm: kind === 'cloudy' ? 0 : 1, humidity: 85, cloud: 80, day: life.daylight(now) > 0.5 } };
+      if (bitter) m = { ...m, roof: { damp: 0.86, at: now, snow: 0, seen: 3, stage: 3 } }; // a hard frost and a roof that lets water through
       if (i === 700) m = { ...m, hurts: [...(m.hurts || []), { id: 'h1', kind: 'cut', part: 'hand', side: 'left', deep: 0.3, first: 0.3, at: now, by: 'a sharp edge that slipped' }] };
       ({ sim, m } = worldStep(sim, m, now, { rnd })); const p = life.pose(sim, now);
       try {
@@ -35,4 +36,4 @@ export async function days(n = 3, seed = 1, root = new URL('../', import.meta.ur
   const now0 = T0 + n * 1440 * MIN; const old = wrote.filter((w) => w.at < T0 + (n * 1440 - 60) * MIN), pc = (x, of) => Math.round((x / (of || 1)) * 100);
   return { days: n, thoughtsADay: Math.round(thoughts / n), wroteADay: Math.round(old.length / n), doneADay: Math.round(old.filter((w) => w.done).length / n), done: pc(old.filter((w) => w.done).length, old.length), told: pc(old.filter((w) => !w.done && w.told).length, old.length), silent: pc(old.filter((w) => !w.done && !w.told).length, old.length), longestHang: Math.round(longest / MIN), sitting: pc(rest, awake), shivering: pc(shiver, awake), hungry: pc(hungry, n * 1440), left: old.filter((w) => !w.done && !w.told).map((w) => w.what).slice(0, 6), putOffTold: Math.round((m.events || []).filter((e) => e.kind === "later" && now0 - e.t < 86400000).length), belly: Math.round(sim.needs.belly), restNow: Math.round(sim.needs.rest), errs };
 }
-if (process.argv[1] && process.argv[1].endsWith('keepsplans-soak.mjs')) console.log(await days(Number(process.argv[2]) || 3, Number(process.argv[3]) || 1, process.argv[4] ? pathToFileURL(process.argv[4].replace(/\/?$/, '/')).href : undefined));
+if (process.argv[1] && process.argv[1].endsWith('keepsplans-soak.mjs')) console.log(await days(Number(process.argv[2]) || 3, Number(process.argv[3]) || 1, process.argv[4] && process.argv[4] !== '-' ? pathToFileURL(process.argv[4].replace(/\/?$/, '/')).href : undefined, process.argv[5] === 'bitter'));

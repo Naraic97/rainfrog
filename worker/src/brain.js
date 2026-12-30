@@ -95,7 +95,7 @@ import { unfinishedLines } from './unfinished.js';
 import { asItIs, waitIsOver } from './weatherwas.js';
 import { isStore, storesIn, inStore, storeOf, storeSpot, underThings, namedStore, HOLDS as IN_STORE } from './stores.js';
 import { staleBow } from './bowdry.js';
-import { rememberInterrupted, interruptedReminder, interruptedLine, interruptedShown, letGo, heldFor, thinkAgain, thoughtAgain, wantsThought, onlyRest, same as sameGo } from './interrupted.js';
+import { rememberInterrupted, interruptedReminder, interruptedLine, interruptedShown, letGo, heldFor, thinkAgain, thoughtAgain, wantsThought, onlyRest, tooCold, same as sameGo } from './interrupted.js';
 import { doorSpeech } from './guest.js';
 import { withReasons, gotThere, errandLines, againLines, quillChanged } from './errand.js';
 import * as projects from './projects.js';
@@ -636,7 +636,7 @@ export function shouldThink(sim, m, now, cfg) {
   }
   if ((m.newPlace && !m.newPlace.thought) || (m.cameAcross && !m.cameAcross.thought && now - m.cameAcross.at < 30 * 60_000)) return true; // somewhere he has never been: he takes it in there and then
   // otherwise only when there is little left to do
-  return (sim.queue || []).length < 2 || (onlyRest(sim) && !((m.warm ?? 60) < life.SHIVERS)); // lying in to get warm is nothing that keeps him from thinking
+  return (sim.queue || []).length < 2 || (onlyRest(sim) && !tooCold(sim, m, now)); // lying in to get warm is nothing that keeps him from thinking
 }
 
 
@@ -1999,7 +1999,7 @@ export async function tryStep(sim, m, now, env, fetchFn = fetch) {
   // one that was sending him to water only because a hollow was called a dip is done where he is
   if (p && !p.fetch && !p.tree && WATERS.includes(p.place) && /\b(?:the|a) dip\b/i.test(p.req.intent || '') && !waterFor(sim, m, p.req, life.pose(sim, now))) { const h = life.pose(sim, now); return { sim, m: { ...m, pendingTry: { ...p, at: now, place: nearestPlaceId(h.x, h.z), x: h.x, z: h.z, spot: 'where you are' } } }; }
   // Something came between him and it (a new plan, a meal, the cold): he has it in mind still, and turns back to it when he is free. What it needs is looked at afresh (canTry, aimTry)
-  if (p && !headed(sim, p, now) && now - (p.setOut || p.at) > 90_000 && onlyRest(sim) && !((m.warm ?? 60) < life.SHIVERS)) {
+  if (p && !headed(sim, p, now) && now - (p.setOut || p.at) > 90_000 && onlyRest(sim) && !tooCold(sim, m, now, Number.isFinite(p.x) ? !life.inHome(p) : p.place !== 'burrow')) {
     const up = upNow(sim, now, ['stay', 'workbench']); if (!up.act || (up.act.intent || {}).idle) {
       const can = trial.canTry(m, trial.byName(m, p.req), now); if (can.error) return drop([p.req], p.at, can.error);
       if ((p.back || 0) >= 3) return drop([p.req], p.at, 'TRY: you set out for it three times, and each time something came between');
@@ -2014,8 +2014,10 @@ export async function tryStep(sim, m, now, env, fetchFn = fetch) {
     const [req, ...rest] = m.tryNext, m1 = { ...m, tryNext: rest, tryAt: 0 }, lost = (why) => ({ sim, m: { ...letGo(m, [req], m.tryNextAt, now, why), tryNext: rest } }), can = trial.canTry(m1, trial.byName(m1, req), now); if (can.error) return lost(can.error);
     { const off = crossing.overThere(sim, m1, trial.byName(m1, req), now); if (off) return lost(off); }
     if (active && active.k === 'do' && ['work', 'gather', 'drink', 'pick'].includes(active.use)) return { sim, m }; // his hands are full for a minute
-    if (!((m.warm ?? 60) < life.SHIVERS)) sim = upNow(sim, now, ['stay', 'workbench']); // sitting about gives way to what he had decided to do
-    const aim = aimTry(sim, m1, req, now), max = 8; if (aim) return { sim: { ...sim, queue: [...aim.steps, ...(sim.queue || [])].slice(0, max) }, m: { ...m1, pendingTry: aim.pend } };
+    const idleNow = upNow(sim, now, ['stay', 'workbench']), aim = aimTry(tooCold(sim, m, now) ? sim : idleNow, m1, req, now), max = 8;
+    if (aim && life.inHome(life.pose(sim, now)) && (aim.steps || []).some((q) => (Number.isFinite(q.x) ? !life.inHome(q) : q.place && q.place !== 'burrow')) && tooCold(sim, m, now, true)) return { sim, m }; // it needs him to go out: when he is warmer
+    if (!tooCold(sim, m, now)) sim = idleNow; // sitting about gives way to what he had decided to do
+    if (aim) return { sim: { ...sim, queue: [...aim.steps, ...(sim.queue || [])].slice(0, max) }, m: { ...m1, pendingTry: aim.pend } };
     const t = await resolveTry(sim, m1, req, now, env, null, fetchFn); if (t.problem) return lost(t.problem);
     if (t.bolt) return { sim: { ...t.bolt, needs: t.needs }, m: t.m };
     return { sim: { ...sim, needs: t.needs, queue: [{ ...atWork(life.pose(sim, now), busyWith(...triedWith(t.m.tries))), ...faceOfTry(m1, req, life.pose(sim, now)) }, ...(sim.queue || [])].slice(0, max) }, m: t.m };

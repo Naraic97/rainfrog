@@ -8223,7 +8223,8 @@ test('when the deep burrow cannot reach the warm target, the achievable target r
   const m = { ...brain.emptyMind(T0), warm: 45, warmAt: T0 }, x = WA.feel(sim, m, T0), target = WA.warmTo(sim, x);
   assert.ok(target >= life.SHIVERS && target < 52, `target: ${target}, deep: ${x.deep}`);
   assert.ok(target < (x.deep + 4) * 6.25, 'the target is physically reachable');
-  assert.equal(WA.warmTo(sim, { home: true, deep: -1 }), life.SHIVERS, 'never release him still shivering');
+  assert.equal(WA.warmTo(sim, { home: true, deep: 1.6 }), 31, 'a burrow that leaves him shivering does not keep him lying in it for ever');
+  assert.equal(WA.warmTo(sim, { home: true, deep: -1 }), life.NUMB, 'numb with cold he is kept in');
   assert.match(WA.warmthLines(sim, m, T0).join(' '), /may not get you properly warm/);
   const ready = WA.warmthStep(sim, { ...m, warm: target + 0.1 }, T0);
   assert.deepEqual(ready.sim.queue, [{ a: 'go', place: 'hill' }]);

@@ -86,3 +86,38 @@ test('a flame made in the burrow is not dropped in the snow at the door: he clea
   const go = (intent) => { let lit = 0; for (let k = 0; k < 4000; k++) if (F.work(m, home(), { ids: [], intent }, items, [], p, T).lit) lit++; return lit / 4000; };
   const plain = go("spin the peg in the stick's notch with the bow over the shavings to get a red point"), ready = go("clear the snow by the door, then spin the peg in the stick's notch with the bow over the shavings to get a red point"); assert.ok(plain > 0.15 && plain < ready - 0.05, `${plain} ${ready}`); assert.ok(ready < 0.6);
 });
+
+// ---- the winter loop: cold is a warning, being numb is a limit ----
+const WA = await import('./src/warmth.js'), frost = { kind: 'overcast', tempC: -0.3, windKmh: 9 }, shop = life.PLACES.workshop;
+const going = (intent, from, to) => ({ kind: 'go', place: intent.place, start: T - MIN, end: T + 5 * MIN, intent, segs: [{ k: 'walk', start: T - MIN, end: T + MIN, from, to, path: [from, to] }] });
+test('lying still that can bring him no further than a shiver is let go of, and numb he stays in', () => {
+  const wet = { ...mind({ warm: 34, warmAt: T - MIN }), roof: { damp: 0.86, stage: 3, seen: 3, at: T, snow: 0 }, weather: frost }, sim = home({ weather: frost, queue: [{ a: 'stay', what: 'lie', minutes: 8, warmup: true }, { a: 'go', place: 'workshop', for: 'fetch the clay' }] });
+  const aim = (WA.feel(sim, wet, T).f + 4) * 6.25; assert.ok(aim < life.SHIVERS, `the room brings him to ${aim}`);
+  assert.deepEqual(WA.warmthStep(sim, wet, T).sim.queue.map((q) => q.place || q.what), ['workshop']);
+  assert.ok(WA.warmthStep(sim, { ...wet, warm: 22 }, T).sim.queue.some((q) => q.warmup), 'numb with cold he stays');
+  assert.match(WA.warmthLines(sim, wet, T).join(' '), /Cold comes down off the wet earth of the roof/); assert.doesNotMatch(WA.warmthLines(sim, { ...wet, roof: undefined }, T).join(' '), /wet earth of the roof/);
+});
+test('shivering he sees through an errand near home, not a stroll, and turns back before he is numb', () => {
+  const at = { x: (life.HOME.x + shop.x) / 2, z: (life.HOME.z + shop.z) / 2 }, base = (intent) => home({ weather: frost, pos: at, act: going(intent, at, { x: shop.x, z: shop.z }), queue: [{ a: 'go', place: 'burrow' }] }), m = (warm) => mind({ warm, warmAt: T - MIN, weather: frost });
+  const fetches = { a: 'go', place: 'workshop', for: 'fetch the clay' }; assert.ok(WA.warmthStep(base(fetches), m(34), T).sim.act, 'he goes on');
+  assert.equal(WA.warmthStep(base({ a: 'go', place: 'workshop' }), m(34), T).sim.act, null, 'a look round is not worth it');
+  const cold = WA.warmthStep(base(fetches), m(26.5), T); assert.equal(cold.sim.act, null); assert.equal(cold.sim.queue[0].place, 'burrow');
+  const back = cold.sim.queue.filter((q) => q.for === 'fetch the clay'); assert.equal(back.length, 1, 'and it comes after he has warmed up'); assert.ok(cold.sim.queue.indexOf(back[0]) > cold.sim.queue.findIndex((q) => q.warmup));
+  const twice = WA.warmthStep(base({ ...fetches, again: 1 }), m(26.5), T); assert.ok(!twice.sim.queue.some((q) => q.for), 'once, and not for ever');
+});
+test('in his own burrow a shiver does not stop his hands', async () => {
+  const sim = home({ weather: frost, warmTo: 44, act: { kind: 'stay', place: 'burrow', start: T - MIN, end: T + 8 * MIN, intent: { a: 'stay', what: 'lie', warmup: true }, segs: [{ k: 'do', start: T - MIN, end: T + 8 * MIN, at: life.HOME, use: 'stay', what: 'lie' }] } });
+  const r = await live(sim, mind({ warm: 31, tryNext: [{ ids: ['p1'], intent: 'to bend the stick and see how far it goes' }], tryNextAt: T }), T, 3); assert.equal((r.m.tries || []).length, 1);
+
+});
+test('poking at the wet patch in the roof is looking into it and no repair, and a birch stick holds the roof up', async () => {
+  const RF = await import('./src/roof.js'), m = { roof: { damp: 0.86, stage: 3, seen: 3, at: T, snow: 0 } }, birch = { id: 'p9', name: 'a stick with peeling white bark', wet: 20 };
+  assert.equal(RF.wants({ intent: 'poke the wet patch in the roof to see how deep the wet goes' }), false); assert.equal(RF.wants({ intent: 'press clay over the wet patch in the roof' }), true); assert.equal(RF.wants({ intent: 'patch the roof with clay' }), true);
+  const r = RF.work(m, home(), { intent: 'prop a stick under the sagging roof' }, [birch], [], life.HOME, T); assert.equal(r.roof.prop, 1); assert.ok(!r.roof.bark);
+  const b = RF.work(m, home(), { intent: 'lay the bark over the roof' }, [{ id: 'p8', name: 'a slab of birch bark', wet: 20 }], [], life.HOME, T); assert.equal(b.roof.bark, 0.3);
+});
+test('30 December, 16:13: hungry and cold, he eats where he had decided to, and not at the far beach', () => {
+  const s0 = home({ knows: undefined, chill: 39, needs: { belly: 28, rest: 91, comfort: 100, curiosity: 90, social: 45 }, weather: frost, found: Object.keys(life.PLACES), cooldowns: {}, ate: ['bugpatch', 'berrybush'] });
+  const own = life.advance({ ...s0, queue: [{ a: 'stay', what: 'lie', minutes: 8, warmup: true }, { a: 'use', place: 'bugpatch' }] }, T + 5000); assert.equal(own.state.act.place, 'bugpatch'); assert.ok(!own.events.some((e) => e.kind === 'instinct')); assert.ok(!own.state.queue.some((q) => q.place === 'bugpatch'), 'and only once');
+  for (let seed = 1; seed < 12; seed++) { const r = life.advance({ ...s0, seed, queue: [] }, T + 5000).state; const P = life.PLACES[r.act.place]; assert.ok(!P || Math.hypot(P.x - life.HOME.x, P.z - life.HOME.z) < 11, `${r.act.place} is a long way for somebody that cold`); }
+});

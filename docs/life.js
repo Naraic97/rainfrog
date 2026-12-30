@@ -655,7 +655,7 @@ export const callerAt = (s, t) => { if (atSail(s)) return null; if (ashore(s && 
 
 // strain: what is weighing on him, 0 to 100 (worker/src/nerves.js)
 // How cold he is, in steps, each worse than the one before. This is the one scale for it: what he is told, what he looks like, how he feels and what he does all go by it.
-export const SHIVERS = 36;
+export const SHIVERS = 36, NUMB = 26; // shivering is hard and he can still work; numb, he cannot do anything but get out of the cold
 const COLD = [[46, 0, ''], [40, 0.4, 'a bit chilly'], [SHIVERS, 0.7, 'chilly'], [26, 1, 'cold and shivering'], [16, 2, 'very cold, and shaking'], [-1, 3, 'frozen through']];
 const chillOf = (sim) => { const c = typeof sim === 'number' ? sim : sim && sim.chill; return Number.isFinite(c) ? COLD.find(([at]) => c >= at) || COLD.at(-1) : COLD[0]; };
 export const coldOf = (sim) => chillOf(sim)[1];
@@ -1499,7 +1499,7 @@ function instinct(s) {
       if (refusal(s, intent) || (pid === 'burrow' && inLately(s)) || iced(s, pid)) continue;
       const gain = p.uses[firstUse(pid)].restores[need] || 0;
       if (gain < 10) continue;
-      const score = need === 'belly' ? appetite(s, pid) - dist(s.pos, p) * 0.35 : gain - dist(s.pos, p) * 0.8;
+      const score = need === 'belly' ? appetite(s, pid) - dist(s.pos, p) * ((Number.isFinite(s.chill) ? s.chill : 70) < CHILLED && s.needs.belly >= 10 ? 1.4 : 0.35) : /* with a chill on him, near is worth more */ gain - dist(s.pos, p) * 0.8;
       if (!best || score > best.score) best = { score, intent };
     }
     if (!best) continue;
@@ -1539,7 +1539,9 @@ function startNext(s, events) {
   let act; if (s.camp && !campNow(s)) delete s.camp;
   if (sleepy(s)) act = sleepAct(s);
   else {
-    const inst = instinct(s);
+    let inst = instinct(s);
+    // hungry, and he has already settled where to eat: he goes there, now, and his body does not choose another place for him
+    if (inst && inst.need === 'belly') { const i = s.queue.findIndex((q) => q && q.a === 'use' && PLACES[q.place] && isFood(q.place) && !iced(s, q.place) && !refusal(s, q)); if (i >= 0) { s.queue.unshift(...s.queue.splice(i, 1)); inst = null; } }
     if (inst) events.push({ t: s.t, kind: 'instinct', text: `feeling ${FEELING[inst.need]}, so it went to ${inst.intent.a === 'greet' ? 'whoever had come by' : PLACES[inst.intent.place].name} before carrying on` });
     const intent = inst ? inst.intent : takeIntent(s, events) || autopilot(s);
     if (intent.a === 'sleepout') campHere(s);
