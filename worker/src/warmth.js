@@ -2,7 +2,7 @@
 // and never on top of another trouble. What helps is real: walls, dry soft things to lie in, something across the door, dry skin, fire.
 import * as life from '../../docs/life.js';
 import { alight } from './fire.js';
-import { fireApproaches, walkingSeconds } from './fireapproach.js';
+import { fireDistance, fireReflex, fireApproaches, walkingSeconds } from './fireapproach.js';
 import { wetOf } from './weathering.js';
 import { isSick } from './fungi.js';
 import { forHome, upSoFar } from './shelter.js';
@@ -39,7 +39,7 @@ export function feel(sim, m, now) {
   if (now - (m.dipAt || 0) < 25 * 60_000) f -= 3;
   const clothing = protection(m); if (clothing.body) { f += clothing.body; why.wrap = clothing.body; } if (clothing.bits) { f += clothing.bits; why.bits = clothing.bits; }
   if (!home && !shed && clothing.wind) f += clothing.wind * (Number(w.windKmh) || 0) / 13;
-  for (const x of m.fires || []) if (alight(x)) { const d = near(x, at); if (d < (home ? 5 : 4)) { const g = (x.state === 'flames' ? 16 : x.banked ? 3 : 8) * (home ? 0.3 : 1 - Math.max(0, d - 1.4) / 3.4); if (!home && d < 2.7 && !x.banked) why.beside = Math.max(why.beside || 0, x.state === 'flames' ? 7.5 : 5); why.fire = Math.max(why.fire || 0, g); } }
+  for (const x of m.fires || []) if (alight(x)) { const d = near(x, at), extra = Math.max(0, fireDistance(x, now) - 1.8); if (d < (home ? 5 : 4 + extra)) { const g = (x.state === 'flames' ? 16 : x.banked ? 3 : 8) * (home ? 0.3 : 1 - Math.max(0, d - extra - 1.4) / 3.4); if (!home && d < 2.7 + extra && !x.banked) why.beside = Math.max(why.beside || 0, x.state === 'flames' ? 7.5 : 5); why.fire = Math.max(why.fire || 0, g); } }
   { const g = ovenWarm(m, at) * (home ? 0.3 : 1); if (g > (why.fire || 0)) { why.oven = g; why.fire = g; } }
   return { f: f + (why.fire || 0), deep: deep + (why.fire || 0), home, sleeping: !!p.sleeping, why, t };
 }
@@ -180,6 +180,7 @@ export function insideFirst(sim) {
   return { ...sim, queue: [...first, ...held, ...rest.slice(first.length)] , ...(lies ? { act: null } : {}) };
 }
 export function warmthStep(sim, m, now, keep = 400) {
+  sim = fireReflex(sim, m, now);
   const p = life.pose(sim, now), wading = (['soak', 'swim'].includes(p.mode) && !hot(p)) || (Math.hypot(p.x - life.PLACES.puddle.x, p.z - life.PLACES.puddle.z) < 1.5 && !life.iced(sim, 'puddle')); if (wading) m = { ...m, dipAt: now }; // sitting quietly in the puddle is still sitting in the puddle
   const x = feel(sim, m, now), aim = clamp((x.f + 4) * 6.25), was = Number.isFinite(m.warm) ? m.warm : 70, dt = Math.min(1, (now - (m.warmAt || now)) / H), v = was + (aim - was) * (1 - Math.exp(-dt * (aim > was ? x.why.beside || 3.2 : 1.5 * bitter(aim) * coldKeeps(m))));
   if (!!m.warming !== aim > v + 1) m = { ...m, warming: aim > v + 1 }; // it is going off by itself where he is
