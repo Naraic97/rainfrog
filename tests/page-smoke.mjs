@@ -32,6 +32,24 @@ try {
     try { const m = await import('./readfx.js'); return typeof m.updateReadFx === 'function' ? 'ok' : 'no export'; } catch (e) { return String(e); }
   });
   if (loaded !== 'ok') errors.push(`readfx.js: ${loaded}`);
+  // Exercise the controls with the real layout at both sides of the dock breakpoint.
+  for (const [width,height] of [[390,844],[320,650],[1366,800]]) {
+    await page.setViewportSize({width,height});
+    await page.waitForFunction(w => !!document.querySelector('#dock #hud') === (w >= 901),width);
+    const fit = await page.evaluate(() => {
+      const el = id => document.getElementById(id);
+      const fits = node => { const r = node.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; };
+      const cards = [...document.querySelectorAll('#rings button')];
+      return cards.length === 7 && fits(el('hud')) && fits(el('quiet')) && fits(el('clock')) &&
+        (innerWidth > 760 || fits(el('mnav'))) && (!el('rings').offsetWidth || cards.every(fits));
+    });
+    if (!fit) errors.push('HUD controls do not fit at '+width);
+    await page.locator('#quiet').click({timeout:5000});
+    if (await page.locator('#hud').isVisible() || !await page.locator('#restore').isVisible()) errors.push('Hide UI failed at '+width);
+    if (width === 320) await page.keyboard.press('Escape');
+    else await page.locator('#restore').click({timeout:5000});
+    if (!await page.locator('#hud').isVisible()) errors.push('Restore failed at '+width);
+  }
   await page.close();
   // Postbox: public correspondence is read-only, with true server read state.
   // A fake response is deliberately used; the test never contacts the actual post office.
