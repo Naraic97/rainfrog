@@ -24,7 +24,7 @@ import { makePointing } from './pointing.js?v=20261221zzzzzzzzzzzzt';
 import './portrait.js?v=20261221zzzzzzzzzzzzt';
 import { makeQuill } from './quill.js?v=20261221zzzzzzzzzzzzt';
 import './voice.js?v=20261221zzzzzzzzzzzzt';
-import './inspect.js?v=20261221zzzzzzzzzzzzt';
+import './inspect.js?v=pocket2';
 import * as solidMod from './solid.js?v=20261221zzzzzzzzzzzzt';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const { addSolids, pushOut, roomBy } = solidMod; const follow = solidMod.makeFollow(70);
