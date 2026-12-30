@@ -31,7 +31,7 @@ export const EMBERS_H = 1.6, NEAR = 3.6;
 // Old saves only knew whether charcoal had ever been added. Bound that legacy
 // bonus by fuel remaining; new fires track the actual remaining charcoal.
 export const coalIn = (f) => Math.max(0, Math.min(f.fuel || 0, Number.isFinite(f.coalFuel) ? f.coalFuel : f.coal ? 0.2 : 0));
-export const coalHeat = (f) => Math.round(150 * Math.min(1, coalIn(f) / 0.2));
+export const coalHeat = (f) => Math.round(Math.min(150, 750 * coalIn(f)));
 export const alight = (f) => !!f && !f.buried && (f.state === 'flames' || f.state === 'embers'); // with earth over it there is nothing to cook at or take a light from
 export const lit = (m) => (m.fires || []).some(alight);
 export const nearest = (m, p, within = NEAR, live = false) => (m.fires || []).filter((f) => near(f, p) < within && (!live || alight(f))).sort((a, b) => near(a, p) - near(b, p))[0] || null;
