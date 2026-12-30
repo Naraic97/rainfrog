@@ -54,3 +54,19 @@ test('a typical flint cut no longer costs most of a day, while a severe wound st
   assert.ok(serious.m.hurts[0].deep>0.45);
   assert.ok(I.gripOf(serious.m));
 });
+
+test('the existing inflamed left hand receives one modest, non-repeating recovery credit',()=>{
+  const m=cut(0.24,85);m.hurts[0].by='a sharp edge that slipped';
+  const a=step(at(),m,T).m;
+  assert.ok(a.hurts[0].restCredit);assert.ok(Math.abs(a.hurts[0].deep-0.205)<1e-10);assert.equal(a.hurts[0].dirt,55);
+  assert.ok(a.events.some(e=>/has cooled/.test(e.label)));
+  const again={...a,hurts:[{...a.hurts[0],dirt:85}]};const b=step(at(),again,T).m;
+  assert.equal(b.hurts[0].deep,a.hurts[0].deep);assert.equal(b.hurts[0].dirt,85);
+});
+test('no recovery credit for new cuts, other injuries, severe cuts or a cut that is already cooling',()=>{
+  const m=cut(0.24,85);m.hurts[0].by='a sharp edge that slipped';
+  for(const patch of [{at:T},{side:'right'},{part:'leg'},{worst:0.6},{dirt:40}]){
+    const h={...m.hurts[0],...patch};const a=step(at(),{...m,hurts:[h]},T).m;
+    assert.deepEqual(a.hurts[0],h);
+  }
+});
