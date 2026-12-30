@@ -74,7 +74,7 @@ const put = (m, key, e) => ({ ...m, stock: { ...(m.stock || {}), [key]: e } });
 // takes it. He gets what there is, if that is less than he came for
 export function take(m, at, id, n, now) {
   const s = leftOf(m, at, id); if (!s) return { m, got: n, share: 1 }; if (s.left < 1) return { m, got: 0, share: 0 };
-  const got = Math.min(n, s.left), left = r2(s.left - got), share = clamp(left / s.n); return { m: put(m, keyOf(at, id), { left, at: now, saw: share }), got, share };
+  const got = Math.min(n, id === 'sticks' ? Math.floor(s.left) : s.left), left = r2(s.left - got), share = clamp(left / s.n); return { m: put(m, keyOf(at, id), { left, at: now, saw: share }), got, share };
 }
 const FEW = 0.25, FEWER = 0.6;
 // how the place looks for having been picked over, as he sees it
@@ -136,4 +136,4 @@ export function mealStep(sim, m, now) {
   return { sim: s, m: o };
 }
 // what the page draws: for each place, what part of each kind is still there
-export function stockPublic(m) { const o = {}; for (const [k, e] of Object.entries(m.stock || {})) { const [p, id] = k.split('/'), S = storeOf(p, id); if (S && !isTree(p)) (o[p] = o[p] || {})[id] = { share: r2(clamp(e.left / S.n)), say: S.say, back: !!S.back }; } return o; }
+export function stockPublic(m) { const o = {}; for (const [k, e] of Object.entries(m.stock || {})) { const [p, id] = k.split('/'), S = storeOf(p, id); if (S && !isTree(p)) (o[p] = o[p] || {})[id] = { share: id === 'sticks' ? Math.floor(e.left) / S.n : r2(clamp(e.left / S.n)), say: S.say, back: !!S.back }; } return o; }
