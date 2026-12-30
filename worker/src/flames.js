@@ -1,6 +1,6 @@
 // What goes with a go at making fire, besides the fire itself (fire.js): what he speaks of and has on him is in his hands, what he speaks of and has not is missed, nothing is told that
 // did not happen, and the goes that ended in a flame stay with him. He is told none of the rest.
-import { twirls, freshCurls, chipShavingsBlocked, isWood } from './fire.js';
+import { twirls, freshCurls, chipShavingsBlocked, wantsEdge, isEdge, isWood } from './fire.js';
 import { MAX_TRY_ITEMS, saidPlain } from './trial.js';
 import { isEmptyAnswer, clip } from '../../engine/mind.mjs';
 const name = (i) => String((i && i.name) || '');
@@ -16,6 +16,8 @@ export const LOOSE = new Set(['shavings', 'grass', 'moss', 'fluff', 'bark', 'lea
 export function withNamed(m, req, items) {
   if (!forFire(req)) return items; const out = [...items];
   for (const [, said, is = said] of PARTS) if (out.length < MAX_TRY_ITEMS + 1 && said.test(req.intent) && !out.some((i) => is.test(name(i)))) { const i = (m.pack || []).find((x) => is.test(name(x)) && !out.includes(x)); if (i) out.push(i); }
+  // he can only write down five things, and the flake was the sixth: with one on him he does not scrape with his bare fingers
+  if (wantsEdge(req.intent, out)) { const i = (m.pack || []).find((x) => isEdge(x) && !out.includes(x)); if (i) out.push(i); }
   return out;
 }
 // "Trying the fire on the flat stone" is a go at it as much as any, though he does not say how. With a bow, something that stands up and something with a notch by him he does it the way he
@@ -81,6 +83,7 @@ export function onShavings(m) {
 export function missed(req, items) {
   if (!forFire(req)) return '';
   if (chipShavingsBlocked(req.intent, items)) return 'The flint chips were too small to hold as a blade, so he made no fresh shavings.';
+  if (wantsEdge(req.intent, items)) return 'He had nothing with an edge on him to scrape with, so there were no fresh shavings.';
   if (GETS.test(req.intent)) return ''; const gone = PARTS.filter(([w, said]) => LOOSE.has(w) && said.test(req.intent) && !items.some((i) => said.test(name(i)))).map(([w]) => w);
   return gone.length ? `He felt about for the ${gone.join(' and the ')}, and there was none with him.` : '';
 }

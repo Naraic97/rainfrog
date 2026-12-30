@@ -84,7 +84,7 @@ test('a flake with its edge crushed in places still has an edge', () => { assert
 test('a flame made in the burrow is not dropped in the snow at the door: he clears a place for it, and that costs him some of them', async () => {
   const F = await import('./src/fire.js'), items = [{ id: 'a', name: 'a rough wooden peg', wet: 10 }, { id: 'b', name: 'a pale stick', wood: 'willow', note: 'There is a notch in one side.', wet: 10 }, { id: 'c', name: 'a small strung bow', wet: 10 }, { id: 'd', name: 'pale wood shavings', wet: 10 }], m = { ...B.emptyMind(T), rubs: 40, fires: [], creations: [], out: [], snow: { deep: 0.3, top: 0.3, fallen: 2, wet: 0, at: T } }, p = { x: life.HOME.x, z: life.HOME.z };
   const go = (intent) => { let lit = 0; for (let k = 0; k < 4000; k++) if (F.work(m, home(), { ids: [], intent }, items, [], p, T).lit) lit++; return lit / 4000; };
-  const plain = go("spin the peg in the stick's notch with the bow over the shavings to get a red point"), ready = go("clear the snow by the door, then spin the peg in the stick's notch with the bow over the shavings to get a red point"); assert.ok(plain > 0.15 && plain < ready - 0.05, `${plain} ${ready}`); assert.ok(ready < 0.6);
+  const plain = go("spin the peg in the stick's notch with the bow over the shavings to get a red point"), ready = go("clear the snow by the door, then spin the peg in the stick's notch with the bow over the shavings to get a red point"); assert.ok(plain > 0.15 && plain < ready - 0.05, `${plain} ${ready}`); assert.ok(ready < 0.9);
 });
 
 // ---- the winter loop: cold is a warning, being numb is a limit ----

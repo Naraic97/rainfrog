@@ -8,8 +8,8 @@ const TURNS = /\b(?:spin\w*|twirl\w*|drill\w*|saw\w*|draw\w*|turn\w*|bow|rub\w*|
 export const paceOf = (intent) => { const s = partsOf(intent).replace(/\bhard (?:grey |old |outside|wood|peg|stick|wall|stone)\w*/gi, ' '); return SLOW.test(s) ? 'slow' : FAST.test(s) ? 'fast' : null; };
 export const PACE = { slow: 0.8, fast: 1.05 };
 // it smoked, and no glow came of it: why it went no further
-export const stopped = ({ pace, notch, bow }) => pace === 'slow' ? 'Each time he drew back for the next slow stroke, the smoke thinned, and it had cooled a little by the time the wood went round again.'
-  : notch ? `There was only a pinch of dust in the notch when he stopped, and it stopped smoking as soon as the wood did.` : `The dust lay thin and scattered all round, and when he stopped it was cold at once.`;
+export const stopped = ({ pace, notch, by }) => pace === 'slow' ? 'Each time he drew back for the next slow stroke, the smoke thinned, and it had cooled a little by the time the wood went round again.'
+  : notch ? `He had to stop for breath before there was any red in it, and the smoke thinned and was gone.${by ? ` The ${by} ${/s$/.test(by) ? 'were' : 'was'} still pale and dry: no glow had come that far.` : ''}` : `The dust lay thin and scattered all round, and when he stopped it was cold at once.`;
 // what lay by the glow and did not take it
 export const untaken = (i, plain) => (i ? `It lay against the ${plain}, which is ${/\b(?:cord|string|rope|twine|thong)\b/i.test(plain) ? 'twisted hard and smooth' : 'thick and close'}, and only marked it brown` : 'It lay on bare wood with nothing to take it');
 // ---- how far each way has got ----
@@ -31,6 +31,14 @@ const right = (did, came) => (typeof came !== 'string' ? came : IN_CUP(did) && h
 // the first fire he ever made had dropped out of the few that he remembers, and with it that a plain stick had done it
 const FIRST = { at: Date.UTC(2026, 11, 26, 12, 12), did: 'spin the short stick in the notch of the hoof with the strung bow, with the shavings beneath', took: 'shavings' };
 const first = (m) => ((m.flames || []).some((f) => f.at > FIRST.at + H && f.at < FIRST.at + 24 * H) && !m.flames.some((f) => Math.abs(f.at - FIRST.at) < H) ? [FIRST, ...m.flames] : m.flames);
+// one time: "only a pinch of dust" was said of the burnt dust under the peg, and he took it for his shavings and blamed those, and the fungus. What had really stopped him was his breath
+const PINCH = /(?:He had|There was|There had been) only a pinch of dust[^.]*\./gi, BREATH = 'He had to stop for breath before there was any red in it, and the smoke thinned and was gone.', unpinch = (s) => (typeof s === 'string' ? s.replace(PINCH, BREATH) : s);
+export function trueDust(m) {
+  if (m.trueDust1) return m; const l = (a, ...ks) => (Array.isArray(a) ? a.map((x) => (x && ks.some((k) => typeof x[k] === 'string' && unpinch(x[k]) !== x[k]) ? { ...x, ...Object.fromEntries(ks.filter((k) => typeof x[k] === 'string').map((k) => [k, unpinch(x[k])])) } : x)) : a), o = { ...m, trueDust1: 1 };
+  if (m.tries) o.tries = l(m.tries, 'what'); if (m.events) o.events = l(m.events, 'text'); if (m.lessons) o.lessons = l(m.lessons, 'text'); if (m.story) o.story = l(m.story, 'text');
+  if (m.projects && m.projects.list) o.projects = { ...m.projects, list: m.projects.list.map((p) => ({ ...p, ...(p.steps ? { steps: l(p.steps, 'came') } : {}) })) };
+  return o;
+}
 export function trueReasons(m) {
   if (m.trueReasons1) return m; const o = { ...m, trueReasons1: 1, ...(m.flames ? { flames: first(m) } : {}) }, by = new Map((m.tries || []).filter(Boolean).map((t) => [t.t, t.intent]));
   if (m.tries) o.tries = m.tries.map((t) => { if (!t) return t; const what = right(t.intent, t.what); return what === t.what ? t : { ...t, what, ...(t.sc ? { sc: { ...t.sc, end: t.sc.end === 'slipped' ? 'same' : t.sc.end, after: what === CUP ? 'The stone cup stayed cold, and no smoke came.' : 'When he stopped, the dust was cold at once.' } } : {}) }; });

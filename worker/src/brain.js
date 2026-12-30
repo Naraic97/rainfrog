@@ -226,8 +226,10 @@ export function tick(sim, m, now, wake) {
   if (m.high) { const hs = high.step(r.state.needs, { ...m, events }, now, KEEP_EVENTS); mHigh = hs.m; r.state = { ...r.state, needs: hs.needs }; events = hs.m.events; }
   // getting better at the things it is interested in
   const levels = { ...(m.levels || {}) };
+  // a word that somebody dropped in a talk ("Curls", "Cold") is something to think about, and no skill to get better at
+  const dropped = wordsDropped(m);
   for (const k of skillsOf(r.state, m)) {
-    if (m.levels && k.level > (levels[k.key] || 0)) events = [...events, { t: now, kind: 'skill', label: `got better at ${k.name} (level ${k.level})`, text: null }].slice(-KEEP_EVENTS);
+    if (m.levels && k.level > (levels[k.key] || 0) && !(dropped.has(k.key) && k.level < 3)) events = [...events, { t: now, kind: 'skill', label: `got better at ${k.name} (level ${k.level})`, text: null }].slice(-KEEP_EVENTS);
     levels[k.key] = k.level;
   }
   return { sim: r.state, m: { ...m, interests: (m.interests || []).filter((i) => !mind.isEmptyAnswer(i.name)), high: mHigh.high || null, meals: noteMeals(m, r.events), creations: care.creations, events, levels } };
@@ -293,6 +295,7 @@ export function allInterests(m, memory = null) {
   }
   return life.mergeInterests(out);
 }
+const wordsDropped = (m) => new Set([...(m.interests || []), ...(m.fileInterests || [])].filter((i) => / talked about it$|^the (?:snail|robin|toad|mouse|beetle|wren)\b[^;]*;/.test(i.why || '')).map((i) => life.interestKey(i.name)));
 export function skillsOf(sim, m, memory = null) {
   const list = allInterests(m, memory);
   return life.skillList(list, sim.xp || {}, life.skillExtra(list, m.practice || {}, m.codingXp || 0));
@@ -2550,7 +2553,7 @@ export function publicState(sim, m, now) {
     weather: m.weather || null, snow: snowPublic(m), ice: ice.icePublic(m), marks: marksPublic(m), hare: harePublic(m, now), roof: roof.roofView(m),
     creations: (m.creations || []).slice(-30).map((c) => { const v = asMade(thatch.view(mudwork.view(drums.view(c)))); return heaped.has(c.id) ? { ...v, pile: heaped.get(c.id) } : v; }),
     interests: (m.interests || []).filter((i) => !mind.isEmptyAnswer(i.name)), projects: projects.projectsPublic(m, now),
-    skills: skillsOf(sim, m),
+    skills: skillsOf(sim, m).filter((k) => k.level > 2 || !wordsDropped(m).has(k.key)),
     dream: m.dream && m.dream.text ? m.dream : null,
     dreams: (m.dreams || []).slice(-10),
     mind: { wakeDispatch: m.wakeDispatch || null, thinksToday: m.thinksToday, day: m.day, nextThinkAt: m.nextThinkAt, lastModel: m.lastModel, lastError: m.lastError, started: m.started },
