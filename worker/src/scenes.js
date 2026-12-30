@@ -10,7 +10,7 @@ import { woodOf } from './points.js';
 import { treeStick } from './sticks.js';
 import { legsOf, heatOf } from './legs.js';
 import { asFire, meansFire } from './flames.js';
-import { FEEDS, NEAR, fuelOf, nearest } from './fire.js';
+import { FEEDS, NEAR, goesOn, nearest } from './fire.js';
 import * as life from '../../docs/life.js';
 const KEEP = 12, BIG = 3600;
 // the first word of doing in what he meant to do says what his hands do
@@ -160,7 +160,7 @@ export function sceneEnvironment(sim, m, now) {
 // Something laid on a fire that burns, or his breath on it: the fire is in the picture, and what he had goes onto it a piece at a time
 const SPINS = /\b(?:spin\w*|spun|twirl\w*|drill\w*|rub\w*)\b/i, FIRE_SAID = /\b(?:fire|embers?|flames?|coals|red)\b/i, BLOWS = /\b(?:blow\w*|breathe|fan)\b/i, COLD = /\b(?:cold ash|quite cold|nothing there is alight|hissed)\b/i, MANY = /\b(?:sticks|twigs|pieces|bits|branches|bundle|heap|shavings|curls|cones|leaves)\b/i;
 export function byFire(sc, says, what, items, state) {
-  const s = String(says || ''), l = (items || []).filter(Boolean), feeds = FEEDS.test(s) && l.length > 0, blow = BLOWS.test(s); if (sc.legs || sc.on || sc.got || /\bglowing (?:end|edge)\b/i.test(s) || SPINS.test(s) || COLD.test(what || '') || !(feeds || (blow && FIRE_SAID.test(s))) || l.some((i) => !fuelOf(i) && !/\b(?:hoof|bracket|fungus)\b/i.test(i.name || ''))) return sc;
+  const s = String(says || ''), l = (items || []).filter(Boolean), feeds = FEEDS.test(s) && l.length > 0, blow = BLOWS.test(s); if (sc.legs || sc.on || sc.got || /\bglowing (?:end|edge)\b/i.test(s) || SPINS.test(s) || COLD.test(what || '') || !(feeds || (blow && FIRE_SAID.test(s))) || l.some((i) => !goesOn(i, s) && !/\b(?:hoof|bracket|fungus)\b/i.test(i.name || ''))) return sc;
   const w = l.find((i) => /\b(?:sticks?|twigs?|branch\w*|logs?|wood)\b/i.test(i.name || '')) || l[0] || null, many = !!w && MANY.test(w.name || ''), lay = !feeds ? 0 : many ? 3 : Math.min(2, l.length), one = many ? { ...oneStick(w), ...(/\b(?:stick|twig|branch|wood)/i.test(w.name) ? {} : { name: w.name }) } : w, { bow, cord, up, then, smoke, red, lit, ...rest } = sc;
   return { ...rest, act: 'feed', n: lay + (blow ? 2 : 0), work: feeds ? (many ? asWas(w) : l.find((i) => i !== w) ? asWas(l.find((i) => i !== w)) : null) : null, tool: feeds ? asWas(one) : null, hearth: { from: state || (/\b(?:embers?|glow\w*|red|coals)\b/i.test(s) ? 'embers' : 'flames'), to: /\b(?:flames?|flared|yellow|blaz\w*|burn(?:s|ed|ing)? (?:up|bright\w*))\b/i.test(plainly(what)) ? 'flames' : 'embers', lay, blow: blow ? 2 : 0 } };
 }

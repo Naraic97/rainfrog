@@ -55,6 +55,7 @@ import { turnStep } from './mechanics.js';
 import { slateStep } from './slate.js';
 import { craftStep } from './crafts.js';
 import { storyStep } from './journey.js';
+import { drumBack, evening } from './drumback.js';
 import { step as drumStep } from './drumhead.js';
 import { screenStep, wallsOf, wishStep } from './shelter.js';
 import { thingsOf } from './brain.js';
@@ -133,7 +134,7 @@ export const SYSTEMS = [
   ['clayround', (sim, m, now) => roundStep(sim, m, now)],
   ['notice', (sim, m, now) => noticeStep(sim, m, now)],
   ['memory', (sim, m, now) => ({ sim, m: readList(wholeLessons(backfill(unread(dryTests(bowKept(bowMade(unsnapped(falseSparks(burntTree(neverWas(m, now))))))))))) })],
-  ['flames', (sim, m, now) => { const r = noBlankNames(sim, m); return { sim: r.sim, m: keepGoes(countGoes(countCoals(coalThere(benchTrue(fedSeed(snowTook(fedLate(notDinner(trueDust(trueReasons(flaskBack(flakeBack(hoofBack(stickBack(onShavings(bowBack(saidRight(oldFlames(r.m)))))))))))))))))), now) }; }],
+  ['flames', (sim, m, now) => { const r = noBlankNames(sim, m); return { sim: r.sim, m: keepGoes(countGoes(countCoals(coalThere(benchTrue(evening(drumBack(fedSeed(snowTook(fedLate(notDinner(trueDust(trueReasons(flaskBack(flakeBack(hoofBack(stickBack(onShavings(bowBack(saidRight(oldFlames(r.m)))))))))))))))))))), now) }; }],
   ['glad', (sim, m, now) => gladStep(sim, m, now)],
   ['snow', (sim, m, now) => snowStep(sim, m, now)], ['ice', (sim, m, now) => iceStep(sim, m, now)], ['ice he took', (sim, m, now) => ({ sim, m: meltStep(m, now) })], ['marks', (sim, m, now) => marksStep(sim, m, now)],
   ['winter reserve', (sim, m, now) => winter.reserveStep(sim, m, now)],

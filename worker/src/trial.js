@@ -4,6 +4,7 @@
 // This file is pure: it builds the question for the judge, reads the answer, checks it and applies it to his pack.
 import * as coals from './coals.js';
 import { sceneOf, thin } from './scenes.js';
+import { besides } from './fire.js';
 import { roomOf } from './sewing.js';
 import { readBuild, whyIn } from './pieces.js';
 import * as minerals from './minerals.js';
@@ -84,7 +85,7 @@ const objectHeads = n => String(n || '').toLowerCase().split(/,|\b(?:with|off|fr
   .replace(/^.*\b(?:pieces?|bits?|lumps?|flakes?|heaps?|handfuls?|bundles?|pinches?|tufts?) of /, '')
   .split(/\band\b/).map(part => nameWords(part).at(-1)).filter(w => w && w.length >= 3);
 // things he has spoken of by most of their name: "the hard knobbly stick" for a hard, heavy, knobbly stick
-export const namedFully = (text, items) => { const t = String(text || '').toLowerCase(); return (items || []).filter((i) => { const w = (String(i.name || '').toLowerCase().match(/[a-z]{4,}/g) || []), h = (String(i.name || '').toLowerCase().replace(/\b(?:of|with|in|on|from|off)\b.*$/, '').match(/[a-z]+/g) || []).at(-1) || '', rest = w.filter((x) => x !== h); return h.length > 2 && rest.length && new RegExp(`\\b(?:${rest.join('|')})\\b[^.;,]{0,24}\\b${h}\\b`).test(t) && rest.filter((x) => new RegExp(`\\b${x}\\b`).test(t)).length / rest.length >= 0.6; }); };
+export const namedFully = (text, items) => { const t = String(text || '').toLowerCase(); return (items || []).filter((i) => { const w = (String(i.name || '').toLowerCase().match(/[a-z]{4,}/g) || []), h = (String(i.name || '').toLowerCase().replace(/\b(?:of|with|in|on|from|off)\b.*$/, '').match(/[a-z]+/g) || []).at(-1) || '', rest = w.filter((x) => x !== h); return h.length > 2 && rest.length && new RegExp(`\\b(?:${rest.join('|')})\\b[^.;,]{0,24}\\b${h}\\b`).test(t) && (rest.filter((x) => new RegExp(`\\b${x}\\b`).test(t)).length / rest.length >= 0.6 || (items || []).filter((o) => rest.some((x) => new RegExp(`\\b${x}\\b[^.;,]{0,24}\\b${h}\\b`).test(t) && new RegExp(`\\b${x}\\b`, 'i').test(o.name || '') && new RegExp(`\\b${h}\\b`, 'i').test(o.name || ''))).length === 1); }); };
 const FEEDING = /\b(?:feed(?:s|ing)?|lay(?:s|ing)?|add(?:s|ing)?|put(?:s|ting)?|blow(?:s|ing)?)\b[^.;]{0,60}\b(?:fire|embers?|flames?|coals|red|glow\w*)\b/i;
 const handsOn = (i) => i && i.a === 'stay' && i.said && (HANDS_ON.test(i.said) || FEEDING.test(i.said));
 // work with his hands that he has put off himself, until he is warm or rested
@@ -99,7 +100,7 @@ export function meantTry(m, intents, now, thought = '') {
   if (m.pendingTry || (m.tryNext || []).length) return null;
   const said = (intents || []).find(i => handsOn(i) && !deferredHandwork(i.said))?.said;
   if (!said) return null;
-  const words = new Set(nameWords(said)), have = [...(m.pack || []).slice().reverse(), ...(m.out || []).filter((i) => i.place === 'burrow' && !i.gone && Number.isFinite(i.x)), ...((m.workshop && m.workshop.items) || []).filter((i) => onShelf(m, i.id))];
+  const feeds = FEEDING.test(said), words = new Set(nameWords(feeds ? besides(said) : said)), have = [...(m.pack || []).slice().reverse(), ...(m.out || []).filter((i) => i.place === 'burrow' && !i.gone && Number.isFinite(i.x)), ...((m.workshop && m.workshop.items) || []).filter((i) => onShelf(m, i.id))];
   const hit = [], taken = new Set();
   // Prefer the more specifically named item and, on ties, an item already held.
   const ranked = have.map((i, k) => ({i, k, heads: objectHeads(i.name).filter(w => words.has(w)), score: nameWords(i.name).filter(w => w.length > 3 && words.has(w)).length}))
