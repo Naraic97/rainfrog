@@ -23,8 +23,8 @@ import { radioBand, renderOnNow, renderStations, renderHeard, renderSaved } from
 import { thumb } from './thumbs.js?v=pocket2';
 import { renderJourney, journeyNow, useTags } from './journey.js?v=20261221zzzzzzzzzzzzt';
 import { planLine as inWords } from './planwords.js?v=20261221zzzzzzzzzzzzt';
-import { page, inUse, dayCard, longText, turnTo, more } from './pages.js?v=20261221zzzzzzzzzzzzt';
-import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzzzzzzzt';
+import { page, openRows, inUse, dayCard, longText, turnTo, more } from './pages.js?v=mind31';
+import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=mind31';
 
 
 import { renderMailbox, refreshMail, unreadMail, startMail } from './mailbox.js?v=20261221zzzzzzzzzzzzt';
@@ -157,9 +157,7 @@ function renderInterests() { view.replaceChildren(); renderInterestsTab(view, da
 
 // ---------- the Mind tab: how it feels, what it needs most, what it is up to ----------
 let lastStatus = null;
-const FIXES = { belly: 'the bug patch', rest: 'the burrow, or a nap', social: 'the mailbox, the hand mirror, or a visitor', curiosity: 'the cafe or the hill', comfort: 'the puddle', water: 'the puddle or the stream', warm: 'the burrow, or a fire' };
-const NEED_WORDS = { belly: 'belly', rest: 'rest', social: 'social', curiosity: 'curiosity', comfort: 'comfort', water: 'water', warm: 'warmth' }; // a full bar is a good thing, so each is named for what he has and not for what he lacks
-const LOW_WORDS = { belly: 'food in his belly', social: 'company' };
+const NEED_WORDS = { belly: 'food', rest: 'rest', social: 'social', curiosity: 'curiosity', comfort: 'comfort', water: 'water', warm: 'warmth' }; // a full bar is a good thing, so each is named for what he has and not for what he lacks
 const meter = (pct, color) => { const o = el('div', 'meter'); const f = el('i'); f.style.width = Math.max(2, Math.min(100, pct)) + '%'; f.style.background = color; o.append(f); return o; };
 const hoursWords = (h) => (h < 1 ? 'under an hour' : h < 10 ? `about ${Math.round(h)} h` : `${Math.round(h)} h`);
 function renderMind() {
@@ -167,42 +165,54 @@ function renderMind() {
   if (!lastStatus) { view.append(el('p', 'quiet', 'Waiting for the island to answer.')); return; }
   const needs = { ...lastStatus.needs, ...(live && live.water >= 0 ? { water: live.water } : {}), ...(live && live.warm >= 0 ? { warm: live.warm } : {}) };
   const self = { ...((live && live.sim) || {}), t: Date.now(), needs, strain: live && live.nerves ? live.nerves.v : 0, chill: needs.warm }, mood = moodShown(self), own = feltNow(self);
-  const low = Object.keys(needs).filter((n) => needs[n] < (n === 'warm' ? 46 : n === 'water' ? 34 : 40)).length;
-  const N = (live && live.nerves) || { v: 0, word: 'calm', why: [] }, stress = N.v;
-  const happy = Math.round(((mood + 1) / 2) * 100);
-
-  const feel = el('div', 'entry');
-  feel.append(el('h2', '', 'HOW HE FEELS'));
-  feel.append(el('p', '', cap1(feelingShown(self))));
-  if (own.length) feel.append(el('p', 'quiet', `In his own words, ${ago(self.felt.at)}: ${own.join(' and ')}. His nerves: ${N.word}.`));
-  else feel.append(el('p', 'quiet', `Going by his body and his nerves.`));
-  const row1 = el('div', 'mrow'); row1.append(el('span', '', 'happiness'), meter(happy, happy > 55 ? '#6aa88a' : happy > 35 ? '#d6a74f' : '#c9684f'), el('b', '', `${happy}`));
-  const row2 = el('div', 'mrow'); row2.append(el('span', '', 'stress'), meter(stress, stress < 30 ? '#6aa88a' : stress < 55 ? '#d6a74f' : '#c9684f'), el('b', '', `${stress}`));
-  feel.append(row1, row2, el('p', 'quiet', low ? `${low} of his needs ${low > 1 ? 'are' : 'is'} running low.` : 'Nothing is running low right now.'), ...(N.why.length ? [el('p', 'quiet', `On his nerves: ${N.why.join('; ')}.`)] : []), ...(live && live.hurts && live.hurts.now.length ? [el('p', 'quiet', `Hurt: ${live.hurts.now.map((h) => h.text).join('; ')}.`)] : []));
-  view.append(feel);
-
-  const pri = el('div', 'entry');
-  pri.append(el('h2', '', 'WHAT HE NEEDS MOST'));
-  const order = Object.keys(needs).sort((a, b) => needs[a] - needs[b]);
-  order.forEach((n, i) => {
-    const v = Math.max(0, Math.min(100, needs[n]));
-    const hrs = Math.max(0, (v / 80) * (NEED_HOURS[n] || 10));
-    const r = el('div', 'mrow');
-    r.append(el('span', '', `${i + 1}. ${NEED_WORDS[n]}`), meter(v, v > 55 ? '#6aa88a' : v > 30 ? '#d6a74f' : '#c9684f'), el('b', '', `${Math.round(v)}`));
-    pri.append(r);
-    if (i === 0) pri.append(el('p', 'quiet', n === 'warm' ? `${coldWords(v) ? `He is ${coldWords(v)}` : 'Warm enough'}. The lower it goes the worse he feels: chilly under 46, shivering under 36, very cold under 26, frozen through under 16. Once he shivers he heads for ${FIXES.warm}.` : n === 'water' ? 'His lowest reserve is water. What he needs depends on the weather and whether he is under cover.' : `${v < 40 ? 'His lowest reserve' : 'His lowest bar'}: ${LOW_WORDS[n] || NEED_WORDS[n]}. At the usual rate, ${hoursWords(hrs)} before it runs out without relief. He may seek ${FIXES[n]}, or do something else first.`));
-  });
+  const L = live || {}, q = L.sim?.queue || [], t = L.thoughts?.at(-1);
+  const N = L.nerves, happy = Math.round(((mood+1)/2)*100);
+  const pri = el('div','entry pulse');
+  pri.append(el('h2','','NEEDS'));
+  const stats = el('div','snapshot');
+  stats.append(el('span','',cap1(feelingShown(self))),el('span','', 'Happiness '+happy+'%'));
+  if (Number.isFinite(N?.v)) stats.append(el('span','', 'Stress '+Math.round(N.v)+'%'));
+  pri.append(stats);
+  const bars = el('div','reserveList');
+  const order = Object.keys(NEED_WORDS).filter(n=>Number.isFinite(needs[n])).sort((a,b)=>needs[a]-needs[b]);
+  const low = order.filter(n=>needs[n] < (n==='warm'?46:n==='water'?34:40));
+  for (const n of order) {
+    const value = Math.max(0,Math.min(100,needs[n]));
+    const line = el('div','reserve'+(low.includes(n)?' low':''));
+    const track = meter(value,value<=30?'#b74a35':value<=55?'#c68b28':'#398566');
+    track.firstElementChild.style.width = value+'%';
+    line.append(el('span','',cap1(NEED_WORDS[n])),track,el('b','',Math.round(value)+'%'));
+    bars.append(line);
+  }
+  pri.append(bars);
+  if (L.waterAccess?.frozen || L.sim?.ice?.puddle) {
+    const options = L.waterAccess?.places?.map(k=>({stream:'stream',pond:'pond',lake:'lake'})[k]).filter(Boolean);
+    pri.append(el('div','waterNote','Puddle frozen' + (options ? options.length ? ' · Open water at the '+options.join(' or ') : ' · Damp earth in the burrow can help' : '')));
+  }
+  for(const h of L.hurts?.now || []) pri.append(el('p','hurtNote',h.text));
+  const extra = el('div','context');
+  if (own.length) extra.append(el('p','',own.join(' and ')+' · '+ago(self.felt.at)));
+  if (N?.word) extra.append(el('p','',cap1(N.word)+(N.why?.length?' · '+N.why.join(', '):'')));
+  const lowest = order[0];
+  if (lowest) {
+    const hint = lowest==='water' ? 'Water falls faster near a fire or in strong wind.' :
+      lowest==='warm' ? (coldWords(needs.warm)||'Warm enough') :
+      'At the usual rate, '+hoursWords(needs[lowest]/80*(NEED_HOURS[lowest]||10))+' left without relief.';
+    extra.append(el('p','',cap1(NEED_WORDS[lowest])+' is lowest. '+hint));
+  }
+  const toggle = more(el,'mind-reserves','Mood and needs details','Less detail',on=>{extra.hidden=!on;});
+  pri.append(toggle,extra);
   view.append(pri);
 
-  const L = live || {};
-  const q = (L.sim && L.sim.queue) || [];
-  const now = el('div', 'entry');
-  now.append(el('h2', '', 'RIGHT NOW'), el('p', '', lastStatus.label));
-  const t = (L.thoughts || []).at(-1);
-  if (t) now.append(el('p', 'quiet', `Last thought, ${ago(t.at)}: “${t.text}”`)); { const b = bodyFirst(L.sim, t); if (b) now.append(el('p', 'quiet', b)); }
-  if (lastStatus && lastStatus.sleeping && L.dream && L.dream.text) now.append(el('p', 'q', `Dreaming: “${L.dream.text}”`));
-  if (q.length) now.append(el('p', '', 'Plan: ' + planLine(q.slice(0, 5))));
-  else now.append(el('p', 'quiet', 'Nothing planned. He is following his instincts and needs.'));
+  const now = el('div','entry thoughts');
+  now.append(el('h2','','RIGHT NOW'));
+  if (q.length) now.append(el('p','nextPlan','Next · '+planLine(q.slice(0,3))));
+  if (t) {
+    now.append(el('small','', 'Last thought · '+ago(t.at)),el('p','q','“'+t.text+'”'));
+    const why = bodyFirst(L.sim,t);
+    if (why) now.append(el('p','quiet',why));
+  }
+  if (lastStatus.sleeping && L.dream?.text) now.append(el('p','q','Dreaming · “'+L.dream.text+'”'));
   const b = L.browsing;
   if (b && b.at && Date.now() - b.at < 6 * 3600000) now.append(el('p', 'quiet', `Last looked up at the cafe: ${b.title || b.query}`));
   view.append(now);
@@ -296,9 +306,9 @@ const cap1 = (t) => { t = String(t || ''); return t.charAt(0).toUpperCase() + t.
 const paged = (name, band, parts) => [name, () => page(view, el, name, band, parts)];
 const TABS = [
   ['Journey', () => renderJourney(view, live, data, lastStatus, el, ago, () => button.click())],
-  paged('Mind', () => { const t = ((live && live.thoughts) || []).at(-1); return [lastStatus ? `${cap1(lastStatus.label)}, feeling ${lastStatus.mood}` : 'His mind', t ? `“${clip(t.text, 220)}” (${ago(t.at)})${bodyFirst(live && live.sim, t) ? `. ${bodyFirst(live.sim, t)}` : ''}` : '']; }, [
-    ['How he is', renderMind, /^(HOW HE FEELS|WHAT HE NEEDS MOST|RIGHT NOW|WHAT HE WOULD LIKE|WHAT HE LAST SAW|WHAT HE THINKS OF HIS FOOD|DREAMS)$/], ['Skills', skillsPart, null, 'full'], ['Interests', renderInterests, null, 'full'], ['His things', () => renderThings(view, live || {}, el, () => show(current)), null, 'full'], ['Materials', renderMind, /^(WHAT HE HAS DONE AT THE BENCH|WHAT HE HAS TO MAKE THINGS FROM)$/], ['Reading', renderMind, /^(READING|HIS OWN BOOKS|WHAT HE HAS HEARD AND WATCHED|THE SLATE)$/]]),
-  paged('Quill', () => { const Q = live && live.quill; return Q ? [`${Q.name} is ${Q.activity || 'somewhere in the hedgerow'}`, `He and ${(live && live.name) || 'the frog'} ${Q.stage}. A hedgehog with a life of his own.`] : ['Quill', '']; }, [
+  paged('Mind', () => [lastStatus ? cap1(lastStatus.label) : 'Mizzle', ''], [
+    ['Overview', renderMind, /^(NEEDS|RIGHT NOW|WHAT HE WOULD LIKE|WHAT HE LAST SAW|WHAT HE THINKS OF HIS FOOD|DREAMS)$/], ['Skills', skillsPart, null, 'full'], ['Interests', renderInterests, null, 'full'], ['His things', () => renderThings(view, live || {}, el, () => show(current)), null, 'full'], ['Materials', renderMind, /^(WHAT HE HAS DONE AT THE BENCH|WHAT HE HAS TO MAKE THINGS FROM)$/], ['Reading', renderMind, /^(READING|HIS OWN BOOKS|WHAT HE HAS HEARD AND WATCHED|THE SLATE)$/]]),
+  paged('Quill', () => { const Q = live?.quill; return [Q?.activity ? cap1(Q.activity) : 'Quill', Q ? [Q.stage, Number.isFinite(Q.bond)?'Friendship '+Q.bond+'/100':''].filter(Boolean).join(' · ') : '']; }, [
     ['Lately', quillTab, /^(WHAT HE HAS BEEN UP TO|WHAT QUILL MEANS TO DO|WHAT HE HAS BEEN THINKING|QUILL'S JOURNAL)$/], ['The two of them', quillTab, /^(FRIENDSHIP|WHAT THEY HAVE SAID TO EACH OTHER)$/], ['What he likes', quillTab, /^(WHAT HE IS INTO|WHAT HE HAS WATCHED|WHAT QUILL KEEPS|WHAT QUILL READ)$/], ['Talk to him', quillTab, /^(TALK TO|LEAVE SOMETHING FOR)/]]),
   paged('Made', () => ['What he has made', `${cap1(plural(((live && live.art) || []).length, 'picture'))} and ${plural(((live && live.music && live.music.tunes) || []).length, 'tune')} so far.`], [['Pictures', () => { stopTune(); view.replaceChildren(); renderArt(view, live || {}, el, ago); }], ['Music', () => renderMusic(view, live || {}, el, ago, { sound, turnOn: async () => { const on = await sound.enable(true); if (soundBtn) { soundBtn.textContent = on ? 'sound on' : 'sound off'; soundBtn.classList.toggle('on', on); } return on; } })]]),
   paged('Radio', () => radioBand(live), [['On now', () => renderOnNow(view, live || {}, el, ago, radioUI.dock)], ['Stations', () => (radioUI.dock(null), renderStations(view, live || {}, el, ago, () => show(current))), null, 'full'], ['What he heard', () => (radioUI.dock(null), renderHeard(view, live || {}, el, ago))], ['Saved', () => (radioUI.dock(null), renderSaved(view, live || {}, el, ago))]]),
@@ -307,7 +317,7 @@ const TABS = [
   ['Letters', () => renderMailbox(view, { notes: () => openTab('Gifts') })],
   paged('Gifts', () => { const all = giftList(live), first = all.length ? Math.min(...all.map((g) => g.at)) : 0; return ['Left for him', first ? `${countOf(all)} since ${new Date(first).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'Europe/London' })}.` : '']; }, [['Everything', giftPart('all'), null, true], ['Objects', giftPart('thing'), null, true], ['Messages', giftPart('said'), null, true], ['Wishes', wishPart, null, true]]),
 ];
-function quillTab() { view.replaceChildren(); renderQuillTab(view, live || {}, el, ago, { mindUrl, getKey: keyGet, setKey: keySet }); }
+function quillTab() { view.replaceChildren(); renderQuillTab(view, live || {}, el, ago, { openRows, mindUrl, getKey: keyGet, setKey: keySet }); }
 useTags(thingTag, thumb); let current = 0, radioUI = null;
 const GIFTS_TAB = TABS.findIndex((x) => x[0] === 'Gifts');
 function show(i) {
