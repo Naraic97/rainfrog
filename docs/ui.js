@@ -214,12 +214,17 @@ let live = null; // what the always-on part last told us
 const planLine = (steps) => planned(inWords(steps), hisNames(live)); // a tool he has only thought of is not told as if he had it
 
 // every moment of the frog's days, newest first, grouped by island day
-const QUIET_KINDS = new Set(['amble', 'wait', 'refused']);
+const QUIET_KINDS = new Set(['amble', 'wait']);
+// what stood in the way of a thing he had decided to do, told of him. A slip in how he put it is nobody's news
+const HELD = /^(TRY|MAKE|USE|GATHER|DRAW|TWIST|STRIKE|TAKE APART|PICK UP|PUT DOWN):\s*/, SLIP = /^(?:say|give it|there was no|you can gather at|there is nothing in your pack|one of those things)\b/i;
+const heldBack = (t) => { const s = String(t || ''); if (!HELD.test(s)) return null; const x = s.replace(HELD, ''); if (SLIP.test(x)) return null; const y = x.replace(/\byou are\b/gi, 'he is').replace(/\byou were\b/gi, 'he was').replace(/\byou have\b/gi, 'he has').replace(/\byourself\b/gi, 'himself').replace(/\byours\b/gi, 'his').replace(/\byour\b/gi, 'his').replace(/\b(to|with|on|from|for|of|by|at|near) you\b/gi, '$1 him').replace(/\byou\b/gi, 'he'); return y.replace(/(^|[.!?] )([a-z])/g, (_, a, b) => a + b.toUpperCase()); };
 function dayLog() {
   const out = [];
   const L = live || {};
   for (const e of L.events && L.events.length ? L.events : data.events) {
     if (QUIET_KINDS.has(e.kind)) continue;
+    if (e.kind === 'refused') { const text = heldBack(e.text); if (text) out.push({ t: e.t, kind: e.kind, text }); continue; }
+    if (e.kind === 'later') { out.push({ t: e.t, kind: e.kind, text: cap1(ofHim(e.label)), ...(e.text ? { more: heldBack(`TRY: ${e.text}`) || '' } : {}) }); continue; }
     if (e.kind === 'think' && e.text) { out.push({ t: e.t, kind: 'say', text: e.text }); continue; }
     if (e.kind === 'make' && e.text && /^tried\b/i.test(e.label || '')) { out.push({ t: e.t, kind: e.kind, text: cap1(ofHim(aim(e.label))), came: e.text }); continue; } // what he meant to do, and then what came of it
     out.push({ t: e.t, kind: e.kind, text: (e.kind === 'make' ? ofHim(e.label) : e.label) + (e.text ? ` — "${e.text}"` : '') });
@@ -236,7 +241,7 @@ function dayLog() {
   return out.filter((e) => Number.isFinite(e.t)).sort((a, b) => b.t - a.t).filter((e) => { const k = `${Math.round(e.t / 1000)}|${e.kind}|${e.text}`; if (seen.has(k)) return false; seen.add(k); return true; });
 }
 
-const KIND_LABEL = { learned: 'took away', thought: 'thought', say: 'said', note: 'note', make: 'made', pad: 'wrote', weather: 'weather', name: 'name', gift: 'given', wish: 'wish', wildfrog: 'heard', farcall: 'heard', reflection: 'reflection', instinct: 'body', sleep: 'asleep', dream: 'dream', radio: 'radio', workshop: 'workshop', talk: 'friend', fire: 'fire', feeling: 'body', hurt: 'injury' };
+const KIND_LABEL = { learned: 'took away', thought: 'thought', say: 'said', note: 'note', make: 'made', pad: 'wrote', weather: 'weather', name: 'name', gift: 'given', wish: 'wish', wildfrog: 'heard', farcall: 'heard', reflection: 'reflection', instinct: 'body', sleep: 'asleep', dream: 'dream', radio: 'radio', workshop: 'workshop', talk: 'friend', fire: 'fire', feeling: 'body', hurt: 'injury', refused: 'held up', later: 'still to do' };
 const badgeOf = (e) => { const w = e.kind === 'make' ? deedLabel(`${e.text} ${e.came || e.more || ''}`) : KIND_LABEL[e.kind]; return w ? w.charAt(0).toUpperCase() + w.slice(1) : ''; };
 
 function renderLife() {

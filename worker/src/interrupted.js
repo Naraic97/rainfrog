@@ -51,3 +51,31 @@ export function interruptedShown(m, r, now) {
   const rest = recent(m, now).filter((x) => !r || key(x.text) !== key(r.text));
   return { ...m, interruptedTries: rest };
 }
+
+// ---- a thing he meant to do and could not, there and then ----
+// Nothing he decided on goes without a word: it stays with him to come back to (above), it is told in the diary, and he may think again soon.
+const KEEP_EVENTS = 1000, MIN = 60_000;
+export const same = (a, b) => !!a && !!b && key(a.intent) === key(b.intent);
+const told = (m, label, text, now) => ({ ...m, events: [...(m.events || []), { t: now, kind: 'later', label: clip(label, 220), text: text || null }].slice(-KEEP_EVENTS) });
+// what he had in hand and has left for something else, or could not start: `why` is what really stood in the way, said to him
+export function letGo(m, reqs, plannedAt, now, why) {
+  const L = (reqs || []).filter((r) => r && r.intent); if (!L.length) return m;
+  let o = rememberInterrupted(m, L, plannedAt, now); for (const r of L) o = told(o, `did not get to it yet: ${tidy(r.intent).replace(/^to /i, '')}`, plainWhy(why), now);
+  return thinkAgain({ ...o, ...(why ? { lastProblems: [String(why).slice(0, 220), ...(m.lastProblems || []).filter((x) => x !== why)].slice(0, 3), lastProblemsAt: now } : {}) }, now + MIN, now);
+}
+export const plainWhy = (why) => String(why || '').replace(/^[A-Z][A-Z ]*:\s*/, '').replace(/\s+/g, ' ').trim() || null;
+export const heldFor = (m, req, now) => told(m, `means to do it next: ${tidy(req.intent).replace(/^to /i, '')}`, null, now);
+// one fresh look at what stopped him, and not a string of them: after that he goes by his ordinary times
+export const thinkAgain = (m, at, now) => (now - (m.rethoughtAt || 0) < 10 * MIN ? m : { ...m, rethinkAt: Math.min(m.rethinkAt || Infinity, at) });
+export const thoughtAgain = (m, now) => (m.rethinkAt || m.warmFirst ? { ...m, rethinkAt: 0, warmFirst: 0, rethoughtAt: m.rethinkAt && now >= m.rethinkAt ? now : m.rethoughtAt || 0 } : m);
+// Is there something that wants a thought now: what came of his last go, what stopped him, or being warm enough for what he put off until he was?
+const RESTING = new Set(['stay', 'think', 'wait']);
+export const onlyRest = (sim) => (sim.queue || []).every((q) => q && RESTING.has(q.a));
+export function wantsThought(sim, m, now) {
+  if (m.pendingTry || (m.tryNext || []).length || m.pendingDraw || m.lastError) return false;
+  const last = ((m.thoughts || []).at(-1) || {}).at || 0; if (!last || now - last < 90_000) return false;
+  if (m.rethinkAt && now >= m.rethinkAt) return true;
+  if (!onlyRest(sim) || (m.warm ?? 60) < life.SHIVERS && (sim.queue || []).length) return false; // he has something else to do first, by his own plan
+  const go = (m.tries || []).at(-1); if (go && go.t >= last && now - go.t >= 90_000) return true;
+  return !!m.warmFirst && now - last >= 3 * MIN && (m.warm ?? 60) >= 50;
+}

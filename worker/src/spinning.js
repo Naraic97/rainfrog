@@ -9,7 +9,7 @@ export const paceOf = (intent) => { const s = partsOf(intent).replace(/\bhard (?
 export const PACE = { slow: 0.8, fast: 1.05 };
 // it smoked, and no glow came of it: why it went no further
 export const stopped = ({ pace, notch, bow }) => pace === 'slow' ? 'Each time he drew back for the next slow stroke, the smoke thinned, and it had cooled a little by the time the wood went round again.'
-  : notch ? `There was only a pinch of dust in the notch when ${bow ? 'he had to stop for breath' : 'his arms gave out'}, and it stopped smoking as soon as the wood did.` : `The dust lay thin and scattered all round, and when ${bow ? 'he had to stop for breath' : 'his arms gave out'} it was cold at once.`;
+  : notch ? `There was only a pinch of dust in the notch when he stopped, and it stopped smoking as soon as the wood did.` : `The dust lay thin and scattered all round, and when he stopped it was cold at once.`;
 // what lay by the glow and did not take it
 export const untaken = (i, plain) => (i ? `It lay against the ${plain}, which is ${/\b(?:cord|string|rope|twine|thong)\b/i.test(plain) ? 'twisted hard and smooth' : 'thick and close'}, and only marked it brown` : 'It lay on bare wood with nothing to take it');
 // ---- how far each way has got ----

@@ -14,7 +14,7 @@ import * as flint from './flint.js';
 import { layingIn, isSoft, whereIn } from './bedding.js';
 import { trialConditions, OUTCOMES } from './knowhow.js';
 
-export const TRY_EVERY_MS = 8 * 60_000;
+export const TRY_EVERY_MS = 90_000; // only as long as it takes to see how the last go came out. What he means to do sooner than that waits its turn (tryNext) and is never refused for it
 export const MAX_TRY_ITEMS = 5; // a cord on a bent stick, two bits of wood and something soft is four
 export const MAX_PACK = 8;
 export const KEEP_TRIES = 40;
@@ -64,7 +64,7 @@ export function byName(m, req) {
   const { on: _o, ...rest } = req; return { ...rest, ids, ...(on.length ? { on } : {}) };
 }
 // he says he is staying in to try something with things he has, and asked for no try: what he said is the try, or he would only sit there
-const HANDS_ON = /\b(?:try(?:ing)?|rub(?:s|bing)?|scrap(?:e|es|ing)|drill(?:s|ing)?|spin(?:s|ning)?|twirl\w*|rotat\w+|strik(?:e|es|ing)|knock(?:s|ing)?|tie|tying|lash\w*|scoop\w*|carv(?:e|es|ing))\b/i;
+const HANDS_ON = /\b(?:bend(?:s|ing)?|fold(?:s|ing)?|pull(?:s|ing)?|knead(?:s|ing)?|test(?:s|ing)?|shav(?:e|es|ing)|whittl(?:e|es|ing)|sharpen(?:s|ing)?|weav(?:e|es|ing)|plait(?:s|ing)?|braid(?:s|ing)?|twist(?:s|ing)?|stitch(?:es|ing)?|sew(?:s|ing)?|mend(?:s|ing)?|patch(?:es|ing)?|repair(?:s|ing)?|split(?:s|ting)?|peel(?:s|ing)?|tear(?:s|ing)?|grind(?:s|ing)?|bor(?:e|es|ing)|bind(?:s|ing)?|knot(?:s|ting)?|cutting|cut (?:the|a|an|it|them|some|off|through|into)|try(?:ing)?|rub(?:s|bing)?|scrap(?:e|es|ing)|drill(?:s|ing)?|spin(?:s|ning)?|twirl\w*|rotat\w+|strik(?:e|es|ing)|knock(?:s|ing)?|tie|tying|lash\w*|scoop\w*|carv(?:e|es|ing))\b/i;
 // A conditional or explicitly deferred stay is not a command to do the later
 // work now. Let the next thought decide whether the stated condition is met.
 export function deferredHandwork(said) {
@@ -83,9 +83,18 @@ const nameWords = n => (String(n || '').toLowerCase().match(/[a-z]+/g) || []).ma
 const objectHeads = n => String(n || '').toLowerCase().split(/,|\b(?:with|off|from|tied|bound|that|very|on|in)\b/)[0]
   .replace(/^.*\b(?:pieces?|bits?|lumps?|flakes?|heaps?|handfuls?|bundles?|pinches?|tufts?) of /, '')
   .split(/\band\b/).map(part => nameWords(part).at(-1)).filter(w => w && w.length >= 3);
+const handsOn = (i) => i && i.a === 'stay' && i.said && HANDS_ON.test(i.said);
+// work with his hands that he has put off himself, until he is warm or rested
+export const putOff = (intents) => (intents || []).filter((i) => handsOn(i) && deferredHandwork(i.said)).map((i) => i.said);
+// each thing he says he will do with his hands, in his order. What hangs on how the one before comes out is left for when he has seen it
+export function meantTries(m, intents, now, thought = '') {
+  const L = (intents || []).filter((i) => handsOn(i) && !deferredHandwork(i.said)), out = [];
+  for (const i of L) { if (out.length && /\b(?:if|when|once|until|unless|after)\b/i.test(i.said)) continue; const t = meantTry(m, [i], now, thought); if (t && !out.some((x) => x.intent === t.intent)) out.push(t); }
+  return out.slice(0, 3);
+}
 export function meantTry(m, intents, now, thought = '') {
-  if (m.pendingTry || (m.tryNext || []).length || now - (m.tryAt || 0) < TRY_EVERY_MS) return null;
-  const said = (intents || []).find(i => i.a === 'stay' && i.said && HANDS_ON.test(i.said) && !deferredHandwork(i.said))?.said;
+  if (m.pendingTry || (m.tryNext || []).length) return null;
+  const said = (intents || []).find(i => handsOn(i) && !deferredHandwork(i.said))?.said;
   if (!said) return null;
   const words = new Set(nameWords(said)), have = [...(m.pack || []).slice().reverse(), ...(m.out || []).filter((i) => i.place === 'burrow' && !i.gone && Number.isFinite(i.x)), ...((m.workshop && m.workshop.items) || []).filter((i) => onShelf(m, i.id))];
   const hit = [], taken = new Set();
@@ -152,7 +161,6 @@ export function canTry(m, req, now) {
   if (passiveTry(req.intent) && !(layingIn(req) === 'bed' && items.some(i => isSoft(i) && whereIn(i) !== 'bed'))) return { error: 'TRY: sitting, waiting or getting warm is a plan to do, not an experiment that has happened. Use PLAN for it.' };
   if (!req.intent || req.intent.length < 6) return { error: 'TRY: say what you hope to make or find out' };
   { const a = items.some((i) => i.wv && i.wv.as === 'hat') ? null : already(m, req, now, (i) => weathering.conditionOf(i).text); if (a) return { error: `TRY: ${a}` }; }
-  if (now - (m.tryAt || 0) < TRY_EVERY_MS) return { error: 'TRY: you are still taking in how the last thing you tried came out, so you did not start another yet.' };
   return { items };
 }
 
@@ -166,6 +174,7 @@ export function judgePrompt(m, items, intent, ctx) {
     'Rules:',
     '- Only the things he is holding, his hands, what he is working on, and what is really at this place. If he names something that would not be here, it is not here. Nothing appears from nowhere. No magic, no metal unless a thing is metal, no tool he does not have.',
     '- Only what the listed things really are. If his idea leans on a part, fitting or tool that the list does not show (pegs, a rim ring, a handle, a second hand), it is not there: let him find that out by trying, and nothing changes. Never add parts to a thing to make his idea work.',
+    ...(ctx.rest >= 25 ? ['- He is rested and well able to work. A go does not end because he is tired, out of breath or his arms ache, and never say that it did: it ends as the things themselves end it.'] : []),
     '- A try is a few minutes long. You show only what his hands do in that time. Drying, soaking through, hardening, shrinking, rotting, sprouting and rusting are NOT yours to decide: the island does those by itself afterwards, from the weather and from where he leaves a thing. So never say that something dried, set, hardened or softened with time. Each thing is given to you in the state it is in right now (\"Right now\"), and that is how it behaves: soaked hide stretches, dry hide does not; damp clay takes a shape, dry clay cracks or crumbles, sodden clay slumps. Clay stays hard in water only once a real fire has baked it.',
     '- Use real physics, from what the things are like (their traits) and what such materials are really like. A green stick bends, and a dry one of most woods snaps, but ash, hazel and yew stay springy when they are dry, and oak and beech are too stiff for his hands; cord slips unless it is tied or notched; wet clay slumps; flint chips along its grain.',
     '- Tiny flint chips are sharp but too small to hold as a blade. They can split fine plant fibres, but cannot shave, carve or split wood. Wood shavings require a real held cutting edge. If he has only chips, he scratches the wood and gets no shavings.',

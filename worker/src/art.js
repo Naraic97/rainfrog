@@ -46,7 +46,7 @@ export const drawnAtHome = (m, r) => r.on === 'wall' || (r.on !== 'ground' && [r
 export function canDraw(m, r, now, onto = null) {
   const E = (x) => ({ error: `DRAW: ${x}` });
   if (!r.on) return E('say what you are drawing on: the wall of your burrow, the ground, or something in your pack by its id');
-  if (!onto && now - (m.drawAt || 0) < DRAW_EVERY_MS) return E('you made a picture a little while ago. Let that one be for a bit.');
+  if (!onto && now - (m.drawAt || 0) < DRAW_EVERY_MS) return E('it is not long since your last picture, so this one is still to do. You can make it later.');
   const indoors = !onto && drawnAtHome(m, r), pack = [...(m.pack || []), ...(indoors ? homeThings(m) : [])], tools = r.ids.filter((x) => x !== r.on).map((x) => pack.find((p) => p.id === x));
   if (tools.some((x) => !x)) return E(indoors ? 'one of those things is not in your pack or in your burrow' : 'one of those things is not in your pack');
   let surface = r.on === 'wall' ? 'earth' : 'ground', item = null;

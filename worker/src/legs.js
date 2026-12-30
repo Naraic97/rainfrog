@@ -4,13 +4,13 @@ import { matterOf } from '../../docs/matter.js';
 import { footing } from './footing.js';
 import { isChips } from './flint.js';
 const SPIN = /\b(?:spin(?:s|ning)?|spun|twirl\w*|drill(?:s|ing)?|saw(?:s|ing)? (?:the|my|a) (?:\w+ ){0,3}bow)\b/i, UNSPUN = /\b(?:without|not|never|no|instead of)\s+(?:\w+\s+){0,2}?(?:spin|twirl|drill)\w*/gi;
-const SHAVE = /\b(?:scrap(?:e|es|ing)|shav(?:e|es|ing)|whittl(?:e|es|ing))\b/i, PACK = /\b(?:pack(?:s|ed|ing)?|tuck\w*|stuff(?:s|ed|ing)?|nestle\w*)\b/i, CURLS = /\b(?:shavings?|curls?|scrapings?)\b/i;
+const SHAVE = /\b(?:scrap(?:e|es|ing)|shav(?:e|es|ing)|whittl(?:e|es|ing))\b/i, PACK = /\b(?:pack(?:s|ed|ing)?|tuck\w*|stuff(?:s|ed|ing)?|nestle\w*)\b/i, CURLS = /\b(?:shavings?|curls?|scrapings?|dust|powder)\b/i;
 const LOOSE = ['shavings?|curls', 'grass|hay|straw', 'moss', 'fluff|down', 'fibres?', 'lea(?:f|ves)', 'dust'].map((w) => new RegExp(`\\b(?:${w})\\b`, 'i'));
 const nameOf = (i) => String((i && i.name) || ''), head = (i) => nameOf(i).split(/\b(?:with|tied|bound|on|in|from|for)\b/i)[0];
 export const isPeg = (i) => /\bpegs?\b(?! (?:press|holder))/i.test(head(i)), isBow = (i) => /\bbow\b/i.test(head(i)) && !/\bstick\b/i.test(head(i));
 const isStick = (i) => /\b(?:sticks?|twigs?|rods?|spindle|branch|shaft)\b/i.test(head(i)) && !isBow(i) && !isPeg(i), many = (i) => /\b(?:sticks|twigs|rods|pegs|pieces|two|three|four|few)\b/i.test(nameOf(i));
 // A little chip can split fibres, but it is too small to grip and shave wood with.
-export const EDGED = (i) => !!i && !isChips(i) && !/\b(blunt|crushed)\b/i.test(`${nameOf(i)} ${i.note || ''}`) && ((i.traits || []).includes('sharp') || /\b(?:flakes?|blades?|kni(?:fe|ves)|edges?|chisel|scraper|razor|axe|adze|hatchet)\b/i.test(nameOf(i)));
+export const EDGED = (i) => !!i && !isChips(i) && !/\b(?:blunt|crushed(?! in places))\b/i.test(`${nameOf(i)} ${i.note || ''}`) && ((i.traits || []).includes('sharp') || /\b(?:flakes?|blades?|kni(?:fe|ves)|edges?|chisel|scraper|razor|axe|adze|hatchet)\b/i.test(nameOf(i)));
 const HOOFS = /\bhoof(?:'s)? (?:\w+ )?notch\b|\bnotch (?:of|in) (?:the|my|a) (?:\w+ ){0,2}hoof\b/i;
 const HOLDS = /\b(?:cup|bowl|dish|mortar)\b/i, BARK = { hazel: '#8a6a48', birch: '#dcd6c8', oak: '#5c4735', pine: '#94583a', willow: '#c9b98a', ash: '#8d8a7c', yew: '#7d4a36', beech: '#8f938f', lime: '#7d7a63' }, PALE = { beech: '#dcb594', lime: '#f0e4c8', oak: '#c79d68', ash: '#e6d5b2', yew: '#e2c08c', birch: '#ead9b8', pine: '#e8c98b', willow: '#ecdcbf' };
 const P = (shape, size, pos, rot, color) => ({ shape, size, pos, rot, color, metal: 0, glow: false, seg: 8 }), hue = (i, by, or) => by[i.wood] || or;

@@ -303,8 +303,8 @@ test('MAKE is read, placed away from the places, and capped', () => {
   for (const p of Object.values(life.PLACES)) assert.ok(Math.hypot(p.x - r.creation.x, p.z - r.creation.z) >= 1.4);
   assert.ok(r.creation.at > T0, 'it appears once the frog has had time to get there');
   assert.equal(r.go, 'hill');
-  const soon = brain.placeCreation(sim, { ...m, lastMakeAt: T0 - 10 * 60000 }, { kind: 'flower', where: 'hill', name: '' }, T0);
-  assert.match(soon.error, /still tired/);
+  const soon = brain.placeCreation(sim, { ...m, lastMakeAt: T0 - 5 * 60000 }, { kind: 'flower', where: 'hill', name: '' }, T0);
+  assert.match(soon.error, /still to do/); assert.doesNotMatch(soon.error, /tired/);
   const full = brain.placeCreation(sim, { ...m, creations: Array.from({ length: 30 }, (_, i) => ({ x: i, z: 9 })) }, { kind: 'flower', where: 'here', name: '' }, T0);
   assert.match(full.error, /already holds/);
 });
@@ -1254,8 +1254,8 @@ test('a lump of clay is used up a portion at a time, and each thing made from it
   assert.equal(m.pack[0].left, 2);
   assert.match(brain.buildPrompt(sim, m, T0 + 3600_000, 3, memory, {}).user, /\(for: to tap out the rhythm of rain\)/);
   // the same clay again too soon
-  r = await go('p1 | here | a rain cup | to catch the drips', T0 + 3600_000 + 600_000);
-  assert.ok(r.problems.some((p) => /hands are tired/.test(p)), JSON.stringify(r.problems));
+  r = await go('p1 | here | a rain cup | to catch the drips', T0 + 3600_000 + 300_000);
+  assert.ok(r.problems.some((p) => /still to do/.test(p)), JSON.stringify(r.problems));
   // later, but a copy of the drum
   r = await go('p1 | here | a small damp drum | for the rain', T0 + 3 * 3600_000);
   assert.ok(r.problems.some((p) => /already made/.test(p)), JSON.stringify(r.problems));
@@ -1625,9 +1625,9 @@ test('he can gather what the island gives (clay, stones, sticks, seeds), not lea
   assert.deepEqual(grownRun.m.pack.map((p) => p.name), ['hemp stalks', 'cannabis flowers (fresh)']);
   assert.ok(grownRun.m.creations[0].cutAt, 'the plant is marked as cut');
   // only once in a while
-  r = await run('hill | a flat stone', r.m, T0 + 5 * 60_000);
+  r = await run('hill | a flat stone', r.m, T0 + 2 * 60_000);
   assert.equal(r.m.pack.length, 1);
-  assert.match(r.problems.join(' '), /only just come back/);
+  assert.match(r.problems.join(' '), /only just out gathering/);
   // not leather, not an odd place
   r = await run('pond | a leather strap');
   assert.equal(r.m.pack.length || 0, 0);
@@ -2043,7 +2043,7 @@ test('striking flint: a flake, a useless chip, or it breaks, and flint wears out
   assert.match(knap.canStrike(base, false, T0).error, /no stone/);
   assert.ok(knap.canStrike(base, true, T0).flint);
   assert.ok(knap.canStrike({ pack: [flint, { id: 'p2', name: 'a smooth pebble' }] }, false, T0).flint);
-  assert.match(knap.canStrike({ ...base, strikeAt: T0 - 1000 }, true, T0).error, /still (?:sting|sore)/);
+  assert.match(knap.canStrike({ ...base, strikeAt: T0 - 1000 }, true, T0).error, /only just struck it/);
   assert.match(knap.canStrike({ pack: Array.from({ length: 8 }, (_, i) => ({ id: `q${i}`, name: i ? `thing ${i}` : 'flint' })) }, true, T0).error, /full/);
 });
 
@@ -2098,7 +2098,7 @@ test('twisting plant fibre: mostly a length of cord, sometimes it frays; cord th
   const grass = { id: 'p3', name: 'some long grass', note: '', at: 1, uses: 0 };
   assert.equal(cordage.twist({ pack: [grass], packNext: 2 }, T0, 0.7).outcome, 'frayed', 'grass is poorer than vines');
   assert.match(cordage.canTwist({ pack: [] }, T0).error, /no plant fibre/);
-  assert.match(cordage.canTwist({ pack: [vine], twistAt: T0 - 1000 }, T0).error, /still (?:sting|sore)/);
+  assert.match(cordage.canTwist({ pack: [vine], twistAt: T0 - 1000 }, T0).error, /still to do/);
   assert.ok(brain.gatherable('long vines'));
   assert.ok(brain.readReply('=== THOUGHT ===\nhm\n=== TWIST ===\nyes').twist);
   net({ model: () => ({ status: 200, body: okBody('=== THOUGHT ===\ntie\n=== PLAN ===\nwait 1\n=== TWIST ===\nyes') }) });
@@ -2191,7 +2191,7 @@ test('TRY: parsing, checks, and the judge reply is cleaned before it touches his
   const m = { ...brain.emptyMind(), pack: [{ id: 'p1', name: 'a green stick', note: '' }, { id: 'p2', name: 'a green vine', note: '' }], packNext: 3 };
   assert.match(trial.canTry(m, { ids: ['p9'], intent: 'to see what happens' }, T0).error, /nothing in your pack or your workshop, or lying about, with the id p9/);
   assert.match(trial.canTry(m, { ids: ['p1'], intent: 'hm' }, T0).error, /say what you hope/);
-  assert.match(trial.canTry({ ...m, tryAt: T0 }, { ids: ['p1'], intent: 'to see what happens' }, T0 + 60_000).error, /still taking in/);
+  assert.ok(trial.canTry({ ...m, tryAt: T0 }, { ids: ['p1'], intent: 'to see what happens' }, T0 + 60_000).items, 'the last go is no reason to refuse the next: it waits its turn (tryNext)');
   const ok = trial.canTry(m, { ids: ['p1', 'p2'], intent: 'to see what they do together' }, T0);
   assert.equal(ok.items.length, 2);
   // the prompt shows traits, forbids recipes, and never names what he should try
@@ -2258,9 +2258,9 @@ test('a live think that says TRY asks the island, applies what it says, feeds a 
   assert.equal(q.m.pack.length, 2);
   assert.ok(!q.m.tryAt);
   assert.ok(q.m.events.some((e) => e.kind === 'refused' && /TRY: nothing came of it/.test(e.text)));
-  // the section is offered with things in the pack, and not straight after a try
+  // the section is offered with things in the pack, and straight after a try as well: what he writes then waits its turn
   assert.match(JSON.stringify(brain.buildPrompt(sim, m0, T0, 0, {}, env())), /=== TRY ===/);
-  assert.doesNotMatch(JSON.stringify(brain.buildPrompt(sim, { ...m0, tryAt: T0 }, T0 + 60_000, 0, {}, env())), /=== TRY ===/);
+  assert.match(JSON.stringify(brain.buildPrompt(sim, { ...m0, tryAt: T0 }, T0 + 60_000, 0, {}, env())), /=== TRY ===/);
 });
 
 test('the slate language: ordinary programs run, hostile ones are stopped, and nothing outside can be touched', async () => {
@@ -6363,7 +6363,7 @@ test('what he says he stays in to try is tried, with the things he names, and re
   const t = T.meantTry(m, [{ a: 'stay', said: 'sitting on the ledge with the hoof and the twig, trying the hollow' }], now);
   assert.deepEqual([...t.ids].sort(), ['p1', 'p2']); assert.match(t.intent, /trying the hollow/);
   assert.equal(T.meantTry(m, [{ a: 'stay', said: 'reading about hoofs and twigs' }], now), null);
-  assert.equal(T.meantTry({ ...m, tryAt: now }, [{ a: 'stay', said: 'rubbing the twig' }], now), null);
+  assert.deepEqual(T.meantTry({ ...m, tryAt: now }, [{ a: 'stay', said: 'rubbing the twig' }], now).ids.length, 1);
 });
 
 test('a go he said he would stay in for, and never started, is taken up once, with one stick in the other wood', async () => {
@@ -7408,9 +7408,9 @@ test('wet charcoal in frost: after some hours he can tell that it is no drier, a
 test('chilled at home, he means to go to the workshop and try there: the go is kept, and not refused because the stick is on the shelf there', async () => {
   const H = life.HOME, stick = { id: 'o32', name: 'a pale stick, very light', wood: 'willow', wet: 14, where: 'shelf' }, sim = { ...life.initialState(T0, 1337), t: T0, act: null, queue: [], pos: { x: H.x, z: H.z }, weather: { kind: 'overcast', tempC: 1, windKmh: 18 }, needs: { belly: 80, rest: 85, social: 80, curiosity: 80, comfort: 60 } };
   const m = { ...brain.emptyMind(T0), warm: 44, warmAt: T0, packNext: 9, pack: [{ id: 'p5', name: 'a small strung bow', wood: 'hazel', wet: 20 }], workshop: { nextId: 40, items: [stick, { id: 'o33', name: 'rough wooden pegs', where: 'shelf', wet: 15 }] } };
-  const say = (plan) => { net({ model: () => ({ status: 200, body: okBody(reply('I will try the fire at the workshop.', `${plan}\n=== TRY ===\no32, o33, p5 | spin the peg in the notch of the pale stick with the strung bow, to see if it smokes`)) }) }); return brain.think(sim, m, T0 + 2000, 9, {}, env()); };
+  const say = (plan, m1 = m) => { net({ model: () => ({ status: 200, body: okBody(reply('I will try the fire at the workshop.', `${plan}\n=== TRY ===\no32, o33, p5 | spin the peg in the notch of the pale stick with the strung bow, to see if it smokes`)) }) }); return brain.think(sim, m1, T0 + 2000, 9, {}, env()); };
   const a = await say('use workshop\ngo ridge'); assert.ok(a.m.pendingTry, 'he is on his way to it'); assert.ok(['o32', 'o33'].includes(a.m.pendingTry.fetch)); assert.doesNotMatch((a.m.lastProblems || []).join(' '), /not here with you/);
-  const b = await say('stay in\ngo workshop'); assert.ok(b.m.pendingTry); const c = await say('go ridge\ngo workshop'); assert.equal(c.m.pendingTry || null, null, 'somewhere else first: he notices, as before');
+  const b = await say('stay in\ngo workshop'); assert.ok(b.m.pendingTry); const c = await say('go ridge\ngo workshop', { ...m, warm: 39 }); assert.equal(c.m.pendingTry || null, null, 'really cold, and somewhere else first: he notices');
   // and he does get to it: both off the shelf, and the go is made
   let S = { ...a.sim, act: null, pos: { x: life.PLACES.workshop.x, z: life.PLACES.workshop.z } }, M = a.m; net({ model: () => ({ status: 200, body: okBody(JSON.stringify({ what_happens: 'It grew warm.', used_up: [], worn: [], new_items: [] })) }) });
   for (let i = 1; i < 8 && M.pendingTry; i++) { const p = M.pendingTry; S = { ...S, act: null, pos: { x: p.x ?? life.PLACES[p.place].x, z: p.z ?? life.PLACES[p.place].z } }; ({ sim: S, m: M } = await brain.tryStep(S, M, T0 + i * 120_000, env())); }
@@ -8046,7 +8046,7 @@ test('interrupted handwork expiry remembers the intention without executing or i
   const now = T0, req = { ids: ['p1'], intent: 'scrape the willow stick with flint at the workshop' }, sim = { ...life.initialState(now, 1337), pos: life.PLACES.burrow, act: null, queue: [] }, base = { ...brain.emptyMind(), pack: [{ id: 'p1', name: 'willow stick' }], warm: 35 }, pending = { at: now - 41 * 60_000, place: 'workshop', req };
   const noModel = async () => { throw Error('expiry must not call the model'); };
   const r = await brain.tryStep(sim, { ...base, pendingTry: pending }, now, {}, noModel);
-  assert.equal(r.m.pendingTry, null); assert.equal(r.m.interruptedTries.length, 1); assert.equal(r.m.interruptedTries[0].text, req.intent); assert.deepEqual(r.m.pack, base.pack); assert.deepEqual(r.sim.queue, []); assert.deepEqual(r.m.tries, base.tries); assert.deepEqual(r.m.events, base.events);
+  assert.equal(r.m.pendingTry, null); assert.equal(r.m.interruptedTries.length, 1); assert.equal(r.m.interruptedTries[0].text, req.intent); assert.deepEqual(r.m.pack, base.pack); assert.deepEqual(r.sim.queue, []); assert.deepEqual(r.m.tries, base.tries); assert.equal(r.m.events.length, base.events.length + 1); assert.equal(r.m.events.at(-1).kind, 'later', 'and the diary says so');
   assert.doesNotMatch(brain.buildPrompt(sim, r.m, now, 3, {}).user, /Something you had meant to try with your hands/);
   const comfortable = { ...r.m, warm: 70 };
   assert.match(brain.buildPrompt(sim, comfortable, now, 3, {}).user, /scrape the willow stick with flint at the workshop.*You may still want to try it, or you may not/);

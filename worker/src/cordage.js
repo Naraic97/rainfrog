@@ -1,7 +1,7 @@
 // Making cord by hand: plant fibres worked into a length that holds a knot. Mostly it works; sometimes the fibres just come apart.
 import { chipHeap } from './flint.js';
 import { srcOf, cordOf } from './thread.js';
-export const TWIST_EVERY_MS = 15 * 60_000;
+export const TWIST_EVERY_MS = 90_000;
 export const CORD = { name: 'a length of twisted cord', note: 'twisted from plant fibre. It holds a knot' };
 const GOOD = /\b(hemp|vines?|fibres?|fibers?|nettles?|bast|flax|inner bark|roots?)\b/i; // long tough fibres
 const POOR = /\b(grass\w*|reeds?|rush\w*)\b/i; // they can be twisted, but they break more
@@ -11,7 +11,7 @@ export const fibreIn = (m) => (m.pack || []).find(isFibre) || null;
 export function canTwist(m, now) {
   const f = fibreIn(m);
   if (!f) return { error: 'TWIST: you have no plant fibre in your pack' };
-  if (now - (m.twistAt || 0) < TWIST_EVERY_MS) return { error: 'TWIST: your fingers are still sore from twisting, so you did not. The fibre is as you left it.' };
+  if (now - (m.twistAt || 0) < TWIST_EVERY_MS) return { error: 'TWIST: you had only just finished twisting the last one, so this one is still to do. The fibre is as you left it.' };
   return { fibre: f };
 }
 

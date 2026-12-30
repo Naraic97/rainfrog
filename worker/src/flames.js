@@ -88,7 +88,7 @@ export function missed(req, items) {
 const STEPS = [/\bwarm\w*|\bheat\w*/i, /\bsmok\w*|\bscorch\w*|\bchar(?:s|red|ring)?\b/i, /\bglow\w*|\bember\w*|\bred (?:point|spot|speck|dot|heart|eye)\b/i, /\bflames?\b|\bcaught fire\b|\bfire (?:catches|caught|takes|took)\b/i];
 const NOT = /\b(?:no|not|never|without|nor|neither|nothing)\b[^.;]*/gi;
 export const howFar = (text) => { const s = String(text || '').replace(NOT, ' '); return STEPS.reduce((a, re, i) => (re.test(s) ? i + 1 : a), 0); };
-export const PLAIN_END = 'He kept at it until his arms ached. What he had in his hands grew a little warm, and that was all.';
+export const PLAIN_END = 'He kept at it for a good while. What he had in his hands grew a little warm, and that was all.';
 // told: how it was put into words. so: the plain facts, when they were worked out. A telling that goes further than they do is not used
 export const truly = (told, so) => (howFar(told) > (so ? howFar(so) : 1) ? so || PLAIN_END : told);
 // ---- the goes that ended in a flame ----

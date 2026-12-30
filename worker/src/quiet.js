@@ -53,7 +53,7 @@ const OFF = new Set(['workshop', 'workbench']), PLACED = new Set(['go', 'use', '
 export const offThere = (plan) => OFF.has(((plan || []).find((i) => i && PLACED.has(i.a)) || {}).place);
 export function notHere(sim, m, aim, now, plan = []) {
   if (offThere(plan)) return null;
-  const p = life.pose(sim, now), f = aim.pend && aim.pend.fetch, it = f && trial.onShelf(m, f); if (!it || !life.inHome(p) || !(m.warm < 52)) return null;
+  const p = life.pose(sim, now), f = aim.pend && aim.pend.fetch, it = f && trial.onShelf(m, f); if (!it || !life.inHome(p) || !(m.warm < 42)) return null; // only when he is really cold, and going out for it would matter
   if (m.lacked && m.lacked.name === it.name && now - m.lacked.at < 2 * H) return null;
   return { problem: `TRY: you are in at home, and ${the(it.name)} is not here with you. It is on the shelf in the workshop`, lacked: { name: it.name, at: now } };
 }
@@ -75,7 +75,7 @@ function aboutHome(sim, m, now) {
 }
 
 // "stay in, and mend the crossed sticks" is a thing to do with his hands, and not only to sit with: it becomes a go at it, there
-const HANDWORK = /\b(?:mend|fix|repair|tie|bind|lash|knot|carve|whittle|scrape|cut|shave|sew|stitch|twist|weave|plait|braid|sharpen|bore|untie|rewind|tighten|retie|(?:mend|fix|repair|bind|lash|carv|whittl|scrap|shav|sew|stitch|twist|weav|plait|braid|sharpen|tighten)ing|cutting|knotting|tying)\b/i;
+const HANDWORK = /\b(?:mend|fix|repair|tie|bind|lash|knot|carve|whittle|scrape|cut(?= (?:the|a|an|it|them|some|off|through|into)\b)|shave|sew|stitch|twist|weave|plait|braid|sharpen|bore|untie|rewind|tighten|retie|(?:mend|fix|repair|bind|lash|carv|whittl|scrap|shav|sew|stitch|twist|weav|plait|braid|sharpen|tighten)ing|cutting|knotting|tying)\b/i;
 // The wind at the burrow mouth is weather, not a request to wind his watch.
 const WIND_ITEM = /(?:^|[,;]|\band\b)\s*(?:(?:to|then|just|now)\s+)*wind(?:ing)?\s+(?:up\s+)?(?:(?:my|the|a|an|some|this|that)\s+)?(?:\w+\s+){0,2}(?:watch|clock|cord|string|thread|twine|rope|yarn)\b/i;
 const headOf = (n) => (lower(n).replace(/\b(?:of|with|in|on|from)\b.*$/, '').match(/[a-z]+/g) || []).at(-1) || '';
@@ -84,7 +84,7 @@ export function handwork(r, m) {
   const k = (r.intents || []).findIndex((i) => i.a === 'stay' && !trial.deferredHandwork(i.said) && (HANDWORK.test(i.said || '') || WIND_ITEM.test(i.said || ''))); if (k < 0) return r;
   // "walk to the flint flake, then stay in and shave the stick with it": the flake is what he goes out for, so it comes home with him (aimTry fetches it). Anything else he means to do first is done first
   const said = r.intents[k].said, words = new Set(lower(said).match(/[a-z]+/g) || []), first = r.intents.slice(0, k), far = (o) => Math.hypot(o.x - life.HOME.x, o.z - life.HOME.z), about = (m.out || []).filter((o) => !o.gone && o.place !== 'burrow' && Number.isFinite(o.x)).sort((a, b) => far(a) - far(b));
-  const goesFor = (s) => { if (s.a !== 'walk' || !s.to) return null; const w = new Set(lower(s.to).match(/[a-z]+/g) || []); const fit = about.filter((o) => { const h = headOf(o.name); return h.length > 2 && w.has(h) && words.has(h); }); return (!w.has('burrow') && fit.find(EDGE)) || fit[0] || null; }; // of two alike, the one with an edge still on it
+  const goesFor = (s) => { if (s.a !== 'walk' || !s.to) return null; const w = new Set(lower(s.to).match(/[a-z]+/g) || []); const fit = about.filter((o) => { const h = headOf(o.name); return h.length > 2 && w.has(h) && words.has(h); }); return (!w.has('burrow') && (fit.find((o) => EDGE(o) && !/\bcrushed\b/i.test(o.note || '')) || fit.find(EDGE))) || fit[0] || null; }; // of two alike, the one with an edge still on it
   const fetched = first.map(goesFor); if (first.some((i, n) => !fetched[n] && !['say', 'think', 'stay'].includes(i.a))) return r;
   const have = [...(m.pack || []), ...(m.out || []).filter((o) => o.place === 'burrow' && !o.gone), ...shelved(m)], hits = fetched.filter(Boolean);
   for (const i of have) { const w = (lower(i.name).match(/[a-z]{4,}/g) || []), h = headOf(i.name), n = w.filter((x) => words.has(x) || words.has(`${x}s`) || words.has(x.replace(/s$/, ''))).length; if ((n >= 2 || (n && (words.has(h) || words.has(`${h}s`)))) && !hits.some((x) => lower(x.name) === lower(i.name))) hits.push(i); }

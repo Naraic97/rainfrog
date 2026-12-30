@@ -19,7 +19,7 @@ export const isRiverStone = (p) => isHammer(p) && /worn round and smooth by runn
 export function canStrike(m, nearStones, now) {
   const flint = flintIn(m);
   if (!flint) return { error: 'STRIKE: you have no flint in your pack' };
-  if (now - (m.strikeAt || 0) < STRIKE_EVERY_MS) return { error: 'STRIKE: your hands still sting from the last blows, so you did not strike. The stone is as you left it.' };
+  if (now - (m.strikeAt || 0) < STRIKE_EVERY_MS) return { error: 'STRIKE: you had only just struck it, and were still looking at what came off. The stone is as you left it.' };
   if (!nearStones && !(m.pack || []).some(isHammer)) return { error: 'STRIKE: you have no stone to strike it with. Pick one up, or be where the stones are.' };
   if ((m.pack || []).length >= roomOf(m)) return { error: 'STRIKE: your pack is full. Use something from it first.' };
   return { flint };
