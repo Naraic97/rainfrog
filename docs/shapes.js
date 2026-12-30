@@ -1,7 +1,7 @@
 // Tiny 3D models for the objects on the workbench. The always-on part asks the model to design each object out of a few simple
 // shapes (data only, never code); this file makes sure the description is safe and turns it into something the page can draw.
 // The frog cannot change this file.
-import { handPart, blockPart, bodyOf, dryWall, isDryWall, byName, drawAnyway, ropeThing, ropeOk } from './handmade.js?v=20261221zzzzzzzzzzzzt';
+import { handPart, blockPart, bodyOf, dryWall, isDryWall, byName, drawAnyway, ropeThing, ropeOk } from './handmade.js?v=pocket2';
 import { roundBox } from './found.js?v=20261221zzzzzzzzzzzzt';
 import { buildPot, cleanPot } from './pots.js?v=20261221zzzzzzzzzzzzt';
 import { buildBit, cleanBit } from './bits.js?v=20261221zzzzzzzzzzzzt';

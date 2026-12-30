@@ -22,6 +22,7 @@ import { madeFrom } from './spend.js';
 import { OWN_REV } from './spend.js';
 import { drawBare } from './thatch.js';
 import { keepsake } from './present.js';
+import { named as woodNamed } from './woods.js';
 import { modelFromText, DESIGN_SYSTEM, MODEL_VERSION, BUILD_SYSTEM, BUILD_STAGES, MAX_BUILD_PARTS, buildingPartsFromText, materialRules, givenRules, settleParts } from '../../docs/shapes.js';
 import { findStation, probe, probeAny, discover, discoveriesOf, keepDiscovery, findsLeft, noteAnswer, resting } from './realradio.js';
 import { STATIONS, bandOfStation, dialText, freqFor, WAVES, stationAtDial } from '../../docs/dial.js';
@@ -260,7 +261,16 @@ export function benchByRule(sim, m, w, now, plain = false) {
   if (on.every(settled)) return { action: 'collect', item: on.sort((a, b) => (a.at || 0) - (b.at || 0))[0].id, with: '', result: '', names: [], thought: '' };
   return plain ? { action: 'nothing', names: [], result: '', thought: '' } : null;
 }
+// Older shrine decisions could place ordinary objects in a special pocket,
+// which was intended only for the sound button. Move them into real pack slots
+// when there is room, without duplicating them or changing their material.
+export function pocketToPack(m) {
+  const w=m.workshop; if(!w) return m; let pack=[...(m.pack||[])], n=m.packNext||1; const moved=new Set();
+  for(const i of w.items||[]) { if(i.where!=='carried'||i.button||pack.length>=roomOf({...m,pack})) continue; const {where,looked,ignored,visits,...it}=i; pack.push({...it,id:'p'+n++});moved.add(i.id); }
+  return moved.size?{...m,pack,packNext:n,workshop:{...w,items:w.items.filter(i=>!moved.has(i.id))}}:m;
+}
 export async function workshopStep(sim, m, now, env, fetchFn = fetch, plain = false) {
+  m=pocketToPack(m);
   if (m.workshop && !m.workshop.buttonMade) m = { ...m, workshop: withButton(m.workshop, now) }; // the rain frog sound button, left at the shrine once
   const at = doSeg(sim, 'workbench');
   if (!at || now < at.seg.start) return m;
@@ -381,6 +391,7 @@ export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
   let act = line('ACTION').toLowerCase().replace(/[^a-z ]/g, '').trim();
   const it = there.find((i) => i.id === line('ITEM').replace(/[^a-z0-9]/gi, '').toLowerCase());
   if (it && it.button) act = act.startsWith('workshop') || act.startsWith('keep') ? 'carry' : 'leave'; // the button is only ever picked up (it lives in his pocket); never planted, packed or used up here
+  if (act === 'carry' && it && !it.button) act = 'keep';
   if (it && keepsake(it) && !act.startsWith('workshop') && !act.startsWith('keep')) act = 'leave';
   const nm = line('NEW').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
   const thought = line('THOUGHT').slice(0, 2000), result = line('RESULT').slice(0, 2000);
@@ -605,7 +616,7 @@ export function workshopPublic(sim, m, now) {
   const entry = (e) => ({ at: e.at, band: e.band, station: e.station, country: e.country, title: e.title, thought: e.thought, heard: e.heard, solved: e.solved });
   return {
     voice: m.voice || null,
-    workshop: { items: w.items.map((i) => ({ ...look(i), ...(piles.has(i.id) ? { pile: piles.get(i.id) } : {}), note: noteNow(i), ...(i.asm ? { joins: joinsPublic(i), asm: undefined } : {}), mix: undefined, mixHow: undefined, madeOf: stuffNow(i) || undefined, now: weathering.conditionOf(i).text, feel: weathering.feelOf(i) })), history: w.history.slice(-10) },
+    workshop: { items: w.items.map((i) => ({ ...look(i), name: woodNamed(m,i), ...(piles.has(i.id) ? { pile: piles.get(i.id) } : {}), note: noteNow(i), ...(i.asm ? { joins: joinsPublic(i), asm: undefined } : {}), mix: undefined, mixHow: undefined, madeOf: stuffNow(i) || undefined, now: weathering.conditionOf(i).text, feel: weathering.feelOf(i) })), history: w.history.slice(-10) },
     radio: {
       level, words: LEVEL_WORDS[level - 1], listens: r.listens, next: untilNext(r.listens),
       keep: r.keep && r.keep.until > now ? { until: r.keep.until } : null,
