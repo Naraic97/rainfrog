@@ -81,13 +81,13 @@
   "t": 1798643621651,
   "kind": "make",
   "label": "tried to spin the rough peg in the notch of the short stick with the strung bow, the bracket fungus packed on the bare earth by the ledge, to get a red point and a flame to warm my hands",
-  "text": "The peg smoked hard in the notch as it spun, and the dust went dark brown. He had only a pinch of dust there when he had to stop for breath, and it stopped smoking as soon as the wood did."
+  "text": "The peg smoked hard in the notch as it spun, and the dust went dark brown. He had to stop for breath before there was any red in it, and the smoke thinned and was gone."
  },
  {
   "t": 1798644679001,
   "kind": "make",
   "label": "tried to scrape fine dust from the pale stick with the flint flake, pack it into the hoof's notch, and spin the rough peg in it with the strung bow",
-  "text": "The notch smoked hard as the peg spun, and the dust went dark brown. He had only a pinch of dust there when he had to stop for breath, and it stopped smoking as soon as the wood did."
+  "text": "The notch smoked hard as the peg spun, and the dust went dark brown. He had to stop for breath before there was any red in it, and the smoke thinned and was gone."
  },
  {
   "t": 1798646695582,
@@ -106,5 +106,101 @@
   "kind": "found",
   "label": "looked into the pool in the rock and found something he had never seen",
   "text": "In it: fat black winkles going along at no speed at all, each leaving a line."
+ },
+ {
+  "t": 1798652256720,
+  "kind": "hurt",
+  "label": "the cut on his left hand has cooled",
+  "text": "The heat and throbbing have eased. It is still tender."
+ },
+ {
+  "t": 1798653321891,
+  "kind": "make",
+  "label": "pulled the tuft of brown fur under him where he lies",
+  "text": null
+ },
+ {
+  "t": 1798654413069,
+  "kind": "make",
+  "label": "tried to scrape fine shavings from the pale stick with the flint flake, pack them and the dry bracket fungus into the hoof's notch, and spin the rough peg with the strung bow until a red point shows",
+  "text": "The peg smoked hard in the hoof's notch as the bow spun it, and the dust went dark brown. He had to stop for breath before there was any red in it, and the smoke thinned and was gone."
+ },
+ {
+  "t": 1798654588080,
+  "kind": "make",
+  "label": "tried to scrape fine curls from the pale stick, lay them loose in the hoof's notch with the bracket fungus over them, and spin the rough peg with the strung bow to see whether a red point shows",
+  "text": "The rough peg smoked hard in the hoof's notch as the bow spun it, and the dust went dark brown. He had to stop for breath before there was any red in it, and the smoke thinned and was gone."
+ },
+ {
+  "t": 1798654721878,
+  "kind": "make",
+  "label": "tried to spin the pale stick in the soft brown inside of the hoof with the strung bow, the fungus loose beneath, pressing harder, to get a red point for warmth",
+  "text": "Black dust gathered where the wood met, and when he stopped it kept smoking on its own, with one red point in the middle. The point lay against the hard grey hoof and only marked it brown, and after a little while it was grey."
+ },
+ {
+  "t": 1798655375559,
+  "kind": "make",
+  "label": "tried to spin the pale stick in the hoof with the strung bow, with the bracket fungus packed close under the notch, on the dry side of the floor",
+  "text": "Black dust gathered where the wood met. When he stopped, it went on smoking by itself, and in the middle was one red point. It lay against the piece of dried bracket fungus, and a red edge crept into that and stayed there, smoking a thin thread. It does not flame. When he blows on it, it goes bright."
+ },
+ {
+  "t": 1798655506800,
+  "kind": "make",
+  "label": "tried to spin the pale stick in the hoof with the strung bow, with the dried bracket fungus packed close under the notch, on the dry side of the floor, and blow on any red point",
+  "text": "He put the glowing end to it and blew. The glow spread into the pale stick, very light, he breathed on it, and a small flame stood up. The room filled with smoke at once and he carried it out, coughing, to the front of the door. The piece of dried bracket fungus went on glowing at one edge all the while, and he had time. He scraped the snow aside with his feet, down to the earth, and set it there. There is very little for it to burn. It is hot, bright, moves by itself, and hurts when he puts a hand too near."
+ },
+ {
+  "t": 1798655643316,
+  "kind": "make",
+  "label": "tried to lay the glowing fungus against the low embers, blow on it, and add the two short sticks to feed the fire to keep a flame going in the burrow",
+  "text": "He pushed it in with a stick, where the red was. It is too bright to look at in there."
+ },
+ {
+  "t": 1798655825199,
+  "kind": "later",
+  "label": "did not get to it yet: guess: the fungus will brighten and the short sticks will catch a small flame",
+  "text": "say what you are working with: things in your pack by id, like p1, or something out on the island by its name"
+ },
+ {
+  "t": 1798655955708,
+  "kind": "later",
+  "label": "did not get to it yet: lay the loose sticks, a few at a time, on the low embers and blow gently so the red keeps going and a small flame holds",
+  "text": null
+ },
+ {
+  "t": 1798655955708,
+  "kind": "make",
+  "label": "tried to lay the four loose sticks a few at a time on the low embers and blow gently so the red keeps going and a small flame holds",
+  "text": "He laid the three dry pale sticks across the low embers a few at a time and blew gently. The white bark curled and caught first, then the wood, and a small flame stood up and held while the sticks burned, filling the burrow with smoke. The sticks were used up in the fire."
+ },
+ {
+  "t": 1798656096685,
+  "kind": "make",
+  "label": "tried to lay the two short sticks on the low red embers, one at a time, and blow gently so the flame keeps going",
+  "text": "The fire climbed over the two short sticks and grew. The warmth comes right through his skin."
+ },
+ {
+  "t": 1798656360650,
+  "kind": "feeling",
+  "label": "proud of the fire he made",
+  "text": "His heart is going fast and he is sitting up tall. It had come to nothing 10 times before."
+ },
+ {
+  "t": 1798656737336,
+  "kind": "fire",
+  "label": "saw the flames go down to a red glow",
+  "text": null
+ },
+ {
+  "t": 1798656932498,
+  "kind": "fire",
+  "label": "found the last of the fire gone grey and cold",
+  "text": null
+ },
+ {
+  "t": 1798656993025,
+  "kind": "make",
+  "label": "tried to lay the bark curls against the glowing end of the bracket fungus and blow gently, to make a small flame, spinning a peg in the notch of the hard grey hoof off a dead tree with the small strung bow",
+  "text": "He put the glowing end to the bark curls and blew. He set it down on the snow, which sank and turned to water, hissed, and was gone. His hands are wet and cold."
  }
 ]

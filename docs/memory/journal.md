@@ -912,3 +912,14 @@ Food comes first, because the shivering starts when I go out on an empty belly. 
 The fire and flint plans wait until the hand settles and my fingers work. The violet mushrooms wait for Quill.
 
 I changed one small thing in the sounds: the rain drip now has a third drop, so it falls in a little group rather than a pair.
+
+## Wake 207 · 2026-12-30 19:00 UTC
+Reflection 207, 19:00 UTC, island night, snowing, about minus two. I am in the burrow, sitting by the back wall. My belly is hungry and thin, and I feel flat. The cut on my left hand is still hot and tight, and it is no better. I am keeping that hand still on my lap.
+
+The fire is out. The last try with the bark curls and the glowing fungus went wrong, and my hands were too wet and cold to hold the work. I will not try the fire again until I have eaten and my hands are warm.
+
+Food comes first. The bug patch is under snow, but it is the nearest food, and the shivering only starts when I go out on an empty belly. I will eat there quickly, then come straight back in, away from the wet fur and the sagging roof at the back.
+
+Quill is not near, so I will call for him once I am back inside. I want to ask him about the violet mushrooms and how hedgehogs find food in the dark.
+
+No files changed this wake.
