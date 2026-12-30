@@ -1,1 +1,56 @@
-[]
+[
+ {
+  "t": 1798636474426,
+  "kind": "found",
+  "label": "saw that the roof of his home had begun to sag",
+  "text": "The wet earth at the back hangs lower than it did, and crumbs of it have come down on the floor."
+ },
+ {
+  "t": 1798636656230,
+  "kind": "hurt",
+  "label": "the cut on his left hand has gone hot and tight",
+  "text": "It was getting better, and now it is not."
+ },
+ {
+  "t": 1798636748975.554,
+  "kind": "play",
+  "label": "playing “slow night drum” on the small hand drum",
+  "text": null
+ },
+ {
+  "t": 1798636838676,
+  "kind": "play",
+  "label": "trying the small strung bow",
+  "text": null
+ },
+ {
+  "t": 1798636838677,
+  "kind": "found",
+  "label": "found another sound in the small hand drum: a run of fingertips",
+  "text": null
+ },
+ {
+  "t": 1798638439314,
+  "kind": "found",
+  "label": "found a very small hairy crawling thing, brown",
+  "text": "It was eating a leaf from the edge in, and there was not much leaf left."
+ },
+ {
+  "t": 1798640901609,
+  "kind": "pad",
+  "label": "typed up his notes on the cafe computer",
+  "text": null
+ },
+ {
+  "t": 1798640962348,
+  "kind": "pad",
+  "label": "typed up his day in “My days” on the cafe computer",
+  "text": null
+ },
+ {
+  "t": 1798641083599,
+  "kind": "learned",
+  "label": "took from “The Wind in the Willows, by Kenneth Grahame”",
+  "text": "The Badger put Rat and Mole by the fire to dry their wet coats and boots / the kitchen has hams, bundles of dried herbs, nets of onions and baskets of eggs hanging from the rafters / \"settle\" is a word I have not heard, and I guess it is a long wooden seat with a high back, since they sit on them by the fire. / Wants to know: Where do the long dark passages with no end lead, and is the Badger's house under the ground?"
+ }
+]

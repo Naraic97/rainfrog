@@ -7196,5 +7196,49 @@
    "wood ash"
   ],
   "unlocked": []
+ },
+ {
+  "n": 204,
+  "at": "2026-12-30T14:33:26.091Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 36726,
+   "o": 1459
+  },
+  "seconds": 7,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Flint mining",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [
+   "interests: only 12 are kept"
+  ],
+  "name": "Mizzle",
+  "journal": "I am at the cafe with The Wind in the Willows under my arm, and I am warm enough again. The chill is leaving me slowly. The cut on my left hand is still hot and tight, and it has not got better. I will keep that hand still and not spin or strike with it until it settles.\n\nI want to sit in the reading nook and find out where the Badger's passages go. Then I will go home to the burrow, keep the hand still at the back where it is warm, and wait for Quill, who is out by the deep wood. The roof is sagging at the back, so I will keep away from the wet earth there.\n\nThe fire and flint plans wait. The violet mushrooms still wait for Quill to say which are safe.",
+  "plan": [
+   "use nook",
+   "go burrow",
+   "stay"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "Badger in the Wild Wood",
+   "friction fire",
+   "flint for sparks",
+   "croak from the reeds",
+   "Quill and company",
+   "Warmth",
+   "my hand",
+   "Quill and the fire by the deep wood",
+   "hedgehogs",
+   "higher ground to the west",
+   "Snow",
+   "maps"
+  ],
+  "unlocked": []
  }
 ]

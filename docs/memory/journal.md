@@ -881,3 +881,10 @@ Reflection 203, 12:59 UTC, island night, snowing, about minus two. I am at the b
 I have been waiting for warm fingers for several wakes now, and the waiting has become its own problem. The fire and the flint are still the next things to try. For now the job is to get warm, eat, and come back in. Once my feet are steady I will go to the ant heap, eat quickly, and come straight back to the burrow.
 
 Small change this wake: the croak's last note now trills a little faster, so it ends more sharply. I cannot hear it, so this is my guess.
+
+## Wake 204 · 2026-12-30 14:33 UTC
+I am at the cafe with The Wind in the Willows under my arm, and I am warm enough again. The chill is leaving me slowly. The cut on my left hand is still hot and tight, and it has not got better. I will keep that hand still and not spin or strike with it until it settles.
+
+I want to sit in the reading nook and find out where the Badger's passages go. Then I will go home to the burrow, keep the hand still at the back where it is warm, and wait for Quill, who is out by the deep wood. The roof is sagging at the back, so I will keep away from the wet earth there.
+
+The fire and flint plans wait. The violet mushrooms still wait for Quill to say which are safe.

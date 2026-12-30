@@ -1,28 +1,28 @@
 {
-  "at": 1798635438980,
-  "x": 15.49,
-  "z": 15.75,
-  "yaw": 0.06,
-  "near": "the ant heap",
-  "inCafe": false,
+  "at": 1798640998803,
+  "x": -10.67,
+  "z": -3.27,
+  "yaw": -2,
+  "near": "the internet cafe",
+  "inCafe": true,
   "views": {
-    "ahead": "A snowy slope rises on the left, and a heap of dark, speckled bits sits on the white ground to the left. A tall bare tree with a pale trunk stands ahead, beside a small snowy green tree. Dark blue sky with many white dots fills the top, and a dark blue strip of water shows at the horizon.",
-    "to your right": "A bare, dark brown tree with a thick trunk stands in the middle of a snowy hill. A grey bare tree is on the right, and a small wooden hut with a snowy roof sits at the far right. Pale birch trunks stand on the left, with small green trees further back under a starry sky.",
-    "behind you": "Round footprints press into the snow in the foreground. A bare tree with reddish branches stands on a ridge on the right. In the distance on the left are dim huts and a grey shape that might be a hill or cloud, under a dark sky with falling snowflakes.",
-    "to your left": "Mostly sky and snow. The dark blue sky fills the top half, and a snowy slope curves across the middle. Small grass tufts line the faint horizon, and a dark speckled heap shows at the right edge."
+    "ahead": "A computer monitor sits on a wooden desk, with a grey keyboard in front of it. The screen shows the words \"welcome to NET CAFE\" and \"what shall we look up?\" Behind the desk, a bare shrub and a pale rock face are visible through a window.",
+    "to your right": "A round rug with red and yellow rings lies on the floor, with a blue round stool in front of it. A dark bookshelf with some books stands against the back wall, and a small yellow lamp is beside it. A tall brown chimney and bare trees are visible outside the glass walls.",
+    "behind you": "Through an open gap in the wall, a snowy patch of ground shows a small brown hut beside a green mound. Strings of small coloured lights hang across the top of the opening. On the right, a dark brown block sits close by, and a grey cylinder stands further back.",
+    "to your left": "A round green bush grows in a brown clay pot, filling much of the middle of the picture. A dark brown wall is on the left, and a tan wall stands behind the pot. Above the wall, snowy evergreen trees and bare shrubs show against a pale grey sky."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "Close up, the ground is mostly empty white snow. A dark tree trunk and a pale birch trunk are at the top left. Two snowy green bushes sit on the ground, and a ring of brown sticks lies at the right edge. A grey patch of shadowed ground is at the left edge."
+      "text": "Mostly snow fills this picture, with a few small green bushes topped with white. A brown tree trunk stands at the top left, and some thin reddish sticks poke out of the snow. A small pale flat shape lies on the snow near the middle."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "Mostly flat white snow fills the picture. A grey stand with two posts sits at the upper left, next to a snowy green bush. Another snowy green bush is on the hill in the middle, and bare brown trunks stand at the top. A tiny grey bump lies near the centre, and a few snowflakes are falling."
+      "text": "Mostly snow covers the ground, with a few small green bushes poking through. A grey raised planter with a flat top sits at the left edge, and grey tree trunks stand at the top. A small pale bump lies on the snow near the middle."
     }
   ]
 }

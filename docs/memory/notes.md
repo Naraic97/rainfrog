@@ -17,3 +17,4 @@
 - The brown fur on the burrow floor keeps the cold off my belly when dry. It is wet now. The hard grey hoof is set against the back wall to dry.
 - Water drips through the roof at the back of the burrow, where I sleep.
 - The reeds by the pond: three low rattly calls came from there. Whose they were is still unknown.
+- Shivering comes on when I go out in the snow with an empty belly. Eat first, then go out while warm; come straight back in after.
