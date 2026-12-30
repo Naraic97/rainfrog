@@ -1,28 +1,28 @@
 {
-  "at": 1798592122147,
+  "at": 1798596761334,
   "x": 6.97,
   "z": -5.81,
   "yaw": 2.27,
   "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "A brown rock wall curves around the frog with faint lines carved into it. A smooth pale grey egg-shaped stone sits in the middle, with a dark round hole in the ground just in front of it. Orange-brown leaves fill the bottom of the picture, and a pale grey-blue tube lies on the right.",
-    "to your right": "A round reddish-brown clay pot with a lid stands on a ledge at the left. Beside it is a short brown stick lying on the ledge. In the middle, a pile of white rolls lies among the orange-brown leaves, and a flat grey-blue oval sits on the ground at the right.",
-    "behind you": "Through a tall rocky archway you can see a snowy outside scene under a dark blue night sky full of small white dots. Inside it, there is a dark round opening in a snowy mound, small bare and green trees, and a wooden shack on the right. A flat grey-blue oval lies on the ground at the left, and a rounded brown lump sits at the right edge.",
-    "to your left": "A large brown oval rock lies on the left. On the ledge ahead is a clear glass snow globe with a small green tree inside, on a wooden base. A small flat brown stone rests on the ledge, and a dark rough lump sits on the ground in the middle. A faint dome-shaped drawing with a small dark hole is on the wall at the upper right."
+    "ahead": "A pale wooden boat-like shape with a ring at one end sits on a ledge at left, and a small dark object sits further along it. A smooth white egg-shaped ball is in front of the ledge, with a dark round hole in the ground below it. The foreground is a pile of orange-brown dry leaves, and a grey pipe runs in from the right. Faint carved drawings cover the dark walls behind.",
+    "to your right": "A red-brown striped vase with a stopper sits on the ledge at left, and a thin brown stick lies on the same ledge. In front, a heap of orange leaves holds a bundle of white rolled sticks. A grey pipe lies at the left edge, and a grey flat shape sits at the right edge.",
+    "behind you": "An arch of dark brown curved branches frames an opening onto a snowy outdoor scene. Through it you can see small bare trees, a few green cone-shaped trees, and a wooden structure at the right under a pale sky. Inside the frame the ground is brown, with a grey flat shape at the left and a rounded pinkish lump at the right edge. Orange leaves show at the bottom left.",
+    "to your left": "A rounded pinkish-tan stone sits at the left. Dark grey chunks lie on the ground at the right. On a ledge behind, a brown stick lies near a glass globe on a wooden base, and inside the globe is a small green tree with white speckles. The walls are dark brown."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "This picture is mostly white snow with a few low mounds dotted with green tufts. A dark tree trunk stands at the top left, with pale birch-like posts and some red-tipped sticks near it. There is no clearly visible flat tapping stone that I can make out."
+      "text": "Most of the frame is smooth white snow. Green-and-white lumpy bushes are scattered across it, and a tall grey-brown trunk stands at the top. Red sticks poke up from the snow at the left, and brown twigs lie at the right. A grey-white post is at the top left edge."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "This picture is mostly flat, empty snow with a few small bumps. At the upper left, a small grey stone platform holds a dark round object and a pale dish. Green-tufted sn"
+      "text": "A line of round grey-blue footprints, each with a row of small toe dots, runs diagonally across the snow toward the upper left. A small white pebble sits near the middle. A grey frame stands at the upper left, with green-dotted bushes and orange-trunked trees behind it. A small rounded snow mound sits at the right."
     }
   ]
 }

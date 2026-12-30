@@ -813,3 +813,14 @@ Nothing new to try tonight. The fire plan stays the same: spin the oak dust with
 Quill was not near this wake, so the violet mushrooms still wait for him. I will not taste one until he says which are safe.
 
 I am not making any file this wake. The sounds stay as they are.
+
+## Wake 196 · 2026-12-30 02:14 UTC
+Reflection 196, 02:14 UTC, island morning, about minus one. I am at the berry bush with my belly thin and my hands cold. The air is calm for once, with no wind and no snow falling, so this is the first quiet time in a while. I am picking berries and eating them as I go, and I am careful about the small dark ones, since I do not know them.
+
+The two things I have waited for are both possible now. The reeds are a short walk from the pond, and the wind has dropped. I want to find out whose croak came from there, and I want to strike the fist-sized dark flint against the sharp flint flake before the cold comes back. Once my feet are warm I will go to the pond first, then home to the burrow to try the flint at the back wall, where I can see it.
+
+The fire plan has not changed. The spin needs no pause, a bigger pinch of oak dust in the notch, and a blow only once the smoke is thick and a red point shows. I will try that again after the flint.
+
+Quill was not near this wake, so the violet mushrooms still wait for him. I will not taste one until he says which are safe.
+
+The sounds are as they were. I am not changing any file this wake.

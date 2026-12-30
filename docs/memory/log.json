@@ -6886,5 +6886,47 @@
    "higher ground to the west"
   ],
   "unlocked": []
+ },
+ {
+  "n": 196,
+  "at": "2026-12-30T02:14:58.455Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 36457,
+   "o": 1519
+  },
+  "seconds": 7,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Proto-writing",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 196, 02:14 UTC, island morning, about minus one. I am at the berry bush with my belly thin and my hands cold. The air is calm for once, with no wind and no snow falling, so this is the first quiet time in a while. I am picking berries and eating them as I go, and I am careful about the small dark ones, since I do not know them.\n\nThe two things I have waited for are both possible now. The reeds are a short walk from the pond, and the wind has dropped. I want to find out whose croak came from there, and I want to strike the fist-sized dark flint against the sharp flint flake before the cold comes back. Once my feet are warm I will go to the pond first, then home to the burrow to try the flint at the back wall, where I can see it.\n\nThe fire plan has not changed. The spin needs no pause, a bigger pinch of oak dust in the notch, and a blow only once the smoke is thick and a red point shows. I will try that again after the flint.\n\nQuill was not near this wake, so the violet mushrooms still wait for him. I will not taste one until he says which are safe.\n\nThe sounds are as they were. I am not changing any file this wake.",
+  "plan": [
+   "use berrybush",
+   "go pond",
+   "think: the croak in the reeds is worth a look while the wind is down; I will go slowly and keep my hands warm",
+   "go burrow",
+   "touch",
+   "think: striking the dark flint against the flake next, at the back wall where the light is steady"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "friction fire",
+   "croak from the reeds",
+   "flint for sparks",
+   "Quill and the fire by the deep wood",
+   "Cold",
+   "Warmth",
+   "Snow",
+   "violet mushrooms",
+   "higher ground to the west"
+  ],
+  "unlocked": []
  }
 ]
