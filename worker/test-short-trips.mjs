@@ -15,7 +15,7 @@ test('a warm frog can distinguish a quick trip from a long exposure in the recor
   const lines = shortTripLines(home, m, now).join(' ');
   assert.match(lines, /hand mirror: about \d+ seconds/);
   assert.match(lines, /not a possession you can pick up/);
-  assert.match(lines, /roughly 7 minutes/);
+  assert.match(lines, /roughly 11 minutes before you begin to shiver/);
   assert.match(lines, /storm or difficult ground/);
   assert.doesNotMatch(shortTripLines({ ...home, abilities: [] }, m, now).join(' '), /hand mirror/);
 });

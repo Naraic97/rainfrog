@@ -56,6 +56,9 @@ export function interruptedShown(m, r, now) {
 // Nothing he decided on goes without a word: it stays with him to come back to (above), it is told in the diary, and he may think again soon.
 const KEEP_EVENTS = 1000, MIN = 60_000;
 export const same = (a, b) => !!a && !!b && key(a.intent) === key(b.intent);
+// the same go in other words: "lay the loose sticks, a few at a time, on the embers" and "lay the four loose sticks a few at a time on the embers"
+const wordsOf = (r) => new Set((String((r && r.intent) || '').toLowerCase().match(/[a-z]{3,}/g) || []).filter((w) => !/^(?:the|and|for|with|one|two|three|four|five|that|this|then|its?|his|from|into|onto|see|some)$/.test(w)));
+export const alike = (a, b) => { if (same(a, b)) return true; const A = wordsOf(a), B = wordsOf(b), n = [...A].filter((w) => B.has(w)).length; return Math.min(A.size, B.size) >= 3 && n / Math.max(A.size, B.size) >= 0.7; };
 const told = (m, label, text, now) => ({ ...m, events: [...(m.events || []), { t: now, kind: 'later', label: clip(label, 220), text: text || null }].slice(-KEEP_EVENTS) });
 // what he had in hand and has left for something else, or could not start: `why` is what really stood in the way, said to him
 export function letGo(m, reqs, plannedAt, now, why) {

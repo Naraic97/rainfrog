@@ -1300,7 +1300,7 @@ function buildAct(s, intent, cap = Infinity) {
     addDo({ ms: Math.min(16000, Math.max(6000, String(intent.text || '').length * 80)), extra: { use: 'say', doing: 'saying something', text: intent.text || '' } });
   } else {
     const m = Math.min(6, Math.max(1, intent.minutes || 3)); // while he sits he does not think of the next thing, so he never sits long
-    addDo({ ms: m * MIN, extra: { use: 'wait', doing: waitingAt(at) } });
+    addDo({ ms: m * MIN, extra: { use: 'wait', doing: intent.by === 'fire' ? 'sitting close to his fire' : waitingAt(at), ...(intent.face ? { face: intent.face } : {}) } });
   }
 
   // nothing runs into a sleep: cut the activity at the start of the next one

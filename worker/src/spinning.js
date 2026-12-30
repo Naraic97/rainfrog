@@ -41,6 +41,12 @@ export function trueDust(m) {
   return o;
 }
 // on 30 December the glowing bracket that he laid to the fire with two sticks was taken for his dinner and set to roast. He has it again, as it was when he laid it there
+// 30 December, 18:39: what he laid on the fire from inside the burrow was gone and had fed nothing. The fire has it now, if it is still alight, and the diary does not say he never got to it. Once
+const FED = 1798655955708;
+export function fedLate(m) {
+  if (m.fedLate1 || !(m.tries || []).some((t) => t && t.t === FED)) return m; const f = (m.fires || []).find((x) => x.id === 'f7' && !x.buried && (x.state === 'flames' || x.state === 'embers')), wrong = (e) => e.kind === 'later' && (e.t === FED || /^did not get to it yet: guess:/.test(e.label || ''));
+  return { ...m, fedLate1: 1, ...(f ? { fires: m.fires.map((x) => (x === f ? { ...x, state: 'flames', fuel: Math.round(((x.fuel || 0) + 1) * 1000) / 1000 } : x)) } : {}), ...(m.events ? { events: m.events.filter((e) => !wrong(e)) } : {}), ...(m.interruptedTries ? { interruptedTries: m.interruptedTries.filter((x) => !/^guess:|loose sticks/i.test(x.text || '')) } : {}) };
+}
 export function notDinner(m) {
   if (m.notDinner1) return m; const b = (m.baking || []).find((x) => x.item && x.heat === 'cooked' && WOODY(x.item)), un = (i) => (/\b(?:cooked|burnt|black\w*)\b.*\bbracket\b/i.test(i.name || '') ? { ...i, cooked: undefined, wet: 14, name: 'a piece of dried bracket fungus', note: 'A tough, dry fungus that once grew on the side of a tree. It is black and scorched along one edge. A gift from Quill.', traits: undefined, model: undefined } : i);
   return { ...m, notDinner1: 1, ...(b ? { baking: m.baking.filter((x) => x !== b), pack: [...(m.pack || []), b.item] } : {}), ...((m.pack || []).some((i) => un(i) !== i) ? { pack: m.pack.map(un) } : {}), ...((m.out || []).some((i) => un(i) !== i) ? { out: m.out.map(un) } : {}) };

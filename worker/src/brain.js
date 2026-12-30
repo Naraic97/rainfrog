@@ -95,7 +95,7 @@ import { unfinishedLines } from './unfinished.js';
 import { asItIs, waitIsOver } from './weatherwas.js';
 import { isStore, storesIn, inStore, storeOf, storeSpot, underThings, namedStore, HOLDS as IN_STORE } from './stores.js';
 import { staleBow } from './bowdry.js';
-import { rememberInterrupted, interruptedReminder, interruptedLine, interruptedShown, letGo, heldFor, thinkAgain, thoughtAgain, wantsThought, onlyRest, tooCold, same as sameGo } from './interrupted.js';
+import { rememberInterrupted, interruptedReminder, interruptedLine, interruptedShown, letGo, heldFor, thinkAgain, thoughtAgain, wantsThought, onlyRest, tooCold, same as sameGo, alike } from './interrupted.js';
 import { doorSpeech } from './guest.js';
 import { withReasons, gotThere, errandLines, againLines, quillChanged } from './errand.js';
 import * as projects from './projects.js';
@@ -1725,10 +1725,10 @@ const TOO_BIG = /\b(heap|big|large|huge|heavy|shelter|roof|boulder|slab|log)\b/i
 function whereTo(sim, m, req0, now) {
   const req = trial.byName(m, req0), here = life.pose(sim, now), far = trial.targetsOf(req, m.creations || [], life.knownPlaces(sim)).find((t) => t.x !== undefined), P = life.PLACES.workshop, shelved = trial.fromShelf(m, req).length > 0, away = shelved && Math.hypot(here.x - P.x, here.z - P.z) > 4;
   const go = (pend, steps) => ({ pend: { req, at: now, ...pend }, steps });
-  const onto = (req.on || []).join(' '), old = fire.OLD_FIRE.test(onto) || fire.OLD_FIRE.test(req.intent), hearth = (!far && fire.FIREISH.test(onto)) || (old && (!far || far.type === 'place')) ? fire.meant(m, here, `${onto} ${old ? req.intent : ''}`) : null;
+  const onto = (req.on || []).join(' '), old = fire.OLD_FIRE.test(onto) || fire.OLD_FIRE.test(req.intent), hearth = (!far && fire.FIREISH.test(onto)) || (old && (!far || far.type === 'place')) ? fire.meant(m, here, `${onto} ${old ? req.intent : ''}`) : far ? null : fire.feedsFar(m, req, here);
   if (hearth) {
     const f = hearth, d = Math.hypot(here.x - f.x, here.z - f.z) || 1, at = { x: Math.round((f.x + (here.x - f.x) / d * 1.4) * 100) / 100, z: Math.round((f.z + (here.z - f.z) / d * 1.4) * 100) / 100 };
-    return go({ spot: 'the fire', x: at.x, z: at.z, place: nearestPlaceId(f.x, f.z) }, [{ a: 'work', x: at.x, z: at.z, minutes: 6, doing: 'crouched by the fire' }]);
+    return go({ spot: 'the fire', x: at.x, z: at.z, place: nearestPlaceId(f.x, f.z) }, [{ a: 'work', x: at.x, z: at.z, face: { x: f.x, z: f.z }, minutes: 6, doing: 'crouched by the fire' }]);
   }
   if (nettles.picking(req, req.ids.map((id) => (m.pack || []).find((i) => i.id === id)).filter(Boolean)) && !nettles.atPatch(here, 0.8) && !life.ashore(here)) { const at = nettles.standBy(here); return go({ spot: 'the tall toothed plants', x: at.x, z: at.z, place: 'log' }, [{ a: 'work', x: at.x, z: at.z, face: at.face, minutes: 4, doing: 'bent over the tall toothed plants' }]); }
   if (leaves.wants(req, req.ids.map((id) => (m.pack || []).find((i) => i.id === id) || trial.lying(m, id) || trial.onShelf(m, id)).filter(Boolean), now) && !life.ashore(here)) { const at = leaves.standBy(m, here); if (at) return go({ spot: 'the dead leaves under a tree', x: at.x, z: at.z, place: nearestPlaceId(at.x, at.z) }, [{ a: 'work', x: at.x, z: at.z, face: at.face, minutes: 4, doing: 'bent over the dead leaves under a tree' }]); }
@@ -2413,7 +2413,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
     const m0 = { ...m, pack, creations, out, ...((shelfed || btn.workshop) ? { workshop: shelfed || btn.workshop } : {}) }, off = crossing.overThere(next, m0, trial.byName(m0, r.try), now), can = off ? { error: off } : trial.canTry(m0, trial.byName(m0, r.try), now);
     const w0 = shelfed || btn.workshop || m.workshop, mt = { ...m, pack, creations, out, ...(w0 ? { workshop: w0 } : {}) };
     const here = life.pose(next, now), aim = can.error ? null : aimTry(next, mt, r.try, now), lack = aim && quiet.notHere(next, mt, aim, now, r.intents);
-    const others = [...(pendingTry && !sameGo(pendingTry.req, r.try) ? [pendingTry.req] : []), ...tryNext.filter((x) => !sameGo(x, r.try) && !(r.tries || []).some((y) => sameGo(x, y)))];
+    const others = [...(pendingTry ? [pendingTry.req] : []), ...tryNext].filter((x) => !alike(x, r.try) && !(r.tries || []).some((y) => alike(x, y))); // the same go in other words is not one he never got to
     const begun = !can.error && !lack; if (begun) { // the newest word stands. What he had in hand before it he comes back to, or not, as he likes
       if (others.length) { const e0 = m.events; m = letGo({ ...m, events }, others, pendingTry ? pendingTry.at : tryNextAt, now, null); events = m.events; m = { ...m, events: e0, rethinkAt: 0 }; }
       pendingTry = pendingTry && sameGo(pendingTry.req, r.try) ? pendingTry : null; tryNext = (r.tries || []).slice(1); tryNextAt = now;

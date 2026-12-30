@@ -79,10 +79,13 @@ export function spotFor(sim, m, said, now) {
   if (thing) { if (!thing.gap) return done(thing, thing.name, { place: thing.place }); const d = near(thing, from) || 1; return done({ x: thing.x + ((from.x - thing.x) / d) * thing.gap, z: thing.z + ((from.z - thing.z) / d) * thing.gap }, thing.name, { ...(thing.tree ? { tree: thing.tree } : {}), face: { x: r2(thing.x), z: r2(thing.z) } }); }
   return null;
 }
+// "stay in: sitting close to the fire", and the fire burns out at the door: he goes and sits by it. If he says he keeps out of the wind, or in his burrow, he stays in
+const BY_FIRE = /\b(?:sit\w*|stay\w*|rest\w*|warm\w*|keep\w*|crouch\w*)\b[^.;]{0,40}\b(?:close to|near|beside|by|next to|at|in front of)\b(?: \w+){0,3} (?:fire|embers|flames?|coals)\b/i, INDOORS = /\b(?:out of the (?:wind|snow|cold|weather)|burrow|mouth|indoors|inside|at home|bed|back wall)\b/i;
 // the steps he wrote, with the walks in them turned into spots. One that ends at a named place is a plain walk to that place, and what cannot be placed is said
 export function placed(sim, m, steps, now) {
   const problems = [], out = [];
   for (const s of steps || []) {
+    if (s.a === 'stay' && BY_FIRE.test(s.said || '') && !INDOORS.test(s.said)) { const o = fireApproaches(sim, m, now).find(({ fire }) => !life.inHome(fire)); if (o) { const face = { x: o.fire.x, z: o.fire.z }; out.push({ a: 'walk', to: 'the fire', x: o.spot.x, z: o.spot.z, by: 'the fire', face }, { a: 'wait', by: 'fire', face, minutes: 8 }); continue; } }
     if (s.a !== 'walk' || Number.isFinite(s.x)) { out.push(s); continue; } const p = spotFor(sim, m, s.to, now);
     if (!p) problems.push(`walk: you could not tell where "${String(s.to).slice(0, 40)}" would be. A direction, or something that stands there, would say it`); else if (p.place) out.push({ a: 'go', place: p.place }); else if (!p.here) out.push({ a: 'walk', to: s.to, x: p.x, z: p.z, by: p.name, ...(p.face ? { face: p.face } : {}) });
   }

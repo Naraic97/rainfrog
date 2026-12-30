@@ -88,7 +88,7 @@ export function coldWindow(sim, m, now) {
   const aim = clamp((f + 4) * 6.25), reserve = life.SHIVERS + 8;
   if (aim >= reserve) return null;
   const minutesTo = (threshold) => m.warm <= threshold ? 0 : aim >= threshold ? Infinity : (60 / (1.5 * bitter(aim) * coldKeeps(m))) * Math.log((m.warm - aim) / (threshold - aim));
-  return { minutes: minutesTo(life.SHIVERS), reserveMinutes: minutesTo(reserve) };
+  return { minutes: minutesTo(life.SHIVERS), reserveMinutes: minutesTo(reserve), numbMinutes: minutesTo(life.NUMB) };
 }
 
 const timeWords = (seconds) => seconds < 60 ? `about ${Math.max(5, Math.ceil(seconds / 5) * 5)} seconds` : `about ${Math.ceil(seconds / 60)} minutes`;
@@ -100,7 +100,7 @@ export function shortTripLines(sim, m, now) {
   }
   const window = coldWindow(sim, m, now);
   if (!life.inHome(p) || !window) return out;
-  if (window.reserveMinutes < 1) {
+  if (window.minutes < 2) {
     out.push('At your present warmth you have little warmth to spare for going out. If a useful errand must wait, you can keep it in mind and reconsider when you are warmer or the weather eases.');
     return out;
   }
@@ -119,9 +119,10 @@ export function shortTripLines(sim, m, now) {
       const seconds = roundTripSeconds(sim, p, i);
       return seconds == null ? [] : [`${i.name} [${i.id}]: ${timeWords(seconds + 24)} to fetch and bring back`];
     });
-  const time = Math.floor(window.reserveMinutes);
-  out.push(`At today's cold${life.windWord(sim.weather) ? ' and wind' : ', with hardly any wind'}, you have roughly ${time} minute${time === 1 ? '' : 's'} outside before your spare warmth is used up, if you stay out in the open. That is a rough guide, not a promise; wet feet, a storm or difficult ground can change things. A short trip to bring something useful back is different from staying out there for a long while. You do not need to be perfectly warm to do something worthwhile, and you can come back inside to warm yourself afterwards.`);
-  if (trips.length) out.push('Rough walking time from here to a familiar spot and back into the burrow, before any time spent there: ' + trips.join('; ') + '.');
+  // what really happens to him, and when: he was told of the end of a margin (three minutes) as if it were the end of his warmth, and stayed in from a walk of two minutes there and back
+  const time = Math.floor(window.minutes), numb = Math.floor(window.numbMinutes), door = (m.fires || []).some((f) => alight(f) && near(f, life.HOME) < 5);
+  out.push(`At today's cold${life.windWord(sim.weather) ? ' and wind' : ', with hardly any wind'}, you could be out in the open for roughly ${time} minutes before you begin to shiver${Number.isFinite(numb) && numb > time ? `, and roughly ${numb} before your hands go numb` : ''}. Shivering is unpleasant and tires you, and it goes again when you are warm. That is a rough guide, not a promise; wet feet, a storm or difficult ground can change things. A short trip to bring something useful back is different from staying out there for a long while. You do not need to be perfectly warm to do something worthwhile, and you can come back inside to warm yourself afterwards.${door ? ' Your fire is by the door, and its warmth is there when you come back.' : ''}`);
+  if (trips.length) out.push('Rough walking time for the whole way, there and back again into the burrow, before any time spent there: ' + trips.join('; ') + '.');
   if (items.length) out.push('A few of your things outside, including a little time to pick them up: ' + items.join('; ') + '.');
   return out;
 }

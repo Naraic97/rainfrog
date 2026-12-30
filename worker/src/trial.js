@@ -51,7 +51,7 @@ export const ISLAND_LIFE = {
 // "p1, p3 | to see if ..." or "p1, the pond | to see if ..." -> { ids, intent, on }. `on` is whatever is not a pack id: something he made,
 // a place, or a thing that is simply there (a tree, the reeds, the ground).
 // up to three goes, one after another, each on a line of its own
-export const parseTries = (section) => String(section || '').split('\n').map((l) => l.replace(/^\s*(?:[-*•]|\d[.)])\s+/, '')).filter((l) => l.trim()).slice(0, 3).map(parseTry).filter(Boolean);
+export const parseTries = (section) => String(section || '').split('\n').map((l) => l.replace(/^\s*(?:[-*•]|\d[.)])\s+/, '')).filter((l) => l.trim()).reduce((a, l) => (a.length && GUESS.test(l) ? [...a.slice(0, -1), `${a.at(-1)} | ${l}`] : [...a, l]), []).slice(0, 3).map(parseTry).filter(Boolean);
 export const onShelf = (m, id) => ((m.workshop && m.workshop.items) || []).find((i) => i.id === id && (i.where === 'bench' || i.where === 'shelf') && !i.button) || null;
 // what lies out on the island, his or not, is there to be picked up and used where it is
 export const lying = (m, id) => (m.out || []).find((i) => i.id === id && Number.isFinite(i.x)) || null;
