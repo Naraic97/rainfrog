@@ -34,6 +34,10 @@ test('a red point with dry bracket fungus by it goes on glowing in that, and can
   let r; for (let i = 0; i < 200 && !(r && r.edit.p6); i++) r = F.work(m, sim, { intent: say, ids: [] }, items, [], b, T); assert.ok(r.edit.p6.ember > T); assert.match(r.fact, /red edge crept into that/); assert.ok(!r.lit);
   const next = F.work(m, sim, { intent: 'blow on the glowing fungus with the shavings against it', ids: [] }, [{ ...fungus, ...r.edit.p6 }, { id: 'p9', name: 'pale wood shavings', wood: 'willow', wet: 12 }], [], b, T + 60_000, () => 0); assert.ok(next.lit);
 });
+test('the soft inside of the hoof takes the glow too, when he spins in it and it is dry', () => {
+  const [stick, , hoof, , bow] = kit(16), m = { rubs: 40, flames: Array(5).fill({}), fires: [], creations: [], out: [], tries: [] }, sim = { ...life.initialState(T), t: T, pos: b, weather: snow }, go = (h) => { for (let i = 0; i < 300; i++) { const r = F.work(m, sim, { intent: 'spin the pale stick in the soft brown inside of the hoof with the strung bow, to get a red point', ids: [] }, [stick, h, bow], [], b, T); if (/red point/.test(r.fact)) return r; } return null; };
+  const r = go(hoof); assert.ok(r.edit.p3.ember > T); assert.match(r.fact, /soft brown inside of the hoof, and a red edge/); assert.ok(!r.lit); assert.ok(!go({ ...hoof, wet: 60 })?.edit?.p3);
+});
 test('what stopped him is told as it was, the replay has him spin in the hoof, and a word from a talk is no skill', () => {
   assert.match(stopped({ notch: true, by: 'fresh wood shavings' }), /stop for breath.*shavings were still pale and dry/); assert.equal(Fl.howFar(`It smoked. ${stopped({ notch: true, by: 'fresh wood shavings' })}`), 2);
   const o = trueDust({ tries: [{ t: 1, what: 'It smoked. He had only a pinch of dust there when he stopped, and it stopped smoking as soon as the wood did.' }], events: [{ t: 1, kind: 'x' }] }); assert.doesNotMatch(o.tries[0].what, /pinch/); assert.equal(trueDust(o), o);
