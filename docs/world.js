@@ -143,12 +143,37 @@ const view = { yaw: 0.45, pitch: 0.34, dist: 10.5 }; let round = 0, rounded = 0;
 let touched = false, heldUsed = 0; // when he last worked at the thing he has out
 let drag = null, steered = false, seen = null; // steered: somebody is steering in under the trees. seen: how the view was last drawn
 // he takes the view over from just where it is, so that it does not jump
+let overhead = false, mapScale = 1, mapX = 0, mapZ = 0;
+const mapToggle = document.getElementById('overview');
+function switchView(on) {
+  overhead = on;
+  mapScale = 1; mapX = mapZ = 0;
+  document.body.classList.toggle('overhead',on);
+  mapToggle.setAttribute('aria-pressed',String(on));
+  mapToggle.textContent = on ? 'Back' : 'Zoom';
+  mapToggle.title = on ? 'Back to Mizzle' : 'See the whole island';
+  if (!on) { camera.far = 100; camera.updateProjectionMatrix(); }
+}
+mapToggle?.addEventListener('click',()=>switchView(!overhead));
+window.addEventListener('keydown',e=>{ if (e.key==='Escape' && overhead) switchView(false); });
+function mapZoom(factor) {
+  mapScale = clamp(mapScale*factor,1,6);
+  if (mapScale===1) mapX = mapZ = 0;
+}
+document.getElementById('closer')?.addEventListener('click',()=>mapZoom(1.35));
+document.getElementById('farther')?.addEventListener('click',()=>mapZoom(1/1.35));
 function takeHold() { touched = true; if (!steered && seen && seen.under > 0.02) { steered = true; view.pitch = seen.pitch; view.dist = seen.dist / seen.by; } }
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; touched = true; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', (e) => {
   if (!drag) return;
+  if (overhead) {
+    const unit = life.LAND.r*2.35 / (Math.min(innerWidth,innerHeight)*mapScale);
+    mapX = clamp(mapX-(e.clientX-drag.x)*unit,-life.LAND.r,life.LAND.r);
+    mapZ = clamp(mapZ-(e.clientY-drag.y)*unit,-life.LAND.r,life.LAND.r);
+    drag = {x:e.clientX,y:e.clientY}; return;
+  }
   if (e.clientX !== drag.x || e.clientY !== drag.y) takeHold();
   view.yaw -= (e.clientX - drag.x) * 0.008;
   view.pitch = clamp(view.pitch + (e.clientY - drag.y) * 0.006, 0.04, 1.25);
@@ -157,7 +182,7 @@ canvas.addEventListener('pointermove', (e) => {
 const release = () => { drag = null; };
 canvas.addEventListener('pointerup', release);
 canvas.addEventListener('pointercancel', release);
-canvas.addEventListener('wheel', (e) => { takeHold(); view.dist = clamp(view.dist + e.deltaY * 0.008, 4, 32 / Math.min(1, zoom)); e.preventDefault(); }, { passive: false });
+canvas.addEventListener('wheel', (e) => { if (overhead) { e.preventDefault(); mapZoom(Math.exp(-e.deltaY*0.002)); return; } takeHold(); view.dist = clamp(view.dist + e.deltaY * 0.008, 4, 32 / Math.min(1, zoom)); e.preventDefault(); }, { passive: false });
 
 function resize() {
   const w = window.innerWidth;
@@ -496,6 +521,14 @@ renderer.setAnimationLoop(() => {
   camera.position.set(cx, Math.max(camTarget.y - 0.2 + dist * Math.sin(pitch), heightAt(cx, cz) + 0.7), cz);
   forest.keepOut(camera, camTarget, dt, steered && camera.position.y > camTarget.y + 8.5);
   camera.lookAt(camTarget.x, camTarget.y - 0.25, camTarget.z); { const l = seeing.lean(t); if (l) camera.rotateZ(l); } pointing.lift(dt);
+  if (overhead && !shot) {
+    const centre = life.LAND, span = centre.r * 1.18 / Math.min(1,aspect);
+    const altitude = span / (Math.tan(camera.fov*Math.PI/360)*mapScale);
+    if (camera.far < altitude + 100) { camera.far = altitude+150; camera.updateProjectionMatrix(); }
+    camera.position.set(centre.x+mapX,altitude,centre.z+mapZ+0.01);
+    camera.lookAt(centre.x+mapX,0,centre.z+mapZ);
+    scene.fog.near = altitude+25; scene.fog.far = altitude+85;
+  }
   if (shot) {
     // a view from his eyes, a close look at something, or the whole island from above
     if (shot.kind === 'eye') {
