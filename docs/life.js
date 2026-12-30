@@ -4,7 +4,7 @@
 // This file is read-only for the frog (it is the rules of the world, not part of the world).
 
 import { STANDING } from './standing.js?v=20261221zzzzzzzzzzzzt';
-import { wide, narrow, K, LAND, inland, seaward } from './widen.js?v=20261221zzzzzzzzzzzzt';
+import { wide, narrow, K, LAND, inland, seaward, wetGround } from './widen.js?v=20261221zzzzzzzzzzzzt';
 export { LAND, inland, seaward };
 export const MIN = 60000;
 export const HOUR = 3600000;
@@ -564,9 +564,16 @@ export const guestIn = (s, t) => guestAt(((s && s.qctx) || {}).doing, t);
 export function quillAt(t, seed = 1337, ctx = {}) {
   const G = guestAt(ctx.doing, t); if (G) return G;
   const q = onBank(quillSpot(t, seed, ctx)); if (q.doing === 'swim') return q; const k = `${q.x},${q.z}`; let s = QUILL_AT.get(k);
-  if (!s) { const c = slimSpot({ x: q.x, z: q.z }); if (QUILL_AT.size > 200) QUILL_AT.clear(); QUILL_AT.set(k, s = { x: c.x, z: c.z }); } return s.x === q.x && s.z === q.z ? q : { ...q, x: s.x, z: s.z };
+  if (!s) { const c = dryBy(slimSpot({ x: q.x, z: q.z })); if (QUILL_AT.size > 200) QUILL_AT.clear(); QUILL_AT.set(k, s = { x: c.x, z: c.z }); } return s.x === q.x && s.z === q.z ? q : { ...q, x: s.x, z: s.z };
 }
 const QUILL_AT = new Map();
+// He does not stand about in water either: not in the bed of the stream or a brook, a marsh pool, the lake or the sea
+const inWet = (x, z) => inland(x, z) < 1.6 || wetGround(x, z);
+function dryBy(p) {
+  if (ashore(p) || inHome(p) || !inWet(p.x, p.z)) return p;
+  for (let r = 0.3; r < 7; r += 0.3) for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, q = { x: p.x + Math.cos(a) * r, z: p.z + Math.sin(a) * r }; if (inWet(q.x, q.z) || inHome(q) || inCafe(q, 0)) continue; const c = slimSpot(q); if (Math.hypot(c.x - q.x, c.z - q.z) < 0.05) return q; }
+  return p;
+}
 function quillSpot(t, seed = 1337, ctx = {}) {
   const v = visitorAt(t, seed);
   const C = callAt(ctx.doing, t);
@@ -581,7 +588,7 @@ function quillSpot(t, seed = 1337, ctx = {}) {
   // now and then he sleeps out, at his other place (worker/src/quillcamp.js)
   { const D = ctx.doing; if (D && D.out && Number.isFinite(D.x) && t >= D.start && t < D.end) return { id: `d${D.start}`, x: D.x, z: D.z, mode: 'sleep', label: D.label, visiting: false, asleep: true, doing: D.kind }; }
   // on a long walk he keeps going through the small hours, and noses about from one spot to the next
-  { const D = ctx.doing; if (D && D.kind === 'trip' && quillAway(D, t)) { const leg = Math.floor((t - D.start) / 90_000), a = rnd(seed, leg * 60000, 88) * 6.283, d = leg % 3 ? rnd(seed, leg * 60000, 89) * 1.4 : 0; return { id: `d${D.start}`, x: D.x + Math.cos(a) * d, z: D.z + Math.sin(a) * d, mode: D.mode, label: D.label, visiting: false, asleep: false, doing: 'trip' }; } }
+  { const D = ctx.doing; if (D && D.kind === 'trip' && quillAway(D, t)) { const leg = Math.floor((t - D.start) / 90_000), a = rnd(seed, leg * 60000, 88) * 6.283, d = leg % 3 ? rnd(seed, leg * 60000, 89) * 1.4 : 0, part = Math.floor(leg / 5), b = rnd(seed, part * 60000, 90) * 6.283, far = part ? 1.5 + rnd(seed, part * 60000, 91) * 4 : 0; /* every seven or eight minutes he goes on to another part of it */ return { id: `d${D.start}`, x: D.x + Math.cos(b) * far + Math.cos(a) * d, z: D.z + Math.sin(b) * far + Math.sin(a) * d, mode: D.mode, label: D.label, visiting: false, asleep: false, doing: 'trip' }; } }
   if (hour >= 1 && hour < 5 && !quillAway(ctx.doing, t)) return { id: 'den', x: dx, z: dz, mode: 'sleep', label: 'asleep in his den', visiting: false, asleep: true };
   // something he has chosen to do (worker/src/quillife.js)
   const D = ctx.doing; if (D && D.kind === 'fetch' && D.from && t >= D.start && t < D.end && !fetchBack(D, t)) return { id: `d${D.start}`, x: D.from.x, z: D.from.z, mode: 'forage', label: 'getting something out of his old nest', visiting: false, asleep: false, doing: D.kind };

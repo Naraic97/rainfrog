@@ -2,7 +2,7 @@
 // so everything that sits on the ground agrees about how high the ground is.
 // All of it is worked out on the first drawing of the island, and at the end of the file it is laid out where it is now (widen.js).
 // `drawn` has the same things as they are on that drawing, for whatever is placed on it by dice. (The land over the water is the same on both.)
-import { narrow, moved, inland, K } from './widen.js?v=20261221zzzzzzzzzzzzt';
+import { narrow, moved, inland, K, STREAM_COURSE as COURSE, STREAM_MOUTH, BROOK_COURSES, MARSH_ROUND, LAKE, lakeOut } from './widen.js?v=20261221zzzzzzzzzzzzt';
 import { DRAWN as PLACES, PLACES as NOW, CAFE_DRAWN as CAFE, ISLE, tideAt, PEAK, PEAK_WAY, SHELTERS } from './life.js?v=20261221zzzzzzzzzzzzt';
 
 const POND = { x: 9.2, z: -8.6, r: 3.3 }; // the middle and the radius of the water
@@ -118,7 +118,6 @@ function landAt(x, z, now) {
 // ---------- the stream ----------
 // It rises under the high rocks, comes down behind the shed and goes through the marsh to the sea. Its bed is always there. Whether there is
 // water in it is another matter. Every step of it is a little lower than the last, so water can really run along it.
-const COURSE = [[-17.6, -1.0], [-16.4, 1.6], [-15.3, 4.4], [-15.7, 7.8], [-14.6, 11.2], [-11.0, 13.6], [-7.0, 15.0], [-3.4, 17.0], [-0.6, 19.0], [0.9, 21.6], [1.6, 25.2]];
 const drawnStream = (() => {
   const at = (i) => COURSE[Math.max(0, Math.min(COURSE.length - 1, i))], out = [];
   for (let i = 0; i < COURSE.length - 1; i++) for (let k = 0; k < 9; k++) { const t = k / 9, [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)], f = (j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3); out.push({ x: f(0), z: f(1) }); }
@@ -128,7 +127,7 @@ const drawnStream = (() => {
   return out;
 })();
 // on the land as it is it goes on further, out to where the sea is now
-const longStream = [...drawnStream, ...[[1.8, 26.4], [2.1, 27.6], [2.3, 28.9]].map(([x, z], i) => ({ x, z, y: [-0.45, -0.52, -0.72][i] }))];
+const longStream = [...drawnStream, ...STREAM_MOUTH.map(([x, z], i) => ({ x, z, y: [-0.45, -0.52, -0.72][i] }))];
 // the nearest bit of the stream: how far off it is, and how high its water stands there
 function streamAt(x, z, STREAM = drawnStream) {
   let d2 = Infinity, y = 0, k = 0;
@@ -141,7 +140,7 @@ const built = (PLACES, out) => [['workshop', 2.1, 1.45, 1.15], ['shrine', 0.9, 0
 const BUILT = built(PLACES, out), underBuilding = (x, z, pad = 0, on = BUILT, STREAM = drawnStream) => (x < 5 && z > -4 && streamAt(x, z, STREAM).d < 0.7 + pad) || on.some((b) => { const dx = x - b.x, dz = z - b.z; return b.h === undefined ? Math.hypot(dx, dz) < b.w + pad : Math.abs(dx * b.uz - dz * b.ux) < b.w + pad && Math.abs(dx * b.ux + dz * b.uz) < b.h + pad; });
 export const SEA_Y = -0.42;
 export const seaAt = (t) => SEA_Y - 0.04 + 0.2 * tideAt(t); // how high the sea stands just now
-const MARSH_POOLS = [[-2.6, -1.2, 1.25], [2.4, -1.7, 0.95], [-1.5, 2.1, 1.05], [2.9, 1.5, 1.35], [-4.6, 0.9, 0.8], [0.4, -3.6, 0.8]].map(([x, z, r]) => ({ x: PLACES.marsh.x + x, z: PLACES.marsh.z + z, r }));
+const MARSH_POOLS = MARSH_ROUND.map(([x, z, r]) => ({ x: PLACES.marsh.x + x, z: PLACES.marsh.z + z, r }));
 const inWater = (x, z) => Math.hypot(x - POND.x, z - POND.z) < POND.r - 0.35 && heightAt(x, z) < WATER_Y + 0.05;
 const nearWater = (x, z, m = 1.2) => Math.hypot(x - POND.x, z - POND.z) < POND.r + m;
 // over there: the hole that somebody has dug under the canes, and where there is room to stand
@@ -151,14 +150,14 @@ export const openIsle = (x, z) => { const h = isleHeight(x, z), clear = (p, r) =
 // ---------- out west ----------
 // The land that was not on the first drawing: an open heath behind the high ridge, and below it a lake with a brook running in from the high ground and another running out to the sea.
 // All of this is in the measure of the island as it is.
-export const LAKE = { x: -32.6, z: 15.9, rx: 6.6, rz: 4.6, y: 0.06, deep: 0.95 }, ISLET = { x: -34.6, z: 14.9, r: 1.35 }, HEATH = { x: NOW.heath.x, z: NOW.heath.z, r: 5.6 };
+export { LAKE, lakeOut };
+export const ISLET = { x: -34.6, z: 14.9, r: 1.35 }, HEATH = { x: NOW.heath.x, z: NOW.heath.z, r: 5.6 };
 // how far it is from a spot to the edge of the lake, more or less: under 0 is in the water. The edge has small bays in it
-export const lakeOut = (x, z) => { const dx = (x - LAKE.x) / LAKE.rx, dz = (z - LAKE.z) / LAKE.rz, d = Math.hypot(dx, dz); if (d > 3) return (d - 1) * LAKE.rz; const a = Math.atan2(dz, dx), n = d / (1 + 0.05 * Math.sin(a * 3 + 0.6) + 0.035 * Math.sin(a * 5 + 2)); return (n - 1) * (LAKE.rx * LAKE.rz) / Math.hypot(LAKE.rz * Math.cos(a), LAKE.rx * Math.sin(a)); };
 // the leaning stone on the heath, with a dry hollow under it, and the old alder at the lake with its roots standing over the bank
 export const LEANER = { x: NOW.heath.x - 1.9, z: NOW.heath.z - 1.5, r: 1.1 }, ALDER = { x: NOW.lake.x + 2.3, z: NOW.lake.z - 1.9 };
 // a brook: smooth through the points, each step of it a little lower than the last. [x, z, how high the water stands there]
 const course = (L) => { const at = (i) => L[Math.max(0, Math.min(L.length - 1, i))], out = []; for (let i = 0; i < L.length - 1; i++) for (let k = 0; k < 7; k++) { const t = k / 7, [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)], f = (j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3); out.push({ x: f(0), z: f(1), y: b[2] + (c[2] - b[2]) * t }); } out.push({ x: L.at(-1)[0], z: L.at(-1)[1], y: L.at(-1)[2] }); return out; };
-export const BROOKS = [course([[-35.3, -20.8, 1.3], [-36.2, -16, 1.05], [-35.2, -10.5, 0.85], [-33.7, -4.8, 0.7], [-32.9, -0.66, 0.62], [-33.5, 1.74, 0.46], [-34.6, 4.14, 0.34], [-34.8, 6.78, 0.24], [-33.9, 9.42, 0.14], [-33.7, 12.18, 0.06]]), course([[-30.81, 19.8, 0.05], [-30.17, 21.7, -0.02], [-31.2, 22.9, -0.1], [-30.3, 24.9, -0.2], [-29.2, 27.1, -0.32], [-28.6, 29.3, -0.43], [-28, 31.5, -0.45]]), course([[-26.55, -14.6, 1.95], [-26.3, -13, 1.6], [-25.4, -11.8, 1.15], [-24.8, -11.2, 0.85]])];
+export const BROOKS = BROOK_COURSES.map(course);
 export const brookAt = (x, z) => { let best = { d: 99, y: 0, k: 0, n: 0 }; if (x > -18 || x < -46 || z < -24 || z > 40) return best; BROOKS.forEach((B, n) => { const s = streamAt(x, z, B); if (s.d < best.d) best = { ...s, n }; }); return best; };
 // The high peak in the north-west: bare rock, more than four times as high as the high ridge that runs up to its foot and one narrow way that winds up round it to a small level top.
 export { PEAK, PEAK_WAY };

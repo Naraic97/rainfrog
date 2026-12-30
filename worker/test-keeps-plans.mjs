@@ -133,6 +133,7 @@ test('the fur he says he has under him is under him, and is laid there once', as
   const fur = { id: 'p111', name: 'a tuft of brown fur', x: 7.66, z: -7.67, y: 0.47, place: 'burrow', wet: 10 }, wild = { id: 'w46', name: 'a tuft of soft brown fur', x: 14.7, z: 6.19, place: 'berrybush', wild: true };
   const s = lyingAs('lie', T, 'lying at the back of the burrow with the brown fur under my belly, the cut hand kept still'), m = { ...B.emptyMind(), out: [wild, fur] }, a = pullUnder(s, m, T), it = a.out.find((i) => i.id === 'p111');
   assert.equal(whereIn(it), 'bed'); assert.match(a.events.at(-1).label, /pulled the tuft of brown fur under him/); assert.equal(pullUnder(s, a, T + MIN), a); assert.deepEqual(a.out.find((i) => i.id === 'w46'), wild);
+  assert.equal(whereIn(pullUnder(lyingAs('lie', T, 'lying at the back on the brown fur, away from the drips, resting my left hand'), m, T).out.find((i) => i.id === 'p111')), 'bed'); assert.equal(pullUnder(lyingAs('lie', T, 'lying on the floor at the back'), m, T), m);
   assert.equal(pullUnder(lyingAs('lie', T, 'lying still'), m, T), m); assert.equal(pullUnder(lyingAs('sit', T, 'sitting with the brown fur under my belly'), m, T), m);
   const no = { ...B.emptyMind(), out: [wild] }; assert.equal(pullUnder(s, no, T), no);
 });
