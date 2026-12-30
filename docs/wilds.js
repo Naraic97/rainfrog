@@ -7,7 +7,7 @@ import { wildDice } from './trees.js?v=20261221zzzzzzzzzzzzt';
 import { PLACES as NOW, DRAWN } from './life.js?v=20261221zzzzzzzzzzzzt';
 import { waterDisc, waterMaterial, setTide } from './water.js?v=20261221zzzzzzzzzzzzt';
 import { wide, narrow, moved, K, LAND, inland } from './widen.js?v=20261221zzzzzzzzzzzzt';
-import { drawn, heightAt as groundAt, SEA_Y, seaAt, coastOut, PEAK, peakWay } from './terrain.js?v=20261221zzzzzzzzzzzzt';
+import { underBuilding as beneathRoof, inWater, drawn, heightAt as groundAt, SEA_Y, seaAt, coastOut, PEAK, peakWay } from './terrain.js?v=20261221zzzzzzzzzzzzt';
 import { makeWest, westTint } from './west.js?v=20261221zzzzzzzzzzzzt';
 import { layStones } from './stance.js?v=20261221zzzzzzzzzzzzt';
 import { lieOn, reachOf, givesWay } from './resting.js?v=20261221zzzzzzzzzzzzt';
@@ -170,6 +170,35 @@ export function makeWilds(THREE, scene, sky) {
       for (let k = 0; k < 7; k++) { const b = rand() * 6.283, r = 0.8 + rand() * 0.8, x = x0 + Math.cos(b) * r, z = z0 + Math.sin(b) * r; list.push({ x, y: heightAt(x, z) + 0.02, z, sx: 0.15 + rand() * 0.25, sy: 0.7, sz: 0.12 + rand() * 0.2, ry: rand() * 6, rx: (rand() - 0.5) * 0.4, rz: (rand() - 0.5) * 0.4, c: pick(cs) }); }
     }
     batch(sheet, std(0xffffff, { flatShading: true, roughness: 0.8 }), list); lies('slate', 'ridge', 0.2, 0.2, list);
+  }
+  // Each piece represents one unit of the existing local reserve. Keep its
+  // position stable across updates and leave every other scenery seed alone.
+  {
+    let seed = 78123;
+    const next = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const limb = driftwood(THREE), bark = std(0xffffff);
+    for (const [place, count, inner, outer] of [
+      ['wood',60,1,6], ['log',16,1.3,3.6], ['hill',5,1,3],
+      ['workshop',20,3.4,5.2], ['blackshore',10,0.8,3.2]
+    ]) {
+      const beach = place === 'blackshore', p = NOW[place], pieces = [];
+      const kind = beach ? 'driftwood' : 'sticks';
+      for (let i = 0; i < count * 20 && pieces.length < count; i++) {
+        const a = next() * Math.PI * 2, r = Math.sqrt(inner**2 + next() * (outer**2 - inner**2));
+        const x = p.x + r*Math.cos(a), z = p.z + r*Math.sin(a), y = groundAt(x,z);
+        if (!Number.isFinite(y) || y < SEA_Y + 0.04 || inWater(x,z) || beneathRoof(x,z,0.45) ||
+            pieces.some(t => Math.hypot(x-t.x,z-t.z) < 0.6)) continue;
+        const ry = next()*Math.PI, length = (beach ? 0.9 : 0.52) + next()**2 * 0.94;
+        const dx = Math.cos(ry)*length/2, dz = -Math.sin(ry)*length/2;
+        const ends = [groundAt(x-dx,z-dz), groundAt(x+dx,z+dz)];
+        if (ends.some(h => !Number.isFinite(h) || Math.abs(h-y)>0.22)) continue;
+        const width = length * (beach ? 1.16 : 0.76);
+        pieces.push({x,z,y:y+width*0.045, sx:length, sy:width, sz:width, yx:true, ry,
+          c: beach ? 0xd2bda1 : [0x935938,0x784628,0xb07b4e,0x5d391e][i%4]});
+      }
+      const sorted = nearestLast(place,pieces);
+      thins(batch(limb,bark,sorted,true),place,kind,1,lies(kind,place,0.1,0.12,sorted,1,true,true));
+    }
   }
   makeShore(THREE, batch, std, leafG, stoneG, scene, sky, lies);
   const heap = makeHeap(THREE, batch, std, scene); solids.push(heap.solid); lies('antheap', 'antheap', 0.3, 0.42, [{ ...heap.solid, y: groundAt(heap.solid.x, heap.solid.z) }], 1, false, true);
