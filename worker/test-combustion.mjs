@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as C from './src/coals.js';
+import * as P from './src/combustion.js';
+import * as W from './src/woods.js';
+import * as S from './src/sticks.js';
+import * as F from './src/fire.js';
+import { applyTry } from './src/trial.js';
+import { leavings } from './src/leavings.js';
+import * as life from '../docs/life.js';
+const T=1798558000000, pos=life.clearSpot({x:4,z:9}), sim={...life.initialState(T,1337),t:T,pos,act:null,queue:[],weather:{kind:'overcast',tempC:0}};
+test('legacy charcoal loses a proportional share when split',()=>{const i={id:'p1',name:'seven pieces of charcoal',bits:7}; const j=C.fewer(i,2); assert.equal(j.bits,5); assert.ok(Math.abs(C.coalFuel(j)-5/7*C.coalFuel(i))<.001); assert.equal(C.fewer(j,5),null);});
+test('distinct wood, dampness and charcoal profiles',()=>{const pine=P.profileOf({wood:'pine'},10),oak=P.profileOf({wood:'oak'},10),wet=P.profileOf({wood:'oak'},80),coal=P.profileOf({},0,true); assert.ok(pine.resin>oak.resin&&pine.smoke>oak.smoke&&pine.flame>oak.flame);assert.ok(wet.smoke>oak.smoke&&wet.flame<oak.flame);assert.ok(oak.yield>pine.yield&&coal.glow>oak.glow&&coal.yield===0);assert.ok(P.mixProfiles([[pine,1],[oak,3]]).resin<pine.resin);assert.match(P.materialSay(pine),/sticky drops/);});
+test('active feed uses two charcoal pieces and sends exact scene parameters',()=>{const i={id:'p1',name:'seven pieces of charcoal',bits:7,char:.7,wet:6},f={id:'f1',...pos,state:'flames',fuel:1,last:T,at:T,hot:370},m={fires:[f],pack:[i],out:[],creations:[]};const r=F.work(m,sim,{intent:'put two pieces of charcoal on the fire',on:[]},[i],[],pos,T,()=>.001);assert.ok(r);assert.equal(r.fireFeed.coal,2);assert.ok(!r.lots.includes(i.id));assert.ok(Math.abs(r.fires[0].coalFuel-.2)<.0001);assert.equal(F.coalHeat(r.fires[0]),150);assert.equal(F.coalHeat({...r.fires[0],coalFuel:.01}),8);assert.ok(F.firesPublic({fires:r.fires})[0].combustion);const settled=applyTry(m,{intent:'put two pieces of charcoal on the fire',on:[],sceneEnv:pos},[i],{what:r.fact,usedUp:r.used,worn:[],items:[],changes:[],lots:r.lots,fireFeed:r.fireFeed},T);assert.equal(settled.pack[0].bits,5);assert.ok(Math.abs(settled.pack[0].char-.5)<.001);const sc=settled.tries.at(-1).sc;assert.equal(sc.hearth.coal,2);assert.match(sc.tool.name,/charcoal/);});
+test('recognition requires actually learned properties and keeps original item name',()=>{const item={name:'a grey stick with black buds',wood:'ash'}; let m={}; assert.equal(W.named(m,item),item.name);m=W.learn(m,'ash',['bend'],T,'bent');assert.equal(W.named(m,item),item.name);m=W.learn(m,'ash',['split'],T,'split');assert.match(W.named(m,item),/\(ash\)$/);assert.equal(item.name,'a grey stick with black buds');});
+test('explicitly unlash a recorded tangle without inventing wood or deleting binding',()=>{const t={id:'p1',name:'lashed stick tangle',note:'Three sticks tied with vine and cord',model:{v:3,rope:{as:'tangle',k:'vine',n:3,kinds:['pine','birch','hazel']},parts:[]},wet:12};const r=S.work({intent:'untangle the tangle'},[t],2);assert.equal(r.edit.p1.n,3);assert.deepEqual(r.edit.p1.woods,['pine','birch','hazel']);assert.equal(r.made.length,2);assert.deepEqual(S.work({intent:'untangle the tangle'},[t],0).edit,{});assert.equal(S.work({intent:'burn the tangle'},[t],2),null);});
+test('charcoal as the fuel cannot generate fresh charcoal again',()=>{assert.equal(leavings({burnt:2,charMade:0,fuel:0,state:'embers'}).coal,0); assert.ok(leavings({burnt:2,charMade:2,fuel:0,state:'embers'}).coal>0);});

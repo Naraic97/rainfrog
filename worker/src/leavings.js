@@ -4,13 +4,14 @@
 import { rnd } from '../../docs/life.js';
 import { together } from './pickings.js';
 import { piecesOf, coalCalled } from './coals.js';
+import { fireProfile, mixProfiles, profileOf } from './combustion.js';
 const H = 3600_000, r2 = (v) => Math.round(v * 100) / 100;
 // part of the wood's heat that is still in the charcoal: by weight about 2, 9 and 16 in a hundred, and charcoal gives about 1.75 times the heat of wood for its weight
 const OPEN = 0.035, QUENCHED = 0.15, BURIED = 0.28, GLOWING = 0.12;
 // how: out (burned to the end), wet (the rain, or he put it out), buried (under earth). glow: what part of its red time it had left
 export function leavings(f, how = 'out', glow = 0) {
-  const burnt = f.burnt || 0, still = f.fuel || 0, coals = f.state === 'embers' ? Math.min(4, burnt) * GLOWING * glow : 0;
-  return { coal: r2(OPEN * burnt + coals + still * (how === 'buried' ? BURIED : how === 'wet' ? QUENCHED : OPEN)), ash: how === 'wet' ? 0 : r2(burnt) };
+  const burnt = f.burnt || 0, still = f.fuel || 0, charMade = f.charMade ?? burnt, fresh = still * (f.combustion?.yield ?? 1), coals = f.state === 'embers' ? Math.min(4, charMade) * GLOWING * glow : 0;
+  return { coal: r2(OPEN * charMade + coals + fresh * (how === 'buried' ? BURIED : how === 'wet' ? QUENCHED : OPEN)), ash: how === 'wet' ? 0 : r2(burnt) };
 }
 const BLACK = 'Black, very light, and shaped like the wood it was. It squeaks, and comes off on everything.', GREY = 'Finer than any dust. It is what was left when the wood was gone, and it feels slippery between wet fingers.';
 // about how many pieces of it there will be, before it is cold and they can be counted. wood: all that will have been on it
@@ -33,7 +34,8 @@ export function lieThere(m, f, left, now) {
 // lit again on the same spot: the black wood that lies there burns with the rest, and the new ash falls on the old
 export function burnsAgain(m, f) {
   const on = leftOn(m, f); if (!on.length) return { f, m }; const sum = (of, k) => on.filter((i) => i.of === of).reduce((a, i) => a + (Number(i[k]) || 0), 0), rest = (l) => (l || []).filter((i) => !on.includes(i));
-  return { f: { ...f, fuel: r2((f.fuel || 0) + sum('charcoal', 'char') + sum('sticks', 'burns')), burnt: r2((f.burnt || 0) + sum('ash', 'burnt')) }, m: { ...m, out: rest(m.out), lying: rest(m.lying) } };
+  const c=sum('charcoal','char'), wood=sum('sticks','burns'), combustion=mixProfiles([[fireProfile(f),f.fuel||0],[profileOf({},0,true),c],[profileOf({wood:f.wood}),wood]]);
+  return { f: { ...f, combustion, coalFuel:(f.coalFuel||0)+c, fuel: r2((f.fuel || 0) + c + wood), burnt: r2((f.burnt || 0) + sum('ash', 'burnt')) }, m: { ...m, out: rest(m.out), lying: rest(m.lying) } };
 }
 // a cold fire with nothing on it any more is only ground again. If he set stones round it, those stay, with nothing black inside them
 export function tidied(m, fires, now) {

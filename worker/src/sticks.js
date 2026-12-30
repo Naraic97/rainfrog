@@ -58,6 +58,13 @@ export function fewer(i, k, keep = {}) {
 const UNTIE = /\b(untie|undo|unbind|unwrap|unknot|loosen|take (?:the )?(?:twine|string|cord) off|take (?:it|them|the bundle) apart|cut the (?:twine|string|cord))\b/i, DRAW_OUT = /\b(?:(?:pull|draw|slide|slip|pick|ease|get|work)\w*|take|taking) (?:out )?(?:just )?(one|two|three|a|an|the|some|a few|a couple)\b[^.;]*\b(?:out|from|free|loose|of (?:them|the sticks|the bundle))\b/i;
 const ALL = /\b(all|every|whole|entire|the lot|the bundle|this bundle|everything)\b/i;
 export function work(req, items, space = 1) {
+  const t = items.find(i=>i.model?.rope?.as==='tangle' && Number.isInteger(i.model.rope.n) && i.model.rope.n>=2 && i.model.rope.n<=12);
+  if(t && /\b(?:untie|unlash|unbind|untangle|dismantle|take (?:it|the tangle|the frame) apart)\b/i.test(req.intent||'')) {
+    const r=t.model.rope, woods=Array.isArray(r.kinds)&&r.kinds.length===r.n&&r.kinds.every(k=>TREES[k])?r.kinds:null, wet=Number.isFinite(t.wet)?t.wet:14, cord=/\bcord\b/i.test(t.note||''), vine=r.k==='vine';
+    const made=[...(cord||r.k==='cord'?[{name:'a length of twisted cord',note:'Recovered from the lashing; the old knot left a bend in it.',traits:['bendy','long','light'],wet,model:TWINE_MODEL,kept:{wood:undefined}}]:[]),...(vine?[{name:'a cracked length of vine',note:'Recovered from the binding; cracked at the bend.',traits:['bendy','long'],wet,kept:{wood:undefined}}]:[])];
+    if(space<made.length)return {used:[],edit:{},made:[],fact:'There was nowhere to put the pieces without losing them, so he left the lashing intact.'};
+    return {used:[],edit:{[t.id]:{name:WORDS[r.n]+' loose sticks',n:r.n,loose:true,woods:woods||undefined,wood:woods&&woods.every(k=>k===woods[0])?woods[0]:undefined,note:woods?mixNote(woods):'The sticks lie loose after he undid the lashing.',traits:['stiff','long','burns'],model:model(sticksModel(r.n,false,woods)),asm:undefined,asmWet:undefined,base:undefined,hand:undefined}},made,fact:'He worked the binding loose and lifted the sticks apart, keeping the '+r.n+' sticks'+(made.length?' and the usable binding':'')+'.'};
+  }
   const i = items.find(isLot); if (!i) return null; const said = String(req.intent || ''), n = countOf(i), T = tieOf(i), R = (o) => ({ used: [], edit: {}, made: [], ...o });
   const wet = { wet: Number.isFinite(i.wet) ? i.wet : 14 };
   if (UNTIE.test(said) && tied(i)) {
