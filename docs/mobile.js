@@ -4,7 +4,7 @@
   const root = document.documentElement;
   const nav = document.createElement('nav'); nav.id = 'mnav';
   const toast = document.createElement('div'); toast.id = 'mtoast';
-  const items = [['now','⌂','Now'],['Mind','♡','Mizzle'],['Journey','≡','Journal'],['Made','✧','Made'],['Island','⌖','Island'],['Letters','✉','Post'],['Gifts','♧','Gifts'],['Radio','♫','Radio'],['cafe','☕︎','Cafe']];
+  const items = [['now', '🐸', 'Now'], ['Journey', '🧭', 'Journey'], ['Mind', '💭', 'Mind'], ['Island', '🗺️', 'Island'], ['Radio', '📻', 'Radio'], ['Diary', '📔', 'Diary'], ['Gifts', '🎁', 'Gifts'], ['cafe', '☕', 'Cafe']];
   const btn = {};
   let toastT = 0;
   const say = (t) => { toast.textContent = t; toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('on'), 2200); };
@@ -16,7 +16,7 @@
     let k = 'now';
     if (root.classList.contains('m-cafe')) k = 'cafe';
     else if (journalOpen()) { const on = document.querySelector('#tabs button.on'); k = on ? on.textContent.trim() : 'more'; }
-    for (const [key] of items) btn[key].classList.toggle('on', key === (k === 'Diary' ? 'Journey' : k === 'Quill' ? 'Letters' : k));
+    for (const [key] of items) btn[key].classList.toggle('on', key === k);
     for (const key of ['Radio', 'cafe']) { const e = $(key === 'Radio' ? 'radiobox' : 'cafe'); btn[key].classList.toggle('live', !!e && e.classList.contains('on')); }
   }
   function go(k) {
@@ -35,8 +35,8 @@
     sync();
   }
   for (const [k, icon, label] of items) {
-    const b = document.createElement('button'); b.type = 'button'; if (k === 'Radio' || k === 'cafe') b.className = 'optional';
-    const i = document.createElement('b'); i.setAttribute('aria-hidden','true'); i.textContent = icon;
+    const b = document.createElement('button'); b.type = 'button';
+    const i = document.createElement('b'); i.textContent = icon;
     b.append(i, document.createTextNode(label)); b.addEventListener('click', () => go(k));
     btn[k] = b; nav.append(b);
   }
