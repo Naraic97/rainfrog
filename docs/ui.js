@@ -428,13 +428,13 @@ function showMind() {
 
 
 
-let weatherText = '';
+
 window.addEventListener('frog-mind', (e) => {
   live = e.detail;
   buttonSounds(live); farSounds(live); showNews(live, el);
   // a name it chose live shows straight away
   if (live.name) { nameEl.textContent = live.name; document.title = live.name; }
-  weatherText = live.weather ? weatherSentence(live.weather) || '' : '';
+
   showMind();
   if (panel.classList.contains('open') && !['Made', 'Letters'].includes(TABS[current][0]) && !inUse(view)) show(current);
 });
@@ -504,7 +504,7 @@ window.addEventListener('frog-status', (e) => {
   showNow(s);
   if (live) showMind(); // keeps the "thought 3 min ago" fresh
   document.documentElement.classList.toggle('night', !!s.dark);
-  { const more = ` · feeling ${s.mood} · ${s.part}${weatherText ? ' · ' + weatherText : ''}`; if (doingEl.dataset.was !== s.label + more) { doingEl.dataset.was = s.label + more; doingEl.replaceChildren(el('b', '', s.label), el('span', 'dot', ' · '), el('span', '', more.slice(3))); } }
+  { const more = ` · feeling ${s.mood} · ${s.part}`; if (doingEl.dataset.was !== s.label + more) { doingEl.dataset.was = s.label + more; doingEl.replaceChildren(el('b', '', s.label), el('span', 'dot', ' · '), el('span', '', more.slice(3))); } }
   const low = [];
   for (const n of Object.keys(NEED_ROWS)) {
     const v = Math.max(0, Math.min(100, n === 'warmth' ? (live && live.warm) ?? 70 : n === 'water' ? (live && live.water) ?? 70 : s.needs[n]));
