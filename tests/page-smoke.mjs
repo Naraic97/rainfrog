@@ -32,6 +32,21 @@ try {
     try { const m = await import('./readfx.js'); return typeof m.updateReadFx === 'function' ? 'ok' : 'no export'; } catch (e) { return String(e); }
   });
   if (loaded !== 'ok') errors.push(`readfx.js: ${loaded}`);
+  // Check real hit targets without waiting for several 3D frames on software GL.
+  const tapControl = async selector => {
+    const {x,y} = await page.evaluate(sel => {
+      const node = document.querySelector(sel);
+      const rect = node.getBoundingClientRect();
+      const x = rect.x + rect.width/2, y = rect.y + rect.height/2;
+      const hit = document.elementFromPoint(x,y);
+      if (!rect.width || !rect.height || !node.contains(hit)) throw new Error(JSON.stringify({
+        sel,width:innerWidth,rect,hit:hit?.outerHTML.slice(0,120), body:document.body.className,
+        root:document.documentElement.className, row:getComputedStyle(document.getElementById('rings')).display
+      }));
+      return {x,y};
+    },selector);
+    await page.mouse.click(x,y);
+  };
   // Exercise the controls with the real layout at both sides of the dock breakpoint.
   for (const [width,height] of [[390,844],[320,650],[1366,800]]) {
     await page.setViewportSize({width,height});
@@ -45,18 +60,18 @@ try {
     });
     if (!fit) errors.push('HUD controls do not fit at '+width);
     if (width <= 390 && (await page.locator('#mnav b').allTextContents()).join('') !== '🐸🧭💭🗺️📻📔🎁☕') errors.push('Mobile icons changed');
-    await page.locator('#rings button').first().click({timeout:5000});
+    await tapControl('#rings button');
     if (!await page.locator('#reading').isVisible()) errors.push('Missing need detail');
     await page.keyboard.press('Escape');
-    await page.locator('#overview').click({timeout:5000});
-    await page.locator('#closer').click({timeout:5000});
-    await page.locator('#farther').click({timeout:5000});
-    await page.locator('#overview').click({timeout:5000});
+    await tapControl('#overview');
+    await tapControl('#closer');
+    await tapControl('#farther');
+    await tapControl('#overview');
     if (!await page.locator('#rings').isVisible()) errors.push('Needs missing after zoom');
-    await page.locator('#quiet').click({timeout:5000});
+    await tapControl('#quiet');
     if (await page.locator('#hud').isVisible() || !await page.locator('#restore').isVisible()) errors.push('Hide UI failed at '+width);
     if (width === 320) await page.keyboard.press('Escape');
-    else await page.locator('#restore').click({timeout:5000});
+    else await tapControl('#restore');
     if (!await page.locator('#hud').isVisible()) errors.push('Restore failed at '+width);
   }
   await page.close();
