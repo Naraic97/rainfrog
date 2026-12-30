@@ -2164,8 +2164,8 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   m = feelFor(m, r.dear);
   if (life.atSail(sim)) { for (const k of ['make', 'use', 'takeApart', 'gather', 'strike', 'twist', 'try', 'draw']) r[k] = null; r.tries = []; r.puts = []; r.picks = []; } // out on the water his hands are full
   { const L = lessRadio(r.intents, m, now, !!r.reply && /\b(radio|listen\w*|station|tune)\b/i.test(r.reply)); if (L.cut) { r.intents = L.steps; r.problems.push(`PLAN: ${ENOUGH}`); } }
-  { const W = placedSteps(sim, m, r.intents, now); r.intents = withReasons(sim, W.steps, r.thought, now); r.problems.push(...W.problems); }
-  if (r.intents.length) { r.intents = lookOut(sim, asLook(sim, m, asWatch(sim, m, noIdle(r.intents, `${r.thought || ''} ${r.reply || ''}`, sim, m, now), now), r.thought), `${r.thought || ''} ${r.reply || ''}`).map((s) => asFeel(sim, m, tunes.asPlay(sim, m, s, now))); next.queue = stayWarm(sim, r.intents, maxSteps); }
+  { const W = placedSteps(sim, m, r.intents, now); r.intents = withReasons(sim, asWatch(sim, m, W.steps, now), r.thought, now); r.problems.push(...W.problems); }
+  if (r.intents.length) { r.intents = lookOut(sim, asLook(sim, m, noIdle(r.intents, `${r.thought || ''} ${r.reply || ''}`, sim, m, now), r.thought), `${r.thought || ''} ${r.reply || ''}`).map((s) => asFeel(sim, m, tunes.asPlay(sim, m, s, now))); next.queue = stayWarm(sim, r.intents, maxSteps); }
   if (r.play) { const b = tunes.begin(sim, m, r.play, now); if (b.problem) r.problems.push(b.problem); else { m = b.m; next.queue = [b.step, ...(next.queue || []).filter((s) => s.a !== 'play')].slice(0, 8); } }
   const read = new Set(unseen(m).map((g) => g.id));
   // it answers a note out loud, so whoever is watching sees the reply as a speech bubble straight away

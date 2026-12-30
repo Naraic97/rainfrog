@@ -27,7 +27,8 @@ export function fireAlert(sim,m,now) {
   const f = lowFire(sim,m,now), b = box(m), p = life.pose(sim,now), n = sim.needs || {};
   if (!f || life.atSail(sim) || !QUIET.has(p.mode) || p.mode === 'nap' || (p.hold || '').startsWith('watchfire:')) return false;
   if (m.pendingTry || (m.tryNext || []).length || m.pendingDraw || m.lastError && now < (m.nextThinkAt || 0)) return false;
-  if ((sim.queue || []).some(q => !q.idle && !IDLE.has(q.a)) || sim.act && !IDLE.has(sim.act.kind) && !sim.act.intent?.idle && sim.act.intent?.why !== 'cold') return false;
+  const resting = sim.act?.kind==='stay' && ['sit','think','warmfeet','lie','door','watchin'].includes(p.stay);
+  if ((sim.queue || []).some(q => !q.idle && !q.warmup && q.why!=='cold' && !IDLE.has(q.a)) || sim.act && !resting && !IDLE.has(sim.act.kind) && !sim.act.intent?.idle && sim.act.intent?.why !== 'cold') return false;
   if ([n.belly,n.rest,m.water].some(v=>Number.isFinite(v) && v < 25)) return false;
   const last = (m.thoughts || []).at(-1)?.at || 0;
   if (now-last < 4*MIN || now-(b.alertAt || 0) < 15*MIN || (b.alerts || []).includes(episode(f))) return false;

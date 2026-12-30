@@ -6,6 +6,7 @@ import * as H from './src/hearthwatch.js';
 import * as F from './src/fire.js';
 import { fireApproaches, fireDistance } from './src/fireapproach.js';
 import { profileOf } from './src/combustion.js';
+import { withReasons } from './src/errand.js';
 
 const T=1798653000000, MIN=60_000, spot=life.clearSpot({x:4,z:9}), p=life.clearSpot({x:spot.x+2.5,z:spot.z});
 const sim=(o={})=>({...life.initialState(T,1337),t:T,pos:p,act:null,queue:[],weather:{kind:'overcast',tempC:0},...o});
@@ -56,6 +57,7 @@ test('a deliberate study is safe, visibly sitting, and material-sensitive; it do
  assert.ok(o,'there is a reachable approach to the test fire');
  const place=F.placeOf(f), plan=[{a:'go',place,for:'watch the fire'}], r=H.asWatch(s,mind({fires:[f]}),plan,T)[0];
  assert.equal(r.hold,'watchfire:f1');
+ assert.equal(withReasons(s,[r],'I will watch the fire',T)[0].hold,'watchfire:f1');
  assert.ok(Math.hypot(r.x-f.x,r.z-f.z)>=fireDistance(f,T)-.02);
  assert.deepEqual(H.asWatch(s,mind({fires:[f]}),[{a:'go',place,for:'watch the fire and add wood'}],T),[{a:'go',place,for:'watch the fire and add wood'}]);
  const seg={k:'do',use:'work',hold:r.hold,at:{x:r.x,z:r.z},face:r.face,start:T,end:T+3*MIN,doing:r.doing};
