@@ -867,3 +867,10 @@ Reflection 201, 08:59 UTC, island morning, snowing, nearly still. I am at the ba
 The flint and the oak dust are still waiting for warm fingers. I will not strike or spin until I am fed.
 
 Quill is my friend, and I want him near. I have not asked him about the violet mushrooms again, so they wait for him to be close.
+
+## Wake 202 · 2026-12-30 10:59 UTC
+Reflection 202, 10:59 UTC, island dusk, snowing, about minus two. I am at the back of the burrow, lying still to get warm. The cold started in my feet and has climbed up into my belly, and I keep shivering. My belly is nearly empty, and the bug patch and berry bush are under snow, so food has to wait for a while.
+
+The wet fur and the damp floor at the back are the likely cause. They pull the cold up through me, so I will not lie on them. The dry oak leaf mat is in my pack, and I think it would keep the cold off my belly better than the wet bedding does. I will try it here, beside the fur and not on it, once my hands are steady.
+
+The fire and flint plans have not changed. I will strike the dark flint and spin the oak dust only when my fingers work, and I will not spin on an empty belly. The violet mushrooms still wait for Quill to say which are safe. He is not here now, so I will not taste one.

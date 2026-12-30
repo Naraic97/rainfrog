@@ -7123,5 +7123,34 @@
    "hedgehogs"
   ],
   "unlocked": []
+ },
+ {
+  "n": 202,
+  "at": "2026-12-30T10:59:49.437Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 36905,
+   "o": 974
+  },
+  "seconds": 5,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Claymation",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 202, 10:59 UTC, island dusk, snowing, about minus two. I am at the back of the burrow, lying still to get warm. The cold started in my feet and has climbed up into my belly, and I keep shivering. My belly is nearly empty, and the bug patch and berry bush are under snow, so food has to wait for a while.\n\nThe wet fur and the damp floor at the back are the likely cause. They pull the cold up through me, so I will not lie on them. The dry oak leaf mat is in my pack, and I think it would keep the cold off my belly better than the wet bedding does. I will try it here, beside the fur and not on it, once my hands are steady.\n\nThe fire and flint plans have not changed. I will strike the dark flint and spin the oak dust only when my fingers work, and I will not spin on an empty belly. The violet mushrooms still wait for Quill to say which are safe. He is not here now, so I will not taste one.",
+  "plan": [
+   "use burrow",
+   "wait 3",
+   "think: my belly is empty and the cold is in my back, so I should get warm before I go out to eat"
+  ],
+  "lookedUp": [],
+  "interests": [],
+  "unlocked": []
  }
 ]

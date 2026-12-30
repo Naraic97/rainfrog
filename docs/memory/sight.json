@@ -1,28 +1,28 @@
 {
-  "at": 1798621011296,
-  "x": 6.97,
-  "z": -5.81,
-  "yaw": 2.27,
-  "near": "the burrow",
+  "at": 1798628218423,
+  "x": 8.07,
+  "z": -12.51,
+  "yaw": 2.49,
+  "near": "the pond shallows",
   "inCafe": false,
   "views": {
-    "ahead": "A large, smooth, pale white egg-shaped object sits close in front of you, with a dark brown flat patch on the ground beneath it. Behind it is a curved ledge with a small dark object on top, and the cave wall is covered in faint carved drawings. A pile of orange-brown leaves fills the bottom of the picture.",
-    "to your right": "A red-brown striped vase-like object stands on a ledge to your right, against a dim brown wall. In front of it is a pile of pale white sticks lying together, with orange leaves around their base. At the right edge sits a long, flat, grey-blue shape.",
-    "behind you": "Behind you, a bright arch-shaped opening in the dark rock shows a snowy outdoor scene. Small bare and green trees stand in the snow, and a brown wooden hut sits on the right. A grey-blue flat shape is at the left edge, and a pinkish-brown rounded rock is at the right edge.",
-    "to your left": "To your left, a pinkish-brown oval rock lies on the ground. A dark grey, lumpy pile sits on the ground to the right of it. On a ledge further back is a round clear glass globe on a small brown base, holding a little green tree in a blue-tinted bottom. A faint carved drawing is on the wall above it."
+    "ahead": "A snowy field stretches out in front, with a few snow-dusted pine trees and round dark-green bushes standing at varying distances. Tall thin green poles stand near the middle and at the left edge, and a pale snowy bank rises behind them under a dark blue, speckled sky. A bare, grey-brown tree stands in the distance on the left.",
+    "to your right": "The ground to the right is a wide, flat grey-white disc with a grassy green rim. Two green posts stand in the foreground, one with a dark brown top, and several dark grey stones lie on the snow with small shadows. A small black shape sits on the disc a little way off, and a snowy green hill fills the right edge.",
+    "behind you": "A narrow path of pale snow runs ahead between banks, marked with round and oval footprint-like dents. On the left, a large rounded green mound is capped with snow, and on the right a dark-green bush sits near a small brown-roofed hut. Tall reed-like stalks with brown tops stand close in the foreground.",
+    "to your left": "Snowy ground covers most of the view, with two dark grey flat stones lying on it near the middle. Bare brown trees and snow-topped pines stand in a row in the background, and a pale grey shape looms faintly behind them. A tall reed with a brown tip is at the far left, and the ground at the bottom is shaded."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "This close view is mostly snow-covered ground, which fills the lower half of the picture. Several green bushes with snow on their tops sit in the middle, and a grey tree trunk stands at the upper left. Thin brown sticks poke up at the right, and a few small pale twigs lie in the snow."
+      "text": "Mostly bare, pale snow fills the picture, with only a few low mounds of dark-green, snow-dusted plants. A thick tree trunk and a pale pole stand at the top, and a small cluster of thin brown sticks sits at the right edge. Part of a dark-edged pool or hollow shows at the far left."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "This close view shows mostly flat, empty snow. A grey block with thin posts stands at the upper left, and a couple of small green snow-dusted mounds are at the top. A low, rounded snow bump sits at the upper right, and a few small pale bumps lie in the snow in the middle."
+      "text": "Mostly flat grey snow covers the ground, with a gentle snowy rise behind it. A low grey stone block with a wooden frame stands at the upper left, and two dark-green snow-dusted mounds sit on the slope. A few thin dry stems poke up, and a small pale dot lies on the snow near the middle."
     }
   ]
 }
