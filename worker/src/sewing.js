@@ -49,4 +49,4 @@ export function work(m, req, items, rnd = Math.random) {
 }
 // how many things he can have on him: eight, a little more with a pouch, and more again with something woven or a frame on his back (basket.js), up to what he could still walk with
 export const HANDS = 8, MOST = 16;
-export const roomOf = (m) => { const p = (m.pack || []).filter((i) => i.sewn && i.sewn.as === 'pouch').reduce((a, i) => Math.max(a, (i.sewn.wears >= 0.75 ? 3 : i.sewn.wears > 0 ? 2 : 0) + (i.sewn.big ? 1 : 0)), 0); return Math.min(MOST, HANDS + p + bearing(m.pack)); }; // the pouch and the rest are themselves among them
+export const roomOf = (m) => { const p = (m.pack || []).filter((i) => i.sewn && i.sewn.as === 'pouch').reduce((a, i) => Math.max(a, (i.sewn.wears >= 0.75 ? 3 : i.sewn.wears > 0 ? 2 : 0) + (i.sewn.big ? 1 : 0)), 0); return Math.min(MOST, HANDS + p + bearing(m.pack)) + ((m.pack || []).some((i) => Number.isFinite(i.shells)) ? 1 : 0); }; // small shells go in between the rest and take the place of nothing // the pouch and the rest are themselves among them

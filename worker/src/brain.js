@@ -150,6 +150,7 @@ import { sideBySide, distinct, retryEvidence, aroundNow } from './knowhow.js';
 import { gleanSection, readGlean, applyGlean, gleanLines, gleanedPublic, asked as gleanAsked } from './gleaned.js';
 import { lyingThere, together, lifted } from './pickings.js';
 import { isCoal, fewer } from './coals.js';
+import * as shells from './shells.js';
 import { nettlesUp } from '../../docs/nettles.js';
 import * as thatch from './thatch.js';
 import * as present from './present.js';
@@ -1783,6 +1784,8 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
   // a picture is drawn for real, however he came to make it (art.js)
   { const d = await artwork.drawTry(sim, m, req, can.items, now, env, ask, fetchFn, KEEP_EVENTS); if (d && d.problem) return same(d.problem); if (d) { const t = trial.applyTry(d.m, req, can.items, { what: d.what, usedUp: [], worn: [], items: [], changes: [], got: true }, now); return { m: { ...d.m, pack: t.pack, packNext: t.packNext, tries: t.tries, tryAt: now }, needs: sim.needs }; } }
   { const i = can.items.find(sticks.isLot), t = i && roomOf(m) > (m.pack || []).length && !sticks.work(req, can.items, 1) ? sticks.takeOne(i, req.intent, `p${m.packNext || 1}`, now, can.items) : null; // the one he speaks of is the one he uses, and the others have no part in it
+    if (t) { m = { ...m, packNext: (m.packNext || 1) + 1, pack: m.pack.flatMap((x) => (x.id === i.id ? [t.rest, t.one] : [x])) }; can.items = can.items.map((x) => (x.id === i.id ? t.one : x)); req = { ...req, ids: (req.ids || []).map((x) => (x === i.id ? t.one.id : x)) }; } }
+  { const i = can.items.find(shells.isShells), t = i && (m.pack || []).some((x) => x.id === i.id) ? shells.takeSome(i, req.intent, `p${m.packNext || 1}`, now) : null; // and so with his pile of shells
     if (t) { m = { ...m, packNext: (m.packNext || 1) + 1, pack: m.pack.flatMap((x) => (x.id === i.id ? [t.rest, t.one] : [x])) }; can.items = can.items.map((x) => (x.id === i.id ? t.one : x)); req = { ...req, ids: (req.ids || []).map((x) => (x === i.id ? t.one.id : x)) }; } }
   const room = roomOf(m) - (m.pack || []).length, stuck = sticks.work(req, can.items, room), lot = stuck ? null : sticks.share(req, can.items); if (lot) can.items = lot.items; // a few out of the bundle, not the bundle
   const here = life.pose(sim, now), placeId = trial.placeNear(life.PLACES, here.x, here.z);

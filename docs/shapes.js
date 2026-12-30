@@ -283,7 +283,7 @@ export function buildModel(THREE, model0, fit = 0.26, name = '') {
   const parts = named ? null : mendParts(model.parts, name), g = named || partsGroup(THREE, parts === model.parts ? model : { ...model, parts }, name);
   const box = new THREE.Box3().setFromObject(g);
   const size = box.getSize(new THREE.Vector3());
-  const k = (fit * shownAt(model0)) / Math.max(size.x, size.y, size.z, 0.001);
+  const k = (fit * shownAt(model0) * (g.userData.share || 1)) / Math.max(size.x, size.y, size.z, 0.001);
   g.scale.setScalar(k);
   g.position.y -= box.min.y * k;
   const wrap = new THREE.Group();

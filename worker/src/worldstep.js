@@ -91,6 +91,7 @@ import { peakStep } from './peak.js';
 import { hareStep } from './hare.js';
 import { shoreStep, turtleStep } from './tides.js';
 import { stockStep, mealStep } from './stock.js';
+import { shellStep } from './shells.js';
 import { placeNear } from './trial.js';
 import { bookStep } from './bookshelf.js';
 import { caseStep } from './bookcase.js';
@@ -143,6 +144,7 @@ export const SYSTEMS = [
   ['what comes in the night', (sim, m, now, o) => ({ sim, m: arriveStep(sim, m, now, o.rnd) })],
   ['tides', (sim, m, now, o) => shoreStep(sim, m, now, o.rnd)],
   ['what there is to gather', (sim, m, now) => { const p = life.pose(sim, now), r = mealStep(sim, m, now); return { sim: r.sim, m: stockStep(r.m, p.sleeping || life.atSail(sim) ? null : placeNear(life.PLACES, p.x, p.z), now) }; }],
+  ['shells of what he ate', (sim, m, now) => ({ sim, m: shellStep(sim, m, now) })],
   ['bugs', (sim, m, now) => bugStep(sim, m, now)],
   ['hands', (sim, m, now) => handsStep(sim, m, now)],
   ['trees', (sim, m, now) => growStep(m, now)],
