@@ -27,6 +27,8 @@ import { page, inUse, dayCard, longText, turnTo, more } from './pages.js?v=20261
 import { addWorldSections, renderQuillTab, renderQuillCard, renderWishes, renderTastes, renderHealth } from './mindviews.js?v=20261221zzzzzzzzzzzzt';
 
 
+import { renderMailbox, refreshMail, unreadMail, startMail } from './mailbox.js?v=20261221zzzzzzzzzzzzt';
+
 // UTC times of the scheduled wakes (keep in step with .github/workflows/wake.yml)
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 const WAKES_UTC = ['00:17', '03:43', '06:17', '09:43', '12:17', '15:43', '18:17', '21:43'];
@@ -302,6 +304,7 @@ const TABS = [
   paged('Radio', () => radioBand(live), [['On now', () => renderOnNow(view, live || {}, el, ago, radioUI.dock)], ['Stations', () => (radioUI.dock(null), renderStations(view, live || {}, el, ago, () => show(current))), null, 'full'], ['What he heard', () => (radioUI.dock(null), renderHeard(view, live || {}, el, ago))], ['Saved', () => (radioUI.dock(null), renderSaved(view, live || {}, el, ago))]]),
   paged('Diary', () => [data.state.born ? `Island day ${islandDay(Date.now(), data.state.born)}` : 'His days', metaEl.textContent.replace(/^island day \d+ · /, '').replace(/^./, (c) => c.toUpperCase()).replaceAll(' · ', ', ') + '.'], [['Day by day', renderLife, null, true], ['Reflections', renderActivity, null, true], ['Notes to himself', renderNotes, null, true], ['Croakpad', () => renderPad(view, live || {}, el, ago, () => show(current)), null, true]]),
   paged('Island', () => ['The island', live && live.weather ? cap1(weatherSentence(live.weather)) + '.' : ''], [['Map', () => { view.replaceChildren(); renderWho(view, () => live, el, ago); }, null, 'full'], ['Creatures', () => { view.replaceChildren(); renderFolk(view, live, el, ago); }], ['How it runs', renderRunning]]),
+  ['Letters', () => renderMailbox(view, { notes: () => openTab('Gifts') })],
   paged('Gifts', () => { const all = giftList(live), first = all.length ? Math.min(...all.map((g) => g.at)) : 0; return ['Left for him', first ? `${countOf(all)} since ${new Date(first).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'Europe/London' })}.` : '']; }, [['Everything', giftPart('all'), null, true], ['Objects', giftPart('thing'), null, true], ['Messages', giftPart('said'), null, true], ['Wishes', wishPart, null, true]]),
 ];
 function quillTab() { view.replaceChildren(); renderQuillTab(view, live || {}, el, ago, { mindUrl, getKey: keyGet, setKey: keySet }); }
@@ -313,7 +316,7 @@ function show(i) {
   { const b = tabsEl.children[i]; if (b) tabsEl.scrollLeft = b.offsetLeft - (tabsEl.clientWidth - b.offsetWidth) / 2; }
   TABS[i][1]();
 }
-TABS.forEach(([label], i) => { const b = el('button', '', label); b.addEventListener('click', () => { show(i); panel.scrollTop = 0; }); tabsEl.append(b); });
+TABS.forEach(([label], i) => { const b = el('button', label === 'Letters' ? 'mail-tab' : '', label); b.addEventListener('click', () => { show(i); panel.scrollTop = 0; }); tabsEl.append(b); });
 
 button.addEventListener('click', () => {
   const open = panel.classList.toggle('open');
@@ -322,6 +325,21 @@ button.addEventListener('click', () => {
   if (open) show(current); else { stopTune(); radioUI.dock(null); }
 });
 button.textContent = 'activity';
+function openTab(label) {
+  const i = TABS.findIndex(t => t[0] === label);
+  if (i < 0) return;
+  document.documentElement.classList.remove('m-cafe');
+  if (!panel.classList.contains('open')) button.click();
+  show(i); panel.scrollTop = 0;
+}
+window.addEventListener('rf-open-mail', () => { openTab('Letters'); refreshMail(); });
+const syncMail = () => {
+  const b = tabsEl.querySelector('.mail-tab'), n = unreadMail();
+  if (b) { if (n) b.dataset.unread = String(n); else delete b.dataset.unread; b.setAttribute('aria-label', n ? `Letters, ${n} unread by Mizzle` : 'Letters'); }
+  if (panel.classList.contains('open') && TABS[current][0] === 'Letters') show(current);
+};
+window.addEventListener('rf-mail', syncMail); startMail(); syncMail();
+
 
 // leaving the frog something, from the page itself. It goes to the always-on part, which reads it within minutes.
 // Only someone with the passphrase can leave a note; anyone can read what has been left.
@@ -418,7 +436,7 @@ window.addEventListener('frog-mind', (e) => {
   if (live.name) { nameEl.textContent = live.name; document.title = live.name; }
   weatherText = live.weather ? weatherSentence(live.weather) || '' : '';
   showMind();
-  if (panel.classList.contains('open') && TABS[current][0] !== 'Made' && !inUse(view)) show(current);
+  if (panel.classList.contains('open') && !['Made', 'Letters'].includes(TABS[current][0]) && !inUse(view)) show(current);
 });
 // ---------- the radio lives in radioui.js ----------
 radioUI = makeRadioUI({ getLive: () => live, getStatus: () => lastStatus });

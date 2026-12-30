@@ -15,6 +15,7 @@ import { buildModel, MATERIALS } from './shapes.js?v=20261221zzzzzzzzzzzzt';
 import { noteParts, howSaid, noticed, clayNow, happenedAt } from './itemwords.js?v=20261221zzzzzzzzzzzzt';
 import { paint } from './art.js?v=20261221zzzzzzzzzzzzt';
 import { watchButton } from './mindviews.js?v=20261221zzzzzzzzzzzzt';
+import { mailSummary, startMail } from './mailbox.js?v=20261221zzzzzzzzzzzzt';
 const clip = (t, n) => { t = String(t == null ? '' : t); if (t.length <= n) return t; const c = t.slice(0, n); const i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('! '), c.lastIndexOf('? ')); if (i > n * 0.5) return c.slice(0, i + 1); const j = c.lastIndexOf(' '); return (j > n * 0.5 ? c.slice(0, j) : c).replace(/[,;:\s]+$/, '') + '…'; };
 let live = null, mode = 'frog', pinned = false;
 const $ = (id) => document.getElementById(id);
@@ -102,7 +103,7 @@ export function targetInfo(who) {
   if (id === 'workshop') { for (const h of ((L.workshop && L.workshop.history) || []).slice(-5)) rows.push([h.at, h.text]); }
   if (id === 'radio') { const R = L.radio || {}; if (R.house && R.house.station) now.push(`tuned to ${R.house.station.name}${R.house.nowPlaying ? `, playing ${R.house.nowPlaying}` : ''}`); for (const e of (R.recent || []).slice(-5)) rows.push([e.at, `${e.station}${e.title && e.title !== e.station ? `: ${e.title}` : ''}`]); }
   if (id === 'shrine') { const o = ((L.workshop && L.workshop.items) || []).filter((i) => i.where === 'offered').map((i) => i.name); now.push(o.length ? `waiting here: ${o.join(', ')}` : 'nothing is waiting here'); for (const h of ((L.workshop && L.workshop.history) || []).slice(-4)) if (/shrine/i.test(h.text)) rows.push([h.at, h.text]); }
-  if (id === 'mailbox') { for (const g of (L.gifts || []).slice(-4)) rows.push([g.at, `a note: ${String(g.text || '').slice(0, 60)}`]); }
+  if (id === 'mailbox') { now.push(mailSummary()); for (const g of (L.gifts || []).slice(-4)) rows.push([g.at, `a note: ${String(g.text || '').slice(0, 60)}`]); }
   rows.sort((a, b) => b[0] - a[0]);
   const seen = new Set(); const out = rows.filter((r) => { const k = String(r[1]); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 7);
   const B = id === 'berrybush' && L.plants && L.plants.kinds.berry; if (B) now.push(B.about);
@@ -228,6 +229,15 @@ function draw() {
     for (const [head, list] of [['Good', t.good], ['Not so good', t.bad]]) if ((list || []).length) { body.append(el('h4', '', head)); for (const x of list) body.append(el('p', '', `${x}.`)); }
     if (t.table) { body.append(el('h4', '', t.table[0])); for (const [k, v] of t.table[1]) body.append(row(k, v)); }
     for (const [head, list] of t.groups || []) { body.append(el('h4', '', `${head} (${list.length})`)); if (list.length) chips(body, list); else body.append(el('p', 'quiet', 'Nothing just now.')); }
+    if (mode === 'place:mailbox') {
+      startMail();
+      const post = el('button', 'more go', 'Open letters');
+      post.addEventListener('click', () => {
+        closeSheet();
+        window.dispatchEvent(new CustomEvent('rf-open-mail'));
+      });
+      body.append(post);
+    }
     if (mode === 'case:books') { const at = el('div'); renderShelf(at, live || {}, el, ago); body.append(at); return; }
     if (mode === 'pad:computer') { const screen = el('div'); renderDesk(screen, live || {}, el, ago, draw); body.append(screen); return; }
     if ((t.inside || []).length) { body.append(el('h4', '', 'In here')); chips(body, t.inside); }
@@ -274,6 +284,7 @@ function draw() {
   }
 }
 function openTab(name) { if (!$('journal').classList.contains('open')) $('open').click(); const b = [...$('tabs').children].find((c) => c.textContent === name); if (b) b.click(); closeSheet(); }
+window.addEventListener('rf-mail', () => { if (pinned && mode === 'place:mailbox') draw(); });
 function closeSheet() { pinned = false; peer(null); sheet.style.display = 'none'; }
 window.addEventListener('rf-pick', (e) => { const w = e.detail && e.detail.who; if (!w) { if (pinned && e.detail && e.detail.empty) closeSheet(); return; } if (w.startsWith('book:')) choose(w.slice(5)); else if (w === 'case:books') choose(null); mode = w.startsWith('book:') ? 'case:books' : w; pinned = true; tip.style.display = 'none'; sheet.style.display = 'block'; draw(); });
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
