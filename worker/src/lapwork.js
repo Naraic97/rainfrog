@@ -8,6 +8,7 @@ import { isCoal } from './coals.js';
 import { isStore } from './stores.js';
 import { bookIn } from './present.js';
 import { slim } from './hands.js';
+import { namedFully } from './trial.js';
 import { practiseOn, makeLearners, skillsOf } from './brain.js';
 const H = 3600_000, KEEP = 40, lower = (s) => String(s || '').toLowerCase(), many = (n) => /^(?:some|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/i.test(n) || /(?<!s)s$/i.test(lower(n).replace(/\b(?:of|with|in|off)\b.*$/, '').trim());
 const the = (n) => `the ${lower(n).split(',')[0].replace(/^(?:a|an|the|some|my) /, '')}`, cap = (s) => s[0].toUpperCase() + s.slice(1);
@@ -77,6 +78,8 @@ export function lapLines(m, now) {
 // says it of himself and is on his way home by the same plan, and only when it is plain which thing he means.
 const TAKES = /\b(?:i(?:'ll| will| am going to| want to| mean to)|then|and|so|let me)\s+(?:(?:first|then|just|go(?: and)?|to)\s+)*(?:take|bring|carry|fetch|get)\s+([^.;!?]*?)\s*\b(?:(?:back |with me )?(?:home|(?:in)?to (?:the|my) (?:warm )?burrow))\b/gi, NOT = /\b(?:not|never|don't|won't|rather than|instead of|if|might|could)\b/i;
 const headOf = (n) => (lower(n).replace(/\b(?:of|with|in|on|from|off)\b.*$/, '').match(/[a-z]+/g) || []).at(-1) || '';
+// "the stiff grey stick and the hard knobbly stick are both here. I will take them home", or "I will fetch them now" on the way there and back: they are the things he has just named in full
+const THEM = /\b(?:i(?:'ll| will| am going to| mean to)|then|and|so|let me)\s+(?:(?:first|then|just|now|go(?: and)?|to)\s+)*(?:take|bring|carry|fetch|get|pick)\s+(?:up\s+)?(?:them|it|both|these|those|the two)\b/i;
 export function takesHome(r, m) {
   if (!(r.intents || []).some((i) => i.a === 'stay' || (['go', 'use'].includes(i.a) && i.place === 'burrow'))) return [];
   const shelf = ((m.workshop || {}).items || []).filter((i) => ['shelf', 'bench'].includes(i.where) && !i.button), all = lower(r.thought), ids = [];
@@ -87,5 +90,6 @@ export function takesHome(r, m) {
       if (best.length === 1 || (best.length && best.every((i) => lower(i.name) === lower(best[0].name)))) ids.push(best[0].id);
     }
   }
+  if (!ids.length) { const S = String(r.thought || '').match(/[^.!?;]+/g) || [], k = S.findIndex((s) => { const x = THEM.exec(s); return x && !NOT.test(s.slice(0, x.index + 12)); }); if (k >= 0) ids.push(...namedFully(S.slice(Math.max(0, k - 2), k + 1).join('. '), shelf).map((i) => i.id)); }
   return [...new Set(ids)].slice(0, 3);
 }

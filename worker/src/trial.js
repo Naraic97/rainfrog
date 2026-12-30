@@ -83,7 +83,10 @@ const nameWords = n => (String(n || '').toLowerCase().match(/[a-z]+/g) || []).ma
 const objectHeads = n => String(n || '').toLowerCase().split(/,|\b(?:with|off|from|tied|bound|that|very|on|in)\b/)[0]
   .replace(/^.*\b(?:pieces?|bits?|lumps?|flakes?|heaps?|handfuls?|bundles?|pinches?|tufts?) of /, '')
   .split(/\band\b/).map(part => nameWords(part).at(-1)).filter(w => w && w.length >= 3);
-const handsOn = (i) => i && i.a === 'stay' && i.said && HANDS_ON.test(i.said);
+// things he has spoken of by most of their name: "the hard knobbly stick" for a hard, heavy, knobbly stick
+export const namedFully = (text, items) => { const t = String(text || '').toLowerCase(); return (items || []).filter((i) => { const w = (String(i.name || '').toLowerCase().match(/[a-z]{4,}/g) || []), h = (String(i.name || '').toLowerCase().replace(/\b(?:of|with|in|on|from|off)\b.*$/, '').match(/[a-z]+/g) || []).at(-1) || '', rest = w.filter((x) => x !== h); return h.length > 2 && rest.length && new RegExp(`\\b(?:${rest.join('|')})\\b[^.;,]{0,24}\\b${h}\\b`).test(t) && rest.filter((x) => new RegExp(`\\b${x}\\b`).test(t)).length / rest.length >= 0.6; }); };
+const FEEDING = /\b(?:feed(?:s|ing)?|lay(?:s|ing)?|add(?:s|ing)?|put(?:s|ting)?|blow(?:s|ing)?)\b[^.;]{0,60}\b(?:fire|embers?|flames?|coals|red|glow\w*)\b/i;
+const handsOn = (i) => i && i.a === 'stay' && i.said && (HANDS_ON.test(i.said) || FEEDING.test(i.said));
 // work with his hands that he has put off himself, until he is warm or rested
 export const putOff = (intents) => (intents || []).filter((i) => handsOn(i) && deferredHandwork(i.said)).map((i) => i.said);
 // each thing he says he will do with his hands, in his order. What hangs on how the one before comes out is left for when he has seen it
@@ -105,6 +108,8 @@ export function meantTry(m, intents, now, thought = '') {
     if (hit.length >= MAX_TRY_ITEMS || heads.every(w => taken.has(w))) continue;
     hit.push(i.id); heads.forEach(w => taken.add(w));
   }
+  // "feeding the red a piece at a time": the pieces are the sticks he has just spoken of
+  if (!hit.length && FEEDING.test(said)) hit.push(...namedFully(thought, have.filter((i) => /\b(?:sticks?|twigs?|branch\w*|logs?|wood|bark|curls|shavings|charcoal|cones?)\b/i.test(i.name || ''))).slice(0, 3).map((i) => i.id));
   // For a drill, use the other parts he actually named in his thought, not
   // an arbitrary unrelated item or a tool he has not discovered.
   if (hit.length && /\b(?:drill\w*|spin\w*|twirl\w*|bow)\b/i.test(said)) {

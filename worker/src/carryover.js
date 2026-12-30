@@ -37,7 +37,7 @@ export function asked(C, r) {
   }
   // what is taken up on the way comes before what is set down where he is going
   const gone = (id) => [...S.out, ...shed()].find((i) => i.id === id && i.gone), room = () => S.pack.length < roomOf({ pack: S.pack });
-  const homeward = takesHome(r, C.m).slice(0, Math.max(0, roomOf({ pack: C.pack }) - C.pack.length)); // what he says he will take home, he takes
+  const wants = takesHome(r, C.m), homeward = wants.slice(0, Math.max(0, roomOf({ pack: C.pack }) - C.pack.length)); if (homeward.length < wants.length) C.problems.push(`PICK UP: your arms are full, and ${wants.slice(homeward.length).map((id) => ((shed().find((i) => i.id === id) || {}).name || id)).join(' and ')} had to stay on the shelf. Set something down first to have room.`); // what he says he will take home, he takes
   for (const id of [...new Set([...moveIds(r.picks, null, 8), ...homeward])]) {
     const o = S.out.find((i) => i.id === id) || S.creations.find((c) => c.id === id), k = o ? null : shed().find((i) => i.id === id && ['bench', 'shelf'].includes(i.where) && !i.button), it = o || k, s = o && Number.isFinite(o.x) ? lies(o) : { k: 'workshop', x: W.x, z: W.z };
     if (!it || (k && bookIn(k)) || (o && Number.isFinite(o.x) && life.ashore(o) !== over) || (k && over) || (inReach(here, s) && C.pack.length < roomOf({ pack: C.pack }))) { picks.push(id); continue; }

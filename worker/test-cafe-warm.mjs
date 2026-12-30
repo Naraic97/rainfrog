@@ -12,6 +12,6 @@ test('in the cafe he warms up a little, and out in the snow he does not', () => 
   assert.ok(W.cafeWarmth(18) === 18, 'no hotter on a warm day'); assert.match(W.warmthLines(at(life.CAFE.pc), after(life.CAFE.pc, 0.1), T + 36e4).join(' '), /little warmth in the cafe/);
 });
 test('in the cold the cafe is among the short trips he is told of', () => {
-  const l = (m) => W.shortTripLines(at(life.PLACES.burrow), m, T).join(' '); assert.match(l(m0({ warm: 62 })), /the internet cafe: about [^;]*the lamps are lit/); assert.match(l(m0({ warm: 62, feltAt: { cafe: { at: T - 1e6, f: 5 } } })), /a little warm inside/);
+  const l = (m) => W.shortTripLines(at(life.PLACES.burrow), m, T).join(' '); assert.match(l(m0({ warm: 62 })), /the internet cafe: a [^;]*the lamps are lit/); assert.match(l(m0({ warm: 62, feltAt: { cafe: { at: T - 1e6, f: 5 } } })), /a little warm inside/);
 });
 test('he knows how long his new notes have waited', () => { assert.match(padLines(m0({ notesWaiting: { at: T - 9 * 36e5, text: '- a' } }), T).join(' '), /in your head for about 9 hours/); assert.doesNotMatch(padLines(m0({ notesWaiting: { at: T - 6e5, text: '- a' } }), T).join(' '), /hours/); });

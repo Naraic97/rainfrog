@@ -73,6 +73,7 @@ export function more(intent, what, sc) {
   if (sc.act === 'tie' && /\b(?:bend(?:s|ing)?|flex(?:es|ing)?)\b(?! (?:of|in|where)\b)/i.test(said)) out.then = 'bend';
   if (sc.act === 'bend' || out.then) out.give = STIFF.test(seen) ? 0.3 : SUPPLE.test(seen) ? 1 : 0.6;
   if ((sc.act === 'bend' || out.then) && /\bhangs? together\b|\bhung together\b|\bheld (?:together )?by (?:\w+ ){0,2}(?:strands?|splinters?|bark)\b/i.test(seen)) { out.end = 'broke'; out.hangs = 1; } // split, and not parted
+  if (sc.act === 'join' && /\b(?:blow\w*|breathe)\b/i.test(said)) out.then = 'blow';
   if (sc.act === 'drill' || sc.legs) Object.assign(out, heatOf(plainly(seen)));
   if (sc.legs && sc.end === 'broke' && /\bwent to bits in his hand\b/i.test(seen) && !/\bcracked right through\b/i.test(seen)) { out.end = /\bslip\w*/i.test(seen) ? 'slipped' : 'same'; return out; } // the flint he scraped with gave out, and nothing that he spun
   if (sc.end === 'broke') {
@@ -159,7 +160,7 @@ export function sceneEnvironment(sim, m, now) {
 // Something laid on a fire that burns, or his breath on it: the fire is in the picture, and what he had goes onto it a piece at a time
 const SPINS = /\b(?:spin\w*|spun|twirl\w*|drill\w*|rub\w*)\b/i, FIRE_SAID = /\b(?:fire|embers?|flames?|coals|red)\b/i, BLOWS = /\b(?:blow\w*|breathe|fan)\b/i, COLD = /\b(?:cold ash|quite cold|nothing there is alight|hissed)\b/i, MANY = /\b(?:sticks|twigs|pieces|bits|branches|bundle|heap|shavings|curls|cones|leaves)\b/i;
 export function byFire(sc, says, what, items, state) {
-  const s = String(says || ''), l = (items || []).filter(Boolean), feeds = FEEDS.test(s) && l.length > 0, blow = BLOWS.test(s); if (sc.legs || sc.on || sc.got || SPINS.test(s) || COLD.test(what || '') || !(feeds || (blow && FIRE_SAID.test(s))) || l.some((i) => !fuelOf(i) && !/\b(?:hoof|bracket|fungus)\b/i.test(i.name || ''))) return sc;
+  const s = String(says || ''), l = (items || []).filter(Boolean), feeds = FEEDS.test(s) && l.length > 0, blow = BLOWS.test(s); if (sc.legs || sc.on || sc.got || /\bglowing (?:end|edge)\b/i.test(s) || SPINS.test(s) || COLD.test(what || '') || !(feeds || (blow && FIRE_SAID.test(s))) || l.some((i) => !fuelOf(i) && !/\b(?:hoof|bracket|fungus)\b/i.test(i.name || ''))) return sc;
   const w = l.find((i) => /\b(?:sticks?|twigs?|branch\w*|logs?|wood)\b/i.test(i.name || '')) || l[0] || null, many = !!w && MANY.test(w.name || ''), lay = !feeds ? 0 : many ? 3 : Math.min(2, l.length), one = many ? { ...oneStick(w), ...(/\b(?:stick|twig|branch|wood)/i.test(w.name) ? {} : { name: w.name }) } : w, { bow, cord, up, then, smoke, red, lit, ...rest } = sc;
   return { ...rest, act: 'feed', n: lay + (blow ? 2 : 0), work: feeds ? (many ? asWas(w) : l.find((i) => i !== w) ? asWas(l.find((i) => i !== w)) : null) : null, tool: feeds ? asWas(one) : null, hearth: { from: state || (/\b(?:embers?|glow\w*|red|coals)\b/i.test(s) ? 'embers' : 'flames'), to: /\b(?:flames?|flared|yellow|blaz\w*|burn(?:s|ed|ing)? (?:up|bright\w*))\b/i.test(plainly(what)) ? 'flames' : 'embers', lay, blow: blow ? 2 : 0 } };
 }

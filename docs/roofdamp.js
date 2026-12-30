@@ -26,9 +26,9 @@ export function makeRoofDamp(THREE, { out, dome, R, H, lump }) {
     for (const g of [inside, outside]) for (const c of [...g.children]) { g.remove(c); c.traverse((o) => { if (o.geometry && o.geometry !== dropGeo) o.geometry.dispose(); }); }
     drops.length = 0; pool = null; seed = 7; if (!v) return;
     const s = v.stage || 0, sag = s >= 3 ? (v.prop ? 0.55 : 1) : 0;
-    if (s) {
-      inside.add(blob([0, 0.75, 0.9, 1][s], sag, r, h, 0.992, std(0x3b2a1d, { transparent: true, opacity: s > 1 ? 0.95 : 0.8, side: THREE.DoubleSide, depthWrite: false })));
-      inside.add(blob([0, 0.4, 0.55, 0.62][s], sag * 1.04, r, h, 0.985, std(0x24170e, { transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false })));
+    if (s) { // like the rest of the inside it is only there from the inside. Looked in on from above, with the roof off, it hung over him as a black slab
+      inside.add(blob([0, 0.75, 0.9, 1][s], sag, r, h, 0.992, std(0x3b2a1d, { transparent: true, opacity: s > 1 ? 0.95 : 0.8, side: THREE.BackSide, depthWrite: false })));
+      inside.add(blob([0, 0.4, 0.55, 0.62][s], sag * 1.04, r, h, 0.985, std(0x24170e, { transparent: true, opacity: 0.7, side: THREE.BackSide, depthWrite: false })));
     }
     if (s >= 2) {
       for (let i = 0; i < (s === 3 ? 5 : 3); i++) { const a = BACK + (rnd() - 0.5) * 0.7, th = TH + (rnd() - 0.3) * 0.3, p = at(a, th, r, h, 0.97), m = new THREE.Mesh(dropGeo, dropMat); m.scale.y = 1.8; inside.add(m); drops.push({ m, x: p.x * (1 - sag * 0.1), z: p.z * (1 - sag * 0.1), top: p.y - sag * 0.3 - 0.05, t: rnd() * 3, every: 2.2 + rnd() * 2 }); }

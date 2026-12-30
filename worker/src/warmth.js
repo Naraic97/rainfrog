@@ -91,7 +91,8 @@ export function coldWindow(sim, m, now) {
   return { minutes: minutesTo(life.SHIVERS), reserveMinutes: minutesTo(reserve), numbMinutes: minutesTo(life.NUMB) };
 }
 
-const timeWords = (seconds) => seconds < 60 ? `about ${Math.max(5, Math.ceil(seconds / 5) * 5)} seconds` : `about ${Math.ceil(seconds / 60)} minutes`;
+// how far it is, as he would know it from walking there: he does not count minutes
+const timeWords = (seconds) => (seconds < 15 ? 'a few steps' : seconds < 45 ? 'a short walk' : seconds < 110 ? 'a fair walk' : 'a long walk');
 export function shortTripLines(sim, m, now) {
   const p = life.pose(sim, now), out = [];
   if (p.sleeping || life.ashore(p) || life.atSail(sim)) return out;
@@ -109,7 +110,7 @@ export function shortTripLines(sim, m, now) {
   base.push(...['shallows', 'berrybush', 'radio', 'antheap', 'stream'].filter((id) => life.PLACES[id]));
   const trips = base.filter(id => life.knows(sim, id)).flatMap(id => {
     const seconds = roundTripSeconds(sim, p, life.standAt(id));
-    return seconds == null ? [] : [`${life.PLACES[id].name}: ${timeWords(seconds)}${id === 'mirror' ? ' (looking in it takes another four minutes)' : id === 'cafe' ? ` (${(m.feltAt || {}).cafe && now - m.feltAt.cafe.at < 14 * 24 * H ? 'there is a roof over you once you are there, and the last time it was a little warm inside' : 'there is a roof over you once you are there, and the lamps are lit in it'})` : ''}`];
+    return seconds == null ? [] : [`${life.PLACES[id].name}: ${timeWords(seconds)}${id === 'mirror' ? ' (looking in it takes a while longer)' : id === 'cafe' ? ` (${(m.feltAt || {}).cafe && now - m.feltAt.cafe.at < 14 * 24 * H ? 'there is a roof over you once you are there, and the last time it was a little warm inside' : 'there is a roof over you once you are there, and the lamps are lit in it'})` : ''}`];
   });
   // Name a few real belongings, prioritising ones he cares about or has
   // recently left out, without confusing wild finds or missing items with his.
@@ -117,12 +118,12 @@ export function shortTripLines(sim, m, now) {
     .filter(i => !life.ashore(i) && !life.farOut(i))
     .sort((a, b) => Number(!!b.dear) - Number(!!a.dear) || (b.leftAt || 0) - (a.leftAt || 0)).slice(0, 4).flatMap(i => {
       const seconds = roundTripSeconds(sim, p, i);
-      return seconds == null ? [] : [`${i.name} [${i.id}]: ${timeWords(seconds + 24)} to fetch and bring back`];
+      return seconds == null ? [] : [`${i.name} [${i.id}]: ${timeWords(seconds + 24)}, there and back`];
     });
-  // what really happens to him, and when: he was told of the end of a margin (three minutes) as if it were the end of his warmth, and stayed in from a walk of two minutes there and back
-  const time = Math.floor(window.minutes), numb = Math.floor(window.numbMinutes), door = (m.fires || []).some((f) => alight(f) && near(f, life.HOME) < 5);
-  out.push(`At today's cold${life.windWord(sim.weather) ? ' and wind' : ', with hardly any wind'}, you can be out in the open for roughly ${time} minutes before you begin to shiver${Number.isFinite(numb) && numb > time ? `, and roughly ${numb} before your hands go numb` : ''}. Shivering is unpleasant and tires you, and it goes again when you are warm. That is a rough guide, not a promise; wet feet, a storm or difficult ground can change things. A short trip to bring something useful back is different from staying out there for a long while. You do not need to be perfectly warm to do something worthwhile, and you can come back inside to warm yourself afterwards.${door ? ' Your fire is by the door, and its warmth is there when you come back.' : ''}`);
-  if (trips.length) out.push('Rough walking time for the whole way, there and back again into the burrow, before any time spent there: ' + trips.join('; ') + '.');
+  // what his own body tells him, and no numbers: how long it is until he shivers, and not the end of a margin. Told "three minutes", he stayed in from a walk of two, there and back
+  const left = window.minutes, door = (m.fires || []).some((f) => alight(f) && near(f, life.HOME) < 5);
+  out.push(`At today's cold${life.windWord(sim.weather) ? ' and wind' : ', with hardly any wind'}, you feel you have ${left < 5 ? 'warmth enough for a short errand and back before you begin to shiver, and not for a long stay' : left < 14 ? 'warmth enough to go out, fetch something and come back before you begin to shiver' : 'plenty of warmth for a good while outside'}. Shivering is unpleasant and tires you, and it goes again when you are warm. Wet feet, a storm or difficult ground can change things. A short trip to bring something useful back is different from staying out there for a long while. You do not need to be perfectly warm to do something worthwhile, and you can come back inside to warm yourself afterwards.${door ? ' Your fire is by the door, and its warmth is there when you come back.' : ''}`);
+  if (trips.length) out.push('How far it is there and back again into the burrow, without what you do there: ' + trips.join('; ') + '.');
   if (items.length) out.push('A few of your things outside, including a little time to pick them up: ' + items.join('; ') + '.');
   return out;
 }
@@ -146,7 +147,7 @@ function nearbyWarmthLines(sim, m, now, x) {
   const shelter = feel({ ...sim, act: null, pos: home }, m, now);
   const homeAim = clamp((shelter.f + 4) * 6.25), o = options[0];
   const name = o.fire.tree && o.fire.state === 'flames' ? 'the burning tree' : o.fire.state === 'flames' ? 'the lit fire' : 'the glowing embers';
-  return [`${name[0].toUpperCase() + name.slice(1)} ${o.seconds <= 3 ? 'is right beside you' : `is ${timeWords(o.seconds)} away on foot`}; the burrow is ${timeWords(seconds)} away. There is open ground beside the ${o.fire.state === 'flames' ? 'flames' : 'embers'} (walk ${name}).`,
+  return [`${name[0].toUpperCase() + name.slice(1)} ${o.seconds <= 3 ? 'is right beside you' : `is ${timeWords(o.seconds)} away`}; the burrow is ${timeWords(seconds)} away. There is open ground beside the ${o.fire.state === 'flames' ? 'flames' : 'embers'} (walk ${name}).`,
     `The ${o.fire.state === 'flames' ? 'fire' : 'embers'} ${o.aim > m.warm + 2 ? 'could warm you' : o.aim >= m.warm - 2 ? 'could help you keep what warmth you have' : 'would not be enough to warm you in this weather'}. The burrow keeps the wind off; ${homeAim > o.aim + 5 ? 'it is warmer deep inside' : o.aim > homeAim + 5 ? 'the heat beside the fire is stronger' : 'the warmth in the two spots is much alike'}. The fire is still out in the weather and can go out.`];
 }
 // What he set out for in earnest: food when he wants it, something to fetch or bring, a place to see to, a go with his hands. Not a stroll, not company, not looking about

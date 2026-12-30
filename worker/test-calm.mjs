@@ -13,7 +13,7 @@ const sim = (w = still) => ({ ...life.initialState(T, 1337), t: T, pos: { x: lif
 const mind = (o = {}) => ({ ...brain.emptyMind(T), weather: still, warm: 62, warmAt: T, ...o });
 test('calm is said in so many words, and wind is said as it was before', () => {
   assert.equal(life.weatherTold(still), 'partly cloudy, 1°C, hardly any wind, and nothing falling'); assert.equal(life.weatherTold(gale), life.weatherSentence(gale)); assert.doesNotMatch(life.weatherTold({ ...still, kind: 'snow' }), /nothing falling/); assert.equal(life.weatherTold({ kind: 'clear', tempC: 5 }), life.weatherSentence({ kind: 'clear', tempC: 5 }));
-  assert.match(warmthLines(sim(), mind(), T).join(' '), /hardly any wind, you can be out in the open for roughly/); assert.match(warmthLines(sim(), mind(), T).join(' '), /pond shallows: .*radio/);
+  assert.match(warmthLines(sim(), mind(), T).join(' '), /hardly any wind, you feel you have/); assert.match(warmthLines(sim(), mind(), T).join(' '), /pond shallows: .*radio/);
 });
 test('what he said of the storm is not read back once it is over, and in the storm it is', () => {
   const thoughts = [{ at: T - 9 * 60_000, text: 'I am fed and rested, and the wind is still blowing hard past the mouth of the burrow. I would like to look at the clay again. When the wind drops I will go to the deep wood and see what is there.' }];

@@ -13,9 +13,9 @@ test('a warm frog can distinguish a quick trip from a long exposure in the recor
   assert.ok(t > 10 && t < 60);
   assert.ok(roundTripSeconds({ ...home, slow: 0.5 }, home.pos, life.standAt('mirror')) > t);
   const lines = shortTripLines(home, m, now).join(' ');
-  assert.match(lines, /hand mirror: about \d+ seconds/);
+  assert.match(lines, /hand mirror: a (?:short|fair) walk/);
   assert.match(lines, /not a possession you can pick up/);
-  assert.match(lines, /roughly 11 minutes before you begin to shiver/);
+  assert.match(lines, /warmth enough to go out, fetch something and come back/);
   assert.match(lines, /storm or difficult ground/);
   assert.doesNotMatch(shortTripLines({ ...home, abilities: [] }, m, now).join(' '), /hand mirror/);
 });
@@ -23,7 +23,7 @@ test('a warm frog can distinguish a quick trip from a long exposure in the recor
 test('a shivering frog still gets the warning instead of suggestions for quick trips', () => {
   assert.equal(coldWindow(home, { warm: 34 }, now).reserveMinutes, 0);
   assert.match(shortTripLines(home, { warm: 34 }, now).join(' '), /little warmth to spare/);
-  assert.doesNotMatch(shortTripLines(home, { warm: 34 }, now).join(' '), /Rough walking time/);
+  assert.doesNotMatch(shortTripLines(home, { warm: 34 }, now).join(' '), /How far it is there and back/);
   const p = life.standAt('mirror');
   const sim = { ...home, pos: { x: p.x, z: p.z }, queue: [], act: { kind: 'wait', start: now - 1000, end: now + 60000, segs: [{ k: 'do', use: 'wait', start: now-1000, end: now+60000, at: p }] } };
   const result = warmthStep(sim, { warm: 30, warmAt: now-60000, events: [] }, now);
@@ -54,7 +54,7 @@ test('a visible burning tree in the deep wood is a real warming choice and a rou
   const o = fireApproaches(sim, m, t)[0], dist = (a,b) => Math.hypot(a.x-b.x,a.z-b.z);
   assert.equal(o.fire.id, 'f1'); assert.ok(o.seconds < walkingSeconds(sim, p, life.homeSpot('bed')));
   const text = warmthLines(sim, m, t).join(' ');
-  assert.match(text, /burning tree is about \d+ seconds away on foot; the burrow is about \d+ seconds away/);
+  assert.match(text, /burning tree is a [a-z ]+ away; the burrow is a [a-z ]+ away/);
   assert.match(text, /fire could warm you/);
   assert.match(text, /walk the burning tree/);
   for (const phrase of ['the fire', 'the burning tree', 'the lit fire', 'my fire']) {
