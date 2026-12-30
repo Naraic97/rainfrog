@@ -3,7 +3,7 @@
 import { nearestLast, thins } from './thinned.js?v=20261221zzzzzzzzzzzzt';
 import { boulder, blades, foliage } from './handmade.js?v=20261221zzzzzzzzzzzzt';
 import { windy } from './breeze.js?v=20261221zzzzzzzzzzzzt';
-import { wildDice } from './trees.js?v=20261221zzzzzzzzzzzzt';
+import { wildDice, TREES, windfallSource } from './trees.js?v=branch31';
 import { PLACES as NOW, DRAWN } from './life.js?v=20261221zzzzzzzzzzzzt';
 import { waterDisc, waterMaterial, setTide } from './water.js?v=20261221zzzzzzzzzzzzt';
 import { wide, narrow, moved, K, LAND, inland } from './widen.js?v=20261221zzzzzzzzzzzzt';
@@ -177,6 +177,42 @@ export function makeWilds(THREE, scene, sky) {
     let seed = 78123;
     const next = () => (seed = seed * 16807 % 2147483647) / 2147483647;
     const limb = driftwood(THREE), bark = std(0xffffff);
+    const sources = new Map();
+    const twig = new THREE.CylinderGeometry(0.72,1,1,5);
+    const up = new THREE.Vector3(0,1,0), start = new THREE.Vector3(), delta = new THREE.Vector3();
+    function addBranches(place, sorted) {
+      if (!sorted.length) return;
+      const im = new THREE.InstancedMesh(twig,bark,sorted.length*4);
+      const parents = [];
+      sorted.forEach((piece,i) => {
+        const distance = t => Math.hypot(piece.x-t.x,piece.z-t.z);
+        const tree = TREES.reduce((a,b) => distance(a) <= distance(b) ? a : b);
+        parents.push(tree.id);
+        if (!sources.has(tree.id)) sources.set(tree.id,windfallSource(tree));
+        const cos = Math.cos(piece.ry), sin = Math.sin(piece.ry);
+        function point(target,[u,v],lift) {
+          const x = piece.x + ((u-0.45)*cos + v*sin)*piece.sx;
+          const z = piece.z + (v*cos - (u-0.45)*sin)*piece.sx;
+          return target.set(x,groundAt(x,z)+lift,z);
+        }
+        const segments = sources.get(tree.id)(i);
+        const lift = segments[0].radius*piece.sx*0.85;
+        segments.forEach(({a,b,c,radius},j) => {
+          point(start,a,lift);
+          point(delta,b,lift).sub(start);
+          const r = radius*piece.sx, length = delta.length();
+          start.addScaledVector(delta,0.5);
+          m.compose(start,q.setFromUnitVectors(up,delta.normalize()),s.set(r,length+0.45*r,r));
+          im.setMatrixAt(4*i+j,m);
+          im.setColorAt(4*i+j,col.set(c));
+        });
+      });
+      im.userData.parentTrees = parents;
+      im.computeBoundingSphere();
+      scene.add(im);
+      const update = lies('sticks',place,0.1,0.12,sorted,1,true,true);
+      thins(im,place,'sticks',4,n => update(n/4));
+    }
     for (const [place, count, inner, outer] of [
       ['wood',60,1,6], ['log',16,1.3,3.6], ['hill',5,1,3],
       ['workshop',20,3.4,5.2], ['blackshore',10,0.8,3.2]
@@ -194,9 +230,10 @@ export function makeWilds(THREE, scene, sky) {
         if (ends.some(h => !Number.isFinite(h) || Math.abs(h-y)>0.22)) continue;
         const width = length * (beach ? 1.16 : 0.76);
         pieces.push({x,z,y:y+width*0.045, sx:length, sy:width, sz:width, yx:true, ry,
-          c: beach ? 0xd2bda1 : [0x935938,0x784628,0xb07b4e,0x5d391e][i%4]});
+          c: 0xd2bda1});
       }
       const sorted = nearestLast(place,pieces);
+      if (!beach) { addBranches(place,sorted); continue; }
       thins(batch(limb,bark,sorted,true),place,kind,1,lies(kind,place,0.1,0.12,sorted,1,true,true));
     }
   }
