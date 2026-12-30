@@ -41,9 +41,18 @@ try {
       const fits = node => { const r = node.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; };
       const cards = [...document.querySelectorAll('#rings button')];
       return cards.length === 7 && fits(el('hud')) && fits(el('quiet')) && fits(el('clock')) &&
-        (innerWidth > 760 || fits(el('mnav'))) && (!el('rings').offsetWidth || cards.every(fits));
+        (innerWidth > 760 || fits(el('mnav'))) && fits(el('fieldbar')) && fits(el('rings')) && cards.every(fits) && cards.every(b=>fits(b.querySelector('svg')));
     });
     if (!fit) errors.push('HUD controls do not fit at '+width);
+    if (width <= 390 && (await page.locator('#mnav b').allTextContents()).join('') !== '🐸🧭💭🗺️📻📔🎁☕') errors.push('Mobile icons changed');
+    await page.locator('#rings button').first().click({timeout:5000});
+    if (!await page.locator('#reading').isVisible()) errors.push('Missing need detail');
+    await page.keyboard.press('Escape');
+    await page.locator('#overview').click({timeout:5000});
+    await page.locator('#closer').click({timeout:5000});
+    await page.locator('#farther').click({timeout:5000});
+    await page.locator('#overview').click({timeout:5000});
+    if (!await page.locator('#rings').isVisible()) errors.push('Needs missing after zoom');
     await page.locator('#quiet').click({timeout:5000});
     if (await page.locator('#hud').isVisible() || !await page.locator('#restore').isVisible()) errors.push('Hide UI failed at '+width);
     if (width === 320) await page.keyboard.press('Escape');
