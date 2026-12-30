@@ -3,7 +3,7 @@
 // Only drawing, the same every time for the same thing. The frog cannot change this file.
 import { buildRope, cleanRope } from './ropes.js?v=20261221zzzzzzzzzzzzt';
 import { blockPart as block } from './blocks.js?v=20261221zzzzzzzzzzzzt';
-import { kindOf, drawThing } from './drawn.js?v=20261221zzzzzzzzzzzzt';
+import { kindOf, drawThing } from './drawn.js?v=pocket2';
 import { shapeOf, guessOf, drawShaped } from './shaped.js?v=20261221zzzzzzzzzzzzt';
 const TAU = Math.PI * 2;
 const rnd = (s) => { const v = Math.sin(s * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };

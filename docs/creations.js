@@ -11,10 +11,10 @@ import { settle, found, follow, isLow, isStiff, drape, liftOf } from './resting.
 import { pictureSlab, pictureFlat, artSig } from './art.js?v=20261221zzzzzzzzzzzzt';
 import { plantParts, plantMaterial, kindFor } from './plants.js?v=20261221zzzzzzzzzzzzt';
 import { growth } from './growth.js?v=20261221zzzzzzzzzzzzt';
-import * as shapesMod from './shapes.js?v=20261221zzzzzzzzzzzzt';
+import * as shapesMod from './shapes.js?v=pocket2';
 import { stoneEdge, boulder, isNamed } from './handmade.js?v=20261221zzzzzzzzzzzzt';
 import { isBow } from './turns.js?v=20261221zzzzzzzzzzzzt';
-import { cleanModel, buildModel } from './shapes.js?v=20261221zzzzzzzzzzzzt';
+import { cleanModel, buildModel } from './shapes.js?v=pocket2';
 import { layOver } from './overlay.js?v=20261221zzzzzzzzzzzzt';
 import { buildWillow, willowGrowth, willowStep, swayWillow } from './willow.js?v=20261221zzzzzzzzzzzzt';
 import { air } from './breeze.js?v=20261221zzzzzzzzzzzzt';

@@ -1,8 +1,8 @@
 // A card for each thing he has: its picture, what it is, and where it is now. Pressing one opens the rest, with the spot on the map. The frog cannot change this file.
-import { thumb } from './thumbs.js?v=20261221zzzzzzzzzzzzt';
-import { targetInfo } from './inspect.js?v=20261221zzzzzzzzzzzzt';
+import { thumb } from './thumbs.js?v=pocket2';
+import { targetInfo } from './inspect.js?v=pocket2';
 import { map, svg } from './journey.js?v=20261221zzzzzzzzzzzzt';
-import { everything, wholeName, bare } from './named.js?v=20261221zzzzzzzzzzzzt';
+import { everything, wholeName, bare } from './named.js?v=pocket2';
 export { wholeName };
 import * as life from './life.js?v=20261221zzzzzzzzzzzzt';
 const cap = (t) => { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); }, FIRST = 8;
@@ -27,7 +27,7 @@ function detail(L, el, t, shut) {
   if (t.p && Number.isFinite(t.p.x) && !life.ashore(t.p)) { const m = map(L), me = m.querySelector('#jme'); if (me) me.remove(); m.setAttribute('aria-label', `A map with the spot marked: ${t.where}`); m.append(svg('circle', { cx: t.p.x, cy: t.p.z, r: 2.2, fill: 'none', stroke: '#fff6dc', 'stroke-width': 0.5 }), svg('circle', { cx: t.p.x, cy: t.p.z, r: 1.1, fill: '#d9752e', stroke: '#fff6dc', 'stroke-width': 0.3 })); const side = el('div', 'tmap'); side.append(m, el('p', 'quiet', cap(t.where))); d.append(side); }
   return d;
 }
-const SETS = [['pack', 'With him'], ['burrow', 'In his burrow'], ['nook', 'On the bookcase at the cafe'], ['stands', 'Made and standing on the island'], ['shop', 'In the workshop'], ['shrine', 'Waiting at the shrine'], ['out', 'Lying about on the island'], ['quill', 'By Quill\'s nest']];
+const SETS = [['pack', 'With him'], ['pocket', 'In his pocket'], ['burrow', 'In his burrow'], ['nook', 'On the bookcase at the cafe'], ['stands', 'Made and standing on the island'], ['shop', 'In the workshop'], ['shrine', 'Waiting at the shrine'], ['out', 'Lying about on the island'], ['quill', 'By Quill\'s nest']];
 export function renderThings(view, L, el, again) {
   view.replaceChildren(); const E = everything(L);
   if (!E.length) { view.append(el('p', 'quiet', 'Waiting to hear from him.')); return; }
