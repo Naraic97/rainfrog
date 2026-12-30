@@ -132,3 +132,12 @@ test('what his last journal says of a fire that was out, or of a hand that was h
   const said = B.buildPrompt(sim, m, T, 9, { journal }).user; assert.match(said, /I am in the burrow\. Quill is not near/); assert.doesNotMatch(said, /The fire is out|went wrong|not try the fire|hot and tight/);
   assert.match(B.buildPrompt(sim, { ...m, fires: [{ ...f, state: 'out', outAt: T }] }, T, 9, { journal }).user, /The fire is out/);
 });
+test('with a full pack he still takes home the log he came for, in his arms, and only that', async () => {
+  const W = await import('./src/workshop.js'), { roomOf } = await import('./src/sewing.js'), n0 = roomOf({ pack: [] }), pack = Array.from({ length: n0 }, (_, i) => ({ id: `p${i + 1}`, name: `a pebble ${i}` })), sim = { ...life.initialState(T), t: T, act: { kind: 'use', start: T - 9000, end: T + 9e5, segs: [{ k: 'do', use: 'offerings', start: T - 9000, end: T + 9e5, at: life.PLACES.shrine }] } };
+  const items = [{ id: 'o1', name: 'a twist of fox dung', where: 'offered', visits: 2 }, { id: 'o2', name: 'Thick, seasoned oak log', where: 'offered', visits: 2 }], m = { ...B.emptyMind(T), pack, packNext: 40, thoughts: [{ at: T - 6e4, text: 'The oak log at the shrine is still what I came for.', plan: ['go shrine'] }], workshop: { items, nextId: 9 } };
+  const r = await W.shrineStep(sim, m, T, {}); assert.equal(r.pack.length, n0 + 1); assert.match(r.pack.at(-1).name, /oak log/); assert.equal(roomOf(r), n0 + 1); assert.equal(r.workshop.items.length, 1); assert.match(r.events.at(-1).label, /took it in his arms/);
+  assert.equal(roomOf({ pack: r.pack.slice(1) }), n0); const no = await W.shrineStep(sim, { ...m, thoughts: [] }, T, {}); assert.equal(no.pack.length, n0); const one = await W.shrineStep(sim, { ...m, pack: pack.slice(1) }, T, {}); assert.match(one.pack.at(-1).name, /oak log/);
+});
+test('the drum goes home from the shelf as the one he knows', async () => {
+  const { drumHome, DRUM } = await import('./src/drumback.js'), m = { ...B.emptyMind(T), drumBack1: 1, creations: [], workshop: { items: [{ ...DRUM, id: 'o151', where: 'shelf' }] } }, r = drumHome(m); assert.equal(r.workshop.items.length, 0); assert.equal(r.out.at(-1).id, 'p2'); assert.equal(r.out.at(-1).place, 'burrow'); assert.ok(life.inHome(r.out.at(-1))); assert.equal(drumHome(r), r);
+});

@@ -1,5 +1,6 @@
 // What happens at the workshop bench and at the radio. Both only happen while the body is really there doing it,
 // so what the page shows (and what it hears) is what the frog is doing.
+import { namedFully } from './trial.js';
 import { pilesOf } from './piles.js';
 import { roomOf } from './sewing.js';
 import { joinsPublic } from './pieces.js';
@@ -328,6 +329,7 @@ export async function workshopStep(sim, m, now, env, fetchFn = fetch, plain = fa
 // his pack, plant it, use it to make something, or leave it for now.
 // what is picked up is the same thing it was: its shape, its make and its state come with it
 const same = (it) => Object.fromEntries(['model', 'traits', 'fired', 'crop', 'fruit', 'fibre', 'wood', 'wet', 'marks', 'salt', 'salted', 'cooked', 'smoked', 'tar', 'tarred', 'painted', 'pig', 'pigLeft', 'putty', 'slaked', 'potash', 'burnt', 'dryAt', 'dampH', 'holds', 'lid', 'gnawed', 'fungus', 'magic', 'brew', 'sea', 'art', 'made', 'knot', 'base', 'done', 'src', 'seen', 'parts', 'why', 'caught', 'neck', 'bait', 'n', 'lots', 'woods', 'loose', 'from', 'wv'].filter((k) => it[k] !== undefined && it[k] !== null).map((k) => [k, it[k]]));
+const LOG = /\blogs?\b/i;
 export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
   const at = doSeg(sim, 'offerings');
   if (!at || now < at.seg.start) return m;
@@ -340,16 +342,18 @@ export async function shrineStep(sim, m, now, env, fetchFn = fetch) {
   // What to do with them is for later, with them in his hands.
   {
     const grab = there.filter((i) => !i.button && (RAW_THINGS.test(`${i.name} ${i.note || ''}`) || (i.visits || 0) >= 1));
-    let pack = m.pack || [], packNext = m.packNext || 1, items = w.items, taken = [];
+    // what he came for goes first; and with a full pack, that one thing goes home in his arms ("arms", see roomOf). On 30 December he went three times for an oak log and came back without it
+    const last = (m.thoughts || []).at(-1), wants = last && now - last.at < 45 * 60_000 ? namedFully(`${last.text || ''} ${(last.plan || []).join('. ')}`, grab) : []; grab.sort((a, b) => (wants.includes(b) ? 1 : 0) - (wants.includes(a) ? 1 : 0) || (LOG.test(b.name) ? 1 : 0) - (LOG.test(a.name) ? 1 : 0));
+    let pack = m.pack || [], packNext = m.packNext || 1, items = w.items, taken = [], armful = null;
     for (const it of grab) {
-      if (pack.length >= roomOf({ pack })) break;
-      pack = [...pack, { ...same(it), id: `p${packNext++}`, name: it.name, note: it.note || '', at: now, uses: 0 }];
+      const full = pack.length >= roomOf({ pack }); if (full && (armful || !wants.includes(it) || pack.some((i) => i.arms))) break; if (full) armful = it;
+      pack = [...pack, { ...same(it), ...(full ? { arms: true } : {}), id: `p${packNext++}`, name: it.name, note: it.note || '', at: now, uses: 0 }];
       items = items.filter((x) => x.id !== it.id); taken.push(it.name);
     }
     items = items.map((x) => (x.where === 'offered' ? { ...x, visits: (x.visits || 0) + 1 } : x));
     if (taken.length) {
       const left = items.filter((i) => i.where === 'offered');
-      const m2 = addEvent({ ...m, pack, packNext, workshop: { ...w, items }, ...(left.length ? {} : { shrineNow: { actStart: at.act.start, done: true } }) }, { t: now, kind: 'workshop', label: `picked up ${taken.join(', ')} at the shrine and put ${taken.length > 1 ? 'them' : 'it'} in the pack`, text: null });
+      const m2 = addEvent({ ...m, pack, packNext, workshop: { ...w, items }, ...(left.length ? {} : { shrineNow: { actStart: at.act.start, done: true } }) }, { t: now, kind: 'workshop', label: `picked up ${taken.join(', ')} at the shrine and ${armful && taken.length === 1 ? 'took it in his arms, because his pack is full' : `put ${taken.length > 1 ? 'them' : 'it'} in the pack${armful ? `, and has the last in his arms` : ''}`}`, text: null });
       if (!left.length) return m2;
       m = m2; there = left; w = { ...w, items };
     } else if (grab.length && pack.length >= roomOf({ pack })) {
