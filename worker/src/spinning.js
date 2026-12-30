@@ -41,11 +41,11 @@ export function trueDust(m) {
   return o;
 }
 // on 30 December the glowing bracket that he laid to the fire with two sticks was taken for his dinner and set to roast. He has it again, as it was when he laid it there
-// 30 December, 18:39: what he laid on the fire from inside the burrow was gone and had fed nothing. The fire has it now, if it is still alight, and the diary does not say he never got to it. Once
+// 30 December, 18:39: what he laid on the fire from inside the burrow was gone and had fed nothing. The fire has it now, also if the snow has put it out since: that was counted as rain by mistake, and the diary does not say he never got to it. Once
 const FED = 1798655955708;
 export function fedLate(m) {
-  if (m.fedLate1 || !(m.tries || []).some((t) => t && t.t === FED)) return m; const f = (m.fires || []).find((x) => x.id === 'f7' && !x.buried && (x.state === 'flames' || x.state === 'embers')), wrong = (e) => e.kind === 'later' && (e.t === FED || /^did not get to it yet: guess:/.test(e.label || ''));
-  return { ...m, fedLate1: 1, ...(f ? { fires: m.fires.map((x) => (x === f ? { ...x, state: 'flames', fuel: Math.round(((x.fuel || 0) + 1) * 1000) / 1000 } : x)) } : {}), ...(m.events ? { events: m.events.filter((e) => !wrong(e)) } : {}), ...(m.interruptedTries ? { interruptedTries: m.interruptedTries.filter((x) => !/^guess:|loose sticks/i.test(x.text || '')) } : {}) };
+  if (m.fedLate1 || !(m.tries || []).some((t) => t && t.t === FED)) return m; const f = (m.fires || []).find((x) => x.id === 'f7' && !x.buried && (x.state === 'flames' || x.state === 'embers')), dead = !f && (m.fires || []).find((x) => x.id === 'f7' && x.state === 'out' && x.outAt > FED && x.outAt < FED + 3 * 3600_000), wrong = (e) => e.kind === 'later' && (e.t === FED || /^did not get to it yet: guess:/.test(e.label || ''));
+  return { ...m, fedLate1: 1, ...(f ? { fires: m.fires.map((x) => (x === f ? { ...x, state: 'flames', fuel: Math.round(((x.fuel || 0) + 1) * 1000) / 1000 } : x)) } : {}), ...(dead ? { fires: m.fires.map((x) => (x === dead ? { ...x, state: 'flames', fuel: 1, unburnt: 0, outAt: undefined, leave: undefined, had: undefined, last: undefined } : x)) } : {}), ...(m.events ? { events: m.events.filter((e) => !wrong(e) && !(dead && e.kind === 'fire' && Math.abs(e.t - dead.outAt) < 5000)) } : {}), ...(m.interruptedTries ? { interruptedTries: m.interruptedTries.filter((x) => !/^guess:|loose sticks/i.test(x.text || '')) } : {}) };
 }
 export function notDinner(m) {
   if (m.notDinner1) return m; const b = (m.baking || []).find((x) => x.item && x.heat === 'cooked' && WOODY(x.item)), un = (i) => (/\b(?:cooked|burnt|black\w*)\b.*\bbracket\b/i.test(i.name || '') ? { ...i, cooked: undefined, wet: 14, name: 'a piece of dried bracket fungus', note: 'A tough, dry fungus that once grew on the side of a tree. It is black and scorched along one edge. A gift from Quill.', traits: undefined, model: undefined } : i);
