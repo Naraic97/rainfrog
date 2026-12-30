@@ -66,6 +66,21 @@ try {
     await tapControl('#overview');
     await tapControl('#closer');
     await tapControl('#farther');
+    await page.waitForSelector('#atlas button[data-place="burrow"]',{timeout:30000});
+    await tapControl('#atlas button[data-place="burrow"]');
+    if ((await page.locator('#vistaName').textContent()) !== 'Burrow') errors.push('Map pin did not open the burrow');
+    await tapControl('#mapHome');
+    await page.locator('#places').selectOption('north');
+    if ((await page.locator('#vistaName').textContent()) !== 'North coast') errors.push('Missing northern lookout');
+    await page.locator('#places').selectOption('south');
+    if ((await page.locator('#vistaName').textContent()) !== 'South coast') errors.push('Missing southern lookout');
+    await tapControl('#mapHome');
+    const spot = await page.evaluate(()=>{
+      for(let x=innerWidth*.4;x<innerWidth*.61;x+=8)for(let y=innerHeight*.42;y<innerHeight*.58;y+=8)
+        if(document.elementFromPoint(x,y)?.id==='atlas')return {x,y};
+    });
+    if(!spot) errors.push('No free map target');
+    else { await page.mouse.click(spot.x,spot.y); if(!await page.locator('#mapHome').isVisible())errors.push('Map tap failed'); }
     await tapControl('#overview');
     if (!await page.locator('#rings').isVisible()) errors.push('Needs missing after zoom');
     await tapControl('#quiet');
@@ -74,6 +89,17 @@ try {
     else await tapControl('#restore');
     if (!await page.locator('#hud').isVisible()) errors.push('Restore failed at '+width);
   }
+  await page.setViewportSize({width:390,height:844});
+  await page.evaluate(()=>window.dispatchEvent(new CustomEvent('rf-section',{detail:'Mind'})));
+  await page.waitForSelector('.pulse .reserve');
+  const summary=await page.evaluate(()=>({
+    count:document.querySelectorAll('.reserveList .reserve').length,
+    overflow:document.querySelector('.pulse').scrollWidth>document.querySelector('.pulse').clientWidth+1,
+    paragraphs:document.querySelectorAll('.reserveList p').length
+  }));
+  if(summary.count<5 || summary.overflow || summary.paragraphs) errors.push('Mind layout '+JSON.stringify(summary));
+  await page.locator('.pulse .more').click();
+  if(!await page.locator('.pulse .context').isVisible())errors.push('Needs detail did not open');
   await page.close();
   // Postbox: public correspondence is read-only, with true server read state.
   // A fake response is deliberately used; the test never contacts the actual post office.
