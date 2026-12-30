@@ -11,13 +11,16 @@ export function bitsOf(i) {
   if (Number.isFinite(i.bits)) return i.bits; const n = String(i.name || ''); if (SINGLE.test(n)) return 1;
   const k = WORDS.findIndex((w, j) => j > 1 && new RegExp(`\\b${w}\\b`, 'i').test(n)); return k > 0 ? k : /\bheap\b/i.test(n) ? 7 : /\bcrumbs\b/i.test(n) ? 3 : 3 + Math.floor(toss(`${i.id}${i.src ? i.src.at : ''}`) * 5);
 }
+// The remaining heat belongs to the stack, not to its name. Legacy stacks have a
+// fixed total until their first split; thereafter each piece keeps its share.
+export const coalFuel = (i) => Number.isFinite(i.char) ? Math.max(0, i.char) : bitsOf(i) > 1 ? 0.5 : 0.2;
 // how it is called. char: the hours of fire in all of it, if that is known
 export const coalCalled = (n, char) => { const small = Number.isFinite(char) && char / n < 0.05 ? 'small ' : ''; return n < 2 ? 'a small piece of charcoal' : n > 12 ? 'a heap of charcoal' : `${WORDS[n]} ${small}pieces of charcoal`; };
 export const counted = (i) => { if (!isCoal(i) || Number.isFinite(i.bits)) return i; const n = bitsOf(i); return { ...i, bits: n, ...(n > 1 ? { name: coalCalled(n, i.char) } : {}), ...(i.worn >= RUBS ? { worn: 1 } : {}) }; };
 // what is there when k pieces have gone, or null
 export function fewer(i, k = 1) {
-  const had = bitsOf(i), n = had - k; if (n <= 0) return null; const { model, art, hand, handDrawn, modelRev, worn, done, base, ...rest } = i, char = Number.isFinite(i.char) ? r3(i.char * n / had) : undefined;
-  return { ...rest, ...(base ? { note: base } : {}), bits: n, name: coalCalled(n, char), ...(char === undefined ? {} : { char }) };
+  const had = bitsOf(i), n = had - k; if (n <= 0) return null; const { model, art, hand, handDrawn, modelRev, worn, done, base, ...rest } = i, char = r3(coalFuel(i) * n / had);
+  return { ...rest, ...(base ? { note: base } : {}), bits: n, name: coalCalled(n, char), char };
 }
 // it was marked or drawn with. Gives { it, gone }: it is null when that was the last of it
 export function rubbed(i) { const w = (i.worn || 0) + 1; return w < RUBS ? { it: { ...i, worn: w }, gone: false } : { it: fewer(i), gone: true }; }

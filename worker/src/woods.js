@@ -64,11 +64,15 @@ const FELT = { hazel: ['bend'], oak: ['weight', 'strong'], willow: ['weight', 's
 export const fromHands = (m, kinds, now) => kinds.reduce((o, k) => learn(o, k, FELT[k] || [], now, 'He laid sticks side by side and went over them with his hands.'), m);
 
 // ---------- what he has to go on ----------
+// Species recognition is a distinct threshold of observed traits. Keep original
+// names/IDs for matching and crafting; annotate the familiar raw material.
+export const recognises = (m,k)=>!!CARDS[k] && Object.values((m.woodKnow||{})[k]||{}).filter(Boolean).length >= 2;
+export const named = (m,i)=>recognises(m,i.wood) && /\b(?:stick|sticks|twig|twigs|branch|branches|log|logs|wood|bark)\b/i.test(i.name||'') && !/\b(?:lashed|tangle|bow|drum|frame|handle|peg|notch|carved|tool|bound|tied)\b/i.test(i.name||'') && (!i.woods||i.woods.every(k=>k===i.wood)) && !new RegExp('\\b'+i.wood+'\\b','i').test(i.name) ? i.name+' ('+i.wood+')' : i.name;
 export const LOOK = { hazel: 'the straight smooth brown wood', oak: 'the dark, rough, heavy wood', willow: 'the pale, very light wood', birch: 'the wood with white peeling bark', pine: 'the reddish wood that smells of sap', ash: 'the grey wood with black buds', yew: 'the red-brown wood', beech: 'the smooth grey wood with long thin buds', lime: 'the pale wood with fat red buds' };
 export function knownLines(sim, m, now, near = []) {
-  const K = m.woodKnow || {}, kinds = (l) => new Set((l || []).flatMap((i) => [i.wood, ...(i.woods || [])])), on = kinds(m.pack), shelf = kinds((m.workshop || {}).items), grows = new Set(near.map((t) => t.kind)), all = Object.keys(K).filter((k) => CARDS[k]);
-  const say = (l) => l.map((k) => `${LOOK[k]} ${CARDS[k].props.filter((p) => K[k][p.id]).map((p) => p.his).join(', and ')}`).join('; '), here = all.filter((k) => on.has(k)), there = all.filter((k) => !on.has(k) && shelf.has(k)), stands = all.filter((k) => !on.has(k) && !shelf.has(k) && grows.has(k));
-  return [here.length ? `What your own hands and eyes have told you about the wood you have on you: ${say(here)}.` : '', there.length ? `Of wood that is at the workshop, and not on you: ${say(there)}.` : '', stands.length ? `Of wood that grows close by, and is not on you: ${say(stands)}.` : ''].filter(Boolean);
+  const K = m.woodKnow || {}, kinds = (l) => new Set((l || []).flatMap((i) => [i.wood, ...(i.woods || [])])), on = kinds(m.pack), shelf = kinds([...(m.workshop || {}).items || [], ...(m.out||[]).filter(i=>!i.gone&&i.place==='burrow')]), grows = new Set(near.map((t) => t.kind)), all = Object.keys(K).filter((k) => CARDS[k]);
+  const say = (l) => l.map((k) => `${LOOK[k]}${recognises(m,k)?' (you recognise it as '+k+')':''} ${CARDS[k].props.filter((p) => K[k][p.id]).map((p) => p.his).join(', and ')}`).join('; '), here = all.filter((k) => on.has(k)), there = all.filter((k) => !on.has(k) && shelf.has(k)), stands = all.filter((k) => !on.has(k) && !shelf.has(k) && grows.has(k));
+  return [here.length ? `What your own hands and eyes have told you about the wood you have on you: ${say(here)}.` : '', there.length ? `Of wood that is at the workshop or your burrow, and not on you: ${say(there)}.` : '', stands.length ? `Of wood that grows close by, and is not on you: ${say(stands)}.` : ''].filter(Boolean);
 }
 
 // ---------- for the people who watch ----------
@@ -76,4 +80,4 @@ const MARKED = ['wood', 'ridge', 'marsh', 'stream', 'pond', 'hill', 'log', 'berr
 const placesOf = (kind) => { const l = TREES.filter((t) => t.kind === kind), c = {}; for (const t of l) { const n = MARKED.map((id) => [Math.hypot(life.PLACES[id].x - t.x, life.PLACES[id].z - t.z), id]).sort((a, b) => a[0] - b[0])[0]; c[n[1]] = (c[n[1]] || 0) + 1; } return { trees: l.length, near: Object.entries(c).sort((a, b) => b[1] - a[1]).map(([id]) => id) }; };
 const GROW = Object.fromEntries(Object.keys(CARDS).map((k) => [k, placesOf(k)]));
 // a place out west that he has not found is not named as where a tree stands
-export const woodsPublic = (m, sim = null) => Object.entries(CARDS).map(([id, c]) => { const K = (m.woodKnow || {})[id] || {}; return { id, name: c.name, about: c.about, trees: GROW[id].trees, near: GROW[id].near.filter((k) => !life.PLACES[k].west || life.knows(sim || {}, k)).slice(0, 2).map((k) => life.PLACES[k].name), props: c.props.map((p) => ({ good: p.good, text: p.text, ...(K[p.id] ? { at: K[p.id].at, how: K[p.id].how } : {}) })) }; });
+export const woodsPublic = (m, sim = null) => Object.entries(CARDS).map(([id, c]) => { const K = (m.woodKnow || {})[id] || {}; return { id, name: c.name, recognised: recognises(m,id), about: c.about, trees: GROW[id].trees, near: GROW[id].near.filter((k) => !life.PLACES[k].west || life.knows(sim || {}, k)).slice(0, 2).map((k) => life.PLACES[k].name), props: c.props.map((p) => ({ good: p.good, text: p.text, ...(K[p.id] ? { at: K[p.id].at, how: K[p.id].how } : {}) })) }; });
