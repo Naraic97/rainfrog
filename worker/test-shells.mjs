@@ -38,3 +38,6 @@ test('the page draws them, and a whole turn of the world runs with them', () => 
   for (const n of ['a cockle shell', 'five cockle shells', '34 cockle shells']) assert.equal(kindOf(n), 'cockles'); assert.notEqual(kindOf('a big curled sea shell'), 'cockles');
   const r = worldStep(beach(), { ...B.emptyMind(T), started: T - 1e9, pack: [{ id: 'p1', at: T, ...shellPile(6) }], packNext: 2, weather: beach().weather }, T + MIN, { rnd: () => 0.5 }); assert.deepEqual(r.m.faults || {}, {}); assert.equal(r.m.pack.find((i) => i.shells).shells, 6);
 });
+test('with a full pack he can take one off the pile, and nothing falls out of the pack for it', () => {
+  const t = takeSome({ id: 's1', ...shellPile(6) }, 'crush a shell', 's2', T), m = { pack: [...eight, t.rest, t.one] }; assert.ok(roomOf(m) >= m.pack.length); assert.equal(roomOf({ pack: eight }), 8);
+});

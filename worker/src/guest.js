@@ -4,6 +4,7 @@
 import * as life from '../../docs/life.js';
 import { beats } from '../../docs/chat.js';
 import { feel } from './warmth.js';
+import { harderBy } from './body.js';
 const MIN = 60_000, H = 3600_000, clamp = (v) => Math.max(0, Math.min(100, v)), near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), r2 = (v) => Math.round(v * 100) / 100;
 export const COLD = life.SHIVERS, EASED = 46, WARM = 52, WAITS = 5 * MIN, SOCIAL = 16 * MIN, LONGEST = 45 * MIN, SHORTEST = 8 * MIN;
 const homeOf = (m) => life.quillLives(m.quill), whereIs = (sim, m, now) => life.quillAt(now, sim.seed || 1337, { home: homeOf(m), doing: m.quill.doing });
@@ -138,8 +139,8 @@ export function leadIn(sim, m, now) {
 }
 export function guestStep(sim, m, now, rnd = Math.random) {
   if (!m.quill) return { sim, m };
-  { const q = m.quill, was = Number.isFinite(q.warm) ? q.warm : 60, dt = Math.min(1, Math.max(0, now - (q.warmAt || now)) / H), aim = aimOf(quillFeels(sim, m, now)), warm = r2(was + (aim - was) * (1 - Math.exp(-dt * (aim > was ? 3.2 : 1.2))));
-    m = { ...m, quill: { ...q, warm, warmAt: now, shivers: warm < COLD || (!!q.shivers && warm < EASED) } }; }
+  { const q = m.quill, was = Number.isFinite(q.warm) ? q.warm : 60, dt = Math.min(1, Math.max(0, now - (q.warmAt || now)) / H), aim = aimOf(quillFeels(sim, m, now)), warm = r2(was + (aim - was) * (1 - Math.exp(-dt * (aim > was ? 3.2 : 1.2 * (1 - 0.15 * (q.hardy || 0))))));
+    m = { ...m, quill: { ...q, warm, hardy: Math.round(harderBy(q.hardy || 0, was, dt) * 1e5) / 1e5, warmAt: now, shivers: warm < COLD || (!!q.shivers && warm < EASED) } }; }
   m = heard(sim, m, now, rnd);
   m = calls(sim, m, now);
   if (m.quill.doing && m.quill.doing.left && now - m.quill.doing.start < 2 * MIN && sim.act && (sim.act.segs || []).some((g) => g.use === 'greet' && g.visitor === m.quill.doing.visit)) { const p = life.pose(sim, now); sim = { ...sim, act: null, pos: { x: p.x, z: p.z }, yaw: p.yaw ?? sim.yaw }; } // nobody goes on chatting to somebody who has gone

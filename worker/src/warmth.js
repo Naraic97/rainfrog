@@ -14,6 +14,7 @@ import * as quiet from './quiet.js';
 import { keepsOff } from './hat.js';
 import { roofChill, liningWarmth } from './roof.js';
 import { protection } from './clothing.js';
+import { coldKeeps, coldBites } from './body.js';
 const H = 3600_000, clamp = (v) => Math.max(0, Math.min(100, v)), near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), hot = (p) => life.ashore(p) && near(p, life.PLACES.springs) < 3;
 const DOOR = /\b(door|screen|flap|curtain|hurdle|shutter|(?:woven|wattle) panel)\b/i;
 // the lamps, the screen and the walls take the edge off the cold in the cafe: a little warmth, and on a warm day none at all
@@ -83,7 +84,7 @@ export function coldWindow(sim, m, now) {
     - (now - (m.dipAt || 0) < 25 * 60_000 ? 3 : 0);
   const aim = clamp((f + 4) * 6.25), reserve = life.SHIVERS + 8;
   if (aim >= reserve) return null;
-  const minutesTo = (threshold) => m.warm <= threshold ? 0 : aim >= threshold ? Infinity : (60 / (1.5 * bitter(aim))) * Math.log((m.warm - aim) / (threshold - aim));
+  const minutesTo = (threshold) => m.warm <= threshold ? 0 : aim >= threshold ? Infinity : (60 / (1.5 * bitter(aim) * coldKeeps(m))) * Math.log((m.warm - aim) / (threshold - aim));
   return { minutes: minutesTo(life.SHIVERS), reserveMinutes: minutesTo(reserve) };
 }
 
@@ -156,7 +157,7 @@ export function inEarnest(sim, m, q) {
 // Shivering is a warning and no more: he may see through what he set out for as long as he would still be home again before the cold has got the better of him
 export function canFinish(sim, m, now, v, aim, p) {
   if (v < life.NUMB || life.farOut(p) || life.ashore(p)) return false; if (aim >= life.NUMB) return true;
-  const left = (3600 / (1.5 * bitter(aim))) * Math.log((v - aim) / (life.NUMB - aim)), back = walkingSeconds(sim, p, life.homeSpot('bed'));
+  const left = (3600 / (1.5 * bitter(aim) * coldKeeps(m))) * Math.log((v - aim) / (life.NUMB - aim)), back = walkingSeconds(sim, p, life.homeSpot('bed'));
   return Number.isFinite(back) && left > back * 1.3 + 90;
 }
 // whoever is speaking gets to the end of what they are saying, and the rest is not said: how the talk stands then, and when that is
@@ -166,10 +167,10 @@ function brokenOff(talk, now) {
 }
 export function warmthStep(sim, m, now, keep = 400) {
   const p = life.pose(sim, now), wading = (['soak', 'swim'].includes(p.mode) && !hot(p)) || (Math.hypot(p.x - life.PLACES.puddle.x, p.z - life.PLACES.puddle.z) < 1.5 && !life.iced(sim, 'puddle')); if (wading) m = { ...m, dipAt: now }; // sitting quietly in the puddle is still sitting in the puddle
-  const x = feel(sim, m, now), aim = clamp((x.f + 4) * 6.25), was = Number.isFinite(m.warm) ? m.warm : 70, dt = Math.min(1, (now - (m.warmAt || now)) / H), v = was + (aim - was) * (1 - Math.exp(-dt * (aim > was ? 3.2 : 1.5 * bitter(aim))));
+  const x = feel(sim, m, now), aim = clamp((x.f + 4) * 6.25), was = Number.isFinite(m.warm) ? m.warm : 70, dt = Math.min(1, (now - (m.warmAt || now)) / H), v = was + (aim - was) * (1 - Math.exp(-dt * (aim > was ? 3.2 : 1.5 * bitter(aim) * coldKeeps(m))));
   if (!!m.warming !== aim > v + 1) m = { ...m, warming: aim > v + 1 }; // it is going off by itself where he is
   let events = m.events || [], needs = sim.needs, sim2 = sim, cold = m.coldNow || null; const say = (label, text = null) => { events = [...events, { t: now, kind: 'feeling', label, text }].slice(-keep); };
-  const gentle = isSick(m, now) || (m.trip && !m.trip.over) ? 0.4 : 1, bite = Math.max(0, 38 - v) / 38 * gentle;
+  const gentle = isSick(m, now) || (m.trip && !m.trip.over) ? 0.4 : 1, bite = Math.max(0, 38 - v) / 38 * gentle * coldBites(m);
   if (bite > 0) { const low = 24, d = (n, r) => (n > low ? Math.max(low, n - r * dt * bite) : n); needs = { ...needs, comfort: d(needs.comfort, 60), rest: d(needs.rest, 16), belly: d(needs.belly, 9) }; }
   if (x.sleeping && x.f < 4.6) needs = { ...needs, comfort: Math.max(24, needs.comfort - 60 * dt), rest: Math.max(24, needs.rest - 90 * dt) }; // a cold bed gives less rest
   if (x.why.fire > 5 && !x.sleeping) needs = { ...needs, comfort: Math.min(100, needs.comfort + 14 * dt) };

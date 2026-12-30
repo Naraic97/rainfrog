@@ -1,4 +1,5 @@
 import { painScale } from './herbs.js';
+import { knackOf } from './body.js';
 // Real hurts, and how they mend. There is no life bar: a cut hand is clumsy, a hurt leg is slow, and each one heals by itself, sooner with rest, food and a bit of sense about it.
 // What helps is what really helps (clean water, something soft over it, a stiff thing bound to a wrenched leg, lying still). He is never told that: he only feels how it is, and sees what comes of
 // what he does. Nothing here can kill him. The worst of it is a bad few days.
@@ -38,7 +39,7 @@ const SHARP = /\b(flint|flakes?|blades?|knife|axe|adze|sharp|shards?|splinter)\b
 // after a go with something sharp or something hot
 export function slipOf(m, req, items, now, rnd, shaking) {
   const t = `${req.intent || ''} ${(req.on || []).join(' ')}`;
-  if (CUTS.test(t) && items.some((i) => SHARP.test(i.name || ''))) { const n = mishap(m, now, rnd, shaking ? 0.12 : 0.035, { part: 'hand', kind: 'cut', deep: 0.1, by: 'a sharp edge that slipped' }); return n && say(n, now, 'cut his hand', 'The edge slipped. It bled, and then it hurt.'); }
+  if (CUTS.test(t) && items.some((i) => SHARP.test(i.name || ''))) { const n = mishap(m, now, rnd, (shaking ? 0.12 : 0.035) * (1 - 0.5 * knackOf(m, t)), { part: 'hand', kind: 'cut', deep: 0.1, by: 'a sharp edge that slipped' }); return n && say(n, now, 'cut his hand', 'The edge slipped. It bled, and then it hurt.'); }
   if (HOT.test(t)) { const n = mishap(m, now, rnd, shaking ? 0.08 : 0.025, { part: 'hand', kind: 'burn', deep: 0.1, by: 'the fire' }); return n && say(n, now, 'burned his fingers', 'He had his hand back before he knew why.'); }
   return null;
 }
