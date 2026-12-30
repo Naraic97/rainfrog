@@ -236,7 +236,7 @@ function dayLog() {
   return out.filter((e) => Number.isFinite(e.t)).sort((a, b) => b.t - a.t).filter((e) => { const k = `${Math.round(e.t / 1000)}|${e.kind}|${e.text}`; if (seen.has(k)) return false; seen.add(k); return true; });
 }
 
-const KIND_LABEL = { learned: 'took away', thought: 'thought', say: 'said', note: 'note', make: 'made', pad: 'wrote', weather: 'weather', name: 'name', gift: 'given', wish: 'wish', wildfrog: 'heard', farcall: 'heard', reflection: 'reflection', instinct: 'body', sleep: 'asleep', dream: 'dream', radio: 'radio', workshop: 'workshop', talk: 'friend', fire: 'fire', feeling: 'body' };
+const KIND_LABEL = { learned: 'took away', thought: 'thought', say: 'said', note: 'note', make: 'made', pad: 'wrote', weather: 'weather', name: 'name', gift: 'given', wish: 'wish', wildfrog: 'heard', farcall: 'heard', reflection: 'reflection', instinct: 'body', sleep: 'asleep', dream: 'dream', radio: 'radio', workshop: 'workshop', talk: 'friend', fire: 'fire', feeling: 'body', hurt: 'injury' };
 const badgeOf = (e) => { const w = e.kind === 'make' ? deedLabel(`${e.text} ${e.came || e.more || ''}`) : KIND_LABEL[e.kind]; return w ? w.charAt(0).toUpperCase() + w.slice(1) : ''; };
 
 function renderLife() {
