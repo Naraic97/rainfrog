@@ -1,5 +1,5 @@
 # Every two hours: is Mizzle stuck, idle or broken? If so it is written in one issue, "Mizzle watch". He never reads it: he only reads issues the owner writes.
-# The same sort of finding is not written down again for eight hours.
+# The same specific finding is not written down again for eight hours.
 name: watch
 on:
   schedule:
@@ -21,7 +21,7 @@ jobs:
           URL: https://rainfrog-mind.rainfrog-92634a.workers.dev/state
         run: |
           python3 - <<'PY'
-          import json, os, re, time, urllib.request
+          import hashlib, json, os, re, time, urllib.request
           API = 'https://api.github.com/repos/' + os.environ['REPO']
           def gh(path, body=None, method=None):
               r = urllib.request.Request(API + path, data=json.dumps(body).encode() if body is not None else None, method=method, headers={'Authorization': 'Bearer ' + os.environ['GH_TOKEN'], 'Accept': 'application/vnd.github+json', 'User-Agent': 'rainfrog-watch'})
@@ -35,10 +35,14 @@ jobs:
           mine = [i for i in gh('/issues?state=open&per_page=50') if i['title'] == 'Mizzle watch' and i['user']['login'] == 'github-actions[bot]']
           body = mine[0]['body'] if mine else ''
           m = re.search(r'<!-- told (\{.*?\}) -->', body or ''); told = json.loads(m.group(1)) if m else {}
-          now = int(time.time()); sort = lambda f: f['key'].split(':')[0]
-          new = [f for f in found if now - told.get(sort(f), 0) > 8 * 3600]
+          now = int(time.time())
+          # A refused nap must not hide a later, unrelated refused experiment.
+          # Bound the saved history even as individual reasons change.
+          told = {k: v for k, v in told.items() if isinstance(v, (int, float)) and 0 <= now - v <= 8 * 3600}
+          key = lambda f: hashlib.sha256(f['key'].encode('utf-8')).hexdigest()
+          new = [f for f in found if key(f) not in told]
           if not new: raise SystemExit
-          told.update({sort(f): now for f in new}); safe = lambda t: t.replace('@', '@\u200b').replace('<', '&lt;')
+          told.update({key(f): now for f in new}); safe = lambda t: t.replace('@', '@\u200b').replace('<', '&lt;')
           text = '\n'.join('- ' + safe(f['text']) for f in new)
           head = 'Things that look off with Mizzle, for the people looking after him. He never reads this. Close it whenever you like and a new one starts when there is something to say.\n\nTell Claude about any of these and it can look into it.\n\n'
           full = head + ('' if mine else '**First seen**\n' + text + '\n\n') + (re.sub(r'<!-- told .*? -->', '', body[len(head):]).strip() + '\n\n' if mine and body.startswith(head) else '') + '<!-- told ' + json.dumps(told) + ' -->'
