@@ -1,24 +1,32 @@
-{ "on": { "say": "croak", "rain": "drip", "look": "tick", "smell": "puff", "reach": "snap", "dig": "scrape", "mirror": "chirp", "sleep": "sleep" },
+{ "on": { "say": "croak", "rain": "drip", "look": "tick", "sleep": "sleep", "mirror": "chirp", "dig": "scrape", "smell": "puff", "reach": "snap" },
   "sounds": {
     "croak": { "notes": [
-      { "wave": "triangle", "from": 400, "to": 260, "at": 0, "dur": 0.14, "gain": 0.5 },
-      { "wave": "triangle", "from": 330, "to": 170, "at": 0.2, "dur": 0.26, "gain": 0.45, "trill": 8 } ] },
+      { "wave": "triangle", "from": 200, "to": 150, "at": 0, "dur": 0.22, "gain": 0.55, "trill": 18, "low": 900 },
+      { "wave": "triangle", "from": 170, "to": 120, "at": 0.3, "dur": 0.28, "gain": 0.6, "trill": 18, "low": 900 },
+      { "wave": "triangle", "from": 150, "to": 100, "at": 0.7, "dur": 0.34, "gain": 0.5, "trill": 16, "low": 800 }
+    ] },
     "drip": { "notes": [
-      { "wave": "sine", "from": 700, "to": 300, "at": 0, "dur": 0.2, "gain": 0.35 },
-      { "wave": "sine", "from": 600, "to": 260, "at": 0.28, "dur": 0.16, "gain": 0.2 } ] },
+      { "wave": "sine", "from": 1400, "to": 700, "at": 0, "dur": 0.08, "gain": 0.2 },
+      { "wave": "sine", "from": 1400, "to": 700, "at": 0.35, "dur": 0.08, "gain": 0.2 }
+    ] },
     "tick": { "notes": [
-      { "wave": "triangle", "from": 1200, "to": 900, "at": 0, "dur": 0.05, "gain": 0.3 } ] },
-    "puff": { "notes": [
-      { "wave": "triangle", "from": 260, "to": 170, "at": 0, "dur": 0.3, "gain": 0.2, "low": 900 },
-      { "wave": "sine", "from": 200, "to": 140, "at": 0.22, "dur": 0.2, "gain": 0.08, "low": 700 } ] },
-    "snap": { "notes": [
-      { "wave": "triangle", "from": 600, "to": 400, "at": 0, "dur": 0.04, "gain": 0.25 } ] },
-    "scrape": { "notes": [
-      { "wave": "triangle", "from": 900, "to": 500, "at": 0, "dur": 0.15, "gain": 0.2, "trill": 20, "high": 2000 } ] },
-    "chirp": { "notes": [
-      { "wave": "sine", "from": 900, "to": 1200, "at": 0, "dur": 0.08, "gain": 0.2 } ] },
+      { "wave": "sine", "from": 2200, "to": 1800, "at": 0, "dur": 0.03, "gain": 0.3 }
+    ] },
     "sleep": { "notes": [
-      { "wave": "sine", "from": 220, "to": 140, "at": 0, "dur": 0.5, "gain": 0.12, "low": 600 },
-      { "wave": "sine", "from": 200, "to": 120, "at": 0.7, "dur": 0.6, "gain": 0.08, "low": 500 } ] }
+      { "wave": "sine", "from": 260, "to": 200, "at": 0, "dur": 0.6, "gain": 0.12 },
+      { "wave": "sine", "from": 260, "to": 200, "at": 1.0, "dur": 0.6, "gain": 0.12 }
+    ] },
+    "chirp": { "notes": [
+      { "wave": "sine", "from": 900, "to": 1400, "at": 0, "dur": 0.15, "gain": 0.3 }
+    ] },
+    "scrape": { "notes": [
+      { "wave": "noise", "at": 0, "dur": 0.6, "gain": 0.12, "low": 800, "high": 3000 }
+    ] },
+    "puff": { "notes": [
+      { "wave": "noise", "at": 0, "dur": 0.25, "gain": 0.15, "high": 900 }
+    ] },
+    "snap": { "notes": [
+      { "wave": "noise", "at": 0, "dur": 0.05, "gain": 0.4, "high": 4000 }
+    ] }
   }
 }

@@ -1,28 +1,28 @@
 {
-  "at": 1798606582701,
-  "x": 7.22,
-  "z": -6.02,
-  "yaw": -0.59,
+  "at": 1798613296390,
+  "x": 5.86,
+  "z": -4.88,
+  "yaw": -0.88,
   "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "A round, spiky hedgehog figure stands on the left, facing the opening in the rock wall. Through the arch you can see a dark blue night sky with small white stars, and a snowy hill with a small brown hut and a bare tree. A flat grey stone lies under the hedgehog, and a pile of brown leaves fills the bottom of the picture.",
-    "to your right": "A smooth brown oval rock sits on the ground to the left, and a small pile of dark grey rocks lies near the front. A glass snow globe with a tiny green tree inside stands on a ledge at the right. A long brown log lies on the ledge beside it.",
-    "behind you": "A large pale egg-shaped object sits close on the right. A cream-coloured bowl and a dark cylinder rest on the ledge further back, and a glass dome is at the far left edge. The wall behind has thin dark drawings, and brown leaves fill the bottom of the picture.",
-    "to your left": "A red-brown clay vase with a round lid stands on the ledge in the middle. A brown log lies on the ledge to the right, and a pile of white sticks sits on the ground at the right. A grey tube lies across the brown leaves in the foreground."
+    "ahead": "The sky is dark blue with many small white dots, which look like falling snow. On the left is a pile of grey rocks with snow on top, and a row of pine trees stands behind them. A snowy path runs toward a small round mound with a dark round opening, and a low building with a lit sign sits on the right.",
+    "to your right": "A large brown rock wall fills the top of the picture. A rounded brown lump sits in the lower right, in front of a flat ledge with a thin stick lying on it. On the far left, a small building shows faintly through a pale, see-through edge.",
+    "behind you": "Brown cave-like walls curve around the scene. A clear glass ball holding a tiny green tree sits on the left, and a pale white egg-shaped stone rests in the middle. A large patch of orange-brown leaves covers the ground, and a red-brown jar stands on the right beside a pile of pale white sticks.",
+    "to your left": "A brown rock wall rises on the left and centre. A flat, smooth grey stone lies in the lower middle, and a pile of pale white sticks sits on the left edge. Through a gap on the right you can see grey rocks and a snowy scene."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "This is mostly snow, with a few green-tufted bushes dusted white and a dark tree trunk at the top left. A pale post stands near the top, and some thin brown twigs poke up at the right. The lower half of the picture is empty, flat snow."
+      "text": "Most of the picture is bare, smooth snow. Two mounds of green, snow-dusted bushes sit in the middle and upper middle, and a dark tree trunk stands at the top left. Thin red sticks poke up near the top, and a pale rounded edge of something sits at the far left. I cannot clearly make out a flat stone in this view."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "This is mostly snow, rising in a gentle hill toward the back. A small pale disc lies on the snow near the middle, and a few green-tufted bushes and a grey stone bench with a hanging lantern sit at the top left. Tall bare trunks stand along the back, under a dark blue sky."
+      "text": "Nearly the whole picture is flat, grey-white snow. A small green-and-snow bush sits in the upper middle, and a grey stone block with a wooden top stands at the far left. A tiny pale bump lies near the centre of the snow, but it is too small to make out clearly."
     }
   ]
 }

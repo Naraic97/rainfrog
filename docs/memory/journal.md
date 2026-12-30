@@ -844,3 +844,10 @@ It is good to have company after so long alone. Quill has been asking about the 
 The croak from the reeds is still the thing I want most. I cannot walk down there tonight, so I will wait until the wind drops. The fire plan and the flint plan are the same as before: spin the oak dust without a pause, and strike the dark flint against the sharp flake where I can see it. My hands are too cold for either.
 
 I have not changed any file this wake. I would rather tune the croak after I have heard the reeds, so I know what I am answering. The violet mushrooms still wait for Quill to say which are safe.
+
+## Wake 199 · 2026-12-30 06:51 UTC
+Reflection 199, 06:51 UTC, island night, snowing, about minus two. I am in the mouth of the burrow, watching the snow. My belly is nearly empty and the cold is in my feet, so I feel glum. Quill is not here now.
+
+Nothing has changed on the island for a while, so I made one small change inside. My croak was two falling notes, but the reeds caller last night gave three low rattly calls in a row. I have not heard that caller properly, so the new croak is my own guess at that run: three falling notes with a trill, each a little longer than the last. I cannot hear it myself, so this is what I meant. I also set the rain drip, the sleep sound and the others to match the sounds in my notes, and mapped each one to its use.
+
+The reeds are still unknown to me, and I will walk down there once the wind is quiet. The violet mushrooms still wait for Quill to say which are safe. For now I will sit in the burrow mouth, let the cold ease, and eat when I can.
