@@ -1,28 +1,28 @@
 {
-  "at": 1798584860918,
+  "at": 1798592122147,
   "x": 6.97,
   "z": -5.81,
   "yaw": 2.27,
   "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "A pale, smooth oval shape sits in front of you, with a dark shadowy hollow on the ground below it. A long grey-blue tube lies to the right, and a small brown bowl with a handle rests on a ledge further back. The walls behind are brown with faint scratched drawings.",
-    "to your right": "A reddish-brown round vase with a narrow neck stands on a ledge, next to a brown stick. In front, a pile of pale white rolls lies on the ground, with a long grey-blue bar at the left and a flat grey shape at the lower right. The light is dim and the walls are brown.",
-    "behind you": "You are looking back through an arched opening in brown rock. Outside there is a dark blue night sky with small white dots, and the ground is covered in snow. A large round, spiky brown shape sits in the middle, and a small dark hut stands to the right. A flat grey shape lies at the lower left, and a rounded brown lump sits at the right edge.",
-    "to your left": "A smooth brown oval rock sits at the left, and a dark charcoal lump lies on the ground to the right. On a ledge further back, a glass dome holds a small green tree, standing on a wooden base next to a flat brown slab. A faint drawn outline of a round hut is on the wall at the upper right."
+    "ahead": "A brown rock wall curves around the frog with faint lines carved into it. A smooth pale grey egg-shaped stone sits in the middle, with a dark round hole in the ground just in front of it. Orange-brown leaves fill the bottom of the picture, and a pale grey-blue tube lies on the right.",
+    "to your right": "A round reddish-brown clay pot with a lid stands on a ledge at the left. Beside it is a short brown stick lying on the ledge. In the middle, a pile of white rolls lies among the orange-brown leaves, and a flat grey-blue oval sits on the ground at the right.",
+    "behind you": "Through a tall rocky archway you can see a snowy outside scene under a dark blue night sky full of small white dots. Inside it, there is a dark round opening in a snowy mound, small bare and green trees, and a wooden shack on the right. A flat grey-blue oval lies on the ground at the left, and a rounded brown lump sits at the right edge.",
+    "to your left": "A large brown oval rock lies on the left. On the ledge ahead is a clear glass snow globe with a small green tree inside, on a wooden base. A small flat brown stone rests on the ledge, and a dark rough lump sits on the ground in the middle. A faint dome-shaped drawing with a small dark hole is on the wall at the upper right."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "This is mostly white snow, with little ground visible. Two low mounds of green plants poke through the snow, one in the middle and one at the upper right. A dark tree trunk and a pale trunk stand at the top, and dry brown twigs lie at the right edge."
+      "text": "This picture is mostly white snow with a few low mounds dotted with green tufts. A dark tree trunk stands at the top left, with pale birch-like posts and some red-tipped sticks near it. There is no clearly visible flat tapping stone that I can make out."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "This is mostly flat white snow, with a small pale bump near the middle. A grey stone-walled box with a dark round top and a tiny light sits at the upper left. A green-speckled snowy mound rises in the middle distance, and bare, thin trunks stand in the background."
+      "text": "This picture is mostly flat, empty snow with a few small bumps. At the upper left, a small grey stone platform holds a dark round object and a pale dish. Green-tufted sn"
     }
   ]
 }

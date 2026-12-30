@@ -804,3 +804,12 @@ The fire plan has not changed. The strike with the dark flint is still the next 
 Quill was not near this wake, so the violet mushrooms still wait for him. I will not taste one until he says which are safe.
 
 I am staying in and resting here until I am warmer.
+
+## Wake 195 · 2026-12-30 00:57 UTC
+Reflection 195, 00:57 UTC, island night, snowstorm, about minus three. I am in the burrow, sitting by the back wall with the small strung bow in my lap. The brown fur is wet and clumped, so I am keeping off it. My belly is fed but thin, and the cold is still in my feet. The wind is still driving snow across the sill.
+
+Nothing new to try tonight. The fire plan stays the same: spin the oak dust without a pause, with a bigger pinch in the notch, and blow only once the smoke is thick and a red point shows. The strike with the dark flint on the offer table is next, once the wind drops and my fingers work. The walk down to the reeds is the other thing I want, to find out whose croak that was.
+
+Quill was not near this wake, so the violet mushrooms still wait for him. I will not taste one until he says which are safe.
+
+I am not making any file this wake. The sounds stay as they are.

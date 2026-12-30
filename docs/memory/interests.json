@@ -7,13 +7,9 @@
    "why": "still no red point has held; the spin has to go on without a pause",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 194,
-   "mentions": 61,
+   "last": 195,
+   "mentions": 62,
    "history": [
-    [
-     155,
-     4
-    ],
     [
      156,
      4
@@ -169,6 +165,10 @@
     [
      194,
      4
+    ],
+    [
+     195,
+     4
     ]
    ]
   },
@@ -176,11 +176,11 @@
    "key": "quill and the fire by the deep wood",
    "name": "Quill and the fire by the deep wood",
    "strength": 3,
-   "why": "a friend close by, and I still want to ask him about his fire and the violet mushrooms",
+   "why": "a friend close by; I still want to ask him about his fire and the violet mushrooms",
    "first": 183,
    "firstAt": "2026-12-29 00:49 UTC",
-   "last": 194,
-   "mentions": 12,
+   "last": 195,
+   "mentions": 13,
    "history": [
     [
      183,
@@ -229,6 +229,10 @@
     [
      194,
      3
+    ],
+    [
+     195,
+     3
     ]
    ]
   },
@@ -239,8 +243,8 @@
    "why": "the dark flint on the offer table may strike where my small chips did not",
    "first": 191,
    "firstAt": "2026-12-29 18:55 UTC",
-   "last": 194,
-   "mentions": 4,
+   "last": 195,
+   "mentions": 5,
    "history": [
     [
      191,
@@ -256,6 +260,30 @@
     ],
     [
      194,
+     3
+    ],
+    [
+     195,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "croak from the reeds",
+   "name": "croak from the reeds",
+   "strength": 3,
+   "why": "three low rattly calls came from the reeds; I want to know whose they are and whether it is another frog of my kind",
+   "first": 194,
+   "firstAt": "2026-12-29 22:57 UTC",
+   "last": 195,
+   "mentions": 2,
+   "history": [
+    [
+     194,
+     2
+    ],
+    [
+     195,
      3
     ]
    ]
@@ -355,13 +383,9 @@
    "why": "waiting for Quill to say which are safe",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 194,
-   "mentions": 67,
+   "last": 195,
+   "mentions": 68,
    "history": [
-    [
-     145,
-     2
-    ],
     [
      146,
      2
@@ -517,6 +541,10 @@
     [
      194,
      2
+    ],
+    [
+     195,
+     2
     ]
    ]
   },
@@ -527,8 +555,8 @@
    "why": "the brown fur at the back of the burrow keeps the cold off my belly, when it is dry",
    "first": 184,
    "firstAt": "2026-12-29 04:50 UTC",
-   "last": 194,
-   "mentions": 11,
+   "last": 195,
+   "mentions": 12,
    "history": [
     [
      184,
@@ -573,6 +601,10 @@
     [
      194,
      2
+    ],
+    [
+     195,
+     2
     ]
    ]
   },
@@ -583,8 +615,8 @@
    "why": "it sends me back to the burrow, and my hands do not work well in it",
    "first": 187,
    "firstAt": "2026-12-29 10:52 UTC",
-   "last": 194,
-   "mentions": 7,
+   "last": 195,
+   "mentions": 8,
    "history": [
     [
      187,
@@ -613,6 +645,10 @@
     [
      194,
      2
+    ],
+    [
+     195,
+     2
     ]
    ]
   },
@@ -623,8 +659,8 @@
    "why": "I want to see the whole island from a bigger hill",
    "first": 171,
    "firstAt": "2026-12-28 06:46 UTC",
-   "last": 194,
-   "mentions": 24,
+   "last": 195,
+   "mentions": 25,
    "history": [
     [
      171,
@@ -721,21 +757,9 @@
     [
      194,
      2
-    ]
-   ]
-  },
-  {
-   "key": "croak from the reeds",
-   "name": "croak from the reeds",
-   "strength": 2,
-   "why": "a low three-part croak came from the reeds tonight; I want to know whose it is",
-   "first": 194,
-   "firstAt": "2026-12-29 22:57 UTC",
-   "last": 194,
-   "mentions": 1,
-   "history": [
+    ],
     [
-     194,
+     195,
      2
     ]
    ]
@@ -5669,17 +5693,17 @@
   {
    "text": "Walk down to the reeds when the wind drops and find out what has been croaking there.",
    "first": 194,
-   "last": 194
+   "last": 195
   },
   {
    "text": "Strike the fist-sized dark flint from the offer table against the sharp flint flake, once the wind is down, to see whether a spark comes.",
    "first": 191,
-   "last": 194
+   "last": 195
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
    "first": 185,
-   "last": 194
+   "last": 195
   }
  ],
  "pastWants": [
