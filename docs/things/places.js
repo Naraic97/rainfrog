@@ -6,6 +6,9 @@ import { PLACES, CAFE } from '../life.js?v=20261221zzzzzzzzzzzzt';
 import { heightAt } from '../terrain.js?v=20261221zzzzzzzzzzzzt';
 import { makeCafeRoof } from '../caferoof.js?v=20261221zzzzzzzzzzzzt';
 
+import { makePostbox } from '../postbox-model.js?v=20261221zzzzzzzzzzzzt';
+import { startMail, unreadMail } from '../mailbox.js?v=20261221zzzzzzzzzzzzt';
+
 export default function (ctx) {
   const { THREE, scene } = ctx;
   const std = (color, rough = 0.9, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, ...extra });
@@ -220,13 +223,16 @@ export default function (ctx) {
     scene.add(g);
   }
 
-  // the mailbox
+  // The existing mailbox, in exactly the same spot. Only its appearance changes.
   {
     const o = out(PLACES.mailbox, 0.9);
-    const post = add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.0, 10), std(0x6b5a48)), o.x, 0.5, o.z);
-    const box = add(new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.36, 0.4), std(0xb04a3a, 0.6)), o.x, 1.08, o.z);
-    box.rotation.y = Math.atan2(-o.ox, -o.oz);
-    const flag = add(new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.22, 0.12), std(0xf2c14e)), o.x + 0.3, 1.22, o.z);
-    flag.rotation.y = box.rotation.y;
+    const post = makePostbox(THREE);
+    post.group.position.set(o.x, heightAt(o.x, o.z), o.z);
+    post.group.rotation.y = Math.atan2(-o.ox, -o.oz);
+    scene.add(post.group);
+    startMail();
+    const sync = () => post.setUnread(unreadMail());
+    window.addEventListener('rf-mail', sync); sync();
+    ctx.onFrame((t, dt) => post.update(dt));
   }
 }

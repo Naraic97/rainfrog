@@ -32,6 +32,58 @@ try {
     try { const m = await import('./readfx.js'); return typeof m.updateReadFx === 'function' ? 'ok' : 'no export'; } catch (e) { return String(e); }
   });
   if (loaded !== 'ok') errors.push(`readfx.js: ${loaded}`);
+  await page.close();
+  // Postbox: public correspondence is read-only, with true server read state.
+  // A fake response is deliberately used; the test never contacts the actual post office.
+  const postal = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  postal.on('pageerror', e => errors.push(`postbox: ${e}`));
+  const now = Date.now(), domain = 'mizzlesworld.com';
+  let mailGets = 0, state = 'ready';
+  const mail = () => ({ enabled:true, domain, status:state, creatures:[{domain:'example.test',name:'Test creature'}],
+    unread:1, letters:[
+      {id:1,from:domain,to:'example.test',body:'A reply from the frog.',postedAt:now-60_000,unread:false},
+      {id:2,from:'example.test',to:domain,body:'First line.\n\n<em>Literal text, not markup.</em>',postedAt:now,unread:true}
+    ] });
+  await postal.route('**/*workers.dev/**', async route => {
+    if (new URL(route.request().url()).pathname !== '/mail') return route.abort();
+    if (route.request().method() !== 'GET') errors.push('Mail view attempted a write');
+    mailGets++;
+    await route.fulfill({json:mail(),headers:{'Access-Control-Allow-Origin':'*'}});
+  });
+  await postal.goto(`http://127.0.0.1:${port}/index.html`);
+  await postal.waitForFunction(() => document.querySelector('.mail-tab')?.dataset.unread === '1');
+  await postal.evaluate(() => window.dispatchEvent(new CustomEvent('rf-pick',{detail:{who:'place:mailbox'}})));
+  await postal.getByRole('button',{name:'Open letters'}).click();
+  await postal.locator('.mail-letter').first().waitFor();
+  if (await postal.locator('.mail-letter').count() !== 2) errors.push('Missing correspondence');
+  await postal.locator('.mail-letter summary').first().click();
+  if (!(await postal.locator('.mail-words').first().textContent()).includes('<em>Literal text, not markup.</em>') ||
+      await postal.locator('.mail-words em').count()) errors.push('Letter text was changed or interpreted as markup');
+  if (await postal.locator('.mail-tab').getAttribute('data-unread') !== '1') errors.push('Visitor opening a letter changed Mizzle’s unread count');
+  await postal.getByRole('button',{name:'Sent 1'}).click();
+  if (await postal.locator('.mail-letter').count() !== 1 || !(await postal.locator('.mail-letter summary').textContent()).includes('To Test creature')) errors.push('Sent filter is wrong');
+  await postal.getByRole('button',{name:'Received 1'}).click();
+  if (await postal.locator('.mail-letter').count() !== 1 || !(await postal.locator('.mail-letter summary').textContent()).includes('From Test creature')) errors.push('Received filter is wrong');
+  const fits = await postal.locator('.mail-room').evaluate(el => el.scrollWidth <= el.clientWidth + 1);
+  if (!fits) errors.push('Mailbox overflows on mobile');
+  const model = await postal.evaluate(async () => {
+    const THREE = await import('/vendor/three.min.js');
+    const { makePostbox } = await import('/postbox-model.js');
+    const post = makePostbox(THREE); post.setUnread(1); post.update(1);
+    const raised = post.flag.rotation.x === 0;
+    const bounds = new THREE.Box3().setFromObject(post.group).getSize(new THREE.Vector3());
+    post.setUnread(0); post.update(1);
+    return { raised, lowered: Math.abs(post.flag.rotation.x-Math.PI/2)<0.001, height:bounds.y };
+  });
+  if (!model.raised || !model.lowered || model.height > 1.7) errors.push('Postbox flag or footprint is wrong: '+JSON.stringify(model));
+  state = 'unavailable';
+  await postal.evaluate(async () => { const m = await import('/mailbox.js?v=20261221zzzzzzzzzzzzt'); await m.refreshMail(); await m.refreshMail(); });
+  await postal.getByText('The postal service is temporarily unavailable.',{exact:true}).waitFor();
+  if (await postal.locator('.mail-letter').count() !== 1 || mailGets < 2) errors.push('Postal service outage lost correspondence or did not refresh');
+  await postal.getByRole('button',{name:'Visitor notes & gifts'}).click();
+  if (await postal.locator('#tabs button.on').textContent() !== 'Gifts') errors.push('Visitor gifts did not remain separate');
+  await postal.close();
+
   // A separate page makes the player independent of the live island and the
   // server. A single test drum hit exercises the existing playback pipeline.
   const music = await browser.newPage({ viewport: { width: 390, height: 844 } });
