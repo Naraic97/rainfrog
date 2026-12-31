@@ -2912,9 +2912,26 @@ test('Quill never gets to the blue-stained ones before he has seen them and thou
   test('a nest comes down in a gale, and only once', () => { // (by itself, since a month takes long to live through)
     const nests = [12, 13, 14, 15].map((k) => month(gale, k).of.nest || 0); assert.ok(nests.every((n) => n <= 1) && nests.some((n) => n === 1), nests.join());
   });
+  test('grey poppies grow in orange patches and blue mushrooms can appear in dry daylight', async () => {
+    const { clearingLayout } = await import('../docs/trees.js');
+    const { wide } = await import('../docs/widen.js');
+    const grey = H.HAPPENS.find(h => h.id === 'poppy-bloom');
+    assert.equal(grey.crop, 'greypoppy');
+    assert.ok(grey.when({ green: false }));
+    const spot = H.restingPlace(grey, () => .5);
+    assert.ok(clearingLayout().flowers.some(f => f.col === 4 && wide(f.x,f.z).x === spot.x && wide(f.x,f.z).z === spot.z));
+    const blue = H.HAPPENS.find(h => h.magic);
+    assert.equal(blue.gap, 0);
+    for (const t of [-8, 28]) assert.ok(blue.when({ night:false, wet:0, t }));
+    const sim = L.initialState(T0, 7);
+    const base = H.happenStep(sim, { events: [], out: [], weather: { tempC:28, kind:'clear' } }, T0, () => .99);
+    base.hap.last.magic = T0;
+    const next = H.happenStep(sim, base, T0 + HR, () => .001);
+    assert.ok(next.lying.some(l => l.magic));
+  });
   test('nothing happens without its cause, and never more than two a day', () => {
-    const c = month(calm, 11), g = month(gale, 12); for (const id of ['nest', 'branch', 'cones', 'reed', 'drift', 'ice', 'washed-flint', 'magic']) assert.equal(c.of[id], undefined, id);
-    assert.ok(g.of.branch >= 1 && !g.of.magic && !g.of.ice); for (const x of g.at) assert.ok(g.at.filter((y) => y > x - 24 * HR && y <= x).length <= 2);
+    const c = month(calm, 11), g = month(gale, 12); for (const id of ['nest', 'branch', 'cones', 'reed', 'drift', 'ice', 'washed-flint']) assert.equal(c.of[id], undefined, id);
+    assert.ok(g.of.branch >= 1 && !g.of.ice); for (const x of g.at) assert.ok(g.at.filter((y) => y > x - 24 * HR && y <= x).length <= 2);
     for (const h of H.HAPPENS) assert.ok(h.name && h.note.length > 20 && h.model.length > 1 && !/\b(for|use|could be used|good to)\b [a-z]+ing\b/.test(h.note), h.id);
   });
   test('he only knows of it once he has passed close by, and can pick it up', () => {
