@@ -8,6 +8,13 @@ import { fireProfile, mixProfiles, profileOf } from './combustion.js';
 const H = 3600_000, r2 = (v) => Math.round(v * 100) / 100;
 // part of the wood's heat that is still in the charcoal: by weight about 2, 9 and 16 in a hundred, and charcoal gives about 1.75 times the heat of wood for its weight
 const OPEN = 0.035, QUENCHED = 0.15, BURIED = 0.28, GLOWING = 0.12;
+// Earth insulates the red beneath it. Only a little heat reaches its surface,
+// fading as the covered fire finishes. This is not an exposed hearth.
+export function coveredHeat(f, now) {
+  if (!f?.buried || f.state !== 'embers' || !Number.isFinite(f.emberUntil) || f.emberUntil <= f.buried) return 0;
+  const left = Math.max(0, Math.min(1, (f.emberUntil - now) / (f.emberUntil - f.buried)));
+  return 2.25 * left;
+}
 // how: out (burned to the end), wet (the rain, or he put it out), buried (under earth). glow: what part of its red time it had left
 export function leavings(f, how = 'out', glow = 0) {
   const burnt = f.burnt || 0, still = f.fuel || 0, charMade = f.charMade ?? burnt, fresh = still * (f.combustion?.yield ?? 1), coals = f.state === 'embers' ? Math.min(4, charMade) * GLOWING * glow : 0;
@@ -56,12 +63,17 @@ export function ontoFires(m) {
 const COVER = /\b(cover\w*|bur(?:y|ies|ied|ying)|heap\w*|bank\w*|smother\w*|pile\w*|pil(?:e|ing)|blanket\w*|hide|tuck\w*|shovel\w*|scoop\w*|push\w*|rak\w*|spread\w*|sprinkl\w*|scatter\w*|pat\w*|seal\w*|put\w*|lay\w*|throw\w*|pack\w*|drop\w*)\b/i;
 const OVER = /\b(over|on top|on to|onto|on|cover\w*|bur(?:y|ied|ying)|bank\w*|smother\w*|under)\b/i, EARTH = /\b(earth|soil|mud|sand|turf|turves|sods?|dirt|clay|peat|moss)\b/i, ASH = /\b(ash(?:es)?|the grey)\b(?!\s+(?:sticks?|wood|rods?|branch\w*|logs?|twigs?))/i, IT = /\b(fire|flames?|embers?|glow\w*|coals?|red|burning|it)\b/i;
 const OPENS = /\b(dig\w*|open\w*|uncover\w*|scrap\w*|clear\w*|brush\w*|rak\w*|lift\w*|pull\w*|take|look\w*|poke\w*|stir\w*|blow\w*|break\w*|sweep\w*|move|push\w*)\b/i, SOFT = (i) => EARTH.test(i.name || '') && !i.fired && !/\b(bowl|pot|cup|jug|drum|brick\w*|tile|face|dry|dried|hard|baked)\b/i.test(i.name || '');
+// Deliberately exposing the mound is distinct from blowing at its surface.
+export const uncovering = (s) => /\b(?:uncover\w*|open\w*|dig\w*|scrap\w*|clear\w*|brush\w*|rak\w*|lift\w*|pull\w*|take|sweep\w*|move\w*|push\w*)\b[^.;]{0,70}\b(?:earth|soil|mound|heap|mud|sand|turf|covered fire|fire)\b/i.test(s) && !/\b(?:cover|bury|bank)\w*\b[^.;]{0,30}\b(?:again|more)\b/i.test(s);
 export function cover(req, items, f, now, glowH) {
   if (!f || f.tree) return null; const s = String(req.intent || ''), set = (x) => (fires) => fires.map((y) => (y.id === f.id ? { ...y, ...x } : y));
   if (f.buried) {
-    if (!OPENS.test(s) || !/\b(fire|earth|soil|mound|heap|mud|sand|turf|charcoal|under\w*|inside|it)\b/i.test(s)) return null;
+    if (!uncovering(s)) return null;
     // air gets in again. What has not charred yet takes fire
-    const past = Math.min(1, (now - f.buried) / Math.max(1, f.emberUntil - f.buried)), left = r2((f.fuel || 0) * (1 - past));
+    const past = Math.max(0, Math.min(1, (now - f.buried) / Math.max(1, f.emberUntil - f.buried))), left = r2((f.fuel || 0) * (1 - past));
+    // A hot mound made from embers can still have red coals, even without any
+    // wood left. Exposing them speeds their cooling; it cannot create new fuel.
+    if (left <= 0.3 && now < f.emberUntil && (f.leave?.coal || 0) > 0.02) return { fires: set({ state: 'embers', buried: undefined, banked: undefined, leave: undefined, fuel: 0, last: now, emberUntil: now + Math.max(1, (f.emberUntil - now) / 3), hot: Math.min(300, f.hot || 300) }), fact: 'He scraped the earth back. A dull red glow showed beneath it, and brightened where the air reached it.' };
     return left > 0.3 ? { fires: set({ state: 'flames', buried: undefined, leave: undefined, fuel: left, burnt: r2((f.burnt || 0) + f.fuel - left), last: now }), fact: 'Thick smoke came out where he opened it. The wood under there was black all over and glowing at the edges, and a moment after the air reached it, it was burning again.' } : { fires: set({ state: 'out', outAt: now, buried: undefined, leave: { ...f.leave } }), fact: 'The earth was warm to his hands. Under it there was no red left, and it was all black.' };
   }
   if (f.state === 'embers' && f.banked && OPENS.test(s) && !EARTH.test(s) && !(COVER.test(s) && ASH.test(s) && /\b(more|over|again|on top)\b/i.test(s))) return { fires: set({ banked: undefined, emberUntil: now + Math.max(0.2 * H, (f.emberUntil - now) / 3) }), fact: 'The grey slid away, and it was red underneath, as red as when he had covered it.' };

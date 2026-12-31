@@ -64,7 +64,7 @@ import { makePathWear } from './paths.js?v=20261221zzzzzzzzzzzzt';
 import { air, blow, windy, makeDrift } from './breeze.js?v=20261221zzzzzzzzzzzzt';
 import './picture.js?v=20261221zzzzzzzzzzzzt';
 import { treeSpots, fireSpots } from './plantspots.js?v=20261221zzzzzzzzzzzzt';
-import { makeSnow } from './snowlie.js?v=20261221zzzzzzzzzzzzt';
+import { makeSnow } from './snowlie.js?v=coast31';
 import { makeTracks, roundPeak, hazePeak } from './peak.js?v=20261221zzzzzzzzzzzzt';
 
 const canvas = document.getElementById('scene');
@@ -145,7 +145,116 @@ let drag = null, steered = false, seen = null; // steered: somebody is steering 
 // he takes the view over from just where it is, so that it does not jump
 let overhead = false, mapScale = 1, mapX = 0, mapZ = 0;
 const mapToggle = document.getElementById('overview');
+// Visitor camera. The simulation keeps running, including its normal follow camera.
+const atlas = document.getElementById('atlas'), choosePlace = document.getElementById('places');
+const mapHome = document.getElementById('mapHome'), caption = document.getElementById('vistaName');
+let vista = null, gesture = null, pinKey = '', sites = [];
+const labels = {puddle:'Puddle',burrow:'Burrow',workshop:'Workshop',pond:'Pond',hill:'Hill',stream:'Stream',lake:'Lake',wood:'Deep wood',peak:'Peak',shore:'Shore',sands:'Sands',ridge:'Ridge',marsh:'Marsh',north:'North coast',south:'South coast',shrine:'Shrine',cafe:'Café'};
+function locations() {
+  const north = {x:life.LAND.x,z:life.LAND.z-life.LAND.r*0.88};
+  const south = {x:life.LAND.x,z:life.LAND.z+life.LAND.r*0.88};
+  const known = Object.entries(life.PLACES).filter(([id,p])=>life.knows(sim,id)&&Number.isFinite(p.x)&&Number.isFinite(p.z));
+  sites = [['north',north],['south',south],...known].map(([id,p])=>({
+    id,x:p.x,z:p.z,title:labels[id] || (p.name || id).replace(/^the /i,'').replace(/^./,c=>c.toUpperCase())
+  }));
+  sites.sort((a,b)=>a.title.localeCompare(b.title));
+  choosePlace.replaceChildren(new Option('Places',''),...sites.map(p=>new Option(p.title,p.id)));
+  pinKey = '';
+}
+function toMap() {
+  vista=null; gesture=null; pinKey='';
+  document.body.classList.remove('visiting');
+  caption.textContent='Tap a place or any spot on land';
+  choosePlace.value='';
+}
+function visit(p) {
+  if (!p) return;
+  const coast = Math.hypot(p.x-life.LAND.x,p.z-life.LAND.z)>life.LAND.r*.78 || ['shore','sands','blackshore','north'].includes(p.id);
+  const large = ['peak','wood','ridge','workshop','cafe','lake','hill','grove'].includes(p.id);
+  const y = Math.max(0,heightAt(p.x,p.z))+(large?1.05:0.45);
+  const yaw = coast?Math.atan2(p.x-life.LAND.x,p.z-life.LAND.z):({burrow:0.55,workshop:-0.65,pond:1.15,lake:2.25,wood:-1.1,stream:0.8,peak:0.35}[p.id]??0.6);
+  const pitch = coast?0.31:large?0.49:0.36;
+  const distance = (coast?13:large?11:7.5)*(innerWidth<innerHeight?1.22:1);
+  // Try neighbouring viewpoints and favour a clear foreground.
+  let best=Infinity, angle=yaw;
+  for (const turn of [0,0.52,-0.52,1,-1,1.55,-1.55,2.4,-2.4,Math.PI]) {
+    const a=yaw+turn, dx=Math.sin(a), dz=Math.cos(a), reach=distance*Math.cos(pitch);
+    let loss=Math.abs(turn);
+    for(let i=1;i<=8;i++){
+      const d=reach*i/8;
+      if(heightAt(p.x+dx*d,p.z+dz*d)>y+d*Math.tan(pitch)-0.25) loss+=6;
+    }
+    for (const t of forest.tall.concat(forest.others)) {
+      const x=t.x-p.x,z=t.z-p.z,d=x*dx+z*dz;
+      if(d>0.6 && d<reach && Math.abs(x*dz-z*dx)<0.85) loss+=4;
+    }
+    if(loss<best){best=loss; angle=a;}
+  }
+  vista={...p,y,yaw:angle,pitch,distance};
+  gesture=null; atlas.replaceChildren(); pinKey='';
+  caption.textContent=p.title;choosePlace.value=p.id||'';
+  document.body.classList.add('visiting');
+}
+mapHome.onclick=toMap;
+choosePlace.onchange=()=>choosePlace.value?visit(sites.find(s=>s.id===choosePlace.value)):toMap();
+function pins(){
+  const key=[innerWidth,innerHeight,mapScale,mapX,mapZ].join('/');
+  if(key===pinKey || gesture)return;
+  pinKey=key;
+  const used=[],fragment=document.createDocumentFragment();
+  const priority=['north','south','burrow','lake','peak','pond','wood','workshop','shore','stream','shrine','hill'];
+  const rank=p=>priority.includes(p.id)?priority.indexOf(p.id):99;
+  camera.updateMatrixWorld();
+  for(const p of [...sites].sort((a,b)=>rank(a)-rank(b))){
+    const v=new THREE.Vector3(p.x,heightAt(p.x,p.z),p.z).project(camera);
+    const x=(v.x+1)*innerWidth/2,y=(1-v.y)*innerHeight/2;
+    const w=Math.min(134,22+p.title.length*7.5);
+    if(x<w/2+3||x>innerWidth-w/2-3||y<151||y>innerHeight-126||used.some(o=>Math.abs(o.x-x)<(o.w+w)/2+7&&Math.abs(o.y-y)<43))continue;
+    const b=document.createElement('button');b.textContent=p.title;b.dataset.place=p.id;
+    b.style.left=x+'px';b.style.top=y+'px';b.onclick=()=>visit(p);
+    fragment.append(b);used.push({x,y,w});
+  }
+  atlas.replaceChildren(fragment);
+}
+atlas.onpointerdown=e=>{
+  if(e.target!==atlas||!e.isPrimary)return;
+  atlas.setPointerCapture(e.pointerId);
+  gesture={x:e.clientX,y:e.clientY,moved:false};
+};
+atlas.onpointermove=e=>{
+  if(!gesture||!e.isPrimary)return;
+  const dx=e.clientX-gesture.x,dz=e.clientY-gesture.y;
+  if(!gesture.moved && Math.hypot(dx,dz)<6)return;
+  gesture={x:e.clientX,y:e.clientY,moved:true};
+  if(vista){vista.yaw-=dx*.009; vista.pitch=clamp(vista.pitch+dz*.007,.08,1.35);return;}
+  atlas.replaceChildren();pinKey='';
+  const unit=life.LAND.r*2.36/(Math.min(innerWidth,innerHeight)*mapScale);
+  mapX=clamp(mapX-dx*unit,-life.LAND.r,life.LAND.r);
+  mapZ=clamp(mapZ-dz*unit,-life.LAND.r,life.LAND.r);
+};
+atlas.onpointercancel=()=>{gesture=null};
+atlas.onpointerup=e=>{
+  if(!gesture||!e.isPrimary)return;
+  const tap=!gesture.moved;gesture=null;
+  if(!tap||vista)return;
+  const ray=new THREE.Raycaster();
+  camera.updateMatrixWorld();
+  ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),camera);
+  const point=new THREE.Vector3();
+  let y=0;
+  for(let i=0;i<5;i++){
+    ray.ray.at((y-ray.ray.origin.y)/ray.ray.direction.y,point);
+    y=heightAt(point.x,point.z);
+  }
+  if(Math.hypot(point.x-life.LAND.x,point.z-life.LAND.z)>life.LAND.r+1)return;
+  const nearby=sites.map(p=>[p,Math.hypot(point.x-p.x,point.z-p.z)]).sort((a,b)=>a[1]-b[1])[0];
+  visit({x:point.x,z:point.z,title:nearby?.[1]<5?'Near '+nearby[0].title:'Island lookout'});
+};
+atlas.addEventListener('wheel',e=>{ e.preventDefault();mapZoom(Math.exp(-e.deltaY*.002)); },{passive:false});
 function switchView(on) {
+  if(on) locations();
+  toMap();
+  atlas.replaceChildren();
   overhead = on;
   mapScale = 1; mapX = mapZ = 0;
   document.body.classList.toggle('overhead',on);
@@ -157,6 +266,7 @@ function switchView(on) {
 mapToggle?.addEventListener('click',()=>switchView(!overhead));
 window.addEventListener('keydown',e=>{ if (e.key==='Escape' && overhead) switchView(false); });
 function mapZoom(factor) {
+  if(vista) {vista.distance=clamp(vista.distance/factor,3,28);return;}
   mapScale = clamp(mapScale*factor,1,6);
   if (mapScale===1) mapX = mapZ = 0;
 }
@@ -521,12 +631,20 @@ renderer.setAnimationLoop(() => {
   camera.position.set(cx, Math.max(camTarget.y - 0.2 + dist * Math.sin(pitch), heightAt(cx, cz) + 0.7), cz);
   forest.keepOut(camera, camTarget, dt, steered && camera.position.y > camTarget.y + 8.5);
   camera.lookAt(camTarget.x, camTarget.y - 0.25, camTarget.z); { const l = seeing.lean(t); if (l) camera.rotateZ(l); } pointing.lift(dt);
-  if (overhead && !shot) {
+  if (overhead && !shot && vista) {
+    const {x,y,z,yaw,pitch,distance}=vista;
+    const cx=x+Math.sin(yaw)*distance*Math.cos(pitch), cz=z+Math.cos(yaw)*distance*Math.cos(pitch);
+    camera.position.set(cx,Math.max(y+distance*Math.sin(pitch),heightAt(cx,cz)+1.2),cz);
+    camera.lookAt(x,y,z);
+    scene.fog.near=Math.max(scene.fog.near,distance*0.85);
+    scene.fog.far=Math.max(scene.fog.far,distance+18);
+  } else if (overhead && !shot) {
     const centre = life.LAND, span = centre.r * 1.18 / Math.min(1,aspect);
     const altitude = span / (Math.tan(camera.fov*Math.PI/360)*mapScale);
     if (camera.far < altitude + 100) { camera.far = altitude+150; camera.updateProjectionMatrix(); }
     camera.position.set(centre.x+mapX,altitude,centre.z+mapZ+0.01);
     camera.lookAt(centre.x+mapX,0,centre.z+mapZ);
+    pins();
     scene.fog.near = altitude+25; scene.fog.far = altitude+85;
   }
   if (shot) {

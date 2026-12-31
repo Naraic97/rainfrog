@@ -2,6 +2,7 @@
 // and never on top of another trouble. What helps is real: walls, dry soft things to lie in, something across the door, dry skin, fire.
 import * as life from '../../docs/life.js';
 import { alight } from './fire.js';
+import { coveredHeat } from './leavings.js';
 import { fireDistance, fireReflex, fireApproaches, walkingSeconds } from './fireapproach.js';
 import { wetOf } from './weathering.js';
 import { isSick } from './fungi.js';
@@ -40,6 +41,14 @@ export function feel(sim, m, now) {
   const clothing = protection(m); if (clothing.body) { f += clothing.body; why.wrap = clothing.body; } if (clothing.bits) { f += clothing.bits; why.bits = clothing.bits; }
   if (!home && !shed && clothing.wind) f += clothing.wind * (Number(w.windKmh) || 0) / 13;
   for (const x of m.fires || []) if (alight(x)) { const d = near(x, at), extra = Math.max(0, fireDistance(x, now) - 1.8); if (d < (home ? 5 : 4 + extra)) { const g = (x.state === 'flames' ? 16 : x.banked ? 3 : 8) * (home ? 0.3 : 1 - Math.max(0, d - extra - 1.4) / 3.4); if (!home && d < 2.7 + extra && !x.banked) why.beside = Math.max(why.beside || 0, x.state === 'flames' ? 7.5 : 5); why.fire = Math.max(why.fire || 0, g); } }
+  // The covered mound gives a faint local warmth, never the fast direct heat of exposed fire.
+  for (const x of m.fires || []) {
+    const heat = coveredHeat(x, now), d = near(x, p);
+    if (heat > 0 && life.sameSide(x, p) && d < 2.5) {
+      const g = heat * Math.max(0, 1 - Math.max(0, d - 0.9) / 1.6) * (home ? 0.3 : 1);
+      if (g > 0) { why.earth = Math.max(why.earth || 0, g); why.fire = Math.max(why.fire || 0, g); }
+    }
+  }
   { const g = ovenWarm(m, at) * (home ? 0.3 : 1); if (g > (why.fire || 0)) { why.oven = g; why.fire = g; } }
   return { f: f + (why.fire || 0), deep: deep + (why.fire || 0), home, sleeping: !!p.sleeping, why, t };
 }
@@ -190,7 +199,7 @@ export function warmthStep(sim, m, now, keep = 400) {
   if (x.sleeping && x.f < 4.6) needs = { ...needs, comfort: Math.max(24, needs.comfort - 60 * dt), rest: Math.max(24, needs.rest - 90 * dt) }; // a cold bed gives less rest
   if (x.why.fire > 5 && !x.sleeping) needs = { ...needs, comfort: Math.min(100, needs.comfort + 14 * dt) };
   if (!cold && v < life.SHIVERS) { cold = { at: now }; if (!x.sleeping) say('began to shiver', x.home ? 'Even in here. It comes in at the door and up out of the floor.' : 'It is in his feet and working upward.'); }
-  else if (cold && v > 48) { say('stopped shivering', x.why.fire ? `He sat as near to the ${x.why.oven ? 'oven' : 'fire'} as he dared, and it went all the way in.` : null); cold = null; }
+  else if (cold && v > 48) { say('stopped shivering', x.why.earth && x.why.fire === x.why.earth ? 'A little warmth came through the earth.' : x.why.fire ? `He sat as near to the ${x.why.oven ? 'oven' : 'fire'} as he dared, and it went all the way in.` : null); cold = null; }
   // nobody sits on in cold water once he shivers: he gets out of it
   if (v < life.SHIVERS && wading && p.mode !== 'walk' && !x.sleeping && !p.hold && !life.atSail(sim)) { const P = life.PLACES.puddle, d = Math.hypot(p.x - P.x, p.z - P.z), out = d < 2 ? { x: P.x + (d > 0.2 ? (p.x - P.x) / d : -0.7) * 2.7, z: P.z + (d > 0.2 ? (p.z - P.z) / d : -0.7) * 2.7 } : null, next = (sim2.queue || [])[0];
     sim2 = { ...sim2, act: null, pos: { x: p.x, z: p.z }, yaw: p.yaw ?? sim.yaw, ...(out && !(next && next.a === 'go') ? { queue: [{ a: 'work', ...out, minutes: 1, doing: 'shaking the water off' }, ...(sim2.queue || [])].slice(0, 8) } : {}) }; say('got out of the water', 'It had gone from cool to cold, and his skin was tight with it.'); }
@@ -233,6 +242,7 @@ export function warmthLines(sim, m, now) {
   if (v >= 46 && v < 58 && !x.home && !(x.why.fire > 5) && life.daylight(now) < 0.3) out.push('It is dark, and the warmth is going out of you a little at a time. ' + (life.ashore(life.pose(sim, now)) ? 'The black rock still gives a little back.' : choices.length ? '' : life.windWord(sim.weather) ? 'Your burrow is out of the wind.' : 'Your burrow holds a little warmth.'));
   if (x.why.cafe && x.t < 10 && !(x.why.fire > 5)) out.push(`The lamps and the screen make a little warmth in the cafe, and the wind and the wet stay outside.${m.warming ? ' The chill is going out of you slowly while you are in here.' : v < 58 ? ' You are not losing any more of your warmth in here, and not gaining much either.' : ''}`);
   else if (v < 46 && !x.home && !(x.why.fire > 5)) out.push(`It is not going off by itself, out here.${life.ashore(life.pose(sim, now)) || choices.length ? '' : life.windWord(sim.weather) ? ' Your burrow is out of the wind.' : ' Your burrow holds a little warmth.'} The colder you are, the lower you feel and the worse your hands work.`); else if (x.why.fire > 5) out.push(v >= WARMED ? `You are warm all through, more on the side toward the ${x.why.oven ? 'oven' : 'fire'}.` : `You feel heat on the side toward the ${x.why.oven ? 'oven' : 'fire'}, though the cold is still in you.`);
+  if (x.why.earth && x.why.fire === x.why.earth) out.push(x.why.earth > 0.8 ? 'A little warmth is coming through the heap of earth over the fire, but much less than when the flames were uncovered.' : 'The earth over the fire gives off only a faint warmth.');
   if (x.why.damp && x.home && !x.why.mouth && x.t < 12) out.push(x.why.damp > 1 ? 'Cold comes down off the wet earth of the roof, and the room does not hold its warmth the way it did when the roof was dry.' : 'A little cold comes down off the damp patch in the roof.');
   if (x.why.lining && x.home && x.t < 12) out.push('The lining against the earth wall takes a little of the cold off the room.');
   if (x.why.wrap && x.t < 12) out.push('What you have round your shoulders keeps the wind off your back.');

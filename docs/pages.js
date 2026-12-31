@@ -32,13 +32,43 @@ const CSS = `
 .pg button:focus-visible, #tabs button:focus-visible, #gift button:focus-visible { outline: 3px solid #d9752e; outline-offset: 2px; }
 @media (max-width: 760px) { .pg { margin: 0 -14px -24px; } .pg .band { padding: 18px 16px 20px; } .pg .band h2 { font-size: 23px; } .pg .pick { padding: 14px 16px 0; } .pg .cards { columns: auto; padding: 14px 12px 30px; } .pg .cards > .entry { padding: 14px 15px 15px; } .pg .logrow { grid-template-columns: 40px minmax(0, 1fr); } .pg .logrow .what { grid-column: 2; } .pg .entry button:not(.more):not(.whorow), .pg .more { min-height: 44px; } }
 `;
-const style = document.createElement('style'); style.textContent = CSS; document.head.append(style); document.documentElement.classList.add('jwide');
+const style = document.createElement('style'); style.textContent = CSS + `
+.pg .snapshot {display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.pg .snapshot span {background:#e8eee3;color:#274b36;border-radius:12px;padding:4px 9px;font:600 13px/1.35 system-ui}
+.pg .pulse .reserveList {display:grid;gap:7px}
+.pg .reserve {display:grid;grid-template-columns:78px minmax(30px,1fr) 46px;align-items:center;gap:9px;font:14px/1.45 system-ui;font-variant-numeric:tabular-nums}
+.pg .reserve b {text-align:right;font-weight:550}
+.pg .reserve.low span {font-weight:700;color:#88431f}
+.pg .waterNote,.pg .hurtNote {margin-top:12px;padding:9px 11px;background:#e2eef0;color:#214e56;border-radius:9px;font:500 14px/1.4 system-ui}
+.pg .hurtNote {background:#f8e6d7;color:#873721}
+.pg .context,.pg .thoughts small {font:14px/1.45 system-ui;color:#465949}
+.pg .thoughts .q {margin-top:5px;border-left:3px solid #97ae91;padding-left:12px}
+.pg .pulse h2 {font:600 17px/1.5 system-ui;margin-bottom:8px}
+.pg .cards .short {-webkit-line-clamp:3}
+.pg .entry h2 {overflow-wrap:anywhere}
+.pg .band h2 {overflow-wrap:anywhere}
+.pg .cards .more {font:600 14px/1.3 system-ui}
+@media(min-width:761px){.pg[data-section="Mind"] .cards:has(.pulse){columns:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}}
+@media(max-width:760px){
+.pg .band {padding:12px 15px}
+.pg .band h2 {font-size:21px}
+.pg .band p {font:14px/1.4 system-ui;margin-top:4px}
+.pg .pick {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:10px 12px 0}
+.pg .pick button {font:550 13px/1.2 system-ui;min-height:40px;padding:5px;overflow-wrap:anywhere}
+.pg .cards {padding:10px 12px 32px}
+.pg .cards>.entry {margin-bottom:10px;padding:12px 14px;border-radius:14px}
+.pg .cards .entry p {font-size:15px;line-height:1.42}
+.pg .cards .ohead b {font-size:15px;overflow-wrap:anywhere}
+.pg .cards .pulse>.more {margin:6px 0 -4px;min-height:38px}
+}
+`; document.head.append(style); document.documentElement.classList.add('jwide');
 const opened = new Set(), part = {}, count = {}; // what has been opened stays open when the page is written again
 const calm = (t) => (t.length > 3 && t === t.toUpperCase() && /[A-Z]{3}/.test(t) ? (t.charAt(0) + t.slice(1).toLowerCase()).replace(/\bquill\b/gi, 'Quill') : t);
-const LONG = 330, MANY = 8, KEEP = 6, CARDS = 12, DAY = 14;
+const LONG = 200, MANY = 6, KEEP = 4, CARDS = 12, DAY = 14;
 export function more(el, key, closed, open, set) { const b = el('button', 'more'); b.type = 'button'; b.dataset.key = key; const say = () => { const on = opened.has(key); b.textContent = on ? open : closed; b.setAttribute('aria-expanded', String(on)); set(on); }; b.addEventListener('click', () => { if (opened.has(key)) opened.delete(key); else opened.add(key); say(); }); say(); return b; }
 // one card: its heading said plainly, long words cut to a few lines, and a long list to its first few
 function dress(card, el, at) {
+  if (card.classList.contains('pulse')) { card.querySelector('h2').textContent='Needs'; return; }
   for (const h of card.querySelectorAll('h2')) if (!h.children.length) h.textContent = calm(h.textContent);
   const head = card.querySelector('h2, h3, summary'), key = `${at}|${head ? head.textContent : ''}`;
   for (const p of card.querySelectorAll('p, .what')) if (p.textContent.length > LONG && !p.querySelector('button, input, p') && !(p.nextElementSibling && p.nextElementSibling.matches('button.more'))) p.after(more(el, `${key}|${p.textContent.slice(0, 50)}`, 'Read more', 'Read less', (on) => p.classList.toggle('short', !on)));
@@ -54,7 +84,7 @@ export function page(view, el, name, band, parts) {
   view.replaceChildren(); now[1](); let kids = [...view.childNodes].filter((k) => k.nodeType === 1);
   if (now[2]) kids = kids.filter((k) => { const h = k.querySelector('h2'); return h && now[2].test(h.textContent); });
   kids = kids.filter((k) => !k.classList.contains('entry') || [...k.children].some((c) => !/^H[1-6]$/.test(c.tagName))); // a heading with nothing under it says nothing
-  const root = el('div', 'pg'), top = el('div', 'band'), cards = el('div', `cards${now[3] === 'full' ? ' full' : now[3] ? ' one' : ''}`), [title, under] = band(); top.append(el('h2', '', title)); if (under) top.append(el('p', '', under)); root.append(top);
+  const root = el('div', 'pg'), top = el('div', 'band'), cards = el('div', `cards${now[3] === 'full' ? ' full' : now[3] ? ' one' : ''}`), [title, under] = band(); top.append(el('h2', '', title)); if (under) top.append(el('p', '', under)); root.dataset.section=name; root.append(top);
   if (parts.length > 1) { const row = el('div', 'pick'); for (const [n] of parts) { const b = el('button', '', n); b.type = 'button'; b.dataset.key = `part|${n}`; b.setAttribute('aria-pressed', String(n === now[0])); b.addEventListener('click', () => { part[name] = n; again(); }); row.append(b); } root.append(row); }
   for (const k of kids) if (k.classList.contains('entry')) dress(k, el, at);
   const n = count[at] || CARDS; cards.append(...kids.slice(0, n)); if (!kids.length) cards.append(el('p', 'quiet', 'Nothing here yet.'));
@@ -64,7 +94,7 @@ export function page(view, el, name, band, parts) {
 }
 // a list with one line for each thing, which opens to say the rest: { name, pips: [filled, of], side, tone, body: () => elements }
 export function openRows(el, at, items, first = 10) {
-  const box = el('div', 'orows'), draw = (x) => { const r = el('div', 'orow'), b = el('button', 'ohead more'), body = el('div', 'obody'), key = `${at}|row|${x.name}`, op = el('span', 'op'); b.type = 'button'; b.dataset.key = key; b.append(el('b', '', x.name));
+  const box = el('div', 'orows'), draw = (x) => { const r = el('div', 'orow'), b = el('button', 'ohead more'), body = el('div', 'obody'), key = `${at}|row|${x.key ?? x.name}`, op = el('span', 'op'); b.type = 'button'; b.dataset.key = key; b.append(el('b', '', x.name));
     if (x.pips) { const p = el('span', 'pips'); p.setAttribute('aria-hidden', 'true'); for (let i = 0; i < x.pips[1]; i++) p.append(el('i', i < x.pips[0] ? 'on' : '')); b.append(p); }
     b.append(el('span', `side ${x.tone || ''}`, x.side || ''), op); const say = () => { const on = opened.has(key); op.textContent = on ? 'Close' : 'Open'; b.setAttribute('aria-expanded', String(on)); body.replaceChildren(...(on ? x.body() : [])); body.hidden = !on; };
     b.addEventListener('click', () => { if (opened.has(key)) opened.delete(key); else opened.add(key); say(); }); say(); r.append(b, body); return r; };
