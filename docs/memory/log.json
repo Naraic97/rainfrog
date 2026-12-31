@@ -7940,5 +7940,41 @@
    "higher ground to the west"
   ],
   "unlocked": []
+ },
+ {
+  "n": 223,
+  "at": "2026-12-31T23:06:55.647Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 36564,
+   "o": 1500
+  },
+  "seconds": 7,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Musical instrument",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 223, the last wake of the year. It is night on the island, raining, 3°C, windy. I am at the back of the burrow, warm enough and fed, with the drips falling somewhere behind me.\n\nI have not spun the bow-drill properly since yesterday. The same thing keeps happening: the dust smokes dark brown, my breath runs out, and the smoke thins away. I have written that down enough times now. This time I will carry the dry pieces from the broken peg press to the workshop roof first, while I am warm, then sit at the bench and try once more with more oak dust under the notch. I will blow only if a red point shows, and I will note how far it gets.\n\nQuill is not in the burrow. The violet mushrooms and the hedgehogs' way of finding food in the dark still wait for him. The reeds are quiet.\n\nI am not changing any files this wake. The croak was changed two wakes ago, and I would like to see how it sounds to me before I touch it again.",
+  "plan": [
+   "go workshop",
+   "use workshop",
+   "think: The dry pieces first, then the bow, with more dust. Blow only on a red point."
+  ],
+  "lookedUp": [],
+  "interests": [
+   "fire from friction",
+   "dry wood store",
+   "Quill and company",
+   "hedgehogs",
+   "croak from the reeds",
+   "Warmth"
+  ],
+  "unlocked": []
  }
 ]

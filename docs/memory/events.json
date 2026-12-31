@@ -1,367 +1,6 @@
 {
  "events": [
   {
-   "t": 1798734400218,
-   "kind": "music",
-   "label": "tapped about on the small strung bow to hear what it does",
-   "text": "It held together for a while and then slipped, and you found it again."
-  },
-  {
-   "t": 1798734434599.3333,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798734461259,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798734765321,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "My belly is full and I am well rested, though it is dusk and the rain is still drumming through the earth over me."
-  },
-  {
-   "t": 1798734765321,
-   "kind": "wildfrog",
-   "label": "something in the reeds answers you with one slow croak, then waits, as if listening",
-   "text": null
-  },
-  {
-   "t": 1798734774441,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798735254441,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting in the mouth of the burrow, watching the rain",
-   "text": null
-  },
-  {
-   "t": 1798735495649.3333,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting in the burrow, thinking over what he read in The Book of Camp-Lore and Woodcraft",
-   "text": null
-  },
-  {
-   "t": 1798735506739,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting in the mouth of the burrow, watching the rain",
-   "text": null
-  },
-  {
-   "t": 1798735987947.3333,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "The drips are slowing, and I am warm enough."
-  },
-  {
-   "t": 1798735993947.3333,
-   "kind": "refused",
-   "text": "you are not sleepy"
-  },
-  {
-   "t": 1798735993947.3333,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "lying still at the back of the burrow, resting",
-   "text": null
-  },
-  {
-   "t": 1798736249678,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798736288187.9543,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798736319461,
-   "kind": "make",
-   "label": "tried to spin the rough peg in the notch of the small strung bow, with the reed cord looped as drive and the dry shavings packed under the notch, steadily, and blow only on a red point",
-   "text": "The bow-drill smoked, really smoked, and the dust went dark brown. He had to stop for breath before any red showed, and the smoke thinned and was gone. He felt about for the shavings, and there was none with him.",
-   "ids": [
-    "p104",
-    "p112",
-    "o93"
-   ]
-  },
-  {
-   "t": 1798736319461,
-   "kind": "work",
-   "place": null,
-   "label": "working with the small strung bow and the rough wooden pegs",
-   "text": null
-  },
-  {
-   "t": 1798736391461,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798736511461,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "lying still at the back of the burrow, to get warm",
-   "text": null
-  },
-  {
-   "t": 1798736632499,
-   "kind": "wildfrog",
-   "label": "in the reeds something croaks, slow and deep, and stops, and a little later croaks again, as if answering itself",
-   "text": null
-  },
-  {
-   "t": 1798737249970.9543,
-   "kind": "use",
-   "place": "burrow",
-   "label": "looking over what he is carrying",
-   "use": "stay",
-   "text": null
-  },
-  {
-   "t": 1798737252894,
-   "kind": "make",
-   "label": "put seven pieces of charcoal away in the burrow, where I use it",
-   "text": null
-  },
-  {
-   "t": 1798737252894,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798737291403.9543,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798737323288,
-   "kind": "make",
-   "label": "tried to spin the rough peg in the notch of the small strung bow, the reed cord looped as drive, with charcoal dust packed under the notch, steadily and without a pause, and blow only on a red point",
-   "text": "The reed cord drew the peg round in the notch and the charcoal dust smoked and went dark brown. He had to stop for breath before there was any red in it, and the smoke thinned and was gone.",
-   "ids": [
-    "p104",
-    "p112",
-    "o93",
-    "p140"
-   ]
-  },
-  {
-   "t": 1798737323288,
-   "kind": "work",
-   "place": null,
-   "label": "working with the small strung bow and the rough wooden pegs",
-   "text": null
-  },
-  {
-   "t": 1798737395288,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "use": "workbench",
-   "text": null
-  },
-  {
-   "t": 1798737446526,
-   "kind": "workshop",
-   "label": "tidied the bench, with nothing new to work on",
-   "text": null
-  },
-  {
-   "t": 1798737875288,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "lying still at the back of the burrow, to get warm",
-   "text": null
-  },
-  {
-   "t": 1798738001198,
-   "kind": "make",
-   "label": "left a few flat shiny brown seeds and four pieces of charcoal on the ledge in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798738001198,
-   "kind": "work",
-   "place": null,
-   "label": "setting something down",
-   "text": null
-  },
-  {
-   "t": 1798738026198,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "lying still at the back of the burrow, to get warm",
-   "text": null
-  },
-  {
-   "t": 1798738747198,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "putting his things away in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798738804364,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798738804364,
-   "kind": "wildfrog",
-   "label": "in the reeds something croaks, slow and deep, and stops, and a little later croaks again, as if answering itself",
-   "text": null
-  },
-  {
-   "t": 1798738942873.9543,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "lying still at the back of the burrow, to get warm",
-   "text": null
-  },
-  {
-   "t": 1798739681383.9087,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798739819893.863,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "lying still at the back of the burrow, resting",
-   "text": null
-  },
-  {
-   "t": 1798740172444,
-   "kind": "feeling",
-   "label": "went very still for a while, and looked at nothing",
-   "text": null
-  },
-  {
-   "t": 1798740318403.8174,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798740484052,
-   "kind": "work",
-   "place": null,
-   "label": "setting the rough wooden pegs on the workshop shelf",
-   "text": null
-  },
-  {
-   "t": 1798740521921,
-   "kind": "make",
-   "label": "set rough wooden pegs down on the workshop shelf to keep it safe and make room in my pack",
-   "text": null
-  },
-  {
-   "t": 1798740530620.486,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798740653064.5593,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "lying still at the back of the burrow, resting",
-   "text": null
-  },
-  {
-   "t": 1798741009221,
-   "kind": "wildfrog",
-   "label": "in the reeds something croaks, slow and deep, and stops, and a little later croaks again, as if answering itself",
-   "text": null
-  },
-  {
-   "t": 1798741151574.5137,
-   "kind": "use",
-   "place": "berrybush",
-   "label": "picking berries from the bush",
-   "use": "pick",
-   "text": null
-  },
-  {
-   "t": 1798741524295.1519,
-   "kind": "refused",
-   "text": "you ate at the berry bush not long ago, and there is little left there until more comes"
-  },
-  {
-   "t": 1798741524295.1519,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798741556931.5981,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "turning the pinch of flint chips over in his hands",
-   "text": null
-  },
-  {
-   "t": 1798741563329,
-   "kind": "feeling",
-   "label": "found something out about the pinch of flint chips",
-   "text": "The pinch of flint chips is cold at first, and takes a long while to warm in your hands."
-  },
-  {
-   "t": 1798741796931.5981,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting in the burrow, thinking over what he read in The Book of Camp-Lore and Woodcraft",
-   "text": null
-  },
-  {
-   "t": 1798741988651,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798742708651,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"when it is light, I will take the rough pegs and the reed cord to the workshop roof, and look at the water-line on the stones\""
-  },
-  {
    "t": 1798742858877,
    "kind": "wildfrog",
    "label": "from the pond edge, a rolling purr that rises, holds, then breaks into small wet pops",
@@ -831,6 +470,347 @@
    "kind": "go",
    "place": "workshop",
    "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798751019227.2964,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "lying still at the back of the burrow, to get warm",
+   "text": null
+  },
+  {
+   "t": 1798751748610,
+   "kind": "wildfrog",
+   "label": "from the pond edge, a rolling purr that rises, holds, then breaks into small wet pops",
+   "text": null
+  },
+  {
+   "t": 1798751757737.2507,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "use": "workbench",
+   "text": null
+  },
+  {
+   "t": 1798751809150,
+   "kind": "make",
+   "label": "tried to spin the fallen dry sticks in the notch of the small strung bow, with the dry shavings packed under the notch, and blow only if a red point shows",
+   "text": "He spun the fallen dry stick in the notch of the small strung bow with the dry shavings packed beneath it. The dust smoked and turned dark brown, but he had to stop for breath before any red showed, and the smoke thinned away. He felt about for the shavings, and there was none with him.",
+   "ids": [
+    "p112",
+    "o159"
+   ]
+  },
+  {
+   "t": 1798751809150,
+   "kind": "workshop",
+   "label": "tidied the bench, with nothing new to work on",
+   "text": null
+  },
+  {
+   "t": 1798752256247.205,
+   "kind": "work",
+   "place": null,
+   "label": "working with the small strung bow and the fallen sticks",
+   "text": null
+  },
+  {
+   "t": 1798752328247.205,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "use": "workbench",
+   "text": null
+  },
+  {
+   "t": 1798752367141,
+   "kind": "workshop",
+   "label": "tidied the bench, with nothing new to work on",
+   "text": null
+  },
+  {
+   "t": 1798752808247.205,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798752846757.1594,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "use": "readbook",
+   "text": null
+  },
+  {
+   "t": 1798752853897,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "use": "readbook",
+   "text": null
+  },
+  {
+   "t": 1798752920555,
+   "kind": "found",
+   "label": "came across a book called The Chemical History of a Candle on the bookcase in the reading nook",
+   "text": "A book of talks about one candle: what burns, what smoke is, and why it needs air. Wax white. On the front of it is a candle."
+  },
+  {
+   "t": 1798752920555,
+   "kind": "weathered",
+   "label": "went back to a book called The Chemical History of a Candle, left on the bookcase in the reading nook: it is dry",
+   "text": null
+  },
+  {
+   "t": 1798752920555,
+   "kind": "browse",
+   "label": "read some more of The Book of Camp-Lore and Woodcraft (48% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
+   "text": "Picking up where it left off: These are the good omens by which the burgoo is fortified.\" HOW TO MAKE THE BURGOO Anything from an ordinary pail to one or many big caldrons, according to the number of guests expected at the camp, will serve as vessels in which to serve the burgoo. The excellence of the burgoo…"
+  },
+  {
+   "t": 1798753284505,
+   "kind": "learned",
+   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+   "text": "Meat is cut into pieces about the size of an inch cube, and the bones go in too / the stew is started with water and the vegetables go in once it boils, and then it must only simmer, not boil again / a spoon can be made from a freshwater mussel shell with a split stick for a handle. / Wants to know: What is a caldron, and what is Kentucky, where the stew was served? I have never heard of either. / Wants to try: I would like to find a fallen freshwater mussel shell in the stream shallows and see whether I can fit a split stick to it for a spoon."
+  },
+  {
+   "t": 1798753351745,
+   "kind": "browse",
+   "label": "read some more of The Book of Camp-Lore and Woodcraft (50% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
+   "text": "Picking up where it left off: APTER VII PACKING HORSES HOW TO MAKE A PACK HORSE OF YOUR OWN HOW TO MAKE AN APAREJO HOW TO MAKE A CINCHA HOW TO MAKE A LATIGO HOW TO THROW A DIAMOND HITCH HOW TO THROW A SQUAW HITCH HOW TO HITCH A HORSE IN OPEN LAND WITHOUT POST, TREE OR STICK OR STONE USE OF HOBBLES AND HOW TO MAKE…"
+  },
+  {
+   "t": 1798753792553,
+   "kind": "learned",
+   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+   "text": "A barrel and some boards can be made into a pretend horse to practise packing on, with a neck and head nailed on and legs braced underneath / The barrel horse's tail is a frayed rope with a knot in one end, pulled through a hole in the barrel so it will not come out / An aparejo is something thrown over a horse's back, made of paper or oilcloth covered with cloth, with sticks lashed to its bottom edge / Wants to know: What a real horse is like, and whether a barrel one could ever feel like it."
+  },
+  {
+   "t": 1798753858441,
+   "kind": "browse",
+   "label": "read some more of The Book of Camp-Lore and Woodcraft (52% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
+   "text": "Picking up where it left off: 177). But when you are talking about packing the pack horses call it \"cinch,\" and spell it \"cincha.\" Make your cincha of a piece of canvas, and in one end fasten a hook--a big strong picture hook will do; Fig. 177½ shows a cinch hook made of an oak elbow invented by Stewart Edward…"
+  },
+  {
+   "t": 1798754233324,
+   "kind": "learned",
+   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+   "text": "Captain A. B. Wood brought the diamond hitch into the United States Army in 1879 / the head packer throws the loop over the load while the second packer runs the rope through the hook and pulls the cincha up, then the rope is tightened with steady pulls and no jerks / \"tenderfoot\" seems to mean someone new who does not yet know the ways, and \"manta\" seems to be the grand name for a pack cover. / Wants to know: How a diamond hitch is shaped, and whether the barrel horse's frayed tail could hold a load if I tried it with a bundle of leaves."
+  },
+  {
+   "t": 1798754300393,
+   "kind": "browse",
+   "label": "read some more of The Book of Camp-Lore and Woodcraft (54% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
+   "text": "Picking up where it left off: (Under a picture: 186, 187, 188, 189) When the second packer is satisfied that it is all right he cries, \"Enough!\" The head packer then holds steady with his right hand and slips the other hand down to where the rope passes over the front edge of the aparejo. There he holds steady; his…"
+  },
+  {
+   "t": 1798754741140,
+   "kind": "learned",
+   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+   "text": "When the rope is pulled well home, the head packer finishes the diamond and ties the loose end with a half hitch / With no helper, you throw the load over the horse, pass loops down under the belly and back over the back, then cinch and fasten on top / Wind the lead rope loosely round the horse's neck, behind the left ear and in front of the right, tuck the end under, and it can be undone in an instant / Wants to know: What a tarpaulin is, since the book says \"manta\" is short for it, and whether I could practise a squaw hitch with a stick and some grass."
+  },
+  {
+   "t": 1798754807628,
+   "kind": "browse",
+   "label": "read some more of The Book of Camp-Lore and Woodcraft (56% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
+   "text": "Picking up where it left off: s horse, knows all the Spanish names for the pack saddle and all that sort of thing, there may come a time when he will have a horse which needs to be hitched at night, and it may happen he must needs HITCH THE HORSE On some trail where there are no trees, sticks, or even stones; but…"
+  },
+  {
+   "t": 1798755239350,
+   "kind": "learned",
+   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+   "text": "A horse can be tied to a knot dropped down a narrow hole dug in the ground, because it will never think to chew the rope short and pull the knot up. / Lay a saddle on its side on the ground so its curve keeps its shape, and it makes a pillow too. / To mount a Western horse, hold the reins and mane in your left hand, turn the stirrup round to face the tail, grab the pummel with your right hand, and swing up as the horse starts to move. / Wants to know: How does a horse pull a travois, and what is the travois made of, since I have never seen one?"
+  },
+  {
+   "t": 1798755305606,
+   "kind": "browse",
+   "label": "read some more of The Book of Camp-Lore and Woodcraft (57% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
+   "text": "Picking up where it left off: Possibly they may have thought he was feeling good and just doing some stunts. It may interest the reader to state that the author did his best to live up to the first impression he had made, but _he did not go riding the next day_, there were some books he thought necessary to read;…"
+  },
+  {
+   "t": 1798755376040,
+   "kind": "skill",
+   "label": "got better at green shining wood in the dark (level 4)",
+   "text": null
+  },
+  {
+   "t": 1798755679412,
+   "kind": "learned",
+   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+   "text": "A dog pack is two pouches with a yoke that slides over the dog's head and a cinch round its body behind the ribs / To throw the dog hitch, slip the breast band over the head, set the bags forward on the shoulders, tie the cinch, spread the cover over the bag, and throw the hitch / A dog travois is two shaft poles with a padded collar and traces, and the scout's version used green saplings, tamarack root rope and wire nails bent into hooks / Wants to know: How do you get a dog to stand still long enough to be strapped into a pack, when I can barely get a rain puddle to stay still?"
+  },
+  {
+   "t": 1798755742581.077,
+   "kind": "go",
+   "place": "stream",
+   "label": "having a look around at the running water",
+   "text": null
+  },
+  {
+   "t": 1798755780411.895,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1798755810669,
+   "kind": "make",
+   "label": "put a pinch of flint chips (with the others like it) away on the workshop shelf, to have room in my pack",
+   "text": null
+  },
+  {
+   "t": 1798755972670.0698,
+   "kind": "use",
+   "place": "shallows",
+   "label": "hunting tadpoles and water beetles in the shallows",
+   "use": "forage",
+   "text": null
+  },
+  {
+   "t": 1798756053789,
+   "kind": "weather",
+   "label": "the last of the hard top was gone from the pond",
+   "text": null
+  },
+  {
+   "t": 1798756418945,
+   "kind": "make",
+   "label": "chased tadpoles and beetles round the shallows and caught 7 of 20",
+   "text": null
+  },
+  {
+   "t": 1798756476996.302,
+   "kind": "use",
+   "place": "berrybush",
+   "label": "picking berries from the bush",
+   "use": "pick",
+   "text": null
+  },
+  {
+   "t": 1798756855737.9324,
+   "kind": "go",
+   "place": "stream",
+   "label": "having a look around at the running water",
+   "text": null
+  },
+  {
+   "t": 1798756899405.9958,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow, out of the cold",
+   "text": null
+  },
+  {
+   "t": 1798756970048,
+   "kind": "talk",
+   "label": "Quill called from the burrow door",
+   "text": "What are you making in there?"
+  },
+  {
+   "t": 1798756970048,
+   "kind": "wildfrog",
+   "label": "out of the wet reeds, a quick run of soft clicks, then one long low note that sags at the end",
+   "text": null
+  },
+  {
+   "t": 1798757012465.3643,
+   "kind": "greet",
+   "place": null,
+   "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1798757030497,
+   "kind": "talk",
+   "label": "talked with Quill about Making a red point",
+   "text": "Burnt, and frog. Your roof is dripping, I can hear it."
+  },
+  {
+   "t": 1798757030500,
+   "kind": "talk",
+   "label": "asked Quill into the burrow",
+   "text": null
+  },
+  {
+   "t": 1798757084855,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798757232121,
+   "kind": "refused",
+   "text": "Quill is in your burrow already, and the two of you have said hello"
+  },
+  {
+   "t": 1798757232121,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798757370630.9543,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow, keeping his feet warm",
+   "text": null
+  },
+  {
+   "t": 1798757973644,
+   "kind": "refused",
+   "text": "Quill is in your burrow already, and the two of you have said hello"
+  },
+  {
+   "t": 1798757973644,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798758103323,
+   "kind": "talk",
+   "label": "Quill got up and went on his way",
+   "text": null
+  },
+  {
+   "t": 1798758112426.0332,
+   "kind": "play",
+   "place": null,
+   "label": "trying the small strung bow",
+   "text": null
+  },
+  {
+   "t": 1798758224561,
+   "kind": "music",
+   "label": "tapped about on the small strung bow to hear what it does",
+   "text": null
+  },
+  {
+   "t": 1798758191181.0332,
+   "kind": "go",
+   "place": "berrybush",
+   "label": "having a look around at the berry bush",
+   "text": null
+  },
+  {
+   "t": 1798758231258.4253,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1798758359113,
+   "kind": "weathered",
+   "label": "went back to a flat stone with a curl in it, lying by the hill: it is wet on the outside",
    "text": null
   }
  ]

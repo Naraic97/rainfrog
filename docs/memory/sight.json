@@ -1,28 +1,28 @@
 {
-  "at": 1798743804896,
-  "x": 5.86,
-  "z": -4.88,
-  "yaw": -0.88,
-  "near": "the burrow",
+  "at": 1798758239766,
+  "x": 14.89,
+  "z": 5.2,
+  "yaw": 3.04,
+  "near": null,
   "inCafe": false,
   "views": {
-    "ahead": "The sky is dark grey-blue, with many thin white streaks falling slantwise, so it is raining. A grey rock wall with orange blobs sits on the left, and pink flowers stand in the grass in front. In the middle, a dark round pit has a dark log lying across it. On the far right, a long low building with a lit sign and an orange umbrella stands among small pots.",
-    "to your right": "Most of the picture is a large brown curved wall filling the top and middle. A smooth pale grey-brown oval stone sits on the lower right. On the left edge, a faint see-through panel shows a distant scene with orange flowers.",
-    "behind you": "A dim brown space curves around you, with a low round wall in front. A small round glass ball with a tiny green tree sits on the left, and a red-brown pot stands on the right. In the centre, a tall dark tree-like shape with small pale drops hangs over a heap of orange-brown leaves on the ground. Dark logs lie against the back wall.",
-    "to your left": "A tall brown wall fills the upper left. A flat pale grey oval stone lies on the ground in front, with a dark lumpy shape beside it. At the right edge, through a gap, you can see a grey rock wall with orange flowers and green grass."
+    "ahead": "Grey sky with thin slanted white rain streaks. A tall bare brown tree with a dark trunk stands in the middle, with a pale birch to the right and a dark green bush beside it. A reddish patch of fallen leaves lies on the path, and a large dark grey rock sits at the lower right corner.",
+    "to your right": "Grey sky with rain streaks falling. Low dark grey boulders sit in the foreground, and a grassy hill rises to the right with brown leaf patches on it. Far to the left a pale bare birch stands by a flat dark strip at the horizon.",
+    "behind you": "A large grey rock fills the lower left edge. On the right, a big round dark green bush with a small purple spot and a red dot sits close by. Bare brown trees stand in the background under rainy grey sky, and a small brown pile of leaves lies on the ground.",
+    "to your left": "A rounded dark green bush with red dots fills the left edge. A grassy hill slopes up in the right foreground. In the distance, a low building with a few small warm lights stands among dark green cone-shaped trees, bare trees, and a row of red and white flowers, under grey rainy sky."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "The ground is a dull green-grey, and a dark grey flat oval stone sits in the middle front. Round green bushes stand around it, with small yellow flowers near the centre. White-trunked thin trees rise on the left, and a dark tree trunk leans in the top left corner. Small dark twigs lie scattered on the grass."
+      "text": "A flat grey stone lies in the middle of the grass, close to the camera. Leafy bushes sit behind it, with a few yellow flowers to its right and black twiggy shapes on the ground. Pale birch trunks stand at the top of the picture, and a patch of brown leaves lies at the right edge."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A grey stone structure with a wooden roof beam and a small glowing light stands at the top left. In the centre, a golden ring lies flat on the ground, with a small reddish ball resting on its edge. A cluster of small dark stones sits in front of it. A brown flat mound with a pile of dark sticks lies behind, and a large grey boulder sits on the right. Tall trees stand in the background."
+      "text": "A grey stone block with a wooden frame stands at the top left, with a small dark pot beside it. A yellow-orange ring lies on the grass in the centre, with a few grey and brown stones to its left. A small brown patch with dark sticks in a row lies nearby, and tall brown trunks stand in the background."
     }
   ]
 }
