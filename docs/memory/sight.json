@@ -1,28 +1,28 @@
 {
-  "at": 1798728121466,
-  "x": -8.74,
-  "z": -6.02,
-  "yaw": 2.71,
-  "near": "the reading nook",
-  "inCafe": true,
+  "at": 1798736580005,
+  "x": 6.97,
+  "z": -5.81,
+  "yaw": 2.27,
+  "near": "the burrow",
+  "inCafe": false,
   "views": {
-    "ahead": "Almost the whole picture is dark brown wood. Shelves run across the middle, with a row of coloured book spines at the top right. The floor is tan, and a red round shape sits at the bottom edge.",
-    "to your right": "A blue cylinder stands close in front of you on the tan floor, and a tall yellow lamp with a dark pole is on the left beside a wooden shelf of books. Through the window you can see grey rain streaks, a green hill, several pine trees, and colourful flowers. A blue canopy shows at the right edge, and a string of small round lights hangs under the roof.",
-    "behind you": "You see a room with a glass roof held up by dark wooden beams. A round green bush grows in a clay pot in the middle. A low dark cabinet sits against the back wall, and a monitor rests on a wooden desk on the right beside a blue stool. Beyond the wall are a small brown hut, pine trees, and bare trees under grey sky with rain streaks.",
-    "to your left": "A small round wooden side table stands on the tan floor, with a white cup on top. Behind it a tall window shows pine trees, bare branchy trees, and a grey mountain under grey sky. A dark bookshelf with a brown book fills the right edge."
+    "ahead": "A tall brown pole stands in the middle of a dark brown wall, and a dark overhang hangs above it. Two pale blue drops hang near the top of the overhang. A shallow pale dish sits on a ledge to the left, and a thin blue streak lies on the right. In front, a dark pit ringed with small stones sits at the foot of the pole, with a pile of orange-brown leaves in the foreground.",
+    "to your right": "A round reddish-brown pot with a stacked lid stands on a low ledge on the left, and faint lines are drawn on the wall behind it. Three dark, rounded lumps lie on the ground near the ledge. On the right, a flat pale grey-blue stone lies on the ground, and orange leaves cover the foreground.",
+    "behind you": "Through an arched gap in the brown rock, you can see outside under a grey, rainy sky with slanting white streaks. Beyond the gap are a few bare trees, round green bushes, and a small wooden hut with a dark roof on the right. A dark log lies across a patch of water near the middle, with pink flowers at the left edge. A pale rock sits at the right edge.",
+    "to your left": "A pale tan oval boulder sits on the left, and a glass ball on a small wooden base stands on the ledge to the right. Inside the glass ball are a small green tree and some white specks. Faint lines are drawn on the wall behind, with a small dark round shape among them."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "A flat grey oval stone lies on the green grass in the middle. Behind it are round green bushes, yellow flowers, and a few blue-purple flowers. A dark twiggy shape lies on the ground at the right, and a larger grey rock sits at the left edge. White tree trunks and a slope covered with brown fallen leaves stand in the background."
+      "text": "A flat grey oval stone sits in the middle of the green grass. Behind it, round green bushes, a tall dark trunk, and pale birch-like trunks stand near a small patch of yellow flowers. A dark twiggy shape lies on the grass to the right, and a leafy mound sits at the far right edge."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A yellow ring lies flat on the green grass in the middle. Nearby a small cluster of grey stones sits at the bottom left, and a pale white lump lies a little behind the ring. A brown heap of logs and a row of dark sticks lie beside a grey stone block with a roof on posts at the left. Green bushes, a large grey boulder, and tall tree trunks fill the background."
+      "text": "A golden-yellow ring lies on the grass in the middle of the picture. A small cluster of grey-brown stones sits to its lower left, and a reddish-brown mound with dark sticks lies beside it. On the left, a grey stone block stands with a small frame above it. Grey boulders sit at the right, and tree trunks stand in the background."
     }
   ]
 }

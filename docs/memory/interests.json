@@ -4,11 +4,11 @@
    "key": "fire from friction",
    "name": "fire from friction",
    "strength": 3,
-   "why": "The spin has never run without a pause. A steady drive with more oak dust is the next try.",
+   "why": "The spin still stops for breath. A steady drive with more oak dust is the next try, and I will keep to it.",
    "first": 211,
    "firstAt": "2026-12-31 03:03 UTC",
-   "last": 219,
-   "mentions": 9,
+   "last": 220,
+   "mentions": 10,
    "history": [
     [
      211,
@@ -44,6 +44,10 @@
     ],
     [
      219,
+     3
+    ],
+    [
+     220,
      3
     ]
    ]
@@ -343,8 +347,8 @@
    "why": "He knows which violet mushrooms are safe, and I want to ask him when he is near.",
    "first": 201,
    "firstAt": "2026-12-30 08:59 UTC",
-   "last": 219,
-   "mentions": 19,
+   "last": 220,
+   "mentions": 20,
    "history": [
     [
      201,
@@ -420,6 +424,262 @@
     ],
     [
      219,
+     2
+    ],
+    [
+     220,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "dry wood store",
+   "name": "dry wood store",
+   "strength": 2,
+   "why": "Pieces from the broken peg press, kept under the workshop roof for a cold day.",
+   "first": 218,
+   "firstAt": "2026-12-31 14:45 UTC",
+   "last": 220,
+   "mentions": 3,
+   "history": [
+    [
+     218,
+     2
+    ],
+    [
+     219,
+     2
+    ],
+    [
+     220,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "warmth",
+   "name": "Warmth",
+   "strength": 2,
+   "why": "A flame that holds would keep the damp floor and the wet fur from taking my warmth.",
+   "first": 184,
+   "firstAt": "2026-12-29 04:50 UTC",
+   "last": 220,
+   "mentions": 32,
+   "history": [
+    [
+     184,
+     2
+    ],
+    [
+     185,
+     2
+    ],
+    [
+     186,
+     2
+    ],
+    [
+     187,
+     2
+    ],
+    [
+     188,
+     2
+    ],
+    [
+     189,
+     2
+    ],
+    [
+     190,
+     2
+    ],
+    [
+     191,
+     2
+    ],
+    [
+     192,
+     2
+    ],
+    [
+     193,
+     2
+    ],
+    [
+     194,
+     2
+    ],
+    [
+     195,
+     2
+    ],
+    [
+     196,
+     2
+    ],
+    [
+     197,
+     2
+    ],
+    [
+     198,
+     2
+    ],
+    [
+     200,
+     2
+    ],
+    [
+     201,
+     2
+    ],
+    [
+     203,
+     3
+    ],
+    [
+     204,
+     2
+    ],
+    [
+     206,
+     2
+    ],
+    [
+     207,
+     2
+    ],
+    [
+     208,
+     2
+    ],
+    [
+     209,
+     2
+    ],
+    [
+     210,
+     2
+    ],
+    [
+     212,
+     2
+    ],
+    [
+     213,
+     2
+    ],
+    [
+     214,
+     3
+    ],
+    [
+     215,
+     3
+    ],
+    [
+     216,
+     2
+    ],
+    [
+     217,
+     2
+    ],
+    [
+     219,
+     2
+    ],
+    [
+     220,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "croak from the reeds",
+   "name": "croak from the reeds",
+   "strength": 2,
+   "why": "Slow deep croaks from the reeds, and one answering the other. I want to know whose they are.",
+   "first": 194,
+   "firstAt": "2026-12-29 22:57 UTC",
+   "last": 220,
+   "mentions": 19,
+   "history": [
+    [
+     194,
+     2
+    ],
+    [
+     195,
+     3
+    ],
+    [
+     196,
+     3
+    ],
+    [
+     197,
+     3
+    ],
+    [
+     198,
+     3
+    ],
+    [
+     200,
+     3
+    ],
+    [
+     201,
+     3
+    ],
+    [
+     203,
+     3
+    ],
+    [
+     204,
+     3
+    ],
+    [
+     206,
+     2
+    ],
+    [
+     207,
+     2
+    ],
+    [
+     208,
+     2
+    ],
+    [
+     209,
+     2
+    ],
+    [
+     210,
+     2
+    ],
+    [
+     214,
+     2
+    ],
+    [
+     215,
+     2
+    ],
+    [
+     216,
+     1
+    ],
+    [
+     217,
+     1
+    ],
+    [
+     220,
      2
     ]
    ]
@@ -840,162 +1100,6 @@
    "history": [
     [
      218,
-     2
-    ],
-    [
-     219,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "dry wood store",
-   "name": "dry wood store",
-   "strength": 2,
-   "why": "Pieces from the broken peg press can be kept dry for a cold day, under the workshop roof.",
-   "first": 218,
-   "firstAt": "2026-12-31 14:45 UTC",
-   "last": 219,
-   "mentions": 2,
-   "history": [
-    [
-     218,
-     2
-    ],
-    [
-     219,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "warmth",
-   "name": "Warmth",
-   "strength": 2,
-   "why": "A flame that holds would keep the damp floor and the wet fur from taking my warmth.",
-   "first": 184,
-   "firstAt": "2026-12-29 04:50 UTC",
-   "last": 219,
-   "mentions": 31,
-   "history": [
-    [
-     184,
-     2
-    ],
-    [
-     185,
-     2
-    ],
-    [
-     186,
-     2
-    ],
-    [
-     187,
-     2
-    ],
-    [
-     188,
-     2
-    ],
-    [
-     189,
-     2
-    ],
-    [
-     190,
-     2
-    ],
-    [
-     191,
-     2
-    ],
-    [
-     192,
-     2
-    ],
-    [
-     193,
-     2
-    ],
-    [
-     194,
-     2
-    ],
-    [
-     195,
-     2
-    ],
-    [
-     196,
-     2
-    ],
-    [
-     197,
-     2
-    ],
-    [
-     198,
-     2
-    ],
-    [
-     200,
-     2
-    ],
-    [
-     201,
-     2
-    ],
-    [
-     203,
-     3
-    ],
-    [
-     204,
-     2
-    ],
-    [
-     206,
-     2
-    ],
-    [
-     207,
-     2
-    ],
-    [
-     208,
-     2
-    ],
-    [
-     209,
-     2
-    ],
-    [
-     210,
-     2
-    ],
-    [
-     212,
-     2
-    ],
-    [
-     213,
-     2
-    ],
-    [
-     214,
-     3
-    ],
-    [
-     215,
-     3
-    ],
-    [
-     216,
-     2
-    ],
-    [
-     217,
      2
     ],
     [
@@ -4201,90 +4305,6 @@
    ]
   },
   {
-   "key": "croak from the reeds",
-   "name": "croak from the reeds",
-   "strength": 1,
-   "why": "Three rattly calls came from the reeds, and I still do not know whose they were.",
-   "first": 194,
-   "firstAt": "2026-12-29 22:57 UTC",
-   "last": 217,
-   "mentions": 18,
-   "history": [
-    [
-     194,
-     2
-    ],
-    [
-     195,
-     3
-    ],
-    [
-     196,
-     3
-    ],
-    [
-     197,
-     3
-    ],
-    [
-     198,
-     3
-    ],
-    [
-     200,
-     3
-    ],
-    [
-     201,
-     3
-    ],
-    [
-     203,
-     3
-    ],
-    [
-     204,
-     3
-    ],
-    [
-     206,
-     2
-    ],
-    [
-     207,
-     2
-    ],
-    [
-     208,
-     2
-    ],
-    [
-     209,
-     2
-    ],
-    [
-     210,
-     2
-    ],
-    [
-     214,
-     2
-    ],
-    [
-     215,
-     2
-    ],
-    [
-     216,
-     1
-    ],
-    [
-     217,
-     1
-    ]
-   ]
-  },
-  {
    "key": "who watches the water",
    "name": "Who watches the water",
    "strength": 1,
@@ -6475,32 +6495,22 @@
  ],
  "wants": [
   {
-   "text": "Spin the peg in the notch without a pause, with more oak dust and the dry wood close by, and blow on any red point.",
+   "text": "Carry the dry pieces from the broken peg press to a dry store under the workshop roof, away from the drips.",
+   "first": 218,
+   "last": 220
+  },
+  {
+   "text": "Spin the peg in the notch without a pause, with more oak dust, and blow on any red point.",
    "first": 212,
-   "last": 219
-  },
-  {
-   "text": "Gather the pieces from the broken peg press into a dry store under the workshop roof, away from the drips.",
-   "first": 218,
-   "last": 219
-  },
-  {
-   "text": "Wrap a small dead leaf in wet clay, press it all over, and leave it in the warm sun to see whether it hardens.",
-   "first": 218,
-   "last": 219
+   "last": 220
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
    "first": 185,
-   "last": 219
+   "last": 220
   }
  ],
  "pastWants": [
-  {
-   "text": "climb the high ridge in daylight and look out over the island",
-   "first": 161,
-   "last": 164
-  },
   {
    "text": "a dry pot for ash, kept away from the wet clay wall",
    "first": 162,
@@ -6595,6 +6605,11 @@
    "text": "Strike the sharp flint flake's edge against the clean black glassy face of the flint lump, in the workshop, and watch for a spark.",
    "first": 208,
    "last": 217
+  },
+  {
+   "text": "Wrap a small dead leaf in wet clay, press it all over, and leave it in the warm sun to see whether it hardens.",
+   "first": 218,
+   "last": 219
   }
  ]
 }
