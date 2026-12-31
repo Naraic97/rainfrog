@@ -26,16 +26,29 @@ try {
   winter.weather = { kind:'snow', tempC:-1, windKmh:10, at:winter.t, day:true };
   winter.snowGround = { deep:0.24, fallen:1, top:0.10 };
   let savedWasCovered = false;
-  await page.route('**/*workers.dev/**', (r) => r.abort());
+  // A slow live-state reply must not keep the saved island behind the loader.
+  await page.route('**/*workers.dev/**', async r => {
+    if (new URL(r.request().url()).pathname === '/state') {
+      await page.waitForFunction(() => document.documentElement.dataset.islandReady === 'true', null, {timeout:30000});
+    }
+    await r.abort().catch(() => {});
+  });
   await page.route('**/memory/world-state.json', async r => {
     savedWasCovered = await page.evaluate(() => {
       const root = document.documentElement;
       return root.classList.contains('island-booting') && !root.dataset.islandReady &&
         getComputedStyle(document.getElementById('scene')).visibility === 'hidden' &&
-        getComputedStyle(document.getElementById('hud')).visibility === 'hidden' &&
+        (!document.getElementById('hud') || getComputedStyle(document.getElementById('hud')).visibility === 'hidden') &&
         getComputedStyle(document.getElementById('islandStartup')).display !== 'none';
     });
     await r.fulfill({ json:winter });
+  });
+  // The late decorative module must not block opening the island.
+  let lateSceneryRequested = false;
+  await page.route('**/things/firepanmark.js*', async r => {
+    lateSceneryRequested = true;
+    await page.waitForFunction(() => document.documentElement.dataset.islandReady === 'true', null, {timeout:30000});
+    await r.continue();
   });
   await page.goto(`http://127.0.0.1:${port}/index.html?mode=type&pos=-1.5,-0.7&yaw=0.6&pitch=0.5&dist=6`);
   await page.evaluate(() => { window.__status = null; window.addEventListener('frog-status', (e) => { window.__status = e.detail; }); });
@@ -43,7 +56,7 @@ try {
   await page.waitForFunction(() => document.documentElement.dataset.islandReady === 'true');
   await page.locator('#islandStartup').waitFor({state:'hidden'});
   const detail = await page.evaluate(() => window.__status);
-  if (!savedWasCovered || detail.source !== 'saved' || detail.snowDepth < 0.23 ||
+  if (!savedWasCovered || !lateSceneryRequested || detail.source !== 'saved' || detail.snowDepth < 0.23 ||
       await page.locator('#weatherIcon').getAttribute('href') !== '#wx-snow' ||
       !await page.locator('#islandConnection').isVisible()) errors.push('First saved winter view was not coherent and labelled');
   for (const k of ['label', 'mode', 'pattern', 'atScreen', 'thing', 'sleeping']) if (!(k in detail)) errors.push(`status event is missing "${k}"`);

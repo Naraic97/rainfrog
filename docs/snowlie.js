@@ -144,7 +144,7 @@ export function makeSnow(scene, ground) {
     // from the always-on part
     sync(s, m, tracks) { set = s || null;
       const nextTracks=tracks ? {snowGround:{deep:s?.deep,fallen:s?.fallen,cleared:tracks.snowGround?.cleared},snowTracks:tracks.snowTracks} : null;
-      const ts=JSON.stringify(nextTracks); if(ts!==trackSig){dirty=true;trackSig=ts;trackState=nextTracks;for(let i=0;i<P.count;i++) here[i]=baseSnow[i]?coverAt(P.getX(i),P.getZ(i),baseSnow[i]):0;ground.geometry.attributes.snowHere.needsUpdate=true;} if (set && !known) { known = true; deep = set.deep || 0; top = set.top || 0; } // as it is when the page is opened, and after that a little at a time
+      const ts=JSON.stringify(nextTracks); if(ts!==trackSig){dirty=true;trackSig=ts;trackState=nextTracks;for(let i=0;i<P.count;i++) here[i]=baseSnow[i]?coverAt(P.getX(i),P.getZ(i),baseSnow[i]):0;ground.geometry.attributes.snowHere.needsUpdate=true;} if (set && !known) { known = true; deep = set.deep || 0; top = set.top || 0; U.value.y = deep * RISE; } // as it is when the page is opened, and after that a little at a time
       if (set && (set.deep > 0.09) !== furrow) { furrow = set.deep > 0.09; dirty = true; } const k = JSON.stringify(m || null); if (k !== sig) { sig = k; marks = { m: (m && m.m) || [], q: (m && m.q) || [] }; dirty = true; } },
     // roots: whatever stands out of doors. who: [kind, x, z, on the ground or not] of everybody about
     update(t, dt, now, light, roots, who) {
