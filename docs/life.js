@@ -1417,7 +1417,7 @@ function appetite(s, pid) {
 const CHILLED = 46, WARMED = 52, warmTo = (s) => (Number.isFinite(s.warmTo) ? s.warmTo : WARMED);
 function warmFirst(s) {
   const c = Number.isFinite(s.chill) ? s.chill : 70, home = inHome(s.pos);
-  if (c >= (home ? warmTo(s) : CHILLED) || ashore(s.pos) || s.needs.belly < INSTINCT.belly || !s.weather || !(Number(s.weather.tempC) < 9) || (s.fireAt && dist(s.pos, s.fireAt) < 5) || (c >= SHIVERS && inCafe(s.pos))) return null; // a little warmth in the cafe will do him, unless he is shivering
+  if (c >= (home ? warmTo(s) : CHILLED) || ashore(s.pos) || s.needs.belly < INSTINCT.belly || (c >= SHIVERS && (!s.weather || !(Number(s.weather.tempC) < 9))) || (s.fireAt && dist(s.pos, s.fireAt) < 5) || (c >= SHIVERS && inCafe(s.pos))) return null; // a little warmth in the cafe will do him, unless he is shivering
   if (home) return { a: 'stay', what: c < SHIVERS ? 'lie' : quietChoice(s), idle: true }; // shivering he only lies still
   return { a: 'work', x: HOME.x, z: HOME.z, minutes: 1.5, idle: true, doing: 'back in the burrow, out of the cold' };
 }
@@ -1429,6 +1429,7 @@ const farDay = (s, dark) => !dark && daylight(s.t + 25 * MIN) > 0.5 && (Number.i
 const peakDay = (s, dark) => farDay(s, dark) && !topInCloud(s.weather) && (Number((s.weather || {}).windKmh) || 0) < 28 && daylight(s.t + 70 * MIN) > 0.5 && (Number.isFinite(s.chill) ? s.chill : 70) >= 62;
 function autopilot(s) {
   const t = s.t, dark = daylight(t) < 0.25, inFirst = warmFirst(s); if (inFirst) return inFirst;
+  const wx = weatherInfo(s.weather), exposed = coldOf(s) >= 1 || wx?.kind === 'storm' || Number(s.weather?.windKmh) >= 55;
   let best = null;
   for (const [pid, p] of Object.entries(PLACES)) {
     for (const uid of Object.keys(p.uses)) {
@@ -1441,8 +1442,11 @@ function autopilot(s) {
       for (const n of NEEDS) value += (n === 'belly' && isFood(pid) ? Math.max(4, appetite(s, pid) * 1.7) : u.restores[n] || 0) * Math.max(0, (75 - s.needs[n]) / 75);
       value -= dist(s.pos, p) * 0.15;
       value += weatherPull(s, uid);
-      const water = ['soak', 'swim', 'forage', 'wade', 'dip'].includes(uid), spare = (Number.isFinite(s.chill) ? s.chill : 70) >= 58, wx = weatherInfo(s.weather); if (water && !spare && s.weather && Number(s.weather.tempC) < 9 && s.needs.belly >= 22) continue; // bitter water, and little warmth to spare: left to himself he keeps out of it
-      if (dark && pid !== 'burrow' && !(isFood(pid) && s.needs.belly < 45) && !(water && wx && wx.wet && spare)) value -= 9; // nobody small goes out in the dark for something that can wait till morning
+      const water = ['soak', 'swim', 'forage', 'wade', 'dip'].includes(uid), spare = (Number.isFinite(s.chill) ? s.chill : 70) >= 58; if (water && !spare && s.weather && Number(s.weather.tempC) < 9 && s.needs.belly >= 22) continue; // bitter water, and little warmth to spare: left to himself he keeps out of it
+      // A rain frog sees in the dark: food, tools, friends and sheltered work do not become less useful at night.
+      // A scenic lookout is less informative, and exposed weather still makes optional outdoor visits less appealing.
+      if (dark && uid === 'lookout') value -= 3;
+      if (exposed && !['burrow', 'cafe', 'nook', 'hollow', 'workshop'].includes(pid) && !(isFood(pid) && s.needs.belly < 45)) value -= 9;
       if (!best || value > best.value) best = { value, intent };
     }
   }
@@ -1458,15 +1462,16 @@ function autopilot(s) {
     const u = usesOf(th);
     let value = 1.5 + (th.state === 'wilting' ? 11 : 0);
     for (const n of NEEDS) value += (u.restores[n] || 0) * Math.max(0, (75 - s.needs[n]) / 75);
-    value -= dist(s.pos, th) * 0.15 + (dark && !inHome(th) ? 9 : 0);
+    value -= dist(s.pos, th) * 0.15 + (exposed && !inHome(th) && !inCafe(th) ? 9 : 0);
     if (value >= 6 && (!best || value > best.value)) best = { value, intent: { a: 'touch', thing: th.id } };
   }
   if (best && best.value >= 6) return best.intent;
-  // nothing pressing, and it is dark: small animals do not hang about in the open at night. He goes in, unless he is by his fire, and has things to do indoors
-  if (dark && ashore(s.pos)) { const h = knows(s, 'hollow') ? PLACES.hollow : s.pos; return { a: 'work', x: h.x, z: h.z, minutes: 4, idle: true, doing: knows(s, 'hollow') ? 'sitting in the mouth of the hollow, listening to the sea' : 'keeping low among the black rocks for the night' }; }
+  // A chosen camp is still his choice. Otherwise darkness alone is not a reason to take shelter.
   { const C = campNow(s); if (C) return { a: 'work', x: C.x, z: C.z, minutes: 4, idle: true, doing: dark ? 'lying low in the open, listening to the night' : 'sitting where he slept, waking up' }; }
-  if (daylight(t) < 0.25 && !(s.fireAt && dist(s.pos, s.fireAt) < 5)) {
-    if (!inHome(s.pos)) return { a: 'work', x: HOME.x, z: HOME.z, minutes: 1.5, idle: true, doing: 'back in the burrow for the night' };
+  if (exposed && !(s.fireAt && dist(s.pos, s.fireAt) < 5)) {
+    if (ashore(s.pos)) { const h = knows(s, 'hollow') ? PLACES.hollow : s.pos; return { a: 'work', x: h.x, z: h.z, minutes: 4, idle: true, doing: knows(s, 'hollow') ? 'sitting in the mouth of the hollow, out of the weather' : 'keeping low among the black rocks, out of the weather' }; }
+    if (inCafe(s.pos) && coldOf(s) < 1) return { a: 'wait', minutes: 4, idle: true };
+    if (!inHome(s.pos)) return { a: 'work', x: HOME.x, z: HOME.z, minutes: 1.5, idle: true, doing: 'back in the burrow, out of the weather' };
     return { a: 'stay', what: quietChoice(s), idle: true };
   }
   // nothing pressing, a whole day in front of him and nothing the matter with him: now and then his feet simply keep going, some way that they have not gone lately
