@@ -31,7 +31,9 @@ function describe() {
   for (const [key,b] of buttons) b.setAttribute('aria-pressed', String(selected === key));
 }
 function update() {
-  const needs = {...live.sim?.needs, ...status.needs, water:live.water, warmth:live.warm};
+  const needs = {...live.sim?.needs, ...status.needs};
+  if (Number.isFinite(live.water)) needs.water = live.water;
+  if (Number.isFinite(live.warm)) needs.warmth = live.warm;
   for (const [key,b] of buttons) {
     const v = Number.isFinite(needs[key]) ? Math.round(Math.min(100,Math.max(0,needs[key]))) : null;
     if (values[key] === v) continue;
@@ -47,7 +49,7 @@ function update() {
 function sky() {
   const minutes = Math.floor(Date.now() % ISLAND_DAY / ISLAND_DAY * 1440);
   clock.textContent = (Math.floor(minutes/60)%12 || 12)+':'+String(minutes%60).padStart(2,'0')+(minutes<720?' am':' pm');
-  const w = live.weather;
+  const w = status.weather || live.weather;
   const kind = !w ? '' : snowing(w) ? 'snow' : w.kind;
   readings.textContent = kind ? kind[0].toUpperCase()+kind.slice(1) : 'Island time';
   const symbol = /snow|sleet|blizzard/i.test(kind) ? 'snow' : /storm|thunder/i.test(kind) ? 'storm' : /drizzle/i.test(kind) ? 'drizzle' : /rain/i.test(kind) ? 'wet' : /fog|mist/i.test(kind) ? 'fog' : /cloud|overcast/i.test(kind) ? 'cloud' : status.dark ? 'moon' : 'sun';
@@ -83,7 +85,7 @@ for (const [id,label] of [['friend','Quill'],['resident','Mind'],['tuneRadio','R
 }
 window.addEventListener('frog-mind', e => { live = e.detail; update(); sky(); quill(); });
 window.addEventListener('frog-status', e => {
-  if (status.dark!==e.detail.dark) {status=e.detail;sky();}
+  if (status.dark!==e.detail.dark || status.weather?.kind!==e.detail.weather?.kind) {status=e.detail;sky();}
   status=e.detail;
   const label = status.label || 'On the island';
   if (byId('activity').textContent !== label) byId('activity').textContent = label;

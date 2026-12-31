@@ -20,11 +20,32 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME || un
 try {
   const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   page.on('pageerror', (e) => errors.push(String(e)));
+  // Even a slow first snapshot must not expose the default green island or HUD.
+  const winter = JSON.parse(fs.readFileSync(path.join(root,'memory/world-state.json'),'utf8'));
+  winter.t = Date.now();
+  winter.weather = { kind:'snow', tempC:-1, windKmh:10, at:winter.t, day:true };
+  winter.snowGround = { deep:0.24, fallen:1, top:0.10 };
+  let savedWasCovered = false;
   await page.route('**/*workers.dev/**', (r) => r.abort());
+  await page.route('**/memory/world-state.json', async r => {
+    savedWasCovered = await page.evaluate(() => {
+      const root = document.documentElement;
+      return root.classList.contains('island-booting') && !root.dataset.islandReady &&
+        getComputedStyle(document.getElementById('scene')).visibility === 'hidden' &&
+        getComputedStyle(document.getElementById('hud')).visibility === 'hidden' &&
+        getComputedStyle(document.getElementById('islandStartup')).display !== 'none';
+    });
+    await r.fulfill({ json:winter });
+  });
   await page.goto(`http://127.0.0.1:${port}/index.html?mode=type&pos=-1.5,-0.7&yaw=0.6&pitch=0.5&dist=6`);
   await page.evaluate(() => { window.__status = null; window.addEventListener('frog-status', (e) => { window.__status = e.detail; }); });
   await page.waitForFunction(() => window.__status, null, { timeout: 30000 });
+  await page.waitForFunction(() => document.documentElement.dataset.islandReady === 'true');
+  await page.locator('#islandStartup').waitFor({state:'hidden'});
   const detail = await page.evaluate(() => window.__status);
+  if (!savedWasCovered || detail.source !== 'saved' || detail.snowDepth < 0.23 ||
+      await page.locator('#weatherIcon').getAttribute('href') !== '#wx-snow' ||
+      !await page.locator('#islandConnection').isVisible()) errors.push('First saved winter view was not coherent and labelled');
   for (const k of ['label', 'mode', 'pattern', 'atScreen', 'thing', 'sleeping']) if (!(k in detail)) errors.push(`status event is missing "${k}"`);
   for (const id of ['zzz', 'fxread', 'fxline', 'cafe']) if (!(await page.$(`#${id}`))) errors.push(`missing #${id}`);
   // the overlay modules load on their own without throwing
@@ -112,13 +133,25 @@ try {
       {id:1,from:domain,to:'example.test',body:'A reply from the frog.',postedAt:now-60_000,unread:false},
       {id:2,from:'example.test',to:domain,body:'First line.\n\n<em>Literal text, not markup.</em>',postedAt:now,unread:true}
     ] });
+  let liveWasCovered = false;
   await postal.route('**/*workers.dev/**', async route => {
-    if (new URL(route.request().url()).pathname !== '/mail') return route.abort();
+    const p = new URL(route.request().url()).pathname;
+    if (p === '/state') {
+      liveWasCovered = await postal.evaluate(() => document.documentElement.classList.contains('island-booting') &&
+        getComputedStyle(document.getElementById('scene')).visibility === 'hidden');
+      return route.fulfill({json:{sim:winter, weather:winter.weather, snow:winter.snowGround, creations:[], pack:[], out:[], events:[]},headers:{'Access-Control-Allow-Origin':'*'}});
+    }
+    if (p !== '/mail') return route.abort();
     if (route.request().method() !== 'GET') errors.push('Mail view attempted a write');
     mailGets++;
     await route.fulfill({json:mail(),headers:{'Access-Control-Allow-Origin':'*'}});
   });
   await postal.goto(`http://127.0.0.1:${port}/index.html`);
+  await postal.waitForFunction(() => document.documentElement.dataset.islandReady === 'true');
+  await postal.locator('#islandStartup').waitFor({state:'hidden'});
+  if (!liveWasCovered || await postal.locator('html').getAttribute('data-island-source') !== 'live' ||
+      await postal.locator('#weatherIcon').getAttribute('href') !== '#wx-snow' ||
+      await postal.locator('#islandConnection').isVisible()) errors.push('First live winter view was not coherent');
   await postal.waitForFunction(() => document.querySelector('.mail-tab')?.dataset.unread === '1');
   await postal.evaluate(() => window.dispatchEvent(new CustomEvent('rf-pick',{detail:{who:'place:mailbox'}})));
   await postal.getByRole('button',{name:'Open letters'}).click();
