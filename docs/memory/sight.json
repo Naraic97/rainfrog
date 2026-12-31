@@ -1,28 +1,28 @@
 {
-  "at": 1798700393353,
-  "x": 4,
-  "z": 24.67,
-  "yaw": 0.89,
-  "near": "the marsh",
+  "at": 1798714899947,
+  "x": 6.97,
+  "z": -5.81,
+  "yaw": 2.27,
+  "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "A tall green reed and several brown cattail heads stand in the snow in the foreground. Further off, a bare tree with thin dark branches rises beside a dark green bush, under a dark blue sky. A strip of dark water lies at the right edge.",
-    "to your right": "Cattails and tall green reeds stand around a patch of brown ground in the middle distance. A round dark green bush with a light top sits further back, and a snowy green cone-shaped tree is at the right. Dark blue water and sky fill the left side, and round footprints mark the snow in the foreground.",
-    "behind you": "A snowy hill rises on the right with a green cone-shaped tree on its top. A dark brown upright block stands in the snow, and a winding brown path runs into the distance between snowy banks. Tall cattails stand at both edges, and the dark blue sky is clear.",
-    "to your left": "A snowy slope holds bare trees and tall cattails with dark brown heads. In the middle, a rounded brown shape with pale stripes sits beside a curved brown pool. Round footprints show in the snow at the bottom, and the sky is dark blue."
+    "ahead": "A tall brown pole stands in the middle of the picture, rising from a pile of orange leaves. A dark brown shape hangs over the top, and two pale blue oval shapes float near it. On the left, a small pale bowl sits on a ledge against a wall with faint scratched drawings, and dark rocks lie at the foot of the pole.",
+    "to your right": "A reddish-orange striped pot sits on a ledge at the left, with thin scratched lines on the wall behind it. A dark brown lumpy shape lies on the ground near the middle, and a flat grey-blue oval stone sits on the right. Orange leaves fill the bottom of the picture.",
+    "behind you": "An arched opening in the brown rock shows a snowy outside scene under a dark blue night sky. Inside the opening there is a small wooden hut with a brown roof, a round dark doorway in a snowy mound, bare trees, and a tall evergreen. A pale green patch of water has a dark log lying in it, and a few orange leaves sit at the bottom left.",
+    "to your left": "A large pale rounded stone sits close on the left. On a ledge further away, a clear glass snow globe holds a tiny green tree on a brown base. On the wall to the right, there is a scratched drawing with a small dark hole in it."
   },
   "made": [
+    {
+      "id": "cmy2qagtn",
+      "kind": "own",
+      "name": "a flat tapping stone",
+      "text": "A flat pale grey disc lies on the snow in the middle, with a greenish shadow spread across the ground beside it. Behind it are snow-covered green shrubs, a bare brown tree trunk, and pale thin trunks. Footprints press into the snow at the lower right, and reddish stems poke up at the right edge."
+    },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "This close view is mostly snow. A small pale ring with a tiny dark object sits near the middle, and a dark-edged pebble lies to the left. A grey stone well with wooden posts and a small glowing light stands at the top left, with green shrubs and footprints to the right."
-    },
-    {
-      "id": "cmyaj7ju1",
-      "kind": "own",
-      "name": "little thing",
-      "text": "This close view is mostly snow. A small pile of pale twigs lies near the middle, and a grey stone block with a wooden frame stands at the left. A green shrub topped with snow sits behind, and round footprints show at the lower right."
+      "text": "A golden-brown rimmed ring lies flat on the snow in the middle. A dark grey lump sits beside it on the left, and a small stack of brown mounds with pale pebbles is at the left. Snow-covered shrubs and a grey stone sit behind, and a grey stone structure with a wooden top stands at the far left."
     }
   ]
 }
