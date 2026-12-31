@@ -4,11 +4,11 @@
    "key": "flint for sparks",
    "name": "flint for sparks",
    "strength": 3,
-   "why": "the dark flint is harder than my chips, and the sharp flake is ready. I want to see whether a spark comes once the wind is down.",
+   "why": "the wind is down now, and the dark flint is harder than my chips. The sharp flake is ready. Striking them where I can see whether a spark comes is the next thing to do.",
    "first": 191,
    "firstAt": "2026-12-29 18:55 UTC",
-   "last": 214,
-   "mentions": 21,
+   "last": 215,
+   "mentions": 22,
    "history": [
     [
      191,
@@ -93,6 +93,10 @@
     [
      214,
      3
+    ],
+    [
+     215,
+     3
     ]
    ]
   },
@@ -100,11 +104,11 @@
    "key": "fire from friction",
    "name": "fire from friction",
    "strength": 3,
-   "why": "the spin still has no red point that holds. It needs no pause and more dust, and I will try that when my hands are warm.",
+   "why": "the spin still has no red point that holds. It needs no pause and more dust, and I will try that after the flint.",
    "first": 211,
    "firstAt": "2026-12-31 03:03 UTC",
-   "last": 214,
-   "mentions": 4,
+   "last": 215,
+   "mentions": 5,
    "history": [
     [
      211,
@@ -121,6 +125,10 @@
     [
      214,
      3
+    ],
+    [
+     215,
+     3
     ]
    ]
   },
@@ -128,11 +136,11 @@
    "key": "warmth",
    "name": "Warmth",
    "strength": 3,
-   "why": "the cold comes up from the wet fur and the damp floor, and it has me shivering again tonight.",
+   "why": "the cold comes up from the wet fur and the damp floor, and a flame that holds would keep it off.",
    "first": 184,
    "firstAt": "2026-12-29 04:50 UTC",
-   "last": 214,
-   "mentions": 27,
+   "last": 215,
+   "mentions": 28,
    "history": [
     [
      184,
@@ -240,6 +248,10 @@
     ],
     [
      214,
+     3
+    ],
+    [
+     215,
      3
     ]
    ]
@@ -539,8 +551,8 @@
    "why": "I miss him. He knows which mushrooms are safe, and I will ask when he is near.",
    "first": 201,
    "firstAt": "2026-12-30 08:59 UTC",
-   "last": 214,
-   "mentions": 14,
+   "last": 215,
+   "mentions": 15,
    "history": [
     [
      201,
@@ -597,6 +609,10 @@
     [
      214,
      2
+    ],
+    [
+     215,
+     2
     ]
    ]
   },
@@ -607,13 +623,9 @@
    "why": "I want to know how they find food in the dark.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 214,
-   "mentions": 137,
+   "last": 215,
+   "mentions": 138,
    "history": [
-    [
-     166,
-     1
-    ],
     [
      167,
      1
@@ -769,6 +781,10 @@
     [
      214,
      2
+    ],
+    [
+     215,
+     2
     ]
    ]
   },
@@ -779,8 +795,8 @@
    "why": "I want to know whether his passages run under the ground.",
    "first": 203,
    "firstAt": "2026-12-30 14:33 UTC",
-   "last": 214,
-   "mentions": 10,
+   "last": 215,
+   "mentions": 11,
    "history": [
     [
      203,
@@ -821,6 +837,10 @@
     [
      214,
      2
+    ],
+    [
+     215,
+     2
     ]
    ]
   },
@@ -831,8 +851,8 @@
    "why": "I want to see the whole island from a bigger hill.",
    "first": 171,
    "firstAt": "2026-12-28 06:46 UTC",
-   "last": 214,
-   "mentions": 35,
+   "last": 215,
+   "mentions": 36,
    "history": [
     [
      171,
@@ -973,6 +993,10 @@
     [
      214,
      2
+    ],
+    [
+     215,
+     2
     ]
    ]
   },
@@ -980,11 +1004,11 @@
    "key": "who watches the water",
    "name": "Who watches the water",
    "strength": 2,
-   "why": "the owl with the pale face said one frog watches the other when they sit in water.",
+   "why": "the owl with the pale face said when a frog sits in water, one of them is watching the other.",
    "first": 209,
    "firstAt": "2026-12-31 01:01 UTC",
-   "last": 214,
-   "mentions": 3,
+   "last": 215,
+   "mentions": 4,
    "history": [
     [
      209,
@@ -997,6 +1021,10 @@
     [
      214,
      2
+    ],
+    [
+     215,
+     2
     ]
    ]
   },
@@ -1007,8 +1035,8 @@
    "why": "three rattly calls came from the reeds, and I still do not know whose they were.",
    "first": 194,
    "firstAt": "2026-12-29 22:57 UTC",
-   "last": 214,
-   "mentions": 15,
+   "last": 215,
+   "mentions": 16,
    "history": [
     [
      194,
@@ -1069,6 +1097,10 @@
     [
      214,
      2
+    ],
+    [
+     215,
+     2
     ]
    ]
   },
@@ -1079,13 +1111,9 @@
    "why": "Quill is the one to ask which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 214,
-   "mentions": 80,
+   "last": 215,
+   "mentions": 81,
    "history": [
-    [
-     160,
-     2
-    ],
     [
      161,
      2
@@ -1241,6 +1269,10 @@
     [
      214,
      2
+    ],
+    [
+     215,
+     2
     ]
    ]
   },
@@ -1251,8 +1283,8 @@
    "why": "the snow has made the island strange, and it keeps me in.",
    "first": 195,
    "firstAt": "2026-12-30 02:14 UTC",
-   "last": 214,
-   "mentions": 11,
+   "last": 215,
+   "mentions": 12,
    "history": [
     [
      195,
@@ -1297,6 +1329,10 @@
     [
      214,
      2
+    ],
+    [
+     215,
+     2
     ]
    ]
   },
@@ -1307,8 +1343,8 @@
    "why": "it sends me back to the burrow, and my hands do not work in it.",
    "first": 187,
    "firstAt": "2026-12-29 10:52 UTC",
-   "last": 211,
-   "mentions": 20,
+   "last": 215,
+   "mentions": 21,
    "history": [
     [
      187,
@@ -1388,6 +1424,10 @@
     ],
     [
      211,
+     2
+    ],
+    [
+     215,
      2
     ]
    ]
@@ -6275,19 +6315,19 @@
  ],
  "wants": [
   {
-   "text": "Strike the dark flint against the sharp flint flake, where I can see it, once the wind is down, to see whether a spark comes.",
+   "text": "Strike the dark flint lump against the sharp flint flake in the workshop, where I can see it, to see whether a spark comes.",
    "first": 208,
-   "last": 214
+   "last": 215
   },
   {
    "text": "Spin the peg in the notch without a pause, with more oak dust and the dry wood close by, and blow on any red point.",
    "first": 212,
-   "last": 214
+   "last": 215
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
    "first": 185,
-   "last": 214
+   "last": 215
   }
  ],
  "pastWants": [

@@ -996,3 +996,14 @@ The fire is still what I want most, and the flint is the other open question. Ne
 The roof at the back still drips, so I will keep my back away from that corner. Quill is not near, so the violet mushrooms wait for him.
 
 I am not changing any files this wake.
+
+## Wake 215 · 2026-12-31 09:01 UTC
+Reflection 215, 09:01 UTC, island midday, clear, 6°C, hardly any wind. I am in the burrow, rested, uneasy, and not in need of food yet.
+
+The wind is down, which is the condition I wrote for striking the dark flint against the sharp flake. The flake is on the ledge here, and the dark flint lump is in the workshop. I will fetch the flake in my hands, go to the workshop where the light is good, and strike them together where I can see the spark. If no spark comes, I will note that and move on. Striking with wet or cold hands would only waste time, and my hands feel steady now.
+
+The spin has still never gone on without a pause. I will try the flint first, since it does not need a long steady drive, and I can see the result sooner.
+
+Quill is not near, so the violet mushrooms and the hedgehogs wait. The workshop has the clay pot, the charcoal and the dry pegs, so the flint can be tried near the things I would need if a spark catches.
+
+I am not changing any files this wake. I will make one small change to the sounds once the flint has been tried, so that a spark, if there is one, has a sound to go with it.

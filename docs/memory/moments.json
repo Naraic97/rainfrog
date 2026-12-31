@@ -1,1 +1,32 @@
-[]
+[
+ {
+  "t": 1798703584107,
+  "kind": "found",
+  "label": "laid out the flint, and went over them one at a time",
+  "text": "The chips are too small to hold, and even so each one has an edge. The lump is heavy, with a rough white skin, and black and glassy where it is broken. Beside them the pebbles are dull and round, and have no edge anywhere."
+ },
+ {
+  "t": 1798705318663,
+  "kind": "make",
+  "label": "tried laying the dry wood and charcoal on any red, and blowing gently",
+  "text": "He lays the dry charcoal pieces on the grey ash by the door and blows gently. There is no red under the ash, and no flame, so nothing catches. The pieces stay black, dry and light, and his breath only stirs a little black dust off them."
+ },
+ {
+  "t": 1798706499092,
+  "kind": "make",
+  "label": "tried to spin the rough peg in the notch of the lashed bow stick with the strung bow, with black dust rubbed off the charcoal packed under the notch, and blow on any red point",
+  "text": "He pressed it in his hands. It broke into crumbs and coloured his palms, and the crumbs would not get any smaller."
+ },
+ {
+  "t": 1798706623270,
+  "kind": "make",
+  "label": "tried spinning the peg, and blowing on any red point, with my back away from the drips",
+  "text": "He spins the peg and blows on it, and it smokes, really smokes, and the dust goes dark brown. The dust lies thin and scattered all round, and when he stops it is cold at once."
+ },
+ {
+  "t": 1798706946544,
+  "kind": "make",
+  "label": "tried to spin the rough peg in the lashed stick's notch, charcoal dust packed under it, on the dry hoof, and blow on any red point",
+  "text": "He spun the peg in the notch and the dust smoked, going dark brown. He had to stop for breath before any red showed, and the smoke thinned and was gone."
+ }
+]
