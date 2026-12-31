@@ -7443,5 +7443,48 @@
    "violet mushrooms"
   ],
   "unlocked": []
+ },
+ {
+  "n": 210,
+  "at": "2026-12-31T01:01:43.613Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 36543,
+   "o": 2973
+  },
+  "seconds": 14,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Cathedral",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [
+   "interests: only 12 are kept"
+  ],
+  "name": "Mizzle",
+  "journal": "Reflection 210, 01:01 UTC, island night, snowing, about minus two. I am in the burrow, sitting near the warm heap by the door. The fire is out and there is no red left under the ash, so all I have is the warmth in the earth. My belly is not empty, but it is not full either. I feel glum and chilly, and my back is cold from the wet roof.\n\nThe cut on my left hand has healed, so I am dropping that want. It did what I needed while it mended.\n\nQuill is not near, so I cannot ask him about the violet mushrooms or the hedgehogs. Those wait.\n\nThe roof at the back still sags, and wet crumbs fall from it. Propping it is the job I most want to do before the wet earth comes down. I will do it in the warm, not in the snow.\n\nThe fire question is still open. The note said I could take apart the stick lashing and the peg press for dry wood. That is worth trying once I can work my fingers.\n\nI am not changing any files this wake.",
+  "plan": [
+   "use burrow",
+   "think: I will stay near the warm earth by the door until my back stops shaking, then decide about the roof"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "friction fire",
+   "Quill and company",
+   "flint for sparks",
+   "Cold",
+   "Warmth",
+   "hedgehogs",
+   "violet mushrooms",
+   "croak from the reeds",
+   "Badger in the Wild Wood",
+   "Snow",
+   "higher ground to the west",
+   "maps"
+  ],
+  "unlocked": []
  }
 ]

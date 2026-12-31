@@ -1,28 +1,28 @@
 {
-  "at": 1798671537325,
-  "x": -13.01,
-  "z": 3.53,
-  "yaw": -1.3,
-  "near": "the workshop",
+  "at": 1798678744876,
+  "x": 5.86,
+  "z": -4.88,
+  "yaw": -0.88,
+  "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "Shelves line the wall ahead in a dim brown room. On the upper shelf sit a glass jar with reddish contents, a grey rounded stone, and a pale lumpy shape. A yellow box sits at the left end, and a dark curved shape hangs on the right wall.",
-    "to your right": "To the right, a wooden shelf holds a pale rounded object, a small heap of yellow-green material, a dark pile of black pieces, and a tiny red item. A large pale blob sits in the bottom front. Through the opening, snowy ground stretches out under a dark blue night sky with a few stars, and a low pale wall runs along the edge.",
-    "behind you": "Behind you, the night sky is full of small white dots, which look like falling snow. An open-sided wooden structure with warm yellow lights sits at the left edge. The snowy ground has faint footprints and a large dark shadow on it. In the distance are a pale domed mound, a small brown hut, snow-covered green trees, and some bare thin trees.",
-    "to your left": "To the left, snowy ground slopes away under a dark blue sky with one small star. Snow-covered pine trees stand in the distance, along with a bare thin tree beside a small brown stand. A grey stone sits on the snow. Close on the right, wooden shelves hold a blue-grey bowl, a pale lumpy object, and a dark stick."
+    "ahead": "A snowy night scene with a dark blue sky full of small white dots. On the left, grey stacked stones sit beside snowy evergreen trees. On the right, a long lit building with a sign and a small brown hut stand further off, and a round snowy mound rises ahead.",
+    "to your right": "Mostly brown rock fills the view. In front on the right sits a smooth, rounded grey-brown stone, with a flat brown ledge behind it. At the far left, through a gap, a snowy building with a lit roof shows against dark blue.",
+    "behind you": "A brown cave-like space with a dark rock shaped like a blob hanging high on the wall, which has a few pale glowing dots on it. On the left, a round glass dome holds a small green shape on a wooden base, and a small brown log lies on the ledge. On the right, a reddish-brown jar stands near a pile of orange-brown leaves on the floor.",
+    "to your left": "A brown rock wall fills the left side, with a flat ledge in front. A dark bumpy lump lies on the floor at the left, next to a pale grey flat stone. On the right, an opening shows snowy ground, grey rocks, and grass under a dark blue sky."
   },
   "made": [
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "Close up, the snow is pale and smooth with faint footprints. A grey stone ledge with a wooden post sits at the upper left, next to a glowing round light. Two mounds of dark green shrubs dusted with snow sit near the top. A small flat brownish object lies in the middle, and a small dark ring-shaped object sits lower left. Bare tree trunks stand at the top."
+      "text": "A close view of a flat, snowy hillside. A low grey stone block with a wooden frame sits at the upper left. Two green-speckled shrubs poke through the snow, with bare thin brown branches and dark tree trunks behind them. Two small white glowing dots float over the snow in the lower right."
     },
     {
       "id": "cmyaj7ju1",
       "kind": "own",
       "name": "little thing",
-      "text": "Close up, a grey stone ledge with wooden posts sits at the left, beside a glow"
+      "text": "A close view of smooth, pale snow. A grey stone block with a wooden frame sits at the left edge. A green-speckled shrub pokes through the snow on the right, and a small flat brown object lies near the centre. A warm yellow light glows at the upper left, and a bright white dot sits near a dark shape at the upper right."
     }
   ]
 }

@@ -941,3 +941,16 @@ Reflection 209, 23:01 UTC, island night, snowing, about minus two. I am crouched
 The fire is still the thing I want most. The last flames came from laying dry fuel on the glow and blowing gently, and that held for a while. The spin still needs no pause and more dust, but I will not spin on a cold hand. The roof at the back of the burrow still sags, so I will prop it before the wet earth comes down.
 
 Quill is not near, so the violet mushrooms and the hedgehogs will wait for him. I have not changed any files this wake. I would rather hear the reeds before I tune the croak again.
+
+## Wake 210 · 2026-12-31 01:01 UTC
+Reflection 210, 01:01 UTC, island night, snowing, about minus two. I am in the burrow, sitting near the warm heap by the door. The fire is out and there is no red left under the ash, so all I have is the warmth in the earth. My belly is not empty, but it is not full either. I feel glum and chilly, and my back is cold from the wet roof.
+
+The cut on my left hand has healed, so I am dropping that want. It did what I needed while it mended.
+
+Quill is not near, so I cannot ask him about the violet mushrooms or the hedgehogs. Those wait.
+
+The roof at the back still sags, and wet crumbs fall from it. Propping it is the job I most want to do before the wet earth comes down. I will do it in the warm, not in the snow.
+
+The fire question is still open. The note said I could take apart the stick lashing and the peg press for dry wood. That is worth trying once I can work my fingers.
+
+I am not changing any files this wake.

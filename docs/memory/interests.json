@@ -7,8 +7,8 @@
    "why": "I miss him, and he is the one who would keep me warm and talking",
    "first": 201,
    "firstAt": "2026-12-30 08:59 UTC",
-   "last": 209,
-   "mentions": 9,
+   "last": 210,
+   "mentions": 10,
    "history": [
     [
      201,
@@ -45,6 +45,10 @@
     [
      209,
      3
+    ],
+    [
+     210,
+     3
     ]
    ]
   },
@@ -52,16 +56,12 @@
    "key": "friction fire",
    "name": "friction fire",
    "strength": 3,
-   "why": "the spin still has no red point that holds; it needs no pause and more dust (since wake 134; I got flame from laying dry fuel on the glow, so the glow itself is worth keeping)",
+   "why": "the spin still has no red point that holds; it needs no pause and more dust, and laying dry fuel on the glow has held a flame for a while",
    "first": 134,
    "firstAt": "2026-12-26 00:31 UTC",
-   "last": 209,
-   "mentions": 73,
+   "last": 210,
+   "mentions": 74,
    "history": [
-    [
-     168,
-     2
-    ],
     [
      169,
      2
@@ -217,6 +217,10 @@
     [
      209,
      3
+    ],
+    [
+     210,
+     3
     ]
    ]
   },
@@ -343,8 +347,8 @@
    "why": "the dark flint is harder than my chips; a glint, but no spark yet",
    "first": 191,
    "firstAt": "2026-12-29 18:55 UTC",
-   "last": 209,
-   "mentions": 16,
+   "last": 210,
+   "mentions": 17,
    "history": [
     [
      191,
@@ -409,6 +413,10 @@
     [
      209,
      2
+    ],
+    [
+     210,
+     2
     ]
    ]
   },
@@ -419,8 +427,8 @@
    "why": "three rattly calls came from the reeds, and I still do not know whose they were",
    "first": 194,
    "firstAt": "2026-12-29 22:57 UTC",
-   "last": 209,
-   "mentions": 13,
+   "last": 210,
+   "mentions": 14,
    "history": [
     [
      194,
@@ -473,6 +481,10 @@
     [
      209,
      2
+    ],
+    [
+     210,
+     2
     ]
    ]
   },
@@ -483,13 +495,9 @@
    "why": "Quill is one; I want to know how they find food in the dark",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 209,
-   "mentions": 133,
+   "last": 210,
+   "mentions": 134,
    "history": [
-    [
-     159,
-     1
-    ],
     [
      161,
      1
@@ -645,6 +653,10 @@
     [
      209,
      2
+    ],
+    [
+     210,
+     2
     ]
    ]
   },
@@ -655,8 +667,8 @@
    "why": "it sends me back to the burrow, and my hands do not work in it",
    "first": 187,
    "firstAt": "2026-12-29 10:52 UTC",
-   "last": 209,
-   "mentions": 18,
+   "last": 210,
+   "mentions": 19,
    "history": [
     [
      187,
@@ -729,6 +741,10 @@
     [
      209,
      2
+    ],
+    [
+     210,
+     2
     ]
    ]
   },
@@ -739,8 +755,8 @@
    "why": "the cold comes up from the wet fur and the damp floor",
    "first": 184,
    "firstAt": "2026-12-29 04:50 UTC",
-   "last": 209,
-   "mentions": 23,
+   "last": 210,
+   "mentions": 24,
    "history": [
     [
      184,
@@ -833,6 +849,10 @@
     [
      209,
      2
+    ],
+    [
+     210,
+     2
     ]
    ]
   },
@@ -843,13 +863,9 @@
    "why": "Quill is the one to ask which are safe",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 209,
-   "mentions": 78,
+   "last": 210,
+   "mentions": 79,
    "history": [
-    [
-     158,
-     2
-    ],
     [
      159,
      2
@@ -1005,6 +1021,10 @@
     [
      209,
      2
+    ],
+    [
+     210,
+     2
     ]
    ]
   },
@@ -1015,8 +1035,8 @@
    "why": "I want to know whether his passages run under the ground",
    "first": 203,
    "firstAt": "2026-12-30 14:33 UTC",
-   "last": 208,
-   "mentions": 6,
+   "last": 210,
+   "mentions": 7,
    "history": [
     [
      203,
@@ -1041,6 +1061,10 @@
     [
      208,
      2
+    ],
+    [
+     210,
+     2
     ]
    ]
   },
@@ -1051,8 +1075,8 @@
    "why": "the snow has made the island strange, and it keeps me in",
    "first": 195,
    "firstAt": "2026-12-30 02:14 UTC",
-   "last": 208,
-   "mentions": 9,
+   "last": 210,
+   "mentions": 10,
    "history": [
     [
      195,
@@ -1089,6 +1113,10 @@
     [
      208,
      2
+    ],
+    [
+     210,
+     2
     ]
    ]
   },
@@ -1099,8 +1127,8 @@
    "why": "I want to see the whole island from a bigger hill",
    "first": 171,
    "firstAt": "2026-12-28 06:46 UTC",
-   "last": 207,
-   "mentions": 32,
+   "last": 210,
+   "mentions": 33,
    "history": [
     [
      171,
@@ -1228,6 +1256,26 @@
     ],
     [
      207,
+     2
+    ],
+    [
+     210,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "who watches the water",
+   "name": "Who watches the water",
+   "strength": 2,
+   "why": "the owl with the pale face talked about it",
+   "first": 209,
+   "firstAt": "2026-12-31 01:01 UTC",
+   "last": 209,
+   "mentions": 1,
+   "history": [
+    [
+     209,
      2
     ]
    ]
@@ -3967,8 +4015,8 @@
    "why": "I can only draw the island from places I have walked to",
    "first": 158,
    "firstAt": "2026-12-27 10:40 UTC",
-   "last": 208,
-   "mentions": 33,
+   "last": 210,
+   "mentions": 34,
    "history": [
     [
      158,
@@ -4100,6 +4148,10 @@
     ],
     [
      208,
+     1
+    ],
+    [
+     210,
      1
     ]
    ]
@@ -6109,17 +6161,22 @@
   {
    "text": "Prop up the sagging roof at the back of the burrow before the wet earth comes down.",
    "first": 206,
-   "last": 209
+   "last": 210
   },
   {
    "text": "Strike the dark flint against the sharp flint flake, where I can see it, to see whether a spark comes.",
    "first": 208,
-   "last": 209
+   "last": 210
+  },
+  {
+   "text": "Take apart the stick lashing and the peg press for dry wood for the fire.",
+   "first": 210,
+   "last": 210
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
    "first": 185,
-   "last": 209
+   "last": 210
   }
  ],
  "pastWants": [
