@@ -1,7 +1,6 @@
 import { ISLAND_DAY, snowing } from './life.js?v=20261221zzzzzzzzzzzzt';
 
 const byId = id => document.getElementById(id);
-const weather = byId('sky');
 const clock = byId('clock');
 const readings = byId('readings');
 const row = byId('rings');
@@ -59,13 +58,7 @@ function sky() {
   const values = [Number.isFinite(temp) ? Math.round(temp)+'°C' : '', Number.isFinite(wind) ? 'Wind '+Math.round(wind)+' km/h' : ''].filter(Boolean).join(' · ');
   const line = byId('weatherValues');
   if (line) line.textContent = values || 'Waiting for weather';
-  byId('conditions').textContent = values ? readings.textContent+' · '+values : 'Waiting for weather';
 }
-weather.onclick = () => {
-  const info = byId('conditions');
-  info.hidden = !info.hidden;
-  weather.setAttribute('aria-expanded',String(!info.hidden));
-};
 const audio = byId('sound'), toggle = byId('listen');
 function syncSound() {
   const on = audio.classList.contains('on');
@@ -99,7 +92,7 @@ window.addEventListener('frog-status', e => {
   update();
 });
 document.addEventListener('keydown', e => {
-  if (e.key==='Escape') { selected=null;describe();byId('conditions').hidden=true;weather.setAttribute('aria-expanded','false'); }
+  if (e.key==='Escape') { selected=null;describe(); }
 });
 sky();
 setInterval(sky, 10000);
