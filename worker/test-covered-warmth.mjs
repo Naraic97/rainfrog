@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as life from '../docs/life.js';
+import * as F from './src/fire.js';
+import { feel, warmthStep, warmthLines } from './src/warmth.js';
+import { coveredHeat, cover } from './src/leavings.js';
+import { fireApproaches } from './src/fireapproach.js';
+const T=1798653000000,H=3600000,MIN=60000,spot=life.clearSpot({x:4,z:9}),p=life.clearSpot({x:spot.x+1.4,z:spot.z});
+const sim=(at=p)=>({...life.initialState(T,1337),t:T,pos:at,act:null,queue:[],weather:{kind:'overcast',tempC:1,windKmh:0}});
+const ember={id:'f1',...spot,state:'embers',fuel:0,hot:300,at:T-H,last:T,emberUntil:T+2*H,burnt:2};
+const covered=cover({intent:'cover the fire with earth'},[],ember,T,2).fires([ember])[0];
+const mind=(fires=[])=>({fires,warm:25,warmAt:T-MIN,events:[],pack:[],out:[],creations:[],fireEver:true});
+test('earth-covered warmth is local, less than ash-banked warmth and fades smoothly to zero',()=>{
+ const a=feel(sim(),mind(),T), b=feel(sim(),mind([covered]),T), c=feel(sim(),mind([{...ember,banked:T}]),T), d=feel(sim(),mind([ember]),T), e=feel(sim(),mind([{...ember,state:'flames',fuel:2}]),T);
+ assert.ok(b.f>a.f); assert.ok(b.f<c.f&&c.f<d.f&&d.f<e.f);
+ assert.ok(b.why.earth>0); assert.equal(b.why.beside,undefined);
+ const middle=T+(covered.emberUntil-T)/2;
+ assert.ok(Math.abs(coveredHeat(covered,middle)-coveredHeat(covered,T)/2)<.00001);
+ assert.ok(feel(sim(),mind([covered]),middle).why.earth<b.why.earth);
+ assert.equal(coveredHeat(covered,covered.emberUntil),0);
+ assert.equal(feel(sim(),mind([covered]),covered.emberUntil).why.earth,undefined);
+ const far=sim({x:spot.x+4,z:spot.z});
+ assert.equal(feel(far,mind([covered]),T).f,feel(far,mind(),T).f);
+ assert.equal(coveredHeat({...covered,state:'out'},T),0);
+});
+test('the mound can help warmth without acting as an exposed fire or fast-warming destination',()=>{
+ const s=sim(), bare=warmthStep(s,mind(),T), sheltered=warmthStep(s,mind([covered]),T);
+ assert.ok(sheltered.m.warm>bare.m.warm);
+ assert.equal(F.alight(covered),false); assert.equal(fireApproaches(s,mind([covered]),T).length,0);
+ assert.match(warmthLines(s,mind([covered]),T).join(' '),/warmth.*earth|earth.*warmth/i);
+ const lines=F.fireLines(s,mind([covered]),T).join(' ');
+ assert.match(lines,/under the earth|under your fire|heap of earth/);
+ assert.doesNotMatch(lines,/there is none now/);
+});

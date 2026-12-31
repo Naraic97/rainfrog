@@ -20,7 +20,7 @@ import { backLines } from './firemind.js';
 import { paceOf, PACE, stopped, untaken, goesSoFar } from './spinning.js';
 import { EDGED } from './legs.js';
 import { isChips } from './flint.js';
-import { leavings, lieThere, cover, lookAt, sawLines, burnsAgain, tidied, ontoFires, onlyAsh } from './leavings.js';
+import { leavings, lieThere, cover, coveredHeat, lookAt, sawLines, burnsAgain, tidied, ontoFires, onlyAsh } from './leavings.js';
 import { LOOK } from './woods.js';
 import { footing, under, stoneStep, cooled } from './footing.js';
 import { isCoal, bitsOf, saidPieces, coalFuel, coalCalled } from './coals.js';
@@ -353,7 +353,7 @@ export function fireLines(sim, m, now) {
   const p = life.pose(sim, now), out = []; if (p.sleeping) return out; const FR = (f) => (f.tree ? 'the tree the sky struck' : `your fire near ${life.PLACES[placeOf(f)].name}`);
   for (const f of m.fires || []) { const d = near(f, p), here = d < 5;
     if (f.state === 'flames' && d < 16) out.push(here ? `${f.tree ? 'The tree the sky struck is burning slowly from inside' : `Your fire ${!f.tree && life.inHome(p) && !life.inHome(f) ? 'just outside your door ' : ''}is burning ${f.fuel > 4 ? 'high and hot' : f.fuel > 1 ? 'well' : 'low, in small flames, with not much left to burn'}`}. It is light and warm close to it.` : `You can see the light and the smoke of ${FR(f)}.`);
-    else if (f.buried && here) out.push('The heap of earth over your fire is dark and warm. You can see nothing of what is under it.');
+    else if (f.buried && here) out.push(coveredHeat(f, now) > 0.3 ? 'The heap of earth over your fire is dark and a little warm on top. You can see nothing of what is under it.' : 'The heap of earth over your fire is dark and nearly cold. You can see nothing of what is under it.');
     else if (f.banked && f.state === 'embers' && here) out.push('Your fire is grey all over, and gives no light. A hand held over it is warm.');
     else if (f.state === 'embers' && here) out.push(`${f.tree ? 'The struck tree' : 'Your fire'} is down to a red glow with grey over it. It is still hot.`);
     else if (f.state === 'out' && here && now - f.outAt < 4 * 24 * H) out.push(f.bare ? 'The stones stand round the place where your fire was, and there is nothing inside them.' : onlyAsh(m, f) ? 'Where your fire was there is only grey ash now, and it is cold.' : `The place where ${f.tree ? 'the tree burned' : 'your fire was'} is black and cold.`); }
@@ -362,7 +362,7 @@ export function fireLines(sim, m, now) {
   for (const i of m.pack || []) if (i.ember > now) out.push(`${i.name} (${i.id}) is still glowing at one end.`);
   // where he has had fires, for as long as the ground there is black
   { const old = (m.fires || []).filter((f) => !f.tree && f.state === 'out' && !f.bare && !onlyAsh(m, f) && near(f, p) >= 5 && now - f.outAt < 14 * 24 * H && life.ashore(f) === life.ashore(p)).map((f) => `near ${life.PLACES[placeOf(f)].name}`), l = [...new Set(old)]; if (l.length) out.push(`The ground is still black where ${l.length > 1 || old.length > 1 ? 'fires of yours were' : 'a fire of yours was'}: ${l.join(', ')}.`); }
-  if (m.fireEver && !lit(m)) out.push('You have had fire before, and there is none now.', ...flameLines(m), ...backLines(sim, m, now));
+  if (m.fireEver && !lit(m)) { const buriedHere = (m.fires || []).some(f => f.buried && near(f, p) < 5); out.push(buriedHere ? 'Your fire is under the earth; there is no exposed flame or glow now.' : 'You have had fire before, and there is none now.', ...flameLines(m), ...backLines(sim, m, now)); }
   if (!lit(m)) {
     out.push(...goesSoFar(m));
     // Only remind him about a tool he has actually used to turn wood. Moisture

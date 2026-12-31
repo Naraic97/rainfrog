@@ -8,6 +8,13 @@ import { fireProfile, mixProfiles, profileOf } from './combustion.js';
 const H = 3600_000, r2 = (v) => Math.round(v * 100) / 100;
 // part of the wood's heat that is still in the charcoal: by weight about 2, 9 and 16 in a hundred, and charcoal gives about 1.75 times the heat of wood for its weight
 const OPEN = 0.035, QUENCHED = 0.15, BURIED = 0.28, GLOWING = 0.12;
+// Earth insulates the red beneath it. Only a little heat reaches its surface,
+// fading as the covered fire finishes. This is not an exposed hearth.
+export function coveredHeat(f, now) {
+  if (!f?.buried || f.state !== 'embers' || !Number.isFinite(f.emberUntil) || f.emberUntil <= f.buried) return 0;
+  const left = Math.max(0, Math.min(1, (f.emberUntil - now) / (f.emberUntil - f.buried)));
+  return 2.25 * left;
+}
 // how: out (burned to the end), wet (the rain, or he put it out), buried (under earth). glow: what part of its red time it had left
 export function leavings(f, how = 'out', glow = 0) {
   const burnt = f.burnt || 0, still = f.fuel || 0, charMade = f.charMade ?? burnt, fresh = still * (f.combustion?.yield ?? 1), coals = f.state === 'embers' ? Math.min(4, charMade) * GLOWING * glow : 0;
