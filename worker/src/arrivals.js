@@ -1,7 +1,7 @@
 // Things that come to the island in the night. Somebody who looks after the island adds one to the list here, and it comes by itself in an island night (a day there is six hours), in the order they stand here,
 // while he is asleep or far off: whoever looks on is told in a line of island news, and he himself is told nothing. He finds it when he next comes by.
 // To add one: an id of its own, what the news says, the thing (its name and what it is like), and where it is put. `at` is a place on the island,
-// or 'bookcase' for a book. The books come three to five real days apart, because he is to get them rarely, and one with `when` only at that time of the year. `soon: true` on one, or its line moved to the top, brings it before the others. A book is named "a book called" and its title, which must be in engine/books.mjs; its cover is in docs/covers.js. PAIRS, under the list, are the ones that come two at a time.
+// or 'bookcase' for a book. The books come two to four real days apart, with a little longer after a pair, and one with `when` only at that time of the year. `soon: true` on one, or its line moved to the top, brings it before the others. A book is named "a book called" and its title, which must be in engine/books.mjs; its cover is in docs/covers.js. PAIRS, under the list, are the ones that come two at a time.
 import * as life from '../../docs/life.js';
 import { freeTop, roomLeft } from './bookshelf.js';
 import { restingPlace } from './happenings.js';
@@ -139,8 +139,8 @@ export const PAIRS = [
 const H = 3600_000, NIGHT = 4 * H, DAY = 24 * H, FAR = 12, SEEN = 3.2, KEEP = 200;
 const gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const spotOf = (a, m, rnd) => (a.at === 'bookcase' ? { ...freeTop(m, a.name), place: 'nook', at2: 'on the bookcase in the reading nook' } : (() => { const s = restingPlace({ at: [a.at] }, rnd, null); return s && { x: s.x, z: s.z, place: s.place, at2: `by ${life.PLACES[a.at].name}` }; })());
-// not to the day: somewhere from three days to five, and which it is goes by the book that came last
-export const waitOf = (id) => (3 + ([...String(id)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7) % 3)) * DAY;
+// not to the day: somewhere from two days to four, and which it is goes by the book that came last
+export const waitOf = (id) => (2 + ([...String(id)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7) % 3)) * DAY;
 // a few belong to a time of the year (`when`, month and day): they come then, before the others, or wait for the next year
 export const inSeason = (a, now) => { const d = new Date(now).toISOString().slice(5, 10); return !!a.when && d >= a.when[0] && d <= a.when[1]; };
 export function arriveStep(sim, m, now, rnd = Math.random, list = ARRIVALS) {
@@ -152,7 +152,7 @@ export function arriveStep(sim, m, now, rnd = Math.random, list = ARRIVALS) {
     A = A.map((x) => (x === met ? { id: x.id, at: x.at, say: x.say, foundAt: now } : x));
     return { ...m, arrived: A, packNext: n + 1, out: [...(m.out || []), it], cameAcross: { id: it.id, at: now, ...(m.cameAcross && !m.cameAcross.thought && now - m.cameAcross.at < 60_000 ? { and: m.cameAcross.id } : {}) }, events: [...(m.events || []), { t: now, kind: 'found', label: `came across ${it.name} ${it.at2}`, text: it.note }].slice(-400) };
   }
-  // one a night, and the books that wait their turn some days apart, and rarely
+  // one a night, and the books that wait their turn some days apart
   if (life.daylight(now) > 0 || (A.length && now - A.at(-1).at < NIGHT)) return m;
   const last = A.filter((x) => (list.find((a) => a.id === x.id) || {}).at === 'bookcase').at(-1), full = (!!last && now - last.at < waitOf(last.id) + (last.say ? 0 : DAY)); // a little longer after two
   const later = (a) => PAIRS.some(([x, y]) => y === a.id && list.some((b) => b.id === x) && !A.some((b) => b.id === x)); // the second of a pair waits for the first
