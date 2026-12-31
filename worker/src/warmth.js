@@ -137,7 +137,7 @@ export function shortTripLines(sim, m, now) {
   // Give a specific feasible sheltered errand, not merely a list of distances.
   // Reserve 90 seconds for handling and uncertainty, on top of both routed walks.
   const workshopSeconds = life.knows(sim, 'workshop') ? roundTripSeconds(sim, p, life.standAt('workshop')) : null;
-  if (m.warm >= life.SHIVERS && workshopSeconds != null && left * 60 >= workshopSeconds + 90) out.push('You have enough warmth for a brief visit to the roofed workshop, including time to pick up or set down a few things and return before shivering. Its open front is draughty, but the covered bench and shelf are out of the rain. You need not wait for warmer weather to make that brief trip. Longer outdoor work is a different matter.');
+  if (m.warm >= life.SHIVERS && workshopSeconds != null && left * 60 >= workshopSeconds + 90) out.push('You have enough warmth for a brief visit to the roofed workshop, including time to pick up or set down a few things and return before shivering. Its open front is draughty, but the covered bench and shelf are out of the rain. You need not wait for warmer weather to make that brief trip. Long spells outdoors are different.');
   if (items.length) out.push('A few of your things outside, including a little time to pick them up: ' + items.join('; ') + '.');
   return out;
 }
