@@ -1,7 +1,6 @@
 import { ISLAND_DAY, snowing } from './life.js?v=20261221zzzzzzzzzzzzt';
 
 const byId = id => document.getElementById(id);
-const weather = byId('sky');
 const clock = byId('clock');
 const readings = byId('readings');
 const row = byId('rings');
@@ -50,17 +49,16 @@ function sky() {
   const minutes = Math.floor(Date.now() % ISLAND_DAY / ISLAND_DAY * 1440);
   clock.textContent = (Math.floor(minutes/60)%12 || 12)+':'+String(minutes%60).padStart(2,'0')+(minutes<720?' am':' pm');
   const w = status.weather || live.weather;
+  const temp = w?.tempC ?? live.weather?.tempC;
+  const wind = w?.windKmh ?? live.weather?.windKmh;
   const kind = !w ? '' : snowing(w) ? 'snow' : w.kind;
   readings.textContent = kind ? kind[0].toUpperCase()+kind.slice(1) : 'Island time';
   const symbol = /snow|sleet|blizzard/i.test(kind) ? 'snow' : /storm|thunder/i.test(kind) ? 'storm' : /drizzle/i.test(kind) ? 'drizzle' : /rain/i.test(kind) ? 'wet' : /fog|mist/i.test(kind) ? 'fog' : /cloud|overcast/i.test(kind) ? 'cloud' : status.dark ? 'moon' : 'sun';
   byId('weatherIcon').setAttribute('href','#wx-'+symbol);
-  byId('conditions').textContent = [Number.isFinite(w?.tempC)?Math.round(w.tempC)+'°C':'',Number.isFinite(w?.windKmh)?'Wind '+Math.round(w.windKmh)+' km/h':''].filter(Boolean).join(' · ') || 'Waiting for weather';
+  const values = [Number.isFinite(temp) ? Math.round(temp)+'°C' : '', Number.isFinite(wind) ? 'Wind '+Math.round(wind)+' km/h' : ''].filter(Boolean).join(' · ');
+  const line = byId('weatherValues');
+  if (line) line.textContent = values || 'Waiting for weather';
 }
-weather.onclick = () => {
-  const info = byId('conditions');
-  info.hidden = !info.hidden;
-  weather.setAttribute('aria-expanded',String(!info.hidden));
-};
 const audio = byId('sound'), toggle = byId('listen');
 function syncSound() {
   const on = audio.classList.contains('on');
@@ -85,7 +83,8 @@ for (const [id,label] of [['friend','Quill'],['resident','Mind'],['tuneRadio','R
 }
 window.addEventListener('frog-mind', e => { live = e.detail; update(); sky(); quill(); });
 window.addEventListener('frog-status', e => {
-  if (status.dark!==e.detail.dark || status.weather?.kind!==e.detail.weather?.kind) {status=e.detail;sky();}
+  if (status.dark!==e.detail.dark || status.weather?.kind!==e.detail.weather?.kind ||
+      status.weather?.tempC!==e.detail.weather?.tempC || status.weather?.windKmh!==e.detail.weather?.windKmh) {status=e.detail;sky();}
   status=e.detail;
   const label = status.label || 'On the island';
   if (byId('activity').textContent !== label) byId('activity').textContent = label;
@@ -93,7 +92,7 @@ window.addEventListener('frog-status', e => {
   update();
 });
 document.addEventListener('keydown', e => {
-  if (e.key==='Escape') { selected=null;describe();byId('conditions').hidden=true;weather.setAttribute('aria-expanded','false'); }
+  if (e.key==='Escape') { selected=null;describe(); }
 });
 sky();
 setInterval(sky, 10000);
