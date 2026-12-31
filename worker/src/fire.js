@@ -37,7 +37,11 @@ export const lit = (m) => (m.fires || []).some(alight);
 export const nearest = (m, p, within = NEAR, live = false) => (m.fires || []).filter((f) => near(f, p) < within && (!live || alight(f))).sort((a, b) => near(a, p) - near(b, p))[0] || null;
 // he means to put something on a fire that is burning, and is not beside it: he goes to it. From inside his burrow the one at the door is out of reach, and what he "laid on the embers" was gone and fed nothing
 export const FEEDS = /\b(?:feed\w*|add(?:s|ing)?|lay\w*|put(?:s|ting)?|set(?:s|ting)?|plac\w+|drop\w*|throw\w*|toss\w*|blow\w*)\b[^.;]{0,60}\b(?:fire|embers?|flames?|coals|red)\b|\bburn(?:ing)? (?:the|my|a|some|up)\b/i;
-export const feedsFar = (m, req, p) => { const s = String(req.intent || ''); if (!FEEDS.test(s) || RUB.test(s) || nearest(m, p, NEAR - 0.3)) return null; const f = nearest(m, p, 40, true); return f && !f.tree && life.ashore(f) === life.ashore(p) ? f : null; };
+// A red glow by the door or an earth-covered hearth is a world object, not
+// a new fire experiment at whatever place he happens to be.
+export const hearthAction = (req) => { const s = String(req.intent || ''); return (/\b(?:red\s+(?:glow|spot|coals?|embers?)|glow\s+(?:by|at|under|beneath|near)|(?:covered|buried)\s+fire|(?:heap|mound)\s+of\s+earth)\b/i.test(s) || /\bglow\w*\b/i.test(s) && /\bearth\b/i.test(s)) && /\b(?:lay\w*|put\w*|add\w*|feed\w*|blow\w*|scrap\w*|uncover\w*|open\w*|dig\w*|clear\w*|brush\w*|rak\w*|lift\w*)\b/i.test(s); };
+export const coveredTarget = (m, req, p) => { const s = String(req.intent || ''), names = (req.on || []).join(' '); if (!hearthAction(req) && !(FEEDS.test(s) && !/\b(?:spin|drill|rub|bow)\w*\b/i.test(s)) && !/\b(?:covered|buried) fire\b/i.test(names)) return null; const said=s+' '+names, f = meant(m,p,said); return f?.buried ? f : null; };
+export const feedsFar = (m, req, p) => { const b = coveredTarget(m, req, p); if (b) return near(b,p) >= NEAR - 0.3 || life.inHome(p) ? b : null; const s = String(req.intent || ''); if (!FEEDS.test(s) || RUB.test(s) || nearest(m, p, NEAR - 0.3)) return null; const f = nearest(m, p, 40, true); return f && !f.tree && life.ashore(f) === life.ashore(p) ? f : null; };
 // ---- what burns ----
 export const WOOD = { oak: 1.9, ash: 1.5, yew: 1.6, hazel: 1, birch: 0.9, pine: 1, willow: 0.6, beech: 1.7, lime: 0.6 };
 export const isWood = (i) => /\b(sticks?|twigs?|branch\w*|logs?|wood|deadwood|driftwood|rods?|poles?|kindling|planks?|shaft|stump|roots?|pegs?|spindle)\b/i.test(i.name || '') && !/\b(cup|bowl|drum|button|press|holder|stone|shavings?|curls|strings of wood|bow|dust)\b/i.test(i.name || '');
@@ -102,7 +106,7 @@ export const twirls = (said) => TURNED.test(said) && A_STICK.test(said) && FOR_H
 export const OLD_FIRE = /\b(?:fire ?(?:place|pit)|(?:black(?:ened)?|burnt|old|cold) (?:place|spot|ring|patch|earth|ground|hearth|fire)|where (?:my|the|his) (?:\w+ )?fire (?:was|burned|had been))\b/i;
 // which of his fires he means: the one by the place he names, or else one that burns, or else the nearest
 export function meant(m, p, said = '') {
-  const t = String(said).toLowerCase(), by = (m.fires || []).filter((f) => !f.tree && life.ashore(f) === life.ashore(p)).sort((a, b) => near(a, p) - near(b, p)), named = by.filter((f) => t.includes(life.PLACES[placeOf(f)].name.replace(/^the /, '')));
+  const t = String(said).toLowerCase(), by = (m.fires || []).filter((f) => !f.tree && life.ashore(f) === life.ashore(p)).sort((a, b) => near(a, p) - near(b, p)), named = by.filter((f) => t.includes(life.PLACES[placeOf(f)].name.replace(/^the /, '')) || placeOf(f)==='burrow' && /\b(?:door|burrow|home|entrance)\b/i.test(t));
   return named.find(alight) || named[0] || nearest(m, p, 30, true) || nearest(m, p, 30);
 }
 export const FIREISH = /\b(fire|flames?|embers?|ash(?:es)?|hearth|coals?|burning)\b/i;
@@ -161,8 +165,23 @@ const CLEARED = /\b(?:clear|cleared|clearing|scrap\w+|dig\w*|dug|brush\w*|swe(?:
 export function onSnow(m, p, open = false) { return lieAt(m, p) >= LIES && !(m.fires || []).some((f) => (alight(f) && near(f, p) < 1.6) || (!f.tree && f.state === 'out' && m.warmAt && m.warmAt - (f.outAt || 0) < 3 * H && near(f, p) < 0.9)) && (open || (!life.inHome(p) && !life.inShed(p) && !life.inCafe(p, 0) && !ovenNear(m, p, 2.8))) && !life.ashore(p) && keptOff(m, p) < 0.6; }
 // what he says he does it on, that he really has with him and that is dry enough to keep the wet from coming through
 export function floorOf(req, items, drills = []) { if (CLEARED.test(req.intent)) return true; const f = footing(req.intent, items); if (f && (f.stone || f.bed)) return true; const said = [...String(req.intent).matchAll(UNDER)].map((x) => x[1].toLowerCase()); return items.some((i) => !drills.includes(i) && FLOOR.test(i.name || '') && wetOf(i) < 45 && said.some((s) => { const w = FLOOR.exec(i.name)[0].toLowerCase().replace(/(?:es|s)$/, ''); return s.includes(w); })); }
-function goAt(m, sim, req, items, targets, p, now, rnd) {
+function goAt(m, sim, req, items, targets, p, now, rnd, opened = false) {
   const said = `${(req.on || []).join(' ')} ${req.intent}`, fires = m.fires || [], f = nearest(m, p), hot = alight(f), R = (o) => ({ fires, used: [], edit: {}, items: [], ...o }), w = sim.weather || {}, raining = ['rain', 'storm'].includes(w.kind);
+  // Resolve the actual mound before other fire techniques, never via the narrator.
+  const buried = !opened && coveredTarget(m, req, p);
+  if (buried) {
+    if (near(buried,p) >= NEAR || life.inHome(p)) return R({ sure: true, fact: 'The covered fire is not within reach here. He has not opened it or put anything on it.' });
+    const c = cover(req, items, buried, now, glowHours(buried));
+    if (!c) return R({ sure: true, fact: 'The fire is still sealed under the earth. Nothing new can catch on the surface, so he keeps what he brought.' });
+    const after = c.fires(fires), exposed = after.find(x=>x.id===buried.id);
+    if (alight(exposed) && items.length && FEED.test(req.intent)) {
+      const fed = goAt({...m,fires:after}, sim, req, items, targets, p, now, rnd, true);
+      if (fed) return {...fed, sure:!fed.fireFeed, fact:c.fact+' '+fed.fact};
+      return R({fires:after,sure:true,fact:c.fact+' Nothing else caught or was used.'});
+    }
+    return R({fires:after,sure:true,fact:c.fact});
+  }
+  if (!opened && hearthAction(req) && (!f || f.state==='out' || life.inHome(p))) return R({sure:true,fact:'There is no exposed fire within reach here. Nothing was put on a fire and nothing caught.'});
   const wood = items.filter(isWood), tinder = items.map((i) => [catches(i, said), i]).sort((a, b) => b[0] - a[0])[0] || [0, null], ember = emberIn(items, now);
   const BIGWOOD = /\b(length|logs?(?! split)|stump|big(?! (?:bundle|handful|armful|pile|heap))|thick|heavy)\b/i, drills = new Set();
   const start = (by, i) => { // something is truly glowing: does it become a fire?
@@ -228,7 +247,7 @@ function goAt(m, sim, req, items, targets, p, now, rnd) {
   }
   // the tree that was struck, or a fire: taking some of it away
   const tree = !hot && (m.fires || []).find((x) => x.tree && alight(x) && near(x, p) < 5); const src = hot ? f : tree;
-  const lying0 = f && f.buried ? f : src, c = cover(req, items, lying0, now, lying0 ? glowHours(lying0) : 1); if (c) return R({ sure: true, used: c.used || [], fires: c.fires(fires), fact: c.fact });
+  const lying0 = f && f.buried ? f : src, c = !opened && cover(req, items, lying0, now, lying0 ? glowHours(lying0) : 1); if (c) return R({ sure: true, used: c.used || [], fires: c.fires(fires), fact: c.fact });
   if (src && OUT.test(req.intent)) return R({ fires: fires.map((x) => (x.id === src.id ? { ...x, state: 'out', outAt: now, leave: leavings({ ...x, fuel: (x.fuel || 0) * 0.4 }, 'wet', x.state === 'embers' ? Math.max(0, Math.min(1, (x.emberUntil - now) / H / glowHours(x))) : 0), fuel: 0, unburnt: r2((x.fuel || 0) * 0.6) } : x)), fact: 'It hissed, smoked thickly and was out. The black ends are still hot.' });
   if (!src) { if (f && f.state === 'out' && (BLOW.test(req.intent) || FEED.test(req.intent)) && FIREISH.test(said) && (!(RUB.test(req.intent) || twirls(req.intent)) || FIREISH.test((req.on || []).join(' ')))) { const add = items.filter((x) => fuelOf(x) && !NEVER.test(x.name) && offered(x, req.intent)); if (add.length) return R({ lots: add.filter(i=>isCoal(i)&&(!saidPieces(req.intent,bitsOf(i))||saidPieces(req.intent,bitsOf(i))===bitsOf(i))).map(x=>x.id), used: add.map((x) => x.id), fires: fires.map((x) => (x.id === f.id ? { ...x, unburnt: r2((x.unburnt || 0) + add.reduce((a, i) => a + fuelOf(i)*(isCoal(i)?(saidPieces(req.intent,bitsOf(i))||bitsOf(i))/bitsOf(i):1), 0)) } : x)), fact: 'He laid it on the cold ash. Nothing there is alight, and nothing happened.' }); return R({ fact: 'He blew, and grey ash went up his nose. It is quite cold.' }); } return null; }
   if (BLOW.test(req.intent) && src.state === 'flames' && !FEED.test(req.intent.replace(BLOW, ''))) return R({ fires: fires.map((x) => (x.id === src.id ? { ...x, blown: now + 25 * MIN } : x)), fact: 'It roared when the air went into it, and the middle went from orange to yellow, and he had to turn his face away.' });
