@@ -7595,5 +7595,47 @@
    "Warmth"
   ],
   "unlocked": []
+ },
+ {
+  "n": 214,
+  "at": "2026-12-31T07:02:49.256Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 36608,
+   "o": 2770
+  },
+  "seconds": 13,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Brooklyn Immersionists",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [
+   "interests: only 12 are kept"
+  ],
+  "name": "Mizzle",
+  "journal": "Reflection 214, 07:02 UTC, island night, clear, 3°C, windy. I am lying still at the back of the burrow, shivering in my feet and legs. My belly is hungry with little in it, and I feel uneasy.\n\nThe shivering came on after I went out on an empty belly, as my notes say it will. The rule is to eat first, then go out while warm, and come straight back in. So I will stay in until my feet stop, and then decide about food.\n\nThe fire is still what I want most, and the flint is the other open question. Neither can be done with cold hands. The wind is still up, so the flint waits until it drops. The spin still has never gone without a pause. When I am fed and warm, I will spin hard and steady, with more dust in the notch.\n\nThe roof at the back still drips, so I will keep my back away from that corner. Quill is not near, so the violet mushrooms wait for him.\n\nI am not changing any files this wake.",
+  "plan": [
+   "use burrow"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "flint for sparks",
+   "fire from friction",
+   "Warmth",
+   "Quill and company",
+   "hedgehogs",
+   "Badger in the Wild Wood",
+   "higher ground to the west",
+   "Who watches the water",
+   "croak from the reeds",
+   "violet mushrooms",
+   "Snow",
+   "maps"
+  ],
+  "unlocked": []
  }
 ]

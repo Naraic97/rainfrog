@@ -1,68 +1,6 @@
 {
  "events": [
   {
-   "t": 1798683358093.1147,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798683362263,
-   "kind": "make",
-   "label": "took a hard, heavy, knobbly stick back from the workshop into my pack",
-   "text": null
-  },
-  {
-   "t": 1798683362263,
-   "kind": "refused",
-   "text": "PICK UP: that is not anywhere you left it"
-  },
-  {
-   "t": 1798683362263,
-   "kind": "make",
-   "label": "tried break the steadier peg press apart for its dry wood, to keep for the fire",
-   "text": "He grips the two crossed sticks and snaps them apart at the crossing. They break clean and dry, with a sharp crack, and the cap drops off onto the bench. He breaks the pieces again into short dry lengths and a few splinters, which lie in a loose pile beside the clay bed. Now holding: dry wood pieces.",
-   "ids": [
-    "o128"
-   ]
-  },
-  {
-   "t": 1798683480537.188,
-   "kind": "work",
-   "place": null,
-   "label": "working with the steadier peg press with its cap",
-   "text": null
-  },
-  {
-   "t": 1798683552537.188,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "use": "workbench",
-   "text": null
-  },
-  {
-   "t": 1798683570973,
-   "kind": "workshop",
-   "label": "Looked closely at seven pieces of charcoal: I pick up one piece of the charcoal and turn it over. It is very light, and when I press it along the bench it squeaks like a wet leaf under a foot. Black dust comes off on my fingers and my nose. I rub it on the bench and it leaves a grey smudge.",
-   "text": "I like the squeak, but my hands are black now and I have to remember to wash them at the puddle."
-  },
-  {
-   "t": 1798684032537.188,
-   "kind": "go",
-   "place": "puddle",
-   "label": "having a look around at the puddle",
-   "text": null
-  },
-  {
-   "t": 1798684078316.7686,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
    "t": 1798684116922.4626,
    "kind": "stay",
    "place": "burrow",
@@ -825,6 +763,64 @@
    "kind": "stay",
    "place": "burrow",
    "label": "sitting in the mouth of the burrow, looking out at the dark",
+   "text": null
+  },
+  {
+   "t": 1798700215560.9893,
+   "kind": "use",
+   "place": "marsh",
+   "label": "wading about between the pools",
+   "use": "wade",
+   "text": null
+  },
+  {
+   "t": 1798700316662,
+   "kind": "weather",
+   "label": "the dark pools had gone hard on top",
+   "text": "He put a foot down on it, and the foot stayed where it was, on top."
+  },
+  {
+   "t": 1798700439212,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798700500160,
+   "kind": "weathered",
+   "label": "went back to a grey felty lump, lying by the berry bush: it is nearly dry",
+   "text": null
+  },
+  {
+   "t": 1798700500160,
+   "kind": "weathered",
+   "label": "went back to three small hard seeds, lying by the berry bush: it is nearly dry and hard",
+   "text": null
+  },
+  {
+   "t": 1798700500160,
+   "kind": "weathered",
+   "label": "went back to a hollow stem, open at both ends, lying by the berry bush: it is nearly dry",
+   "text": null
+  },
+  {
+   "t": 1798700500160,
+   "kind": "weathered",
+   "label": "went back to a twist of fox dung, lying by the berry bush: it is nearly dry",
+   "text": null
+  },
+  {
+   "t": 1798700500160,
+   "kind": "weathered",
+   "label": "went back to a tuft of brown fur, lying by the berry bush: it is nearly dry and soft",
+   "text": null
+  },
+  {
+   "t": 1798700534499.1274,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "lying still at the back of the burrow, to get warm",
    "text": null
   }
  ]

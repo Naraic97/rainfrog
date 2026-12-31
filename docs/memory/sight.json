@@ -1,28 +1,28 @@
 {
-  "at": 1798685997631,
-  "x": 5.86,
-  "z": -4.88,
-  "yaw": -0.88,
-  "near": "the burrow",
+  "at": 1798700393353,
+  "x": 4,
+  "z": 24.67,
+  "yaw": 0.89,
+  "near": "the marsh",
   "inCafe": false,
   "views": {
-    "ahead": "A wide snowy area stretches ahead, with a shallow greenish pool near the middle. Grey stones are piled on the left, and a low wooden hut sits in the distance. On the right, a long building with a sloped brown roof stands beside small green bushes, and tall thin trees with cone-shaped tops dot the background under a pale sky.",
-    "to your right": "A big curved brown wall fills most of the view, with a rounded pale stone sitting on the ground to the right. A tan ledge runs along behind the stone. At the far left, a snowy building with a brown roof and a grey rock edge can be seen through the gap.",
-    "behind you": "A brown curved wall forms the backdrop, with a dark leafy tree with pale blue drops in the middle. A small glass dome holding a tiny green tree sits on the left, and a striped orange clay pot stands on the right. A pile of orange leaves lies on the ground in front, with dark lumps at the right edge.",
-    "to your left": "A brown wall rises close on the right, and a smooth grey stone lies on the ground in the middle. Dark lumps sit on the left, with a few orange leaves at the bottom edge. Through a gap on the far right, grey stones and green grass are visible."
+    "ahead": "A tall green reed and several brown cattail heads stand in the snow in the foreground. Further off, a bare tree with thin dark branches rises beside a dark green bush, under a dark blue sky. A strip of dark water lies at the right edge.",
+    "to your right": "Cattails and tall green reeds stand around a patch of brown ground in the middle distance. A round dark green bush with a light top sits further back, and a snowy green cone-shaped tree is at the right. Dark blue water and sky fill the left side, and round footprints mark the snow in the foreground.",
+    "behind you": "A snowy hill rises on the right with a green cone-shaped tree on its top. A dark brown upright block stands in the snow, and a winding brown path runs into the distance between snowy banks. Tall cattails stand at both edges, and the dark blue sky is clear.",
+    "to your left": "A snowy slope holds bare trees and tall cattails with dark brown heads. In the middle, a rounded brown shape with pale stripes sits beside a curved brown pool. Round footprints show in the snow at the bottom, and the sky is dark blue."
   },
   "made": [
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "Mostly white snow covers the ground, with small pale bumps scattered across it. Two green bushes with snow on top sit on a slope, and a grey stone stand with a wooden top is at the left edge. Bare, thin trunks and tall grey posts stand in the background."
+      "text": "This close view is mostly snow. A small pale ring with a tiny dark object sits near the middle, and a dark-edged pebble lies to the left. A grey stone well with wooden posts and a small glowing light stands at the top left, with green shrubs and footprints to the right."
     },
     {
       "id": "cmyaj7ju1",
       "kind": "own",
       "name": "little thing",
-      "text": "Mostly white snow fills the picture. A green bush with snow on it sits in the middle, and a grey stone block with a wooden top is on the left. A small brown twig lies on the snow, and a pale lump sits near the lower right."
+      "text": "This close view is mostly snow. A small pile of pale twigs lies near the middle, and a grey stone block with a wooden frame stands at the left. A green shrub topped with snow sits behind, and round footprints show at the lower right."
     }
   ]
 }

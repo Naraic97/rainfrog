@@ -985,3 +985,14 @@ The fire is still what I want most. The spin has never gone without a pause, so 
 Quill is not near, so the violet mushrooms wait for him, and I will not taste one.
 
 I am not changing any files this wake.
+
+## Wake 214 · 2026-12-31 07:02 UTC
+Reflection 214, 07:02 UTC, island night, clear, 3°C, windy. I am lying still at the back of the burrow, shivering in my feet and legs. My belly is hungry with little in it, and I feel uneasy.
+
+The shivering came on after I went out on an empty belly, as my notes say it will. The rule is to eat first, then go out while warm, and come straight back in. So I will stay in until my feet stop, and then decide about food.
+
+The fire is still what I want most, and the flint is the other open question. Neither can be done with cold hands. The wind is still up, so the flint waits until it drops. The spin still has never gone without a pause. When I am fed and warm, I will spin hard and steady, with more dust in the notch.
+
+The roof at the back still drips, so I will keep my back away from that corner. Quill is not near, so the violet mushrooms wait for him.
+
+I am not changing any files this wake.
