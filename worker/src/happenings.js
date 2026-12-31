@@ -4,7 +4,7 @@
 import { wide, K } from '../../docs/widen.js';
 import * as life from '../../docs/life.js';
 import { nearWater, underBuilding, bareHeight, heightAt } from '../../docs/terrain.js';
-import { TREES as REAL } from '../../docs/trees.js';
+import { TREES as REAL, clearingLayout } from '../../docs/trees.js';
 
 const H = 3600_000, r2 = (v) => Math.round(v * 100) / 100;
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -18,7 +18,20 @@ export const isMagic = (it) => !!(it && (it.magic || MAGIC_RE.test(it.name || ''
 
 // c: wind (km/h now), blow (hours of strong wind lately), wet (mm of rain in about the last twelve hours), frost (hours below freezing), t (temperature), month, night, sea (hours of rough sea)
 // p: chance in an hour while it could happen. gap: hours before it can happen again. life: hours until it is gone.
+// One candidate per orange patch (FLOWERS index 4).
+const patches = new Map();
+for (const f of clearingLayout().flowers) {
+  if (f.col !== 4 || patches.has(f.patch)) continue;
+  const { x, z } = wide(f.x, f.z);
+  if (!underBuilding(x, z, .4) && !nearWater(x, z, .1) && !life.inHome({ x, z })) patches.set(f.patch, { x, z });
+}
+const poppies = [...patches.values()];
 export const HAPPENS = [
+  { id: 'poppy-bloom', crop: 'greypoppy', from: 'poppies', p: .005, gap: 72, life: 72, when: () => poppies.length > 0,
+    name: 'a grey poppy with a dry seed head', note: 'One pale lilac flower among the orange poppies. A round seed head rattles on the grey stem beside it.',
+    model: [S('cylinder', [.018,.64,.018], [0,.32,0], '#849c88'), S('cylinder', [.014,.46,.014], [.09,.23,0], '#849c88'),
+      S('sphere', [.09,.11,.09], [.09,.48,0], '#b7b39a'), ...[0,1,2,3].map(i => S('sphere', [.16,.055,.16], [.07*Math.cos(i*1.571),.65,.07*Math.sin(i*1.571)], '#dbbde5')),
+      S('sphere', [.075,.055,.075], [0,.68,0], '#49395b')] },
   { id: 'nest', once: true, from: 'tree', p: 0.12, life: 400, when: (c) => c.wind >= 24 && (c.month >= 8 || c.month <= 2), name: "an empty bird's nest", note: 'Small and round and light. Thin twigs, dry grass, moss and fine hairs go round and round, over and under each other. Nothing is tied, and it holds.', model: [S('dome', [0.62, 0.09, 0.62], [0, 0, 0], '#5b4830'), S('torus', [0.5, 0.42, 0.5], [0, 0.09, 0], '#6d563a', [1.5708, 0, 0]), S('torus', [0.47, 0.34, 0.47], [0.01, 0.15, 0], '#836844', [1.5708, 0, 0]), ...ring(13, 0.29, 0.07, [0.03, 0.34, 0.03], ['#7a5c3c', '#8f7048', '#5f4a30']), ...ring(12, 0.27, 0.15, [0.026, 0.32, 0.026], ['#b3965f', '#6f553a', '#a08450'], 0.4), S('sphere', [0.13, 0.13, 0.13], [0.1, 0.09, 0.08], '#7d8f52'), S('sphere', [0.11, 0.11, 0.11], [-0.09, 0.09, -0.05], '#d9cdb4')] },
   { id: 'branch', from: 'tree', p: 0.14, gap: 60, life: 200, when: (c) => c.wind >= 34, name: 'a torn branch', note: 'As long as you and still green inside, with a ragged end where it came away.', model: [S('frustum', [0.1, 1.0, 0.05], [0, 0.07, 0], '#6a4d36', [0, 0, 1.5]), S('cylinder', [0.04, 0.4, 0.04], [0.2, 0.12, 0.13], '#745740', [0.9, 0, 1.2]), S('sphere', [0.22, 0.22, 0.22], [0.42, 0.14, 0.1], '#5b8c50'), S('sphere', [0.16, 0.16, 0.16], [0.28, 0.15, 0.27], '#6a9455')] },
   { id: 'dung', from: 'ground', p: 0.05, gap: 70, life: 90, at: ['hill', 'log', 'wood', 'berrybush'], when: (c) => c.night, name: 'a twist of fox dung', note: 'Dark, twisted to a point at one end, with fur and tiny bones in it. The smell of it goes right up into the head.', model: [S('capsule', [0.13, 0.34, 0.13], [0, 0.07, 0], '#3b3128', [0, 0.3, 1.5]), S('capsule', [0.12, 0.24, 0.12], [0.16, 0.07, 0.12], '#463a2e', [0, -0.5, 1.5]), S('cone', [0.1, 0.16, 0.1], [-0.24, 0.07, -0.05], '#332a22', [0, 0.3, 1.5]), S('box', [0.05, 0.015, 0.015], [0.05, 0.14, 0.02], '#d8d0bd', [0, 0.6, 0.2])] },
@@ -45,8 +58,8 @@ export const HAPPENS = [
   { id: 'hopcone', crop: 'hop', at: ['wood', 'marsh', 'log'], p: 0.05, gap: 600, life: 300, when: (c) => c.wind >= 24 && (c.month >= 7 || c.month <= 1), name: 'two papery green cones', note: 'As light as nothing. Under every papery scale there is sticky yellow dust and a tiny seed, and the smell is strong and bitter.', model: [0, 1].flatMap((k) => [0, 1, 2, 3].map((i) => S('cone', [0.17 - Math.abs(i - 1) * 0.035, 0.1, 0.17 - Math.abs(i - 1) * 0.035], [k * 0.24 - 0.12, 0.05 + i * 0.05, k * 0.06], i % 2 ? '#9fb06a' : '#8a9c55', [3.14, 0, 0]))) },
   // a poppy that is not like the others. Only somebody who has taken to growing things gives it a second look, and not for a while yet
   { id: 'greypoppy', crop: 'greypoppy', at: ['hill', 'burrow', 'shrine', 'mailbox'], p: 0.03, gap: 900, life: 500, when: (c) => c.green, name: 'a tall grey stalk with a round dry head', note: 'Not from any of the orange poppies. The stalk is blue-grey and waxy, and the head is as big as his eye, with a flat ribbed lid. When it tips, tiny blue-grey seeds pour from little holes under the lid.', model: [S('cylinder', [0.035, 0.7, 0.035], [-0.12, 0.04, 0], '#8fa89a', [0, 0, 1.5708]), S('sphere', [0.22, 0.2, 0.22], [0.3, 0.1, 0], '#b7b39a'), S('cylinder', [0.19, 0.025, 0.19], [0.42, 0.1, 0], '#8c8468', [0, 0, 1.5708]), S('sphere', [0.035, 0.035, 0.035], [0.46, 0.02, 0.09], '#5f6b84'), S('sphere', [0.035, 0.035, 0.035], [0.5, 0.02, 0.03], '#5f6b84'), S('sphere', [0.035, 0.035, 0.035], [0.47, 0.02, -0.07], '#6d7892')] },
-  // the rarest: only on a cool, soaking night, and not again for weeks
-  { id: 'magic', magic: true, at: ['wood', 'marsh', 'log', 'hill'], p: 0.035, gap: 16 * 24, life: 34, when: (c) => c.night && c.wet >= 4 && c.t >= 3 && c.t <= 14, name: 'three blue-stained mushrooms', note: 'Thin and pale with lilac caps that end in a point. Where one has been knocked it has gone dark blue, and they seem to be a slightly different colour each time you look.', model: [...shroom(0, 0, 0.42, 0.08), ...shroom(0.16, 0.08, 0.3, -0.12), ...shroom(-0.14, 0.1, 0.34, 0.16)] },
+  // Rare in every season. An uncollected patch blocks another.
+  { id: 'magic', magic: true, at: ['wood', 'marsh', 'log', 'hill'], p: .003, gap: 0, life: 34, when: () => true, name: 'three blue-stained mushrooms', note: 'Thin and pale with lilac caps that end in a point. Where one has been knocked it has gone dark blue, and they seem to be a slightly different colour each time you look.', model: [...shroom(0, 0, 0.42, 0.08), ...shroom(0.16, 0.08, 0.3, -0.12), ...shroom(-0.14, 0.1, 0.34, 0.16)] },
 ];
 
 export const GREEN_FROM = Date.UTC(2027, 0, 7), GREEN_RE = /\b(plants?|seeds?|seedlings?|flowers?|grow\w*|garden\w*|leaves|herbs?|roots?|sprouts?|sow\w*|poppy|poppies)\b/i;
@@ -62,6 +75,10 @@ export function tideLine(id, rnd) {
 }
 // where it comes to rest: under a real tree, or close by the place, on open ground
 export function restingPlace(h, rnd, quill) {
+  if (h.from === 'poppies') {
+    const spot = poppies[Math.floor(rnd() * poppies.length)];
+    return spot ? { ...spot, place: nearestPlace(spot.x, spot.z) } : null;
+  }
   if (h.from === 'tree') { const t = TREES[Math.floor(rnd() * TREES.length)]; for (let i = 0; i < 12; i++) { const a = rnd() * 6.283, x = r2(t[0] + Math.cos(a) * 0.95), z = r2(t[1] + Math.sin(a) * 0.95); if (!nearWater(x, z, 0.3) && !underBuilding(x, z, 0.3)) return { x, z, place: t[2], under: true }; } return null; }
   if (h.from === 'pine') { const l = REAL.filter((t) => t.kind === 'pine' && Math.hypot(t.x, t.z) < 15 * K), t = l[Math.floor(rnd() * l.length)]; for (let i = 0; t && i < 12; i++) { const a = rnd() * 6.283, r = 0.8 + rnd() * 0.7, x = r2(t.x + Math.cos(a) * r), z = r2(t.z + Math.sin(a) * r); if (!nearWater(x, z, 0.3) && !underBuilding(x, z, 0.3)) return { x, z, place: nearestPlace(x, z), under: true }; } return null; }
   if (h.at === 'quill') return quill ? { x: r2(quill.x + 0.4), z: r2(quill.z + 0.3), place: nearestPlace(quill.x, quill.z) } : null;
@@ -100,7 +117,7 @@ export function happenStep(sim, m, now, rnd = Math.random, keep = 400) {
   const n = { ...s, at: now, wet: (s.wet + Math.max(mm, Number(w.rainMm) || 0) * dt) * fade, blow: wind >= 24 ? s.blow + dt : 0, sea: wind >= 26 ? s.sea + dt : Math.max(0, s.sea - dt * 0.5), frost: t <= -0.3 ? s.frost + dt : Math.max(0, s.frost - dt * 2), last: { ...s.last }, days: s.days.filter((x) => now - x < 24 * H) };
   const hour = new Date(now).getUTCHours(), c = { wind, wet: n.wet, sea: n.sea, frost: n.frost, t, month: new Date(now).getUTCMonth(), night: life.daylight(now) < 0.3, hour, quill: !!q.visiting, green: now >= GREEN_FROM && (m.interests || []).some((i) => GREEN_RE.test(i.name || '') && (i.strength || 0) >= 2) };
   if (n.days.length < MAX_A_DAY && !(n.days.length && now - Math.max(...n.days) < SPACE_H * H)) {
-    const can = HAPPENS.filter((h) => h.when(c) && !(h.once && n.last[h.id]) && now - (n.last[h.id] || 0) >= (h.gap || 0) * H && !lying.some((l) => l.of === h.id)).sort(() => rnd() - 0.5);
+    const can = HAPPENS.filter((h) => h.when(c) && !out.some(o => o.wild && ((h.magic && o.magic) || (h.from === 'poppies' && o.of === h.id))) && !(h.once && n.last[h.id]) && now - (n.last[h.id] || 0) >= (h.gap || 0) * H && !lying.some((l) => l.of === h.id)).sort(() => rnd() - 0.5);
     for (const h of can) {
       if (rnd() >= 1 - Math.pow(1 - h.p, dt)) continue;
       const spot = restingPlace(h, rnd, q); if (!spot) continue;

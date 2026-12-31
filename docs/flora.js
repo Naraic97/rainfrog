@@ -8,45 +8,23 @@ import { plantParts, plantMaterial, wind, FLOWERS } from './plants.js?v=20261221
 import { wide } from './widen.js?v=20261221zzzzzzzzzzzzt';
 import { PLACES, CAFE } from './life.js?v=20261221zzzzzzzzzzzzt';
 
-import { pathDistance, free, homeDice } from './trees.js?v=20261221zzzzzzzzzzzzt';
+import { pathDistance, clearingLayout } from './trees.js?v=clearing1';
 import { lieOn } from './resting.js?v=20261221zzzzzzzzzzzzt';
 export { pathDistance };
 const { heightAt, underBuilding } = drawn, put = (l) => l.forEach((t) => Object.assign(t, wide(t.x, t.z))); // thrown on the first drawing of the island, and then moved to where they are now
 
 export function makeFlora(THREE, scene) {
-  const rand = homeDice; // it goes on from where the trees left off (trees.js)
+  const { rocks, flowers } = clearingLayout();
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), pos = new THREE.Vector3();
   const std = (c, r = 1) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
 
-  let guard = 0;
   // boulders, bigger and rougher on the slopes
   const rockG = boulder(THREE, 0.42, 5);
-  const rocks = [];
-  guard = 0;
-  while (rocks.length < 34 && guard++ < 3000) {
-    const a = rand() * Math.PI * 2, r = 3 + Math.sqrt(rand()) * 12;
-    const x = Math.cos(a) * r, z = Math.sin(a) * r;
-    if (!free(x, z, 2.2)) continue;
-    rocks.push({ x, z, y: heightAt(x, z), s: 0.35 + rand() * rand() * 1.6, rot: rand() * 6 });
-  }
   rocks.forEach((t) => { t.off = [[12.15, -0.5], [8.19, -1.16], [8.3, 7.39]].some(([a, b]) => Math.hypot(t.x - a, t.z - b) < 0.05) /* they stood in the only near ways from the burrow to the old log, to the pond, and to the south */ || underBuilding(t.x, t.z, 0.66 * t.s + 0.35) || REEDS.some((q) => { const p = wide(t.x, t.z); return Math.hypot(q.x - p.x, q.z - p.z) < 0.6 * t.s + 0.12; }); }); put(rocks); // hidden, not removed, so the rest of the island stays where it is
   const rockM = new THREE.InstancedMesh(rockG, new THREE.MeshStandardMaterial({ color: 0x95948b, roughness: 0.95, vertexColors: true }), rocks.length);
-  rocks.forEach((t, i) => { q.setFromEuler(e.set(rand() * 0.6, t.rot, rand() * 0.6)); m.compose(pos.set(t.x, t.y + 0.1 * t.s, t.z), q, sc.set(t.s * 1.3, t.s * 0.8, t.s).multiplyScalar(t.off ? 0.0001 : 1)); rockM.setMatrixAt(i, lieOn(m, t.s * 0.35, t.s > 0.6 ? 0.5 : 1)); });
+  rocks.forEach((t, i) => { q.setFromEuler(e.set(t.tiltX, t.rot, t.tiltZ)); m.compose(pos.set(t.x, t.y + 0.1 * t.s, t.z), q, sc.set(t.s * 1.3, t.s * 0.8, t.s).multiplyScalar(t.off ? 0.0001 : 1)); rockM.setMatrixAt(i, lieOn(m, t.s * 0.35, t.s > 0.6 ? 0.5 : 1)); });
   scene.add(rockM);
 
-  // flower patches in the low, open ground
-  const cols = [0, 1, 2, 3, 4]; // one kind of flower to a patch: see FLOWERS
-  const flowers = [];
-  guard = 0;
-  while (flowers.length < 200 && guard++ < 6000) {
-    const cx = Math.cos(rand() * 6.28) * (3 + rand() * 11), cz = Math.sin(rand() * 6.28) * (3 + rand() * 11);
-    const col = cols[Math.floor(rand() * cols.length)];
-    for (let k = 0; k < 7; k++) {
-      const x = cx + (rand() - 0.5) * 1.6, z = cz + (rand() - 0.5) * 1.6;
-      if (!free(x, z, 1.8) || heightAt(x, z) > 1.1) continue;
-      flowers.push({ x, z, y: heightAt(x, z), col });
-    }
-  }
   put(flowers);
   // every kind comes as two individuals, each drawn as one batch; size, turn and shade vary from plant to plant
   const plantMat = plantMaterial(), batches = [];

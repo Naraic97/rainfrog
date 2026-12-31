@@ -271,3 +271,34 @@ export function windfallSource(t) {
     return [root,arm,segment(side,root.b,-sign*turn(first,side)),segment(last,arm.b,angle-sign*turn(next,last))];
   };
 }
+
+// Reproduce the original layout without consuming the shared tree generator.
+const clearingSeed = homeDice.seed();
+export function clearingLayout() {
+  const rand = dice(clearingSeed);
+  let guard;
+  const rocks = [];
+  guard = 0;
+  while (rocks.length < 34 && guard++ < 3000) {
+    const a = rand() * Math.PI * 2, r = 3 + Math.sqrt(rand()) * 12;
+    const x = Math.cos(a) * r, z = Math.sin(a) * r;
+    if (!free(x, z, 2.2)) continue;
+    rocks.push({ x, z, y: heightAt(x, z), s: 0.35 + rand() * rand() * 1.6, rot: rand() * 6 });
+  }
+  // The old renderer rolled two tilts per rock before scattering flowers.
+  for (const rock of rocks) { rock.tiltX = rand() * 0.6; rock.tiltZ = rand() * 0.6; }
+  // flower patches in the low, open ground
+  const cols = [0, 1, 2, 3, 4]; // one kind of flower to a patch: see FLOWERS
+  const flowers = [];
+  guard = 0;
+  while (flowers.length < 200 && guard++ < 6000) {
+    const cx = Math.cos(rand() * 6.28) * (3 + rand() * 11), cz = Math.sin(rand() * 6.28) * (3 + rand() * 11);
+    const col = cols[Math.floor(rand() * cols.length)];
+    for (let k = 0; k < 7; k++) {
+      const x = cx + (rand() - 0.5) * 1.6, z = cz + (rand() - 0.5) * 1.6;
+      if (!free(x, z, 1.8) || heightAt(x, z) > 1.1) continue;
+      flowers.push({ x, z, y: heightAt(x, z), col, patch: guard });
+    }
+  }
+  return { rocks, flowers };
+}
