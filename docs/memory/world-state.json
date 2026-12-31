@@ -1,14 +1,14 @@
 {
- "t": 1798728326976,
+ "t": 1798729353203,
  "pos": {
   "x": -13.064884873766944,
   "z": -1.903674789782174
  },
  "yaw": -2.4972474153354987,
  "needs": {
-  "belly": 69.69810162996713,
-  "rest": 91.37845166523189,
-  "social": 53.03840299343529,
+  "belly": 63.996840518856025,
+  "rest": 89.95313638745412,
+  "social": 51.96161364158341,
   "curiosity": 100,
   "comfort": 100
  },
@@ -61,20 +61,16 @@
  },
  "queue": [
   {
-   "a": "go",
-   "place": "workshop"
-  },
-  {
    "a": "use",
-   "place": "workshop"
+   "place": "nook"
   },
   {
    "a": "go",
-   "place": "burrow"
+   "place": "workshop"
   },
   {
-   "a": "stay",
-   "what": "sit"
+   "a": "think",
+   "text": "the spin is the next try: steady drive, more oak dust, and a red point before any blowing"
   }
  ],
  "recent": [
@@ -199,7 +195,7 @@
    {
     "k": "do",
     "start": 1798727534668.8723,
-    "end": 1798728494668.8723,
+    "end": 1798729454668.8723,
     "at": {
      "name": "the reading nook",
      "x": -8.74,
@@ -218,7 +214,7 @@
       }
      }
     },
-    "planned": 960000,
+    "planned": 1920000,
     "use": "readbook",
     "place": "nook",
     "doing": "reading a book in the cafe",
@@ -232,7 +228,7 @@
    }
   ],
   "start": 1798727521116.442,
-  "end": 1798728494668.8723,
+  "end": 1798729454668.8723,
   "intent": {
    "a": "use",
    "place": "nook"
@@ -249,16 +245,16 @@
   "mirror"
  ],
  "weather": {
-  "at": 1798728201312,
+  "at": 1798728815659,
   "kind": "rain",
   "code": 61,
   "tempC": 4.8,
-  "rainMm": 2.13,
-  "windKmh": 31,
-  "windFrom": 246,
+  "rainMm": 2.22,
+  "windKmh": 32,
+  "windFrom": 247,
   "cloud": 100,
   "day": true,
-  "humidity": 87,
+  "humidity": 88,
   "own": true
  },
  "things": [
@@ -292,7 +288,7 @@
    "z": -11.681,
    "at": 1797690590576,
    "madeAt": 1797690574142,
-   "watered": 1798728322550,
+   "watered": 1798729306818,
    "near": "the offering shrine",
    "from": "o4",
    "cond": "ok",
@@ -688,14 +684,14 @@
    "z": 5.26,
    "at": 1797960225582,
    "madeAt": 1797960209454,
-   "watered": 1798728322550,
+   "watered": 1798729306818,
    "near": "the puddle",
    "from": "p19",
    "species": "willow",
-   "grown": 178.04405225766664,
+   "grown": 178.32087763266662,
    "for": "to root in the wet mud at the puddle edge",
    "cond": "ok",
-   "grownAt": 1798728322550,
+   "grownAt": 1798729306818,
    "sawLook": "a young tree, taller than you, with many long thin shoots that bend easily",
    "bitten": 2
   },
@@ -1920,12 +1916,12 @@
    "name": "green shining wood in the dark"
   },
   {
-   "key": "soul",
-   "name": "soul"
-  },
-  {
    "key": "quill and the fire by the deep wood",
    "name": "Quill and the fire by the deep wood"
+  },
+  {
+   "key": "soul",
+   "name": "soul"
   },
   {
    "key": "warmth",
@@ -1960,6 +1956,10 @@
    "name": "rain frog call"
   },
   {
+   "key": "badger in the wild wood",
+   "name": "Badger in the Wild Wood"
+  },
+  {
    "key": "flint for sparks",
    "name": "flint for sparks"
   },
@@ -1974,10 +1974,6 @@
   {
    "key": "squeakers",
    "name": "squeakers"
-  },
-  {
-   "key": "badger in the wild wood",
-   "name": "Badger in the Wild Wood"
   },
   {
    "key": "straight lines over dips",
@@ -2012,6 +2008,10 @@
    "name": "Bramble windbreak"
   },
   {
+   "key": "dry wood store",
+   "name": "dry wood store"
+  },
+  {
    "key": "glass bottles",
    "name": "Glass bottles"
   },
@@ -2034,6 +2034,10 @@
   {
    "key": "quill and company",
    "name": "Quill and company"
+  },
+  {
+   "key": "baking in clay",
+   "name": "baking in clay"
   }
  ],
  "tended": {
@@ -2069,23 +2073,14 @@
    "own": true
   },
   "doing": {
-   "kind": "nest",
-   "where": "log",
-   "x": 12.18,
-   "z": -2.89,
-   "start": 1798727624880,
-   "end": 1798728331296.3447,
-   "mode": "forage",
-   "label": "dragging leaves home",
-   "use": {
-    "act": "build",
-    "parts": [
-     {
-      "name": "dry leaves",
-      "kind": "leaves"
-     }
-    ]
-   }
+   "kind": "doze",
+   "where": "den",
+   "x": -6.81,
+   "z": -26.53,
+   "start": 1798728876298,
+   "end": 1798730299516.8123,
+   "mode": "sleep",
+   "label": "dozing in his den with one ear up"
   }
  },
  "ate": [
@@ -2097,7 +2092,7 @@
   "shallows"
  ],
  "fireAt": null,
- "chill": 60,
+ "chill": 63,
  "radioStay": "https://stream-relay-geo.ntslive.net/stream",
  "found": [
   "stream",
@@ -2162,7 +2157,7 @@
   "crab": 7
  },
  "stray": null,
- "rainAt": 1798728201312,
+ "rainAt": 1798729125122,
  "lastBugs": "worms",
  "felt": {
   "at": 1798727758269,
@@ -2170,7 +2165,7 @@
    "content"
   ]
  },
- "bookRest": 0,
+ "bookRest": 1798732154668.8723,
  "indoors": {
   "pack": [
    "p140",
@@ -2856,19 +2851,19 @@
   {
    "key": "green shining wood in the dark",
    "name": "green shining wood in the dark",
-   "xp": 77,
+   "xp": 83,
+   "level": 3
+  },
+  {
+   "key": "quill and the fire by the deep wood",
+   "name": "Quill and the fire by the deep wood",
+   "xp": 78.5,
    "level": 3
   },
   {
    "key": "soul",
    "name": "soul",
    "xp": 76.4,
-   "level": 3
-  },
-  {
-   "key": "quill and the fire by the deep wood",
-   "name": "Quill and the fire by the deep wood",
-   "xp": 72.5,
    "level": 3
   },
   {
@@ -2920,6 +2915,12 @@
    "level": 2
   },
   {
+   "key": "badger in the wild wood",
+   "name": "Badger in the Wild Wood",
+   "xp": 28.5,
+   "level": 2
+  },
+  {
    "key": "flint for sparks",
    "name": "flint for sparks",
    "xp": 27,
@@ -2936,12 +2937,6 @@
    "name": "squeakers",
    "xp": 24,
    "level": 2
-  },
-  {
-   "key": "badger in the wild wood",
-   "name": "Badger in the Wild Wood",
-   "xp": 22.5,
-   "level": 1
   },
   {
    "key": "hemp and cannabis seeds",
@@ -2968,6 +2963,12 @@
    "level": 1
   },
   {
+   "key": "dry wood store",
+   "name": "dry wood store",
+   "xp": 6,
+   "level": 0
+  },
+  {
    "key": "glass bottles",
    "name": "Glass bottles",
    "xp": 6,
@@ -2984,7 +2985,13 @@
    "name": "Quill and company",
    "xp": 0,
    "level": 0
+  },
+  {
+   "key": "baking in clay",
+   "name": "baking in clay",
+   "xp": 0,
+   "level": 0
   }
  ],
- "plannedAt": 1798728338062
+ "plannedAt": 1798729362301
 }

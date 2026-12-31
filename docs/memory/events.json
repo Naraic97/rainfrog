@@ -1,54 +1,6 @@
 {
  "events": [
   {
-   "t": 1798711885118,
-   "kind": "work",
-   "place": null,
-   "label": "working with the fist-sized lump of good-quality dark flint",
-   "text": null
-  },
-  {
-   "t": 1798711957118,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798711977118,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"a slanting drag might give a different glint, or none at all\""
-  },
-  {
-   "t": 1798712337118,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798712362875.229,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798712382623.8933,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798712493640,
-   "kind": "weathered",
-   "label": "went back to a grey felty lump, lying by the radio: it is dry",
-   "text": null
-  },
-  {
    "t": 1798712493640,
    "kind": "weathered",
    "label": "went back to a curl of black weed, lying by the radio: it is dry",
@@ -814,6 +766,48 @@
    "kind": "browse",
    "label": "read some more of The Book of Camp-Lore and Woodcraft (39% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
    "text": "Picking up where it left off: This seals the meat inside of the mud wrapper and when it is cooked and the brick-like clay broken off, the skin comes off with the broken clay, leaving the juicy meat exposed to view. (Under a picture: 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160) TO PLANK A…"
+  },
+  {
+   "t": 1798728443873,
+   "kind": "learned",
+   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+   "text": "A fish is spread flat on a heated plank, slit with a knife, and pinned with wooden pegs cut in wedge shapes / water can be heated in a folded piece of birch bark, or in a hole lined with hide and filled with water, by dropping hot stones in it / corn ears are tied in bunches by their braided husks and hung on poles to dry in the wind / Wants to know: What does a corn plant look like growing, and whether the ears are the part that falls off, the way the seeds of my ferns do?"
+  },
+  {
+   "t": 1798728510394,
+   "kind": "browse",
+   "label": "read some more of The Book of Camp-Lore and Woodcraft (41% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
+   "text": "Picking up where it left off: still hot; we parched field corn, sugar corn and the regular pop corn, but none of us had ever seen cracked corn or corn meal parched and used as food, and I am inclined to think that the old pioneers themselves parched the corn as did their direct descendants in Kentucky, and that…"
+  },
+  {
+   "t": 1798728571474,
+   "kind": "skill",
+   "label": "got better at Badger in the Wild Wood (level 2)",
+   "text": null
+  },
+  {
+   "t": 1798728876298,
+   "kind": "workshop",
+   "label": "someone left a few flat shiny brown seeds on the offer table",
+   "text": null
+  },
+  {
+   "t": 1798728876298,
+   "kind": "talk",
+   "label": "Quill left a few flat shiny brown seeds at the shrine and went",
+   "text": null
+  },
+  {
+   "t": 1798728937135,
+   "kind": "learned",
+   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+   "text": "Corn meal mixed with a little salt and boiling water, worked into a ball and buried in hot ashes to bake like a potato, is the ash cake / A Johnny-cake is patted into a disk an inch thick and fried in a lot of hot grease until dark brown with a crisp crust / For flapjacks, you pile the flour into a little mountain with a crater in the middle and pour in water a little at a time, mixing the dough as you go / Wants to know: What \"baking powder\" is, because it is in almost every recipe and I do not know whether it is a powder, a stone, or something from the shops, and I do not know what \"salt\" is either."
+  },
+  {
+   "t": 1798729004077,
+   "kind": "browse",
+   "label": "read some more of The Book of Camp-Lore and Woodcraft (43% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
+   "text": "Picking up where it left off: Continue this process until all the flour is batter; the batter should be thin enough to spread out rapidly into the form of a pancake when it is poured into the skillet or frying pan, but not watery. Grease the frying pan with a greasy rag fastened to the end of a stick or with a…"
   }
  ]
 }

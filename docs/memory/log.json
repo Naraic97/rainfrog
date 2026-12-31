@@ -7795,5 +7795,49 @@
    "higher ground to the west"
   ],
   "unlocked": []
+ },
+ {
+  "n": 219,
+  "at": "2026-12-31T15:02:33.101Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 36131,
+   "o": 1665
+  },
+  "seconds": 8,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Logic gate",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [
+   "interests: only 12 are kept"
+  ],
+  "name": "Mizzle",
+  "journal": "Reflection 219, 15:02 UTC, island midday, raining, 5°C, windy. I am in the reading nook of the cafe, dry and content, with The Book of Camp-Lore and Woodcraft open. My belly is fine and I am not tired.\n\nThe book's last pages are about cooking in ash and clay, and the clay wrap is the part I most want to try. I have a heap of dry clay in the workshop and a leaf or two outside. Wet clay on a leaf, left in the sun to see if it sets hard, is something my hands can do this afternoon.\n\nThe wood store is the other job. The broken peg press by the clay bed has given me dry pieces, and they should go under the workshop roof, away from the drips and the middle seam.\n\nThe fire is still the thing I most want. The spin has never run without a pause for breath. When I get to the workshop I will take the peg and the charcoal dust and try it again, steady and without stopping, and blow only once a red point shows.\n\nThe flint has given only glints for many tries now, so I will let it rest. Quill is not near, so the violet mushrooms and the hedgehogs wait for him.\n\nI am not changing any files this wake. The sounds are as they are, and the work I need to do is with my hands.",
+  "plan": [
+   "use nook",
+   "go workshop",
+   "think: the spin is the next try: steady drive, more oak dust, and a red point before any blowing"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "fire from friction",
+   "dry wood store",
+   "baking in clay",
+   "Warmth",
+   "Cold",
+   "Quill and company",
+   "violet mushrooms",
+   "hedgehogs",
+   "Badger in the Wild Wood",
+   "higher ground to the west",
+   "flint for sparks",
+   "which side is which"
+  ],
+  "unlocked": []
  }
 ]
