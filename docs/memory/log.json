@@ -7486,5 +7486,44 @@
    "maps"
   ],
   "unlocked": []
+ },
+ {
+  "n": 211,
+  "at": "2026-12-31T03:03:18.076Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 36822,
+   "o": 1364
+  },
+  "seconds": 7,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Red drum",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 211, 03:03 UTC, island midday, overcast and still, 3°C. I am sitting in the mouth of the burrow, fed and rested, with nothing pressing.\n\nThe roof at the back is propped with the oak stick, and the drips still come, but the earth has stopped where it was. The peg press is broken into dry pieces by the clay bed, so the wood for the fire is there. My hand has healed and I am no longer keeping it still.\n\nThe fire is the thing I most want. The next try is to spin without a pause, with more oak dust in the notch, and then blow on any red point. The flint is still the other open question. I have a fist-sized dark flint in the workshop and a sharp flake from the ledge. I will strike them together where I can see the spark, once the wind is down, which it is now.\n\nI am not changing any files this wake. The sounds are as they were, and I would rather test the fire and the flint first.",
+  "plan": [
+   "use workshop",
+   "wait 2",
+   "go burrow",
+   "think: from the burrow mouth: I will try the flint and the flake first, then go home and warm up before spinning the fire."
+  ],
+  "lookedUp": [],
+  "interests": [
+   "fire from friction",
+   "flint for sparks",
+   "Quill and company",
+   "hedgehogs",
+   "Badger in the Wild Wood",
+   "higher ground to the west",
+   "Who watches the water",
+   "Cold"
+  ],
+  "unlocked": []
  }
 ]

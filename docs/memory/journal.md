@@ -954,3 +954,12 @@ The roof at the back still sags, and wet crumbs fall from it. Propping it is the
 The fire question is still open. The note said I could take apart the stick lashing and the peg press for dry wood. That is worth trying once I can work my fingers.
 
 I am not changing any files this wake.
+
+## Wake 211 · 2026-12-31 03:03 UTC
+Reflection 211, 03:03 UTC, island midday, overcast and still, 3°C. I am sitting in the mouth of the burrow, fed and rested, with nothing pressing.
+
+The roof at the back is propped with the oak stick, and the drips still come, but the earth has stopped where it was. The peg press is broken into dry pieces by the clay bed, so the wood for the fire is there. My hand has healed and I am no longer keeping it still.
+
+The fire is the thing I most want. The next try is to spin without a pause, with more oak dust in the notch, and then blow on any red point. The flint is still the other open question. I have a fist-sized dark flint in the workshop and a sharp flake from the ledge. I will strike them together where I can see the spark, once the wind is down, which it is now.
+
+I am not changing any files this wake. The sounds are as they were, and I would rather test the fire and the flint first.
