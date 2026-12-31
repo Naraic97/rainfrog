@@ -38,9 +38,10 @@ export function makeWeather(THREE, scene) {
   // the look for a kind of weather, eased so it does not jump when the weather changes
   const cur = { grey: 0, dark: 0, fog: 0 };
 
+  let first = true;
   function update(t, dt, center, info) {
     const look = LOOK[!info ? 'clear' : info.kind === 'storm' && info.tempC <= 1 ? 'blizzard' : info.kind] || LOOK.clear;
-    const k = 1 - Math.exp(-dt * 0.8);
+    const k = first ? 1 : 1 - Math.exp(-dt * 0.8); first = false;
     cur.grey += (look.grey - cur.grey) * k;
     cur.dark += (look.dark - cur.dark) * k;
     cur.fog += ((look.fog || 0) - cur.fog) * k;

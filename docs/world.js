@@ -6,7 +6,7 @@ import { makeSeeing } from './seeing.js?v=20261221zzzzzzzzzzzzt';
 import { makeFrog } from './frog.js?v=20261221zzzzzzzzzzzzt';
 import * as life from './life.js?v=20261221zzzzzzzzzzzzt';
 import { danceFor, craftKindOf } from './dance.js?v=20261221zzzzzzzzzzzzt';
-import { makeWeather } from './weather.js?v=20261221zzzzzzzzzzzzt';
+import { makeWeather } from './weather.js?v=arrival1';
 import { makeBookcase } from './bookcase.js?v=20261221zzzzzzzzzzzzt';
 import { updateCafeRoof } from './caferoof.js?v=20261221zzzzzzzzzzzzt';
 import { makeCritters } from './critters.js?v=20261221zzzzzzzzzzzzt';
@@ -58,7 +58,7 @@ import { makeWorkshop, makeNotes } from './workshop.js?v=20261221zzzzzzzzzzzzt';
 import { makeBubbles } from './bubbles.js?v=20261221zzzzzzzzzzzzt';
 import { faceOf } from './face.js?v=20261221zzzzzzzzzzzzt';
 import { spaced } from './widen.js?v=20261221zzzzzzzzzzzzt';
-import { readState } from './leanstate.js?v=20261221zzzzzzzzzzzzt';
+import { readState } from './leanstate.js?v=arrival1';
 import { makeGround } from './groundmesh.js?v=20261221zzzzzzzzzzzzt';
 import { makePathWear } from './paths.js?v=20261221zzzzzzzzzzzzt';
 import { air, blow, windy, makeDrift } from './breeze.js?v=20261221zzzzzzzzzzzzt';
@@ -310,6 +310,42 @@ let lastPose = life.pose(sim, nowMs());
 let lastAdvance = 0, heardAt = 0; // heardAt: when the always-on body last said where he is
 
 let mindUrl = null;
+let islandSource = null, pendingSnapshot = null, sceneryReady = false, bootFrames = 0, islandReady = false;
+let latestLive = null, uiReady = document.readyState === 'complete';
+if (!uiReady) document.addEventListener('DOMContentLoaded', () => { uiReady = true; }, { once: true });
+const startup = document.getElementById('islandStartup');
+const startupMessage = document.getElementById('islandStartupMessage');
+const retryButton = document.getElementById('islandRetry');
+function setSource(source) {
+  islandSource = source;
+  document.documentElement.dataset.islandSource = source;
+  const note = document.getElementById('islandConnection');
+  if (note) {
+    note.hidden = source === 'live';
+    note.textContent = source === 'saved' ? 'Saved island view · reconnecting' : source === 'stale' ? 'Last received view · reconnecting' : '';
+  }
+}
+function revealIsland() {
+  if (islandReady) return;
+  islandReady = true;
+  document.documentElement.classList.remove('island-booting');
+  document.documentElement.dataset.islandReady = 'true';
+  if (startup) {
+    startup.classList.add('revealing');
+    startup.setAttribute('aria-hidden', 'true');
+    setTimeout(() => { startup.hidden = true; }, 300);
+  }
+  if (shot) setTimeout(() => { window.__shot.ready = true; }, 3500);
+}
+async function bounded(work, ms = 7500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try { return await work(controller.signal); } finally { clearTimeout(timer); }
+}
+async function jsonAt(url, signal) {
+  const r = await fetch(url, { cache: 'no-cache', signal });
+  return r.ok ? r.json() : null;
+}
 let lastThoughtShown = 0;
 let quillSeen = null, withQuill = false, wasIn = false, driedAt = -99, pSaid = null, liveBubble = null; const talkNow = makeTalk(), folkNow = makeTalk();
 let curThought = null, curInterests = [];
@@ -317,18 +353,23 @@ const bubbles = makeBubbles(camera, clip, { tall: () => forest.tall.concat(fores
 let quillState = null;
 async function loadConfig() {
   try {
-    const r = await fetch('config.json', { cache: 'no-cache' });
-    if (r.ok) { const c = await r.json(); if (c && typeof c.mindUrl === 'string') mindUrl = c.mindUrl.replace(/\/$/, ''); }
+    const c = await bounded(signal => jsonAt('config.json', signal));
+    if (c && typeof c.mindUrl === 'string') mindUrl = c.mindUrl.replace(/\/$/, '');
   } catch (e) { /* no always-on part yet */ }
 }
 
 const good = (snap) => snap && typeof snap.t === 'number' && snap.needs;
 
-async function loadSnapshot() {
-  // the always-on body is the truth when it exists; the file written at each wake is the fallback
+function loadSnapshot() {
+  if (!pendingSnapshot) pendingSnapshot = fetchSnapshot().finally(() => { pendingSnapshot = null; });
+  return pendingSnapshot;
+}
+async function fetchSnapshot() {
+  // The always-on body is the truth; the file written at each wake is a labelled fallback.
+  if (!mindUrl) await loadConfig();
   if (mindUrl) {
     try {
-      const d = await readState(mindUrl);
+      const d = await bounded(signal => readState(mindUrl, signal));
       if (d) {
         if (d && good(d.sim)) {
           if (nowMs() - heardAt > 45_000) shownAt = null; heardAt = nowMs(); // the first word of him, or the first after the page was put away: he is simply where he is
@@ -355,20 +396,33 @@ async function loadSnapshot() {
           radioKeep = d.radio && d.radio.keep ? d.radio.keep : null; // he left the radio playing while he does other things
           radioNow = (d.radio && d.radio.now) || (radioKeep && d.radio.house) || null;
           if (d.workshop) wsState = { items: d.workshop.items || [], radioLevel: (d.radio && d.radio.level) || 1, onAir: !!(d.radio && d.radio.house && d.radio.house.stream) };
-          window.dispatchEvent(new CustomEvent('frog-mind', { detail: d }));
+          setSource('live');
+          latestLive = d;
+          // The UI's module listeners must exist before its first live reading.
+          if (bootFrames || islandReady) window.dispatchEvent(new CustomEvent('frog-mind', { detail: d }));
           return;
         }
       }
     } catch (e) { /* fall through to the file */ }
   }
+  // Never replace a previously received view with a poorer, older backup.
+  if (islandSource) { if (islandSource === 'live') setSource('stale'); return; }
   try {
-    const r = await fetch('memory/world-state.json', { cache: 'no-cache' });
-    if (!r.ok) return;
-    const snap = await r.json();
-    if (good(snap)) { sim = spaced(snap); lastAdvance = 0; }
-  } catch (e) { /* keep the local state */ }
+    const snap = await bounded(signal => jsonAt('memory/world-state.json', signal));
+    if (good(snap)) {
+      sim = spaced(snap); lastAdvance = 0; shownAt = null; life.applyNames(sim);
+      // The backup contains actual settled snow and sealed ice thicknesses, not
+      // the complete live objects/Quill/weather-effect details.
+      snow.sync(viewSnow || sim.snowGround, null, viewSnow ? null : sim);
+      const ice = Object.fromEntries(Object.entries(sim.ice || {}).filter(([,h]) => Number.isFinite(h) && h > 0).map(([k,h]) => [k,{h,snow:0}]));
+      freeze({ sim, ice });
+      setSource('saved');
+      return;
+    }
+  } catch (e) { /* keep the arrival screen, rather than invent a first view */ }
+  if (startupMessage) startupMessage.textContent = 'The island could not be reached. Trying again shortly…';
+  if (retryButton) retryButton.hidden = false;
 }
-loadConfig().then(loadSnapshot);
 setInterval(loadSnapshot, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && nowMs() - heardAt > 5000) loadSnapshot(); }); // looked at again: what the page has made up in the meantime does not count
 window.addEventListener('frog-refresh', loadSnapshot);
@@ -386,12 +440,17 @@ const ctx = {
 
 async function loadThings() {
   let list = [];
-  try { list = (await (await fetch('things.json')).json()).things || []; } catch (e) { console.error('things.json could not be read', e); }
-  for (const p of list) {
-    try { const put = (await import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zzzzzzzzzzzzt'))).default, n = scene.children.length; const done = put(ctx); outdoors.push(...scene.children.slice(n)); await done; } catch (e) { console.error('thing failed to load: ' + p, e); }
+  try { list = (await bounded(signal => jsonAt('things.json', signal)))?.things || []; } catch (e) { console.error('things.json could not be read', e); }
+  // Download independently, but place each thing in the original manifest order.
+  const modules = await Promise.allSettled(list.map(p => import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zzzzzzzzzzzzt'))));
+  for (const [i, loaded] of modules.entries()) {
+    const before = new Set(scene.children);
+    try { if (loaded.status === 'rejected') throw loaded.reason; await loaded.value.default(ctx); }
+    catch (e) { console.error('thing failed to load: ' + list[i], e); }
+    outdoors.push(...scene.children.filter(o => !before.has(o)));
   }
 }
-loadThings();
+loadThings().finally(() => { sceneryReady = true; });
 
 // ---------- speech bubble and status for the page ----------
 const flies = makeFlies(THREE, scene), critters = makeCritters(THREE, scene);
@@ -442,7 +501,7 @@ const shot = (() => {
   const n = (k, d) => { const v = Number(q.get(k)); return q.get(k) !== null && Number.isFinite(v) ? v : d; };
   return { kind, x: n('x', 0), z: n('z', 0), yaw: n('yaw', 0), pitch: n('pitch', -0.04), fov: kind === 'eye' ? 82 : kind === 'top' ? 44 : 50 };
 })();
-if (shot) { camera.fov = shot.fov; camera.updateProjectionMatrix(); window.__shot = { ready: false }; setTimeout(() => { window.__shot.ready = true; }, 3500); }
+if (shot) { camera.fov = shot.fov; camera.updateProjectionMatrix(); window.__shot = { ready: false }; }
 // a viewing aid: ?fidget=yawn&u=0.5 freezes a mannerism part-way, ?mode=type shows an activity
 const viewAid = (() => { const q = new URLSearchParams(location.search); const u = q.get('u'); return { fidget: q.get('fidget'), u: u === null ? null : Number(u), mode: q.get('mode'), pos: q.get('pos'), growl: Number(q.get('growl')) || 0, burst: q.get('burst'), drunk: q.get('drunk') ? { phase: q.get('drunk'), way: q.get('way') || 'merry', k: 0.6, fizz: 0, last: 0 } : null, sail: q.get('sail'), work: q.get('work'), kind: q.get('kind') }; })();
 const viewAidOn = !!(viewAid.fidget || viewAid.mode);
@@ -450,7 +509,11 @@ const viewAidOn = !!(viewAid.fidget || viewAid.mode);
 let heading = 0.5, growlSeen = -1;
 const camTarget = new THREE.Vector3(0, 1, 0);
 
+loadSnapshot();
 renderer.setAnimationLoop(() => {
+  if (!islandSource || !sceneryReady || !uiReady) return;
+  const initialFrame = bootFrames === 0;
+  if (initialFrame && latestLive) window.dispatchEvent(new CustomEvent('frog-mind', { detail: latestLive }));
   const dt = Math.min(clock.getDelta(), 0.1);
   const t = clock.elapsedTime;
   const now = nowMs();
@@ -465,6 +528,7 @@ renderer.setAnimationLoop(() => {
   if (viewAid.sail) p.sail = viewAid.sail; // ?mode=sit&sail=raft&pos=47,11 looks at him out on the water
   if (viewAid.pos) { const [px, pz] = viewAid.pos.split(',').map(Number); p.x = px; p.z = pz; }
   if (viewAidOn) p.yaw = view.yaw; // face the camera so the animation can be seen
+  if (initialFrame && Number.isFinite(p.yaw)) heading = p.yaw;
   // when he cannot keep his feet he goes from one side of his way to the other
   const drunkNow = viewAid.drunk || hearth.tipsy || null, gone = farGone(drunkNow), wv = weave(t, gone); weaving += ((p.mode === 'walk' && !p.sail ? 1 : 0) - weaving) * Math.min(1, dt * 2.5);
   if (gone && weaving > 0.02 && !p.sleeping) { const w = Math.min(weaving, life.inCafe(p, 0) || life.inShed(p) || life.inHome(p) ? 0.3 : 1), x = p.x + Math.cos(p.yaw) * wv.side * w, z = p.z - Math.sin(p.yaw) * wv.side * w; if (inWater(x, z) === inWater(p.x, p.z)) { p.x = x; p.z = z; } p.yaw += wv.turn * w; }
@@ -610,9 +674,13 @@ renderer.setAnimationLoop(() => {
 
   const peer = pointing.into === 'workshop' ? workshop.front : null; workshop.light(!!peer, dt); // a card of the workshop is open: the view goes and looks in
   const on = pointing.body(), at = peer || (on ? on.position : { x: p.x, y: gy, z: p.z }), small = on && pointing.focus !== 'quill';
-  camTarget.x += (at.x - camTarget.x) * (1 - Math.exp(-dt * 2.2));
-  camTarget.z += (at.z - camTarget.z) * (1 - Math.exp(-dt * 2.2));
-  camTarget.y += ((at.y + (peer ? 0.1 : small ? 0.4 : 1)) - camTarget.y) * (1 - Math.exp(-dt * 2.5)); zoom += ((peer ? 5.4 / Math.max(1, view.dist) : small ? 0.5 : on ? 0.75 : 1) - zoom) * (1 - Math.exp(-dt * 1.8));
+  const targetY = at.y + (peer ? 0.1 : small ? 0.4 : 1);
+  if (!islandReady) camTarget.set(at.x, targetY, at.z);
+  else {
+    camTarget.x += (at.x - camTarget.x) * (1 - Math.exp(-dt * 2.2));
+    camTarget.z += (at.z - camTarget.z) * (1 - Math.exp(-dt * 2.2));
+    camTarget.y += (targetY - camTarget.y) * (1 - Math.exp(-dt * 2.5));
+  } zoom += ((peer ? 5.4 / Math.max(1, view.dist) : small ? 0.5 : on ? 0.75 : 1) - zoom) * (1 - Math.exp(-dt * 1.8));
   const aspect = camera.aspect;
   const under = wilds.canopy(camTarget.x, camTarget.z), by = zoom * (aspect < 0.9 ? 1.5 : 1); if (under < 0.01) steered = false;
   const low = solidMod.underTrees(Math.min(view.dist * zoom, 32) * (by / zoom), view.pitch, under, aspect < 0.9 ? 8.5 : 6.6, steered), dist = low.dist, pitch = peer ? 0.34 : low.pitch; seen = peer ? null : { under, by, dist, pitch };
@@ -672,10 +740,12 @@ renderer.setAnimationLoop(() => {
 
   { const w = SN && (SN.C.part === 'see' || SN.C.part === 'after' ? SN.sc.after : SN.C.part === 'take' || SN.C.go < 3 ? SN.sc.say : null); pSaid = SN ? { ...p, text: w || null } : p; } // his words go with his hands
   qTalking = bubbles({ burst: wind && wind.u < 1 && frog.group.visible ? wind : null, growl: growl && growl.k && !p.sleeping && frog.group.visible ? growl : null, look: camTarget, p: pSaid, t, now, fx, fz, gy, sleepIn, beat, fbeat, fname: ft && ft.kind, fpos: fg && fg.position, tk, qs, quillState, liveDream, act: sim.act, liveBubble: SN ? null : liveBubble, curThought, curInterests });
-  if (t - lastStatus > 1) {
+  if (!islandReady || t - lastStatus > 1) {
     lastStatus = t;
     window.dispatchEvent(new CustomEvent('frog-status', { detail: {
-      label: p.label, x: p.x, z: p.z, mode: p.mode, thing: p.thing || null, pattern: p.pattern || null, atScreen: !p.sleeping && life.inCafe(p) && Math.hypot(p.x - life.CAFE.pc.x, p.z - life.CAFE.pc.z) < 1.3, sleeping: p.sleeping, needs: sim.needs, mood: `${life.feelingShown(sim)}${wordOf(drunkNow) ? `, and ${wordOf(drunkNow)}` : ''}`, part: life.partOfDay(now), dark: life.daylight(now) < 0.45,
+      label: p.label, x: p.x, z: p.z, mode: p.mode, thing: p.thing || null, pattern: p.pattern || null, atScreen: !p.sleeping && life.inCafe(p) && Math.hypot(p.x - life.CAFE.pc.x, p.z - life.CAFE.pc.z) < 1.3, sleeping: p.sleeping, needs: sim.needs, mood: `${life.feelingShown(sim)}${wordOf(drunkNow) ? `, and ${wordOf(drunkNow)}` : ''}`, part: life.partOfDay(now), dark: life.daylight(now) < 0.45, weather: weatherNow(), snowDepth: snow.deep, source: islandSource,
     } }));
   }
+  // A second frame uses the snow height and materials installed by the first.
+  if (!islandReady && ++bootFrames >= 2) revealIsland();
 });
