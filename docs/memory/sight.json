@@ -1,28 +1,28 @@
 {
-  "at": 1798736580005,
-  "x": 6.97,
-  "z": -5.81,
-  "yaw": 2.27,
+  "at": 1798743804896,
+  "x": 5.86,
+  "z": -4.88,
+  "yaw": -0.88,
   "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "A tall brown pole stands in the middle of a dark brown wall, and a dark overhang hangs above it. Two pale blue drops hang near the top of the overhang. A shallow pale dish sits on a ledge to the left, and a thin blue streak lies on the right. In front, a dark pit ringed with small stones sits at the foot of the pole, with a pile of orange-brown leaves in the foreground.",
-    "to your right": "A round reddish-brown pot with a stacked lid stands on a low ledge on the left, and faint lines are drawn on the wall behind it. Three dark, rounded lumps lie on the ground near the ledge. On the right, a flat pale grey-blue stone lies on the ground, and orange leaves cover the foreground.",
-    "behind you": "Through an arched gap in the brown rock, you can see outside under a grey, rainy sky with slanting white streaks. Beyond the gap are a few bare trees, round green bushes, and a small wooden hut with a dark roof on the right. A dark log lies across a patch of water near the middle, with pink flowers at the left edge. A pale rock sits at the right edge.",
-    "to your left": "A pale tan oval boulder sits on the left, and a glass ball on a small wooden base stands on the ledge to the right. Inside the glass ball are a small green tree and some white specks. Faint lines are drawn on the wall behind, with a small dark round shape among them."
+    "ahead": "The sky is dark grey-blue, with many thin white streaks falling slantwise, so it is raining. A grey rock wall with orange blobs sits on the left, and pink flowers stand in the grass in front. In the middle, a dark round pit has a dark log lying across it. On the far right, a long low building with a lit sign and an orange umbrella stands among small pots.",
+    "to your right": "Most of the picture is a large brown curved wall filling the top and middle. A smooth pale grey-brown oval stone sits on the lower right. On the left edge, a faint see-through panel shows a distant scene with orange flowers.",
+    "behind you": "A dim brown space curves around you, with a low round wall in front. A small round glass ball with a tiny green tree sits on the left, and a red-brown pot stands on the right. In the centre, a tall dark tree-like shape with small pale drops hangs over a heap of orange-brown leaves on the ground. Dark logs lie against the back wall.",
+    "to your left": "A tall brown wall fills the upper left. A flat pale grey oval stone lies on the ground in front, with a dark lumpy shape beside it. At the right edge, through a gap, you can see a grey rock wall with orange flowers and green grass."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "A flat grey oval stone sits in the middle of the green grass. Behind it, round green bushes, a tall dark trunk, and pale birch-like trunks stand near a small patch of yellow flowers. A dark twiggy shape lies on the grass to the right, and a leafy mound sits at the far right edge."
+      "text": "The ground is a dull green-grey, and a dark grey flat oval stone sits in the middle front. Round green bushes stand around it, with small yellow flowers near the centre. White-trunked thin trees rise on the left, and a dark tree trunk leans in the top left corner. Small dark twigs lie scattered on the grass."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A golden-yellow ring lies on the grass in the middle of the picture. A small cluster of grey-brown stones sits to its lower left, and a reddish-brown mound with dark sticks lies beside it. On the left, a grey stone block stands with a small frame above it. Grey boulders sit at the right, and tree trunks stand in the background."
+      "text": "A grey stone structure with a wooden roof beam and a small glowing light stands at the top left. In the centre, a golden ring lies flat on the ground, with a small reddish ball resting on its edge. A cluster of small dark stones sits in front of it. A brown flat mound with a pile of dark sticks lies behind, and a large grey boulder sits on the right. Tall trees stand in the background."
     }
   ]
 }

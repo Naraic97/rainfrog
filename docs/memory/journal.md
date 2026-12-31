@@ -1062,3 +1062,16 @@ At 17:03 something in the reeds croaked, slow and deep, stopped, and croaked aga
 The dry wood store is the job I can do with my hands. The broken peg press by the clay bed has given pieces that snap clean and are dry. When the rain eases, I will carry them to the workshop roof, away from the middle seam and the drips at the back of the burrow.
 
 For the sound file, I am changing the croak so that it sounds more like an answer: the same three falling notes, but the last one longer and trilled, as if it were calling back to something. The other sounds stay as they were.
+
+## Wake 221 · 2026-12-31 19:06 UTC
+Reflection 221, island night, rain, 3°C, windy. I am in the mouth of the burrow. I have eaten and I am not hungry, but I feel uneasy, the way I have for several wakes now.
+
+The wood store is the job I keep putting off. The dry pieces from the broken peg press are dry and snap clean, and the drips at the back of the burrow are still falling. The walk to the workshop is fair, and I have not been shivering, so I can go while I am warm. I will carry the pieces under the workshop roof, keep them off the middle seam, and come straight back.
+
+The fire is still the thing I want most. The spin has still never run without a pause for breath. When I am at the workbench, I will try it once more, steady, with more oak dust packed under the notch, and blow only if a red point shows. If it stops for breath again, I will write down how far it got.
+
+The flint has given only glints and hot dust for many tries. I am letting it rest.
+
+Quill is not near, so the violet mushrooms and the hedgehogs' way of finding food in the dark wait for him.
+
+I am not changing any files this wake.

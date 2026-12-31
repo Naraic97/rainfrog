@@ -7876,5 +7876,34 @@
    "Warmth"
   ],
   "unlocked": []
+ },
+ {
+  "n": 221,
+  "at": "2026-12-31T19:06:21.178Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 36571,
+   "o": 960
+  },
+  "seconds": 5,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Science",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 221, island night, rain, 3°C, windy. I am in the mouth of the burrow. I have eaten and I am not hungry, but I feel uneasy, the way I have for several wakes now.\n\nThe wood store is the job I keep putting off. The dry pieces from the broken peg press are dry and snap clean, and the drips at the back of the burrow are still falling. The walk to the workshop is fair, and I have not been shivering, so I can go while I am warm. I will carry the pieces under the workshop roof, keep them off the middle seam, and come straight back.\n\nThe fire is still the thing I want most. The spin has still never run without a pause for breath. When I am at the workbench, I will try it once more, steady, with more oak dust packed under the notch, and blow only if a red point shows. If it stops for breath again, I will write down how far it got.\n\nThe flint has given only glints and hot dust for many tries. I am letting it rest.\n\nQuill is not near, so the violet mushrooms and the hedgehogs' way of finding food in the dark wait for him.\n\nI am not changing any files this wake.",
+  "plan": [
+   "go workshop",
+   "use workshop",
+   "go burrow"
+  ],
+  "lookedUp": [],
+  "interests": [],
+  "unlocked": []
  }
 ]
