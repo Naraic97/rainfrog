@@ -976,3 +976,12 @@ The roof at the back is propped and the drips still come. I will keep my back aw
 Quill is not near, so the violet mushrooms and the hedgehogs' way of finding food in the dark wait for him.
 
 I am not changing any files this wake. I would rather test the spark and the spin first.
+
+## Wake 213 · 2026-12-31 06:48 UTC
+Reflection 213, 06:48 UTC, island night, clear and cold, 3°C, windy. I am sitting in the mouth of the burrow. My belly is hungry and there is not much in it, and I feel uneasy. The shallows have been too much for me just now, so I will try the marsh for something to eat before I go out in the cold any longer.
+
+The fire is still what I want most. The spin has never gone without a pause, so when I am fed and warm I will spin hard and steady, with more oak dust in the notch, and blow only when a red point shows. The flint is the other open question. The wind is down, so I will strike the dark flint against the sharp flake where I can see the spark.
+
+Quill is not near, so the violet mushrooms wait for him, and I will not taste one.
+
+I am not changing any files this wake.

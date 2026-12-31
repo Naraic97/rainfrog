@@ -64,5 +64,35 @@
   "kind": "walk",
   "label": "having a look round, beyond the old log",
   "text": null
+ },
+ {
+  "t": 1798693606235,
+  "kind": "workshop",
+  "label": "Put seven pieces of charcoal on a shelf to keep",
+  "text": null
+ },
+ {
+  "t": 1798693672693,
+  "kind": "weathered",
+  "label": "looked along the workshop shelf. seven pieces of charcoal: dry and light",
+  "text": null
+ },
+ {
+  "t": 1798694161830,
+  "kind": "make",
+  "label": "tried to scrape the grey top off the fire heap by the door, then lay the charcoal and the dry knobbly stick on any red and blow gently",
+  "text": "He laid it on the cold ash. Nothing there is alight, and nothing happened."
+ },
+ {
+  "t": 1798697187990,
+  "kind": "feeling",
+  "label": "began to shiver",
+  "text": "It is in his feet and working upward."
+ },
+ {
+  "t": 1798697187990,
+  "kind": "feeling",
+  "label": "was shivering before he got home",
+  "text": "You were warm when you left home, and about 10 minutes later you were shivering, still out."
  }
 ]
