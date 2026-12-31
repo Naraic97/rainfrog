@@ -22,6 +22,11 @@
   #islandConnection {font:12px/1.35 system-ui;color:#e4ddc9;margin:6px 3px 0}
   #islandConnection[hidden]{display:none}
   body #hud > #islandConnection:not([hidden]) {display:block!important}
+  /* A slow connection can show the landscape, but not invented current readings. */
+  html[data-island-source="connecting"] #pair, html[data-island-source="connecting"] #rings,
+  html[data-island-source="connecting"] #weatherIcon, html[data-island-source="connecting"] #readings,
+  html[data-island-source="connecting"] #bubble, html[data-island-source="connecting"] #qbubble {visibility:hidden!important}
+  html[data-island-source="connecting"] #pair {display:none}
   @media(prefers-reduced-motion:reduce){#islandStartup.revealing{transition:none}#islandStartup .ripples::after{animation:none}}
   #hud { position: fixed; left: 12px; top: 12px; pointer-events: none; max-width: 300px; box-sizing: border-box; padding: 10px 14px 12px; background: rgba(247,244,236,0.82); border: 1px solid #b9c4b8; border-radius: 12px; backdrop-filter: blur(3px); }
   .night #hud { background: rgba(35,45,71,0.78); border-color: #5b6788; }
@@ -351,7 +356,20 @@
 </div>
 <script>
 (() => {
-  const panel = document.getElementById('islandStartup');
+  // Start the data requests while the browser is still downloading the large 3D module graph.
+  const get = (url, cache='no-cache') => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    return fetch(url,{cache,signal:controller.signal}).then(r => r.ok ? r.json() : null)
+      .catch(() => null).finally(() => clearTimeout(timer));
+  };
+  const config = get('config.json');
+  window.rfArrival = {
+    config,
+    saved: get('memory/world-state.json'),
+    things: get('things.json'),
+    live: config.then(c => typeof c?.mindUrl === 'string' ? get(c.mindUrl.replace(/\/$/,'')+'/state?have=', 'no-store') : null)
+  };
   const retry = document.getElementById('islandRetry');
   retry.addEventListener('click', () => location.reload());
   setTimeout(() => {
@@ -359,7 +377,7 @@
       document.getElementById('islandStartupMessage').textContent = 'The island is taking a little longer to open.';
       retry.hidden = false;
     }
-  }, 18000);
+  }, 6000);
 })();
 </script>
 <style>html.shot body > :not(canvas):not(script) { display: none !important; } html.shot canvas { position: fixed; inset: 0; }</style>
@@ -409,7 +427,7 @@
 <aside id="journal"><div id="tabs"></div><div id="gift"></div><div id="view"></div></aside>
 <div id="qcard" title="Open Quill's page"></div>
 <script type="importmap">{ "imports": { "three": "./vendor/three.min.js" } }</script>
-<script type="module" src="world.js?v=arrival1"></script>
+<script type="module" src="world.js?v=arrival2"></script>
 <script type="module" src="ui.js?v=lookout31"></script>
 <script type="module" src="layout.js?v=20261221zzzzzzzzzzzzt"></script>
 <script src="mobile.js?v=field1" defer></script>
