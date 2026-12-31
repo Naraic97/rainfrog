@@ -4,11 +4,11 @@
    "key": "fire from friction",
    "name": "fire from friction",
    "strength": 3,
-   "why": "the spin still has no red point that holds, and it has never gone without a pause. More dust and no break is the next try.",
+   "why": "The spin has never run without a pause for breath. More oak dust and a steady drive is the next try.",
    "first": 211,
    "firstAt": "2026-12-31 03:03 UTC",
-   "last": 216,
-   "mentions": 6,
+   "last": 217,
+   "mentions": 7,
    "history": [
     [
      211,
@@ -32,6 +32,118 @@
     ],
     [
      216,
+     3
+    ],
+    [
+     217,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "flint for sparks",
+   "name": "flint for sparks",
+   "strength": 3,
+   "why": "Several tries on the white skin gave only glints. The clean glassy face is the next try.",
+   "first": 191,
+   "firstAt": "2026-12-29 18:55 UTC",
+   "last": 217,
+   "mentions": 24,
+   "history": [
+    [
+     191,
+     2
+    ],
+    [
+     192,
+     3
+    ],
+    [
+     193,
+     3
+    ],
+    [
+     194,
+     3
+    ],
+    [
+     195,
+     3
+    ],
+    [
+     196,
+     3
+    ],
+    [
+     197,
+     3
+    ],
+    [
+     198,
+     3
+    ],
+    [
+     200,
+     3
+    ],
+    [
+     201,
+     3
+    ],
+    [
+     203,
+     3
+    ],
+    [
+     204,
+     3
+    ],
+    [
+     206,
+     3
+    ],
+    [
+     207,
+     2
+    ],
+    [
+     208,
+     2
+    ],
+    [
+     209,
+     2
+    ],
+    [
+     210,
+     2
+    ],
+    [
+     211,
+     3
+    ],
+    [
+     212,
+     3
+    ],
+    [
+     213,
+     3
+    ],
+    [
+     214,
+     3
+    ],
+    [
+     215,
+     3
+    ],
+    [
+     216,
+     2
+    ],
+    [
+     217,
      3
     ]
    ]
@@ -325,118 +437,14 @@
    ]
   },
   {
-   "key": "flint for sparks",
-   "name": "flint for sparks",
-   "strength": 2,
-   "why": "five tries on the white skin have given no spark. Next I try the sharp edge on the clean glassy face.",
-   "first": 191,
-   "firstAt": "2026-12-29 18:55 UTC",
-   "last": 216,
-   "mentions": 23,
-   "history": [
-    [
-     191,
-     2
-    ],
-    [
-     192,
-     3
-    ],
-    [
-     193,
-     3
-    ],
-    [
-     194,
-     3
-    ],
-    [
-     195,
-     3
-    ],
-    [
-     196,
-     3
-    ],
-    [
-     197,
-     3
-    ],
-    [
-     198,
-     3
-    ],
-    [
-     200,
-     3
-    ],
-    [
-     201,
-     3
-    ],
-    [
-     203,
-     3
-    ],
-    [
-     204,
-     3
-    ],
-    [
-     206,
-     3
-    ],
-    [
-     207,
-     2
-    ],
-    [
-     208,
-     2
-    ],
-    [
-     209,
-     2
-    ],
-    [
-     210,
-     2
-    ],
-    [
-     211,
-     3
-    ],
-    [
-     212,
-     3
-    ],
-    [
-     213,
-     3
-    ],
-    [
-     214,
-     3
-    ],
-    [
-     215,
-     3
-    ],
-    [
-     216,
-     2
-    ]
-   ]
-  },
-  {
    "key": "warmth",
    "name": "Warmth",
    "strength": 2,
-   "why": "the cold comes up from the wet fur and the damp floor, and a flame that holds would keep it off.",
+   "why": "A flame that holds would keep the damp floor and the wet fur from taking my warmth.",
    "first": 184,
    "firstAt": "2026-12-29 04:50 UTC",
-   "last": 216,
-   "mentions": 29,
+   "last": 217,
+   "mentions": 30,
    "history": [
     [
      184,
@@ -553,6 +561,10 @@
     [
      216,
      2
+    ],
+    [
+     217,
+     2
     ]
    ]
   },
@@ -560,11 +572,11 @@
    "key": "quill and company",
    "name": "Quill and company",
    "strength": 2,
-   "why": "I miss him. He knows which mushrooms are safe, and I will ask when he is near.",
+   "why": "He knows which violet mushrooms are safe, and I want to ask him when he is near.",
    "first": 201,
    "firstAt": "2026-12-30 08:59 UTC",
-   "last": 216,
-   "mentions": 16,
+   "last": 217,
+   "mentions": 17,
    "history": [
     [
      201,
@@ -629,6 +641,10 @@
     [
      216,
      2
+    ],
+    [
+     217,
+     2
     ]
    ]
   },
@@ -639,13 +655,9 @@
    "why": "I want to know how they find food in the dark.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 216,
-   "mentions": 139,
+   "last": 217,
+   "mentions": 140,
    "history": [
-    [
-     168,
-     1
-    ],
     [
      169,
      1
@@ -801,61 +813,9 @@
     [
      216,
      2
-    ]
-   ]
-  },
-  {
-   "key": "badger in the wild wood",
-   "name": "Badger in the Wild Wood",
-   "strength": 2,
-   "why": "I want to know whether his passages run under the ground.",
-   "first": 203,
-   "firstAt": "2026-12-30 14:33 UTC",
-   "last": 215,
-   "mentions": 11,
-   "history": [
-    [
-     203,
-     3
     ],
     [
-     204,
-     3
-    ],
-    [
-     205,
-     3
-    ],
-    [
-     206,
-     2
-    ],
-    [
-     207,
-     2
-    ],
-    [
-     208,
-     2
-    ],
-    [
-     210,
-     2
-    ],
-    [
-     211,
-     2
-    ],
-    [
-     212,
-     2
-    ],
-    [
-     214,
-     2
-    ],
-    [
-     215,
+     217,
      2
     ]
    ]
@@ -867,8 +827,8 @@
    "why": "I want to see the whole island from a bigger hill.",
    "first": 171,
    "firstAt": "2026-12-28 06:46 UTC",
-   "last": 215,
-   "mentions": 36,
+   "last": 217,
+   "mentions": 37,
    "history": [
     [
      171,
@@ -1013,6 +973,10 @@
     [
      215,
      2
+    ],
+    [
+     217,
+     2
     ]
    ]
   },
@@ -1023,13 +987,9 @@
    "why": "Quill is the one to ask which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 215,
-   "mentions": 81,
+   "last": 217,
+   "mentions": 82,
    "history": [
-    [
-     161,
-     2
-    ],
     [
      162,
      2
@@ -1176,6 +1136,66 @@
     ],
     [
      210,
+     2
+    ],
+    [
+     214,
+     2
+    ],
+    [
+     215,
+     2
+    ],
+    [
+     217,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "badger in the wild wood",
+   "name": "Badger in the Wild Wood",
+   "strength": 2,
+   "why": "I want to know whether his passages run under the ground.",
+   "first": 203,
+   "firstAt": "2026-12-30 14:33 UTC",
+   "last": 215,
+   "mentions": 11,
+   "history": [
+    [
+     203,
+     3
+    ],
+    [
+     204,
+     3
+    ],
+    [
+     205,
+     3
+    ],
+    [
+     206,
+     2
+    ],
+    [
+     207,
+     2
+    ],
+    [
+     208,
+     2
+    ],
+    [
+     210,
+     2
+    ],
+    [
+     211,
+     2
+    ],
+    [
+     212,
      2
     ],
     [
@@ -4089,46 +4109,14 @@
    ]
   },
   {
-   "key": "who watches the water",
-   "name": "Who watches the water",
-   "strength": 1,
-   "why": "the owl with the pale face said when a frog sits in water, one of them is watching the other.",
-   "first": 209,
-   "firstAt": "2026-12-31 01:01 UTC",
-   "last": 216,
-   "mentions": 5,
-   "history": [
-    [
-     209,
-     2
-    ],
-    [
-     211,
-     2
-    ],
-    [
-     214,
-     2
-    ],
-    [
-     215,
-     2
-    ],
-    [
-     216,
-     1
-    ]
-   ]
-  },
-  {
    "key": "croak from the reeds",
    "name": "croak from the reeds",
    "strength": 1,
-   "why": "three rattly calls came from the reeds, and I still do not know whose they were.",
+   "why": "Three rattly calls came from the reeds, and I still do not know whose they were.",
    "first": 194,
    "firstAt": "2026-12-29 22:57 UTC",
-   "last": 216,
-   "mentions": 17,
+   "last": 217,
+   "mentions": 18,
    "history": [
     [
      194,
@@ -4184,6 +4172,42 @@
     ],
     [
      210,
+     2
+    ],
+    [
+     214,
+     2
+    ],
+    [
+     215,
+     2
+    ],
+    [
+     216,
+     1
+    ],
+    [
+     217,
+     1
+    ]
+   ]
+  },
+  {
+   "key": "who watches the water",
+   "name": "Who watches the water",
+   "strength": 1,
+   "why": "the owl with the pale face said when a frog sits in water, one of them is watching the other.",
+   "first": 209,
+   "firstAt": "2026-12-31 01:01 UTC",
+   "last": 216,
+   "mentions": 5,
+   "history": [
+    [
+     209,
+     2
+    ],
+    [
+     211,
      2
     ],
     [
@@ -6361,17 +6385,17 @@
   {
    "text": "Strike the sharp flint flake's edge against the clean black glassy face of the flint lump, in the workshop, and watch for a spark.",
    "first": 208,
-   "last": 216
+   "last": 217
   },
   {
    "text": "Spin the peg in the notch without a pause, with more oak dust and the dry wood close by, and blow on any red point.",
    "first": 212,
-   "last": 216
+   "last": 217
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
    "first": 185,
-   "last": 216
+   "last": 217
   }
  ],
  "pastWants": [
