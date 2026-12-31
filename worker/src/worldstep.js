@@ -32,6 +32,7 @@ import { freeHomeSpot, lowerFirst, tick, pondStep, wildStep, gearOf, wholeLesson
 import { weatherAll } from './weathering.js';
 import { waterStep } from './water.js';
 import { fireStep, stormStep } from './fire.js';
+import { hearthStep } from './hearthwatch.js';
 import { warmthStep } from './warmth.js';
 import { clayStep } from './claywear.js';
 import { rememberKnot } from './carry.js';
@@ -153,7 +154,7 @@ export const SYSTEMS = [
   ['hands', (sim, m, now) => handsStep(sim, m, now)],
   ['trees', (sim, m, now) => growStep(m, now)],
   ['storm', (sim, m, now, o) => stormStep(sim, m, now, TREES, o.rnd)],
-  ['fire', (sim, m, now, o) => fireStep(sim, m, now, o.rnd)],
+  ['fire', (sim, m, now, o) => hearthStep(sim, fireStep(sim, m, now, o.rnd), now)],
   ['what his wood has done', (sim, m, now) => ({ sim, m: woods.seeStep(sim, m, now) })],
   ['pine cones', (sim, m, now) => coneStep(m, now)],
   ['dead leaves', (sim, m, now) => leafStep(sim, m, now)],

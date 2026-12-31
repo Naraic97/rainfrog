@@ -1821,7 +1821,7 @@ export function pose(state, now) {
     ...base,
     x: seg.at.x, z: seg.at.z, yaw,
     ...(seg.use === 'stay' ? { stay: seg.what } : {}),
-    mode: seg.use === 'stay' ? { pack: 'tinker', bed: 'tinker', fiddle: 'tinker', door: 'look', watchin: 'look', think: 'think' }[seg.what] || 'sit' : seg.use === 'work' && seg.act ? (seg.act === 'make' ? 'sit' : 'place') : modes[seg.use] || 'sit',
+    mode: seg.use === 'work' && /^watchfire:/.test(seg.hold || '') ? 'sit' : seg.use === 'stay' ? { pack: 'tinker', bed: 'tinker', fiddle: 'tinker', door: 'look', watchin: 'look', think: 'think' }[seg.what] || 'sit' : seg.use === 'work' && seg.act ? (seg.act === 'make' ? 'sit' : 'place') : modes[seg.use] || 'sit',
     ...(seg.hold ? { hold: seg.hold, act: seg.act } : {}), u: Math.min(1, Math.max(0, (now - seg.start) / Math.max(1, seg.end - seg.start))),
     label: seg.use === 'stay' && seg.what === 'door' ? doorDescription(state) : seg.doing,
     text: seg.text && now - seg.start < (seg.use === 'say' ? seg.end - seg.start : 9000) ? seg.text : null,

@@ -53,6 +53,7 @@ import * as props from './props.js';
 import * as trial from './trial.js';
 import * as weathering from './weathering.js';
 import { backShown } from './firemind.js';
+import { fireAlert, alertShown, asWatch, hearthLines } from './hearthwatch.js';
 import { hlsClip } from './hls.js';
 import * as artwork from './art.js';
 import * as signs from './signs.js';
@@ -637,6 +638,7 @@ export function shouldThink(sim, m, now, cfg) {
   if (spare && call && call.at > Math.max(last,m.lastError?.at||0) && !m.pendingTry && !(m.tryNext||[]).length) return true;
   if (spare && (gotThere(sim, m, now) || quillChanged(sim, m, now) || wantsThought(sim, m, now))) return true; // what came of a go, or what stopped one, is thought about while it is fresh
   // nothing left to do: he does not sit about until the next set time, he thinks what to do now. Spread over the day, so there are thoughts left for the evening
+  if (spare && fireAlert(sim, m, now)) return true;
   if (sayingItAgain(sim, m, now, minutesSetting(cfg.quietMax, 0, 5, 60))) return false;
   if (now < m.nextThinkAt) {
     const last = ((m.thoughts || []).at(-1) || {}).at || 0;
@@ -692,6 +694,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
     'This is a short, live moment, not a full wake. Decide your next few steps and say what you are thinking.',
     'Do not invent facts about the world beyond what you are told. Keep it small and natural. First person, plain words.',
     'Your bodily sensations and the state of your things are given afresh every thought. Older thoughts, plans and notes may no longer be true; an intention is not something that has happened. If you are comfortably fed, do not call yourself hungry just because you were before. If you are warming or drying something, you can do something else while the world goes on. Do not repeat an action that cannot help unless something has changed or you have a reason to try it again. Your body and the things you care about both matter: a real question or useful work can ease restlessness or help in the longer run, but does not make hunger or cold disappear. You can choose to rest, carry on or change your mind; you do not need all your needs met before doing something you care about.',
+    'Tell a cold fire, a bed of red embers, and existing flames apart. If you have actually seen fuel catch on a living fire, use that evidence instead of assuming every fire has to be started from nothing. Tend it only if you want to keep it burning. You may sit and observe a thing without using it; a memory or resemblance is not proof of what it can do.',
     'Before burning something you made, weigh what it does or might do, what bindings or sound pieces can be recovered by untying it, what your own experience says about the wood, and what other dry fuel is available. You may dismantle it, keep it, or deliberately use it up if the warmth matters more. Do not invent qualities you have not observed.',
     'If the same trouble keeps returning, weigh what may happen if you leave it as it is against the effort and risks of changing its cause. Even a small step, or asking for help, may be worth the effort before you are perfectly comfortable. If something has changed since a failed attempt, take that into account without assuming it will work. Choose for yourself.',
     'You learn by trying small things as well as by reading. If you hold what you need, you can try it and see what happens. A small try that goes wrong costs little, and it teaches what no page can. Reading at the cafe tells you what other people found out, and it is open to you any time. What is so here, with what you have, only your own hands can tell you.',
@@ -788,7 +791,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   for (const l of wingLines(m, now)) parts.push(l);
   for (const l of [...timber.treeLines(sim, m, now), ...woods.knownLines(sim, m, now, timber.around(m, life.pose(sim, now)))]) parts.push(l);
   part('warmth, hurts, fire, home');
-  for (const l of [...gladLines(m, now), ...injuries.hurtLines(m), ...bodyLines(m, now), ...growlLines(sim, m, now), ...nerveLines(m, now), ...warmthLines(sim, m, now), ...hat.hatLines(sim, m, now), ...clothing.lines(m), ...winter.lines(sim, m, now), ...quiet.homeLines(sim, m, now), ...fire.fireLines(sim, m, now), ...caughtLines(sim, m, now), ...clay.clayLines(m, now), ...earLines(m, now)]) parts.push(l);
+  for (const l of [...gladLines(m, now), ...injuries.hurtLines(m), ...bodyLines(m, now), ...growlLines(sim, m, now), ...nerveLines(m, now), ...warmthLines(sim, m, now), ...hat.hatLines(sim, m, now), ...clothing.lines(m), ...winter.lines(sim, m, now), ...quiet.homeLines(sim, m, now), ...fire.fireLines(sim, m, now), ...hearthLines(sim, m, now), ...caughtLines(sim, m, now), ...clay.clayLines(m, now), ...earLines(m, now)]) parts.push(l);
   { const p = life.pose(sim, now), raw = (m.creations || []).filter((c) => clay.isRaw(c) && c.clayLook && Math.hypot(c.x - p.x, c.z - p.z) < 3.6).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)).slice(0, 4); if (raw.length && !p.sleeping) parts.push(`Clay things of yours close by: ${raw.map((c) => `[${c.id}] ${c.name}: ${c.clayLook}${c.cover ? `, with ${c.cover.name} over it` : ''}`).join('; ')}.`); }
   for (const l of fungi.fungiLines(m, now)) parts.push(l);
   for (const l of boughs.boughLines(m, now)) parts.push(l);
@@ -2155,13 +2158,13 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   const maxSteps = sim.abilities.includes('longer_plans') ? 8 : 5;
   let r = readReply(res.text, maxSteps);
   if (r.thought && !((sim.act || {}).segs || []).some((g) => ['cafe', 'nook'].includes(g.use) && now >= g.start && now < g.end)) r.thought = readLater(r.thought);
-  if (r.thought && !mind.isEmptyAnswer(r.thought)) m = thoughtAgain(interruptedShown(m, interrupted, now), now);
+  if (r.thought && !mind.isEmptyAnswer(r.thought)) m = alertShown(sim, thoughtAgain(interruptedShown(m, interrupted, now), now), now);
   Object.assign(r, quiet.handwork(r, m)); Object.assign(r, putAway(r, m)); ({ r, m } = hat.wearing(r, m, now)); if (!life.atSail(sim) && !['swim','soak'].includes(life.pose(sim,now).mode)) ({ r, m } = clothing.wearing(r,m,now));
   const next = { ...sim }, over = life.ashore(sim.pos);
   m = feelFor(m, r.dear);
   if (life.atSail(sim)) { for (const k of ['make', 'use', 'takeApart', 'gather', 'strike', 'twist', 'try', 'draw']) r[k] = null; r.tries = []; r.puts = []; r.picks = []; } // out on the water his hands are full
   { const L = lessRadio(r.intents, m, now, !!r.reply && /\b(radio|listen\w*|station|tune)\b/i.test(r.reply)); if (L.cut) { r.intents = L.steps; r.problems.push(`PLAN: ${ENOUGH}`); } }
-  { const W = placedSteps(sim, m, r.intents, now); r.intents = withReasons(sim, W.steps, r.thought, now); r.problems.push(...W.problems); }
+  { const W = placedSteps(sim, m, r.intents, now); r.intents = withReasons(sim, asWatch(sim, m, W.steps, now), r.thought, now); r.problems.push(...W.problems); }
   if (r.intents.length) { r.intents = lookOut(sim, asLook(sim, m, noIdle(r.intents, `${r.thought || ''} ${r.reply || ''}`, sim, m, now), r.thought), `${r.thought || ''} ${r.reply || ''}`).map((s) => asFeel(sim, m, tunes.asPlay(sim, m, s, now))); next.queue = stayWarm(sim, r.intents, maxSteps); }
   if (r.play) { const b = tunes.begin(sim, m, r.play, now); if (b.problem) r.problems.push(b.problem); else { m = b.m; next.queue = [b.step, ...(next.queue || []).filter((s) => s.a !== 'play')].slice(0, 8); } }
   const read = new Set(unseen(m).map((g) => g.id));
