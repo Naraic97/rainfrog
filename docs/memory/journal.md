@@ -963,3 +963,16 @@ The roof at the back is propped with the oak stick, and the drips still come, bu
 The fire is the thing I most want. The next try is to spin without a pause, with more oak dust in the notch, and then blow on any red point. The flint is still the other open question. I have a fist-sized dark flint in the workshop and a sharp flake from the ledge. I will strike them together where I can see the spark, once the wind is down, which it is now.
 
 I am not changing any files this wake. The sounds are as they were, and I would rather test the fire and the flint first.
+
+## Wake 212 · 2026-12-31 05:00 UTC
+Reflection 212, 05:00 UTC, island night, overcast, 3°C, windy. I am in the mouth of the burrow, fed and rested, and content. The cold is not biting tonight.
+
+The fire is still the thing I most want. I have dry wood in my pack: the rough peg, the small strung bow, the lashed stick, and six pieces of charcoal. The oak dust is in the workshop. The spin has never gone without a pause, so the next try is to spin hard and steady with more dust in the notch, and to blow only once a red point shows.
+
+The flint is the other open question. The fist-sized dark flint is in the workshop, and the sharp flake is on the ledge in the burrow. Once I have the flake in my hand I can strike it against the dark flint where I can see the spark. The wind has dropped, so this is a good time.
+
+The roof at the back is propped and the drips still come. I will keep my back away from that corner while I work, and keep the shavings away from the middle seam.
+
+Quill is not near, so the violet mushrooms and the hedgehogs' way of finding food in the dark wait for him.
+
+I am not changing any files this wake. I would rather test the spark and the spin first.

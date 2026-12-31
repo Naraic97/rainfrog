@@ -4,11 +4,11 @@
    "key": "quill and company",
    "name": "Quill and company",
    "strength": 3,
-   "why": "I miss him. He would keep me warm and talking, and he knows which mushrooms are safe.",
+   "why": "I miss him. He knows which mushrooms are safe, and I will ask when he is near.",
    "first": 201,
    "firstAt": "2026-12-30 08:59 UTC",
-   "last": 211,
-   "mentions": 11,
+   "last": 212,
+   "mentions": 12,
    "history": [
     [
      201,
@@ -53,6 +53,10 @@
     [
      211,
      3
+    ],
+    [
+     212,
+     3
     ]
    ]
   },
@@ -60,11 +64,11 @@
    "key": "flint for sparks",
    "name": "flint for sparks",
    "strength": 3,
-   "why": "the dark flint is harder than my chips, and I have a flat sharp flake to strike with, so a spark is close.",
+   "why": "the dark flint is harder than my chips, and the sharp flake is ready. I want to see whether a spark comes.",
    "first": 191,
    "firstAt": "2026-12-29 18:55 UTC",
-   "last": 211,
-   "mentions": 18,
+   "last": 212,
+   "mentions": 19,
    "history": [
     [
      191,
@@ -137,6 +141,10 @@
     [
      211,
      3
+    ],
+    [
+     212,
+     3
     ]
    ]
   },
@@ -144,14 +152,18 @@
    "key": "fire from friction",
    "name": "fire from friction",
    "strength": 3,
-   "why": "the spin still has no red point that holds. It needs no pause and more dust. Laying dry fuel on a glow has held a flame for a while.",
+   "why": "the spin still has no red point that holds. It needs no pause and more dust, and I will try that next.",
    "first": 211,
    "firstAt": "2026-12-31 03:03 UTC",
-   "last": 211,
-   "mentions": 1,
+   "last": 212,
+   "mentions": 2,
    "history": [
     [
      211,
+     3
+    ],
+    [
+     212,
      3
     ]
    ]
@@ -448,16 +460,12 @@
    "key": "hedgehogs",
    "name": "hedgehogs",
    "strength": 2,
-   "why": "Quill is one. I want to know how they find food in the dark.",
+   "why": "I want to know how they find food in the dark.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 211,
-   "mentions": 135,
+   "last": 212,
+   "mentions": 136,
    "history": [
-    [
-     164,
-     1
-    ],
     [
      165,
      1
@@ -613,6 +621,170 @@
     [
      211,
      2
+    ],
+    [
+     212,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "badger in the wild wood",
+   "name": "Badger in the Wild Wood",
+   "strength": 2,
+   "why": "I want to know whether his passages run under the ground.",
+   "first": 203,
+   "firstAt": "2026-12-30 14:33 UTC",
+   "last": 212,
+   "mentions": 9,
+   "history": [
+    [
+     203,
+     3
+    ],
+    [
+     204,
+     3
+    ],
+    [
+     205,
+     3
+    ],
+    [
+     206,
+     2
+    ],
+    [
+     207,
+     2
+    ],
+    [
+     208,
+     2
+    ],
+    [
+     210,
+     2
+    ],
+    [
+     211,
+     2
+    ],
+    [
+     212,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "warmth",
+   "name": "Warmth",
+   "strength": 2,
+   "why": "the cold comes up from the wet fur and the damp floor.",
+   "first": 184,
+   "firstAt": "2026-12-29 04:50 UTC",
+   "last": 212,
+   "mentions": 25,
+   "history": [
+    [
+     184,
+     2
+    ],
+    [
+     185,
+     2
+    ],
+    [
+     186,
+     2
+    ],
+    [
+     187,
+     2
+    ],
+    [
+     188,
+     2
+    ],
+    [
+     189,
+     2
+    ],
+    [
+     190,
+     2
+    ],
+    [
+     191,
+     2
+    ],
+    [
+     192,
+     2
+    ],
+    [
+     193,
+     2
+    ],
+    [
+     194,
+     2
+    ],
+    [
+     195,
+     2
+    ],
+    [
+     196,
+     2
+    ],
+    [
+     197,
+     2
+    ],
+    [
+     198,
+     2
+    ],
+    [
+     200,
+     2
+    ],
+    [
+     201,
+     2
+    ],
+    [
+     203,
+     3
+    ],
+    [
+     204,
+     2
+    ],
+    [
+     206,
+     2
+    ],
+    [
+     207,
+     2
+    ],
+    [
+     208,
+     2
+    ],
+    [
+     209,
+     2
+    ],
+    [
+     210,
+     2
+    ],
+    [
+     212,
+     2
     ]
    ]
   },
@@ -696,50 +868,6 @@
     ],
     [
      209,
-     2
-    ],
-    [
-     210,
-     2
-    ],
-    [
-     211,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "badger in the wild wood",
-   "name": "Badger in the Wild Wood",
-   "strength": 2,
-   "why": "I want to know whether his passages run under the ground.",
-   "first": 203,
-   "firstAt": "2026-12-30 14:33 UTC",
-   "last": 211,
-   "mentions": 8,
-   "history": [
-    [
-     203,
-     3
-    ],
-    [
-     204,
-     3
-    ],
-    [
-     205,
-     3
-    ],
-    [
-     206,
-     2
-    ],
-    [
-     207,
-     2
-    ],
-    [
-     208,
      2
     ],
     [
@@ -965,114 +1093,6 @@
     [
      204,
      3
-    ],
-    [
-     206,
-     2
-    ],
-    [
-     207,
-     2
-    ],
-    [
-     208,
-     2
-    ],
-    [
-     209,
-     2
-    ],
-    [
-     210,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "warmth",
-   "name": "Warmth",
-   "strength": 2,
-   "why": "the cold comes up from the wet fur and the damp floor",
-   "first": 184,
-   "firstAt": "2026-12-29 04:50 UTC",
-   "last": 210,
-   "mentions": 24,
-   "history": [
-    [
-     184,
-     2
-    ],
-    [
-     185,
-     2
-    ],
-    [
-     186,
-     2
-    ],
-    [
-     187,
-     2
-    ],
-    [
-     188,
-     2
-    ],
-    [
-     189,
-     2
-    ],
-    [
-     190,
-     2
-    ],
-    [
-     191,
-     2
-    ],
-    [
-     192,
-     2
-    ],
-    [
-     193,
-     2
-    ],
-    [
-     194,
-     2
-    ],
-    [
-     195,
-     2
-    ],
-    [
-     196,
-     2
-    ],
-    [
-     197,
-     2
-    ],
-    [
-     198,
-     2
-    ],
-    [
-     200,
-     2
-    ],
-    [
-     201,
-     2
-    ],
-    [
-     203,
-     3
-    ],
-    [
-     204,
-     2
     ],
     [
      206,
@@ -6201,12 +6221,17 @@
   {
    "text": "Strike the dark flint against the sharp flint flake, where I can see it, to see whether a spark comes.",
    "first": 208,
-   "last": 211
+   "last": 212
+  },
+  {
+   "text": "Spin the peg in the notch without a pause, with more oak dust and the dry wood close by, and blow on any red point.",
+   "first": 212,
+   "last": 212
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
    "first": 185,
-   "last": 211
+   "last": 212
   }
  ],
  "pastWants": [
@@ -6259,11 +6284,6 @@
    "text": "Set the small strung bow down on the ledge to dry, once there is room.",
    "first": 187,
    "last": 187
-  },
-  {
-   "text": "Spin the bow on the crumbled oak dust without a pause, with a bigger pinch in the notch, and blow gently on any red point once the smoke is ",
-   "first": 183,
-   "last": 188
   },
   {
    "text": "Lay the small strung bow on the floor at the back of the burrow, out of the draught, to dry.",
