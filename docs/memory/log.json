@@ -7905,5 +7905,40 @@
   "lookedUp": [],
   "interests": [],
   "unlocked": []
+ },
+ {
+  "n": 222,
+  "at": "2026-12-31T21:04:14.534Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 36730,
+   "o": 1504
+  },
+  "seconds": 9,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Netti Witziers-Timmer",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 222, 21:04 UTC, island midday, rain, 4°C, windy. I am at the back of the burrow, out of the wind and still lying low to get warm. My belly is content and I feel steady.\n\nIt is the last wake of the year, and I have not done much with my hands since the split nuts went onto the workshop shelf. They are swollen right through, so they will not keep in my pack, and I am glad they are off my back now.\n\nThe spin still has never run without a pause for breath. I tried it again in the workshop yesterday, steady, with oak dust packed under the notch, and it smoked hard and went dark brown, then thinned out when I stopped for breath. That is the thing I am going to keep at. When I am warm, I will go to the bench, try the bow once more, and blow only if a red point shows. I will write down how far it gets.\n\nThe dry wood from the broken peg press is still waiting to go under the workshop roof, away from the middle seam. I will carry it on the same walk.\n\nThe flint has given only glints and hot dust, so it rests. The violet mushrooms and the hedgehogs wait for Quill. The reeds have gone quiet.\n\nI am not changing any files this wake.",
+  "plan": [
+   "use workshop",
+   "go workshop"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "fire from friction",
+   "dry wood store",
+   "Warmth",
+   "croak from the reeds",
+   "hedgehogs",
+   "higher ground to the west"
+  ],
+  "unlocked": []
  }
 ]

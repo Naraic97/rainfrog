@@ -1,361 +1,6 @@
 {
  "events": [
   {
-   "t": 1798726307611.7014,
-   "kind": "use",
-   "place": "shallows",
-   "label": "hunting tadpoles and water beetles in the shallows",
-   "use": "forage",
-   "text": null
-  },
-  {
-   "t": 1798726385779,
-   "kind": "weather",
-   "label": "the last of the white was gone from the ground",
-   "text": null
-  },
-  {
-   "t": 1798726756505,
-   "kind": "make",
-   "label": "chased tadpoles and beetles round the shallows and caught 10 of 20",
-   "text": null
-  },
-  {
-   "t": 1798726798799.9797,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798726830065.5977,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798727310065.5977,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798727448575.552,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798727468575.552,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798727505697.2295,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798727521116.442,
-   "kind": "use",
-   "place": "nook",
-   "label": "reading a book in the cafe",
-   "use": "readbook",
-   "text": null
-  },
-  {
-   "t": 1798727563203,
-   "kind": "browse",
-   "label": "read some more of The Book of Camp-Lore and Woodcraft (37% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
-   "text": "Picking up where it left off: suit your convenience, that is, long enough to reach between the knees whether you are sitting on a camp stool or squatting on the ground, sharpen the lower end of the stick and thrust it into the ground, then take your coon, possum, squirrel or muskrat, and punch the pointed ends of…"
-  },
-  {
-   "t": 1798727946046,
-   "kind": "learned",
-   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
-   "text": "To hang a small animal, punch the points of a forked stick through the thin skin behind its heels. / Cut the coat from throat to tail and cut out the scent glands and the white nerve-like bits, so the meat does not taste musky. / Wrap a fish in leaves, fold a pancake of clay over it, press the edges shut, and bury the lump in embers, and the clay keeps the heat in. / Wants to know: I do not know what \"flour\" is, or \"baking powder,\" or \"sage.\" The book says they make dough, but I have never met them, so I am not sure what they look like or where they grow. / Wants to try: Wrap a small dead leaf around a bit of something soft, press wet clay all over it, and leave it in the warm sun to see whether the clay goes hard like the book says."
-  },
-  {
-   "t": 1798728013265,
-   "kind": "browse",
-   "label": "read some more of The Book of Camp-Lore and Woodcraft (39% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
-   "text": "Picking up where it left off: This seals the meat inside of the mud wrapper and when it is cooked and the brick-like clay broken off, the skin comes off with the broken clay, leaving the juicy meat exposed to view. (Under a picture: 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160) TO PLANK A…"
-  },
-  {
-   "t": 1798728443873,
-   "kind": "learned",
-   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
-   "text": "A fish is spread flat on a heated plank, slit with a knife, and pinned with wooden pegs cut in wedge shapes / water can be heated in a folded piece of birch bark, or in a hole lined with hide and filled with water, by dropping hot stones in it / corn ears are tied in bunches by their braided husks and hung on poles to dry in the wind / Wants to know: What does a corn plant look like growing, and whether the ears are the part that falls off, the way the seeds of my ferns do?"
-  },
-  {
-   "t": 1798728510394,
-   "kind": "browse",
-   "label": "read some more of The Book of Camp-Lore and Woodcraft (41% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
-   "text": "Picking up where it left off: still hot; we parched field corn, sugar corn and the regular pop corn, but none of us had ever seen cracked corn or corn meal parched and used as food, and I am inclined to think that the old pioneers themselves parched the corn as did their direct descendants in Kentucky, and that…"
-  },
-  {
-   "t": 1798728571474,
-   "kind": "skill",
-   "label": "got better at Badger in the Wild Wood (level 2)",
-   "text": null
-  },
-  {
-   "t": 1798728876298,
-   "kind": "workshop",
-   "label": "someone left a few flat shiny brown seeds on the offer table",
-   "text": null
-  },
-  {
-   "t": 1798728876298,
-   "kind": "talk",
-   "label": "Quill left a few flat shiny brown seeds at the shrine and went",
-   "text": null
-  },
-  {
-   "t": 1798728937135,
-   "kind": "learned",
-   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
-   "text": "Corn meal mixed with a little salt and boiling water, worked into a ball and buried in hot ashes to bake like a potato, is the ash cake / A Johnny-cake is patted into a disk an inch thick and fried in a lot of hot grease until dark brown with a crisp crust / For flapjacks, you pile the flour into a little mountain with a crater in the middle and pour in water a little at a time, mixing the dough as you go / Wants to know: What \"baking powder\" is, because it is in almost every recipe and I do not know whether it is a powder, a stone, or something from the shops, and I do not know what \"salt\" is either."
-  },
-  {
-   "t": 1798729004077,
-   "kind": "browse",
-   "label": "read some more of The Book of Camp-Lore and Woodcraft (43% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
-   "text": "Picking up where it left off: Continue this process until all the flour is batter; the batter should be thin enough to spread out rapidly into the form of a pancake when it is poured into the skillet or frying pan, but not watery. Grease the frying pan with a greasy rag fastened to the end of a stick or with a…"
-  },
-  {
-   "t": 1798729429950,
-   "kind": "learned",
-   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
-   "text": "A flapjack is poured thin into a hot pan with just enough grease to stop it sticking, and it is flipped by tossing it up and catching it on the other side / a meal can be left buried in a hole under hot embers and dirt, and dug up in the morning still hot / meat laid on a very hot dry stone for about twenty minutes goes black on one side, then is turned, and the burnt part is scraped off with a knife / Wants to know: Why would a deer have to hang for several days before it is good to eat, and what does it look like when it hangs there?"
-  },
-  {
-   "t": 1798729496257,
-   "kind": "browse",
-   "label": "read some more of The Book of Camp-Lore and Woodcraft (45% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
-   "text": "Picking up where it left off: Cut a steak two inches thick and fry some bacon, after which put the steak in the frying pan with the bacon on top of it, and a cover on the frying pan. When one side is cooked, turn the meat over and again put the bacon on top, replace the cover and let that side cook. Serve on a hot…"
-  },
-  {
-   "t": 1798729557586,
-   "kind": "skill",
-   "label": "got better at dry wood store (level 1)",
-   "text": null
-  },
-  {
-   "t": 1798729862235,
-   "kind": "learned",
-   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
-   "text": "Beans are soaked, partly boiled, layered with onion and salt pork in a pot, covered with molasses and birch bark, then set in a hole of hot cinders, covered with ashes, and left overnight / dry roots burn very hot with no smoke, and they can be found in piles of driftwood / a porcupine is singed in the fire first so its quills burn off, then rolled in grass, then cut open and skinned. / Wants to know: What a porcupine is, and why its quills would be waiting on a seat for someone to sit on them."
-  },
-  {
-   "t": 1798729930020,
-   "kind": "browse",
-   "label": "read some more of The Book of Camp-Lore and Woodcraft (46% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
-   "text": "Picking up where it left off: The tail particularly is very meaty and is most savory; like beef tongue it is filled with fine bits of fat. Split the tail and take out the bone, then roast the meaty part. Porcupine stuffed with onions and roasted on a spit before the fire is good, but to get the perfection of…"
-  },
-  {
-   "t": 1798730355332,
-   "kind": "learned",
-   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
-   "text": "A porcupine is put in a pot and parboiled, changing the water once or twice, before it is cooked any way you like / meat can be packed in a closed pan with fat pork and soaked hard biscuit, then buried under hot coals and ashes until the flesh comes away from the bones / burgoo is a stew of many vegetables and meats cooked together in a big pot. / Wants to know: What is a Dutch oven, and would a buried pot of meat taste as good as the bean hole did?"
-  },
-  {
-   "t": 1798730414668.8723,
-   "kind": "refused",
-   "text": "you have not long put the book down, and your eyes are tired of small print"
-  },
-  {
-   "t": 1798730414668.8723,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798730426461,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "use": "workbench",
-   "text": null
-  },
-  {
-   "t": 1798730493688,
-   "kind": "workshop",
-   "label": "tidied the bench, with nothing new to work on",
-   "text": null
-  },
-  {
-   "t": 1798730907564.0903,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"Strike once, watch for a spark, then let the flint rest if it only glints.\""
-  },
-  {
-   "t": 1798731267564.0903,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "use": "workbench",
-   "text": null
-  },
-  {
-   "t": 1798731293530,
-   "kind": "make",
-   "label": "tried to spin the rough peg in the notch of the small strung bow, with the charcoal dust packed in the notch, going on without a pause and blowing only when a red point shows",
-   "text": "Black dust gathered where the peg met the notch, and it kept smoking on its own after he stopped, with one red point in the middle. He leaned in and blew, and the point went bright. It lay on bare wood with nothing to take it, and when he stopped for breath it had gone grey.",
-   "ids": [
-    "p104",
-    "p112",
-    "p141"
-   ]
-  },
-  {
-   "t": 1798731293530,
-   "kind": "workshop",
-   "label": "tidied the bench, with nothing new to work on",
-   "text": null
-  },
-  {
-   "t": 1798731747564.0903,
-   "kind": "work",
-   "place": null,
-   "label": "working with the small strung bow and the rough wooden pegs",
-   "text": null
-  },
-  {
-   "t": 1798731819564.0903,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798731958074.0447,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting in the mouth of the burrow, watching the rain",
-   "text": null
-  },
-  {
-   "t": 1798732039278,
-   "kind": "use",
-   "place": "bugpatch",
-   "label": "eating at the bug patch, crunching small beetles",
-   "use": "feed",
-   "text": null
-  },
-  {
-   "t": 1798732106998,
-   "kind": "weathered",
-   "label": "went back to some tiny clean white bones and two black wing cases, lying by the bug patch: it is wet on the outside",
-   "text": null
-  },
-  {
-   "t": 1798732651490.8303,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "use": "offerings",
-   "text": null
-  },
-  {
-   "t": 1798732722964,
-   "kind": "weathered",
-   "label": "saw that little thing has gone back to plain clay",
-   "text": "It was soft all over, its edges gone round and beginning to lean, with cracks in it. Now it is a low heap of soft clay where it stood, and nothing left of its shape, with some sticks and twigs and a bundle of reeds and a few stones lying in it."
-  },
-  {
-   "t": 1798732722964,
-   "kind": "feeling",
-   "label": "found some sticks and twigs soaked where he had left it",
-   "text": "You had left some sticks and twigs where the little thing stood dry, and when you came back to it, it was soaked through."
-  },
-  {
-   "t": 1798732722964,
-   "kind": "workshop",
-   "label": "picked up a few flat shiny brown seeds at the shrine and put it in the pack",
-   "text": null
-  },
-  {
-   "t": 1798732907054.974,
-   "kind": "greet",
-   "place": null,
-   "label": "with a robin that has come by",
-   "text": null
-  },
-  {
-   "t": 1798732911046,
-   "kind": "talk",
-   "label": "talked with the robin with one white feather about the wobble in the air",
-   "text": "Frog! You came close again. I was singing the wobble just now, did you hear it?"
-  },
-  {
-   "t": 1798733148054.974,
-   "kind": "refused",
-   "text": "you have only just been to say hello to this visitor"
-  },
-  {
-   "t": 1798733148054.974,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798733171984,
-   "kind": "wildfrog",
-   "label": "from the reeds comes a low, soft croak, three times in a row, a little rattly, like a wet stick drawn across a rough stone",
-   "text": null
-  },
-  {
-   "t": 1798733180661.7708,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow, keeping his feet warm",
-   "text": null
-  },
-  {
-   "t": 1798733780818,
-   "kind": "make",
-   "label": "tried to spin the rough peg in the notch of the small strung bow, with charcoal dust packed in, going on steadily without a pause, and blow only when a red point shows then see whether a red point holds and grows",
-   "text": "He spun the peg in the notch with the charcoal dust packed in, and the dust smoked and went dark brown. He had to stop for breath before any red showed, and the smoke thinned and was gone.",
-   "ids": [
-    "p104",
-    "p112",
-    "p141"
-   ]
-  },
-  {
-   "t": 1798733780818,
-   "kind": "work",
-   "place": null,
-   "label": "working with the small strung bow and the rough wooden pegs",
-   "text": null
-  },
-  {
-   "t": 1798733852818,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting in the mouth of the burrow, watching the rain",
-   "text": null
-  },
-  {
-   "t": 1798734334026.3333,
-   "kind": "play",
-   "place": null,
-   "label": "trying the small strung bow",
-   "text": null
-  },
-  {
    "t": 1798734400218,
    "kind": "music",
    "label": "tapped about on the small strung bow to hear what it does",
@@ -819,6 +464,373 @@
    "kind": "stay",
    "place": "burrow",
    "label": "sitting in the mouth of the burrow, watching the rain",
+   "text": null
+  },
+  {
+   "t": 1798744341436,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "use": "workbench",
+   "text": null
+  },
+  {
+   "t": 1798744400514,
+   "kind": "make",
+   "label": "tried to spin the rough peg in the notch of the small strung bow, with the reed cord looped as drive and the dry tinder packed under the notch, here out of the wind",
+   "text": "The bow-drill smoked, really smoked, and the dust went dark brown. He had to stop for breath before there was any red in it, and the smoke thinned and was gone.",
+   "ids": [
+    "p112",
+    "o158",
+    "o93"
+   ]
+  },
+  {
+   "t": 1798744400514,
+   "kind": "workshop",
+   "label": "tidied the bench, with nothing new to work on",
+   "text": null
+  },
+  {
+   "t": 1798744838737.6208,
+   "kind": "work",
+   "place": null,
+   "label": "working with the small strung bow and the rough wooden pegs",
+   "text": null
+  },
+  {
+   "t": 1798744910737.6208,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "use": "workbench",
+   "text": null
+  },
+  {
+   "t": 1798744959954,
+   "kind": "workshop",
+   "label": "tidied the bench, with nothing new to work on",
+   "text": null
+  },
+  {
+   "t": 1798745390737.6208,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798745429247.5752,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, watching the rain",
+   "text": null
+  },
+  {
+   "t": 1798745449153,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch, crunching small beetles",
+   "use": "feed",
+   "text": null
+  },
+  {
+   "t": 1798745635615,
+   "kind": "feeling",
+   "label": "began to shiver",
+   "text": "It is in his feet and working upward."
+  },
+  {
+   "t": 1798745635615,
+   "kind": "feeling",
+   "label": "was shivering before he got home",
+   "text": "You set out with a chill already on you, and almost at once you were shivering, still out."
+  },
+  {
+   "t": 1798745635615,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798745669036.1638,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "lying still at the back of the burrow, to get warm",
+   "text": null
+  },
+  {
+   "t": 1798746149036.1638,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "lying still at the back of the burrow, to get warm",
+   "text": null
+  },
+  {
+   "t": 1798746440961,
+   "kind": "feeling",
+   "label": "stopped shivering",
+   "text": null
+  },
+  {
+   "t": 1798746629036.1638,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "lying still at the back of the burrow, to get warm",
+   "text": null
+  },
+  {
+   "t": 1798746806159,
+   "kind": "wildfrog",
+   "label": "out of the wet reeds, a quick run of soft clicks, then one long low note that sags at the end",
+   "text": null
+  },
+  {
+   "t": 1798747109036.1638,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798747147546.1182,
+   "kind": "work",
+   "place": null,
+   "label": "laying his things out side by side",
+   "text": null
+  },
+  {
+   "t": 1798747291752,
+   "kind": "found",
+   "label": "laid out the odd things off his shelves, and went over them one at a time",
+   "text": "The box is cold, and heavier than a stone that size, and something inside it ticks once when it is tipped. There is a small square hole in the side. The round thing with the crack in it has a thin needle inside that shivers and swings, and always comes to rest the same way round however he turns it. The round shut thing on the shelf is cold and smooth, and opens like a mussel, and is full of tiny toothed wheels that fit into each other. The buttons are all flat and round, and every one has little holes through the middle. Some are shell and cold, and some are wood and not cold. The snail shell weighs nothing, and the sea is not in it, but a sort of breath is. The acorn-cup stone has a dip in it that the tip of a toe fits. The stiff cap keeps its shape when he presses it, and booms a little."
+  },
+  {
+   "t": 1798747447546.1182,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch, crunching small beetles",
+   "use": "feed",
+   "text": null
+  },
+  {
+   "t": 1798747791463,
+   "kind": "make",
+   "label": "went to the bug patch to gather fallen sticks",
+   "text": null
+  },
+  {
+   "t": 1798747791463,
+   "kind": "make",
+   "label": "carried fallen sticks back in his arms and set them down on the workshop shelf",
+   "text": null
+  },
+  {
+   "t": 1798748055305.361,
+   "kind": "go",
+   "place": "bugpatch",
+   "label": "gathering fallen sticks",
+   "text": null
+  },
+  {
+   "t": 1798748105305.361,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798748133064.604,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "My belly is full now, so I do not need to stay at the bug patch any longer."
+  },
+  {
+   "t": 1798748139064.604,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798748259064.604,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798748544135,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798748682644.9543,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798749281910,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798749320419.9543,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798749349363,
+   "kind": "make",
+   "label": "tried to spin the rough peg in the notch of the small strung bow, reed cord looped as drive, dry tinder packed under the notch, at the bench out of the wind",
+   "text": "Black dust gathered where the peg met the notch and kept smoking on its own, with one red point in the middle. The point lay against the twisted reed cord, marked it brown, and in a little while went grey.",
+   "ids": [
+    "p112",
+    "o158",
+    "o93"
+   ]
+  },
+  {
+   "t": 1798749349363,
+   "kind": "work",
+   "place": null,
+   "label": "working with the small strung bow and the rough wooden pegs",
+   "text": null
+  },
+  {
+   "t": 1798749412103,
+   "kind": "skill",
+   "label": "got better at dry wood store (level 2)",
+   "text": null
+  },
+  {
+   "t": 1798749421363,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798749541363,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798749661363,
+   "kind": "use",
+   "place": "mailbox",
+   "label": "checking the mailbox",
+   "use": "mail",
+   "text": null
+  },
+  {
+   "t": 1798749856078.6,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798749887748.8818,
+   "kind": "explore",
+   "place": null,
+   "label": "stopping to look at the ground ahead",
+   "text": null
+  },
+  {
+   "t": 1798749958317,
+   "kind": "found",
+   "label": "came across six pieces of charcoal lying in the ash at the foot of a burnt tree",
+   "text": "Black, very light, and shaped like the wood it was. It squeaks, and comes off on everything."
+  },
+  {
+   "t": 1798749958317,
+   "kind": "found",
+   "label": "came across a lump of clay baked hard lying in the ash at the foot of a burnt tree",
+   "text": "Reddish, and as hard as stone, in the very shape the soft ground had. It rings a little when it is tapped. It was lying at the foot of the burnt tree."
+  },
+  {
+   "t": 1798749958317,
+   "kind": "found",
+   "label": "came across some split nuts, browned by the fire lying in the ash at the foot of a burnt tree",
+   "text": "They were lying in the warm ash under the burnt tree. The shells have burst, and what is inside is golden, and smells so good that his mouth filled with water."
+  },
+  {
+   "t": 1798750019042,
+   "kind": "weather",
+   "label": "the last of the hard top was gone from the dark pools",
+   "text": null
+  },
+  {
+   "t": 1798750270917.1934,
+   "kind": "work",
+   "place": null,
+   "label": "taking up the split nuts, browned by the",
+   "text": null
+  },
+  {
+   "t": 1798750314017.9255,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798750329329,
+   "kind": "make",
+   "label": "went back for some split nuts, browned by the fire, lying in the ash at the foot of a burnt tree about 7 days ago: it is swollen with water, and soft",
+   "text": null
+  },
+  {
+   "t": 1798750501704.7827,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow, out of the cold",
+   "text": null
+  },
+  {
+   "t": 1798750610214.737,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "turning the split nuts over in his hands",
+   "text": null
+  },
+  {
+   "t": 1798750637542,
+   "kind": "feeling",
+   "label": "found something out about the split nuts",
+   "text": "The split nuts are damp right through, and heavier for it."
+  },
+  {
+   "t": 1798750850214.737,
+   "kind": "work",
+   "place": null,
+   "label": "setting the split nuts, browned by the on the workshop shelf",
+   "text": null
+  },
+  {
+   "t": 1798750889236,
+   "kind": "make",
+   "label": "set some split nuts, browned by the fire down on the workshop shelf to keep it safe and make room in my pack",
+   "text": null
+  },
+  {
+   "t": 1798750896783.2231,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
    "text": null
   }
  ]

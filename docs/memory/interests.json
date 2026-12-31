@@ -4,11 +4,11 @@
    "key": "fire from friction",
    "name": "fire from friction",
    "strength": 3,
-   "why": "The spin still stops for breath. A steady drive with more oak dust is the next try, and I will keep to it.",
+   "why": "The spin still stops for breath. A steady drive with more oak dust is the next try.",
    "first": 211,
    "firstAt": "2026-12-31 03:03 UTC",
-   "last": 220,
-   "mentions": 10,
+   "last": 222,
+   "mentions": 11,
    "history": [
     [
      211,
@@ -48,6 +48,10 @@
     ],
     [
      220,
+     3
+    ],
+    [
+     222,
      3
     ]
    ]
@@ -341,106 +345,14 @@
    ]
   },
   {
-   "key": "quill and company",
-   "name": "Quill and company",
-   "strength": 2,
-   "why": "He knows which violet mushrooms are safe, and I want to ask him when he is near.",
-   "first": 201,
-   "firstAt": "2026-12-30 08:59 UTC",
-   "last": 220,
-   "mentions": 20,
-   "history": [
-    [
-     201,
-     3
-    ],
-    [
-     203,
-     3
-    ],
-    [
-     204,
-     3
-    ],
-    [
-     205,
-     3
-    ],
-    [
-     205,
-     3
-    ],
-    [
-     206,
-     3
-    ],
-    [
-     207,
-     3
-    ],
-    [
-     208,
-     3
-    ],
-    [
-     209,
-     3
-    ],
-    [
-     210,
-     3
-    ],
-    [
-     211,
-     3
-    ],
-    [
-     212,
-     3
-    ],
-    [
-     213,
-     2
-    ],
-    [
-     214,
-     2
-    ],
-    [
-     215,
-     2
-    ],
-    [
-     216,
-     2
-    ],
-    [
-     217,
-     2
-    ],
-    [
-     218,
-     2
-    ],
-    [
-     219,
-     2
-    ],
-    [
-     220,
-     2
-    ]
-   ]
-  },
-  {
    "key": "dry wood store",
    "name": "dry wood store",
    "strength": 2,
-   "why": "Pieces from the broken peg press, kept under the workshop roof for a cold day.",
+   "why": "Pieces from the broken peg press, to be kept under the workshop roof for a cold day.",
    "first": 218,
    "firstAt": "2026-12-31 14:45 UTC",
-   "last": 220,
-   "mentions": 3,
+   "last": 222,
+   "mentions": 4,
    "history": [
     [
      218,
@@ -452,6 +364,10 @@
     ],
     [
      220,
+     2
+    ],
+    [
+     222,
      2
     ]
    ]
@@ -463,8 +379,8 @@
    "why": "A flame that holds would keep the damp floor and the wet fur from taking my warmth.",
    "first": 184,
    "firstAt": "2026-12-29 04:50 UTC",
-   "last": 220,
-   "mentions": 32,
+   "last": 222,
+   "mentions": 33,
    "history": [
     [
      184,
@@ -593,6 +509,10 @@
     [
      220,
      2
+    ],
+    [
+     222,
+     2
     ]
    ]
   },
@@ -603,8 +523,8 @@
    "why": "Slow deep croaks from the reeds, and one answering the other. I want to know whose they are.",
    "first": 194,
    "firstAt": "2026-12-29 22:57 UTC",
-   "last": 220,
-   "mentions": 19,
+   "last": 222,
+   "mentions": 20,
    "history": [
     [
      194,
@@ -681,6 +601,10 @@
     [
      220,
      2
+    ],
+    [
+     222,
+     2
     ]
    ]
   },
@@ -691,13 +615,9 @@
    "why": "I want to know how they find food in the dark.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 219,
-   "mentions": 142,
+   "last": 222,
+   "mentions": 143,
    "history": [
-    [
-     171,
-     2
-    ],
     [
      172,
      2
@@ -853,6 +773,10 @@
     [
      219,
      2
+    ],
+    [
+     222,
+     2
     ]
    ]
   },
@@ -863,8 +787,8 @@
    "why": "I want to see the whole island from a bigger hill.",
    "first": 171,
    "firstAt": "2026-12-28 06:46 UTC",
-   "last": 219,
-   "mentions": 39,
+   "last": 222,
+   "mentions": 40,
    "history": [
     [
      171,
@@ -1020,6 +944,102 @@
     ],
     [
      219,
+     2
+    ],
+    [
+     222,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "quill and company",
+   "name": "Quill and company",
+   "strength": 2,
+   "why": "He knows which violet mushrooms are safe, and I want to ask him when he is near.",
+   "first": 201,
+   "firstAt": "2026-12-30 08:59 UTC",
+   "last": 220,
+   "mentions": 20,
+   "history": [
+    [
+     201,
+     3
+    ],
+    [
+     203,
+     3
+    ],
+    [
+     204,
+     3
+    ],
+    [
+     205,
+     3
+    ],
+    [
+     205,
+     3
+    ],
+    [
+     206,
+     3
+    ],
+    [
+     207,
+     3
+    ],
+    [
+     208,
+     3
+    ],
+    [
+     209,
+     3
+    ],
+    [
+     210,
+     3
+    ],
+    [
+     211,
+     3
+    ],
+    [
+     212,
+     3
+    ],
+    [
+     213,
+     2
+    ],
+    [
+     214,
+     2
+    ],
+    [
+     215,
+     2
+    ],
+    [
+     216,
+     2
+    ],
+    [
+     217,
+     2
+    ],
+    [
+     218,
+     2
+    ],
+    [
+     219,
+     2
+    ],
+    [
+     220,
      2
     ]
    ]
@@ -6497,17 +6517,17 @@
   {
    "text": "Carry the dry pieces from the broken peg press to a dry store under the workshop roof, away from the drips.",
    "first": 218,
-   "last": 220
+   "last": 222
   },
   {
    "text": "Spin the peg in the notch without a pause, with more oak dust, and blow on any red point.",
    "first": 212,
-   "last": 220
+   "last": 222
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
    "first": 185,
-   "last": 220
+   "last": 222
   }
  ],
  "pastWants": [

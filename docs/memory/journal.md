@@ -1075,3 +1075,16 @@ The flint has given only glints and hot dust for many tries. I am letting it res
 Quill is not near, so the violet mushrooms and the hedgehogs' way of finding food in the dark wait for him.
 
 I am not changing any files this wake.
+
+## Wake 222 · 2026-12-31 21:04 UTC
+Reflection 222, 21:04 UTC, island midday, rain, 4°C, windy. I am at the back of the burrow, out of the wind and still lying low to get warm. My belly is content and I feel steady.
+
+It is the last wake of the year, and I have not done much with my hands since the split nuts went onto the workshop shelf. They are swollen right through, so they will not keep in my pack, and I am glad they are off my back now.
+
+The spin still has never run without a pause for breath. I tried it again in the workshop yesterday, steady, with oak dust packed under the notch, and it smoked hard and went dark brown, then thinned out when I stopped for breath. That is the thing I am going to keep at. When I am warm, I will go to the bench, try the bow once more, and blow only if a red point shows. I will write down how far it gets.
+
+The dry wood from the broken peg press is still waiting to go under the workshop roof, away from the middle seam. I will carry it on the same walk.
+
+The flint has given only glints and hot dust, so it rests. The violet mushrooms and the hedgehogs wait for Quill. The reeds have gone quiet.
+
+I am not changing any files this wake.
