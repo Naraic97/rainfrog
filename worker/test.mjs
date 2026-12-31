@@ -2908,7 +2908,7 @@ test('Quill never gets to the blue-stained ones before he has seen them and thou
   const H = await import('./src/happenings.js'), P = await import('./src/trip.js'), L = await import('../docs/life.js'), B = await import('./src/brain.js'), W = await import('./src/weathering.js'), R = await import('./src/trial.js');
   const HR = 3600_000, dice = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
   const calm = { kind: 'clear', windKmh: 5, tempC: 9, rainMm: 0 }, gale = { kind: 'overcast', windKmh: 48, tempC: 7, rainMm: 0 };
-  const month = (w, seed, days = 20) => { const rnd = dice(seed); let t = T0, sim = L.initialState(t, 7), m = { events: [], out: [] }; const of = {}, at = []; for (let i = 0; i < days * 48; i++) { t += HR / 2; sim = L.advance(sim, t).state; const n = m.hap ? m.hap.n : 1; m = H.happenStep(sim, { ...m, weather: w }, t, rnd); if (m.hap.n > n) { const l = [...(m.lying || []), ...(m.out || [])].find((q) => q.id === `w${n}`); of[l.of] = (of[l.of] || 0) + 1; at.push(t); } } return { of, at, m, sim, t }; };
+  const month = (w, seed, days = 20) => { const rnd = dice(seed); let t = T0, sim = L.initialState(t, 7), m = { events: [], out: [] }; const of = {}, at = []; for (let i = 0; i < days * 48; i++) { t += HR / 2; sim = L.advance(sim, t).state; const n = m.hap ? m.hap.n : 1; m = H.happenStep(sim, { ...m, weather: w }, t, rnd); for (let k = n; k < m.hap.n; k++) { const l = [...(m.lying || []), ...(m.out || [])].find((q) => q.id === `w${k}`); if (H.HAPPENS.some(h => h.independent && h.id === l.of)) continue; of[l.of] = (of[l.of] || 0) + 1; at.push(t); } } return { of, at, m, sim, t }; };
   test('a nest comes down in a gale, and only once', () => { // (by itself, since a month takes long to live through)
     const nests = [12, 13, 14, 15].map((k) => month(gale, k).of.nest || 0); assert.ok(nests.every((n) => n <= 1) && nests.some((n) => n === 1), nests.join());
   });
@@ -2926,8 +2926,17 @@ test('Quill never gets to the blue-stained ones before he has seen them and thou
     const sim = L.initialState(T0, 7);
     const base = H.happenStep(sim, { events: [], out: [], weather: { tempC:28, kind:'clear' } }, T0, () => .99);
     base.hap.last.magic = T0;
+    base.hap.days = [T0 - 5 * HR, T0];
+    const dry = H.happenStep(sim, base, T0 + HR, () => .006);
+    assert.ok(dry.lying.some(l => l.of === 'poppy-bloom'));
+    assert.ok(!dry.lying.some(l => l.magic));
+    const wet = H.happenStep(sim, { ...base, weather: { kind: 'drizzle' } }, T0 + HR, () => .006);
+    assert.ok(wet.lying.some(l => l.magic));
+    assert.deepEqual(wet.hap.days, base.hap.days);
     const next = H.happenStep(sim, base, T0 + HR, () => .001);
     assert.ok(next.lying.some(l => l.magic));
+    const later = H.happenStep(sim, next, T0 + 2 * HR, () => .001);
+    assert.equal([...later.lying, ...later.out].filter(l => l.magic).length, 1);
   });
   test('nothing happens without its cause, and never more than two a day', () => {
     const c = month(calm, 11), g = month(gale, 12); for (const id of ['nest', 'branch', 'cones', 'reed', 'drift', 'ice', 'washed-flint']) assert.equal(c.of[id], undefined, id);

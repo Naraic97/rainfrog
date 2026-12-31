@@ -27,7 +27,7 @@ for (const f of clearingLayout().flowers) {
 }
 const poppies = [...patches.values()];
 export const HAPPENS = [
-  { id: 'poppy-bloom', crop: 'greypoppy', from: 'poppies', p: .005, gap: 72, life: 72, when: () => poppies.length > 0,
+  { id: 'poppy-bloom', crop: 'greypoppy', from: 'poppies', independent: true, p: .0075, gap: 72, life: 72, when: () => poppies.length > 0,
     name: 'a grey poppy with a dry seed head', note: 'One pale lilac flower among the orange poppies. A round seed head rattles on the grey stem beside it.',
     model: [S('cylinder', [.018,.64,.018], [0,.32,0], '#849c88'), S('cylinder', [.014,.46,.014], [.09,.23,0], '#849c88'),
       S('sphere', [.09,.11,.09], [.09,.48,0], '#b7b39a'), ...[0,1,2,3].map(i => S('sphere', [.16,.055,.16], [.07*Math.cos(i*1.571),.65,.07*Math.sin(i*1.571)], '#dbbde5')),
@@ -59,7 +59,7 @@ export const HAPPENS = [
   // a poppy that is not like the others. Only somebody who has taken to growing things gives it a second look, and not for a while yet
   { id: 'greypoppy', crop: 'greypoppy', at: ['hill', 'burrow', 'shrine', 'mailbox'], p: 0.03, gap: 900, life: 500, when: (c) => c.green, name: 'a tall grey stalk with a round dry head', note: 'Not from any of the orange poppies. The stalk is blue-grey and waxy, and the head is as big as his eye, with a flat ribbed lid. When it tips, tiny blue-grey seeds pour from little holes under the lid.', model: [S('cylinder', [0.035, 0.7, 0.035], [-0.12, 0.04, 0], '#8fa89a', [0, 0, 1.5708]), S('sphere', [0.22, 0.2, 0.22], [0.3, 0.1, 0], '#b7b39a'), S('cylinder', [0.19, 0.025, 0.19], [0.42, 0.1, 0], '#8c8468', [0, 0, 1.5708]), S('sphere', [0.035, 0.035, 0.035], [0.46, 0.02, 0.09], '#5f6b84'), S('sphere', [0.035, 0.035, 0.035], [0.5, 0.02, 0.03], '#5f6b84'), S('sphere', [0.035, 0.035, 0.035], [0.47, 0.02, -0.07], '#6d7892')] },
   // Rare in every season. An uncollected patch blocks another.
-  { id: 'magic', magic: true, at: ['wood', 'marsh', 'log', 'hill'], p: .003, gap: 0, life: 34, when: () => true, name: 'three blue-stained mushrooms', note: 'Thin and pale with lilac caps that end in a point. Where one has been knocked it has gone dark blue, and they seem to be a slightly different colour each time you look.', model: [...shroom(0, 0, 0.42, 0.08), ...shroom(0.16, 0.08, 0.3, -0.12), ...shroom(-0.14, 0.1, 0.34, 0.16)] },
+  { id: 'magic', magic: true, at: ['wood', 'marsh', 'log', 'hill'], independent: true, p: .005, dampP: .0075, gap: 0, life: 34, when: () => true, name: 'three blue-stained mushrooms', note: 'Thin and pale with lilac caps that end in a point. Where one has been knocked it has gone dark blue, and they seem to be a slightly different colour each time you look.', model: [...shroom(0, 0, 0.42, 0.08), ...shroom(0.16, 0.08, 0.3, -0.12), ...shroom(-0.14, 0.1, 0.34, 0.16)] },
 ];
 
 export const GREEN_FROM = Date.UTC(2027, 0, 7), GREEN_RE = /\b(plants?|seeds?|seedlings?|flowers?|grow\w*|garden\w*|leaves|herbs?|roots?|sprouts?|sow\w*|poppy|poppies)\b/i;
@@ -116,16 +116,25 @@ export function happenStep(sim, m, now, rnd = Math.random, keep = 400) {
   const wind = Number(w.windKmh) || 0, fade = Math.exp(-dt / 12), mm = { drizzle: 0.3, rain: 1.4, storm: 4, snow: 0.3 }[w.kind] || 0;
   const n = { ...s, at: now, wet: (s.wet + Math.max(mm, Number(w.rainMm) || 0) * dt) * fade, blow: wind >= 24 ? s.blow + dt : 0, sea: wind >= 26 ? s.sea + dt : Math.max(0, s.sea - dt * 0.5), frost: t <= -0.3 ? s.frost + dt : Math.max(0, s.frost - dt * 2), last: { ...s.last }, days: s.days.filter((x) => now - x < 24 * H) };
   const hour = new Date(now).getUTCHours(), c = { wind, wet: n.wet, sea: n.sea, frost: n.frost, t, month: new Date(now).getUTCMonth(), night: life.daylight(now) < 0.3, hour, quill: !!q.visiting, green: now >= GREEN_FROM && (m.interests || []).some((i) => GREEN_RE.test(i.name || '') && (i.strength || 0) >= 2) };
+  const eligible = h => h.when(c) && !(h.once && n.last[h.id]) &&
+    now - (n.last[h.id] || 0) >= (h.gap || 0) * H &&
+    !lying.some(l => l.of === h.id || (h.magic && l.magic)) &&
+    !(h.independent && out.some(o => o.wild && (o.of === h.id || (h.magic && o.magic))));
+  const damp = n.wet >= 1 || ['rain', 'drizzle', 'storm', 'mist', 'fog'].includes(w.kind);
+  function trySpawn(h) {
+      const rate = damp && h.dampP ? h.dampP : h.p;
+    if (rnd() >= 1 - Math.pow(1 - rate, dt)) return false;
+    const spot = restingPlace(h, rnd, q); if (!spot) return false;
+    const it = { id: `w${n.n}`, of: h.id, name: h.name, note: h.note, ...(h.crop ? { crop: h.crop } : {}), at: now, uses: 0, goneAt: now + h.life * H, ...(h.melts ? { melts: true } : {}), ...(h.magic ? { magic: true } : {}), model: { v: 1, parts: h.model }, ...spot };
+    n.n += 1; n.last[h.id] = now; if (!h.independent) n.days.push(now); lying = [...lying, it];
+    if (['tree', 'pine'].includes(h.from) && !p.sleeping && near(it, p) < 7) events = [...events, { t: now, kind: 'weathered', label: 'something came down out of a tree close by', text: null }].slice(-keep);
+    return true;
+  }
+  // These two rolls neither consume nor wait for ordinary discovery slots.
+  for (const h of HAPPENS) if (h.independent && eligible(h)) trySpawn(h);
   if (n.days.length < MAX_A_DAY && !(n.days.length && now - Math.max(...n.days) < SPACE_H * H)) {
-    const can = HAPPENS.filter((h) => h.when(c) && !out.some(o => o.wild && ((h.magic && o.magic) || (h.from === 'poppies' && o.of === h.id))) && !(h.once && n.last[h.id]) && now - (n.last[h.id] || 0) >= (h.gap || 0) * H && !lying.some((l) => l.of === h.id)).sort(() => rnd() - 0.5);
-    for (const h of can) {
-      if (rnd() >= 1 - Math.pow(1 - h.p, dt)) continue;
-      const spot = restingPlace(h, rnd, q); if (!spot) continue;
-      const it = { id: `w${n.n}`, of: h.id, name: h.name, note: h.note, ...(h.crop ? { crop: h.crop } : {}), at: now, uses: 0, goneAt: now + h.life * H, ...(h.melts ? { melts: true } : {}), ...(h.magic ? { magic: true } : {}), model: { v: 1, parts: h.model }, ...spot };
-      n.n += 1; n.last[h.id] = now; n.days.push(now); lying = [...lying, it];
-      if (['tree', 'pine'].includes(h.from) && !p.sleeping && near(it, p) < 7) events = [...events, { t: now, kind: 'weathered', label: 'something came down out of a tree close by', text: null }].slice(-keep);
-      break;
-    }
+    const can = HAPPENS.filter(h => !h.independent && eligible(h)).sort(() => rnd() - 0.5);
+    for (const h of can) if (trySpawn(h)) break;
   }
   return { ...m, hap: n, lying, ...(out !== m.out && (m.out || out.length) ? { out } : {}), events, ...extra };
 }
