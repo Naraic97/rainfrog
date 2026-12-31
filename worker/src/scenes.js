@@ -160,9 +160,11 @@ export function sceneEnvironment(sim, m, now) {
 }
 // Something laid on a fire that burns, or his breath on it: the fire is in the picture, and what he had goes onto it a piece at a time
 const SPINS = /\b(?:spin\w*|spun|twirl\w*|drill\w*|rub\w*)\b/i, FIRE_SAID = /\b(?:fire|embers?|flames?|coals|red)\b/i, BLOWS = /\b(?:blow\w*|breathe|fan)\b/i, COLD = /\b(?:cold ash|quite cold|nothing there is alight|hissed)\b/i, MANY = /\b(?:sticks|twigs|pieces|bits|branches|bundle|heap|shavings|curls|cones|leaves)\b/i;
+const NO_HEARTH = /\b(?:no (?:exposed )?fire|not within reach|nothing (?:glows|caught|there is alight)|cold clay|cold ash|still sealed|quite cold)\b/i;
 export function byFire(sc, says, what, items, state, actual = null) {
   // A settled charcoal feed is authoritative: do not infer its count, prop, or
   // final fire state from the judge's prose. Old replays can still be recovered.
+  if (!actual && NO_HEARTH.test(what || '')) return sc;
   const onlyCoal = (items || []).filter(isCoal), coal = actual?.coal || (FEEDS.test(says || '') && onlyCoal.length && (items || []).every(isCoal) && /\b(?:glow\w*|fire climbed|flame ran|red at the edges)\b/i.test(what || '') ? onlyCoal.reduce((a, i) => a + (saidPieces(says, bitsOf(i)) || bitsOf(i)), 0) : 0);
   if (coal && onlyCoal.length && (!actual || actual.ids.every(id=>onlyCoal.some(i=>i.id===id)))) {
     const w = onlyCoal[0], blow = BLOWS.test(says || '') ? 2 : 0, { bow, cord, up, then, smoke, red, lit, on, legs, ...rest } = sc;
@@ -173,8 +175,21 @@ export function byFire(sc, says, what, items, state, actual = null) {
   const w = l.find((i) => /\b(?:sticks?|twigs?|branch\w*|logs?|wood)\b/i.test(i.name || '')) || l[0] || null, many = !!w && MANY.test(w.name || ''), lay = !feeds ? 0 : many ? 3 : Math.min(2, l.length), one = many ? { ...oneStick(w), ...(/\b(?:stick|twig|branch|wood)/i.test(w.name) ? {} : { name: w.name }) } : w, { bow, cord, up, then, smoke, red, lit, ...rest } = sc;
   return { ...rest, act: 'feed', n: lay + (blow ? 2 : 0), work: feeds ? (many ? asWas(w) : l.find((i) => i !== w) ? asWas(l.find((i) => i !== w)) : null) : null, tool: feeds ? asWas(one) : null, hearth: { from: actual?.from || state || (/\b(?:embers?|glow\w*|red|coals)\b/i.test(s) ? 'embers' : 'flames'), to: actual?.to || (/\b(?:flames?|flared|yellow|blaz\w*|burn(?:s|ed|ing)? (?:up|bright\w*))\b/i.test(plainly(what)) ? 'flames' : 'embers'), lay, blow: blow ? 2 : 0, ...(actual?.profile ? {profile:actual.profile} : {}), ...(coal ? {coal} : {}) } };
 }
-const fireBy = (m, req) => { const e = req.sceneEnv; return e ? nearest(m, e, NEAR, true) : null; };
-export const sceneOf = (m,req,...a) => ({...(fireBy(m, req) ? byFire(justBow(sceneAs(m,req,...a)), req.intent, (a[1] || {}).what, a[0], fireBy(m, req).state, (a[1] || {}).fireFeed) : justBow(sceneAs(m,req,...a))), ...(req.sceneEnv ? {environment:req.sceneEnv} : {})});
+const fireBy = (m, req) => {
+  const e = req.sceneEnv;
+  // Old scene calls stored coordinates only. Do not treat those as a recorded
+  // indoor setting; the settled result still decides whether anything burned.
+  return e && !(e.sheltered === true && e.place === 'burrow') ? nearest(m, e, NEAR, true) : null;
+};
+export const sceneOf = (m, req, ...a) => {
+  const actual = a[1]?.fireFeed, f = fireBy(m, req), sc = justBow(sceneAs(m, req, ...a));
+  const result = actual || f ? byFire(sc, req.intent, a[1]?.what, a[0], f?.state, actual) : sc;
+  // Only add an observation when we have one. Ordinary handwork keeps its
+  // immutable environment intact, and legacy recordings retain unknown context.
+  const hearth = result.hearth ? true : NO_HEARTH.test(a[1]?.what || '') ? false : undefined;
+  const environment = req.sceneEnv && (hearth === undefined ? req.sceneEnv : { ...req.sceneEnv, hearth });
+  return { ...result, ...(environment ? { environment } : {}) };
+};
 function sceneAs(m, req, items, verdict, made = []) {
   const says = req.intent, on = standing(m, req), act0 = /^He tied\b.*\bThat was as far as he got\b/i.test(verdict.what || '') ? 'tie' : actOf(says), noStick = act0 === 'drill' && !SPUN.test(says) && !on && !(items || []).some((i) => STICKISH.test(i.name || '')), act = noStick ? 'rub' : act0, bareHands = noStick ? handsAlone(items) : null, // with no stick there is nothing to spin, and he is only rubbing
     h = bareHands || handsOf(says, items || [], on, act, !!(req.on || []).length), e = endOf(verdict.what, made);
@@ -189,4 +204,4 @@ export const thin = (tries) => { let left = KEEP; const out = []; for (const t o
 const hued = (m, o0) => { const o = single(o0); if (!o || o.model || o.color || o.art) return o; const p = (m.pack || []).find((x) => x.id === o.id && x.name === o.name), c = p && hueOf(p); return c ? { ...o, color: c } : o; };
 export const scenesPublic = (m) => (m.tries || []).filter((t) => t && t.sc).map((t) => { const spins = t.intent && SPUN.test(t.intent); const none = !spins && t.sc.act === 'drill' && !t.sc.on && ![t.sc.tool, t.sc.work].some((i) => i && STICKISH.test(i.name || '')); let sc = spins ? spun({ ...t.sc, act: 'drill' }) : none ? { ...t.sc, act: 'rub', ...handsAlone([t.sc.work, t.sc.tool].filter(Boolean)) } : t.sc; if (sc.act === 'drill' && !sc.on && !sc.bow && !sc.cord && isLine(sc.work)) sc = { ...sc, cord: sc.work, tool: asWas(spunOne(t.intent, m.pack || [])) || sc.tool, work: asWas(namedIn(m, t.intent, [sc.tool])) }; // one from before such a go was counted, that was only said to be for a fire: what came of it tells that he spun the peg, and that is what is shown
     if (!sc.legs && !sc.on && !sc.got && t.ids && meansFire(t) && /\bspun the peg in the notch\b/i.test(t.what || '')) { const by = { ...m, pack: [...(m.pack || []), ...((m.workshop || {}).items || [])] }, q = asFire(by, { ids: [], intent: t.intent }), legs = q.ids.length ? legsOf(q.intent, q.ids.map((id) => by.pack.find((i) => i.id === id)), t.what) : null; if (legs) sc = inTurn(sc, legs); }
-    if (!sc.legs && !sc.on && !sc.got && t.ids) { const legs = legsOf(t.intent, hadThen(m, t), t.what); if (legs) sc = inTurn(sc, legs); } sc = justBow(sc); if (!sc.hearth && t.ids && /\b(?:embers?|flames?|glow\w*|smoke\w*|fire (?:climbed|grew|took))\b/i.test(t.what || '')) { const f = byFire(sc, t.intent, t.what, hadThen(m, t)); if (f !== sc) sc = f.environment && f.environment.sheltered ? { ...f, environment: { ...f.environment, sheltered: false, label: `outside ${f.environment.label}` } } : f; } return { at: t.t, ...sc, ...(sc.cord ? { cord: hued(m, sc.cord) } : {}), ...(sc.work ? { work: hued(m, sc.work) } : {}), ...(sc.tool ? { tool: hued(m, sc.tool) } : {}), ...more(t.intent, t.what, sc), ...(t.intent ? { say: saysBefore(t.intent) } : {}), ...(t.what ? { after: saysAfter(t.what) } : {}), ...(sc.tool && sc.tool.name === 'a thin stick' ? { tool: oneStick(sc.tool) } : {}) }; });
+    if (!sc.legs && !sc.on && !sc.got && t.ids) { const legs = legsOf(t.intent, hadThen(m, t), t.what); if (legs) sc = inTurn(sc, legs); } sc = justBow(sc); if (!sc.hearth && t.ids && sc.environment?.hearth !== false && /\b(?:embers?|flames?|glow\w*|smoke\w*|fire (?:climbed|grew|took))\b/i.test(t.what || '')) { const f = byFire(sc,t.intent,t.what,hadThen(m,t)); if (f !== sc) sc = f.environment?.sheltered && f.environment.hearth === undefined ? { ...f, environment: { ...f.environment, sheltered: false, label: `outside ${f.environment.label}` } } : f; } return { at: t.t, ...sc, ...(sc.cord ? { cord: hued(m, sc.cord) } : {}), ...(sc.work ? { work: hued(m, sc.work) } : {}), ...(sc.tool ? { tool: hued(m, sc.tool) } : {}), ...more(t.intent, t.what, sc), ...(t.intent ? { say: saysBefore(t.intent) } : {}), ...(t.what ? { after: saysAfter(t.what) } : {}), ...(sc.tool && sc.tool.name === 'a thin stick' ? { tool: oneStick(sc.tool) } : {}) }; });

@@ -1,9 +1,9 @@
 import { snowReliefAt } from './life.js?v=20261221zzzzzzzzzzzzt';
 // Snow that has settled: white on whatever faces up out of doors, ground that rises as it gets deeper, and the marks of whoever has walked there.
 // How deep it lies and where they walked come from the always-on part (worker/src/snow.js). This is only the drawing. The frog cannot change this file.
-import { K } from './widen.js?v=20261221zzzzzzzzzzzzt';
+import { inland, lakeOut } from './widen.js?v=20261221zzzzzzzzzzzzt';
 import * as THREE from 'three';
-import { heightAt, bareHeight, inWater, streamAt, POND, MARSH_POOLS } from './terrain.js?v=20261221zzzzzzzzzzzzt';
+import { heightAt, bareHeight, inWater, streamAt, brookAt, POND, MARSH_POOLS } from './terrain.js?v=20261221zzzzzzzzzzzzt';
 import { PEAK, PLACES, HOME, CAFE, SHED, inHome, inShed, inCafe } from './life.js?v=20261221zzzzzzzzzzzzt';
 const FILLS = 0.07, clamp = (v) => Math.min(1, Math.max(0, v)), ease = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 export const RISE = 0.75; // how much of the depth is drawn as height: he sinks in up to his feet, and not out of sight
@@ -47,7 +47,8 @@ function snowy(mat, ground = false) {
 const each = (o, fn) => { if (o.isMesh) for (const m of Array.isArray(o.material) ? o.material : [o.material]) fn(m); for (const c of o.children) each(c, fn); };
 // how much of it a bit of ground gets: none in water, on the wet sand, in the earth of his home or under a floor
 export function takes(x, z) {
-  const r = Math.hypot(x, z) / K, h = bareHeight(x, z); let k = ease(-0.16, 0.0, h) * (1 - ease(23, 24.2, r)); if (Math.hypot(x - POND.x, z - POND.z) < POND.r + 0.1) k = 0;
+  const h = bareHeight(x, z); let k = ease(-0.16, 0.0, h) * ease(0.65, 2.45, inland(x,z));
+  if (x < -18) k *= ease(0,0.42,lakeOut(x,z)) * ease(0.18,0.58,brookAt(x,z).d); if (Math.hypot(x - POND.x, z - POND.z) < POND.r + 0.1) k = 0;
   k *= ease(HOME.r - 0.25, HOME.r + 0.05, Math.hypot(x - HOME.x, z - HOME.z)); if (x < 6 && z > -6) k *= ease(0.25, 0.6, streamAt(x, z).d);
   for (const p of MARSH_POOLS) k *= ease(p.r - 0.05, p.r + 0.25, Math.hypot(x - p.x, z - p.z));
   const l = CAFE.local({ x, z }), out = Math.max(Math.abs(l.x) - CAFE.hw, Math.abs(l.z) - CAFE.hd); k *= ease(0, 0.4, out); k *= ease(0.7, 1.5, Math.hypot(x - PLACES.puddle.x, z - PLACES.puddle.z) - 0.4);
@@ -55,20 +56,30 @@ export function takes(x, z) {
 }
 
 // ---------- the marks ----------
-// One flat patch for each, lying on the snow, shaded as if it were a hollow. shape 0: his foot, 1: the furrow his belly leaves, 2: Quill's foot, 3: a small light foot
+// Reuse the ground cells under each print, shaded as if it were a hollow. shape 0: his foot, 1: the furrow his belly leaves, 2: Quill's foot, 3: a small light foot
 const MAX = 3600, STRIDE = 0.4;
-function makePrints(scene) {
+function makePrints(scene, grid, here) {
+  const { width, widthSegments: cols } = grid.parameters;
+  const P = grid.attributes.position, row = cols + 1, cell = width / cols;
+  const x0 = P.getX(cols * row / 2), z0 = P.getZ(cols / 2);
+  const capacity = MAX * 6;
   const geo = new THREE.PlaneGeometry(1, 1); geo.rotateX(-Math.PI / 2); const ig = new THREE.InstancedBufferGeometry(); ig.index = geo.index; ig.attributes.position = geo.attributes.position; ig.attributes.normal = geo.attributes.normal; ig.attributes.uv = geo.attributes.uv;
-  const A = { iAt: 4, iWay: 4, iTip: 3 }, buf = {}; for (const k in A) { buf[k] = new THREE.InstancedBufferAttribute(new Float32Array(MAX * A[k]), A[k]); buf[k].setUsage(THREE.DynamicDrawUsage); ig.setAttribute(k, buf[k]); } ig.instanceCount = 0;
-  const now = { value: 0 }, mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 });
+  const A = { iAt: 4, iWay: 4, iTip: 3, iX: 4, iY: 4, iZ: 4, iCover: 4 }, buf = {}; for (const k in A) { buf[k] = new THREE.InstancedBufferAttribute(new Float32Array(capacity * A[k]), A[k]); buf[k].setUsage(THREE.DynamicDrawUsage); ig.setAttribute(k, buf[k]); } ig.instanceCount = 0;
+  const now = { value: 0 }, mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   // iAt: x, y, z and how much had fallen. iWay: which way (sin, cos), how big, which shape. iTip: how the ground tips there, and how much snow it takes
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uSnow = U; sh.uniforms.uFallen = now;
-    sh.vertexShader = 'uniform vec4 uSnow; uniform float uFallen; attribute vec4 iAt, iWay; attribute vec3 iTip; varying vec2 vP; varying float vShape, vLeft; varying vec4 vTurn;\n' + sh.vertexShader.replace('#include <begin_vertex>', `
-      vec2 sz = iWay.w > 0.5 && iWay.w < 1.5 ? vec2(0.72, 1.0) : vec2(1.0); vec2 q = position.xz * sz * iWay.z; vP = position.xz * 2.0; vShape = iWay.w;
-      vec2 at = vec2(q.x * iWay.y + q.y * iWay.x, -q.x * iWay.x + q.y * iWay.y);
-      vec3 transformed = vec3(iAt.x + at.x, iAt.y + dot(at, iTip.xy) + uSnow.y * iTip.z + 0.012, iAt.z + at.y);
-      vLeft = clamp(1.0 - (uFallen - iAt.w) / ${FILLS.toFixed(3)}, 0.0, 1.0) * iTip.z; vTurn = vec4(iWay.xy, iTip.xy);`);
+    sh.vertexShader = 'uniform vec4 uSnow; uniform float uFallen; attribute vec4 iAt, iWay, iX, iY, iZ, iCover; attribute vec3 iTip; varying vec2 vP; varying float vShape, vLeft; varying vec4 vTurn;\n' + sh.vertexShader.replace('#include <begin_vertex>', `
+      vec2 sz = iWay.w > 0.5 && iWay.w < 1.5 ? vec2(0.72, 1.0) : vec2(1.0); // PlaneGeometry uses the same diagonal and corner order as groundmesh.
+      vec4 corner = position.z < 0.0
+        ? (position.x < 0.0 ? vec4(1,0,0,0) : vec4(0,1,0,0))
+        : (position.x < 0.0 ? vec4(0,0,1,0) : vec4(0,0,0,1));
+      float cover = dot(corner, iCover);
+      vec3 transformed = vec3(dot(corner,iX), dot(corner,iY) + uSnow.y * cover, dot(corner,iZ));
+      vec2 delta = transformed.xz - iAt.xz;
+      vP = 2.0 * vec2(dot(delta, vec2(iWay.y,-iWay.x)), dot(delta,iWay.xy)) / (sz * iWay.z);
+      vShape = iWay.w;
+      vLeft = clamp(1.0 - (uFallen - iAt.w) / ${FILLS.toFixed(3)}, 0.0, 1.0) * cover; vTurn = vec4(iWay.xy, iTip.xy);`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>${NOISE}
 varying vec2 vP; varying float vShape, vLeft; varying vec4 vTurn;
 float snDip(vec2 p) { // how deep the hollow is at a spot of the patch: 1 at the bottom, a little under 0 on the rim that was pushed up round it
@@ -78,6 +89,7 @@ float snDip(vec2 p) { // how deep the hollow is at a spot of the patch: 1 at the
   else { d = length((p - vec2(0.0, -0.16)) / vec2(0.36, 0.46)); for (int i = 0; i < 3; i++) { float a = (float(i) - 1.0) * 0.5; vec2 c = vec2(sin(a), cos(a)) * 0.62; d = min(d, length((p - c) / vec2(0.1, 0.17))); } }
   return (1.0 - smoothstep(0.62, 1.0, d)) - 0.22 * smoothstep(0.9, 1.08, d) * (1.0 - smoothstep(1.08, 1.45, d));
 }`).replace('#include <color_fragment>', `#include <color_fragment>
+      if (max(abs(vP.x), abs(vP.y)) > 1.0) discard;
       float snEnd = vShape > 0.5 && vShape < 1.5 ? (1.0 - smoothstep(0.1, 1.0, abs(vP.y))) * (1.0 - smoothstep(0.6, 1.0, abs(vP.x))) * 0.8 : 1.0 - smoothstep(0.8, 1.0, length(vP));
       float snD = snDip(vP), snE = 0.05, snGx = (snDip(vP + vec2(snE, 0.0)) - snDip(vP - vec2(snE, 0.0))) / (2.0 * snE), snGz = (snDip(vP + vec2(0.0, snE)) - snDip(vP - vec2(0.0, snE))) / (2.0 * snE);
       diffuseColor.rgb = mix(vec3(0.93, 0.95, 0.98), vec3(0.6, 0.69, 0.82), clamp(snD, 0.0, 1.0) * mix(0.75, 1.0, uSnow.w)) * mix(1.0, 0.92, uSnow.z);
@@ -86,12 +98,27 @@ float snDip(vec2 p) { // how deep the hollow is at a spot of the patch: 1 at the
       { vec2 g = vec2(snGx, snGz) * 0.3; vec3 n = vec3(g.x * vTurn.y + g.y * vTurn.x - vTurn.z, 1.0, -g.x * vTurn.x + g.y * vTurn.y - vTurn.w); normal = normalize((viewMatrix * vec4(n, 0.0)).xyz); }`);
   };
   mat.customProgramCacheKey = () => 'rf-snowprints'; const mesh = new THREE.Mesh(ig, mat); mesh.frustumCulled = false; mesh.visible = false; mesh.renderOrder = 1; scene.add(mesh);
-  let n = 0;
+  let n = 0, count = 0;
   function put(x, z, yaw, size, shape, fallen) {
-    if (n >= MAX) return; const k = takes(x, z); if (k < 0.4 || inWater(x, z)) return; const s = 0.18, gx = (heightAt(x + s, z) - heightAt(x - s, z)) / (2 * s), gz = (heightAt(x, z + s) - heightAt(x, z - s)) / (2 * s);
-    buf.iAt.setXYZW(n, x, heightAt(x, z), z, fallen); buf.iWay.setXYZW(n, Math.sin(yaw), Math.cos(yaw), size, shape); buf.iTip.setXYZ(n, gx, gz, k); n += 1;
+    if (count >= MAX) return; const k = takes(x, z); if (k < 0.4 || inWater(x, z)) return; const s = 0.18, gx = (heightAt(x + s, z) - heightAt(x - s, z)) / (2 * s), gz = (heightAt(x, z + s) - heightAt(x, z - s)) / (2 * s);
+    const r = size * Math.SQRT1_2;
+    const ix = Math.max(0, Math.floor((x-r-x0)/cell)), ex = Math.min(cols-1, Math.floor((x+r-x0)/cell));
+    const iz = Math.max(0, Math.floor((z-r-z0)/cell)), ez = Math.min(cols-1, Math.floor((z+r-z0)/cell));
+    if (ix > ex || iz > ez || n + (ex-ix+1)*(ez-iz+1) > capacity) return;
+    count++;
+    for (let j=iz; j<=ez; j++) for (let i=ix; i<=ex; i++) {
+      const a = j*row+i, b = a+1, c = a+row, d = c+1;
+      buf.iX.setXYZW(n,P.getX(a),P.getX(b),P.getX(c),P.getX(d));
+      buf.iY.setXYZW(n,P.getY(a),P.getY(b),P.getY(c),P.getY(d));
+      buf.iZ.setXYZW(n,P.getZ(a),P.getZ(b),P.getZ(c),P.getZ(d));
+      buf.iCover.setXYZW(n,here[a],here[b],here[c],here[d]);
+      buf.iAt.setXYZW(n,x,0,z,fallen);
+      buf.iWay.setXYZW(n,Math.sin(yaw),Math.cos(yaw),size,shape);
+      buf.iTip.setXYZ(n,gx,gz,k);
+      n++;
+    }
   }
-  return { mesh, now, put, start() { n = 0; }, end() { ig.instanceCount = n; for (const k in buf) buf[k].needsUpdate = true; }, get n() { return n; } };
+  return { mesh, now, put, start() { count = n = 0; }, end() { ig.instanceCount = n; for (const k in buf) buf[k].needsUpdate = true; }, get n() { return count; } };
 }
 // what each of them leaves: how far apart the feet are, how big, how far to each side, and whether the belly drags
 const GAIT = { frog: { side: 0.36, size: 0.46, shape: 0, stride: STRIDE, belly: 1 }, quill: { side: 0.17, size: 0.24, shape: 2, stride: 0.27 }, toad: { side: 0.16, size: 0.2, shape: 0, stride: 0.24 }, mouse: { side: 0.05, size: 0.1, shape: 2, stride: 0.13 }, robin: { side: 0.05, size: 0.12, shape: 2, stride: 0.16 } };
@@ -117,7 +144,7 @@ export function makeSnow(scene, ground) {
     // from the always-on part
     sync(s, m, tracks) { set = s || null;
       const nextTracks=tracks ? {snowGround:{deep:s?.deep,fallen:s?.fallen,cleared:tracks.snowGround?.cleared},snowTracks:tracks.snowTracks} : null;
-      const ts=JSON.stringify(nextTracks); if(ts!==trackSig){trackSig=ts;trackState=nextTracks;for(let i=0;i<P.count;i++) here[i]=baseSnow[i]?coverAt(P.getX(i),P.getZ(i),baseSnow[i]):0;ground.geometry.attributes.snowHere.needsUpdate=true;} if (set && !known) { known = true; deep = set.deep || 0; top = set.top || 0; } // as it is when the page is opened, and after that a little at a time
+      const ts=JSON.stringify(nextTracks); if(ts!==trackSig){dirty=true;trackSig=ts;trackState=nextTracks;for(let i=0;i<P.count;i++) here[i]=baseSnow[i]?coverAt(P.getX(i),P.getZ(i),baseSnow[i]):0;ground.geometry.attributes.snowHere.needsUpdate=true;} if (set && !known) { known = true; deep = set.deep || 0; top = set.top || 0; } // as it is when the page is opened, and after that a little at a time
       if (set && (set.deep > 0.09) !== furrow) { furrow = set.deep > 0.09; dirty = true; } const k = JSON.stringify(m || null); if (k !== sig) { sig = k; marks = { m: (m && m.m) || [], q: (m && m.q) || [] }; dirty = true; } },
     // roots: whatever stands out of doors. who: [kind, x, z, on the ground or not] of everybody about
     update(t, dt, now, light, roots, who) {
@@ -126,7 +153,7 @@ export function makeSnow(scene, ground) {
       if (deep <= 0.001 && top > 0.004) { if (!ground.material.userData.high) { ground.material.userData.high = true; snowy(ground.material, true); for (const o of roots()) if (o && !(o.position.x > 45)) each(o, snowy); } }
       if (deep <= 0.001) { if (prints) { prints.mesh.visible = false; fresh = []; seen = []; } return; }
       const all = roots(); if (t - onAt > 2 || all.length !== count) { onAt = t; count = all.length; for (const o of all) if (o && !(o.position.x > 45)) each(o, snowy); snowy(ground.material, true); } // things he makes or puts down come and go
-      if (!prints) { prints = makePrints(scene); dirty = true; } prints.mesh.visible = true; prints.now.value = fallen;
+      if (!prints) { prints = makePrints(scene, ground.geometry, here); dirty = true; } prints.mesh.visible = true; prints.now.value = fallen;
       const span = seen.at(-1); if (span && now - span[1] < 4000) span[1] = now; else { seen.push([now, now]); seen = seen.slice(-30); legs.clear(); dirty = true; }
       let added = false; const f = fallen; for (const [kind, x, z, down] of who) { const out = down && !inHome({ x, z }) && !inShed({ x, z }) && !inCafe({ x, z }, 0); step(kind, x, z, f, (a) => { if (!out) return; fresh.push(a); added = true; if (!dirty) prints.put(...a); }, !out); }
       if (fresh.length > 900) { fresh = fresh.slice(-700); dirty = true; } if (prints.n > MAX - 20) dirty = true;

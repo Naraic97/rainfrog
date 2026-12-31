@@ -138,12 +138,15 @@ export function renderQuillTab(view, L, el, ago, ctx = {}) {
   // what he has really been up to: what he chose to do, and what came of it
   const rc = box('WHAT HE HAS BEEN UP TO');
   if (!(Q.did || []).length) rc.append(el('p', 'quiet', 'Nothing finished yet. What he does will be written here, with what came of it.'));
-  for (const d of (Q.did || []).slice().reverse()) { rc.append(el('p', 'k', `${ago(d.at)}, ${d.what}`)); rc.append(el('p', '', d.came)); const b = watchButton(el, d, ago); if (b) rc.append(b); }
+  if (Q.did?.length && ctx.openRows) rc.append(ctx.openRows(el,'quill-did',Q.did.slice().reverse().map(d=>({
+    key:d.at, name:d.what, side:ago(d.at), body:()=>[el('p','',d.came),watchButton(el,d,ago)].filter(Boolean)
+  })),3));
+  else for (const d of (Q.did || []).slice().reverse()) { rc.append(el('p', 'k', `${ago(d.at)}, ${d.what}`)); rc.append(el('p', '', d.came)); const b = watchButton(el, d, ago); if (b) rc.append(b); }
   if ((Q.learning || []).length) { const lr = box('WHAT HE IS LEARNING'); for (const l of Q.learning) { lr.append(el('p', '', l.say.charAt(0).toUpperCase() + l.say.slice(1))); lr.append(el('p', 'quiet', !l.n ? 'He has only noticed it so far, and has not tried.' : `Tried ${l.n === 1 ? 'once' : `${l.n} times`}, ${l.ok ? `and it came off ${l.ok === 1 ? 'once' : `${l.ok} times`}` : 'and it has not come off yet'}.${l.level === 'knows' ? ' He has the way of it now.' : ''}`)); } }
   if (voiceSupported()) {
     const vb = el('button', '', voiceOn() ? 'voices: on' : 'voices: off');
     vb.addEventListener('click', () => { setVoice(!voiceOn()); vb.textContent = voiceOn() ? 'voices: on' : 'voices: off'; });
-    rc.append(el('p', 'quiet', 'Switch voices on to hear Quill (low and gruff) and the frog (squeaky) speak aloud when they talk.'), vb);
+    rc.append(el('p', 'quiet', 'Hear their conversations aloud.'), vb);
   }
 
   const fr = box('FRIENDSHIP');
@@ -165,7 +168,10 @@ export function renderQuillTab(view, L, el, ago, ctx = {}) {
   const th = box('WHAT HE HAS BEEN THINKING');
   const thoughts = (Q.thoughts || []).slice().reverse();
   if (!thoughts.length) th.append(el('p', 'quiet', 'No thoughts yet. He has one every half hour or so.'));
-  for (const t of thoughts) th.append(el('p', 'q', `${ago(t.at)}: “${t.text}”`));
+  if (thoughts.length && ctx.openRows) th.append(ctx.openRows(el,'quill-thoughts',thoughts.map(t=>({
+    key:t.at, name:t.text.length>66?t.text.slice(0,63).trimEnd()+'…':t.text, side:ago(t.at), body:()=>[el('p','q',t.text)]
+  })),3));
+  else for (const t of thoughts) th.append(el('p', 'q', `${ago(t.at)}: “${t.text}”`));
 
   const cv = box('WHAT THEY HAVE SAID TO EACH OTHER');
   const talks = (Q.talks || []).slice().reverse();
