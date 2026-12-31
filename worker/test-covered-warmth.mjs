@@ -44,6 +44,9 @@ test('feeding the sealed mound cannot burn a peg until he deliberately exposes t
  assert.ok(result); assert.equal(result.fires[0].buried,undefined);
  assert.equal(result.fires[0].state,'flames'); assert.deepEqual(result.used,['p1']); assert.ok(result.fireFeed);
  assert.match(result.fact,/earth back/);
+ const replay=sceneOf(mind([covered]),{...req,sceneEnv:{...p,place:'open',sheltered:false}},[peg],{what:result.fact,fireFeed:result.fireFeed},[]);
+ assert.equal(replay.act,'feed'); assert.equal(replay.hearth.from,'embers'); assert.equal(replay.hearth.to,'flames');
+ assert.equal(workingOn({...mind(result.fires),tries:[{t:T,intent:req.intent,names:[peg.name],ids:['p1'],sc:replay}]},p,T).kind,'feed');
 });
 test('a covered fire action at the workshop goes to the mound rather than pretending it happened there',()=>{
  const coal={id:'p1',name:'a small piece of charcoal',char:.2,bits:1,wet:0};

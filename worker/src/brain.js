@@ -1984,6 +1984,10 @@ export function pondStep(sim, m, now) {
 // he has got to where he meant to do something and set to: he turns to it and works at it for a minute, instead of looking round and waiting first
 const WET_AT = ['stream', 'puddle', 'pond', 'shallows'];
 function atItNow(sim, m, done, p, here, now) {
+  // Keep the resolved feed visible through the live viewer's 30-second polls.
+  // This is presentation time at the actual hearth, not another fuel addition.
+  const sc = (done.tries || []).at(-1)?.sc, hearth = sc?.hearth && fire.nearest(done,here,fire.NEAR,true);
+  if (hearth && !life.inHome(here)) { const step={...atWork(here,'feeding the fire'),minutes:2.5,face:{x:hearth.x,z:hearth.z}}; return {...sim,act:null,pos:{x:here.x,z:here.z},queue:[step,...(sim.queue||[])].slice(0,8)}; }
   const seg = ((sim.act && sim.act.segs) || []).find((g) => now >= g.start && now < g.end); if (seg && seg.use === 'work') return sim; // he is at it already
   const at = life.PLACES[p.place], far = trial.targetsOf(trial.byName(m, p.req), m.creations || [], {}).find((t) => t.type === 'made' && Number.isFinite(t.x)), wet = WET_AT.includes(p.place);
   let spot = here, face = faceOfTry(m, p.req).face || (far && { x: far.x, z: far.z }) || (at ? { x: at.x, z: at.z } : null);
