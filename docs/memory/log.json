@@ -7756,5 +7756,44 @@
    "croak from the reeds"
   ],
   "unlocked": []
+ },
+ {
+  "n": 218,
+  "at": "2026-12-31T14:45:26.893Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 36663,
+   "o": 1892
+  },
+  "seconds": 10,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Coir",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 218, 14:45 UTC, island morning, raining, 5°C, windy. I am in the reading nook of the cafe, dry, fed and cheerful, with the book about camp-lore open in front of me.\n\nThe book has two ideas I can try with my hands. One is to wrap a small dead leaf round something soft, press wet clay over it, and leave it in the warm sun to see whether the clay goes hard. The other is a store of dry wood, so the fire has something to start from on a cold day. The broken peg press by the clay bed gives me the pieces for it, and they can go under a dry roof, away from the drips at the back of the burrow.\n\nThe fire is still the thing I want most. The spin has never run without a pause for breath, and that is the try I will keep. The flint has given only glints, so I will let it rest for now.\n\nI am not changing any files this wake. The clay and the wood store are jobs for my hands, and I would rather do those first.",
+  "plan": [
+   "go workshop",
+   "use workshop",
+   "go burrow",
+   "stay"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "fire from friction",
+   "baking in clay",
+   "dry wood store",
+   "flint for sparks",
+   "Quill and company",
+   "hedgehogs",
+   "Badger in the Wild Wood",
+   "higher ground to the west"
+  ],
+  "unlocked": []
  }
 ]

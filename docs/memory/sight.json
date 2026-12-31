@@ -1,28 +1,28 @@
 {
-  "at": 1798722121491,
-  "x": 8.87,
-  "z": -11.34,
-  "yaw": -0.64,
-  "near": "the pond shallows",
-  "inCafe": false,
+  "at": 1798728121466,
+  "x": -8.74,
+  "z": -6.02,
+  "yaw": 2.71,
+  "near": "the reading nook",
+  "inCafe": true,
   "views": {
-    "ahead": "A big snowy green mound sits ahead on the left, with thin green spikes along its top. A dark blue pool lies in the lower left, with a few dark shapes in the water. A brown-roofed hut with glowing windows stands on the right, and thin grey streaks of rain fall through the grey sky.",
-    "to your right": "To the right, the ground is covered in pale snow with a few smooth grey rocks. Bare brown trees and snowy green pine trees stand in the distance, and a small brown hut with a snowy roof is partly hidden among them. A tall green post with a brown top stands very close on the right edge.",
-    "behind you": "A dark green post stands close on the left edge. Snowy pine trees and a round snowy tree with a reddish trunk stand farther back. On the right, a dark blue pool holds a dark shape that looks like a fish, and the sky above is dim with falling rain.",
-    "to your left": "Dark blue water fills the front of the picture, with pale grey and silver fish swimming in it and a few dark shapes near the middle. Bare trees, green reeds, and a low brown box-like shape stand across the snowy shore in the distance. The sky is grey with rain streaks."
+    "ahead": "Almost the whole picture is dark brown wood. Shelves run across the middle, with a row of coloured book spines at the top right. The floor is tan, and a red round shape sits at the bottom edge.",
+    "to your right": "A blue cylinder stands close in front of you on the tan floor, and a tall yellow lamp with a dark pole is on the left beside a wooden shelf of books. Through the window you can see grey rain streaks, a green hill, several pine trees, and colourful flowers. A blue canopy shows at the right edge, and a string of small round lights hangs under the roof.",
+    "behind you": "You see a room with a glass roof held up by dark wooden beams. A round green bush grows in a clay pot in the middle. A low dark cabinet sits against the back wall, and a monitor rests on a wooden desk on the right beside a blue stool. Beyond the wall are a small brown hut, pine trees, and bare trees under grey sky with rain streaks.",
+    "to your left": "A small round wooden side table stands on the tan floor, with a white cup on top. Behind it a tall window shows pine trees, bare branchy trees, and a grey mountain under grey sky. A dark bookshelf with a brown book fills the right edge."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "A flat, pale grey disc lies in the middle of the snow, close to the ground. Snowy green bushes stand behind it, and a grey rock is on the left. Dark green shadows fall across the snow in the front, and small ring-shaped marks are pressed into the snow around the disc."
+      "text": "A flat grey oval stone lies on the green grass in the middle. Behind it are round green bushes, yellow flowers, and a few blue-purple flowers. A dark twiggy shape lies on the ground at the right, and a larger grey rock sits at the left edge. White tree trunks and a slope covered with brown fallen leaves stand in the background."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A thick ring with a gold-brown edge lies on the snow in the middle. Near it are a few small brown mounds, a pale wooden slatted board, and a dark grey rock with a small rock beside it. A grey stone shelter with a glowing lamp stands on the left, and a snowy hill rises behind."
+      "text": "A yellow ring lies flat on the green grass in the middle. Nearby a small cluster of grey stones sits at the bottom left, and a pale white lump lies a little behind the ring. A brown heap of logs and a row of dark sticks lie beside a grey stone block with a roof on posts at the left. Green bushes, a large grey boulder, and tall tree trunks fill the background."
     }
   ]
 }
