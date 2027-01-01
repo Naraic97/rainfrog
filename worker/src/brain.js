@@ -394,7 +394,11 @@ export function tendPlants(sim, m, now) {
     const after = plantState(n, now);
     n.cond = after;
     // he only knows how it looked when he last passed it. If it is different now, he sees that it is
-    if (c.at <= now && here && Math.hypot(here.x - c.x, here.z - c.z) < 3.6) { const look = plantLook(n, now); if (c.sawLook && c.sawLook !== look) { add(`saw that ${c.name || 'what he planted'} has changed`, 'found'); events[events.length - 1].text = `It was ${c.sawLook}. Now it is ${look}.`; sawPlant = { id: c.id, name: c.name || 'what you planted', was: c.sawLook, is: look, at: now }; } n.sawLook = look; }
+    if (c.at <= now && here && Math.hypot(here.x - c.x, here.z - c.z) < 3.6) {
+      const look = plantLook(n, now), beforeLook = c.sawLook || (c.from && crops.CROPS[c.species] ? 'bare ground where seeds were pressed in, with nothing showing' : null);
+      if (beforeLook && beforeLook !== look) { add(`saw that ${c.name || 'what he planted'} has changed`, 'found'); events[events.length - 1].text = `It was ${beforeLook}. Now it is ${look}.`; sawPlant = { id: c.id, name: c.name || 'what you planted', was: beforeLook, is: look, at: now }; }
+      n.sawLook = look; n.sawAt = now;
+    }
     if (after === 'dead' && !n.diedAt) n.diedAt = now;
     if (after !== 'dead') n.diedAt = undefined;
     if (before !== after) {
@@ -838,7 +842,10 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   part('what he sees');
   { const seen = sight.lookAround(sim, m, now); if (seen && !parts[0].includes(seen)) parts.push(seen); const pics = sight.seenText(memory.sight, now); if (pics) parts.push(pics); }
   part('things made and wished for');
-  if ((m.creations || []).length) parts.push('Things you have made: ' + m.creations.slice(-8).map((c) => `${c.kind}${c.name ? ` "${c.name}"` : ''}${drums.lookOf(c)}${shelter.progress(c)}${c.near ? ` near ${c.near}` : ''}${c.for ? ` (for: ${c.for})` : ''}${c.kind === 'plant' ? ` (when you last saw it: ${c.sawLook || plantLook(c, now)})` : ''}`).join('; '));
+  const madeThings = (m.creations || []).filter(c => c.kind !== 'plant');
+  if (madeThings.length) parts.push('Things you have made: ' + madeThings.slice(-8).map((c) => `${c.kind}${c.name ? ` "${c.name}"` : ''}${drums.lookOf(c)}${shelter.progress(c)}${c.near ? ` near ${c.near}` : ''}${c.for ? ` (for: ${c.for})` : ''}`).join('; '));
+  const plantedThings = (m.creations || []).filter(c => c.kind === 'plant' && c.at <= now).slice(-8);
+  if (plantedThings.length) parts.push('Things you planted, still in their places (not in your pack or lost): ' + plantedThings.map(c => `${c.name || 'something you planted'}${c.near ? ` near ${c.near}` : ''}: ${c.sawLook ? `when you last saw it, ${c.sawLook}` : 'you remember planting it, but have no later sighting'}`).join('; ') + '. A seed may be out of sight under the soil. You do not know how these are now unless you have actually looked at them.');
   if (m.sawPlant && now - m.sawPlant.at < 60 * 60_000) parts.push(`You passed ${m.sawPlant.name} a little while ago and it is not as it was. It was ${m.sawPlant.was}. Now it is ${m.sawPlant.is}.`);
   for (const l of wishLines(m, now)) parts.push(l);
   part('company and sounds');
@@ -2246,7 +2253,8 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
         if (placed.error) { problems.push(placed.error.replace(/^MAKE/, 'USE')); if (placed.needs) toolWish = placed.needs; }
         else {
           const stuff = seedy ? [] : stuffOf(it); // the thing in his hand is what it is made of
-          creations = [...creations, { ...placed.creation, from: it.id, ...(stuff.length ? { used: stuff } : {}), ...(!seedy && (it.woods || it.wood) ? { woods: it.woods || [it.wood] } : {}), ...(seedy ? plantedAs(it) : {}), ...(r.use.purpose ? { for: r.use.purpose } : {}) }];
+          const planted = seedy ? plantedAs(it) : {};
+          creations = [...creations, { ...placed.creation, from: it.id, ...(stuff.length ? { used: stuff } : {}), ...(!seedy && (it.woods || it.wood) ? { woods: it.woods || [it.wood] } : {}), ...planted, ...(seedy && crops.CROPS[planted.species] ? { sawLook: 'bare ground where seeds were pressed in, with nothing showing' } : {}), ...(r.use.purpose ? { for: r.use.purpose } : {}) }];
           // working a material is practice at whatever it is about (clay, wood, seeds...), the same as making something
           const shaping = !seedy && /\bclay\b/i.test(it.name) ? ' shaping' : '';
           m = practiseOn(m, makeLearners(skillsOf(sim, m, memory), seedy ? 'plant' : 'own', `${it.name} ${name} ${r.use.purpose || ''}${shaping}`), seedy ? MAKE_XP.plant : USE_XP);

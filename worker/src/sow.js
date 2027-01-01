@@ -8,7 +8,7 @@ const NOT = /\b(?:dig(?:s|ging)? (?:up|out)|take[sn]? (?:up|out)|without plantin
 const seedOf = (i) => plantable(i) && !!crops.cropOf(i);
 export function sown(item, said, x, z, near, now) {
   const species = crops.cropOf(item), rot = SODDEN.test(said) && life.rnd(4242, now, Math.round(x * 100)) < ROTS;
-  return { id: `c${now.toString(36)}s`, kind: 'plant', name: item.name, x: Math.round(x * 1000) / 1000, z: Math.round(z * 1000) / 1000, at: now, madeAt: now, watered: now, near, from: item.id, species, grown: 0, ...(rot ? { sodden: true } : {}) };
+  return { id: `c${now.toString(36)}s`, kind: 'plant', name: item.name, x: Math.round(x * 1000) / 1000, z: Math.round(z * 1000) / 1000, at: now, madeAt: now, watered: now, near, from: item.id, species, grown: 0, sawLook: 'bare ground where seeds were pressed in, with nothing showing', ...(rot ? { sodden: true } : {}) };
 }
 export function work(m, req, items, here, near, now) {
   here = life.outside(here);
