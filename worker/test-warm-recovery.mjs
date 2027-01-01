@@ -13,8 +13,8 @@ const errand = { a:'go', place:'workshop', for:'fetch the dry peg' };
 const active = life.advance({ ...sim, queue:[warmup, errand] }, now + life.MIN).state;
 
 test('recovered body is distinguished from cold and strong wind outside', () => {
-  assert.match(warmthLines(sim,m,now).join(' '), /chill has gone from your body for now/);
-  assert.doesNotMatch(warmthLines(sim,{...m,warm:35},now).join(' '), /chill has gone/);
+  assert.match(warmthLines(sim,m,now).join(' '), /feel no chill in your body now/);
+  assert.doesNotMatch(warmthLines(sim,{...m,warm:35},now).join(' '), /feel no chill/);
   const recovered = warmthStep(sim,m,now);
   assert.equal(recovered.m.coldNow,null);
   assert.ok(recovered.m.events.some(e=>e.label==='stopped shivering'));
