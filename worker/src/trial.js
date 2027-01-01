@@ -121,6 +121,34 @@ export function meantTry(m, intents, now, thought = '') {
   }
   return hit.length ? { ids: hit, intent: said.replace(/^trying\s+(?=\S)/i, ''), home: true } : null;
 }
+// A very narrow bridge for a concrete, immediate decision in THOUGHT that
+// was lost from an otherwise passive PLAN. Never turn a mere wish, deferred
+// project, or an alternative purposeful plan into a TRY. Only things already
+// in his pack are eligible: the usual judge still decides what actually happens.
+const PASSIVE_STAY = new Set(['sit', 'door', 'watchin', 'think']);
+export const passiveForHandwork = (q) => q && (q.a === 'think' && !q.text || q.a === 'stay' && PASSIVE_STAY.has(q.what) && !q.warmup && !/\b(?:wait|rest|dry|warm)\w*\s+(?:for|until|till|before|then|first)\b/i.test(q.said || '') && !deferredHandwork(q.said));
+export function thoughtTry(m, intents, now, thought) {
+  if (m.pendingTry || (m.tryNext || []).length || !(m.pack || []).length || !(intents || []).every(passiveForHandwork)) return null;
+  const sentences = String(thought || '').split(/(?<=[.!?])\s+/);
+  for (const sentence of sentences) {
+    const match = /^\s*(?:I (?:will|shall|am going to|mean to)|I['’](?:ll|m going to)|I want to)\s+(.+?)\s*[.!]?$/i.exec(sentence);
+    if (!match || !HANDS_ON.test(match[1]) || deferredHandwork(match[1]) || /\b(?:tomorrow|later|another day|when|once|until|unless|after)\b/i.test(match[1].replace(/\bonce more\b/gi, ''))) continue;
+    if (/\bif\b/i.test(match[1]) && !/\band\s+\w+\s+(?:only\s+)?if\b/i.test(match[1])) continue;
+    if (/^\s*I want to\b/i.test(sentence) && !/\b(?:now|again|once more|next|this time|right here|straight away)\b/i.test(match[1])) continue;
+    // "try" alone is not a physical action; the thought must also name a real object.
+    const req = meantTry({ ...m, out: [], workshop: null }, [{ a: 'stay', said: match[1] }], now, thought);
+    if (req && req.ids.length) {
+      if (/\b(?:drill\w*|spin\w*|twirl\w*|rotat\w*)\b/i.test(match[1])) {
+        const words = new Set(nameWords(thought));
+        // The tool may have been named in the immediately preceding sentence.
+        const bow = m.pack.find(i => /\bbow\b/i.test(i.name || '') && objectHeads(i.name).some(w => words.has(w)));
+        if (bow && !req.ids.includes(bow.id) && req.ids.length < MAX_TRY_ITEMS) req.ids.push(bow.id);
+      }
+      return req;
+    }
+  }
+  return null;
+}
 const GUESS = /^\s*(?:my )?guess\s*:\s*/i, NO_GUESS = /^(?:what (?:i|you) think\b.*|none|nothing|n\/a)?[.!]?$/i;
 export function parseTry(section) {
   const line = String(section || '').split('\n')[0];

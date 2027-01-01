@@ -1167,8 +1167,9 @@ const HALT = { every: 6, fresh: 1.5, known: 0.4, from: 18 };
 const GATHER_MS = 50_000;
 function buildAct(s, intent, cap = Infinity) {
   const t = s.t;
-  // Old queued plans may still have classified any mention of leaves as bedding work.
-  if (intent.a === 'stay' && intent.what === 'bed' && intent.said) intent = { ...intent, what: stayKind(intent.said) };
+  // Old queued plans may have classified any mention of leaves as bedding work
+  // or any mention of rain as a visit to the mouth. Reclassify their own words.
+  if (intent.a === 'stay' && ['bed', 'door'].includes(intent.what) && intent.said) intent = { ...intent, what: stayKind(intent.said) };
   if (intent.a === 'go' && (intent.place === 'cafe' || intent.place === 'nook') && cafeReady(s, intent.place)) intent = { ...intent, a: 'use' };
   // nobody walks all the way to the shrine or the mailbox and does not look at what is there
   // home, and not tired: he is in, and finds something quiet to do there
@@ -1213,6 +1214,7 @@ function buildAct(s, intent, cap = Infinity) {
     const P = stayPlan(s, intent.stay || intent.what || 'sit', !!intent.idle, !!intent.put), ms = Math.min(20, Math.max(1, intent.minutes || P.minutes)) * MIN, k = ms / (STAY_MIN * MIN); place = 'burrow'; addWalk(P.at);
     addDo({ ms, extra: { use: P.read ? 'readbook' : 'stay', what: P.what, place, doing: P.doing, ...(P.hold ? { hold: P.hold } : {}), ...(P.face ? { face: P.face } : {}), ...(intent.text ? { text: intent.text } : {}), restores: P.read ? { comfort: 12, curiosity: 26, rest: 0.7 * k } : { comfort: ((s.indoors || {}).cramped ? 4 : 10) * k, rest: (P.what === 'lie' ? 2.5 : ['sit', 'warmfeet', 'think', 'door', 'watchin'].includes(P.what) ? 0.7 : 0) * k, ...(['sit', 'lie', 'warmfeet'].includes(P.what) || intent.idle || (s.cooldowns['burrow:in'] || 0) > s.t ? {} : { curiosity: 5 * k }) }, ...(intent.idle ? {} : { cooldownKey: 'burrow:in', cooldownMs: 25 * MIN }) } });
     s.stayed = P.what;
+    if (['door', 'watchin'].includes(P.what)) s.weatherWatch = { at: s.t, kind: weatherWatchKind(s) };
   } else if (intent.a === 'use') {
     const useId = firstUse(intent.place);
     const u = useOf(intent.place, useId);
@@ -1351,7 +1353,7 @@ const STAYS = [
   ['lie', /^(?:(?:to|just|quietly|now|first)\s+)*(?:lie|lying|lay down|rest(?:ing)?|curl(?:ing)? up|settle(?: down)?|settling down)\b/i],
   ['book', /^(?:(?:to|just|quietly|now|first|and|go(?:ing)? on|carry(?:ing)? on|keep|sit(?:ting)?(?: down)?|curl(?:ing)? up|settl(?:e|ing)(?: down)?) +)*(?:with (?:my|the|a) (?:\w+ )?book\b|read(?:ing)?\b(?! about))/i],
   ['pack', /\b(?:pack|sort\w*|tidy\w*|put\w* (?:\w+ ){0,3}away|go(?:ing)? (?:over|through) (?:my|his|the) things|my things|(?:his|her) things)\b/i],
-  ['door', /\b(?:doors?|doorway|mouth|look(?:ing)? out|watch\w*|rain|snow|wind|sky|listen\w*|outside)\b/i],
+  ['door', /\b(?:doors?|doorway|mouth|look(?:ing)? out|watch(?:ing)? (?:the |this )?(?:weather|rain|snow|wind|sky|clouds?|drips?|outside)|listen(?:ing)? (?:to|for) (?:the )?(?:rain|wind|storm|thunder|drips?))\b/i],
   ['think', /\b(?:think\w*|thought|read|book|page|wonder\w*|remember\w*|turn\w* (?:it )?over|work out)\b/i],
 ];
 const AT_DOOR = /\b(?:at|in|from|by|near) (?:the |my )?(?:burrow )?(?:mouth|door(?:way)?|entrance)\b/i;
@@ -1369,6 +1371,10 @@ export function stayKind(text) {
   }
   return (STAYS.slice(2).find(([, re]) => re.test(t)) || ['sit'])[0];
 }
+// Looking at the same weather twice in quick succession is less novel, but
+// a change in the sky makes it interesting again. This is a preference, not a prohibition.
+const weatherWatchKind = (s) => { const w = weatherInfo(s.weather); return w && snowing(w) ? 'snow' : w?.kind || 'unknown'; };
+const watchedRecently = (s) => !!s.weatherWatch && s.weatherWatch.kind === weatherWatchKind(s) && s.t >= s.weatherWatch.at && s.t - s.weatherWatch.at < 30 * MIN;
 const doorSpot = () => ({ x: HOME.x - HOME.ox * 1.45, z: HOME.z - HOME.oz * 1.45 }), bedSpot = () => ({ x: HOME.x - HOME.ox * 0.95, z: HOME.z - HOME.oz * 0.95 });
 // he is sitting right in the mouth of the burrow, half out of it, and not further in
 export const inMouth = (p) => inHome(p) && (HOME.x - p.x) * HOME.ox + (HOME.z - p.z) * HOME.oz > 1.2;
@@ -1386,11 +1392,15 @@ export function stayPlan(s, what, idle = false, put = false) {
   if (what === 'turn' && !I.lap || what === 'fiddle' && !I.fiddle) what = 'sit';
   const doing = { turn: I.lap && `turning ${I.lap.name} over in his hands`, fiddle: I.fiddle && I.fiddle.doing, book: `reading ${I.book} at home in the burrow`, pack: put ? 'putting his things away in the burrow' : 'looking over what he is carrying', bed: I.bed ? `turning over ${I.bed} where he sleeps` : 'smoothing the earth where he sleeps', think: I.read ? `sitting in the burrow, thinking over what he read in ${I.read}` : 'sitting in the burrow, thinking',
     door: doorDescription(s), watchin: 'sitting sheltered in the burrow, watching the mouth from inside', warmfeet: 'sitting quietly in the burrow, keeping his feet warm', sit: !idle && (s.queue || []).some((q) => q && !['stay', 'think', 'wait'].includes(q.a)) && chill < warmTo(s) ? 'sitting in the burrow, getting warm before he goes on' : 'sitting quietly in the burrow', lie: chill < warmTo(s) ? 'lying still at the back of the burrow, to get warm' : 'lying still at the back of the burrow, resting' }[what];
-  return { what, doing, ...(what === 'turn' ? { hold: `lap:${I.lap.id}` } : what === 'fiddle' ? { hold: `fiddle:${I.fiddle.k}` } : {}), at: G ? { x: homeSpot('bed').x, z: homeSpot('bed').z } : what === 'door' ? doorSpot() : what === 'bed' ? bedSpot() : { x: HOME.x, z: HOME.z }, ...(what === 'book' ? { read: true } : {}), face: ['door', 'watchin'].includes(what) ? { x: HOME.x - HOME.ox * 8, z: HOME.z - HOME.oz * 8 } : G && ['sit', 'think', 'warmfeet'].includes(what) ? { x: G.x, z: G.z } : what === 'bed' ? homeSpot('bed') : null, minutes: what === 'book' ? 8 : idle ? 4 : put && (s.queue || []).length && chill >= CHILLED ? 3 : chill < warmTo(s) ? STAY_COLD_MIN : STAY_MIN };
+  return { what, doing, ...(what === 'turn' ? { hold: `lap:${I.lap.id}` } : what === 'fiddle' ? { hold: `fiddle:${I.fiddle.k}` } : {}), at: G ? { x: homeSpot('bed').x, z: homeSpot('bed').z } : what === 'door' ? doorSpot() : what === 'bed' ? bedSpot() : { x: HOME.x, z: HOME.z }, ...(what === 'book' ? { read: true } : {}), face: ['door', 'watchin'].includes(what) ? { x: HOME.x - HOME.ox * 8, z: HOME.z - HOME.oz * 8 } : G && ['sit', 'think', 'warmfeet'].includes(what) ? { x: G.x, z: G.z } : what === 'bed' ? homeSpot('bed') : null, minutes: what === 'book' ? 8 : ['door', 'watchin'].includes(what) && watchedRecently(s) ? 3 : idle ? 4 : put && (s.queue || []).length && chill >= CHILLED ? 3 : chill < warmTo(s) ? STAY_COLD_MIN : STAY_MIN };
 }
 // left to himself he takes one or another of them, and not the one he has just done
 export function quietChoice(s) {
-  const I = s.indoors || {}, all = ['door', 'door', 'sit', 'sit', ...((I.pack || []).length ? ['pack'] : []), ...(I.damp ? ['bed'] : []), ...(I.read ? ['think', 'think'] : []), ...(I.book ? ['book', 'book', 'book'] : []), ...(I.lap ? ['turn', 'turn', 'turn'] : []), ...(I.fiddle ? ['fiddle', 'fiddle'] : [])], cold = Number.isFinite(s.warmTo) && s.chill < s.warmTo, some = all.filter((k) => k !== s.stayed && !(cold && k === 'door')); const productive=some.filter(k=>['book','turn','fiddle','think','pack','bed'].includes(k)); const options=cold && productive.length && s.needs.rest>30 && rnd(s.seed,s.t,72)<.75 ? productive : some; return options.length ? options[Math.floor(rnd(s.seed, s.t, 71) * options.length)] : 'sit';
+  const I = s.indoors || {}, all = ['door', 'door', 'sit', 'sit', ...((I.pack || []).length ? ['pack'] : []), ...(I.damp ? ['bed'] : []), ...(I.read ? ['think', 'think'] : []), ...(I.book ? ['book', 'book', 'book'] : []), ...(I.lap ? ['turn', 'turn', 'turn'] : []), ...(I.fiddle ? ['fiddle', 'fiddle'] : [])], cold = Number.isFinite(s.warmTo) && s.chill < s.warmTo, recent = watchedRecently(s);
+  const some = all.filter((k) => k !== s.stayed && !((cold || recent) && k === 'door'));
+  const productive = some.filter(k => ['book', 'turn', 'fiddle', 'think', 'pack', 'bed'].includes(k));
+  const options = (cold || recent) && productive.length && s.needs.rest > 30 && rnd(s.seed, s.t, 72) < .75 ? productive : some;
+  return options.length ? options[Math.floor(rnd(s.seed, s.t, 71) * options.length)] : 'sit';
 }
 
 // the weather nudges where it likes to be: out in the wet, in the burrow when it is cold
