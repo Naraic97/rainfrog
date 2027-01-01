@@ -27,3 +27,26 @@ test('actual island flood spreads monotonically without jumping into the separat
     assert.ok(lakeOut(heavy[i].x,heavy[i].z)>Math.max(...heavy[i].widths));
   }
 });
+
+test('marsh flood surface has a soft irregular zero-depth edge and no running-water texture', async () => {
+  const THREE = await import('../docs/vendor/three.min.js');
+  const {marshWater, floodWater} = await import('../docs/stream.js');
+  const material = new THREE.MeshBasicMaterial();
+  const mesh = marshWater(THREE, {x:0,z:0,r:2}, 1, material, () => 0);
+  const p=mesh.geometry.attributes.position, d=mesh.geometry.attributes.depth, n=72;
+  assert.equal(p.count,1+12*n);
+  assert.equal(d.count,p.count);
+  assert.ok(d.getX(0)>0);
+  const rs=[];
+  for(let i=p.count-n;i<p.count;i++){
+    assert.equal(d.getX(i),0);
+    rs.push(Math.hypot(p.getX(i),p.getZ(i)));
+    assert.ok(mesh.geometry.attributes.normal.getY(i)>.9);
+  }
+  assert.ok(Math.max(...rs)-Math.min(...rs)>.3);
+  const channel = floodWater(THREE,[{x:0,y:.1,z:0,widths:[1,2]},{x:0,y:.1,z:1,widths:[1,2]}],material,()=>0);
+  const depths=channel.geometry.attributes.depth;
+  assert.equal(depths.getX(0),0);
+  assert.ok(depths.getX(6)>0);
+  assert.equal(depths.getX(12),0);
+});
