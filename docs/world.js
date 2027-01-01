@@ -5,6 +5,7 @@ import { burst, weave, farGone, wordOf } from './unsteady.js?v=20261221zzzzzzzzz
 import { makeSeeing } from './seeing.js?v=20261221zzzzzzzzzzzzt';
 import { makeFrog } from './frog.js?v=20261221zzzzzzzzzzzzt';
 import * as life from './life.js?v=20261221zzzzzzzzzzzzt';
+import { NORTH_COVES } from './widen.js?v=20261221zzzzzzzzzzzzt';
 import { danceFor, craftKindOf } from './dance.js?v=20261221zzzzzzzzzzzzt';
 import { makeWeather } from './weather.js?v=arrival1';
 import { makeBookcase } from './bookcase.js?v=20261221zzzzzzzzzzzzt';
@@ -149,12 +150,13 @@ const mapToggle = document.getElementById('overview');
 const atlas = document.getElementById('atlas'), choosePlace = document.getElementById('places');
 const mapHome = document.getElementById('mapHome'), caption = document.getElementById('vistaName');
 let vista = null, gesture = null, pinKey = '', sites = [];
-const labels = {puddle:'Puddle',burrow:'Burrow',workshop:'Workshop',pond:'Pond',hill:'Hill',stream:'Stream',lake:'Lake',wood:'Deep wood',peak:'Peak',shore:'Shore',sands:'Sands',ridge:'Ridge',marsh:'Marsh',north:'North coast',south:'South coast',shrine:'Shrine',cafe:'Café'};
+const labels = {puddle:'Puddle',burrow:'Burrow',workshop:'Workshop',pond:'Pond',hill:'Hill',stream:'Stream',lake:'Lake',wood:'Deep wood',peak:'Peak',shore:'Shore',sands:'Sands',ridge:'Ridge',marsh:'Marsh',north:'North coast',south:'South coast',westcove:'West cove',northcove:'North cove',shrine:'Shrine',cafe:'Café'};
 function locations() {
   const north = {x:life.LAND.x,z:life.LAND.z-life.LAND.r*0.88};
   const south = {x:life.LAND.x,z:life.LAND.z+life.LAND.r*0.88};
   const known = Object.entries(life.PLACES).filter(([id,p])=>life.knows(sim,id)&&Number.isFinite(p.x)&&Number.isFinite(p.z));
-  sites = [['north',north],['south',south],...known].map(([id,p])=>({
+  const coves=NORTH_COVES.map((c,i)=>{const r=life.LAND.r-c.depth-1.25;return [i?'northcove':'westcove',{x:life.LAND.x+Math.cos(c.angle)*r,z:life.LAND.z+Math.sin(c.angle)*r}];});
+  sites = [['north',north],['south',south],...coves,...known].map(([id,p])=>({
     id,x:p.x,z:p.z,title:labels[id] || (p.name || id).replace(/^the /i,'').replace(/^./,c=>c.toUpperCase())
   }));
   sites.sort((a,b)=>a.title.localeCompare(b.title));
@@ -246,7 +248,7 @@ atlas.onpointerup=e=>{
     ray.ray.at((y-ray.ray.origin.y)/ray.ray.direction.y,point);
     y=heightAt(point.x,point.z);
   }
-  if(Math.hypot(point.x-life.LAND.x,point.z-life.LAND.z)>life.LAND.r+1)return;
+  if(life.inland(point.x,point.z)<-0.6)return;
   const nearby=sites.map(p=>[p,Math.hypot(point.x-p.x,point.z-p.z)]).sort((a,b)=>a[1]-b[1])[0];
   visit({x:point.x,z:point.z,title:nearby?.[1]<5?'Near '+nearby[0].title:'Island lookout'});
 };

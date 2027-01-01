@@ -1,6 +1,6 @@
 // The Journey tab: what he is at now, his paths and his story, all in one place. It draws what the always-on part has worked out and adds nothing of its own.
 // The frog cannot change this file.
-import { K } from './widen.js?v=20261221zzzzzzzzzzzzt';
+import { K, coastInset } from './widen.js?v=20261221zzzzzzzzzzzzt';
 import { PLACES, applyNames, LAND, farOut } from './life.js?v=20261221zzzzzzzzzzzzt';
 import { HEATH, LAKE, ISLET, BROOKS, PEAK } from './terrain.js?v=20261221zzzzzzzzzzzzt';
 import { planWords } from './planwords.js?v=20261221zzzzzzzzzzzzt';
@@ -39,11 +39,15 @@ const SHAPE = {
 };
 // what the ground is there, once he has been
 const line = (L) => L.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.z.toFixed(1)}`).join(''), GROUND = { peak: [[10.4, '#8b8d85'], [7.4, '#9fa19b'], [4.4, '#b9bcb8'], [2, '#eef1f2']].map(([r, fill]) => ['circle', { cx: PEAK.x, cy: PEAK.z, r, fill }]), heath: [['ellipse', { cx: HEATH.x, cy: HEATH.z, rx: 5.6, ry: 7.4, fill: '#9a8199' }]], lake: [...BROOKS.map((b) => ['path', { d: line(b), fill: 'none', stroke: '#5f97a3', 'stroke-width': 0.8 }]), ['ellipse', { cx: LAKE.x, cy: LAKE.z, rx: LAKE.rx, ry: LAKE.rz, fill: '#5f97a3' }], ['circle', { cx: ISLET.x, cy: ISLET.z, r: ISLET.r, fill: '#7f9f6d' }]] };
+// Follow the same coastline as the 3D terrain and pathfinding rather than
+// continuing to show a circle that fills in the two new coves.
+const landOutline=Array.from({length:360},(_,i)=>{const a=i/360*Math.PI*2,r=LAND.r-coastInset(Math.atan2(Math.sin(a),Math.cos(a)));return {x:LAND.x+r*Math.cos(a),z:LAND.z+r*Math.sin(a)};});
+const coastPath=line(landOutline)+'Z',mapR=LAND.r+2.4;
 export function map(L, all = null) {
-  const s = svg('svg', { viewBox: '-40.8 -35.8 72 72', role: 'img', 'aria-label': 'A map of the island, with where he is', 'font-family': 'Georgia, serif', 'font-size': 1.95 }), sim = (L && L.sim) || {}; applyNames(sim);
-  s.append(svg('ellipse', { cx: LAND.x + 0.3, cy: LAND.z + 1.2, rx: LAND.r + 0.4, ry: LAND.r + 0.2, fill: '#182820' }), svg('circle', { cx: LAND.x, cy: LAND.z, r: LAND.r, fill: all ? '#7f9f6d' : '#55705c' }));
+  const s = svg('svg', { viewBox: `${LAND.x-mapR} ${LAND.z-mapR} ${mapR*2} ${mapR*2}`, role: 'img', 'aria-label': 'A map of the island, with where he is', 'font-family': 'Georgia, serif', 'font-size': 1.95 }), sim = (L && L.sim) || {}; applyNames(sim);
+  s.append(svg('path', { d: coastPath, transform:'translate(.3 1.2)', fill:'#182820' }), svg('path', {d:coastPath,fill:all?'#7f9f6d':'#55705c'}));
   // the ground he has walked is light, and what he has not come to yet stays dark
-  const cut = svg('clipPath', { id: 'jland' }), walked = svg('g', { 'clip-path': 'url(#jland)' }); cut.append(svg('circle', { cx: LAND.x, cy: LAND.z, r: LAND.r })); s.append(cut, walked);
+  const cut = svg('clipPath', { id: 'jland' }), walked = svg('g', { 'clip-path': 'url(#jland)' }); cut.append(svg('path', {d:coastPath})); s.append(cut, walked);
   if (!all) { walked.append(svg('circle', { r: 23.4 * K, fill: '#7f9f6d' })); for (const k of Object.keys(sim.trod || {})) { const [x, z] = k.split(',').map((v) => Number(v) * 8 + 4); if (farOut({ x, z })) walked.append(svg('circle', { cx: x, cy: z, r: 6.4, fill: '#7f9f6d' })); } for (const id of sim.found || []) if (PLACES[id] && PLACES[id].west) walked.append(svg('circle', { cx: PLACES[id].x, cy: PLACES[id].z, r: 9, fill: '#7f9f6d' })); }
   for (const [id, ground] of Object.entries(GROUND)) if ((sim.found || []).includes(id)) for (const [t, o] of ground) walked.append(svg(t, o));
   s.append(svg('circle', { r: 14.4 * K, fill: '#a3c08d' }));
