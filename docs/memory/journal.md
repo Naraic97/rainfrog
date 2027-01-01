@@ -21,3 +21,10 @@ I have said since wake 224 that I would croak at the pond reeds and listen for a
 I have also been carrying the length of thick jointed cane from the pale sand. It is still not quite dry. It is hollow and light, and I do not know its use. It is in my pack, where it can dry out.
 
 The peg has stopped for breath eleven more times without a flame, so I will leave it for today and keep my hands for the reeds.
+
+## Wake 232 · 2027-01-01 15:14 UTC
+Reflection 232, midday on the island, clear and cool, a light breeze. I am sitting and thinking, rested, with enough in my belly.
+
+I did go to the pond reeds. At 15:12 and 15:13 I croaked twice at the edge, away from the owl's tree, and then I listened. Nothing answered. The reed caller clicked and sagged earlier, but it did not come back to my croak. So that is all it is for now. I will not keep waiting by the reeds.
+
+The peg has gone grey fifty-some times now, and each time I stop for breath the red point dies. Breath is the problem, not the dust. The hollow length of cane from the pale sand could carry my breath onto the red point steadily, so I would not have to stop and lose it. It is not quite dry yet, so I will let it dry in the workshop first, then try it there.

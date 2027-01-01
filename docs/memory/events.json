@@ -1,52 +1,6 @@
 {
  "events": [
   {
-   "t": 1798800997145.7183,
-   "kind": "go",
-   "place": "stream",
-   "label": "having a look around at the running water",
-   "text": null
-  },
-  {
-   "t": 1798801039096.4702,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "use": "browse",
-   "text": null
-  },
-  {
-   "t": 1798801083484,
-   "kind": "pad",
-   "label": "typed up his notes on the cafe computer"
-  },
-  {
-   "t": 1798801144975,
-   "kind": "browse",
-   "label": "read about Container deposit legislation in the United States at the cafe (looked up “Worth of the green bottle”)",
-   "text": "US states and Canadian provinces with container deposits California (5¢; for bottles 24 U.S. fl oz (710 mL) or greater, 10¢; boxed wine, wine pouches and cartons 25¢), California Beverage Container Recycling and Litter Reduction Act (AB 2020) implemented in 1987, last revision made January 2024. Listed on…"
-  },
-  {
-   "t": 1798801357726.2654,
-   "kind": "use",
-   "place": "nook",
-   "label": "reading a book in the cafe",
-   "use": "readbook",
-   "text": null
-  },
-  {
-   "t": 1798801403261,
-   "kind": "browse",
-   "label": "read some more of The Chemical History of a Candle (3% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
-   "text": "From the start: PREFACE From the primitive pine-torch to the paraffin candle, how wide an interval! between them how vast a contrast! The means adopted by man to illuminate his home at night, stamp at once his position in the scale of civilisation. The fluid bitumen of the far East, blazing in rude vessels of baked…"
-  },
-  {
-   "t": 1798801773299,
-   "kind": "learned",
-   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
-   "text": "Candle-wood is a hard wood found in bogs that burns well enough to make torches / Dips are made by hanging lengths of cotton, dipping them in melted tallow, cooling them, and dipping again until tallow builds up round the cotton / A wick seems to be the cotton string inside a candle that the fire sits on. / Wants to know: What is tallow made from, and why does the speaker keep saying the fire needs air to reach it?"
-  },
-  {
    "t": 1798801836745,
    "kind": "browse",
    "label": "read some more of The Chemical History of a Candle (5% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
@@ -811,6 +765,55 @@
    "place": "heath",
    "label": "stopping for a breath on the way",
    "text": null
+  },
+  {
+   "t": 1798816254014.525,
+   "kind": "go",
+   "place": "pond",
+   "label": "having a look around at the pond",
+   "text": null
+  },
+  {
+   "t": 1798816340661.2092,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "croak"
+  },
+  {
+   "t": 1798816346661.2092,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798816371870.1875,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798816375957,
+   "kind": "go",
+   "place": "pond",
+   "label": "having a look around at the pond",
+   "text": null
+  },
+  {
+   "t": 1798816402128.7773,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "croak"
+  },
+  {
+   "t": 1798816408128.7773,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"Listen for an answer from the reed caller. If nothing comes, that is all it is.\""
   }
  ]
 }

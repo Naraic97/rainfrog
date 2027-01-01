@@ -4,11 +4,11 @@
    "key": "fire from friction",
    "name": "fire from friction",
    "strength": 3,
-   "why": "Fifty-one spins, and the red point still goes grey when I stop for breath. I want to try spinning without pausing, with more dust packed under the notch.",
+   "why": "Many spins, and the red point still goes grey when I stop for breath. The hollow cane may let me blow steadily instead.",
    "first": 211,
    "firstAt": "2026-12-31 03:03 UTC",
-   "last": 231,
-   "mentions": 20,
+   "last": 232,
+   "mentions": 21,
    "history": [
     [
      211,
@@ -88,6 +88,10 @@
     ],
     [
      231,
+     3
+    ],
+    [
+     232,
      3
     ]
    ]
@@ -531,13 +535,9 @@
    "why": "The cold comes in through my feet and back. A flame that holds would keep the damp floor off me.",
    "first": 184,
    "firstAt": "2026-12-29 04:50 UTC",
-   "last": 231,
-   "mentions": 42,
+   "last": 232,
+   "mentions": 43,
    "history": [
-    [
-     186,
-     2
-    ],
     [
      187,
      2
@@ -693,6 +693,10 @@
     [
      231,
      2
+    ],
+    [
+     232,
+     2
     ]
    ]
   },
@@ -703,8 +707,8 @@
    "why": "He knows which violet mushrooms are safe. I want to ask him when he is near.",
    "first": 201,
    "firstAt": "2026-12-30 08:59 UTC",
-   "last": 231,
-   "mentions": 29,
+   "last": 232,
+   "mentions": 30,
    "history": [
     [
      201,
@@ -821,6 +825,10 @@
     [
      231,
      2
+    ],
+    [
+     232,
+     2
     ]
    ]
   },
@@ -831,8 +839,8 @@
    "why": "A page said a freshwater mussel shell with a split stick can be a spoon. The stream has given me none so far.",
    "first": 224,
    "firstAt": "2027-01-01 03:08 UTC",
-   "last": 231,
-   "mentions": 6,
+   "last": 232,
+   "mentions": 7,
    "history": [
     [
      224,
@@ -857,6 +865,10 @@
     [
      231,
      2
+    ],
+    [
+     232,
+     2
     ]
    ]
   },
@@ -867,8 +879,8 @@
    "why": "For a pad on my back, bound with cord, for long trips.",
    "first": 228,
    "firstAt": "2027-01-01 11:07 UTC",
-   "last": 231,
-   "mentions": 3,
+   "last": 232,
+   "mentions": 4,
    "history": [
     [
      228,
@@ -881,6 +893,10 @@
     [
      231,
      2
+    ],
+    [
+     232,
+     2
     ]
    ]
   },
@@ -891,13 +907,9 @@
    "why": "I want to see the whole island from a bigger hill.",
    "first": 171,
    "firstAt": "2026-12-28 06:46 UTC",
-   "last": 231,
-   "mentions": 43,
+   "last": 232,
+   "mentions": 44,
    "history": [
-    [
-     173,
-     3
-    ],
     [
      174,
      3
@@ -1053,6 +1065,10 @@
     [
      231,
      2
+    ],
+    [
+     232,
+     2
     ]
    ]
   },
@@ -1063,8 +1079,8 @@
    "why": "Pieces from the broken peg press, to go under the workshop roof for a cold day.",
    "first": 218,
    "firstAt": "2026-12-31 14:45 UTC",
-   "last": 231,
-   "mentions": 7,
+   "last": 232,
+   "mentions": 8,
    "history": [
     [
      218,
@@ -1093,6 +1109,10 @@
     [
      231,
      2
+    ],
+    [
+     232,
+     2
     ]
    ]
   },
@@ -1103,13 +1123,9 @@
    "why": "How do they find food in the dark? Quill is the one to ask.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 229,
-   "mentions": 149,
+   "last": 232,
+   "mentions": 150,
    "history": [
-    [
-     179,
-     1
-    ],
     [
      180,
      1
@@ -1264,6 +1280,26 @@
     ],
     [
      229,
+     2
+    ],
+    [
+     232,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "hollow cane",
+   "name": "hollow cane",
+   "strength": 2,
+   "why": "A neat round cut end and hollow inside. I want to know if it can carry breath onto the red point.",
+   "first": 232,
+   "firstAt": "2027-01-01 15:14 UTC",
+   "last": 232,
+   "mentions": 1,
+   "history": [
+    [
+     232,
      2
     ]
    ]
@@ -6787,27 +6823,17 @@
  ],
  "wants": [
   {
-   "text": "Croak at the pond reeds in the still air, and listen for whether the reed caller answers.",
-   "first": 224,
-   "last": 231
+   "text": "Breathe steadily through the hollow cane onto the red point in the peg's notch, so I do not have to stop for breath and lose it.",
+   "first": 232,
+   "last": 232
   },
   {
-   "text": "Spin the peg in the workshop notch with more dust packed under it and no pause, and blow on any red point.",
-   "first": 212,
-   "last": 231
+   "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
+   "first": 232,
+   "last": 232
   }
  ],
  "pastWants": [
-  {
-   "text": "Sort the wet charcoal on the workshop shelf, keeping the one dry piece apart.",
-   "first": 165,
-   "last": 178
-  },
-  {
-   "text": "Set the hard grey hoof down by the back wall of the burrow to dry out of the wind.",
-   "first": 179,
-   "last": 179
-  },
   {
    "text": "Blow gently on a red point of the pegged dust while it is still lit.",
    "first": 178,
@@ -6894,9 +6920,14 @@
    "last": 229
   },
   {
-   "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
-   "first": 185,
-   "last": 229
+   "text": "Croak at the pond reeds in the still air, and listen for whether the reed caller answers.",
+   "first": 224,
+   "last": 231
+  },
+  {
+   "text": "Spin the peg in the workshop notch with more dust packed under it and no pause, and blow on any red point.",
+   "first": 212,
+   "last": 231
   }
  ]
 }

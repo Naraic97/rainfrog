@@ -1,28 +1,28 @@
 {
-  "at": 1798815990724,
-  "x": 15.12,
-  "z": -1.79,
-  "yaw": -2.52,
-  "near": "the old log",
+  "at": 1798816282027,
+  "x": -24.93,
+  "z": -11.07,
+  "yaw": 1.45,
+  "near": null,
   "inCafe": false,
   "views": {
-    "ahead": "A large spiky brown ball, as big as a hedgehog, sits in the left foreground, and a brown stick pokes in from the bottom left corner. Behind it, a long brown log with green tops lies on the grass, with three red-capped mushrooms at its base. Green hills, a pale white rock, and thin trees fill the distance under a pale sky.",
-    "to your right": "Tall bare trees stand on the right, with a thick grey trunk and a dark green bush with red dots beside a thinner bare tree. On the left, a cluster of thin green stalks grows near a small red-capped mushroom at the edge. Small forked twigs lie on the grass, and a pale strip of water shows at the far horizon.",
-    "behind you": "A large red mushroom with white spots fills the lower right of the picture, very close. Bare brown trees stand in the middle and on the left, and the ground between them is scattered with fallen brown leaves. Grey rocks and a grey mound sit on the grass, with a pale strip of water or rock far off.",
-    "to your left": "A spiky, pale-faced creature with a pink cheek takes up the right side, very close. A green hill rises on the left, with three white daisies growing on its slope. Dark pine trees, bare shrubs, and a few bushes line the top of the hill under a pale sky."
+    "ahead": "Ahead, the ground slopes gently in pale green, with clumps of tall grass scattered across it. Two large dark grey rocks sit in the front corners, and a bigger grey rock with a smaller one beside it lies to the left. A dark green cone-shaped tree stands far off on the right, and the pale sky fills the top of the picture.",
+    "to your right": "To your right, a large rust-red rounded rock sits on the slope, with a small olive-green bump just above it. Dark grey spiky rocks stand on the hilltop at the back, and a flat-topped green tree leans at the far left. A bare brown tree with many thin branches fills the top right corner, and the sky is pale and empty above the hill.",
+    "behind you": "Behind you, a bare brown tree with thin twiggy branches stands on the left, and purple flowering bushes grow across the middle distance. A grey arch-shaped rock sits further back. On the right, a blue stream runs across the bottom, and a tall grey cliff rises at the top right edge. A big dark grey angular rock sits in the front of the picture.",
+    "to your left": "To your left, a blue stream with white ripples fills the lower left, and a thin waterfall falls down a grey cliff at the back. Grey and tan pebbles line the edge of the water. Grey rocks and small stones are scattered across the sloping ground, and a large dark grey angular rock sits in the front centre."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "A flat grey stone, shaped like a small oval disc, sits on the grass near the middle. Round leafy bushes surround it, with blue-purple and yellow flowers growing among them. A white-trunked tree stands at the top, and brown fallen leaves cover the slope behind. A dark pile of twigs is at the right edge."
+      "text": "This is a close view of a flat grey oval stone lying on pale green grass. Round green bushes surround it, with yellow and blue flowers growing beside them. A tall tree trunk stands at the back, and brown fallen leaves cover the ground. On the right, a pile of dark twigs sits near a small dark twig loop."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A golden ring lies flat on the grass, with a small grey stone and a reddish stone resting on its left side. A few grey stones sit in a cluster to its lower left. Further back, a grey box-shaped structure, a brown round shape, a small pile of grey sticks, and a white fluffy heap lie on the grass. Tall grey and brown trunks stand in the background."
+      "text": "This close view shows a golden-yellow ring lying on the grass. Three grey stones sit just to its left, and a small white fluffy cluster lies nearby. A brown mound sits on a small pile of twigs, and a grey box-shaped stone with a brown top stands at the left edge. Trees with orange-brown trunks stand in the background."
     }
   ]
 }
