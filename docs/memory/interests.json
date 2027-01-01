@@ -4,11 +4,11 @@
    "key": "fire from friction",
    "name": "fire from friction",
    "strength": 3,
-   "why": "The spin still stops for breath before any red shows. It needs a dry bench and a warm body.",
+   "why": "The spin still stops for breath before any red shows. Faraday's candle makes me think a flame needs steady fuel and air together. The workshop is next.",
    "first": 211,
    "firstAt": "2026-12-31 03:03 UTC",
-   "last": 228,
-   "mentions": 17,
+   "last": 229,
+   "mentions": 18,
    "history": [
     [
      211,
@@ -77,6 +77,10 @@
     [
      228,
      3
+    ],
+    [
+     229,
+     3
     ]
    ]
   },
@@ -84,11 +88,11 @@
    "key": "reed caller",
    "name": "reed caller",
    "strength": 3,
-   "why": "It clicks, then sags on a long low note. Not my croak's shape. I want to hear it again when the wind is down, and see whether it answers me.",
+   "why": "It clicks, then sags on a long low note. The wind is down now, so I can stand by the reeds and see whether it answers my croak.",
    "first": 226,
    "firstAt": "2027-01-01 05:08 UTC",
-   "last": 228,
-   "mentions": 3,
+   "last": 229,
+   "mentions": 4,
    "history": [
     [
      226,
@@ -101,6 +105,10 @@
     [
      228,
      3
+    ],
+    [
+     229,
+     3
     ]
    ]
   },
@@ -108,11 +116,11 @@
    "key": "croak from the reeds",
    "name": "croak from the reeds",
    "strength": 3,
-   "why": "The reed caller clicks, then sags on a long low note. It is not my croak's shape, and I still do not know whose it is.",
+   "why": "The reed caller's shape is not my croak's shape, and I still do not know whose it is.",
    "first": 194,
    "firstAt": "2026-12-29 22:57 UTC",
-   "last": 225,
-   "mentions": 23,
+   "last": 229,
+   "mentions": 24,
    "history": [
     [
      194,
@@ -204,6 +212,10 @@
     ],
     [
      225,
+     3
+    ],
+    [
+     229,
      3
     ]
    ]
@@ -503,8 +515,8 @@
    "why": "The cold comes in through my feet and back. A flame that holds would keep the damp floor off me.",
    "first": 184,
    "firstAt": "2026-12-29 04:50 UTC",
-   "last": 228,
-   "mentions": 39,
+   "last": 229,
+   "mentions": 40,
    "history": [
     [
      184,
@@ -661,6 +673,10 @@
     [
      228,
      2
+    ],
+    [
+     229,
+     2
     ]
    ]
   },
@@ -671,8 +687,8 @@
    "why": "He knows which violet mushrooms are safe. I want to ask him when he is near.",
    "first": 201,
    "firstAt": "2026-12-30 08:59 UTC",
-   "last": 228,
-   "mentions": 26,
+   "last": 229,
+   "mentions": 27,
    "history": [
     [
      201,
@@ -777,6 +793,10 @@
     [
      228,
      2
+    ],
+    [
+     229,
+     2
     ]
    ]
   },
@@ -787,8 +807,8 @@
    "why": "A page said a freshwater mussel shell with a split stick can be a spoon. The stream has given me none so far.",
    "first": 224,
    "firstAt": "2027-01-01 03:08 UTC",
-   "last": 228,
-   "mentions": 4,
+   "last": 229,
+   "mentions": 5,
    "history": [
     [
      224,
@@ -805,6 +825,30 @@
     [
      228,
      2
+    ],
+    [
+     229,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "moss pads",
+   "name": "moss pads",
+   "strength": 2,
+   "why": "For a pad on my back, bound with cord, for long trips.",
+   "first": 228,
+   "firstAt": "2027-01-01 11:07 UTC",
+   "last": 229,
+   "mentions": 2,
+   "history": [
+    [
+     228,
+     2
+    ],
+    [
+     229,
+     2
     ]
    ]
   },
@@ -815,13 +859,9 @@
    "why": "How do they find food in the dark? Quill is the one to ask.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 227,
-   "mentions": 148,
+   "last": 229,
+   "mentions": 149,
    "history": [
-    [
-     178,
-     2
-    ],
     [
      179,
      1
@@ -976,6 +1016,10 @@
     ],
     [
      227,
+     2
+    ],
+    [
+     229,
      2
     ]
    ]
@@ -6707,24 +6751,24 @@
  ],
  "wants": [
   {
-   "text": "Listen to the reed caller again now that the wind is down, and learn whether it answers my croak.",
+   "text": "Listen to the reed caller again in the still air, and learn whether it answers my croak.",
    "first": 224,
-   "last": 228
+   "last": 229
   },
   {
    "text": "Spin the peg in the notch at the workbench, with dry shavings under it and no pause, and blow on any red point.",
    "first": 212,
-   "last": 228
+   "last": 229
   },
   {
    "text": "Find a fallen freshwater mussel shell at the stream and try it as a spoon with a split stick.",
    "first": 225,
-   "last": 228
+   "last": 229
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
    "first": 185,
-   "last": 228
+   "last": 229
   }
  ],
  "pastWants": [
