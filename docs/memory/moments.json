@@ -292,5 +292,47 @@
   "kind": "play",
   "label": "trying the small strung bow",
   "text": null
+ },
+ {
+  "t": 1798758542429,
+  "kind": "feeling",
+  "label": "found something out about the clear ball with a tiny island in it",
+  "text": "The clear ball with a tiny island in it is heavier in the lap than it looks."
+ },
+ {
+  "t": 1798758789695,
+  "kind": "weathered",
+  "label": "looked along the workshop shelf. some split nuts, browned by the fire: nearly dry and hard",
+  "text": null
+ },
+ {
+  "t": 1798760509619,
+  "kind": "feeling",
+  "label": "found something out about the jay's blue feather",
+  "text": "The jay's blue feather gives under a finger."
+ },
+ {
+  "t": 1798760935664,
+  "kind": "feeling",
+  "label": "found something out about the lump of clay",
+  "text": "The lump of clay is heavier in the lap than it looks."
+ },
+ {
+  "t": 1798762054119,
+  "kind": "make",
+  "label": "tried to spin the rough peg in the notch of the hoof with the strung bow, the crushed browned nuts packed under the notch, and blow only if a red point shows",
+  "text": "The peg smoked hard in the notch and the dust went dark brown. He had to stop for breath before any red showed, and the smoke thinned and was gone."
+ },
+ {
+  "t": 1798763387424,
+  "kind": "feeling",
+  "label": "began to shiver",
+  "text": "It is in his feet and working upward."
+ },
+ {
+  "t": 1798763387424,
+  "kind": "feeling",
+  "label": "was shivering before he got home",
+  "text": "You set out with a chill already on you, and about 4 minutes later you were shivering, still out."
  }
 ]

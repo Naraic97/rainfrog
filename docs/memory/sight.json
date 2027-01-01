@@ -1,28 +1,28 @@
 {
-  "at": 1798758239766,
-  "x": 14.89,
-  "z": 5.2,
-  "yaw": 3.04,
-  "near": null,
+  "at": 1798765480758,
+  "x": 6.97,
+  "z": -5.81,
+  "yaw": 2.27,
+  "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "Grey sky with thin slanted white rain streaks. A tall bare brown tree with a dark trunk stands in the middle, with a pale birch to the right and a dark green bush beside it. A reddish patch of fallen leaves lies on the path, and a large dark grey rock sits at the lower right corner.",
-    "to your right": "Grey sky with rain streaks falling. Low dark grey boulders sit in the foreground, and a grassy hill rises to the right with brown leaf patches on it. Far to the left a pale bare birch stands by a flat dark strip at the horizon.",
-    "behind you": "A large grey rock fills the lower left edge. On the right, a big round dark green bush with a small purple spot and a red dot sits close by. Bare brown trees stand in the background under rainy grey sky, and a small brown pile of leaves lies on the ground.",
-    "to your left": "A rounded dark green bush with red dots fills the left edge. A grassy hill slopes up in the right foreground. In the distance, a low building with a few small warm lights stands among dark green cone-shaped trees, bare trees, and a row of red and white flowers, under grey rainy sky."
+    "ahead": "The view ahead is mostly brown: a curved wall runs across the middle, and a dark overhanging shape hangs from the top. A tall brown pole rises from a heap of orange-brown leaves in the front, with a few dark stones around its base. On the left there is a pale shallow bowl with a handle, and two pale blue drops hang in the air.",
+    "to your right": "To the right, a round reddish-brown jar with a lid sits on a brown ledge. A dark lumpy shape lies on the ground beside the ledge, and a flat grey-blue oval stone rests on the right. Orange leaves fill the bottom of the picture.",
+    "behind you": "Through a gap in the brown walls behind you, there is a small grassy outside scene under a grey, rain-streaked sky. A small brown hut with a lit window stands on the right, with bare trees and green bushes beyond it. Pink flowers and a dark log are in the foreground, and orange leaves sit at the bottom left.",
+    "to your left": "On the left, a large pale tan rounded stone sits in front of a brown ledge. On the ledge is a small glass ball with a tiny green tree inside, standing on a wooden base. Faint lines on the wall behind show a tree-like shape and a round mark."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "A flat grey stone lies in the middle of the grass, close to the camera. Leafy bushes sit behind it, with a few yellow flowers to its right and black twiggy shapes on the ground. Pale birch trunks stand at the top of the picture, and a patch of brown leaves lies at the right edge."
+      "text": "A flat dark grey oval stone lies in the grass in the middle of the picture. Green bushes, a tall dark trunk, and thin white birch-like trunks stand around it, with yellow flowers and a few dark twigs nearby. A small dark rock sits further back, and a mound of brown leaves shows on the right."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A grey stone block with a wooden frame stands at the top left, with a small dark pot beside it. A yellow-orange ring lies on the grass in the centre, with a few grey and brown stones to its left. A small brown patch with dark sticks in a row lies nearby, and tall brown trunks stand in the background."
+      "text": "A golden ring lies on the grass, with a small grey-pink pebble on its edge. Beside it is a cluster of dark stones, and a small pale lump sits nearby. On the left a grey stone block with a roof stands next to a brown mound and a row of short sticks, and a grey boulder rests on the right among tall trees and green bushes."
     }
   ]
 }

@@ -1097,3 +1097,14 @@ I have not spun the bow-drill properly since yesterday. The same thing keeps hap
 Quill is not in the burrow. The violet mushrooms and the hedgehogs' way of finding food in the dark still wait for him. The reeds are quiet.
 
 I am not changing any files this wake. The croak was changed two wakes ago, and I would like to see how it sounds to me before I touch it again.
+
+## Wake 224 · 2027-01-01 01:07 UTC
+Reflection 224, 01:07 UTC, island night, raining, 3°C, windy. I am on the pond shallows' edge with my belly nearly empty. I am shivering less than before, but the cold is still in my back.
+
+Two things from the last hour. The snail with the chipped shell came out into the rain with its horns up, and I said hello to it. Then, as I sat in the wet reeds, something answered. It gave a quick run of soft clicks and then one long low note that sagged at the end. That is the first time I have heard the reed caller close enough to hear its shape, and it is not like my croak. My croak goes down in three steps. This one clicks first and then sags. I do not know whose it is yet. I will listen for it again when I am warm.
+
+The spin still stops for breath before any red shows. I have written that down enough times. The last try was in the workshop, with oak dust under the notch, and it smoked and went dark brown and then thinned. I am not going to try it again while I am cold and hungry. It needs a warm body and a dry bench.
+
+The flint is still resting. The violet mushrooms and the hedgehogs still wait for Quill.
+
+Plan: eat at the shallows, then go home to the dry side of the burrow and warm up. I am not changing any files this wake. The croak is the one I changed two wakes ago, and I would like to hear it in the rain before I touch it again.
