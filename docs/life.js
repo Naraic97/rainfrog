@@ -4,8 +4,8 @@
 // This file is read-only for the frog (it is the rules of the world, not part of the world).
 
 import { STANDING } from './standing.js?v=20261221zzzzzzzzzzzzt';
-import { wide, narrow, K, LAND, inland, seaward, wetGround, coastInset, coveCrosses, coveWet } from './widen.js?v=20261221zzzzzzzzzzzzt';
-export { LAND, inland, seaward };
+import { wide, narrow, K, LAND, inland, seaward, wetGround, coastInset, coveCrosses, coveWet, MARSH_CENTRE, marshBogAt, marshCrosses, marshWalkFactor } from './widen.js?v=20261221zzzzzzzzzzzzt';
+export { LAND, inland, seaward, marshBogAt, marshWalkFactor };
 export const MIN = 60000;
 export const HOUR = 3600000;
 export const DAY = 86400000;
@@ -907,9 +907,9 @@ function walkSeg(from, to, start, s = null) {
   let rough = 0; for (let i = 0; i <= 8; i++) { const p = { x: from.x + (to.x - from.x) * i / 8, z: from.z + (to.z - from.z) * i / 8 }; if (Math.hypot(p.x, p.z) > 15.5 * K) rough += (1 - wornAt(s, p, start)) / 9; } // (and as much easier as it is worn)
   if (ashore(from)) rough = 0.35; // black rock and loose sand: slow, but nowhere is it far
   const steep = Math.min(1, Math.abs(upPeak(from) - upPeak(to)) * PEAK.h / (dist(from, to) || 1)); // and up or down the mountain it is slower again
-  const snowEffort = snowWalkingFactor(s,from,to);
-  const ms = Math.max(1000, (dist(from, to) / (SPEED * SLOW)) * 1000 * (1 + 1.6 * rough + 3 * steep) * snowEffort);
-  return { k: 'walk', start, end: start + ms, from: { ...from }, to: { ...to }, ...(snowEffort>1?{snowEffort}: {}) };
+  const snowEffort = snowWalkingFactor(s,from,to), bogEffort = marshWalkFactor(s?.marshState,from,to);
+  const ms = Math.max(1000, (dist(from, to) / (SPEED * SLOW)) * 1000 * (1 + 1.6 * rough + 3 * steep) * Math.max(snowEffort,bogEffort));
+  return { k: 'walk', start, end: start + ms, from: { ...from }, to: { ...to }, ...(snowEffort>1?{snowEffort}: {}), ...(bogEffort>1.08?{bogEffort}: {}) };
 }
 
 // going to the internet cafe is going to use it: he does not have to say "use" for the screen to be of any use to him,
@@ -1093,11 +1093,20 @@ function besidePeak(a, b) {
   const dx = b.x - a.x, dz = b.z - a.z, L = dx * dx + dz * dz || 1e-9, u = Math.max(0, Math.min(1, ((PEAK.x - a.x) * dx + (PEAK.z - a.z) * dz) / L)); if (offPeak({ x: a.x + dx * u, z: a.z + dz * u }) >= 11.3) return true;
   const n = Math.ceil(Math.sqrt(L) / 0.15); for (let i = 1; i < n; i++) if (steepAt({ x: a.x + dx * i / n, z: a.z + dz * i / n })) return false; return true;
 }
-function amongThings(a, b, also = [], slim = false) {
+function amongThings(a, b, also = [], slim = false, marsh = null) {
   const grew = slim ? GROWN_SLIM.map((c) => { const d = dist(c, a); return d < c.r ? { ...c, r: Math.max(0, d - 0.01) } : c; }) : GROWN; // he may set out from right up against a trunk
   const made = [...MADE, ...also].filter((c) => dist(c, a) >= c.r && dist(c, b) >= c.r), all = [...made, ...grew], clear = (p, q) => allPass(all, p, q);
-  if (clear(a, b) && openWay(a, b) && besidePeak(a, b) && !coveCrosses(a,b)) return [b];
+  if (clear(a, b) && openWay(a, b) && besidePeak(a, b) && !coveCrosses(a,b) && !marshCrosses(a,b,marsh)) return [b];
   const g = (ground(), slim ? GROUND_SLIM : GROUND).slice(), s = cellAt(a), e = cellAt(b); for (const c of made) mark(g, c, SHUT);
+  if(marsh && ((Number(marsh.ground)||0)>=.55 || (Number(marsh.flood)||0)>=.15)){
+    // Only update cells in the marsh; leave permanent obstacles and the
+    // cached island grid untouched. Deep bog is expensive, never forbidden.
+    const centre=cellAt(MARSH_CENTRE), radius=Math.ceil(7.4/CELL), cx=centre%SPAN, cz=Math.floor(centre/SPAN);
+    for(let z=Math.max(0,cz-radius);z<=Math.min(SPAN-1,cz+radius);z++) for(let x=Math.max(0,cx-radius);x<=Math.min(SPAN-1,cx+radius);x++){
+      const i=z*SPAN+x;if(g[i]>=STEEP)continue;const p=spotOf(i), bog=marshBogAt(p.x,p.z,marsh);
+      if(bog>.48)g[i]=Math.min(STEEP-1,g[i]+Math.round(1+12*((bog-.48)/.52)**2));
+    }
+  }
   for (const w of WALLS) { const n = Math.ceil((w.h + 1) / CELL), m = cellAt(w); for (let j = -n; j <= n; j++) for (let k = -n; k <= n; k++) { const i = m + j * SPAN + k; if (i < 0 || i >= g.length) continue; const q = alongWall(w, spotOf(i)); if (Math.abs(q.u) < w.h + 0.5 && Math.abs(q.v) < 0.3) g[i] = SHUT; } }
   const D = new Float32Array(g.length).fill(Infinity), from = new Int32Array(g.length).fill(-1), done = new Uint8Array(g.length), ex = e % SPAN, ez = Math.floor(e / SPAN), F = [], I = []; // F and I: a heap, soonest there first
   const push = (i, f) => { let k = F.length; F.push(f); I.push(i); while (k) { const u = (k - 1) >> 1; if (F[u] <= f) break; F[k] = F[u]; I[k] = I[u]; k = u; } F[k] = f; I[k] = i; };
@@ -1115,7 +1124,7 @@ function amongThings(a, b, also = [], slim = false) {
   const line = [b]; for (let i = from[e]; i !== s && i >= 0; i = from[i]) line.unshift(spotOf(i)); line.unshift(a);
   // (only what lies near the way is looked at, and it goes on from each spot for as long as the straight line holds)
   const hard = line.map((p, n) => n > 0 && n < line.length - 1 && g[cellAt(p)] >= 8), out = [];
-  const beside = all.filter((c) => line.some((p, n) => n % 4 === 0 && nearer(c, p, c.r + 3))), sees = (p, q) => allPass(beside, p, q) && allPass(all, p, q) && openWay(p, q) && besidePeak(p, q) && !coveCrosses(p,q);
+  const beside = all.filter((c) => line.some((p, n) => n % 4 === 0 && nearer(c, p, c.r + 3))), sees = (p, q) => allPass(beside, p, q) && allPass(all, p, q) && openWay(p, q) && besidePeak(p, q) && !coveCrosses(p,q) && !marshCrosses(p,q,marsh);
   for (let i = 0; i < line.length - 1;) {
     let to = i + 1; for (let k = i + 2, miss = 0; k < line.length && miss < 12 && !hard[k - 1]; k++) if (sees(line[i], line[k])) { to = k; miss = 0; } else miss++;
     if (to === i + 1) while (to < line.length - 1 && hard[to] && dist(line[i], line[to]) < 0.8) to++;
@@ -1129,12 +1138,12 @@ export function openSpot(p) {
   for (let r = 0.3; r < 5; r += 0.3) for (let k = 0; k < 16; k++) { const q = { x: p.x + Math.cos(k * 0.3927) * r, z: p.z + Math.sin(k * 0.3927) * r }; if (good(q)) return q; } return p;
 }
 // `also`: more round things to keep clear of, such as somebody who stands in the way. `slim`: for a body as narrow as Quill's
-export function route(from, to, also = [], slim = false) {
+export function route(from, to, also = [], slim = false, marsh = null) {
   const l = plainRoute(from, to, slim), inside = (p) => inHome(p) || inCafe(p, 0) || inBay(p), out = []; let at = from;
   for (let i = 0; i < l.length; i++) {
     if (ashore(at) || inside(at) || inside(l[i])) { out.push(...(MADE.length && !inside(at) && !inside(l[i]) ? amongMade(at, l[i]) : [l[i]])); at = l[i]; continue; }
     while (i + 1 < l.length && !inside(l[i + 1])) i++; // out of doors it is all one walk, from door to door
-    out.push(...amongThings(at, l[i], also, slim)); at = l[i];
+    out.push(...amongThings(at, l[i], also, slim, marsh)); at = l[i];
   }
   return out;
 }
@@ -1192,7 +1201,7 @@ function buildAct(s, intent, cap = Infinity) {
   // in and out of the cafe by its door, and up to the desk or the nook head on, so he never walks through a wall or backs into furniture
   // A long way out he does not go in one breath. Past the ground he lives on he stops now and then: for a good look round where he has not stood lately, for a breath where he has
   const addWalk = (to) => {
-    if (dist(at, to) < 0.3 || !sameSide(at, to)) return; const line = route(at, to, s.heatZones || []); if (dist(at, to) < 10 || !farOut(to)) { for (const p of line) walkTo(p); return; }
+    if (dist(at, to) < 0.3 || !sameSide(at, to)) return; const line = route(at, to, s.heatZones || [], false, s.marshState); if (dist(at, to) < 10 || !farOut(to)) { for (const p of line) walkTo(p); return; }
     const L = line.reduce((n, p, i) => n + dist(i ? line[i - 1] : at, p), 0); let gone = 0, since = 0;
     for (const p of line) for (;;) {
       const d = dist(at, p), need = HALT.every - since; if (gone + need > L - 4 || need > d) { walkTo(p); gone += d; since += d; break; }
@@ -1205,7 +1214,7 @@ function buildAct(s, intent, cap = Infinity) {
   const strollTo = (spots) => {
     let best = null;
     for (const to of spots) {
-      if (inCafe(to, 0) || inHome(to)) continue; const d = dist(at, to), line = route(at, to), L = line.reduce((n, p, i) => n + dist(i ? line[i - 1] : at, p), 0), k = d < 0.8 ? 9 : L / d;
+      if (inCafe(to, 0) || inHome(to)) continue; const d = dist(at, to), line = route(at, to, [], false, s.marshState), L = line.reduce((n, p, i) => n + dist(i ? line[i - 1] : at, p), 0), k = d < 0.8 ? 9 : L / d;
       if (!best || k < best.k) best = { to, k }; if (k < 1.3) break;
     }
     return best ? best.to : spots[0];
@@ -1342,7 +1351,7 @@ function sleepAct(s) {
   const at = { ...s.pos };
   if (dist(at, home) > 0.3) {
     let from = at;
-    for (const p of route(at, home)) { if (dist(from, p) < 0.05) continue; const wk = walkSeg(from, p, cursor, s); segs.push(wk); cursor = wk.end; from = p; }
+    for (const p of route(at, home, [], false, s.marshState)) { if (dist(from, p) < 0.05) continue; const wk = walkSeg(from, p, cursor, s); segs.push(wk); cursor = wk.end; from = p; }
   }
   const ms = sleepFor(s.needs.rest);
   segs.push({ k: 'do', start: cursor, end: cursor + ms, at: { x: home.x, z: home.z }, planned: ms, use: 'sleep', ...(bed ? { place: bed } : {}), doing: bed === 'burrow' ? 'asleep in the burrow' : bed ? 'asleep in the hollow in the black rock' : camp ? (camp.under ? `asleep ${camp.under}` : 'asleep out in the open') : 'asleep in the open, tucked in against a rock', restores: { rest: 3 * (ms / MIN), comfort: camp && !camp.under ? 8 : 16 } });
@@ -1833,7 +1842,7 @@ export function pose(state, now) {
     const dx = seg.to.x - seg.from.x, dz = seg.to.z - seg.from.z;
     const where = a.place ? PLACES[a.place].name : null;
     if (seg.sail) return { ...base, x: seg.from.x + dx * f, z: seg.from.z + dz * f, yaw: Math.atan2(dx, dz), mode: seg.sail === 'swim' ? 'swim' : 'sit', sail: seg.sail, craft: seg.craft || null, u: f, label: seg.doing, text: null, sleeping: false };
-    return { ...base, x: seg.from.x + dx * f, z: seg.from.z + dz * f, yaw: Math.atan2(dx, dz), mode: 'walk', label: where ? `walking to ${where}` : 'walking', text: null, sleeping: false, speed: Math.min(SPEED, Math.hypot(dx, dz) / Math.max(1, (seg.end - seg.start) / 1000)) };
+    return { ...base, x: seg.from.x + dx * f, z: seg.from.z + dz * f, yaw: Math.atan2(dx, dz), mode: 'walk', label: seg.bogEffort >= 1.35 ? (where ? `picking his way through the bog towards ${where}` : 'picking his way through the bog') : where ? `walking to ${where}` : 'walking', text: null, sleeping: false, speed: Math.min(SPEED, Math.hypot(dx, dz) / Math.max(1, (seg.end - seg.start) / 1000)) };
   }
   const prevWalk = [...a.segs].reverse().find((g) => g.k === 'walk' && g.end <= seg.start);
   const by = turnedTo(seg); // turned to what he has walked up to
