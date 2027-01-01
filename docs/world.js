@@ -47,7 +47,7 @@ import { makeWorkFx, KINDS as WORK } from './workfx.js?v=20261221zzzzzzzzzzzzt';
 import { sceneNow, heatNow, makeEase, stand, landed, noiseOf, makeProps, motionOf, faceFor } from './scene.js?v=combustion1';
 import { makeAtWork, atHand } from './atwork.js?v=20261221zzzzzzzzzzzzt';
 import { makeGathering } from './gathering.js?v=20261221zzzzzzzzzzzzt';
-import { makeHandling } from './handling.js?v=20261221zzzzzzzzzzzzt';
+import { makeHandling, lapHands } from './handling.js?v=lapturn1';
 import { makePlaying } from './playing.js?v=20261221zzzzzzzzzzzzt';
 import { makeTrees, TREES } from './trees.js?v=branch31';
 import { makeLitter } from './leaves.js?v=20261221zzzzzzzzzzzzt';
@@ -623,7 +623,8 @@ renderer.setAnimationLoop(() => {
   }
   // what his hands are at, and what flies off it
   if (wasIn && !swimHere && !afloat) { driedAt = t; workFx.once('wash', { x: fx, y: gy + 0.7, z: fz }, heading, gy, 'splash'); } wasIn = swimHere;
-  const SN = hands || swimHere ? null : sceneNow(p, sim, hearth, nowMs()), sceneP = SN && soft(SN.sc, SN.C, stand(SN.sc, SN.C, t), t); if (!SN) { props.hide(); sceneWas = null; }
+  const activeHands = lapHands(p, sim, hearth, now) || (hands?.act === 'turn' ? null : hands);
+  const SN = activeHands || swimHere ? null : sceneNow(p, sim, hearth, nowMs()), sceneP = SN && soft(SN.sc, SN.C, stand(SN.sc, SN.C, t), t); if (!SN) { props.hide(); sceneWas = null; }
   const wk = SN ? null : p.use === 'work' && (!p.hold || p.act === 'make') ? (hearth.work || {}).kind || 'hands' : craftKind ? { knead: 'clay', stack: 'pound', bind: 'weave' }[craftKind] : p.use === 'workbench' ? 'hands' : null;
   if (wk && WORK[wk]) { craftKind = craftKind || WORK[wk].pose || null; }
   workFx.update(t, dt, SN ? heatNow(SN.sc, SN.C) : wk, { x: fx, y: gy, z: fz, yaw: heading }, (hearth.fires || []).find((f) => f.state !== 'out' && Math.hypot(f.x - fx, f.z - fz) < 3.6));
@@ -638,12 +639,12 @@ renderer.setAnimationLoop(() => {
     const at = { x: fx, y: gy + foot.lift + ahead * 0.6, z: fz, yaw: heading, size: FROG_SCALE }, W = sceneP.W, s = Math.sin(heading), c = Math.cos(heading); at.ground = (x, z) => (heightAt(fx + (x * c + z * s) * FROG_SCALE, fz + (z * c - x * s) * FROG_SCALE) + (onSnow ? onSnow + SNOW_GIVES : 0) - at.y) / FROG_SCALE; props.update(String(SN.sc.at), SN.sc, sceneP, SN.C, at, false);
     const noise = landed(SN.sc, sceneWas, SN.C) && noiseOf(SN.sc, sceneWas, SN.C); if (noise) workFx.once(noise.fx, { x: fx + (s * W.z + c * W.x) * FROG_SCALE, y: at.y + (W.y + 0.12) * FROG_SCALE, z: fz + (c * W.z - s * W.x) * FROG_SCALE }, heading, gy, noise.snd); sceneWas = SN.C;
   }
-  const using = !SN && (p.use === 'work' || p.stay === 'pack') && !p.hold && !hands && !p.sleeping ? atHand(hearth.work, hearth, nowMs()) : [], grips = atWork.update(t, using, wk, { x: fx, y: gy + foot.lift + ahead * 0.6, z: fz, yaw: heading }, FROG_SCALE), handIds = grips.ids; // the very things he is working with
-  const picks = gathering.update(t, SN || hands || p.sleeping || (p.mode === 'walk' && p.use !== 'pick') ? null : p, { x: fx, y: gy + foot.lift + ahead * 0.6, z: fz, yaw: heading }, FROG_SCALE); // what he picks, and his hands going to it
+  const using = !SN && (p.use === 'work' || p.stay === 'pack') && !p.hold && !activeHands && !p.sleeping ? atHand(hearth.work, hearth, nowMs()) : [], grips = atWork.update(t, using, wk, { x: fx, y: gy + foot.lift + ahead * 0.6, z: fz, yaw: heading }, FROG_SCALE), handIds = grips.ids; // the very things he is working with
+  const picks = gathering.update(t, SN || activeHands || p.sleeping || (p.mode === 'walk' && p.use !== 'pick') ? null : p, { x: fx, y: gy + foot.lift + ahead * 0.6, z: fz, yaw: heading }, FROG_SCALE); // what he picks, and his hands going to it
   const busyIds = SN ? [SN.sc.work, SN.sc.tool, SN.sc.got].filter(Boolean).map((o) => o.id) : handIds;
-  const inHand = !SN && !picks && !using.length && heldUsed && nowMs() - heldUsed < 150000 && !hands; const held = handling.update(t, hands, p, { x: fx, y: frog.group.position.y + ahead, z: fz }, heading, hands && hands.act === 'put' ? creations.ledgeLanding?.(hands.shows || hands.id) : null); const torch = SN || (picks && picks.play.k > 0.5) || hands || swimHere || p.sleeping || using.length || playing.item || p.use === 'read' ? null : torchOf(hearth.pack, nowMs()); creations.hideWhile(held.hidden || playing.item || (torch && torch.id) || (p.sail === 'raft' && p.craft) || null, now);
+  const inHand = !SN && !picks && !using.length && heldUsed && nowMs() - heldUsed < 150000 && !activeHands; const held = handling.update(t, activeHands, p, { x: fx, y: frog.group.position.y + ahead, z: fz }, heading, activeHands && activeHands.act === 'put' ? creations.ledgeLanding?.(activeHands.shows || activeHands.id) : null); const torch = SN || (picks && picks.play.k > 0.5) || activeHands || swimHere || p.sleeping || using.length || playing.item || p.use === 'read' ? null : torchOf(hearth.pack, nowMs()); creations.hideWhile(held.hidden || playing.item || (torch && torch.id) || (p.sail === 'raft' && p.craft) || null, now);
   const music = playing.update(t, dt, p, { x: fx, y: gy, z: fz, yaw: heading, scale: FROG_SCALE }, now, Math.max(0.25, 1 - Math.hypot(camTarget.x - fx, camTarget.z - fz) / 30));
-  const clapped = (hearth.thunder || {}).at ? now - hearth.thunder.at : -1, still = !sceneP && !p.sleeping && !swimHere && !hands && p.mode !== 'walk', heronHere = hearth.heron ? heronAt(hearth.heron, now) : null, about = [life.visitorAt(now, sim.seed), life.strayAt(sim, now)].map((v, i) => { const b = i ? visitors.stray : visitors; return v && b && b.kind === v.kind ? { x: b.x, z: b.z, start: v.start, end: v.end, moving: b.moving, flying: b.flying } : null; }).filter(Boolean);
+  const clapped = (hearth.thunder || {}).at ? now - hearth.thunder.at : -1, still = !sceneP && !p.sleeping && !swimHere && !activeHands && p.mode !== 'walk', heronHere = hearth.heron ? heronAt(hearth.heron, now) : null, about = [life.visitorAt(now, sim.seed), life.strayAt(sim, now)].map((v, i) => { const b = i ? visitors.stray : visitors; return v && b && b.kind === v.kind ? { x: b.x, z: b.z, start: v.start, end: v.end, moving: b.moving, flying: b.flying } : null; }).filter(Boolean);
   const drawn = still ? gazeAt(drawnTo({ x: fx, z: fz, now, use: p.use, clap: clapped, heron: heronHere && !heronHere.gone ? { x: heronHere.x, z: heronHere.z, up: heronHere.up } : null, quill: quillSeen, guests: about }, t), fx, fz, heading) : null;
   torchFx.update(t, dt, torch, { x: fx, y: gy + foot.lift + ahead, z: fz, yaw: heading, size: FROG_SCALE }, life.daylight(now), p.mode === 'walk');
   const growl = SN ? null : viewAid.growl ? { id: Math.floor(t / 4), k: viewAid.growl, ms: 2400, u: viewAid.u === null ? ((t % 4) * 1000) / 2400 : viewAid.u } : growlOf(sim, p, now); if (growl && growl.u >= 1) growl.k = 0;
@@ -674,7 +675,7 @@ renderer.setAnimationLoop(() => {
   workshop.update(t, { ...wsState, busy: busyIds, radioOn: frogListens || quillListens || !!(radioKeep && radioKeep.until > nowMs()) });
   frogNotes.group.position.set(fx, gy + 1.7, fz); frogNotes.update(t, frogListens ? 1 : 0);
   quillNotes.group.position.set(quillChar.group.position.x, quillChar.group.position.y + 1.35, quillChar.group.position.z); quillNotes.update(t, quillListens ? 1 : 0);
-  creations.placeHeld({ x: fx, z: fz }, !hands && !SN && !using.length && !p.play && !p.sleeping && !life.inCafe(p) && !life.inShed(p) && ['wait', 'think', 'work', 'say'].includes(p.use || 'wait') && ['sit', 'idle', 'think', 'talk'].includes(p.mode), () => roomBy({ x: fx, z: fz }, { x: fx + Math.sin(heading + 0.8), z: fz + Math.cos(heading + 0.8) }, 1.42, 0.3), inHand ? { x: fx + Math.sin(heading) * 1.22, y: gy + foot.lift + ahead + 0.1 + Math.sin(t * 1.4) * 0.012, z: fz + Math.cos(heading) * 1.22, yaw: heading } : null);
+  creations.placeHeld({ x: fx, z: fz }, !activeHands && !SN && !using.length && !p.play && !p.sleeping && !life.inCafe(p) && !life.inShed(p) && ['wait', 'think', 'work', 'say'].includes(p.use || 'wait') && ['sit', 'idle', 'think', 'talk'].includes(p.mode), () => roomBy({ x: fx, z: fz }, { x: fx + Math.sin(heading + 0.8), z: fz + Math.cos(heading + 0.8) }, 1.42, 0.3), inHand ? { x: fx + Math.sin(heading) * 1.22, y: gy + foot.lift + ahead + 0.1 + Math.sin(t * 1.4) * 0.012, z: fz + Math.cos(heading) * 1.22, yaw: heading } : null);
   { const q = quillChar.group.position, him = pointing.focus === 'quill' && quillChar.group.visible && life.inHome(q); home.update(dt, him ? q.x : fx, him ? q.z : fz, life.daylight(now)); }
   forest.others = creations.willows();
   creations.update(now, t, life.daylight(now)); flutter.update(now, t, brood, life.daylight(now));
