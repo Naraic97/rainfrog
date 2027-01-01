@@ -61,14 +61,18 @@ const BETTER = { marks: ['The marks come out closer to where you mean them now.'
 // what docs/life.js goes by when it picks something for him to do in there
 export const atHand = (m) => { const l = lapThing(m), f = fiddle(m); return { ...(l ? { lap: { id: l.i.id, name: the(l.i.name).slice(0, 60) } } : {}), ...(f ? { fiddle: f } : {}) }; };
 export function lapStep(sim, m, now) {
-  const p = life.pose(sim, now), a = sim.act; if (!a || a.kind !== 'stay' || !['turn', 'fiddle'].includes(p.stay) || m.lapAt === a.start) return m;
+  const p = life.pose(sim, now), a = sim.act; if (!a || !(a.kind === 'stay' || a.kind === 'use' && a.place === 'burrow') || now < a.start || now >= a.end || !['turn', 'fiddle'].includes(p.stay) || m.lapAt === a.start) return m;
   const learn = (o, words) => practiseOn(o, makeLearners(skillsOf(sim, o), 'own', words), 1);
   if (p.stay === 'fiddle') {
     const k = String(p.hold || '').replace(/^fiddle:/, ''); if (!KINDS[k]) return m; const F = m.fiddles || {}, n = ((F[k] || {}).n || 0) + 1, up = skill(n) > skill(n - 1);
     return learn({ ...m, lapAt: a.start, fiddles: { ...F, [k]: { n, at: now } }, ...(up ? { events: [...(m.events || []), { t: now, kind: 'feeling', label: 'noticed that his hands have got better at something', text: BETTER[k][skill(n) - 1] }] } : {}) }, KINDS[k].words);
   }
-  const id = String(p.hold || '').replace(/^lap:/, ''), near = nearHim(m), i = near.find((x) => x.id === id), f = i && findings(i, near).find((x) => !had(m, i).has(x.k)); if (!f) return m;
-  return learn({ ...m, lapAt: a.start, lapFelt: [...felt(m), { id, name: i.name, k: f.k, at: now, say: f.say }].slice(-KEEP), events: [...(m.events || []), { t: now, kind: 'feeling', label: `found something out about ${the(i.name)}`, text: `${f.say}.` }], ...(m.hands ? {} : { hands: { id: p.hold, act: 'turn', at: a.start, x: Number.isFinite(i.x) ? i.x : p.x, z: Number.isFinite(i.z) ? i.z : p.z, ...(i.y ? { y: i.y } : {}), item: slim(i), shows: i.id } }) }, i.name);
+  const id = String(p.hold || '').replace(/^lap:/, ''), near = nearHim(m), i = near.find((x) => x.id === id); if (!i) return m;
+  const f = findings(i, near).find((x) => !had(m, i).has(x.k));
+  const held = { ...m, lapAt: a.start, ...(m.hands ? {} : { hands: { id: p.hold, act: 'turn', at: a.start, x: Number.isFinite(i.x) ? i.x : p.x, z: Number.isFinite(i.z) ? i.z : p.z, ...(i.y ? { y: i.y } : {}), item: slim(i), shows: i.id } }) };
+  // Turning a familiar thing still has a visible action, but invents no discovery.
+  if (!f) return held;
+  return learn({ ...held, lapFelt: [...felt(m), { id, name: i.name, k: f.k, at: now, say: f.say }].slice(-KEEP), events: [...(m.events || []), { t: now, kind: 'feeling', label: `found something out about ${the(i.name)}`, text: `${f.say}.` }] }, i.name);
 }
 export function lapLines(m, now) {
   const l = felt(m).filter((f) => now - f.at < 24 * H).slice(-3); return l.length ? [`What your own hands have found lately, sitting at home with nothing else to do: ${l.map((f) => f.say).join('. ')}.`] : [];
