@@ -1,28 +1,28 @@
 {
-  "at": 1798765480758,
-  "x": 6.97,
-  "z": -5.81,
-  "yaw": 2.27,
-  "near": "the burrow",
+  "at": 1798772731137,
+  "x": 15.49,
+  "z": 15.75,
+  "yaw": 2.4,
+  "near": "the ant heap",
   "inCafe": false,
   "views": {
-    "ahead": "The view ahead is mostly brown: a curved wall runs across the middle, and a dark overhanging shape hangs from the top. A tall brown pole rises from a heap of orange-brown leaves in the front, with a few dark stones around its base. On the left there is a pale shallow bowl with a handle, and two pale blue drops hang in the air.",
-    "to your right": "To the right, a round reddish-brown jar with a lid sits on a brown ledge. A dark lumpy shape lies on the ground beside the ledge, and a flat grey-blue oval stone rests on the right. Orange leaves fill the bottom of the picture.",
-    "behind you": "Through a gap in the brown walls behind you, there is a small grassy outside scene under a grey, rain-streaked sky. A small brown hut with a lit window stands on the right, with bare trees and green bushes beyond it. Pink flowers and a dark log are in the foreground, and orange leaves sit at the bottom left.",
-    "to your left": "On the left, a large pale tan rounded stone sits in front of a brown ledge. On the ledge is a small glass ball with a tiny green tree inside, standing on a wooden base. Faint lines on the wall behind show a tree-like shape and a round mark."
+    "ahead": "A grassy green hill rises in front of you, with a tall bare brown tree and a few smaller bushy trees on the left. Beyond it, a flat grey-blue sea stretches under a pale, cloudy sky, which fills most of the top of the picture. Small dark dots are scattered on the grass in the lower left and centre.",
+    "to your right": "A brown mound of soil sits on the grass, with dark pebbles and crumbs spilling out around its base. A thin, bare tree stands behind it to the right, and the sea shows faintly at the left edge. Dotted dark lines run across the grass.",
+    "behind you": "Bare trees and a few green bushes stand across a grassy slope, with a dark green pine on the right. A grey stone sits low in the grass in the middle, and reddish-brown fallen leaves cover the ground on the right. The sea is visible at the far left under a pale sky.",
+    "to your left": "A large bare tree with a brown trunk stands on the left, and a thinner grey tree stands further back. A grey boulder sits in the grass in front of you, and a round green bush is behind it on the right. Several dark green pines and a few tiny buildings are far off under a pale sky."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "A flat dark grey oval stone lies in the grass in the middle of the picture. Green bushes, a tall dark trunk, and thin white birch-like trunks stand around it, with yellow flowers and a few dark twigs nearby. A small dark rock sits further back, and a mound of brown leaves shows on the right."
+      "text": "A flat grey stone lies on the grass in the middle, with a round green bush behind it. Yellow flowers and some small blue flowers grow near the bushes. A dark grey pebble sits further back, and a small black and white item lies on the grass near the bottom right."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A golden ring lies on the grass, with a small grey-pink pebble on its edge. Beside it is a cluster of dark stones, and a small pale lump sits nearby. On the left a grey stone block with a roof stands next to a brown mound and a row of short sticks, and a grey boulder rests on the right among tall trees and green bushes."
+      "text": "A golden-yellow ring lies on the grass, with a small grey pebble on its top edge and a cluster of grey stones beside it at the lower left. Behind it, a pile of brown sticks and logs lies in front of a flat grey stone block with a wooden frame on top. Green bushes and tall grey and brown tree trunks stand at the back."
     }
   ]
 }

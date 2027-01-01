@@ -334,5 +334,41 @@
   "kind": "feeling",
   "label": "was shivering before he got home",
   "text": "You set out with a chill already on you, and about 4 minutes later you were shivering, still out."
+ },
+ {
+  "t": 1798767999509,
+  "kind": "pad",
+  "label": "typed up his notes on the cafe computer",
+  "text": null
+ },
+ {
+  "t": 1798768065579,
+  "kind": "pad",
+  "label": "typed up his day in “My days” on the cafe computer",
+  "text": null
+ },
+ {
+  "t": 1798769678325,
+  "kind": "learned",
+  "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+  "text": "A duffel bag is a waterproof canvas bag that can also serve as a pillow or a seat / For a long way carry a light load, but for a short carry the load can be as heavy as your strength / A portage seems to be carrying your boat and bags over land between waters, around rough water where you cannot paddle (this is my guess from the words around it) / Wants to know: What a mess kit is, and whether the cooking pots and cups in it look like anything I have ever seen."
+ },
+ {
+  "t": 1798770668647,
+  "kind": "learned",
+  "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+  "text": "Double a whang string through the belt, pull the two ends through the loop, and it stays tied but comes loose when needed / A stub of candle can light a fire with numb fingers, sheltered under your hat or coat even in rain / Write notes with a hard pencil, because ink blurs in a wet canoe and soft pencil smudges when the pages rub / Wants to know: What a safety pin looks like, and how one pin can dry socks and mend a tear when I have only ever had my own skin to keep things together."
+ },
+ {
+  "t": 1798771103926,
+  "kind": "learned",
+  "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+  "text": "Bend a wand into a hoop, pin the ends together with safety pins, pin netting to the hoop, and hang it from its middle by a stick to keep the biting flies off at night / A bag that is only partly filled is easy to carry on the shoulders, but a tightly filled one is a nuisance on the trail / Fold blankets lengthwise, roll them up, tuck in the ends, and strap them tight so the bundle holds together / Wants to know: Which of these flies is the one that carries sickness into a body, and how would I know one from a harmless gnat? I also do not know what \"Bolsheviks\" and \"Huns\" are."
+ },
+ {
+  "t": 1798772227743,
+  "kind": "walk",
+  "label": "having a look round, by the big curled sea shell of water",
+  "text": null
  }
 ]
