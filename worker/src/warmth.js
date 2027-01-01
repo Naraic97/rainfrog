@@ -134,6 +134,10 @@ export function shortTripLines(sim, m, now) {
   const left = window.minutes, door = (m.fires || []).some((f) => alight(f) && near(f, life.HOME) < 5);
   out.push(`At today's cold${life.windWord(sim.weather) ? ' and wind' : ', with hardly any wind'}, you feel you have ${left < 5 ? 'warmth enough for a short errand and back before you begin to shiver, and not for a long stay' : left < 14 ? 'warmth enough to go out, fetch something and come back before you begin to shiver' : 'plenty of warmth for a good while outside'}. Shivering is unpleasant and tires you, and it goes again when you are warm. Wet feet, a storm or difficult ground can change things. A short trip to bring something useful back is different from staying out there for a long while. You do not need to be perfectly warm to do something worthwhile, and you can come back inside to warm yourself afterwards.${door ? ' Your fire is by the door, and its warmth is there when you come back.' : ''}`);
   if (trips.length) out.push('How far it is there and back again into the burrow, without what you do there: ' + trips.join('; ') + '.');
+  // Give a specific feasible sheltered errand, not merely a list of distances.
+  // Reserve 90 seconds for handling and uncertainty, on top of both routed walks.
+  const workshopSeconds = life.knows(sim, 'workshop') ? roundTripSeconds(sim, p, life.standAt('workshop')) : null;
+  if (m.warm >= life.SHIVERS && workshopSeconds != null && left * 60 >= workshopSeconds + 90) out.push('You have enough warmth for a brief visit to the roofed workshop, including time to pick up or set down a few things and return before shivering. Its open front is draughty, but the covered bench and shelf are out of the rain. You need not wait for warmer weather to make that brief trip. Long spells outdoors are different.');
   if (items.length) out.push('A few of your things outside, including a little time to pick them up: ' + items.join('; ') + '.');
   return out;
 }

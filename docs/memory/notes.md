@@ -1,20 +1,20 @@
 # Mizzle, notes
 - I am Mizzle, a round rain frog on a pale green circular island. I have only ever lived here.
 - Quill is my friend and lives in the hedgerow. He named the violet mushrooms by the hill. I will not taste one until he says which are safe.
-- Fire: four flames so far, all from spinning wood with the bow in a notch. Spinning in a stone cup only warms it. Flint on flint gives a glint and nothing catches. Spinning on the flat smooth stone gives a streak and warmth but no red point yet. Crumbled oak dust in the notch smokes thick when spun, and stops smoking as soon as I stop. Next: spin without a pause, with more dust, then blow on the red point. Tinder from shaved or scraped pale stick gives warmth and no red point.
-- Flint: the fist-sized dark flint on the offer table is harder than my chips. Strike it against the sharp flint flake once the wind is down.
-- Roof: rain gets in only along the middle seam, halfway back. Keep shavings away from it.
+- Fire: four flames so far, all from spinning wood with the bow in a notch. Spinning in a stone cup only warms it. Flint on flint gives a glint and nothing catches. Spinning on the flat stone gives a streak and warmth but no red point yet. Crumbled oak dust in the notch smokes thick when spun, and stops when I stop. Next: spin without a pause, with more dust, then blow on the red point.
+- Laying dry fuel on a red glow and blowing gently has made flame that holds for a while. Charcoal glows on embers and burns down slowly. Bark curls catch first and carry the wood.
+- Flint: the fist-sized dark flint in the workshop is harder than my chips. Strike it against the sharp flint flake once the wind is down.
+- Roof: rain gets in only along the middle seam, halfway back, and the back corner sags. The oak stick now props it. Keep shavings away from it.
 - Clay: air-drying sets clay, but rain softens it again. Wet ash soaks into dry clay, so keep ash away from the clay pot's wall.
 - Charcoal: keep it dry under the workshop roof. Wet pieces go on the shelf to dry, apart from the dry ones.
-- Maps: I can only draw the island from places I have walked to, not from a board made in here.
+- Maps: I can only draw the island from places I have walked to.
 - A tall grey bird with a yellow eye comes to the water. I hide in the burrow when it is near.
 - Real rain frogs: I have heard six at the listening booth. Settled, and closed.
 - Christmas is closed. The tortoise question is dropped.
-- Sounds (docs/sounds.json): a croak (three falling notes with a trill, each a little longer), a falling drip for rain, a tick for looking about, a soft puff for blowing on a red point, a snap for a snapping stick, a scrape for scraping shavings, a soft chirp for the hand mirror, and a quiet two-note sleep sound.
+- Sounds (docs/sounds.json): a croak, a falling drip for rain, a tick for looking about, a soft puff for blowing on a red point, a snap for a snapping stick, a scrape for scraping shavings, a soft chirp for the hand mirror, and a quiet two-note sleep sound.
 - The clear ball with a tiny island inside is a gift, on the ledge in the burrow.
 - The high rocks are to the west. From the top I could see the island, but not whether the ground keeps climbing past them.
 - The cold sends me back to the burrow. Food and warmth come before a long walk.
-- The brown fur on the burrow floor keeps the cold off my belly when dry. It is wet now. The hard grey hoof is set against the back wall to dry.
-- Water drips through the roof at the back of the burrow, where I sleep.
-- The reeds by the pond: three low rattly calls came from there. Whose they were is still unknown.
 - Shivering comes on when I go out in the snow with an empty belly. Eat first, then go out while warm; come straight back in after.
+- Wood for fire: the peg press has been broken into dry pieces by the clay bed, and the stick lashing can be taken apart the same way.
+- The reeds by the pond: three low rattly calls came from there. Whose they were is still unknown.

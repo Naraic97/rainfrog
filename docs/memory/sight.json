@@ -1,28 +1,28 @@
 {
-  "at": 1798728121466,
-  "x": -8.74,
-  "z": -6.02,
-  "yaw": 2.71,
-  "near": "the reading nook",
-  "inCafe": true,
+  "at": 1798779942157,
+  "x": 7.23,
+  "z": -6.4,
+  "yaw": -0.83,
+  "near": "the burrow",
+  "inCafe": false,
   "views": {
-    "ahead": "Almost the whole picture is dark brown wood. Shelves run across the middle, with a row of coloured book spines at the top right. The floor is tan, and a red round shape sits at the bottom edge.",
-    "to your right": "A blue cylinder stands close in front of you on the tan floor, and a tall yellow lamp with a dark pole is on the left beside a wooden shelf of books. Through the window you can see grey rain streaks, a green hill, several pine trees, and colourful flowers. A blue canopy shows at the right edge, and a string of small round lights hangs under the roof.",
-    "behind you": "You see a room with a glass roof held up by dark wooden beams. A round green bush grows in a clay pot in the middle. A low dark cabinet sits against the back wall, and a monitor rests on a wooden desk on the right beside a blue stool. Beyond the wall are a small brown hut, pine trees, and bare trees under grey sky with rain streaks.",
-    "to your left": "A small round wooden side table stands on the tan floor, with a white cup on top. Behind it a tall window shows pine trees, bare branchy trees, and a grey mountain under grey sky. A dark bookshelf with a brown book fills the right edge."
+    "ahead": "A brown arch of rock frames an opening onto a green hillside with small trees and bushes under a dusky blue sky. A dark lumpy shape lies on the grass in the middle, with a pale grey rock to the right. A big pile of orange leaves fills the bottom of the picture.",
+    "to your right": "A small glass ball sits on a brown wooden stand, with a little green tree and white specks inside and a blue base. Behind it, a faint drawn dome shape on the wall has thin lines like branches and a small dark round opening. Most of the picture is brown wall and ground.",
+    "behind you": "A clay bowl with a handle sits on a ledge on the left, and a stack of dark logs sits in the middle. A tall brown post stands in the front, and below it is a dark round pit ringed with brown stones. Faint drawings of mounds and a bowl shape cover the wall behind.",
+    "to your left": "A tall striped clay jar stands on a curved ledge, with a thin blue line running along the ledge beside it. A dark lumpy object lies on the right, and orange leaves fill the front of the picture. The wall behind has faint drawn shapes."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "A flat grey oval stone lies on the green grass in the middle. Behind it are round green bushes, yellow flowers, and a few blue-purple flowers. A dark twiggy shape lies on the ground at the right, and a larger grey rock sits at the left edge. White tree trunks and a slope covered with brown fallen leaves stand in the background."
+      "text": "A flat dark grey oval stone lies on the grass in the middle of the picture. Green bushes surround it, with yellow and blue flowers beside them. White birch-like trunks and a dark tree trunk stand at the top under a dusky sky."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A yellow ring lies flat on the green grass in the middle. Nearby a small cluster of grey stones sits at the bottom left, and a pale white lump lies a little behind the ring. A brown heap of logs and a row of dark sticks lie beside a grey stone block with a roof on posts at the left. Green bushes, a large grey boulder, and tall tree trunks fill the background."
+      "text": "A golden ring lies on the grass, with a small reddish stone sitting on its top edge. Grey stones are clustered to the lower left, and a small white puff sits near a brown mound with sticks. A grey stone block with a roof-like top stands at the left, and a large grey boulder is on the right."
     }
   ]
 }

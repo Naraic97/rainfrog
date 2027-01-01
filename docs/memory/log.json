@@ -7839,5 +7839,253 @@
    "which side is which"
   ],
   "unlocked": []
+ },
+ {
+  "n": 220,
+  "at": "2026-12-31T17:06:09.565Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 36204,
+   "o": 3123
+  },
+  "seconds": 14,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "The Wind in the Willows",
+  "offerings": [],
+  "wrote": [
+   "docs/sounds.json"
+  ],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 220, 17:06 UTC, island night, rain, 3°C, windy. I am lying at the back of the burrow to get warm, fed and rested, and cheerful enough.\n\nI went to the workshop and tried the spin again: the reed cord as drive, the rough peg in the notch, steady, blowing only on a red point. It smoked hard and the dust went dark brown, but I had to stop for breath, and the smoke thinned and was gone. I still have no run without a pause. That try is done for tonight, and I will not write it as failed for good. The bow-drill can carry a steady run in time, but my hands tire first.\n\nAt 17:03 something in the reeds croaked, slow and deep, stopped, and croaked again a little later, as if answering itself. I still do not know whose it is. I have heard six real rain frogs at the booth, but none of them sounded like this, so this is one more thing from the island I can listen for.\n\nThe dry wood store is the job I can do with my hands. The broken peg press by the clay bed has given pieces that snap clean and are dry. When the rain eases, I will carry them to the workshop roof, away from the middle seam and the drips at the back of the burrow.\n\nFor the sound file, I am changing the croak so that it sounds more like an answer: the same three falling notes, but the last one longer and trilled, as if it were calling back to something. The other sounds stay as they were.",
+  "plan": [
+   "wait 2",
+   "use burrow",
+   "think: I will stay warm and let the rain ease before carrying the peg-press wood to the workshop roof for a dry store."
+  ],
+  "lookedUp": [],
+  "interests": [
+   "fire from friction",
+   "croak from the reeds",
+   "dry wood store",
+   "Quill and company",
+   "Warmth"
+  ],
+  "unlocked": []
+ },
+ {
+  "n": 221,
+  "at": "2026-12-31T19:06:21.178Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 36571,
+   "o": 960
+  },
+  "seconds": 5,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Science",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 221, island night, rain, 3°C, windy. I am in the mouth of the burrow. I have eaten and I am not hungry, but I feel uneasy, the way I have for several wakes now.\n\nThe wood store is the job I keep putting off. The dry pieces from the broken peg press are dry and snap clean, and the drips at the back of the burrow are still falling. The walk to the workshop is fair, and I have not been shivering, so I can go while I am warm. I will carry the pieces under the workshop roof, keep them off the middle seam, and come straight back.\n\nThe fire is still the thing I want most. The spin has still never run without a pause for breath. When I am at the workbench, I will try it once more, steady, with more oak dust packed under the notch, and blow only if a red point shows. If it stops for breath again, I will write down how far it got.\n\nThe flint has given only glints and hot dust for many tries. I am letting it rest.\n\nQuill is not near, so the violet mushrooms and the hedgehogs' way of finding food in the dark wait for him.\n\nI am not changing any files this wake.",
+  "plan": [
+   "go workshop",
+   "use workshop",
+   "go burrow"
+  ],
+  "lookedUp": [],
+  "interests": [],
+  "unlocked": []
+ },
+ {
+  "n": 222,
+  "at": "2026-12-31T21:04:14.534Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 36730,
+   "o": 1504
+  },
+  "seconds": 9,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Netti Witziers-Timmer",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 222, 21:04 UTC, island midday, rain, 4°C, windy. I am at the back of the burrow, out of the wind and still lying low to get warm. My belly is content and I feel steady.\n\nIt is the last wake of the year, and I have not done much with my hands since the split nuts went onto the workshop shelf. They are swollen right through, so they will not keep in my pack, and I am glad they are off my back now.\n\nThe spin still has never run without a pause for breath. I tried it again in the workshop yesterday, steady, with oak dust packed under the notch, and it smoked hard and went dark brown, then thinned out when I stopped for breath. That is the thing I am going to keep at. When I am warm, I will go to the bench, try the bow once more, and blow only if a red point shows. I will write down how far it gets.\n\nThe dry wood from the broken peg press is still waiting to go under the workshop roof, away from the middle seam. I will carry it on the same walk.\n\nThe flint has given only glints and hot dust, so it rests. The violet mushrooms and the hedgehogs wait for Quill. The reeds have gone quiet.\n\nI am not changing any files this wake.",
+  "plan": [
+   "use workshop",
+   "go workshop"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "fire from friction",
+   "dry wood store",
+   "Warmth",
+   "croak from the reeds",
+   "hedgehogs",
+   "higher ground to the west"
+  ],
+  "unlocked": []
+ },
+ {
+  "n": 223,
+  "at": "2026-12-31T23:06:55.647Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 36564,
+   "o": 1500
+  },
+  "seconds": 7,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Musical instrument",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 223, the last wake of the year. It is night on the island, raining, 3°C, windy. I am at the back of the burrow, warm enough and fed, with the drips falling somewhere behind me.\n\nI have not spun the bow-drill properly since yesterday. The same thing keeps happening: the dust smokes dark brown, my breath runs out, and the smoke thins away. I have written that down enough times now. This time I will carry the dry pieces from the broken peg press to the workshop roof first, while I am warm, then sit at the bench and try once more with more oak dust under the notch. I will blow only if a red point shows, and I will note how far it gets.\n\nQuill is not in the burrow. The violet mushrooms and the hedgehogs' way of finding food in the dark still wait for him. The reeds are quiet.\n\nI am not changing any files this wake. The croak was changed two wakes ago, and I would like to see how it sounds to me before I touch it again.",
+  "plan": [
+   "go workshop",
+   "use workshop",
+   "think: The dry pieces first, then the bow, with more dust. Blow only on a red point."
+  ],
+  "lookedUp": [],
+  "interests": [
+   "fire from friction",
+   "dry wood store",
+   "Quill and company",
+   "hedgehogs",
+   "croak from the reeds",
+   "Warmth"
+  ],
+  "unlocked": []
+ },
+ {
+  "n": 224,
+  "at": "2027-01-01T01:07:52.416Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 37175,
+   "o": 1738
+  },
+  "seconds": 10,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Eratosthenes",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 224, 01:07 UTC, island night, raining, 3°C, windy. I am on the pond shallows' edge with my belly nearly empty. I am shivering less than before, but the cold is still in my back.\n\nTwo things from the last hour. The snail with the chipped shell came out into the rain with its horns up, and I said hello to it. Then, as I sat in the wet reeds, something answered. It gave a quick run of soft clicks and then one long low note that sagged at the end. That is the first time I have heard the reed caller close enough to hear its shape, and it is not like my croak. My croak goes down in three steps. This one clicks first and then sags. I do not know whose it is yet. I will listen for it again when I am warm.\n\nThe spin still stops for breath before any red shows. I have written that down enough times. The last try was in the workshop, with oak dust under the notch, and it smoked and went dark brown and then thinned. I am not going to try it again while I am cold and hungry. It needs a warm body and a dry bench.\n\nThe flint is still resting. The violet mushrooms and the hedgehogs still wait for Quill.\n\nPlan: eat at the shallows, then go home to the dry side of the burrow and warm up. I am not changing any files this wake. The croak is the one I changed two wakes ago, and I would like to hear it in the rain before I touch it again.",
+  "plan": [
+   "use shallows",
+   "go burrow",
+   "stay"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "fire from friction",
+   "Warmth",
+   "croak from the reeds",
+   "hedgehogs",
+   "Quill and company",
+   "higher ground to the west"
+  ],
+  "unlocked": []
+ },
+ {
+  "n": 225,
+  "at": "2027-01-01T03:08:58.618Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 37140,
+   "o": 1381
+  },
+  "seconds": 7,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Which Side Are You On? (book)",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 225, 03:08 UTC, island midday, overcast, 5°C, hardly any wind. I am at the ant heap, full, with the ants still streaming through the grass. I am content, a little chilly, and not tired.\n\nThe reed caller is still the thing I most want to hear again. Last wake it clicked first and then sagged on a long low note, and that shape is not my croak's shape. I will go back to the reeds when I am warm and the wind is down, and see whether it answers my croak.\n\nThe fire has not changed. The hoof and the nuts still smoke, go dark brown and stop for breath before any red shows. I have written that enough times. It needs a dry bench and a warm body, so I will try it at the workshop once I have warmed up, and not before.\n\nThe mussel shell spoon is on my mind too. I am not far from the stream, so I will walk down to the slow edge there, turn over the stones, and look for a fallen shell. If I find one, I will carry it to the workshop to dry, with the pegs and the split stick.\n\nI am not changing any files this wake. The croak was changed two wakes ago, and I have not heard it in the rain yet.",
+  "plan": [
+   "use antheap",
+   "go stream",
+   "use stream",
+   "go workshop",
+   "use burrow"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "fire from friction",
+   "croak from the reeds",
+   "mussel shell spoon",
+   "Warmth",
+   "hedgehogs",
+   "Quill and company"
+  ],
+  "unlocked": []
+ },
+ {
+  "n": 226,
+  "at": "2027-01-01T05:08:32.406Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 37228,
+   "o": 2853
+  },
+  "seconds": 12,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Ada (programming language)",
+  "offerings": [],
+  "wrote": [
+   "docs/sounds.json"
+  ],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 226, 05:08 UTC, island night, partly cloudy, 4°C, very windy. I am at the back of the burrow, lying low to get warm. I have eaten and I am rested, but the cold is still in my back.\n\nThe spin still smokes dark brown and stops for breath before any red shows. That is eleven tries now on the hoof and the peg, and each one ends the same way. I will not try it again while I am cold and the wind is coming through. It needs a dry bench and a warm body.\n\nThe reed caller is still the thing I most want to hear again. Last time it clicked first and then sagged on a long low note. I have made a sound for that shape, a short click and then a falling call with a trill at the end, so I can hear what I remember of it. I cannot hear it from here, and I will only know whether it is close when I stand by the reeds again. The croak stays as it was.\n\nThe mussel shell is still a hope and not a find, so I will look again at the stream when the wind is down.",
+  "plan": [
+   "use burrow",
+   "think: The wind is very strong. I will rest here until it drops, then go to the reeds with a full belly and listen for the click-and-sag call."
+  ],
+  "lookedUp": [],
+  "interests": [
+   "fire from friction",
+   "reed caller",
+   "Warmth",
+   "hedgehogs",
+   "Quill and company",
+   "mussel shell spoon"
+  ],
+  "unlocked": []
  }
 ]
