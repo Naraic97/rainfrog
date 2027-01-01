@@ -1,6 +1,6 @@
 // The high peak in the north-west (terrain.js has its shape): the colour of its rock, what lies on it, and the slab that juts out over the path. (The snow on it comes and goes with the weather: snowlie.js.) Plain scenery from a fixed seed,
 // given as it lies now. The frog cannot change this file.
-import { heightAt, peakWay, PEAK, RILLS } from './terrain.js?v=20261221zzzzzzzzzzzzt';
+import { heightAt, peakWay, trailHalfWidth, PEAK, RILLS } from './terrain.js?v=20261221zzzzzzzzzzzzt';
 import { SHELTERS, PEAK_WAY } from './life.js?v=20261221zzzzzzzzzzzzt';
 import { mountainSurface, drapedRill } from './grounddetail.js?v=peakdetail1';
 import { windy } from './breeze.js?v=20261221zzzzzzzzzzzzt';
@@ -10,7 +10,7 @@ export const onPeak = (x, z) => Math.hypot(x - PEAK.x, z - PEAK.z) < PEAK.r + 1;
 export function peakTint(c, x, z, h, steep) {
   const r = Math.hypot(x - PEAK.x, z - PEAK.z); if (r > PEAK.r + 1.2 || h < 0.4) return;
   const mix = (R, G, B, k) => { c.r += (R - c.r) * k; c.g += (G - c.g) * k; c.b += (B - c.b) * k; }, spot = 0.3 * Math.sin(x * 2.9 + z * 1.7) + 0.2 * Math.sin(x * 1.3 - z * 3.7) + 0.12 * Math.sin(x * 7.1 + z * 6.3);
-  const bed = 0.5 + 0.5 * Math.sin((h * 6.2832) / 0.82 + 0.5 * Math.sin(x * 0.8 - z * 0.6) + 0.8 * spot), trail = peakWay(x, z), way = (1 - ease(trail.k > 115 ? 0.26 : 0.4, trail.k > 115 ? 0.53 : 0.77, trail.d)) * ease(0, 6, trail.k), g = 0.6 + 0.42 * bed + 0.1 * spot;
+  const bed = 0.5 + 0.5 * Math.sin((h * 6.2832) / 0.82 + 0.5 * Math.sin(x * 0.8 - z * 0.6) + 0.8 * spot), trail = peakWay(x, z), way = (1 - ease(trailHalfWidth(trail.k)*0.70,trailHalfWidth(trail.k)+0.12,trail.d)), g = 0.6 + 0.42 * bed + 0.1 * spot;
   mix(g, g * 0.79, g * 1.16, Math.max(ease(1.5, 2.6, h + spot), 0.9 * ease(0.16, 0.34, steep)) * (1 - ease(PEAK.r, PEAK.r + 1.2, r)));
   mix(1.26, 1.12, 0.98, way * 0.85 * ease(0.3, 1, h));
 }
@@ -20,11 +20,11 @@ export function makePeak(THREE, { batch, std, stoneG, grassG }) {
   const spot = () => { const a = rand() * 6.283, r = 1.4 + Math.sqrt(rand()) * (PEAK.r - 0.8), x = PEAK.x + Math.cos(a) * r, z = PEAK.z + Math.sin(a) * r; return { x, z, y: mountainSurface(x, z), way: peakWay(x, z).d }; };
   const greys = [0x8d8c8e, 0x9b9996, 0x747579, 0xa5a19b, 0x67686d];
   // blocks that have come off it, thickest at the foot, and a few that stand out of the snow
-  const blocks = some(150, 4000, () => { const p = spot(); if (p.way < 1.15 || Math.hypot(p.x - PEAK.x + 1.1, p.z - PEAK.z - 7) < 1.8 || Math.hypot(p.x - SHELTERS.peak.x, p.z - SHELTERS.peak.z) < 1.7 || p.y < 0.3 || rand() < p.y / 18) return null; let k = 0.2 + rand() * rand() * 0.85; if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => p.y - mountainSurface(p.x + dx * 0.45 * k, p.z + dz * 0.45 * k) > 0.55 * k + 0.1)) k *= 0.35; if (k > 0.5 && p.way < 1.75 + 0.45 * k) k = 0.48; /* the big ones leave him room to go by */ return { ...p, k, y: p.y + 0.1 * k, sx: k * (1 + rand() * 0.5), sy: k * (0.7 + rand() * 0.7), sz: k, rx: rand() * 0.5, ry: rand() * 6, rz: rand() * 0.5, c: pick(greys) }; });
+  const blocks = some(150, 4000, () => { const p = spot(); if (p.way < 1.35 || Math.hypot(p.x - PEAK.x + 1.1, p.z - PEAK.z - 7) < 1.8 || Math.hypot(p.x - SHELTERS.peak.x, p.z - SHELTERS.peak.z) < 1.7 || p.y < 0.3 || rand() < p.y / 18) return null; let k = 0.2 + rand() * rand() * 0.85; if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => p.y - mountainSurface(p.x + dx * 0.45 * k, p.z + dz * 0.45 * k) > 0.55 * k + 0.1)) k *= 0.35; if (k > 0.5 && p.way < 1.75 + 0.45 * k) k = 0.48; /* the big ones leave him room to go by */ return { ...p, k, y: p.y + 0.1 * k, sx: k * (1 + rand() * 0.5), sy: k * (0.7 + rand() * 0.7), sz: k, rx: rand() * 0.5, ry: rand() * 6, rz: rand() * 0.5, c: pick(greys) }; });
   for (const b of blocks) if (b.k > 0.5) solids.push({ x: b.x, z: b.z, r: 0.45 * b.k }); batch(stoneG, std(0xffffff, { vertexColors: true }), blocks, true);
-  const scree = some(700, 8000, () => { const p = spot(); return p.way < 0.35 || p.y < 0.5 || p.y > 12 ? null : { ...p, y: p.y + 0.02, sx: 0.04 + rand() * rand() * 0.14, sy: 0.04 + rand() * 0.06, sz: 0.05 + rand() * 0.08, ry: rand() * 6, c: pick(greys) }; }); batch(stoneG, std(0xffffff, { vertexColors: true }), scree, true);
+  const scree = some(700, 8000, () => { const p = spot(); return p.way < 0.68 || p.y < 0.5 || p.y > 12 ? null : { ...p, y: p.y + 0.02, sx: 0.04 + rand() * rand() * 0.14, sy: 0.04 + rand() * 0.06, sz: 0.05 + rand() * 0.08, ry: rand() * 6, c: pick(greys) }; }); batch(stoneG, std(0xffffff, { vertexColors: true }), scree, true);
   // short dry grass in the cracks, as far up as anything grows
-  batch(grassG, windy(std(0xffffff, { side: THREE.DoubleSide }), { hang: 0.6 }), some(320, 6000, () => { const p = spot(); return p.way < 0.6 || p.y < 1 || p.y > 8 || rand() < (p.y - 1) / 7.5 || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => p.y - mountainSurface(p.x + dx * 0.2, p.z + dz * 0.2) > 0.35) ? null : { ...p, sx: 0.8, sy: 0.35 + rand() * 0.35, rx: (rand() - 0.5) * 0.6, rz: (rand() - 0.5) * 0.6, c: pick([0xb0ad70, 0x9aab66, 0xc0b27c]) }; }), true);
+  batch(grassG, windy(std(0xffffff, { side: THREE.DoubleSide }), { hang: 0.6 }), some(320, 6000, () => { const p = spot(); return p.way < 0.85 || p.y < 1 || p.y > 8 || rand() < (p.y - 1) / 7.5 || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => p.y - mountainSurface(p.x + dx * 0.2, p.z + dz * 0.2) > 0.35) ? null : { ...p, sx: 0.8, sy: 0.35 + rand() * 0.35, rx: (rand() - 0.5) * 0.6, rz: (rand() - 0.5) * 0.6, c: pick([0xb0ad70, 0x9aab66, 0xc0b27c]) }; }), true);
   // the overhang: one great slab let into the side of the mountain above the path, resting on a block at its far end, with dry grit under it
   { const q = SHELTERS.peak, out = Math.atan2(q.z - PEAK.z, q.x - PEAK.x), y = heightAt(q.x, q.z), at = (along, off, up) => ({ x: q.x + Math.cos(out) * off - Math.sin(out) * along, z: q.z + Math.sin(out) * off + Math.cos(out) * along, y: y + up });
     // rough slabs: a block with every corner knocked a little out of true, thinner toward the edge that hangs free

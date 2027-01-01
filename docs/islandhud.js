@@ -48,9 +48,14 @@ function update() {
 function sky() {
   const minutes = Math.floor(Date.now() % ISLAND_DAY / ISLAND_DAY * 1440);
   clock.textContent = (Math.floor(minutes/60)%12 || 12)+':'+String(minutes%60).padStart(2,'0')+(minutes<720?' am':' pm');
-  const w = peakAir(Number.isFinite(status.x) && Number.isFinite(status.z) ? status : live.sim?.pos, status.weather || live.weather);
-  const temp = w?.tempC ?? live.weather?.tempC;
-  const wind = w?.windKmh ?? live.weather?.windKmh;
+  const w = status.weather || live.weather;
+  const baseTemp = w?.tempC ?? live.weather?.tempC, baseWind = w?.windKmh ?? live.weather?.windKmh;
+  // Show the air where Mizzle is, using the same altitude rule as his body.
+  // Keep the island's precipitation/icon unchanged and don't invent missing readings.
+  const pos = Number.isFinite(status.x) && Number.isFinite(status.z) ? status : live.sim?.pos;
+  const local = peakAir(pos, { ...w, tempC: baseTemp, windKmh: baseWind });
+  const temp = Number.isFinite(baseTemp) ? local.tempC : undefined;
+  const wind = Number.isFinite(baseWind) ? local.windKmh : undefined;
   const kind = !w ? '' : snowing(w) ? 'snow' : w.kind;
   readings.textContent = kind ? kind[0].toUpperCase()+kind.slice(1) : 'Island time';
   const symbol = /snow|sleet|blizzard/i.test(kind) ? 'snow' : /storm|thunder/i.test(kind) ? 'storm' : /drizzle/i.test(kind) ? 'drizzle' : /rain/i.test(kind) ? 'wet' : /fog|mist/i.test(kind) ? 'fog' : /cloud|overcast/i.test(kind) ? 'cloud' : status.dark ? 'moon' : 'sun';
@@ -84,7 +89,8 @@ for (const [id,label] of [['friend','Quill'],['resident','Mind'],['tuneRadio','R
 window.addEventListener('frog-mind', e => { live = e.detail; update(); sky(); quill(); });
 window.addEventListener('frog-status', e => {
   if (status.dark!==e.detail.dark || status.weather?.kind!==e.detail.weather?.kind ||
-      status.weather?.tempC!==e.detail.weather?.tempC || status.weather?.windKmh!==e.detail.weather?.windKmh || status.x!==e.detail.x || status.z!==e.detail.z) {status=e.detail;sky();}
+      status.weather?.tempC!==e.detail.weather?.tempC || status.weather?.windKmh!==e.detail.weather?.windKmh ||
+      status.x!==e.detail.x || status.z!==e.detail.z) {status=e.detail;sky();}
   status=e.detail;
   const label = status.label || 'On the island';
   if (byId('activity').textContent !== label) byId('activity').textContent = label;

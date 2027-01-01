@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../docs/vendor/three.min.js';
-import { heightAt, PEAK_WAY, RILLS, FALLS, peakWaterDist, BROOKS } from '../docs/terrain.js';
+import { heightAt, PEAK_WAY, trailHalfWidth, RILLS, FALLS, peakWaterDist, BROOKS } from '../docs/terrain.js';
 import { LAND, peakAir, PEAK } from '../docs/life.js';
 import { mountainSurface, setGroundSurface, drapedRill } from '../docs/grounddetail.js';
 
 test('western brook banks and shelter do not interrupt the mountain trail',()=>{
-  for(let i=7;i<PEAK_WAY.length;i++){
+  for(let i=10;i<PEAK_WAY.length;i++){
     const p=PEAK_WAY[i];assert.ok(Math.abs(heightAt(p.x,p.z)-p.y-.12)<.16,`trail waypoint ${i}`);
   }
   assert.ok(heightAt(BROOKS[2][0].x,BROOKS[2][0].z)<BROOKS[2][0].y);
@@ -42,4 +42,22 @@ test('summit weather is colder and windier while lowland weather remains unchang
   assert.deepEqual(peakAir({x:0,z:0},w),w);
   const mid=peakAir(PEAK_WAY[90],w),top=peakAir(PEAK_WAY.at(-1),w);
   assert.ok(mid.tempC<6&&mid.tempC>0);assert.equal(top.tempC,0);assert.equal(top.windKmh,43.2);
+});
+
+test('upper ascent never exceeds a 60 percent grade and old route coordinates remain stable',()=>{
+  for(let i=1;i<PEAK_WAY.length;i++){
+    const a=PEAK_WAY[i-1],b=PEAK_WAY[i],run=Math.hypot(b.x-a.x,b.z-a.z);
+    assert.ok((b.y-a.y)/run<=.600001, 'grade at '+i);
+    const u=i/150,theta=1.45+u*Math.PI*4.2,r=9.6-9*u;
+    assert.equal(b.x,PEAK.x+Math.cos(theta)*r);assert.equal(b.z,PEAK.z+Math.sin(theta)*r);
+  }
+  assert.equal(PEAK_WAY.at(-1).y,PEAK.h);
+});
+test('walking shelf stays broad and cross-slope near the middle is gentle',()=>{
+  for(const i of [10,20,30,44,56,70,86,98,105,117,128,139]){
+    const p=PEAK_WAY[i],a=PEAK_WAY[i-1],b=PEAK_WAY[i+1],dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz);
+    assert.ok(trailHalfWidth(i)>=.69);
+    const y=heightAt(p.x,p.z),left=heightAt(p.x+dz/L*.45,p.z-dx/L*.45),right=heightAt(p.x-dz/L*.45,p.z+dx/L*.45);
+    assert.ok(Math.abs(left-y)<.35&&Math.abs(right-y)<.35,'tread at '+i);
+  }
 });

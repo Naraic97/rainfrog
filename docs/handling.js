@@ -4,6 +4,16 @@ import { heightAt } from './terrain.js?v=20261221zzzzzzzzzzzzt';
 import { liftOf, settle, isStiff } from './resting.js?v=20261221zzzzzzzzzzzzt';
 import { HOME } from './life.js?v=20261221zzzzzzzzzzzzt';
 const ease = (v) => { const x = Math.max(0, Math.min(1, v)); return x * x * (3 - 2 * x); };
+// The active pose already identifies the object he is turning. Recover its visual
+// even if the worker's hands record has not arrived yet, without inventing an object.
+export function lapHands(p, sim, state, now) {
+  if (p.sleeping || p.mode === 'walk' || p.stay !== 'turn' || !String(p.hold || '').startsWith('lap:')) return null;
+  const a = sim && sim.act, seg = a && (a.segs || []).find(g => g.use === 'stay' && g.what === 'turn' && g.hold === p.hold && now >= g.start && now < g.end);
+  if (!seg) return null;
+  const id = p.hold.slice(4), item = [...(state.pack || []), ...(state.out || []).filter(o => o.place === 'burrow' && !o.gone)].find(o => o.id === id);
+  if (!item) return null;
+  return { id: p.hold, act: 'turn', at: a.start, x: Number.isFinite(item.x) ? item.x : p.x, z: Number.isFinite(item.z) ? item.z : p.z, y: item.y, item, shows: id };
+}
 // h: what he is handling { id, act, x, z, y, up, item }. p: where he is and what he is doing (life.pose)
 export function handlingAt(h, p, done) {
   const none = { carry: 0, stoop: 0, up: 0, show: false, hide: false, done: false };

@@ -19,8 +19,14 @@ export const ashore = (p) => !!p && p.x > 45; // which side of the water somebod
 // The high peak in the north-west (terrain.js makes the ground of it from this), and the one way up it: it starts on the south side, by the ridge, and winds twice round to the top.
 // Everywhere else its sides are too steep for anybody without claws. h: how high it stands. k: how far along the way, 0 to 150
 export const PEAK = { x: -25.4, z: -22.2, r: 10.8, h: 17 };
-export const PEAK_WAY = Array.from({ length: 151 }, (_, i) => { const u = i / 150, a = 1.45 + u * Math.PI * 4.2, r = 9.6 - 9 * u; return { x: PEAK.x + Math.cos(a) * r, z: PEAK.z + Math.sin(a) * r, y: 2.4 + (PEAK.h - 2.4) * u ** 1.4 }; });
-const PEAK_FOOT = 9.9, wayWide = (k) => (k > 115 ? 0.3 : 0.5), offPeak = (p) => Math.hypot(p.x - PEAK.x, p.z - PEAK.z);
+// Keep the plan-view route stable (saved journeys use its waypoints), but distribute
+// the steep final ascent over the preceding bends rather than climbing a near-vertical lip.
+export const PEAK_WAY = (() => {
+  const points = Array.from({ length: 151 }, (_, i) => { const u = i / 150, a = 1.45 + u * Math.PI * 4.2, r = 9.6 - 9 * u; return { x: PEAK.x + Math.cos(a) * r, z: PEAK.z + Math.sin(a) * r, y: 2.4 + (PEAK.h - 2.4) * u ** 1.4 }; });
+  for (let i = points.length - 2; i >= 0; i--) { const a=points[i],b=points[i+1],run=Math.hypot(b.x-a.x,b.z-a.z); a.y=Math.max(a.y,b.y-0.60*run); }
+  return points;
+})();
+const PEAK_FOOT = 9.9, wayWide = (k) => (k > 115 ? 0.4 : 0.58), offPeak = (p) => Math.hypot(p.x - PEAK.x, p.z - PEAK.z);
 export function onWay(p) { let d = Infinity, k = 0; for (let i = 0; i < 151; i++) { const q = PEAK_WAY[i], e = (q.x - p.x) ** 2 + (q.z - p.z) ** 2; if (e < d) { d = e; k = i; } } return { d: Math.sqrt(d), k, y: PEAK_WAY[k].y }; }
 // (the first stretch of the way stands on a bank of its own, and he does not climb up that either: he gets on where it starts)
 export const steepAt = (p) => { const r = offPeak(p); if (r > 11.3) return false; const w = onWay(p); return w.d > wayWide(w.k) && (r < PEAK_FOOT || (w.k > 3 && w.k < 30 && w.d < 1.75)); };
@@ -1392,7 +1398,7 @@ export function stayPlan(s, what, idle = false, put = false) {
   if (what === 'turn' && !I.lap || what === 'fiddle' && !I.fiddle) what = 'sit';
   const doing = { turn: I.lap && `turning ${I.lap.name} over in his hands`, fiddle: I.fiddle && I.fiddle.doing, book: `reading ${I.book} at home in the burrow`, pack: put ? 'putting his things away in the burrow' : 'looking over what he is carrying', bed: I.bed ? `turning over ${I.bed} where he sleeps` : 'smoothing the earth where he sleeps', think: I.read ? `sitting in the burrow, thinking over what he read in ${I.read}` : 'sitting in the burrow, thinking',
     door: doorDescription(s), watchin: 'sitting sheltered in the burrow, watching the mouth from inside', warmfeet: 'sitting quietly in the burrow, keeping his feet warm', sit: !idle && (s.queue || []).some((q) => q && !['stay', 'think', 'wait'].includes(q.a)) && chill < warmTo(s) ? 'sitting in the burrow, getting warm before he goes on' : 'sitting quietly in the burrow', lie: chill < warmTo(s) ? 'lying still at the back of the burrow, to get warm' : 'lying still at the back of the burrow, resting' }[what];
-  return { what, doing, ...(what === 'turn' ? { hold: `lap:${I.lap.id}` } : what === 'fiddle' ? { hold: `fiddle:${I.fiddle.k}` } : {}), at: G ? { x: homeSpot('bed').x, z: homeSpot('bed').z } : what === 'door' ? doorSpot() : what === 'bed' ? bedSpot() : { x: HOME.x, z: HOME.z }, ...(what === 'book' ? { read: true } : {}), face: ['door', 'watchin'].includes(what) ? { x: HOME.x - HOME.ox * 8, z: HOME.z - HOME.oz * 8 } : G && ['sit', 'think', 'warmfeet'].includes(what) ? { x: G.x, z: G.z } : what === 'bed' ? homeSpot('bed') : null, minutes: what === 'book' ? 8 : ['door', 'watchin'].includes(what) && watchedRecently(s) ? 3 : idle ? 4 : put && (s.queue || []).length && chill >= CHILLED ? 3 : chill < warmTo(s) ? STAY_COLD_MIN : STAY_MIN };
+  return { what, doing, ...(what === 'turn' ? { hold: `lap:${I.lap.id}` } : what === 'fiddle' ? { hold: `fiddle:${I.fiddle.k}` } : {}), at: G ? { x: homeSpot('bed').x, z: homeSpot('bed').z } : what === 'door' ? doorSpot() : what === 'bed' ? bedSpot() : { x: HOME.x, z: HOME.z }, ...(what === 'book' ? { read: true } : {}), face: ['door', 'watchin'].includes(what) ? { x: HOME.x - HOME.ox * 8, z: HOME.z - HOME.oz * 8 } : G && ['sit', 'think', 'warmfeet'].includes(what) ? { x: G.x, z: G.z } : what === 'bed' ? homeSpot('bed') : null, minutes: what === 'book' ? 8 : ['turn', 'fiddle'].includes(what) ? 4 : ['door', 'watchin'].includes(what) && watchedRecently(s) ? 3 : idle ? 4 : put && (s.queue || []).length && chill >= CHILLED ? 3 : chill < warmTo(s) ? STAY_COLD_MIN : STAY_MIN };
 }
 // left to himself he takes one or another of them, and not the one he has just done
 export function quietChoice(s) {
