@@ -4,11 +4,11 @@
    "key": "fire from friction",
    "name": "fire from friction",
    "strength": 3,
-   "why": "The spin still stops for breath before any red shows. Faraday's candle makes me think a flame needs steady fuel and air together. The workshop is next.",
+   "why": "The spin still stops for breath before any red shows. Next try: more dust and no pause.",
    "first": 211,
    "firstAt": "2026-12-31 03:03 UTC",
-   "last": 229,
-   "mentions": 18,
+   "last": 230,
+   "mentions": 19,
    "history": [
     [
      211,
@@ -81,6 +81,10 @@
     [
      229,
      3
+    ],
+    [
+     230,
+     3
     ]
    ]
   },
@@ -88,11 +92,11 @@
    "key": "reed caller",
    "name": "reed caller",
    "strength": 3,
-   "why": "It clicks, then sags on a long low note. The wind is down now, so I can stand by the reeds and see whether it answers my croak.",
+   "why": "It clicks, then sags on a long low note. I will croak in the still air and see whether it answers.",
    "first": 226,
    "firstAt": "2027-01-01 05:08 UTC",
-   "last": 229,
-   "mentions": 4,
+   "last": 230,
+   "mentions": 5,
    "history": [
     [
      226,
@@ -108,6 +112,10 @@
     ],
     [
      229,
+     3
+    ],
+    [
+     230,
      3
     ]
    ]
@@ -515,13 +523,9 @@
    "why": "The cold comes in through my feet and back. A flame that holds would keep the damp floor off me.",
    "first": 184,
    "firstAt": "2026-12-29 04:50 UTC",
-   "last": 229,
-   "mentions": 40,
+   "last": 230,
+   "mentions": 41,
    "history": [
-    [
-     184,
-     2
-    ],
     [
      185,
      2
@@ -677,6 +681,10 @@
     [
      229,
      2
+    ],
+    [
+     230,
+     2
     ]
    ]
   },
@@ -687,8 +695,8 @@
    "why": "He knows which violet mushrooms are safe. I want to ask him when he is near.",
    "first": 201,
    "firstAt": "2026-12-30 08:59 UTC",
-   "last": 229,
-   "mentions": 27,
+   "last": 230,
+   "mentions": 28,
    "history": [
     [
      201,
@@ -796,6 +804,10 @@
     ],
     [
      229,
+     2
+    ],
+    [
+     230,
      2
     ]
    ]
@@ -6751,37 +6763,17 @@
  ],
  "wants": [
   {
-   "text": "Listen to the reed caller again in the still air, and learn whether it answers my croak.",
+   "text": "Listen to the reed caller in the still air, and learn whether it answers my croak.",
    "first": 224,
-   "last": 229
+   "last": 230
   },
   {
-   "text": "Spin the peg in the notch at the workbench, with dry shavings under it and no pause, and blow on any red point.",
+   "text": "Spin the peg in the notch at the workbench, with more dust packed under it and no pause, and blow on any red point.",
    "first": 212,
-   "last": 229
-  },
-  {
-   "text": "Find a fallen freshwater mussel shell at the stream and try it as a spoon with a split stick.",
-   "first": 225,
-   "last": 229
-  },
-  {
-   "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
-   "first": 185,
-   "last": 229
+   "last": 230
   }
  ],
  "pastWants": [
-  {
-   "text": "Get to the high rocks and look west for higher ground, then look out from it.",
-   "first": 165,
-   "last": 171
-  },
-  {
-   "text": "Find out who made the clicks and the low note in the reeds, and say hello if it is Quill.",
-   "first": 169,
-   "last": 173
-  },
   {
    "text": "Sort the wet charcoal on the workshop shelf, keeping the one dry piece apart.",
    "first": 165,
@@ -6871,6 +6863,16 @@
    "text": "Carry the dry pieces from the broken peg press to a dry store under the workshop roof.",
    "first": 218,
    "last": 224
+  },
+  {
+   "text": "Find a fallen freshwater mussel shell at the stream and try it as a spoon with a split stick.",
+   "first": 225,
+   "last": 229
+  },
+  {
+   "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
+   "first": 185,
+   "last": 229
   }
  ]
 }

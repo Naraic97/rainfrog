@@ -1,377 +1,6 @@
 {
  "events": [
   {
-   "t": 1798786472341,
-   "kind": "wildfrog",
-   "label": "something in the reeds gives a quick burst of soft clicks and goes still",
-   "text": null
-  },
-  {
-   "t": 1798786712583.1963,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798786730230.1038,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798786842406,
-   "kind": "weathered",
-   "label": "went back to rain stone shelter, left by the pond, where the drips can be heard: it is dry",
-   "text": null
-  },
-  {
-   "t": 1798786922373.8076,
-   "kind": "refused",
-   "text": "you have only just been to say hello to this visitor"
-  },
-  {
-   "t": 1798786922373.8076,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798786954429.8613,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798786974429.8613,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting in the burrow, thinking over what he read in The Book of Camp-Lore and Woodcraft",
-   "text": null
-  },
-  {
-   "t": 1798787153036,
-   "kind": "weather",
-   "label": "the wind dropped, and it went quiet outside",
-   "text": null
-  },
-  {
-   "t": 1798787214655,
-   "kind": "greet",
-   "place": null,
-   "label": "with a toad that has come by",
-   "text": null
-  },
-  {
-   "t": 1798787462564.8232,
-   "kind": "walk",
-   "place": null,
-   "label": "having a look round, by the strip of bark with scratches on it",
-   "text": null
-  },
-  {
-   "t": 1798787512786.1963,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "hello to the toad"
-  },
-  {
-   "t": 1798787518786.1963,
-   "kind": "use",
-   "place": "burrow",
-   "label": "turning the lashed bow stick over in his hands",
-   "use": "stay",
-   "text": null
-  },
-  {
-   "t": 1798787956892,
-   "kind": "feeling",
-   "label": "came down from it, and breathed out",
-   "text": "His own walls helped."
-  },
-  {
-   "t": 1798788240436.2173,
-   "kind": "refused",
-   "text": "there is nothing called \"strip of bark with scratches\" to touch (things you can touch: calls chime, look-out cairn, a patch of unknown small plants, stone rim, willow cutting, low stone wind screen, a flat tapping stone, little ring)"
-  },
-  {
-   "t": 1798788240436.2173,
-   "kind": "use",
-   "place": "burrow",
-   "label": "looking over what he is carrying",
-   "use": "stay",
-   "text": null
-  },
-  {
-   "t": 1798788261703,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798788281703,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798788761703,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798788881703,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"When I am warm, I will try the peg once more, and I will watch for any red point before I call it a failure.\""
-  },
-  {
-   "t": 1798788997794,
-   "kind": "make",
-   "label": "left a tuft of brown fur on the floor at the back of the burrow",
-   "text": null
-  },
-  {
-   "t": 1798788997794,
-   "kind": "work",
-   "place": null,
-   "label": "setting something down",
-   "text": null
-  },
-  {
-   "t": 1798789021794,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting in the mouth of the burrow, looking out",
-   "text": null
-  },
-  {
-   "t": 1798789503002.3333,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow, keeping his feet warm",
-   "text": null
-  },
-  {
-   "t": 1798789734467,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting in the mouth of the burrow, looking out",
-   "text": null
-  },
-  {
-   "t": 1798789915675.3333,
-   "kind": "play",
-   "place": null,
-   "label": "trying the small strung bow",
-   "text": null
-  },
-  {
-   "t": 1798789985340,
-   "kind": "music",
-   "label": "tapped about on the small strung bow to hear what it does",
-   "text": "It was the one sound all through. It went round and round on the same thing."
-  },
-  {
-   "t": 1798789994430.3333,
-   "kind": "go",
-   "place": "pond",
-   "label": "having a look around at the pond",
-   "text": null
-  },
-  {
-   "t": 1798790045766,
-   "kind": "weathered",
-   "label": "went back to a black knot of very old wood, lying by the pond shallows: it is dry and light, and it snaps clean",
-   "text": null
-  },
-  {
-   "t": 1798790121557.0078,
-   "kind": "use",
-   "place": "shallows",
-   "label": "hunting tadpoles and water beetles in the shallows",
-   "use": "forage",
-   "text": null
-  },
-  {
-   "t": 1798790558022,
-   "kind": "make",
-   "label": "chased tadpoles and beetles round the shallows and caught 9 of 20",
-   "text": null
-  },
-  {
-   "t": 1798790604417.225,
-   "kind": "walk",
-   "place": null,
-   "label": "having a look round, by the few stones",
-   "text": null
-  },
-  {
-   "t": 1798790656432.9727,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798790851405.9597,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "use": "browse",
-   "text": null
-  },
-  {
-   "t": 1798790869149,
-   "kind": "pad",
-   "label": "typed up his day in “My days” on the cafe computer"
-  },
-  {
-   "t": 1798790990678,
-   "kind": "browse",
-   "label": "read about Container deposit legislation in the United States at the cafe (looked up “Worth of the green bottle”)",
-   "text": "There are ten states in the United States of America with container deposit legislation, popularly called \"bottle bills\" after the Oregon Bottle Bill, the first such legislation that was passed. Container deposit legislation (CDL) requires a refundable deposit on certain types of recyclable beverage containers in…"
-  },
-  {
-   "t": 1798791052519,
-   "kind": "skill",
-   "label": "got better at Glass bottles (level 1)",
-   "text": null
-  },
-  {
-   "t": 1798791165149.2798,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"Which of the things the writer says about packing or carrying could I try with the bow and pegs?\""
-  },
-  {
-   "t": 1798791525149.2798,
-   "kind": "use",
-   "place": "heath",
-   "label": "stopping to look at ground he does not know",
-   "use": "look",
-   "text": null
-  },
-  {
-   "t": 1798792094601,
-   "kind": "weather",
-   "label": "cloud drifted over",
-   "text": null
-  },
-  {
-   "t": 1798792252615.922,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798792462778.3403,
-   "kind": "use",
-   "place": "cafe",
-   "label": "at the cafe, looking things up",
-   "use": "browse",
-   "text": null
-  },
-  {
-   "t": 1798792525458,
-   "kind": "browse",
-   "label": "read about Bivalvia at the cafe (looked up “mussel shell spoon”)",
-   "text": "Bivalvia () or bivalves, in previous centuries referred to as the Lamellibranchiata and Pelecypoda, is a class of aquatic molluscs (marine and freshwater) that have laterally compressed soft bodies enclosed by a calcified exoskeleton consisting of a hinged pair of half-shells known as valves. As a group, bivalves…"
-  },
-  {
-   "t": 1798792823969.8381,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798792859539.987,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting in the burrow, thinking over what he read in The Book of Camp-Lore and Woodcraft",
-   "text": null
-  },
-  {
-   "t": 1798793012359,
-   "kind": "use",
-   "place": "nook",
-   "label": "reading a book in the cafe",
-   "use": "readbook",
-   "text": null
-  },
-  {
-   "t": 1798793078956,
-   "kind": "browse",
-   "label": "read some more of The Book of Camp-Lore and Woodcraft (70% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
-   "text": "Picking up where it left off: ADDLE THE COWBOY AGE SAWBUCKS OR PACK SADDLES STRAIGHT LEG AND BENT KNEE NAMES OF PARTS OF SADDLES CENTER FIRE AND DOUBLE CINCH CHAPTER X SADDLES WE know that comparatively few of our boys take their hikes on horseback, especially their camping hikes. But a lot of their daddies and big…"
-  },
-  {
-   "t": 1798793327703,
-   "kind": "weathered",
-   "label": "noticed that a small strung bow in my pack is now dry and light, and it gives a good way before it cracks",
-   "text": null
-  },
-  {
-   "t": 1798793449467,
-   "kind": "learned",
-   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
-   "text": "A saddle that does not fit the rider hurts nearly as much as a shoe that pinches on a long walk / leather leggings called chaps kept the thorns and kicks off a rider's legs in cactus country / \"chaps\" seems to be a name for those leg coverings, and I have not heard the word before, so I am only guessing. / Wants to know: How does a maker find the right shape so that a saddle fits one particular rider, and how would I know my own shape well enough to be measured for it? / Wants to try: Press a pad of soft moss against my own back and bind it with long grass cord, then see how it sits before I would trust it on a long trip."
-  },
-  {
-   "t": 1798793518573,
-   "kind": "browse",
-   "label": "read some more of The Book of Camp-Lore and Woodcraft (72% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
-   "text": "Picking up where it left off: It is an odd thing, this law of growth or evolution, and it _is a law_, and a fixed law, certain peculiarities go together; for instance, if one goes systematically to work to produce fan-tail pigeons, one finds that he is also producing pigeons with feathered legs. The breeders have…"
-  },
-  {
-   "t": 1798793943889,
-   "kind": "learned",
-   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
-   "text": "Cowboys push the foot all the way into a narrow oval stirrup so the weight rests on the middle of the foot / A pack horse carries two bags called alforjas, swung over a sawbuck saddle and lashed on with a rope / A saddle-tree is made of five pieces of cottonwood covered in rawhide, which shrinks and pulls the pieces into one solid frame / Wants to know: How a Dutch oven bakes with hot ashes heaped on its lid, and whether the bread tastes of smoke."
-  },
-  {
-   "t": 1798794011094,
-   "kind": "browse",
-   "label": "read some more of The Book of Camp-Lore and Woodcraft (74% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
-   "text": "Picking up where it left off: ow then, you know all about horseback; there is nothing more I can tell you about the pack horse, but remember not to swell up with pride because of your vast knowledge, and try to ride an outlaw horse with an Eastern riding school bit. But acknowledge yourself a tenderfoot, a short…"
-  },
-  {
-   "t": 1798794444954,
-   "kind": "learned",
-   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
-   "text": "Young trees in a grove are safer than one tall tree in a thunderstorm / Cross a shallow stream before making camp, because a sudden flood from far upstream can stop you for days / Camp to windward of mosquito holes, because the little insects travel with the wind and not against it / Wants to know: What a chinook wind is, and how it can melt snow far away and send a flood down to a camp where the sky is dry."
-  },
-  {
-   "t": 1798794511219,
-   "kind": "browse",
-   "label": "read some more of The Book of Camp-Lore and Woodcraft (76% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
-   "text": "Picking up where it left off: Everywhere in these mountains there are outcroppings of the bluestone, and wherever the face of a ridge of this stone is exposed to the elements, the rains or melting snows cause the water to drip from the earth on top of the stone and trickle down over the face of the cliff. Then,…"
-  },
-  {
-   "t": 1798794876028,
-   "kind": "learned",
-   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
-   "text": "Water soaks into cracks in the stone, freezes, and pushes the cracks wider until pieces fall away and leave a hollow / A bed can be a bag stuffed with dry leaves, grass, hay or straw, or an armful of fern / In a camp, one person chops wood and carries water, one puts up the shelter and clears up, and one does the cooking and washing up / Wants to know: What a \"mountain goose\" is, since it has feathers you pluck for a bed, and whether I could find one of these fern beds under the wet leaves by the pond."
-  },
-  {
-   "t": 1798794943924,
-   "kind": "browse",
-   "label": "read some more of The Book of Camp-Lore and Woodcraft (78% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
-   "text": "Picking up where it left off: Roughing it is making the best of it; only a slob and a chump goes dirty and has a sloppy-looking camp. The real old time veteran and sourdough is a model of neatness and order. But a clean, orderly camp is much more important than a clean-faced camper. Some men think so much of…"
-  },
-  {
    "t": 1798795374128,
    "kind": "learned",
    "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
@@ -826,6 +455,387 @@
    "kind": "browse",
    "label": "read some more of The Chemical History of a Candle (3% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
    "text": "From the start: PREFACE From the primitive pine-torch to the paraffin candle, how wide an interval! between them how vast a contrast! The means adopted by man to illuminate his home at night, stamp at once his position in the scale of civilisation. The fluid bitumen of the far East, blazing in rude vessels of baked…"
+  },
+  {
+   "t": 1798801773299,
+   "kind": "learned",
+   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
+   "text": "Candle-wood is a hard wood found in bogs that burns well enough to make torches / Dips are made by hanging lengths of cotton, dipping them in melted tallow, cooling them, and dipping again until tallow builds up round the cotton / A wick seems to be the cotton string inside a candle that the fire sits on. / Wants to know: What is tallow made from, and why does the speaker keep saying the fire needs air to reach it?"
+  },
+  {
+   "t": 1798801836745,
+   "kind": "browse",
+   "label": "read some more of The Chemical History of a Candle (5% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
+   "text": "Picking up where it left off: ner had to find his own candles; and it was supposed that a small candle would not so soon set fire to the fire-damp in the coal mines as a large one; and for that reason, as well as for economy’s sake, he had candles made of this sort—20, 30, 40, or 60 to the pound. They have been…"
+  },
+  {
+   "t": 1798802269795,
+   "kind": "learned",
+   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
+   "text": "The wick is pushed through each mould and pegged at the bottom so the melted tallow cannot run out / Wax candles are hung on frames, and a man pours wax down each one in turn, going round again and again until they are thick enough / \"Cast\" seems to mean pouring melted stuff into a shape and letting it cool and set. / Wants to know: How a candle can lie in the sea for years and still burn, and whether the wick is the only part that does not melt."
+  },
+  {
+   "t": 1798802336004,
+   "kind": "browse",
+   "label": "read some more of The Chemical History of a Candle (8% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
+   "text": "Picking up where it left off: We must not, however, take up more time about the mere manufacture, but go a little further into the matter. I have not yet referred you to luxuries in candles (for there is such a thing as luxury in candles). See how beautifully these are coloured: you see here mauve, magenta, and all…"
+  },
+  {
+   "t": 1798802767142,
+   "kind": "learned",
+   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
+   "text": "A candle's top melts into a cup because air rising up the sides keeps the outer edge cool / In a lamp the flame runs down the cotton wick to the oil, and it goes out there but keeps burning above / Irish bogwood is like a sponge and holds its own fuel, so it can make a good candle / Wants to know: How does solid wax get up the wick to the flame when it is not a liquid, and what is gravity, which he says holds worlds together? I have not heard that word before."
+  },
+  {
+   "t": 1798802833175,
+   "kind": "browse",
+   "label": "read some more of The Chemical History of a Candle (10% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
+   "text": "Picking up where it left off: Then, there is another point about these candles which will answer a question,—that is, as to the way in which this fluid gets out of the cup, up the wick, and into the place of combustion. You know that the flames on these burning wicks in candles made of bees-wax, stearin, or…"
+  },
+  {
+   "t": 1798803258326,
+   "kind": "learned",
+   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
+   "text": "Coloured water poured into the plate under a column of salt climbs up the salt, higher and higher, and would reach a wick at the top / a wet towel thrown over the side of a basin can pull all the water out and onto the floor / a piece of cane with no holes at its sides lets the fuel rise only along its length, so it can be lit like a candle / Wants to know: I want to know whether the coloured water would really climb the salt if I dipped a little of my own dried moss in a puddle and watched it, and what a syphon is, since the towel seems to do its work."
+  },
+  {
+   "t": 1798803324627,
+   "kind": "browse",
+   "label": "read some more of The Chemical History of a Candle (13% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
+   "text": "Picking up where it left off: Now, the only reason why the candle does not burn all down the side of the wick is, that the melted tallow extinguishes the flame. You know that a candle, if turned upside-down, so as to allow the fuel to run upon the wick, will be put out. The reason is, that the flame has not had…"
+  },
+  {
+   "t": 1798803696291,
+   "kind": "learned",
+   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
+   "text": "A blown-out candle gives off a trail you can light with a taper held close, and the fire runs back down to the wick / Warm air rising round a flame pulls the flame up, and you can see that air as a shadow on paper when the candle stands in sunlight / A candle turned upside down goes out, because the fuel is not yet hot enough to burn on the wick's lower part. / Wants to know: How does one make a flame go downward instead of up, and what colour does the flame need to be so that I can follow it?"
+  },
+  {
+   "t": 1798803763390,
+   "kind": "browse",
+   "label": "read some more of The Chemical History of a Candle (15% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
+   "text": "Picking up where it left off: By lighting this spirit-of-wine, we have then a flame produced; and you observe that when held in the air, it naturally goes upwards. (Under a picture: Fig. 5) You understand now easily enough why flames go up under ordinary circumstances—it is because of the draught of air by which…"
+  },
+  {
+   "t": 1798804189566,
+   "kind": "learned",
+   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
+   "text": "Air creeping in over the edge of a dish makes a flame break into separate tongues, each one a small flame of its own / A ball of cotton soaked in spirit and lit burns with tongues that a candle does not show / A flame is not one shape but many shapes passing so fast that the eye sees them all at once / Wants to know: Where the whole candle goes when it burns, if no dirt is left in the holder, and how the speaker will show it."
+  },
+  {
+   "t": 1798804240709.8262,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "use": "workbench",
+   "text": null
+  },
+  {
+   "t": 1798804257573,
+   "kind": "found",
+   "label": "went to where he had left some split nuts, browned by the fire, and there was nothing there",
+   "text": "Only crumbs, and a few small black grains, no bigger than seeds. He had not eaten it."
+  },
+  {
+   "t": 1798804257573,
+   "kind": "workshop",
+   "label": "tidied the bench, with nothing new to work on",
+   "text": null
+  },
+  {
+   "t": 1798804733605.0442,
+   "kind": "use",
+   "place": "shallows",
+   "label": "hunting tadpoles and water beetles in the shallows",
+   "use": "forage",
+   "text": null
+  },
+  {
+   "t": 1798804749917,
+   "kind": "folk",
+   "label": "saw the owl on its branch, looking at him",
+   "text": null
+  },
+  {
+   "t": 1798805193526,
+   "kind": "make",
+   "label": "chased tadpoles and beetles round the shallows and caught 12 of 20",
+   "text": null
+  },
+  {
+   "t": 1798805235947.8389,
+   "kind": "go",
+   "place": "pond",
+   "label": "having a look around at the pond",
+   "text": null
+  },
+  {
+   "t": 1798805256947.8389,
+   "kind": "sleep",
+   "place": "burrow",
+   "label": "asleep in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798805375518,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I am in the pond and the water is also my burrow. The reeds lean over me like wet rope, and every reed is a drum. When a drop falls, it makes a round sound, and the sound bounces off the flint wall where the candle flame sits, blue at the bottom, and the flame is also moss, pressed flat on my back and tied with cord that keeps pulling tighter. I try to turn around to see the knot, but the pond is shallow and my feet are warm, and the warm is spreading up into my belly like a full meal I have not eaten yet. Something sits in the tree above the reeds. Its eyes are round and do not blink, and I know that if I croak it will answer with a sound like a knocked nut cracking open. The reed caller clicks from somewhere under the water. I click back. The click becomes a tadpole, then twelve tadpoles, then a beetle that walks across my back and is the spin from the workshop, going round and round without stopping, the same eleven times and then one more. Then the rain starts, soft on the ledge, and every drop is a small hand knocking on the door of the burrow. I want to answer, but I have no moss in my hands, only the cord, and the owl's branch is still bending above the water. I wait at the edge of the reeds, very still, and the wet bark smells like the candle smoke that drifted past the bench. I am not afraid exactly. I am only listening to the drops keep time while the pond rises slowly round my feet."
+  },
+  {
+   "t": 1798805746595,
+   "kind": "weather",
+   "label": "the sky cleared",
+   "text": null
+  },
+  {
+   "t": 1798806288904.9028,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "a short bright chirp, in a group of three"
+  },
+  {
+   "t": 1798806294904.9028,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow, keeping his feet warm",
+   "text": null
+  },
+  {
+   "t": 1798806298311,
+   "kind": "go",
+   "place": "pond",
+   "label": "having a look around at the pond",
+   "text": null
+  },
+  {
+   "t": 1798806298311,
+   "kind": "wildfrog",
+   "label": "from the reeds, one short croak, low and rough, and then nothing",
+   "text": null
+  },
+  {
+   "t": 1798806326550.8467,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "a short bright chirp, in a group of three"
+  },
+  {
+   "t": 1798806332550.8467,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow, keeping his feet warm",
+   "text": null
+  },
+  {
+   "t": 1798806433484,
+   "kind": "go",
+   "place": "pond",
+   "label": "having a look around at the pond",
+   "text": null
+  },
+  {
+   "t": 1798806461723.8467,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "peep"
+  },
+  {
+   "t": 1798806467723.8467,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow, keeping his feet warm",
+   "text": null
+  },
+  {
+   "t": 1798806562891,
+   "kind": "go",
+   "place": "pond",
+   "label": "having a look around at the pond",
+   "text": null
+  },
+  {
+   "t": 1798806591130.8467,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "a short croak"
+  },
+  {
+   "t": 1798806597130.8467,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"Did it answer, or not? Note only what happened.\""
+  },
+  {
+   "t": 1798806630574,
+   "kind": "feeling",
+   "label": "looked up, and there was nothing in the tree any more",
+   "text": null
+  },
+  {
+   "t": 1798806957130.8467,
+   "kind": "greet",
+   "place": null,
+   "label": "with a moth that has come by",
+   "text": null
+  },
+  {
+   "t": 1798806995124,
+   "kind": "talk",
+   "label": "talked with the moth with the torn wing about green shining wood in the dark",
+   "text": "Frog, your eyes. Are they bright tonight? I forgot to look properly."
+  },
+  {
+   "t": 1798807202988.6912,
+   "kind": "refused",
+   "text": "you have only just been to say hello to this visitor"
+  },
+  {
+   "t": 1798807202988.6912,
+   "kind": "go",
+   "place": "pond",
+   "label": "having a look around at the pond",
+   "text": null
+  },
+  {
+   "t": 1798807229042.5386,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798807267048.3186,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798807297354.8472,
+   "kind": "go",
+   "place": "bugpatch",
+   "label": "having a look around at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1798807338303.6113,
+   "kind": "go",
+   "place": "stream",
+   "label": "having a look around at the running water",
+   "text": null
+  },
+  {
+   "t": 1798807369305.5256,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "use": "offerings",
+   "text": null
+  },
+  {
+   "t": 1798807441628,
+   "kind": "workshop",
+   "label": "looked over the shrine, and nothing new had been left",
+   "text": null
+  },
+  {
+   "t": 1798807627146.112,
+   "kind": "work",
+   "place": null,
+   "label": "back in the burrow, out of the cold",
+   "text": null
+  },
+  {
+   "t": 1798807730850.9282,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "looking over what he is carrying",
+   "text": null
+  },
+  {
+   "t": 1798807867264,
+   "kind": "work",
+   "place": null,
+   "label": "picking up fallen sticks",
+   "text": null
+  },
+  {
+   "t": 1798807938011,
+   "kind": "make",
+   "label": "picked up fallen sticks from the workshop shelf, to work with it",
+   "text": null
+  },
+  {
+   "t": 1798808005773.9543,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798808044283.9087,
+   "kind": "work",
+   "place": null,
+   "label": "working at something indoors, out of the cold",
+   "text": null
+  },
+  {
+   "t": 1798808065934,
+   "kind": "make",
+   "label": "tried to spin the rough peg in the notch of a fallen stick with the small strung bow, the reed fibres packed under the notch, steady, and blow only if a red point shows",
+   "text": "He spun the peg in the notch with the small bow, and the dust beneath it smoked and went dark brown. He had to stop for breath before any red showed, and the smoke thinned and was gone.",
+   "ids": [
+    "p112",
+    "p150",
+    "p151",
+    "p153"
+   ]
+  },
+  {
+   "t": 1798808344283.9087,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798808482793.863,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow, keeping his feet warm",
+   "text": null
+  },
+  {
+   "t": 1798808618193,
+   "kind": "make",
+   "label": "tried to spin the rough peg in the notch of a fallen stick with the small strung bow, the reed fibres packed under the notch, steady, and blow only if a red point shows",
+   "text": "Black dust gathered where the peg met the notch and kept smoking on its own, with one red point in the middle. He leaned in and blew, and the point went bright against the reed fibres, marking them brown, but when he stopped for breath it had gone grey. The red point had lain against the rough reed fibres, which is thick and close, and only marked it brown.",
+   "ids": [
+    "p112",
+    "p150",
+    "p153",
+    "p151"
+   ]
+  },
+  {
+   "t": 1798808618193,
+   "kind": "work",
+   "place": null,
+   "label": "working with the small strung bow and the rough wooden pegs",
+   "text": null
+  },
+  {
+   "t": 1798808690193,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
   }
  ]
 }
