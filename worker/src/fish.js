@@ -24,7 +24,10 @@ const itemOf = (k) => ({ name: KINDS[k].name, note: KINDS[k].note, traits: KINDS
 const handfuls = (got) => { const seen = {}; for (const k of got) seen[k] = (seen[k] || 0) + 1; return Object.keys(seen).slice(0, 3).flatMap((k) => (seen[k] === 1 ? [itemOf(k)] : LOOK[k] === 'shrimps' ? [{ ...itemOf(k), name: k === 'shrimps' ? 'a good handful of small curled shrimps' : 'a good handful of clear little sea shrimps', lots: Math.min(3, seen[k]) }] : Array.from({ length: Math.min(2, seen[k]) }, () => itemOf(k)))).slice(0, 4); };
 export const fresh = () => ({ fish: 6, shrimps: 7, crayfish: 2, prawns: 8, crabs: 3 });
 const OF = { fish: /\bfish(?:es)?\b(?! ?trap)|\bsilver\b/i, shrimps: /\bshrimps?\b/i, crayfish: /\b(crayfish|crawfish|claws?|clawed)\b/i, crabs: /\bcrabs?\b/i, prawns: /\b(shrimps?|prawns?)\b/i };
-export const waterAt = (p, m) => (atSea(p) && near(p, life.PLACES.marsh) > 5 ? 'shore' : streamAt(p.x, p.z).d < 1.7 && m.stream && m.stream.on && m.stream.level > 0.06 ? 'stream' : near(p, life.PLACES.marsh) < 6 ? 'marsh' : lakeOut(p.x, p.z) < 1.8 || brookAt(p.x, p.z).d < 1.5 ? 'lake' : nearWater(p.x, p.z, 1.8) || near(p, life.PLACES.shallows) < 2.5 ? 'pond' : null);
+export const waterAt = (p, m) => {
+  const b=brookAt(p.x,p.z), running=streamAt(p.x,p.z).d<1.7||(b.n===2&&b.d<1.5);
+  return atSea(p)&&near(p,life.PLACES.marsh)>5?'shore':running&&m.stream?.on&&m.stream.level>.06?'stream':near(p,life.PLACES.marsh)<6?'marsh':lakeOut(p.x,p.z)<1.8||(b.n!==2&&b.d<1.5)?'lake':nearWater(p.x,p.z,1.8)||near(p,life.PLACES.shallows)<2.5?'pond':null;
+};
 const lives = (w) => Object.keys(KINDS).filter((k) => KINDS[k].where.includes(w));
 const CATCH = /\b(catch\w*|grab\w*|snatch\w*|scoop\w*|net|spear\w*|stab\w*|jab\w*|hunt\w*|fish(?:ing)?|get hold|take|pick up|lift|turn\w*|look under|feel (?:about |around )?under|reach|pounce|chase)\b/i, PREY = /\b(fish|shrimps?|prawns?|crayfish|crawfish|crabs?|creatures?|clawed|things? (?:in|under)|something (?:in|under|alive)|swimm\w+|under (?:the |a |some )?(?:stones?|rocks?))\b/i;
 const WOVEN = /\b(net|basket|creel|trap|sieve|scoop|scooped|bag|cage|weel)\b/i, POINT = /\b(spear|harpoon|pointed|sharp(?:ened)? (?:stick|branch|rod)|prong\w*)\b/i, LINE = /\b(line|cord|string|thread)\b/i, HOOK = /\b(hook|thorn|gorge)\b/i;
