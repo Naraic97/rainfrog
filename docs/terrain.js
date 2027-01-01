@@ -127,7 +127,7 @@ const drawnStream = (() => {
   return out;
 })();
 // on the land as it is it goes on further, out to where the sea is now
-const longStream = [...drawnStream, ...STREAM_MOUTH.map(([x, z], i) => ({ x, z, y: [-0.45, -0.52, -0.72][i] }))];
+const longStream = [...drawnStream, ...STREAM_MOUTH.map(([x, z], i) => ({ x, z, y: [-0.45, -0.52, -0.66, -0.78][i] }))];
 // the nearest bit of the stream: how far off it is, and how high its water stands there
 function streamAt(x, z, STREAM = drawnStream) {
   let d2 = Infinity, y = 0, k = 0;
@@ -202,6 +202,11 @@ function west(x, z, h) {
   // two low rises behind the lake, so that it lies in a hollow
   for (const [hx, hz, hh, hr] of [[-26.1, 27, 1.1, 3.6], [-40.4, 10, 0.7, 2.6], [-24.9, 19.5, 1.5, 3], [-26.6, 5.4, 1.2, 2.6]]) h += hh * Math.exp(-1.4 * ((x - hx) ** 2 + (z - hz) ** 2) / (hr * hr));
   const b = brookAt(x, z); if (b.d < 2.6) { const byTrail = onMountainTrail(x, z), protect = b.d <= 0.7 ? 1 : 1 - byTrail * smooth(0.7, 1.25, b.d), k = (1 - smooth(0.7, 2.6, b.d)) * protect, bank = b.y + 0.1 - 0.32 * (1 - smooth(0.2, 0.62, b.d)); h = h * (1 - k) + bank * k; }
+  const plunge=Math.hypot(x-FALLS.pool.x,z-FALLS.pool.z);
+  if(plunge<1.12) {
+    const base=BROOKS[2][0].y, floor=base-.25+.32*smooth(.42,.95,plunge);
+    h+=(Math.min(h,floor)-h)*(1-smooth(.78,1.12,plunge))*(1-onMountainTrail(x,z)*smooth(.46,.9,plunge));
+  }
   const o = lakeOut(x, z); if (o < 2.6) {
     const shore = 1 - smooth(0.3, 2.6, o), bed = LAKE.y + 0.12 - (LAKE.deep + 0.12) * smooth(0.55, -2.6, o); const mouth = b.d < 0.62 && o > -0.6 ? smooth(0.62, 0.2, b.d) : 0;
     h = h * (1 - shore) + (bed - 0.2 * mouth * smooth(-0.6, 0, o)) * shore;
@@ -220,7 +225,19 @@ const pondNow = moved(POND), streamNow = longStream.map(moved), builtNow = built
 export { pondNow as POND, streamNow as STREAM };
 const knollNow = moved(KNOLL), sandsNow = moved(SANDS), rocksNow = moved(ROCKS), rockPoolsNow = ROCK_POOLS.map(moved), marshPoolsNow = MARSH_POOLS.map(moved);
 export { knollNow as KNOLL, sandsNow as SANDS, rocksNow as ROCKS, rockPoolsNow as ROCK_POOLS, marshPoolsNow as MARSH_POOLS };
-const [bareNow, heightNow, underNow, rockNow, sandyNow, plainNow] = [bareHeight, heightAt, underRock, rockAt, sandy, plainHeight].map(back);
+// The westward outlet crosses the coastal slope, which is applied after the
+// original brook carving. Keep its bed open all the way into the sea, without
+// lifting the existing shore or changing the rest of the island.
+function outletBed(f) { return (x,z) => {
+  const h=f(x,z);
+  if(x < -34 || x > -24 || z < 24 || z > 35) return h;
+  const b=brookAt(x,z);
+  if(b.n!==1 || b.d>1.8) return h;
+  const taper=smooth(24,26,z)*(1-smooth(.48,1.8,b.d));
+  const floor=b.y-.24+.23*smooth(.28,.88,b.d);
+  return h+(Math.min(h,floor)-h)*taper;
+}; }
+const [bareNow, heightNow, underNow, rockNow, sandyNow, plainNow] = [outletBed(back(bareHeight)), outletBed(back(heightAt)), outletBed(back(underRock)), back(rockAt), back(sandy), outletBed(back(plainHeight))];
 export { bareNow as bareHeight, heightNow as heightAt, underNow as underRock, rockNow as rockAt, sandyNow as sandy, plainNow as plainHeight, inWaterNow as inWater };
 const inWaterNow = (x, z) => (Math.hypot(x - pondNow.x, z - pondNow.z) < pondNow.r - 0.35 && heightNow(x, z) < WATER_Y + 0.05) || (lakeOut(x, z) < -0.3 && heightNow(x, z) < LAKE.y + 0.05);
 // how far off something is, in the measure of the island as it is
