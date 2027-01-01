@@ -1,7 +1,7 @@
 // The stream: its stony bed, and the water when there is any. How much there is comes from the real rain (worker/src/water.js).
 // Channels he has dug are drawn here too. The frog cannot change this file.
 import { nearestLast, thins } from './thinned.js?v=20261221zzzzzzzzzzzzt';
-import { STREAM, streamAt, heightAt, MARSH_POOLS } from './terrain.js?v=20261221zzzzzzzzzzzzt';
+import { STREAM, BROOKS, brookAt, streamAt, heightAt, MARSH_POOLS } from './terrain.js?v=20261221zzzzzzzzzzzzt';
 import { lieOn } from './resting.js?v=20261221zzzzzzzzzzzzt';
 import { waterMaterial } from './water.js?v=20261221zzzzzzzzzzzzt';
 export function streamTint(c, x, z) { if (x > 6 || z < -6) return; const d = streamAt(x, z).d; if (d < 1.5) { const k = Math.min(1, (1.5 - d) / 0.9) * 0.8, s = d < 0.6; c.r += ((s ? 0.92 : 0.8) - c.r) * k; c.g += ((s ? 0.78 : 0.88) - c.g) * k; c.b += ((s ? 0.78 : 0.6) - c.b) * k; } }
@@ -103,7 +103,20 @@ export function marshWater(THREE, q, f, material, ground = heightAt) {
   }
   return waterSurface(THREE,pos,depth,idx,material);
 }
-export const streamHalf = (level) => (i) => (0.3 + 0.24 * level) * (0.85 + 0.2 * Math.sin(i * 1.7)) * Math.min(1, 0.35 + i / 5), brookHalf = (i) => 0.42 * (0.85 + 0.2 * Math.sin(i * 1.7)) * Math.min(1, 0.4 + i / 5);
+export const streamHalf = (level) => (i) => (0.3 + 0.24 * level) * (0.85 + 0.2 * Math.sin(i * 1.7)) * Math.min(1, 0.76 + i / 12), brookHalf = (i) => 0.42 * (0.85 + 0.2 * Math.sin(i * 1.7)) * Math.min(1, 0.4 + i / 5);
+// One continuous strip: shared vertex at the former source, matching width
+// and elevation, with a continuous UV distance and no overlapping end caps.
+export function connectedRiver(level){
+  const upper=BROOKS[2], n=upper.length-1, offset=-.09+.12*level, half=streamHalf(level), meet=half(0);
+  const pts=[...upper.slice(0,-1).map((p,i)=>({...p,y:p.y-.03+(offset+.03)*i/n})),...STREAM.map(p=>({...p,y:p.y+offset}))];
+  const width=i=>{
+    if(i>=n)return half(i-n);
+    const normal=(.30+.10*level)*(.93+.08*Math.sin(i*.65));
+    const u=Math.max(0,Math.min(1,(i-(n-9))/9));
+    return normal+(meet-normal)*u*u*(3-2*u);
+  };
+  return {pts,width,join:n};
+}
 export function makeStream(THREE, scene) {
   let seed = 77; const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const beds = []; let left = Infinity;
@@ -145,10 +158,10 @@ export function makeStream(THREE, scene) {
     set(flow, channels) {
       const s = `${Math.round((flow || 0) * 20)}|${JSON.stringify(channels || [])}`; if (s === sig) return; sig = s; level = flow || 0;
       if (water) { scene.remove(water); water.geometry.dispose(); water = null; }
-      if (level > 0.02) { water = strip(THREE, STREAM.map((p) => ({ x: p.x, y: p.y - 0.09 + 0.12 * level, z: p.z })), streamHalf(level), mat); scene.add(water); }
+      if (level > 0.02) { const river=connectedRiver(level); water = strip(THREE, river.pts, river.width, mat); scene.add(water); }
       dug.clear();
       for (const ch of channels || []) { const p = (ch.pts || []).map((q) => ({ x: q.x, y: heightAt(q.x, q.z) + 0.025, z: q.z })); if (p.length < 2) continue; dug.add(strip(THREE, p, 0.24, mud)); const wet = p.slice(0, Math.max(0, ch.wet || 0)); if (wet.length > 1) dug.add(strip(THREE, wet.map((q) => ({ ...q, y: q.y + 0.02 })), 0.15, chMat)); }
     },
-    update(t, at) { tex.offset.y = (t * (0.28 + 0.5 * level + (spread ? 0.5 : 0))) % 1; return level > 0.02 ? Math.max(0, 1 - Math.max(0, streamAt(at.x, at.z).d - 1) / 8) * (0.35 + 0.65 * level) : 0; },
+    update(t, at) { tex.offset.y = (t * (0.28 + 0.5 * level + (spread ? 0.5 : 0))) % 1; return level > 0.02 ? Math.max(0, 1 - Math.max(0, Math.min(streamAt(at.x, at.z).d, brookAt(at.x,at.z).n===2?brookAt(at.x,at.z).d:99) - 1) / 8) * (0.35 + 0.65 * level) : 0; },
   };
 }
