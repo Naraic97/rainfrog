@@ -36,7 +36,7 @@ import { makePond } from './pond.js?v=20261221zzzzzzzzzzzzt';
 import { makeFlutter } from './flutter.js?v=20261221zzzzzzzzzzzzt';
 import { iceOn, setIce, tickWater } from './water.js?v=20261221zzzzzzzzzzzzt';
 import { makeWaterFx } from './waterfx.js?v=20261221zzzzzzzzzzzzt';
-import { brookHalf, makeRims, makeStream, streamHalf } from './stream.js?v=20261221zzzzzzzzzzzzt';
+import { brookHalf, makeRims, makeStream, connectedRiver } from './stream.js?v=20261221zzzzzzzzzzzzt';
 import { makeMirror } from './mirror.js?v=20261221zzzzzzzzzzzzt';
 import { setStock } from './thinned.js?v=20261221zzzzzzzzzzzzt';
 import { makeWilds } from './wilds.js?v=pickup31';
@@ -494,7 +494,7 @@ function applyDaylight(d, wx) {
 const viewWeatherKind = new URLSearchParams(location.search).get('weather');
 // ice (worker/src/ice.js): on still water from the edges in, and along both sides of what runs. ?ice=2&icesnow=0.1 to look at ice so many cm thick, with white on it
 const rims = makeRims(THREE, scene), viewIce = params.get('ice') === null ? null : (() => { const s = { h: Number(params.get('ice')) || 0, snow: Number(params.get('icesnow')) || 0 }; return { rim: Number(params.get('rim')) || 0, puddle: s, marsh: s, pond: params.get('hole') ? { ...s, hole: { x: Number(params.get('hole').split(',')[0]), z: Number(params.get('hole').split(',')[1]) } } : s, lake: s }; })();
-function freeze(d) { const ice = viewIce || d.ice; setIce(ice); setIceFloor(viewIce ? { pond: viewIce.pond.h, lake: viewIce.lake.h } : (d.sim || {}).ice); const level = d.stream ? d.stream.level : 0; rims.set((ice && ice.rim) || 0, [...(level > 0.02 ? [{ pts: STREAM, half: streamHalf(level), up: -0.09 + 0.12 * level }] : []), ...BROOKS.map((pts) => ({ pts, half: brookHalf, up: -0.03 }))]); }
+function freeze(d) { const ice = viewIce || d.ice; setIce(ice); setIceFloor(viewIce ? { pond: viewIce.pond.h, lake: viewIce.lake.h } : (d.sim || {}).ice); const level = d.stream ? d.stream.level : 0; rims.set((ice && ice.rim) || 0, [...(level > 0.02 ? [{ pts: connectedRiver(level).pts, half: connectedRiver(level).width, up: 0 }] : []), ...BROOKS.slice(0,2).map((pts) => ({ pts, half: brookHalf, up: -0.03 }))]); }
 const viewSnow = params.get('snow') === null ? null : { deep: Number(params.get('snow')) || 0, fallen: 1, wet: Number(params.get('wet')) || 0, top: Number(params.get('top')) || 0 }; if (viewSnow) snow.sync(viewSnow, null); // ?snow=0.2 to look at snow of that depth (and &top=0.2 for the high peak)
 // ?flood=1, or ?silt=1, or ?flush=1, to look at the stream over its banks and at what it leaves
 const viewFlood = ['flood', 'silt', 'flush'].some((k) => params.get(k)) ? { flood: Number(params.get('flood')) || 0, silt: params.get('silt') ? Date.now() : 0, flush: Number(params.get('flush')) || 0 } : null; if (viewFlood) queueMicrotask(() => { stream.set(1, []); stream.after(viewFlood, Date.now()); });
@@ -746,7 +746,7 @@ renderer.setAnimationLoop(() => {
     } else { camera.position.set(life.LAND.x, 104, 0.01); if (camera.far < 300) { camera.far = 300; camera.updateProjectionMatrix(); } camera.lookAt(life.LAND.x, 0, 0); scene.fog.near = 500; scene.fog.far = 900; }
   }
   isle.update(t, dt, { cam: camera.position, frog: { x: fx, z: fz }, now, seed: sim.seed, weather: weatherNow(), day: life.daylight(now), wind: (air.s || 0) * 0.8, fog: wx ? wx.fog : 0 });
-  flora.update(camera.position, frog.group.position, dt); wilds.update(t, now); shoreline.update(t, dt, now, sim, (hearth.shore || {}).tracks || viewTracks, { x: fx, z: fz }); forest.update(nowMs()); litter.update(t, camTarget, nowMs(), air);
+  flora.update(camera.position, frog.group.position, dt); wilds.update(t, now, stream.level); shoreline.update(t, dt, now, sim, (hearth.shore || {}).tracks || viewTracks, { x: fx, z: fz }); forest.update(nowMs()); litter.update(t, camTarget, nowMs(), air);
   snow.update(t, dt, now, life.daylight(now), () => [...outdoors, home.outside, ...quillChar.dens, ...creations.standing()], [['frog', fx, fz, !swimHere && !afloat && indoors < 0.02 && into < 0.02 && benchLift < 0.04], ...(quillChar.group.visible ? [['quill', quillChar.group.position.x, quillChar.group.position.z, !life.inHome(quillChar.group.position)]] : []), ...(visitors.kind ? [[visitors.kind, visitors.x, visitors.z, !visitors.flying]] : [])]);
   { const near = stream.update(t, camTarget); if (t - brookAt > 0.4) { brookAt = t; window.dispatchEvent(new CustomEvent('stream-near', { detail: near })); const w = weatherNow() || {}, c = camTarget; window.dispatchEvent(new CustomEvent('rf-rain', { detail: { b: air.s, r: { drizzle: 0.35, rain: 0.9, storm: 1.4 }[life.snowing(w) ? 'snow' : w.kind] || 0, leaves: Math.min(1, forest.tall.reduce((a, x) => a + Math.max(0, 1 - Math.hypot(x.x - c.x, x.z - c.z) / 7), 0) / 2.2), roof: indoors > 0.5 || life.inShed(c) || life.inCafe(c, 0) } })); } }
   { // the glass he is looking into, or the one on its stand when someone is near enough to see it
