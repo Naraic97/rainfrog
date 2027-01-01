@@ -11,7 +11,7 @@ import { foliage } from './handmade.js?v=20261221zzzzzzzzzzzzt';
 import { leafOn } from './leaves.js?v=20261221zzzzzzzzzzzzt';
 import { makePeak, onPeak } from './peak.js?v=20261221zzzzzzzzzzzzt';
 import { TREES, pathHere } from './trees.js?v=20261221zzzzzzzzzzzzt';
-import { heightAt, streamAt, lakeOut, brookAt, peakWay, BROOKS, RILLS, FALLS, SINK, LAKE, ISLET, HEATH, LEANER, ALDER } from './terrain.js?v=20261221zzzzzzzzzzzzt';
+import { heightAt, streamAt, lakeOut, brookAt, peakWay, BROOKS, RILLS, FALLS, LAKE, ISLET, HEATH, LEANER, ALDER } from './terrain.js?v=20261221zzzzzzzzzzzzt';
 const near = (x, z, p) => Math.hypot(x - p.x, z - p.z), ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // the thin sandy ways over the heath: they come up from under the ridge, meet by the leaning stone and go on toward the sea and down to the brook
 const WAYS = [[[-26.8, -4.4], [-31.4, -5], [HEATH.x, HEATH.z], [-38.7, -7.2], [-39.9, -10]], [[HEATH.x, HEATH.z], [-37.3, -1.6], [-35.5, 0.8], [-35.2, 3.6]], [[-38.7, -7.2], [-35.9, -9.4], [-33.1, -11]]];
@@ -78,9 +78,10 @@ export function makeWest(THREE, { scene, sky, batch, std, lies, mark, standing, 
   // ---- the brooks: stones in the bed, and water that never stops, for they come from the high ground and out of the lake ----
   const beds = BROOKS.flatMap((B) => some(130, 400, () => { const k = rand() * (B.length - 1.01), i = Math.floor(k), a = B[i], b = B[i + 1], L = Math.hypot(b.x - a.x, b.z - a.z) || 1, o = (rand() - 0.5) * 1.3, x = a.x + (b.x - a.x) * (k - i) - ((b.z - a.z) / L) * o, z = a.z + (b.z - a.z) * (k - i) + ((b.x - a.x) / L) * o; return lakeOut(x, z) < -0.3 ? null : at(x, z, { sx: 0.5 + rand() * rand() * 1.7, sy: 0.4 + rand() * 0.3, sz: 0.5 + rand() * 0.8, ry: rand() * 6, c: pick(greys) }); })); batch(peb, std(0xffffff), beds, true); lies('cobbles', 'lake', 0.05, 0.16, beds, 5, false, true);
   const tex = runs(THREE, rand), brookM = new THREE.MeshStandardMaterial({ map: tex, transparent: true, opacity: 0.86, roughness: 0.16, metalness: 0.08 });
-  BROOKS.forEach((B,n)=>scene.add(strip(THREE,B.map(p=>({x:p.x,y:p.y-.03,z:p.z})),
+  BROOKS.slice(0,2).forEach((B,n)=>scene.add(strip(THREE,B.map(p=>({x:p.x,y:p.y-.03,z:p.z})),
     i=>.42*(.91+.13*Math.sin(i*.63)+.07*Math.sin(i*1.7))*Math.min(1,.4+i/4)*
-      (n===1?1+.23*ease(24,32,B[i].z):n===2?1-.75*ease(B.length-6,B.length-1,i):1),brookM)));
+      (n===1?1+.23*ease(24,32,B[i].z):1),brookM)));
+  const cascade=new THREE.Group();scene.add(cascade);
   // ---- off the mountain: thin threads over the rock, the fall where two of them meet, and the pool it drops into ----
   const down = (L, n = 32) => [...L.slice(1).flatMap((b, i) => Array.from({ length: n }, (_, k) => { const a = L[i], u = k / n, x = a.x + (b.x - a.x) * u, z = a.z + (b.z - a.z) * u; return { x, z, y: mountainSurface(x, z) + 0.07 }; })), { ...L.at(-1), y: mountainSurface(L.at(-1).x, L.at(-1).z) + 0.07 }];
   // The tributaries combine before the brink. The final row of the merged
@@ -90,24 +91,22 @@ export function makeWest(THREE, { scene, sky, batch, std, lies, mark, standing, 
   const dx=FALLS.pool.x-lip.x,dz=FALLS.pool.z-lip.z,run=Math.hypot(dx,dz)||1;
   const sheeting={dx:dx/run,dz:dz/run,half:.13,rows:12};
   const path=down(primary);
-  scene.add(drapedRill(THREE,path,i=>.11+.025*Math.sin(i*.21),brookM,mountainSurface,sheeting));
+  cascade.add(drapedRill(THREE,path,i=>.11+.025*Math.sin(i*.21),brookM,mountainSurface,sheeting));
   const tributary=down([...fork.slice(0,-1),merge]);
-  scene.add(drapedRill(THREE,tributary,i=>.105*(1-.55*ease(tributary.length-14,tributary.length-1,i)),brookM));
+  cascade.add(drapedRill(THREE,tributary,i=>.105*(1-.55*ease(tributary.length-14,tributary.length-1,i)),brookM));
   scene.add(drapedRill(THREE,down(RILLS[2]),i=>.11+.025*Math.sin(i*.21),brookM));
   // (it leaps clear of the rock where the face falls back, and lies over the ribs of it where they stand out)
   // The plunge pool and its outflow must meet at the same water level.
   const drop = down([FALLS.lip, FALLS.pool], 56), y0 = drop[0].y, y1 = BROOKS[2][0].y - 0.03;
   for (let i = 0; i < drop.length; i++) { const u = i / (drop.length - 1); drop[i].y = Math.max(drop[i].y + 0.1 * Math.sin(Math.PI * u), y0 + (y1 - y0) * (0.1*u+0.9*u*u)); }
   drop[0].y = y0; drop.at(-1).y = y1;
-  scene.add(strip(THREE, drop, (i) => 0.13 + 0.30 * (i/(drop.length-1)) ** 1.5 + 0.012 * Math.sin(i * 0.3), new THREE.MeshStandardMaterial({ map: tex, color: 0xeaf6fa, emissive: 0x6d8a94, emissiveIntensity: 0.35, transparent: true, opacity: 0.94, roughness: 0.2, side: THREE.DoubleSide })));
+  cascade.add(strip(THREE, drop, (i) => 0.13 + 0.30 * (i/(drop.length-1)) ** 1.5 + 0.012 * Math.sin(i * 0.3), new THREE.MeshStandardMaterial({ map: tex, color: 0xeaf6fa, emissive: 0x6d8a94, emissiveIntensity: 0.35, transparent: true, opacity: 0.94, roughness: 0.2, side: THREE.DoubleSide })));
   const poolM=waterMaterial(THREE,{sky,shallow:0x9fc4c1,deep:0x527c81,clear:.48,wave:.08,foam:.10,far:.45});
   const pool=new THREE.Mesh(waterDisc(THREE,FALLS.pool.x,FALLS.pool.z,y1,0,1.04,heightAt,40,12),poolM);
-  pool.position.set(FALLS.pool.x,y1,FALLS.pool.z); pool.renderOrder=1; scene.add(pool);
-  // where it goes under: dark wet stones round a hole in the bed
-  const sink = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), std(0x55585a, { flatShading: true }), 7); for (let i = 0; i < 7; i++) { const a = 0.5 + i * 0.75, x = SINK.x + Math.cos(a) * 0.55, z = SINK.z + Math.sin(a) * 0.55, k = 0.17 + 0.05 * Math.sin(i * 2.3); sink.setMatrixAt(i, new THREE.Matrix4().makeScale(k, k * 0.7, k).setPosition(x, heightAt(x, z) + k * 0.2, z)); } scene.add(sink);
+  pool.position.set(FALLS.pool.x,y1,FALLS.pool.z); pool.renderOrder=1; cascade.add(pool);
   const froth = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: 0xf4fbfd, emissive: 0x8aa4ad, emissiveIntensity: 0.3, roughness: 0.6 }), 26), M = new THREE.Matrix4(), Q = new THREE.Quaternion();
   for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.09 * Math.sqrt(i), x = FALLS.pool.x + Math.cos(a) * r, z = FALLS.pool.z - 0.25 + Math.sin(a) * r * 0.55, k = 0.13 - i * 0.003; froth.setMatrixAt(i, M.compose(new THREE.Vector3(x, Math.max(y1, heightAt(x, z)) + 0.03, z), Q, new THREE.Vector3(k, k * 0.6, k))); }
-  scene.add(froth);
+  cascade.add(froth);
 
   // ---- the rough ground along the new coast ----
   const fresh = (x, z) => { const p = narrow(x, z); return Math.hypot(p.x, p.z) > 22.6; }, anywhere = (lo) => { const a = rand() * 6.283, r = Math.sqrt(rand()) * 32.4, x = -5 + Math.cos(a) * r, z = Math.sin(a) * r; return inland(x, z) > lo && !(x > 14 && Math.abs(z) < 19) && fresh(x, z) && dry(x, z) ? [x, z] : null; };
@@ -155,5 +154,5 @@ export function makeWest(THREE, { scene, sky, batch, std, lies, mark, standing, 
   const coastal=batch(grassG,windy(std(0xffffff,{side:THREE.DoubleSide}),{hang:.8}),shoreGrass,true);if(coastal)coastal.userData.grass=true;
   batch(cushion,windy(std(0xffffff),{flutter:.012}),shoreScrub,true);
   batch(stoneG,std(0xffffff,{vertexColors:true}),shoreStones,true);
-  return { solids, update(t, now) { tex.offset.y = (t * 0.5) % 1; const on = leafOn('hazel', now); for (let i = 0; i < leaves.length; i++) { leaves[i].visible = on > (i + 0.5) / leaves.length; } } };
+  return { solids, update(t, now, flow=1) { cascade.visible=flow>.02; tex.offset.y = (t * 0.5) % 1; const on = leafOn('hazel', now); for (let i = 0; i < leaves.length; i++) { leaves[i].visible = on > (i + 0.5) / leaves.length; } } };
 }
