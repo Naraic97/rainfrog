@@ -203,7 +203,7 @@ export function warmthStep(sim, m, now, keep = 400) {
   if (x.sleeping && x.f < 4.6) needs = { ...needs, comfort: Math.max(24, needs.comfort - 60 * dt), rest: Math.max(24, needs.rest - 90 * dt) }; // a cold bed gives less rest
   if (x.why.fire > 5 && !x.sleeping) needs = { ...needs, comfort: Math.min(100, needs.comfort + 14 * dt) };
   if (!cold && v < life.SHIVERS) { cold = { at: now }; if (!x.sleeping) say('began to shiver', x.home ? 'Even in here. It comes in at the door and up out of the floor.' : 'It is in his feet and working upward.'); }
-  else if (cold && v > 48) { say('stopped shivering', x.why.earth && x.why.fire === x.why.earth ? 'A little warmth came through the earth.' : x.why.fire ? `He sat as near to the ${x.why.oven ? 'oven' : 'fire'} as he dared, and it went all the way in.` : null); cold = null; }
+  else if (cold && v >= life.SHIVERS + 4) { say('stopped shivering', x.why.earth && x.why.fire === x.why.earth ? 'A little warmth came through the earth.' : x.why.fire ? `He sat as near to the ${x.why.oven ? 'oven' : 'fire'} as he dared, and it went all the way in.` : null); cold = null; }
   // nobody sits on in cold water once he shivers: he gets out of it
   if (v < life.SHIVERS && wading && p.mode !== 'walk' && !x.sleeping && !p.hold && !life.atSail(sim)) { const P = life.PLACES.puddle, d = Math.hypot(p.x - P.x, p.z - P.z), out = d < 2 ? { x: P.x + (d > 0.2 ? (p.x - P.x) / d : -0.7) * 2.7, z: P.z + (d > 0.2 ? (p.z - P.z) / d : -0.7) * 2.7 } : null, next = (sim2.queue || [])[0];
     sim2 = { ...sim2, act: null, pos: { x: p.x, z: p.z }, yaw: p.yaw ?? sim.yaw, ...(out && !(next && next.a === 'go') ? { queue: [{ a: 'work', ...out, minutes: 1, doing: 'shaking the water off' }, ...(sim2.queue || [])].slice(0, 8) } : {}) }; say('got out of the water', 'It had gone from cool to cold, and his skin was tight with it.'); }
@@ -230,7 +230,15 @@ export function warmthStep(sim, m, now, keep = 400) {
   // shivering in the mouth of the burrow, he goes further in
   else if (shivers && x.why.mouth && !(x.why.fire > 5) && !hungry && p.mode !== 'walk' && act && act.kind !== 'work') sim2 = { ...sim2, act: null, pos: { x: p.x, z: p.z }, yaw: p.yaw ?? sim.yaw, queue: [...lies, ...q0.filter((q) => !q.warmup)].slice(0, 8) };
   // warm through, he has no more to stay in for, and gets on with what he meant to do. Nor does he lie there and starve
-  if ((v >= to || (needs.belly < 22 && v >= life.SHIVERS)) && (sim2.queue || []).some((q) => q.warmup)) sim2 = { ...sim2, queue: sim2.queue.filter((q) => !q.warmup) };
+  const recovered = v >= to || (needs.belly < 22 && v >= life.SHIVERS);
+  if (recovered) {
+    if ((sim2.queue || []).some((q) => q.warmup)) sim2 = { ...sim2, queue: sim2.queue.filter((q) => !q.warmup) };
+    // A reflexive warming action can outlive its queued companions. Stop only
+    // that automatic stay when it has done its job, not chosen rest or sleep.
+    if (x.home && !x.sleeping && !p.hold && sim2.act?.intent?.warmup && sim2.act.kind === 'stay') {
+      sim2 = { ...sim2, act: null, pos: { x: p.x, z: p.z }, yaw: p.yaw ?? sim2.yaw };
+    }
+  }
   if (x.home && !x.why.mouth && !x.sleeping && !p.hold && p.mode !== 'walk' && v >= life.NUMB) { const o = insideFirst(sim2); if (o !== sim2) sim2 = o.act === null ? { ...o, pos: { x: p.x, z: p.z }, yaw: p.yaw ?? sim.yaw } : o; }
   // he was too cold for what he had in mind, and now he is not: he thinks again soon, if there is nothing else he means to do
   if (x.home && !x.sleeping && (sim.queue || []).concat(act ? [act.intent || {}] : []).some((q) => q.warmup) && !(sim2.queue || []).some((q) => q.warmup) && v >= to && onlyRest(sim2)) m = thinkAgain(m, now + 30_000, now);
@@ -242,9 +250,11 @@ export function warmthStep(sim, m, now, keep = 400) {
 export function warmthLines(sim, m, now) {
   const v = m.warm, x = feel(sim, m, now), out = []; if (!Number.isFinite(v) || x.sleeping) return out;
   if (v < 22) out.push('You are very cold. You cannot stop shaking, your hands are slow, and it is hard to think of anything else.'); else if (v < life.SHIVERS) out.push('You are cold, and shivering.'); else if (v < 46) out.push('There is a chill on you.');
-  const choices = nearbyWarmthLines(sim, m, now, x);
-  if (v >= 46 && v < 58 && !x.home && !(x.why.fire > 5) && life.daylight(now) < 0.3) out.push('It is dark, and the warmth is going out of you a little at a time. ' + (life.ashore(life.pose(sim, now)) ? 'The black rock still gives a little back.' : choices.length ? '' : life.windWord(sim.weather) ? 'Your burrow is out of the wind.' : 'Your burrow holds a little warmth.'));
+  const choices = nearbyWarmthLines(sim, m, now, x), aim = clamp((x.f + 4) * 6.25);
+  if (v >= 46 && x.home && !x.why.mouth) out.push('The chill has gone from your body for now. Your present warmth is enough for ordinary dry work under cover; what the wind and temperature feel like outside is a different matter. You may still rest or wait for calmer weather if you want to.');
+  if (v >= 46 && v < 58 && aim < v - 1 && !x.home && !(x.why.fire > 5) && life.daylight(now) < 0.3) out.push('It is dark, and the warmth is going out of you a little at a time. ' + (life.ashore(life.pose(sim, now)) ? 'The black rock still gives a little back.' : choices.length ? '' : life.windWord(sim.weather) ? 'Your burrow is out of the wind.' : 'Your burrow holds a little warmth.'));
   if (x.why.cafe && x.t < 10 && !(x.why.fire > 5)) out.push(`The lamps and the screen make a little warmth in the cafe, and the wind and the wet stay outside.${m.warming ? ' The chill is going out of you slowly while you are in here.' : v < 58 ? ' You are not losing any more of your warmth in here, and not gaining much either.' : ''}`);
+  else if (v < 46 && !x.home && !(x.why.fire > 5) && aim > v + 1) out.push('The chill is going out of you slowly where you are.');
   else if (v < 46 && !x.home && !(x.why.fire > 5)) out.push(`It is not going off by itself, out here.${life.ashore(life.pose(sim, now)) || choices.length ? '' : life.windWord(sim.weather) ? ' Your burrow is out of the wind.' : ' Your burrow holds a little warmth.'} The colder you are, the lower you feel and the worse your hands work.`); else if (x.why.fire > 5) out.push(v >= WARMED ? `You are warm all through, more on the side toward the ${x.why.oven ? 'oven' : 'fire'}.` : `You feel heat on the side toward the ${x.why.oven ? 'oven' : 'fire'}, though the cold is still in you.`);
   if (x.why.earth && x.why.fire === x.why.earth) out.push(x.why.earth > 0.8 ? 'A little warmth is coming through the heap of earth over the fire, but much less than when the flames were uncovered.' : 'The earth over the fire gives off only a faint warmth.');
   if (x.why.damp && x.home && !x.why.mouth && x.t < 12) out.push(x.why.damp > 1 ? 'Cold comes down off the wet earth of the roof, and the room does not hold its warmth the way it did when the roof was dry.' : 'A little cold comes down off the damp patch in the roof.');
