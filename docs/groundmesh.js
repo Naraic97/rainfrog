@@ -4,6 +4,7 @@ import { underRock as heightAt, POND } from './terrain.js?v=20261221zzzzzzzzzzzz
 import { tint as wildTint } from './wilds.js?v=20261221zzzzzzzzzzzzt';
 import { streamTint } from './stream.js?v=20261221zzzzzzzzzzzzt';
 import { peakTint } from './peak.js?v=20261221zzzzzzzzzzzzt';
+import { setGroundSurface } from './grounddetail.js?v=peakdetail1';
 import { pathHere as pathDistance } from './trees.js?v=20261221zzzzzzzzzzzzt';
 
 export function makeGround(THREE) {
@@ -45,6 +46,7 @@ export function makeGround(THREE) {
     groundGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
 
   }
+  setGroundSurface(groundGeo);
   const ground = new THREE.Mesh(groundGeo, new THREE.MeshStandardMaterial({ color: 0x9fb592, roughness: 1, vertexColors: true }));
   return ground;
 }

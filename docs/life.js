@@ -19,8 +19,14 @@ export const ashore = (p) => !!p && p.x > 45; // which side of the water somebod
 // The high peak in the north-west (terrain.js makes the ground of it from this), and the one way up it: it starts on the south side, by the ridge, and winds twice round to the top.
 // Everywhere else its sides are too steep for anybody without claws. h: how high it stands. k: how far along the way, 0 to 150
 export const PEAK = { x: -25.4, z: -22.2, r: 10.8, h: 17 };
-export const PEAK_WAY = Array.from({ length: 151 }, (_, i) => { const u = i / 150, a = 1.45 + u * Math.PI * 4.2, r = 9.6 - 9 * u; return { x: PEAK.x + Math.cos(a) * r, z: PEAK.z + Math.sin(a) * r, y: 2.4 + (PEAK.h - 2.4) * u ** 1.4 }; });
-const PEAK_FOOT = 9.9, wayWide = (k) => (k > 115 ? 0.3 : 0.5), offPeak = (p) => Math.hypot(p.x - PEAK.x, p.z - PEAK.z);
+// Keep the plan-view route stable (saved journeys use its waypoints), but distribute
+// the steep final ascent over the preceding bends rather than climbing a near-vertical lip.
+export const PEAK_WAY = (() => {
+  const points = Array.from({ length: 151 }, (_, i) => { const u = i / 150, a = 1.45 + u * Math.PI * 4.2, r = 9.6 - 9 * u; return { x: PEAK.x + Math.cos(a) * r, z: PEAK.z + Math.sin(a) * r, y: 2.4 + (PEAK.h - 2.4) * u ** 1.4 }; });
+  for (let i = points.length - 2; i >= 0; i--) { const a=points[i],b=points[i+1],run=Math.hypot(b.x-a.x,b.z-a.z); a.y=Math.max(a.y,b.y-0.60*run); }
+  return points;
+})();
+const PEAK_FOOT = 9.9, wayWide = (k) => (k > 115 ? 0.4 : 0.58), offPeak = (p) => Math.hypot(p.x - PEAK.x, p.z - PEAK.z);
 export function onWay(p) { let d = Infinity, k = 0; for (let i = 0; i < 151; i++) { const q = PEAK_WAY[i], e = (q.x - p.x) ** 2 + (q.z - p.z) ** 2; if (e < d) { d = e; k = i; } } return { d: Math.sqrt(d), k, y: PEAK_WAY[k].y }; }
 // (the first stretch of the way stands on a bank of its own, and he does not climb up that either: he gets on where it starts)
 export const steepAt = (p) => { const r = offPeak(p); if (r > 11.3) return false; const w = onWay(p); return w.d > wayWide(w.k) && (r < PEAK_FOOT || (w.k > 3 && w.k < 30 && w.d < 1.75)); };

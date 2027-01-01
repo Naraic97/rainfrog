@@ -1,5 +1,6 @@
 // Standing on ground that is not level: which way it tips, how a body leans with it, and where each foot comes down. Only drawing.
 // The frog cannot change this file.
+import { mountainSurface } from './grounddetail.js?v=peakdetail1';
 import { heightAt, inWater, lakeOut, LAKE, WATER_Y } from './terrain.js?v=20261221zzzzzzzzzzzzt';
 // Loose stones that lie on the ground (the stony shore): how high they come, so that whoever goes there stands on them and not in them. The hills themselves know nothing of it
 const CELL = 0.12, heaps = [];
@@ -30,8 +31,8 @@ export function stonesAt(x, z) {
 // ice that carries him: over the pond and the lake what he stands on is the top of it, and not the bottom
 let pondIce = false, lakeIce = false; export const setIceFloor = (ice) => { pondIce = !!(ice && ice.pond >= 1); lakeIce = !!(ice && ice.lake >= 1); };
 export const onIce = (x, z) => (pondIce || lakeIce) && inWater(x, z) && (lakeOut(x, z) < 0 ? lakeIce : pondIce);
-export const standAt = (x, z) => (onIce(x, z) ? (lakeOut(x, z) < 0 ? LAKE.y : WATER_Y) + 0.015 : heightAt(x, z) + stonesAt(x, z));
-export const slopeAt = (x, z, s = 0.45) => ({ x: (heightAt(x + s, z) - heightAt(x - s, z)) / (2 * s), z: (heightAt(x, z + s) - heightAt(x, z - s)) / (2 * s) });
+export const standAt = (x, z) => (onIce(x, z) ? (lakeOut(x, z) < 0 ? LAKE.y : WATER_Y) + 0.015 : mountainSurface(x, z) + stonesAt(x, z));
+export const slopeAt = (x, z, s = 0.45) => ({ x: (mountainSurface(x + s, z) - mountainSurface(x - s, z)) / (2 * s), z: (mountainSurface(x, z + s) - mountainSurface(x, z - s)) / (2 * s) });
 // how far he leans: with a gentle slope most of the way, but on a steep one he keeps himself up and does not go over on his face. The slope his body is tipped to
 export const leanOf = (slope, k = 0.6, most = 0.55) => { const s = Math.hypot(slope.x, slope.z), q = s > 1e-4 ? (most * Math.tanh((k * s) / most)) / s : k; return { x: slope.x * q, z: slope.z * q }; };
 // where his feet are, and points round the underside of his body, in his own measure (frog.js)

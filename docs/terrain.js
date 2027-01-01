@@ -164,14 +164,20 @@ export { PEAK, PEAK_WAY };
 const peakSide = (r) => PEAK.h * (1 - Math.min(1, Math.max(0, r - 0.6) / (PEAK.r - 0.6))) ** 1.35;
 // the way up, twice round: it sets out from the ridge, goes by the sea side, and comes out on the top
 export const peakWay = (x, z) => streamAt(x, z, PEAK_WAY);
+// Flat clear tread; its feathered edges join the living rock instead of
+// cutting an abrupt, jagged shelf. A few bends are naturally wider landings.
+export const trailHalfWidth = (k) => 0.83 - 0.14 * smooth(95,145,k) + 0.12 * Math.max(...[44,86,117].map(i=>1-smooth(1,6,Math.abs(k-i))));
 function peak(x, z, h) {
   const dx = x - PEAK.x, dz = z - PEAK.z, r = Math.hypot(dx, dz); if (r > PEAK.r + 1.6) return h; const a = Math.atan2(dz, dx);
   // buttresses and gullies down the sides, a broken edge to every bit of it, and the beds of the rock standing out as steps
   const rough = smooth(0.7, 2.4, r), rib = (k, o) => 1 - 2 * Math.abs(Math.sin(a * k * 0.5 + o)), q = Math.max(0, r * (1 - rough * (0.15 * rib(5, 0.4 + r * 0.05) + 0.07 * rib(11, 1.9 - r * 0.12)))), fold = (v) => 1 - 2 * Math.abs(Math.sin(v)), crag = rough * smooth(PEAK.r, PEAK.r - 2, r) * (0.3 * fold(x * 0.95 + z * 0.6 + 0.5 * Math.sin(z * 0.8)) * fold(z * 0.9 - x * 0.35) + 0.13 * fold(x * 2.1 - z * 1.7) + 0.06 * fold(x * 3.3 + z * 4.1));
   const raw = peakSide(q) + crag, beds = 6.2832 / 0.82, own = raw - 0.85 * rough * smooth(0.9, 1.8, raw) * Math.sin(raw * beds + 0.5 * Math.sin(x * 0.8 - z * 0.6)) / beds, low = Math.min(1, own / 2.5); h = h * (1 - low) + own + Math.max(0, 0.25 * low);
-  const w = peakWay(x, z), worn = 0.15 * Math.sin(x * 2.1 + z * 1.3) + 0.09 * Math.sin(x * 3.7 - z * 4.3), k = (1 - smooth(0.5, 1.02, w.d + worn)) * smooth(0, 9, w.k); h = h * (1 - k) + (w.y + 0.12) * k;
+  const w = peakWay(x, z), half=trailHalfWidth(w.k), worn = 0.08 * Math.sin(x * 2.1 + z * 1.3) + 0.05 * Math.sin(x * 3.7 - z * 4.3), k = 1 - smooth(half, half+0.60, w.d + worn * smooth(half, half+0.30, w.d));
+  // The lower ford keeps its real water and a low, gently rising approach to it.
+  const approach = 1.44 + 1.22 * smooth(1.1,7.5,w.k), trailY = w.y + 0.12 + (approach - w.y - 0.12) * (1-smooth(6,10,w.k));
+  h = h * (1 - k) + trailY * k;
   // under the overhang the path widens into a level place, cut back into the side
-  const s = SHELTERS.peak, e = Math.hypot(x - s.x, z - s.z), lvl = 1 - smooth(1.05, 1.6, e); return lvl > 0 ? h * (1 - lvl) + (PEAK_WAY[117].y + 0.12) * lvl : h;
+  const s = SHELTERS.peak, e = Math.hypot(x - s.x, z - s.z), lvl = (1 - smooth(1.05, 1.6, e)) * smooth(0.3, trailHalfWidth(w.k), w.d); return lvl > 0 ? h * (1 - lvl) + (PEAK_WAY[117].y + 0.12) * lvl : h;
 }
 // The mountain does not stand by itself: uneven shoulders of rock run out from it, the longest down into the high ridge. [x, z, how high the crest stands, how wide]
 const SHOULDERS = [[[-24, -17.5, 4.2, 2.6], [-23, -13.8, 2.6, 2.2], [-23.2, -11, 1.3, 3], [-23.8, -7, 2.2, 2]], [[-22, -20, 3.6, 2.6], [-18.6, -22.4, 2, 2.2], [-15.6, -24, 0.3, 1.8]], [[-30, -25, 3.2, 2.4], [-33, -27.4, 1.8, 2.2], [-36, -28.6, 0.2, 1.8]]];
@@ -187,13 +193,15 @@ export const RILLS = [[[1.3, 3.3], [1.47, 4.2], [1.64, 5.1], [1.72, 5.9]], [[2.2
 // (at the saddle it sinks among the stones, and comes up again as the spring at the head of the stream)
 export const SINK = { x: -24.8, z: -11.2 };
 export const FALLS = { lip: round(1.72, 5.9), pool: round(1.72, 7.7), foot: round(1.69, 11.4) };
+export function peakWaterDist(x,z) { if(Math.hypot(x-PEAK.x,z-PEAK.z)>PEAK.r+1.5)return 99; return Math.min(...RILLS.map(R=>streamAt(x,z,R).d), streamAt(x,z,[FALLS.lip,FALLS.pool]).d); }
+const onMountainTrail = (x, z) => Math.hypot(x - PEAK.x, z - PEAK.z) > PEAK.r + 1 ? 0 : 1 - smooth(0.62, 1.45, peakWay(x, z).d);
 function west(x, z, h) {
   h = peak(x, z, shoulders(x, z, h)); if (x > -15) return h; const roll = 0.09 * Math.sin(x * 0.9 + 0.4) * Math.cos(z * 0.8) + 0.06 * Math.sin(x * 1.7 - z * 1.3);
   // the heath: a broad low back, humped, that falls away to the sea
   const d = Math.hypot(x - HEATH.x, (z - HEATH.z) * 0.72), up = 1 - smooth(2.2, 7.4, d); if (up > 0) { const flat = smooth(1, 2.6, Math.hypot(x - HEATH.x, z - HEATH.z)) * smooth(0.6, 2, Math.hypot(x - LEANER.x, z - LEANER.z)); h = Math.max(h, 0) * (1 - 0.35 * up) + up * (0.62 + flat * (roll * 1.6 + 0.1)); }
   // two low rises behind the lake, so that it lies in a hollow
   for (const [hx, hz, hh, hr] of [[-26.1, 27, 1.1, 3.6], [-40.4, 10, 0.7, 2.6], [-24.9, 19.5, 1.5, 3], [-26.6, 5.4, 1.2, 2.6]]) h += hh * Math.exp(-1.4 * ((x - hx) ** 2 + (z - hz) ** 2) / (hr * hr));
-  const b = brookAt(x, z); if (b.d < 2.6) { const k = 1 - smooth(0.7, 2.6, b.d), bank = b.y + 0.1 - 0.32 * (1 - smooth(0.2, 0.62, b.d)); h = h * (1 - k) + bank * k; }
+  const b = brookAt(x, z); if (b.d < 2.6) { const byTrail = onMountainTrail(x, z), protect = b.d <= 0.7 ? 1 : 1 - byTrail * smooth(0.7, 1.25, b.d), k = (1 - smooth(0.7, 2.6, b.d)) * protect, bank = b.y + 0.1 - 0.32 * (1 - smooth(0.2, 0.62, b.d)); h = h * (1 - k) + bank * k; }
   const o = lakeOut(x, z); if (o < 2.6) {
     const shore = 1 - smooth(0.3, 2.6, o), bed = LAKE.y + 0.12 - (LAKE.deep + 0.12) * smooth(0.55, -2.6, o); const mouth = b.d < 0.62 && o > -0.6 ? smooth(0.62, 0.2, b.d) : 0;
     h = h * (1 - shore) + (bed - 0.2 * mouth * smooth(-0.6, 0, o)) * shore;
