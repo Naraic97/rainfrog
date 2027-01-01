@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BROOKS, STREAM, FALLS, heightAt, underRock, SEA_Y } from '../docs/terrain.js';
+import { BROOKS, STREAM, FALLS, heightAt, underRock, SEA_Y, ravineBankPoint, streamAt, peakWay } from '../docs/terrain.js';
 import { LAND, MARSH_CENTRE, inland, marshBogAt, marshCrosses, marshWalkFactor, ravineCrosses, ravineHard } from '../docs/widen.js';
 import * as life from '../docs/life.js';
 import { connectedRiver } from '../docs/stream.js';
@@ -100,4 +100,15 @@ test('ridge crossings stay out of deep channel and upper rivulet is seasonal, no
   const p=BROOKS[2][40];
   assert.equal(waterAt(p,{stream:{on:false,level:0}}),null);
   assert.equal(waterAt(p,{stream:{on:true,level:.5}}),'stream');
+});
+
+test('existing ridge rocks and slate are moved onto a bank without blocking the channel or mountain path',()=>{
+  const B=BROOKS[2];
+  for(const p of B.filter(p=>p.z>-10.8&&p.z<-2))for(const radius of [.2,.6,.95]){
+    const q=ravineBankPoint(p.x,p.z,radius);
+    assert.ok(Math.min(streamAt(q.x,q.z,B).d,streamAt(q.x,q.z,STREAM).d)>=.54+radius-1e-6);
+    assert.ok(peakWay(q.x,q.z).d>=.8+radius-1e-6);
+    assert.ok(Math.hypot(p.x-q.x,p.z-q.z)<4.5);
+  }
+  assert.deepEqual(ravineBankPoint(0,0,1),{x:0,z:0});
 });
