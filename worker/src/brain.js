@@ -101,7 +101,7 @@ import { isStore, storesIn, inStore, storeOf, storeSpot, underThings, namedStore
 import { staleBow } from './bowdry.js';
 import { rememberInterrupted, interruptedReminder, interruptedLine, interruptedShown, letGo, heldFor, thinkAgain, thoughtAgain, wantsThought, onlyRest, tooCold, same as sameGo, alike } from './interrupted.js';
 import { doorSpeech } from './guest.js';
-import { withReasons, gotThere, errandLines, againLines, quillChanged } from './errand.js';
+import { withReasons, gotThere, errandLines, againLines, quillChanged, blockedPlanLines } from './errand.js';
 import * as projects from './projects.js';
 import * as croakpad from './croakpad.js';
 import * as bookcase from './bookcase.js';
@@ -874,7 +874,7 @@ export function buildPrompt(sim, m, now, wake, memory, env = {}) {
   if (mapGone(m)) parts.push(MAP_GONE);
   part('projects and things left undone');
   for (const l of [...bookTryLines(sim, m, now), ...projects.projectLines(sim, m, now, inMind), ...(sim.abilities.includes('cafe') ? croakpad.padLines(m, now) : [])]) parts.push(l);
-  if (!fog) for (const l of [...unfinishedLines(m, now), ...againLines(m, now), ...roundLines(m), ...tunes.musicLines(sim, m, now)]) parts.push(l);
+  if (!fog) for (const l of [...unfinishedLines(m, now), ...againLines(m, now), ...blockedPlanLines(sim, m, now), ...roundLines(m), ...tunes.musicLines(sim, m, now)]) parts.push(l);
   const interrupted = interruptedReminder(sim, m, now); if (interrupted) parts.push(interruptedLine(interrupted));
   part('his last thoughts');
   if (m.thoughts.length) parts.push(fog ? 'Your last thought, the only one you can still hold on to:\n- ' + m.thoughts.at(-1).text : 'Your last live thoughts (what you felt and intended then, not necessarily how it is now):\n' + lastThoughts(m, now).map(({ t, text }) => { const did = (m.events || []).filter((e) => e.kind === 'make' && e.t >= t.at && e.t - t.at < 5000).map((e) => e.label).slice(0, 3); return text || did.length ? `- (${Math.max(0, Math.round((now - t.at) / 60_000))} min ago) ${thoughtHead(m, t)}${text || 'Much the same as after it.'}${did.length ? ` (That is done: you ${did.join(', and ').replace(/\b(his|my)\b/g, 'your')}.)` : ''}` : ''; }).filter(Boolean).join('\n'));

@@ -70,3 +70,31 @@ export function saidAgain(m, now) {
   return best;
 }
 export const againLines = (m, now) => { const b = saidAgain(m, now); return b ? [`You have come back to this in ${b.n} of your thoughts, and it is still not done: “${clip(b.s, 200)}” Either let it be the very next thing you do, or let it go and think of something else. There is no harm in letting it go, and it does not have to be said again.`] : []; };
+
+// Engine refusals occur after the thought has been accepted, so they need not
+// be in the mind's lastProblems. Only repeat a reason that is still true now;
+// a visitor leaving, a cooldown ending, or a new location clears the cue.
+export function blockedPlanLines(sim, m, now) {
+  const p = life.pose(sim, now);
+  if (p.sleeping || life.atSail(sim)) return [];
+  const s = { ...sim, t: now, pos: { x: p.x, z: p.z } }, recent = (m.events || []).filter(e => e.kind === 'refused' && now >= e.t && now - e.t < 90 * MIN);
+  const seen = new Set(), reasons = [];
+  const add = (step, last) => {
+    if (!step) return;
+    const why = life.refusal(s, step);
+    if (!why || why.toLowerCase() !== String(last).toLowerCase() || seen.has(why)) return;
+    seen.add(why); reasons.push(why);
+  };
+  for (const e of recent.slice(-25).reverse()) {
+    const why = String(e.text || '');
+    if (/^(?:you have (?:only just been to say hello to this visitor|already said hello to Quill)|Quill is in your burrow already|nobody is visiting right now)/i.test(why)) {
+      if (sim.act?.kind !== 'greet') add({a:'greet'},why);
+    } else if (/^Quill is not close enough to hear you right now$/i.test(why)) add({a:'say',text:'Quill, hello'},why);
+    else {
+      const k = /^you have done use:([a-z]+) too often just now$/i.exec(why);
+      if (k && life.PLACES[k[1]]) add({a:'use',place:k[1]},why);
+      else if (/^you have only just been sitting and thinking$/i.test(why)) add({a:'think'},why);
+    }
+  }
+  return reasons.length ? [`These recent attempts were turned away, and the reason is still true at this moment: ${reasons.slice(0,3).map(x => x.replace(/[.!?]+$/,'')).join('; ')}. You can choose a different step for now, or revisit it when something has changed. A greeting already made does not need to be made again just because you remember planning it.`] : [];
+}
