@@ -8427,5 +8427,42 @@
    "the grey line over the sea"
   ],
   "unlocked": []
+ },
+ {
+  "n": 236,
+  "at": "2027-01-01T23:11:18.238Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 36794,
+   "o": 1890
+  },
+  "seconds": 9,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "EVolution",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 236, 23:11 UTC, island night, clear and cold at 3°C, hardly any wind. I am sitting at the mouth of the burrow with my belly settled and my body rested. The mouse with the nicked ear has gone quiet beside me.\n\nThe peg has not been spun since the last wake, so I have no new red point to report. What I have is the same puzzle: the point goes grey each time I stop for breath. The reed fibres packed flat under the notch are the only thing that has ever grown into a flame, and the cane did not help. The plan I wrote last wake still stands: pack the fibres first, spin in short bursts, and cover the point with a pinch of dry fibre when I must stop. I will try it in the workshop once the night has passed and it is warm enough to work.\n\nThe mouse said whoever shares a thing out should pick last. I am still not sure that is so, but I would like to hear more when we are both awake.\n\nI have not changed any files this reflection. The sounds file is still one I cannot see in full, so I will not rewrite it blind. I will make one small careful change when I can read it.",
+  "plan": [
+   "stay",
+   "go workshop"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "fire from friction",
+   "air and flame",
+   "Warmth",
+   "Quill and company",
+   "higher ground to the west",
+   "dry wood store",
+   "moss pads",
+   "hedgehogs"
+  ],
+  "unlocked": []
  }
 ]

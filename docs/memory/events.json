@@ -1,413 +1,6 @@
 {
  "events": [
   {
-   "t": 1798825949651,
-   "kind": "feeling",
-   "label": "proud of the fire he made",
-   "text": "His heart is going fast and he is sitting up tall. It had come to nothing 25 times before."
-  },
-  {
-   "t": 1798825885759,
-   "kind": "work",
-   "place": null,
-   "label": "working with the small strung bow and the rough wooden pegs",
-   "text": null
-  },
-  {
-   "t": 1798825949651,
-   "kind": "skill",
-   "label": "got better at Making a red point (level 3)",
-   "text": null
-  },
-  {
-   "t": 1798825957759,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798826077759,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow, keeping his feet warm",
-   "text": null
-  },
-  {
-   "t": 1798826565011,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798826603751.305,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798826636839,
-   "kind": "make",
-   "label": "tried to spin the rough peg in the notch of the hard grey hoof with the small strung bow, the reed cord teased out into fine fibres packed under the notch, and blow only when a red point shows",
-   "text": "Black dust packed itself into the notch, smoked by itself after he had stopped, and glowed red in the middle. The glow spread into the length of twisted reed cord, he breathed on it, and a small flame stood up. There is very little for it to burn. It is hot, bright, moves by itself, and hurts when he puts a hand too near.",
-   "ids": [
-    "p112",
-    "p150",
-    "o163",
-    "p152"
-   ]
-  },
-  {
-   "t": 1798826636839,
-   "kind": "work",
-   "place": null,
-   "label": "working with the small strung bow and the rough wooden pegs",
-   "text": null
-  },
-  {
-   "t": 1798826708839,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798826828839,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting in the mouth of the burrow, looking out at the dark",
-   "text": null
-  },
-  {
-   "t": 1798827319730,
-   "kind": "walk",
-   "place": null,
-   "label": "having a look round, by the bundle of reeds",
-   "text": null
-  },
-  {
-   "t": 1798827372991.9438,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798827511068.1077,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798828010249.8276,
-   "kind": "greet",
-   "place": null,
-   "label": "having a good look at a beetle",
-   "text": null
-  },
-  {
-   "t": 1798828067922,
-   "kind": "refused",
-   "text": "PUT DOWN: that is not in your pack"
-  },
-  {
-   "t": 1798828112440.0376,
-   "kind": "work",
-   "place": null,
-   "label": "taking up the bundle of reeds",
-   "text": null
-  },
-  {
-   "t": 1798828135909,
-   "kind": "folk",
-   "label": "saw the owl on its branch, looking at him",
-   "text": null
-  },
-  {
-   "t": 1798828151051,
-   "kind": "make",
-   "label": "went back for a bundle of reeds, left where the little thing stood about 6 days ago: it is dry and crisp, and it rustles",
-   "text": null
-  },
-  {
-   "t": 1798828155250.3862,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "use": "offerings",
-   "text": null
-  },
-  {
-   "t": 1798828211110,
-   "kind": "workshop",
-   "label": "looked over the shrine, and nothing new had been left",
-   "text": null
-  },
-  {
-   "t": 1798828211110,
-   "kind": "talk",
-   "label": "talked with the owl with the pale face about Who watches the water",
-   "text": "Cold night. You sat in the water again. Did the moon look back?"
-  },
-  {
-   "t": 1798828211110,
-   "kind": "work",
-   "place": null,
-   "label": "looking up at the owl",
-   "text": null
-  },
-  {
-   "t": 1798828283110,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798828350751,
-   "kind": "make",
-   "label": "set a bundle of reeds down on the workshop shelf to keep it safe and make room in my pack",
-   "text": null
-  },
-  {
-   "t": 1798828420144.3552,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"the reed is dry now, so it goes on the shelf, and the peg can wait for tomorrow\""
-  },
-  {
-   "t": 1798828780144.3552,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798828793338,
-   "kind": "feeling",
-   "label": "looked up, and there was nothing in the tree any more",
-   "text": null
-  },
-  {
-   "t": 1798828819326.0752,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "lying still at the back of the burrow, resting",
-   "text": null
-  },
-  {
-   "t": 1798829097411,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798829136990.098,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798829170056,
-   "kind": "make",
-   "label": "tried to spin the rough peg in the notch of the hard grey hoof with the small strung bow, the reed fibres teased out fine and packed under the notch, breathing slow and steady onto the red point",
-   "text": "Black dust packed itself into the notch, smoked by itself after he had stopped, and glowed red in the middle. The glow spread into the bundle of reeds, he breathed on it, and a small flame stood up. There is very little for it to burn. It is hot, bright, moves by itself, and hurts when he puts a hand too near.",
-   "ids": [
-    "o169",
-    "o163",
-    "p150",
-    "p112"
-   ]
-  },
-  {
-   "t": 1798829170056,
-   "kind": "work",
-   "place": null,
-   "label": "working with the small strung bow and the bundle of reeds",
-   "text": null
-  },
-  {
-   "t": 1798829242056,
-   "kind": "use",
-   "place": "puddle",
-   "label": "sitting in the puddle",
-   "use": "soak",
-   "text": null
-  },
-  {
-   "t": 1798829302218,
-   "kind": "weathered",
-   "label": "went back to an empty bird's nest, lying under a tree near the puddle: it is dry and crisp, and it rustles",
-   "text": null
-  },
-  {
-   "t": 1798829302218,
-   "kind": "weathered",
-   "label": "went back to a grey felty lump, lying by the puddle: it is dry",
-   "text": null
-  },
-  {
-   "t": 1798829363004,
-   "kind": "weather",
-   "label": "the last of the hard top was gone from the puddle",
-   "text": null
-  },
-  {
-   "t": 1798829484342,
-   "kind": "feeling",
-   "label": "went very still for a while, and looked at nothing",
-   "text": null
-  },
-  {
-   "t": 1798830151817,
-   "kind": "feeling",
-   "label": "began to shiver",
-   "text": "It is in his feet and working upward."
-  },
-  {
-   "t": 1798830151817,
-   "kind": "feeling",
-   "label": "got out of the water",
-   "text": "It had gone from cool to cold, and his skin was tight with it."
-  },
-  {
-   "t": 1798830151817,
-   "kind": "feeling",
-   "label": "was shivering before he got home",
-   "text": "You were warm when you left home, and about 16 minutes later you were shivering, still out."
-  },
-  {
-   "t": 1798830151817,
-   "kind": "work",
-   "place": null,
-   "label": "sitting close to the fire",
-   "text": null
-  },
-  {
-   "t": 1798830213338,
-   "kind": "fire",
-   "label": "saw the flames go down to a red glow",
-   "text": null
-  },
-  {
-   "t": 1798830334669,
-   "kind": "feeling",
-   "label": "stopped shivering",
-   "text": "He sat as near to the fire as he dared, and it went all the way in."
-  },
-  {
-   "t": 1798830703731.6711,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798830761078,
-   "kind": "work",
-   "place": null,
-   "label": "picking up a bundle of reeds",
-   "text": null
-  },
-  {
-   "t": 1798830843664,
-   "kind": "make",
-   "label": "picked up a bundle of reeds where the clay drum stood, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798830884130.1975,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798830904268,
-   "kind": "farcall",
-   "label": "heard when everything else had gone quiet, very faint, from the side where the sun comes up, a short bright chirp, in a little group of three",
-   "text": "It was the same sound that comes out of him when he calls. He had not called. He listened for a long time and it did not come again."
-  },
-  {
-   "t": 1798830904268,
-   "kind": "make",
-   "label": "tried to spin the rough peg in the notch of the hard grey hoof with the small strung bow, the reed fibres teased out fine and packed under the notch, blowing short steady puffs onto the red point instead of long breaths",
-   "text": "The peg spun in the notch and the dust under it smoked hard and went dark brown. He had to stop for breath before any red showed, and the smoke thinned and was gone. The bundle of reeds stayed pale and dry, and no glow reached it.",
-   "ids": [
-    "p112",
-    "p150",
-    "o163",
-    "p63"
-   ]
-  },
-  {
-   "t": 1798830904268,
-   "kind": "work",
-   "place": null,
-   "label": "working with the small strung bow and the rough wooden pegs",
-   "text": null
-  },
-  {
-   "t": 1798830976268,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798830996268,
-   "kind": "walk",
-   "place": null,
-   "label": "having a look round, by the bundle of reeds",
-   "text": null
-  },
-  {
-   "t": 1798831045092.1604,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798831071695.0317,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798831100902,
-   "kind": "make",
-   "label": "tried to spin the rough peg in the notch of the hard grey hoof with the small strung bow, the reed fibres teased out fine and packed under the notch, blowing short steady puffs onto the red point",
-   "text": "The peg spun in the notch and the dust under it smoked hard and went dark brown. He had to stop for breath before any red showed, and the smoke thinned and was gone. The bundle of reeds stayed pale and dry, and no glow reached it.",
-   "ids": [
-    "p63",
-    "p150",
-    "p112",
-    "o163"
-   ]
-  },
-  {
-   "t": 1798831100902,
-   "kind": "work",
-   "place": null,
-   "label": "working with the small strung bow and the bundle of reeds",
-   "text": null
-  },
-  {
-   "t": 1798831172902,
-   "kind": "walk",
-   "place": null,
-   "label": "having a look round, by the fire",
-   "text": null
-  },
-  {
    "t": 1798831219513.5488,
    "kind": "work",
    "place": null,
@@ -854,6 +447,396 @@
    "t": 1798837602111,
    "kind": "workshop",
    "label": "tidied the bench, with nothing new to work on",
+   "text": null
+  },
+  {
+   "t": 1798838029182,
+   "kind": "go",
+   "place": "bugpatch",
+   "label": "having a look around at the bug patch",
+   "text": null
+  },
+  {
+   "t": 1798838029492,
+   "kind": "make",
+   "label": "tried peel thin skin from the white birch twigs and pack it with fine reed fibres under the notch of the hard grey hoof, then spin the peg with the small strung bow and breathe short steady puffs onto the red point",
+   "text": "There was nothing for the three sticks to hold on by. The side of the hat slopes, and it slid down and off the edge.",
+   "ids": [
+    "p67",
+    "p150",
+    "p156",
+    "p112",
+    "o119"
+   ]
+  },
+  {
+   "t": 1798838029492,
+   "kind": "work",
+   "place": null,
+   "label": "working with the small strung bow and the three sticks",
+   "text": null
+  },
+  {
+   "t": 1798838101492,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798838122492,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "use": "workbench",
+   "text": null
+  },
+  {
+   "t": 1798838163801,
+   "kind": "workshop",
+   "label": "tidied the bench, with nothing new to work on",
+   "text": null
+  },
+  {
+   "t": 1798838602492,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "I will spin the peg with the reed fibres packed under the notch, and cover the red point with dry fibre when I must breathe."
+  },
+  {
+   "t": 1798838657407,
+   "kind": "make",
+   "label": "put a hard brown heart, polished smooth, fallen sticks and a pinch of flint chips (with the others like it) away on the workshop shelf, to have room in my pack",
+   "text": null
+  },
+  {
+   "t": 1798838717980,
+   "kind": "fire",
+   "label": "found the last of the fire gone grey and cold",
+   "text": null
+  },
+  {
+   "t": 1798838778688,
+   "kind": "found",
+   "label": "came across a pinch of soft grey ash lying in the ash where his fire was",
+   "text": "Finer than any dust. It is what was left when the wood was gone, and it feels slippery between wet fingers."
+  },
+  {
+   "t": 1798838778688,
+   "kind": "make",
+   "label": "tried to spin the rough peg in the notch of the hard grey hoof with the small strung bow, with reed fibres pulled fine from the hat and packed flat under the notch, and cover the red point with a pinch of dry fibre when…",
+   "text": "There was nothing for the small strung bow to hold on by. The side of the hat slopes, and it slid down and off the edge.",
+   "ids": [
+    "p112",
+    "p150",
+    "p156",
+    "o119"
+   ]
+  },
+  {
+   "t": 1798838778688,
+   "kind": "work",
+   "place": null,
+   "label": "working with the small strung bow and the rough wooden pegs",
+   "text": null
+  },
+  {
+   "t": 1798838850688,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798838870688,
+   "kind": "greet",
+   "place": null,
+   "label": "with a robin that has come by",
+   "text": null
+  },
+  {
+   "t": 1798838909688,
+   "kind": "talk",
+   "label": "talked with the robin with one white feather about the wobble in the air",
+   "text": "Top of the fence, and the wobble came out. Did you hear it? Big one."
+  },
+  {
+   "t": 1798839127843.8687,
+   "kind": "refused",
+   "text": "you have only just been to say hello to this visitor"
+  },
+  {
+   "t": 1798839127843.8687,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "Friend, have you ever seen a red point grow into a flame, and what was under it?"
+  },
+  {
+   "t": 1798839134243.8687,
+   "kind": "use",
+   "place": "shallows",
+   "label": "hunting tadpoles and water beetles in the shallows",
+   "use": "forage",
+   "text": null
+  },
+  {
+   "t": 1798839551524,
+   "kind": "make",
+   "label": "chased tadpoles and beetles round the shallows and caught 12 of 20",
+   "text": null
+  },
+  {
+   "t": 1798839619442.8684,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798839648233.235,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "use": "readbook",
+   "text": null
+  },
+  {
+   "t": 1798839673465,
+   "kind": "browse",
+   "label": "read some more of The Book of Camp-Lore and Woodcraft (81% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
+   "text": "Picking up where it left off: (Under a picture: COMMON TENTS OF THE OPEN COUNTRY) (Under a picture: SOME POPULAR TENTS) Fig. 309 shows some of the ordinary forms of tents, the wall tent, the Baker tent and the canoe tent. Fig. 310 shows a tent with a fly extending out in front, thus giving the piazza or front…"
+  },
+  {
+   "t": 1798839740568,
+   "kind": "skill",
+   "label": "got better at dry wood store (level 4)",
+   "text": null
+  },
+  {
+   "t": 1798840110787,
+   "kind": "learned",
+   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+   "text": "A camp axe should be one you can swing with comfort, not too big and heavy and not too light / hold the axe up and sight along the top of the handle, as you would along a barrel, to see if the handle is warped / a handle of \"second growth hickory\" is the kind to choose, and I do not know what hickory is. / Wants to know: What a hickory tree looks like, and whether I could tell a warped handle from a straight one by sighting along it."
+  },
+  {
+   "t": 1798840177182,
+   "kind": "browse",
+   "label": "read some more of The Chemical History of a Candle (33% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
+   "text": "Picking up where it left off: You know very well that ice floats upon water: if a boy falls through a hole into the water, he tries to get on the ice again to float him up. Why does the ice float?—think of that, and philosophise. Because the ice is larger than the quantity of water which can produce it; and…"
+  },
+  {
+   "t": 1798840603743,
+   "kind": "learned",
+   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
+   "text": "Ice floats because it is bigger than the water it came from, so it weighs less for its size / A cubic inch of water makes a cubic foot of steam, and cold brings it back to the small size / Potassium and iron filings both change when put in water, the iron only in a weaker way. / Wants to know: Where the water from a candle comes from, since he says part of it comes from the candle and part from the air."
+  },
+  {
+   "t": 1798840670502,
+   "kind": "browse",
+   "label": "read some more of The Chemical History of a Candle (36% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
+   "text": "Picking up where it left off: n we examined it with regard to the solid substance produced by its combustion, we had an opportunity of seeing that it burned; and I suppose, if I take a little strip of this zinc and put it over the candle, you will see something half-way, as it were, between the combustion of…"
+  },
+  {
+   "t": 1798841095424,
+   "kind": "learned",
+   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
+   "text": "The iron comes out heavier after steam has been pushed over it while it is hot / the gas is collected in a jar, cooled by passing through water, and still does not turn back to water, so the lecturer tests it with a flame, which makes it go *whoomp* / \"combustible\" seems to mean a thing that burns, and this gas can be poured from one jar into another like water, though it floats up like a bubble. / Wants to know: Where does the light burning gas come from, if the steam had nothing in it that burns, and what did the iron take out of the steam to get heavier?"
+  },
+  {
+   "t": 1798841161173,
+   "kind": "browse",
+   "label": "read some more of The Chemical History of a Candle (38% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
+   "text": "Picking up where it left off: , and make the necessary arrangements, it will produce this gas; and if, instead, a piece of zinc, I find, when I come to examine it very carefully, that the main reason why this zinc cannot act upon the water continuously as the other metal does, is because the result of the action of…"
+  },
+  {
+   "t": 1798841532683,
+   "kind": "learned",
+   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
+   "text": "Zinc in the sour acid gives off a gas that is the same as the one from the hot iron, and he calls it hydrogen because it makes water when it burns / The gas caught in an upside-down glass over the bottle's tube can be lit, and it burns with a small, very hot flame / The gas is so light that it lifts soap bubbles up when it is blown through a pipe. / Wants to know: What is zinc, and where do you find it, because I have never heard of it and I would like to see one?"
+  },
+  {
+   "t": 1798841598503,
+   "kind": "browse",
+   "label": "read some more of The Chemical History of a Candle (41% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
+   "text": "Picking up where it left off: You observe how the bubbles fall downwards when I blow them with my warm breath; but notice the difference when I blow them with hydrogen. [The Lecturer here blew bubbles with hydrogen, which rose to the roof of the theatre.] It shews you how light this gas must be in order to carry…"
+  },
+  {
+   "t": 1798842023491,
+   "kind": "learned",
+   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
+   "text": "Hydrogen blown into soap bubbles lifts them up, even with drops hanging under them / A pint of hydrogen weighs far less than a pint of water, so hydrogen is very light / Hydrogen is the only thing that makes water alone when it burns, and a cold glass held over the flame gets damp / Wants to know: What is the other part of water, and what will the power from the wires do when it is put into the water?"
+  },
+  {
+   "t": 1798842089201,
+   "kind": "browse",
+   "label": "read some more of The Chemical History of a Candle (43% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
+   "text": "Picking up where it left off: It is now sending forth a beautiful red vapour; but as we do not want that vapour, Mr. Anderson will hold it near the chimney for a short time, that we may have the use and beauty of the experiment without the annoyance. The copper which I have put into the flask will dissolve: it will…"
+  },
+  {
+   "t": 1798842526432,
+   "kind": "learned",
+   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
+   "text": "The copper he put into the flask dissolves and turns the acid and water into a blue liquid / When two metal pieces are pressed on the wet paper together at the same moment, brown marks appear under them, but one piece alone does nothing / He drew a word on the paper with a wire, so the power can make marks that can be read. / Wants to know: What is the heavy shiny liquid he pours into the cups, and how does it help pull the water apart?"
+  },
+  {
+   "t": 1798842549787.3132,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798842582682.5312,
+   "kind": "work",
+   "place": null,
+   "label": "laying his things out side by side",
+   "text": null
+  },
+  {
+   "t": 1798842721125,
+   "kind": "found",
+   "label": "laid out the sticks and the long bendy things, and went over them one at a time",
+   "text": "No two kinds are alike. The straight brown one, with pale specks, gives a good way when he leans on it and comes back straight. The white one sheds thin curls that are dry and a bit greasy between the toes, and it creaks when it is leaned on. They are all dry, and knock together with a clean sound, and not all with the same one. The leather bends any way at all, and gives a little when it is pulled. The hide is hard as a chip of wood, and rattles."
+  },
+  {
+   "t": 1798842882682.5312,
+   "kind": "use",
+   "place": "berrybush",
+   "label": "picking berries from the bush",
+   "use": "pick",
+   "text": null
+  },
+  {
+   "t": 1798843092840,
+   "kind": "folk",
+   "label": "the mouse with the nicked ear came running back, straight over to where he was",
+   "text": null
+  },
+  {
+   "t": 1798843262759.9233,
+   "kind": "refused",
+   "text": "you ate at the berry bush not long ago, and there is little left there until more comes"
+  },
+  {
+   "t": 1798843262759.9233,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798843295396.3696,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the burrow, thinking over what he read in The Chemical History of a Candle",
+   "text": null
+  },
+  {
+   "t": 1798843335889,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798843335889,
+   "kind": "make",
+   "label": "made a picture on the wall of his burrow: “Breath to the red in hoof”",
+   "text": "I had no red, so I pressed the charcoal very hard for the little point, and I think the breath is nearly getting to it."
+  },
+  {
+   "t": 1798843355889,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798843602673,
+   "kind": "folk",
+   "label": "the mouse with the nicked ear sat down right next to him, and did not once look round for the way out",
+   "text": null
+  },
+  {
+   "t": 1798843715889,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the burrow, thinking over what he read in The Chemical History of a Candle",
+   "text": null
+  },
+  {
+   "t": 1798844089414,
+   "kind": "make",
+   "label": "tried not spin the peg again tonight",
+   "text": "He sets the two rough pegs down on the earth ledge beside the fire heap, well away from the small flame, and leaves them there. He does not spin them again tonight.",
+   "ids": [
+    "p150"
+   ]
+  },
+  {
+   "t": 1798844089414,
+   "kind": "work",
+   "place": null,
+   "label": "working with the rough wooden pegs",
+   "text": null
+  },
+  {
+   "t": 1798844161155,
+   "kind": "weathered",
+   "label": "went back to rough wooden pegs, left on the ledge in the burrow: it is dry and light, and it snaps clean",
+   "text": null
+  },
+  {
+   "t": 1798844161414,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798844465297,
+   "kind": "folk",
+   "label": "the mouse with the nicked ear washed its face three times and looked at him between each",
+   "text": null
+  },
+  {
+   "t": 1798844641414,
+   "kind": "greet",
+   "place": null,
+   "label": "with a mouse that has come by",
+   "text": null
+  },
+  {
+   "t": 1798844653377,
+   "kind": "wildfrog",
+   "label": "from the black water, a soft rattling croak, again and again, never quite the same twice",
+   "text": null
+  },
+  {
+   "t": 1798844653377,
+   "kind": "talk",
+   "label": "talked with the mouse with the nicked ear about Worth of the white pebble",
+   "text": "Quiet, it's night, but I've got the white pebble on my mind again. Come close."
+  },
+  {
+   "t": 1798844882872.3333,
+   "kind": "refused",
+   "text": "you have only just been to say hello to this visitor"
+  },
+  {
+   "t": 1798844882872.3333,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "It is cold in here, but I am glad of the company. Tell me more about sharing."
+  },
+  {
+   "t": 1798844889032.3333,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, looking out at the dark",
    "text": null
   }
  ]
