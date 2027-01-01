@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../docs/vendor/three.min.js';
 import { heightAt, PEAK_WAY, trailHalfWidth, RILLS, FALLS, peakWaterDist, BROOKS, peakWay, SEA_Y } from '../docs/terrain.js';
-import { LAND, peakAir, PEAK, PLACES } from '../docs/life.js';
-import { NORTH_COVES, coastInset, inland, seaward } from '../docs/widen.js';
+import { waterDisc } from '../docs/water.js';
+import { LAND, peakAir, PEAK, PLACES, route, clampIsland } from '../docs/life.js';
+import { NORTH_COVES, coastInset, inland, seaward, coveCrosses } from '../docs/widen.js';
 import { TREES } from '../docs/trees.js';
 import { mountainSurface, setGroundSurface, drapedRill, coastalShingle, trailWear, trailDressing, coveHabitat } from '../docs/grounddetail.js';
 
@@ -142,4 +143,35 @@ test('trail gravel is deterministic, small, embedded, and never puts scenery acr
     assert.ok(trailWear(p.x,p.z,{k:i,d:0})>.95);
     assert.equal(trailWear(p.x,p.z,{k:i,d:h*1.35}),0);
   }
+});
+
+
+test('Mizzle and Quill route around each cove on a dry bank rather than taking a water shortcut',()=>{
+  for(const c of NORTH_COVES){
+    const p=(a,d)=>({x:LAND.x+(LAND.r-d)*Math.cos(a),z:LAND.z+(LAND.r-d)*Math.sin(a)});
+    const a=p(c.angle-c.left*1.02,.78),b=p(c.angle+c.right*1.02,.78);
+    assert.ok(coveCrosses(a,b));
+    for(const slim of [false,true]){
+      const r=route(a,b,[],slim);assert.ok(r.length>1,'bank detour');
+      for(let i=0;i<r.length;i++){
+        const from=i?r[i-1]:a,to=r[i];
+        for(let k=0;k<=100;k++){
+          const x=from.x+(to.x-from.x)*k/100,z=from.z+(to.z-from.z)*k/100;
+          assert.ok(inland(x,z)>.47, 'route remains inland');
+          assert.ok(heightAt(x,z)>SEA_Y+.15,'walk stays above typical high tide');
+        }
+      }
+    }
+    const q=clampIsland(p(c.angle,0));
+    assert.ok(Math.abs(inland(q.x,q.z))<1e-6);
+  }
+});
+test('sea depth mesh uses finer nearshore samples without increasing distant water density',()=>{
+  const mat=waterDisc(THREE,0,0,-.42,32,120,(x,z)=>Math.hypot(x,z)/100,480,64,{edge:44,steps:40});
+  const p=mat.attributes.position,d=mat.attributes.depth;
+  assert.equal(p.count,481*65);
+  const r=(row)=>Math.hypot(p.getX(row*481),p.getZ(row*481));
+  assert.ok(Math.abs(r(0)-32)<1e-5&&Math.abs(r(40)-44)<1e-5&&Math.abs(r(64)-120)<1e-5);
+  assert.ok(r(10)-r(9)<.31&&r(45)-r(44)>3);
+  for(const i of [0,5000,10000,p.count-1])assert.ok(Math.abs(d.getX(i)+.42+Math.hypot(p.getX(i),p.getZ(i))/100)<1e-6);
 });

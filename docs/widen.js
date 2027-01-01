@@ -39,6 +39,23 @@ export function inland(x, z) {
   if (dz>=0 || d>=7) return d;
   return d-coastInset(Math.atan2(dz,dx))*(1-coastEase((d-4)/3));
 }
+// A straight land-to-land walk should go around the inlets rather than
+// shorten the walk by cutting through the water. Intentional sea visits still
+// work as before. The inside of the smaller disk is convex and needs no scan.
+const COVE_CLEARANCE=.6; // stay above the high-tide strip on an ordinary walk
+export function coveWet(x,z){
+  return z<LAND.z&&inland(x,z)<COVE_CLEARANCE&&coastInset(Math.atan2(z-LAND.z,x-LAND.x))>0;
+}
+export function coveCrosses(a,b) {
+  const ar=Math.hypot(a.x-LAND.x,a.z-LAND.z),br=Math.hypot(b.x-LAND.x,b.z-LAND.z);
+  if(Math.max(ar,br)<=LAND.r-2.9||Math.min(a.z,b.z)>=LAND.z||inland(a.x,a.z)<COVE_CLEARANCE||inland(b.x,b.z)<COVE_CLEARANCE)return false;
+  const dx=b.x-a.x,dz=b.z-a.z,n=Math.ceil(Math.hypot(dx,dz)/.16);
+  for(let i=1;i<n;i++){
+    const x=a.x+dx*i/n,z=a.z+dz*i/n;
+    if(coveWet(x,z)&&Math.hypot(x-LAND.x,z-LAND.z)<LAND.r)return true;
+  }
+  return false;
+}
 // how far it is from the old middle to the sea along (dx, dz)
 export function seaward(dx, dz) {
   const L = Math.hypot(dx,dz)||1, ux=dx/L, uz=dz/L, b=LAND.x*ux+LAND.z*uz;
