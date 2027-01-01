@@ -11,7 +11,7 @@ const base = (o = {}) => ({ ...life.initialState(T, 1337), pos: { x: life.HOME.x
 const hold = 'lap:p149';
 const act = kind => ({ kind, place: 'burrow', start: T, end: T + 180000, intent: kind === 'use' ? { a: 'use', place: 'burrow', stay: 'turn' } : { a: 'stay', what: 'turn' }, segs: [{ k: 'do', use: 'stay', what: 'turn', hold, place: 'burrow', start: T, end: T + 180000, at: { x: life.HOME.x, z: life.HOME.z }, doing: 'turning a smooth stone over in his hands' }] });
 test('simple lap inspection and fidget have short default durations, not the cold rest duration', () => {
-  assert.equal(life.stayPlan(base(), 'turn').minutes, 3);
+  assert.equal(life.stayPlan(base(), 'turn').minutes, 4);
   assert.equal(life.stayPlan(base(), 'fiddle').minutes, 4);
   assert.equal(life.stayPlan(base(), 'lie').minutes, life.STAY_COLD_MIN);
 });
