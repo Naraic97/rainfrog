@@ -25,7 +25,7 @@ try {
     page.on('console', m=>{ if(m.type()==='error' && !m.text().includes('favicon.ico')) errors.push(m.text()); });
     await page.goto(`http://127.0.0.1:${server.address().port}/review.html`);
     await page.waitForFunction(()=>window.done, null,{timeout:60000});
-    const views = [['mountain',0,0,.85],['path',0,0,.85],['path_low',0,0,.85],['summit',0,0,.85],['falls',0,0,.85],['falls_side',0,0,.85],['coast',0,0,.85],['marsh',0,0,.85],['path',.16,.25,.85],['falls',.16,.25,.85],['marsh',0,0,.2]];
+    const views = [['mountain',0,0,.85],['path',0,0,.85],['path_low',0,0,.85],['path_mid',0,0,.85],['path_follow',0,0,.85],['summit',0,0,.85],['falls',0,0,.85],['falls_side',0,0,.85],['coast',0,0,.85],['cove_west',0,0,.85,'high'],['cove_west',0,0,.85,'low'],['cove_north',0,0,.85,'high'],['cove_north',0,0,.85,'low'],['marsh',0,0,.85],['path',.16,.25,.85],['falls',.16,.25,.85],['marsh',0,0,.2]];
     for(const args of views){
       const metrics = await page.evaluate(args=>window.renderView(...args),args);
       if(metrics.triangles < 100 || metrics.calls < 2) throw new Error('Scene not rendered: '+JSON.stringify({args,metrics}));

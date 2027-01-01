@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../docs/vendor/three.min.js';
-import { heightAt, PEAK_WAY, trailHalfWidth, RILLS, FALLS, peakWaterDist, BROOKS } from '../docs/terrain.js';
-import { LAND, peakAir, PEAK } from '../docs/life.js';
-import { mountainSurface, setGroundSurface, drapedRill, coastalShingle } from '../docs/grounddetail.js';
+import { heightAt, PEAK_WAY, trailHalfWidth, RILLS, FALLS, peakWaterDist, BROOKS, peakWay, SEA_Y } from '../docs/terrain.js';
+import { LAND, peakAir, PEAK, PLACES } from '../docs/life.js';
+import { NORTH_COVES, coastInset, inland, seaward } from '../docs/widen.js';
+import { TREES } from '../docs/trees.js';
+import { mountainSurface, setGroundSurface, drapedRill, coastalShingle, trailWear, trailDressing, coveHabitat } from '../docs/grounddetail.js';
 
 test('western brook banks and shelter do not interrupt the mountain trail',()=>{
   for(let i=10;i<PEAK_WAY.length;i++){
@@ -88,4 +90,56 @@ test('shingle pockets cover the north-west low shore without painting inland or 
   assert.equal(coastalShingle(0,0),0);
   assert.equal(coastalShingle(LAND.x+LAND.r-1,LAND.z),0);
   assert.equal(coastalShingle(LAND.x,LAND.z-LAND.r-1),0);
+});
+
+test('each small cove is genuinely indented and lies between high and low tide',()=>{
+  for(const c of NORTH_COVES){
+    const p=(a,d)=>({x:LAND.x+(LAND.r-d)*Math.cos(a),z:LAND.z+(LAND.r-d)*Math.sin(a)});
+    const outer=p(c.angle,.1),beach=p(c.angle,c.depth),back=p(c.angle,c.depth+1.3);
+    assert.ok(inland(outer.x,outer.z)<-1);
+    assert.ok(heightAt(outer.x,outer.z)<SEA_Y-.2);
+    assert.ok(Math.abs(inland(beach.x,beach.z))<1e-6);
+    assert.ok(heightAt(beach.x,beach.z)>SEA_Y-.24&&heightAt(beach.x,beach.z)<SEA_Y+.18);
+    assert.ok(heightAt(back.x,back.z)>SEA_Y+.18);
+    for(const a of [c.angle-c.left-.03,c.angle+c.right+.03]){
+      const q=p(a,.8);assert.ok(Math.abs(inland(q.x,q.z)-.8)<1e-6);
+    }
+    const ray=seaward(beach.x,beach.z),l=Math.hypot(beach.x,beach.z);
+    assert.ok(Math.abs(inland(ray*beach.x/l,ray*beach.z/l))<1e-5);
+    assert.equal(coastInset(c.angle),c.depth);
+  }
+});
+test('cove profiles leave mapped landmarks, the route and existing trees on the same inland ground',()=>{
+  for(const p of [...Object.values(PLACES),...PEAK_WAY,...TREES]){
+    if(!Number.isFinite(p.x)||!Number.isFinite(p.z))continue;
+    const d=LAND.r-Math.hypot(p.x-LAND.x,p.z-LAND.z);
+    if(p.x>45)continue;
+    assert.ok(Math.abs(inland(p.x,p.z)-d)<1e-6,`changed existing location ${p.x},${p.z}`);
+  }
+});
+test('coves have different habitats and no tint reaches inland or the mountain',()=>{
+  const p=(c,d)=>({x:LAND.x+(LAND.r-c.depth-d)*Math.cos(c.angle),z:LAND.z+(LAND.r-c.depth-d)*Math.sin(c.angle)});
+  const a=p(NORTH_COVES[0],1),b=p(NORTH_COVES[1],1);
+  assert.ok(coveHabitat(a.x,a.z).rock>.8&&coveHabitat(a.x,a.z).sand===0);
+  assert.ok(coveHabitat(b.x,b.z).sand>.8&&coveHabitat(b.x,b.z).rock===0);
+  assert.deepEqual(coveHabitat(PEAK.x,PEAK.z),{rock:0,sand:0,wet:0});
+  assert.deepEqual(coveHabitat(0,0),{rock:0,sand:0,wet:0});
+});
+test('trail gravel is deterministic, small, embedded, and never puts scenery across running water',()=>{
+  const first=trailDressing(heightAt);assert.deepEqual(first,trailDressing(heightAt));
+  assert.ok(first.stones.length>300&&first.stones.length<750);
+  assert.ok(first.tufts.length>8&&first.tufts.length<150);
+  for(const p of [...first.stones,...first.tufts]){
+    const w=peakWay(p.x,p.z);
+    assert.ok(w.d<=1.14*trailHalfWidth(w.k)+1e-6);
+    assert.ok(peakWaterDist(p.x,p.z)>=.55);
+    assert.ok(p.y<=heightAt(p.x,p.z)&&heightAt(p.x,p.z)-p.y<.025);
+  }
+  assert.ok(first.stones.every(p=>p.sy<.075));
+  assert.ok(first.tufts.every(p=>{const w=peakWay(p.x,p.z);return w.d>.86*trailHalfWidth(w.k);}));
+  for(const i of [20,44,70,100,120,140]){
+    const p=PEAK_WAY[i],h=trailHalfWidth(i);
+    assert.ok(trailWear(p.x,p.z,{k:i,d:0})>.95);
+    assert.equal(trailWear(p.x,p.z,{k:i,d:h*1.35}),0);
+  }
 });

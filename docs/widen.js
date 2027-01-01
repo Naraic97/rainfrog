@@ -18,9 +18,36 @@ function carried(o) {
   return out;
 }
 export const stretched = (o) => (!o || o.stretched ? o : { ...carried(o), stretched: 1 });
-export const inland = (x, z) => LAND.r - Math.hypot(x - LAND.x, z - LAND.z);
+// Two small coves in formerly featureless coastal stretches. The profile is
+// shared by terrain, tide depth, navigation, placement rules and exploration.
+export const NORTH_COVES = Object.freeze([
+  Object.freeze({ angle: -2.74, left: 0.105, right: 0.089, depth: 1.75 }),
+  Object.freeze({ angle: -1.81, left: 0.112, right: 0.141, depth: 2.25 }),
+]);
+const coastEase = (t) => { t = Math.max(0, Math.min(1, t)); return t*t*(3-2*t); };
+export function coastInset(a) {
+  let inset = 0;
+  for (const c of NORTH_COVES) {
+    const u = (a - c.angle) / (a < c.angle ? c.left : c.right);
+    if (Math.abs(u) < 1) inset = Math.max(inset, c.depth * (1 - coastEase(Math.abs(u))));
+  }
+  return inset;
+}
+export function inland(x, z) {
+  const dx=x-LAND.x, dz=z-LAND.z, d=LAND.r-Math.hypot(dx,dz);
+  // Do not alter inland ground, the mountain, existing buildings or the east.
+  if (dz>=0 || d>=7) return d;
+  return d-coastInset(Math.atan2(dz,dx))*(1-coastEase((d-4)/3));
+}
 // how far it is from the old middle to the sea along (dx, dz)
-export const seaward = (dx, dz) => { const L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L, b = LAND.x * ux + LAND.z * uz; return b + Math.sqrt(LAND.r ** 2 - (LAND.x * uz - LAND.z * ux) ** 2); };
+export function seaward(dx, dz) {
+  const L = Math.hypot(dx,dz)||1, ux=dx/L, uz=dz/L, b=LAND.x*ux+LAND.z*uz;
+  const end=b+Math.sqrt(LAND.r**2-(LAND.x*uz-LAND.z*ux)**2);
+  if (inland(ux*end,uz*end)>=-1e-7) return end;
+  let lo=end-4, hi=end;
+  for(let i=0;i<24;i++){const m=(lo+hi)/2;if(inland(ux*m,uz*m)>0)lo=m;else hi=m;}
+  return (lo+hi)/2;
+}
 // what moves whole, in the old drawing: x, z, how far round it nothing is stretched, and where the stretching is as it is everywhere else (or several such rings that move as one)
 const WHOLE = [
   [-7.86, -3.63, 3.9, 6.2], // the cafe, with the tables in front of it
