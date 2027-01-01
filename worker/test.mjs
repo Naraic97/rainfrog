@@ -7771,7 +7771,7 @@ test('a try that sows seeds goes through with other things in his pack', async (
 test('the stream begins as a waterfall on the mountain, and he is told of it only when he stands below it', async () => {
   const { waterStep, waterLines } = await import('./src/water.js'), T = await import('../docs/terrain.js'), life = await import('../docs/life.js'), at = Date.now();
   assert.ok(!life.steepAt(T.FALLS.foot), 'he can get there');
-  const B = T.BROOKS[2]; assert.ok(Math.hypot(B.at(-1).x - T.SINK.x, B.at(-1).z - T.SINK.z) < 0.1 && B[0].y > B.at(-1).y, 'it runs down to where it sinks among the stones');
+  const B = T.BROOKS[2]; assert.ok(Math.hypot(B.at(-1).x - T.STREAM[0].x, B.at(-1).z - T.STREAM[0].z) < 0.001 && B[0].y > B.at(-1).y && Math.abs(B.at(-1).y-T.STREAM[0].y)<.001, 'it runs downhill through the ridge into the main stream');
   for (const [a, b] of [[T.RILLS[0], T.RILLS[1]]]) assert.ok(Math.hypot(a.at(-1).x - b.at(-1).x, a.at(-1).z - b.at(-1).z) < 0.01, 'the two threads meet at the top of the fall');
   const here = { ...life.initialState(at), pos: { ...T.FALLS.foot }, act: null }, away = { ...here, pos: { x: 5, z: -4 } };
   assert.doesNotMatch(waterLines(away, {}, at).join(' '), /old ice/); assert.match(waterLines(here, {}, at).join(' '), /old ice/);

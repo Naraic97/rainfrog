@@ -1,6 +1,6 @@
 // What an owl brings up and what a fox leaves. Both are mostly the hair and bones of small things. Hair does not take a spark: it draws back, melts black and stinks, so neither is any use to a
 // fire. The bones are as thin as grass, so they go through a leaf and snap on anything tougher. Rain and damp take both apart in the end: of the lump the small bones are left lying, of the dung
-// nothing. He is told only what he sees and smells, never what any of it is good for.
+// nothing. Old dung also dries and crumbles indoors; owl pellets can be kept dry. He is told only what he sees and smells.
 import * as life from '../../docs/life.js';
 import { wetOf } from './weathering.js';
 import { isLump } from './fur.js';
@@ -64,9 +64,11 @@ export function pelletStep(sim, m, now) {
   const dt = (now - (s.pelletAt || now)) / H; if (s.pelletAt && dt < 0.25) return s; const h = Math.min(12, Math.max(0, dt)), p = life.pose(sim, now), events = [];
   let bones = all.filter((i) => i.wild && isTiny(i)).length;
   const go = (l) => l.flatMap((i) => {
-    if (!mine(i) || under(i)) return [i]; const sog = r2((i.sog || 0) + (wetOf(i) >= 45 ? h : 0)), lump = isLump(i), fades = i.goneAt && i.goneAt - now < 0.6 * H;
-    if (sog < (lump ? LUMP_LASTS : DUNG_LASTS) && !fades) return [sog === i.sog ? i : { ...i, sog }];
-    if (!i.wild && near(i, p) < 6 && !p.sleeping) events.push({ t: now, kind: 'weathered', label: lump ? `saw that the rain had taken ${nm(i)} apart` : `saw that the rain had washed away ${nm(i)}`, text: null });
+    if (!mine(i) || (under(i) && !isDung(i))) return [i];
+    const age = Math.max(0, (now - (i.at || i.leftAt || now)) / H), oldDung = isDung(i) && age >= (under(i) ? 96 : 168);
+    const sog = r2((i.sog || 0) + (wetOf(i) >= 45 ? h : 0)), lump = isLump(i), fades = i.goneAt && i.goneAt - now < 0.6 * H;
+    if (sog < (lump ? LUMP_LASTS : DUNG_LASTS) && !fades && !oldDung) return [sog === i.sog ? i : { ...i, sog }];
+    if (!i.wild && near(i, p) < 6 && !p.sleeping) events.push({ t: now, kind: 'weathered', label: lump ? `saw that the rain had taken ${nm(i)} apart` : under(i) ? `saw that ${nm(i)} had dried and crumbled away` : `saw that ${nm(i)} had broken down into the ground`, text: null });
     if (!lump || (i.wild && bones >= MOST_BONES)) return []; if (i.wild) bones += 1;
     const { sog: a, uses, art, model, melts, traits, seen, close, goneAt, ...rest } = i, b = bonesOf(i.id); return [{ ...rest, uses: 0, name: b.name, traits: b.traits, note: `They lie in the grass where the grey lump was, and hardly any hair is left. ${b.note}`, wet: wetOf(i), ...(i.wild || goneAt ? { goneAt: now + 200 * H } : {}), ...(seen ? { seen: { ...seen, key: 'lump' } } : {}) }];
   });

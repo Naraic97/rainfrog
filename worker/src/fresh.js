@@ -13,7 +13,7 @@ export const isFresh = (i) => !!(i && i.sea && i.sea.fresh), holds = (i) => (POT
 export function freshAt(p, m) {
   const P = life.PLACES; if (life.ashore(p)) return near(p, COLD_POOL) < 3 ? 'the small cold pool' : null; if (atSea(p) && !(near(p, P.marsh) < 5)) return null;
   if (near(p, P.puddle) < 2.4) return shut(m, 'puddle') ? null : 'the puddle'; if (streamAt(p.x, p.z).d < 1.6 && m.stream && m.stream.on && m.stream.level > 0.03) return 'the running water';
-  if (lakeOut(p.x, p.z) < 1.6 && !shut(m, 'lake')) return 'the lake'; if (brookAt(p.x, p.z).d < 1.6) return 'the brook';
+  if (lakeOut(p.x, p.z) < 1.6 && !shut(m, 'lake')) return 'the lake'; const brook=brookAt(p.x,p.z); if(brook.d<1.6&&(brook.n!==2 || (m.stream?.on && m.stream.level>.03)))return brook.n===2?'the running water':'the brook';
   if (nearWater(p.x, p.z, 1.6) && near(p, P.marsh) >= 7 && !shut(m, lakeOut(p.x, p.z) < 1.6 ? 'lake' : 'pond')) return 'the pond'; if (near(p, P.marsh) < 7 && (nearWater(p.x, p.z, 1.6) || near(p, P.marsh) < 5) && !shut(m, 'marsh')) return 'the dark pool';
   return (m.channels || []).some((c) => c.wet > 1 && c.pts.slice(0, c.wet).some((q) => near(q, p) < 1.2)) ? 'the channel' : null;
 }

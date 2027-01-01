@@ -2,7 +2,7 @@
 // so everything that sits on the ground agrees about how high the ground is.
 // All of it is worked out on the first drawing of the island, and at the end of the file it is laid out where it is now (widen.js).
 // `drawn` has the same things as they are on that drawing, for whatever is placed on it by dice. (The land over the water is the same on both.)
-import { narrow, moved, inland, K, STREAM_COURSE as COURSE, STREAM_MOUTH, BROOK_COURSES, MARSH_ROUND, LAKE, lakeOut } from './widen.js?v=20261221zzzzzzzzzzzzt';
+import { narrow, moved, inland, K, STREAM_COURSE as COURSE, STREAM_MOUTH, BROOK_COURSES, RAVINE_JOIN_Y, MARSH_ROUND, LAKE, lakeOut } from './widen.js?v=20261221zzzzzzzzzzzzt';
 import { DRAWN as PLACES, PLACES as NOW, CAFE_DRAWN as CAFE, ISLE, tideAt, PEAK, PEAK_WAY, SHELTERS } from './life.js?v=20261221zzzzzzzzzzzzt';
 
 const POND = { x: 9.2, z: -8.6, r: 3.3 }; // the middle and the radius of the water
@@ -123,11 +123,11 @@ const drawnStream = (() => {
   for (let i = 0; i < COURSE.length - 1; i++) for (let k = 0; k < 9; k++) { const t = k / 9, [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)], f = (j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3); out.push({ x: f(0), z: f(1) }); }
   out.push({ x: COURSE.at(-1)[0], z: COURSE.at(-1)[1] });
   const n = out.length - 1; let y = 9;
-  out.forEach((p, i) => { const end = 0.02 - 0.46 * (i / n) ** 2; y = Math.min(y - 0.003, Math.max(landAt(p.x, p.z) - 0.1, end)); p.y = Math.max(y, -0.44); });
+  out.forEach((p, i) => { const end = 0.02 - 0.46 * (i / n) ** 2; y = Math.min(RAVINE_JOIN_Y-i*.003, y - 0.003, Math.max(landAt(p.x, p.z) - 0.1, end)); p.y = Math.max(y, -0.44); });
   return out;
 })();
 // on the land as it is it goes on further, out to where the sea is now
-const longStream = [...drawnStream, ...STREAM_MOUTH.map(([x, z], i) => ({ x, z, y: [-0.45, -0.52, -0.72][i] }))];
+const longStream = [...drawnStream, ...STREAM_MOUTH.map(([x, z], i) => ({ x, z, y: [-0.45, -0.52, -0.66, -0.78][i] }))];
 // the nearest bit of the stream: how far off it is, and how high its water stands there
 function streamAt(x, z, STREAM = drawnStream) {
   let d2 = Infinity, y = 0, k = 0;
@@ -190,8 +190,7 @@ function shoulders(x, z, h) {
 // The stream's beginning, high on the steep face: two threads of water come from old ice in a shaded cleft, meet, and go over a drop into a pool. The other side of the mountain sheds its water west, past the heath to the lake.
 const round = (a, r) => ({ x: PEAK.x + Math.cos(a) * r, z: PEAK.z + Math.sin(a) * r });
 export const RILLS = [[[1.3, 3.3], [1.47, 4.2], [1.64, 5.1], [1.72, 5.9]], [[2.22, 3.3], [2.02, 4.2], [1.83, 5.1], [1.72, 5.9]], [[3.25, 4.6], [3.05, 6.4], [3.12, 8.4], [3.0, 10.2]]].map((L) => L.map(([a, r]) => round(a, r)));
-// (at the saddle it sinks among the stones, and comes up again as the spring at the head of the stream)
-export const SINK = { x: -24.8, z: -11.2 };
+// At the saddle the cascade continues in an open rocky ravine across the ridge.
 export const FALLS = { lip: round(1.72, 5.9), pool: round(1.72, 7.7), foot: round(1.69, 11.4) };
 export function peakWaterDist(x,z) { if(Math.hypot(x-PEAK.x,z-PEAK.z)>PEAK.r+1.5)return 99; return Math.min(...RILLS.map(R=>streamAt(x,z,R).d), streamAt(x,z,[FALLS.lip,FALLS.pool]).d); }
 const onMountainTrail = (x, z) => Math.hypot(x - PEAK.x, z - PEAK.z) > PEAK.r + 1 ? 0 : 1 - smooth(0.62, 1.45, peakWay(x, z).d);
@@ -201,7 +200,24 @@ function west(x, z, h) {
   const d = Math.hypot(x - HEATH.x, (z - HEATH.z) * 0.72), up = 1 - smooth(2.2, 7.4, d); if (up > 0) { const flat = smooth(1, 2.6, Math.hypot(x - HEATH.x, z - HEATH.z)) * smooth(0.6, 2, Math.hypot(x - LEANER.x, z - LEANER.z)); h = Math.max(h, 0) * (1 - 0.35 * up) + up * (0.62 + flat * (roll * 1.6 + 0.1)); }
   // two low rises behind the lake, so that it lies in a hollow
   for (const [hx, hz, hh, hr] of [[-26.1, 27, 1.1, 3.6], [-40.4, 10, 0.7, 2.6], [-24.9, 19.5, 1.5, 3], [-26.6, 5.4, 1.2, 2.6]]) h += hh * Math.exp(-1.4 * ((x - hx) ** 2 + (z - hz) ** 2) / (hr * hr));
-  const b = brookAt(x, z); if (b.d < 2.6) { const byTrail = onMountainTrail(x, z), protect = b.d <= 0.7 ? 1 : 1 - byTrail * smooth(0.7, 1.25, b.d), k = (1 - smooth(0.7, 2.6, b.d)) * protect, bank = b.y + 0.1 - 0.32 * (1 - smooth(0.2, 0.62, b.d)); h = h * (1 - k) + bank * k; }
+  const b = brookAt(x, z);
+  if (b.d < 2.6) {
+    const byTrail=onMountainTrail(x,z), protect=b.d<=.7?1:1-byTrail*smooth(.7,1.25,b.d);
+    const ravine=b.n===2&&z>-11.2;
+    // At the two approaches the channel has a shallow gravel bed and broad
+    // banks. Between them, the bed cuts through the living rock.
+    const ford=ravine?Math.max(1-smooth(.22,.85,Math.abs(z+9.9)),1-smooth(.22,.8,Math.abs(z+2.45))):0;
+    const edge=ravine?1.95+.43*ford+.13*Math.sin(z*1.1+x*.7):2.6;
+    const inner=ravine?.66:.7, noise=ravine?.09*Math.sin(x*2.7+z*1.7)*smooth(.64,1.2,b.d):0;
+    const k=(1-smooth(inner,edge,b.d+noise))*protect;
+    const bank=b.y+.10-(.32-.12*ford)*(1-smooth(ravine?.37:.20,ravine?.83:.62,b.d));
+    h=ravine?h+(Math.min(h,bank)-h)*k:h*(1-k)+bank*k;
+  }
+  const plunge=Math.hypot(x-FALLS.pool.x,z-FALLS.pool.z);
+  if(plunge<1.12) {
+    const base=BROOKS[2][0].y, floor=base-.25+.32*smooth(.42,.95,plunge);
+    h+=(Math.min(h,floor)-h)*(1-smooth(.78,1.12,plunge))*(1-onMountainTrail(x,z)*smooth(.46,.9,plunge));
+  }
   const o = lakeOut(x, z); if (o < 2.6) {
     const shore = 1 - smooth(0.3, 2.6, o), bed = LAKE.y + 0.12 - (LAKE.deep + 0.12) * smooth(0.55, -2.6, o); const mouth = b.d < 0.62 && o > -0.6 ? smooth(0.62, 0.2, b.d) : 0;
     h = h * (1 - shore) + (bed - 0.2 * mouth * smooth(-0.6, 0, o)) * shore;
@@ -220,7 +236,46 @@ const pondNow = moved(POND), streamNow = longStream.map(moved), builtNow = built
 export { pondNow as POND, streamNow as STREAM };
 const knollNow = moved(KNOLL), sandsNow = moved(SANDS), rocksNow = moved(ROCKS), rockPoolsNow = ROCK_POOLS.map(moved), marshPoolsNow = MARSH_POOLS.map(moved);
 export { knollNow as KNOLL, sandsNow as SANDS, rocksNow as ROCKS, rockPoolsNow as ROCK_POOLS, marshPoolsNow as MARSH_POOLS };
-const [bareNow, heightNow, underNow, rockNow, sandyNow, plainNow] = [bareHeight, heightAt, underRock, rockAt, sandy, plainHeight].map(back);
+// Keep existing ridge scenery on the banks rather than letting a newly cut
+// watercourse run through an old rock or shrub. Coordinates are world-space;
+// no dice are thrown and the same resource remains available on the ridge.
+export function ravineBankPoint(x,z,radius=0){
+  const nearRiver=(x,z)=>Math.min(streamAt(x,z,BROOKS[2]).d,streamAt(x,z,streamNow).d);
+  const clear=.54+radius;
+  if(x<-30||x>-17||z<-16||z>1||nearRiver(x,z)>=clear)return {x,z};
+  for(let r=.18;r<4.5;r+=.18){
+    let best=null, score=-Infinity;
+    for(let k=0;k<32;k++){
+      const a=k*Math.PI/16, X=x+r*Math.cos(a),Z=z+r*Math.sin(a),d=nearRiver(X,Z);
+      if(d<clear||inland(X,Z)<1||peakWay(X,Z).d<.8+radius)continue;
+      if(d>score){best={x:X,z:Z};score=d;}
+    }
+    if(best)return best;
+  }
+  return {x,z};
+}
+// The westward outlet crosses the coastal slope, which is applied after the
+// original brook carving. Keep its bed open all the way into the sea, without
+// lifting the existing shore or changing the rest of the island.
+function outletBed(f) { return (x,z) => {
+  let h=f(x,z);
+  // The main river bank is blended after the western terrain. Re-cut its
+  // short overlap with the ravine so even the lowest water can reach it.
+  if(x>-26&&x<-20&&z>-11.2&&z<-1.1){
+    const b=brookAt(x,z);if(b.n===2&&b.d<1.8){
+      const ford=Math.max(1-smooth(.22,.85,Math.abs(z+9.9)),1-smooth(.22,.8,Math.abs(z+2.45)));
+      const bed=b.y-.24+.05*ford+.30*smooth(.40,.90,b.d);
+      h+=(Math.min(h,bed)-h)*(1-smooth(.63,1.8,b.d));
+    }
+  }
+  if(x < -34 || x > -24 || z < 24 || z > 35) return h;
+  const b=brookAt(x,z);
+  if(b.n!==1 || b.d>1.8) return h;
+  const taper=smooth(24,26,z)*(1-smooth(.48,1.8,b.d));
+  const floor=b.y-.24+.23*smooth(.28,.88,b.d);
+  return h+(Math.min(h,floor)-h)*taper;
+}; }
+const [bareNow, heightNow, underNow, rockNow, sandyNow, plainNow] = [outletBed(back(bareHeight)), outletBed(back(heightAt)), outletBed(back(underRock)), back(rockAt), back(sandy), outletBed(back(plainHeight))];
 export { bareNow as bareHeight, heightNow as heightAt, underNow as underRock, rockNow as rockAt, sandyNow as sandy, plainNow as plainHeight, inWaterNow as inWater };
 const inWaterNow = (x, z) => (Math.hypot(x - pondNow.x, z - pondNow.z) < pondNow.r - 0.35 && heightNow(x, z) < WATER_Y + 0.05) || (lakeOut(x, z) < -0.3 && heightNow(x, z) < LAKE.y + 0.05);
 // how far off something is, in the measure of the island as it is

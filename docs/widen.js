@@ -136,13 +136,58 @@ export const spacedState = (d) => (!d || !d.sim || d.sim.spaced ? d : { ...space
 // ---------- where water runs or stands ----------
 // The lines the stream and the brooks follow, the pools of the marsh and the edge of the lake. How high the ground and the water are there is worked out in terrain.js; that somebody is standing in it can be asked here.
 // The stream and the marsh are in the old drawing, the brooks and the lake as they lie now.
-export const STREAM_COURSE = [[-17.6, -1.0], [-16.4, 1.6], [-15.3, 4.4], [-15.7, 7.8], [-14.6, 11.2], [-11.0, 13.6], [-7.0, 15.0], [-3.4, 17.0], [-0.6, 19.0], [0.9, 21.6], [1.6, 25.2]], STREAM_MOUTH = [[1.8, 26.4], [2.1, 27.6], [2.3, 28.9]];
-export const BROOK_COURSES = [[[-35.3, -20.8, 1.3], [-36.2, -16, 1.05], [-35.2, -10.5, 0.85], [-33.7, -4.8, 0.7], [-32.9, -0.66, 0.62], [-33.5, 1.74, 0.46], [-34.6, 4.14, 0.34], [-34.8, 6.78, 0.24], [-33.9, 9.42, 0.14], [-33.7, 12.18, 0.06]], [[-30.81, 19.8, 0.05], [-30.17, 21.7, -0.02], [-31.2, 22.9, -0.1], [-30.3, 24.9, -0.2], [-29.2, 27.1, -0.32], [-28.6, 29.3, -0.43], [-28, 31.5, -0.45]], [[-26.55, -14.6, 1.95], [-26.3, -13, 1.6], [-25.4, -11.8, 1.15], [-24.8, -11.2, 0.85]]];
+export const STREAM_COURSE = [[-17.6, -1.0], [-16.4, 1.6], [-15.3, 4.4], [-15.7, 7.8], [-14.6, 11.2], [-11.0, 13.6], [-7.0, 15.0], [-3.4, 17.0], [-0.6, 19.0], [0.9, 21.6], [1.6, 25.2]], STREAM_MOUTH = [[1.8, 26.4], [2.1, 27.6], [2.3, 28.9], [2.5, 30.3]];
+export const RAVINE_JOIN_Y=.70, RAVINE_JOIN=wide(...STREAM_COURSE[0]);
+export const BROOK_COURSES = [[[-35.3, -20.8, 1.3], [-36.2, -16, 1.05], [-35.2, -10.5, 0.85], [-33.7, -4.8, 0.7], [-32.9, -0.66, 0.62], [-33.5, 1.74, 0.46], [-34.6, 4.14, 0.34], [-34.8, 6.78, 0.24], [-33.9, 9.42, 0.14], [-33.7, 12.18, 0.06]], [[-30.81, 19.8, 0.05], [-30.17, 21.7, -0.02], [-31.2, 22.9, -0.1], [-30.3, 24.9, -0.2], [-29.2, 27.1, -0.32], [-28.6, 29.3, -0.40], [-28, 31.5, -0.43], [-27.5, 33.0, -0.47]], [[-26.55, -14.6, 1.95], [-26.3, -13, 1.6], [-25.4, -11.8, 1.15], [-24.8, -11.2, 0.85], [-23.55,-9.8,.83], [-23.20,-8.5,.81], [-23.75,-6.65,.78], [-22.85,-5.4,.76], [-21.55,-3.8,.74], [-21.40,-2.5,.72], [RAVINE_JOIN.x,RAVINE_JOIN.z,RAVINE_JOIN_Y]]];
 export const MARSH_ROUND = [[-2.6, -1.2, 1.25], [2.4, -1.7, 0.95], [-1.5, 2.1, 1.05], [2.9, 1.5, 1.35], [-4.6, 0.9, 0.8], [0.4, -3.6, 0.8]];
 export const LAKE = { x: -32.6, z: 15.9, rx: 6.6, rz: 4.6, y: 0.06, deep: 0.95 };
 export const lakeOut = (x, z) => { const dx = (x - LAKE.x) / LAKE.rx, dz = (z - LAKE.z) / LAKE.rz, d = Math.hypot(dx, dz); if (d > 3) return (d - 1) * LAKE.rz; const a = Math.atan2(dz, dx), n = d / (1 + 0.05 * Math.sin(a * 3 + 0.6) + 0.035 * Math.sin(a * 5 + 2)); return (n - 1) * (LAKE.rx * LAKE.rz) / Math.hypot(LAKE.rz * Math.cos(a), LAKE.rx * Math.sin(a)); };
 const bend = (L, n) => { const at = (i) => L[Math.max(0, Math.min(L.length - 1, i))], out = []; for (let i = 0; i < L.length - 1; i++) for (let k = 0; k < n; k++) { const t = k / n, [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)], f = (j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3); out.push({ x: f(0), z: f(1) }); } out.push({ x: L.at(-1)[0], z: L.at(-1)[1] }); return out; };
 const offLine = (L, x, z) => { let d2 = Infinity; for (let i = 0; i < L.length - 1; i++) { const a = L[i], dx = L[i + 1].x - a.x, dz = L[i + 1].z - a.z, u = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1))); d2 = Math.min(d2, (a.x + dx * u - x) ** 2 + (a.z + dz * u - z) ** 2); } return Math.sqrt(d2); };
 let beds = null; const bedsNow = () => beds || (beds = { stream: [...bend(STREAM_COURSE, 9), ...STREAM_MOUTH.map(([x, z]) => ({ x, z }))].map(moved), brooks: BROOK_COURSES.map((L) => bend(L, 7)), pools: MARSH_ROUND.map(([x, z, r]) => ({ ...wide(3 + x, 20.4 + z), r })) });
+// Only the incised middle reach is difficult to cross. The approaches make
+// natural shallow fords; walking in search of the water is still permitted.
+export function ravineHard(x,z){
+  return x>-25.6&&x<-20.2&&z>-9.25&&z<-3.2&&offLine(bedsNow().brooks[2],x,z)<.78*coastEase((z+9.25)/.65)*coastEase((-3.2-z)/.65);
+}
+export function ravineCrosses(a,b){
+  if(Math.max(a.x,b.x)<-25.6||Math.min(a.x,b.x)>-20.2||Math.max(a.z,b.z)<-9.25||Math.min(a.z,b.z)>-3.2||ravineHard(a.x,a.z)||ravineHard(b.x,b.z))return false;
+  const n=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.18);
+  for(let i=1;i<n;i++){const u=i/n;if(ravineHard(a.x+(b.x-a.x)*u,a.z+(b.z-a.z)*u))return true;}
+  return false;
+}
+// Dynamic marsh footing, separate from the permanently wet pool/stream geometry.
+// The same severity is used for simulation, route cost and the ground tint.
+export const MARSH_CENTRE = wide(3,20.4);
+const bogClamp = v => Math.max(0,Math.min(1,v));
+export function marshBogAt(x,z,water) {
+  if(!water) return 0;
+  const r=Math.hypot(x-MARSH_CENTRE.x,z-MARSH_CENTRE.z);
+  if(r>=7.4 || inland(x,z)<.5) return 0;
+  const pools=bedsNow().pools;
+  const edge=Math.min(...pools.map(p=>Math.hypot(x-p.x,z-p.z)-p.r));
+  const fringe=1-coastEase((r-4.7)/2.7), basin=1-coastEase((edge-.2)/2.4);
+  const hummock=.09*(Math.sin(x*1.4+z*.8)+Math.sin(x*.5-z*1.7));
+  const ground=bogClamp(Number(water.ground)||0), flood=bogClamp(Number(water.flood)||0);
+  return bogClamp(fringe*(.06+.26*basin+ground*(.38+.30*basin)+flood*(.32+.25*basin)-hummock));
+}
+export function marshWalkFactor(water,a,b) {
+  if(!water) return 1;
+  const n=Math.max(1,Math.min(100,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.45)));
+  let total=0; for(let i=0;i<=n;i++){
+    const u=i/n, bog=marshBogAt(a.x+(b.x-a.x)*u,a.z+(b.z-a.z)*u,water);
+    total+=Math.max(0,(bog-.28)/.72)*(i===0||i===n?.5:1);
+  }
+  return 1+Math.min(.9,.9*total/n);
+}
+// Test the interior of a shortcut, allowing journeys that genuinely need to
+// enter or leave the wet ground, but keeping a dry detour from being straightened.
+export function marshCrosses(a,b,water) {
+  if(!water || (Number(water.ground)||0)<.55 && (Number(water.flood)||0)<.15) return false;
+  const threshold=Math.max(.59,marshBogAt(a.x,a.z,water)+.08,marshBogAt(b.x,b.z,water)+.08);
+  const n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.4));
+  for(let i=1;i<n;i++){const u=i/n;if(marshBogAt(a.x+(b.x-a.x)*u,a.z+(b.z-a.z)*u,water)>threshold) return true;}
+  return false;
+}
 // ground that nobody stands about on: a bed that water runs in, a marsh pool, the lake. Toward its mouth the bed is broad and the tide comes up into it
 export const wetGround = (x, z) => { if (x > FAR) return false; const b = bedsNow(); return offLine(b.stream, x, z) < 0.95 + 0.7 * Math.max(0, Math.min(1, (z - 26) / 2)) || (x < -18 && b.brooks.some((L) => offLine(L, x, z) < 0.85)) || b.pools.some((p) => Math.hypot(x - p.x, z - p.z) < p.r + 0.35) || lakeOut(x, z) < 0.35; };

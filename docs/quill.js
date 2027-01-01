@@ -120,9 +120,9 @@ export function makeQuill(THREE, scene, life) {
     if (q.doing === 'guest' && o.frog && o.frog.walks && Math.hypot(o.frog.x - life.HOME.x, o.frog.z - life.HOME.z) < 3.3 && life.inHome(pos)) q = { ...q, ...stepAside(q) }; // the frog is on his way past
     const F0 = o.frog && !closeIn(pos, o.frog) && !walled(pos, o.frog) ? o.frog : null; // somebody on the other side of a wall is not in his way
     // he goes round buildings, like anybody
-    const goal = `${q.x.toFixed(1)},${q.z.toFixed(1)}`; if (goal !== goalKey || (t - plannedAt > 0.5 && path.length && walled(pos, path[0]))) { plannedAt = t;
+    const goal = `${q.x.toFixed(1)},${q.z.toFixed(1)}|${Math.round((o.marshState?.ground||0)*5)},${Math.round((o.marshState?.flood||0)*5)}`; if (goal !== goalKey || (t - plannedAt > 0.5 && path.length && walled(pos, path[0]))) { plannedAt = t;
       if (goal !== goalKey) { stuck = 0; best = 1e9; } goalKey = goal; const r = F0 && !shove ? Math.min(1.85, Math.hypot(pos.x - F0.x, pos.z - F0.z) - 0.05, Math.hypot(q.x - F0.x, q.z - F0.z) - 0.05) : 0;
-      path = life.route(pos, { x: q.x, z: q.z }, r > 0.6 ? [{ x: F0.x, z: F0.z, r }] : [], true); // by his own width, which is much less than the frog's
+      path = life.route(pos, { x: q.x, z: q.z }, r > 0.6 ? [{ x: F0.x, z: F0.z, r }] : [], true, o.marshState); // by his own width, which is much less than the frog's
     }
     while (path.length > 1 && Math.hypot(path[0].x - pos.x, path[0].z - pos.z) < 0.15) path.shift();
     const to = path[0] || q, far = Math.hypot(q.x - pos.x, q.z - pos.z);
@@ -130,7 +130,7 @@ export function makeQuill(THREE, scene, life) {
     drawDen(o.den);
     let moving = false; const from = { x: pos.x, z: pos.z };
     if (away && far > 3) { pos = pushOut(q.x, q.z, BODY); goalKey = ''; path = []; } // nobody has looked for a while: he has got there meanwhile. The way he was on is forgotten too, or he would walk back to the start of it, and so round and round
-    else if (dist > 0.06) { const step = Math.min(dist, SPEED * dt * (o.fast ? 2 : 1)); const w = F0 && !shove && !asleepNow(q) ? goRound(pos, to, F0, round) : { x: dx / dist, z: dz / dist, side: 0 }; round = w.side; pos.x += w.x * step; pos.z += w.z * step; moving = step > 0.0005; heading = lerpAngle(heading, Math.atan2(w.x, w.z), Math.min(1, dt * 6)); }
+    else if (dist > 0.06) { const step = Math.min(dist, SPEED * dt * (o.fast ? 2 : 1) / life.marshWalkFactor(o.marshState,pos,pos)); const w = F0 && !shove && !asleepNow(q) ? goRound(pos, to, F0, round) : { x: dx / dist, z: dz / dist, side: 0 }; round = w.side; pos.x += w.x * step; pos.z += w.z * step; moving = step > 0.0005; heading = lerpAngle(heading, Math.atan2(w.x, w.z), Math.min(1, dt * 6)); }
     // room for a round frog: he does not stand inside him
     if (F0 && !shove) { const fx = pos.x - F0.x, fz = pos.z - F0.z, fd = Math.hypot(fx, fz); if (fd < 1.7) { const k = Math.min(1, dt * 12) * (1.7 - fd), a = fd > 0.02 ? 1 / fd : 1; pos.x += (fd > 0.02 ? fx * a : 1) * k; pos.z += (fd > 0.02 ? fz * a : 0) * k; } }
     // whatever moved him, nothing puts him through a wall or into a tree: he keeps to the near side of it

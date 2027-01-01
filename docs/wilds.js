@@ -8,7 +8,7 @@ import { wildDice, windfallSource } from './trees.js?v=branch31';
 import { PLACES as NOW, DRAWN } from './life.js?v=20261221zzzzzzzzzzzzt';
 import { waterDisc, waterMaterial, setTide } from './water.js?v=20261221zzzzzzzzzzzzt';
 import { wide, narrow, moved, K, LAND, inland, coastInset } from './widen.js?v=20261221zzzzzzzzzzzzt';
-import { drawn, heightAt as groundAt, SEA_Y, seaAt, coastOut, PEAK, peakWay } from './terrain.js?v=20261221zzzzzzzzzzzzt';
+import { drawn, heightAt as groundAt, SEA_Y, seaAt, coastOut, PEAK, peakWay, ravineBankPoint, BROOKS, STREAM, streamAt } from './terrain.js?v=20261221zzzzzzzzzzzzt';
 import { makeWest, westTint } from './west.js?v=20261221zzzzzzzzzzzzt';
 import { layStones } from './stance.js?v=20261221zzzzzzzzzzzzt';
 import { lieOn, reachOf, givesWay } from './resting.js?v=20261221zzzzzzzzzzzzt';
@@ -155,13 +155,20 @@ export function makeWilds(THREE, scene, sky) {
   const stoneG = boulder(THREE, 0.42, 9), pebG = new THREE.IcosahedronGeometry(0.16, 2);
   const greys = [0x8d8c88, 0x9b9993, 0x77787a, 0xa8a39a, 0x6d6f73];
   thins(batch(pebG, std(0xffffff), nearestLast('shore', ring(620, { x: P.shore.x + 1.2, z: P.shore.z }, 0.2, 6.2, (x, z, y) => (Math.hypot(x, z) < 18.6 + rand() * 1.8 ? null : { x, y: y + 0.03, z, sx: 0.5 + rand() * rand() * 1.9, sy: 0.35 + rand() * 0.35, sz: 0.5 + rand() * 1.0, ry: rand() * 6, c: pick([...greys, 0xc4bcae, 0x54565b]) })))), 'shore', 'stones');
+  // Translate old-drawing scenery after the usual coordinate widening,
+  // preserving its height above ground, shape, material and resource ID.
+  const onBank=(t,r)=>{
+    const old=put(t), p=ravineBankPoint(old.x,old.z,r);
+    const near=old.x>-30&&old.x<-17&&old.z>-16&&old.z<1&&Math.min(streamAt(old.x,old.z,BROOKS[2]).d,streamAt(old.x,old.z,STREAM).d)<2.7;
+    return {...t,...p,y:near?groundAt(p.x,p.z)+(t.y-heightAt(t.x,t.z)):t.y};
+  };
   const boulders = [];
   const WAY_UP = [[-17.25, -3.45], [-17.24, -2.18]]; // two of them shut the only way up on to the ridge: those are small stones he can step over
-  const rock = (x, z, k, c, lift = 0.12) => { const bare = sandy(x, z) > 0.1; if (WAY_UP.some(([a, b]) => Math.hypot(a - x, b - z) < 0.05)) k = 0.3; const at = wide(x, z); if (Math.hypot(at.x - PEAK.x, at.z - PEAK.z) < PEAK.r) k = Math.min(k, 0.3); const b = { x, y: heightAt(x, z) + lift * k, z, sx: k * (1 + rand() * 0.5), sy: k * (0.7 + rand() * 0.6), sz: k, rx: rand() * 0.6, ry: rand() * 6, rz: rand() * 0.5, c }; if (bare) return; { const at = wide(x, z), w = Math.hypot(at.x - PEAK.x, at.z - PEAK.z) < PEAK.r + 1.5 ? peakWay(at.x, at.z).d : 99; if (w < 0.8) return; if (k > 0.45 && w < 1.8 + 0.45 * k) { const q = 0.45 / k; b.sx *= q; b.sy *= q; b.sz *= q; b.y -= lift * (k - 0.45); k = 0.45; } } /* the way up the mountain is left clear */ boulders.push(b); if (k > 0.5) solids.push({ ...wide(x, z), r: 0.45 * k }); };
+  const rock = (x, z, k, c, lift = 0.12) => { const bare = sandy(x, z) > 0.1; if (WAY_UP.some(([a, b]) => Math.hypot(a - x, b - z) < 0.05)) k = 0.3; const at = wide(x, z); if (Math.hypot(at.x - PEAK.x, at.z - PEAK.z) < PEAK.r) k = Math.min(k, 0.3); const b = { x, y: heightAt(x, z) + lift * k, z, sx: k * (1 + rand() * 0.5), sy: k * (0.7 + rand() * 0.6), sz: k, rx: rand() * 0.6, ry: rand() * 6, rz: rand() * 0.5, c }; if (bare) return; { const at = wide(x, z), w = Math.hypot(at.x - PEAK.x, at.z - PEAK.z) < PEAK.r + 1.5 ? peakWay(at.x, at.z).d : 99; if (w < 0.8) return; if (k > 0.45 && w < 1.8 + 0.45 * k) { const q = 0.45 / k; b.sx *= q; b.sy *= q; b.sz *= q; b.y -= lift * (k - 0.45); k = 0.45; } } /* the way up the mountain is left clear */ const placed=onBank(b,.46*Math.max(b.sx,b.sz)); boulders.push(placed); if (k > 0.5) solids.push({ x:placed.x,z:placed.z,r:0.45*k }); };
   for (const [dx, dz, k] of [[2.4, -3.2, 1.7], [3.1, -2.2, 1.1], [2.2, 4.2, 1.5], [1.2, 5.0, 0.9], [-2.2, -4.0, 0.8]]) rock(P.shore.x + dx, P.shore.z + dz, k, pick(greys));
   for (let i = 0; i < 46; i++) { const a = rand() * 6.283, r = 2.0 + rand() * 3.6, x = P.ridge.x + Math.cos(a) * r, z = P.ridge.z - 0.6 + Math.sin(a) * r, h = heightAt(x, z); if (Math.hypot(x, z) > 24 || Math.hypot(x, z) < 15.2) continue; rock(x, z, 0.4 + rand() * rand() * 1.7, h > 2.3 && h < 2.65 ? 0xe9e5da : h > 1.45 && h < 1.8 ? 0xa35a3c : pick(greys)); }
   for (let i = 0; i < 40; i++) { const a = rand() * 6.283, r = 15.8 + rand() * 7.4, x = Math.cos(a) * r, z = Math.sin(a) * r; if (wild(x, z)) rock(x, z, 0.35 + rand() * rand() * 1.3, pick(greys)); }
-  batch(stoneG, std(0xffffff, { vertexColors: true }), boulders); for (const b of boulders) lies(b.c === 0xe9e5da ? 'chalk' : b.c === 0xa35a3c ? 'redrock' : 'boulder', 'ridge', 0.1 * b.sy, 0.36 * b.sz, [b]);
+  batch(stoneG, std(0xffffff, { vertexColors: true }), boulders,true); for (const b of boulders) lies(b.c === 0xe9e5da ? 'chalk' : b.c === 0xa35a3c ? 'redrock' : 'boulder', 'ridge', 0.1 * b.sy, 0.36 * b.sz, [b],1,false,true);
   // slate: thin sheets all leaning one way where the bed of it breaks the surface, with split pieces lying below
   {
     const sheet = new THREE.CylinderGeometry(0.62, 0.7, 0.055, 5), cs = [0x4d5560, 0x5b6470, 0x454c57, 0x666e7a, 0x505a61], list = [];
@@ -170,7 +177,7 @@ export function makeWilds(THREE, scene, sky) {
       for (let k = 0; k < n; k++) { const o = (k - n / 2) * 0.115, side = (rand() - 0.5) * 0.35, x = x0 + nx * o + nz * side, z = z0 + nz * o - nx * side, big = 0.6 + rand() * 0.75 * (1 - Math.abs(k - n / 2) / n); list.push({ x, y: heightAt(x, z) + 0.1 * big, z, sx: big, sy: 0.7 + rand() * 0.8, sz: big * (0.7 + rand() * 0.5), yx: true, ry: turn, rx: (rand() - 0.5) * 0.12, rz: -lean + (rand() - 0.5) * 0.1, c: pick(cs) }); }
       for (let k = 0; k < 7; k++) { const b = rand() * 6.283, r = 0.8 + rand() * 0.8, x = x0 + Math.cos(b) * r, z = z0 + Math.sin(b) * r; list.push({ x, y: heightAt(x, z) + 0.02, z, sx: 0.15 + rand() * 0.25, sy: 0.7, sz: 0.12 + rand() * 0.2, ry: rand() * 6, rx: (rand() - 0.5) * 0.4, rz: (rand() - 0.5) * 0.4, c: pick(cs) }); }
     }
-    batch(sheet, std(0xffffff, { flatShading: true, roughness: 0.8 }), list); lies('slate', 'ridge', 0.2, 0.2, list);
+    const banks=list.map(t=>onBank(t,.73*Math.max(t.sx,t.sz))); batch(sheet, std(0xffffff, { flatShading: true, roughness: 0.8 }), banks,true); lies('slate', 'ridge', 0.2, 0.2, banks,1,false,true);
   }
   // Each piece represents one unit of the existing local reserve. Keep its
   // position stable across updates and leave every other scenery seed alone.
@@ -221,14 +228,14 @@ export function makeWilds(THREE, scene, sky) {
   const heap = makeHeap(THREE, batch, std, scene); solids.push(heap.solid); lies('antheap', 'antheap', 0.3, 0.42, [{ ...heap.solid, y: groundAt(heap.solid.x, heap.solid.z) }], 1, false, true);
   // two pines the wind has bent
   for (const [dx, dz, k] of [[1.6, -2.6, 1], [-1.4, 2.5, 0.8]]) {
-    const g = new THREE.Group(), x = P.ridge.x + dx, z = P.ridge.z + dz, at = wide(x, z); g.position.set(at.x, heightAt(x, z) - 0.05, at.z); g.scale.setScalar(k);
+    const g = new THREE.Group(), x = P.ridge.x + dx, z = P.ridge.z + dz, at = onBank({x,z,y:heightAt(x,z)-.05},.35); g.position.set(at.x, at.y, at.z); g.scale.setScalar(k);
     const path = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.1, 0.6, 0), new THREE.Vector3(0.5, 1.15, 0.05), new THREE.Vector3(1.15, 1.45, 0.1)]);
     g.add(new THREE.Mesh(new THREE.TubeGeometry(path, 12, 0.07, 6), std(0x5f4835)));
     for (const [a, b, c, r] of [[0.65, 1.42, 0, 0.36], [1.1, 1.58, 0.1, 0.44], [1.5, 1.5, 0, 0.3]]) { const f = new THREE.Mesh(blob, std(0x3f6d4d)); f.position.set(a, b, c); f.scale.set(r * 2, r * 0.8, r * 1.5); g.add(f); }
     scene.add(g); solids.push({ ...at, r: 0.16 }); lies('windpine', 'ridge', 1.1 * k, 0.16, [g.position], 1, false, true); lies('windpine', 'ridge', 0.1, 0.5 * k, [0.65, 1.1, 1.5].map((a) => ({ x: at.x + a * k, y: g.position.y + 1.45 * k, z: at.z })), 1, false, true);
   }
   const tuftG = new THREE.IcosahedronGeometry(0.2, 1);
-  const tufts = nearestLast('ridge', ring(70, P.ridge, 1.6, 6.4, (x, z, y) => (Math.hypot(x, z) < 15.4 ? null : { x, y: y + 0.05, z, sx: 0.7 + rand() * 0.8, sy: 0.5 + rand() * 0.4, ry: rand() * 6, c: pick([0x8e6a94, 0x7b5c86, 0x6d7a4c, 0x9a76a0]) }))); mark('heather', 0.12, 0.24, tufts.filter((t) => t.c !== 0x6d7a4c)); thins(batch(tuftG, std(0xffffff), tufts), 'ridge', 'flowers', 1, standing('heather', tufts));
+  const tufts = nearestLast('ridge', ring(70, P.ridge, 1.6, 6.4, (x, z, y) => (Math.hypot(x, z) < 15.4 ? null : { x, y: y + 0.05, z, sx: 0.7 + rand() * 0.8, sy: 0.5 + rand() * 0.4, ry: rand() * 6, c: pick([0x8e6a94, 0x7b5c86, 0x6d7a4c, 0x9a76a0]) }))); const bankTufts=tufts.map(t=>onBank(t,.2)); mark('heather',0.12,0.24,bankTufts.filter(t=>t.c!==0x6d7a4c),true); thins(batch(tuftG,std(0xffffff),bankTufts,true),'ridge','flowers',1,standing('heather',bankTufts));
 
   // (these throws used to place the driftwood and the weed, which makeShore does now. They are still made, so that everything placed after them stays where it was)
   ring(13, { x: P.shore.x + 1.4, z: P.shore.z }, 0.9, 4.8, (x, z, y) => (Math.hypot(x, z) < 20 ? null : { x, y: y + 0.09, z, sx: 0.7 + rand() * 1.2, sy: 0.6 + rand() * 1.4, rx: Math.PI / 2 + (rand() - 0.5) * 0.16, ry: 0, rz: rand() * 6, c: pick([0xb8ab98, 0xc7bba8, 0x9f9382]) }));
@@ -276,5 +283,5 @@ export function makeWilds(THREE, scene, sky) {
     const f=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:true,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false})); f.position.set(LAND.x, SEA_Y + 0.02, LAND.z); scene.add(f); return f;
   });
   // how far in under the trees somebody is, 0 to 1: the view comes down below the branches there
-  return { solids, get spots() { return spots.filter((p) => !p.gone); }, sea, foam, canopy: (x, z) => { const p = narrow(x, z); return 1 - ease(3.5, 7.5, near(p.x, p.z, P.wood)); }, update(t, now) { heap.update(t); west.update(t, now); const y = seaAt(now), up = y - SEA_Y; setTide(up); sea.position.y = y; foam.forEach((f, k) => { const u = (t * 0.07 + k / 3) % 1, r = LAND.r + 2.4 - 1.7 * u - up * 3; f.position.y = y + 0.02; f.scale.set(r, 1, r); f.material.opacity = 0.42 * Math.sin(u * Math.PI); }); } };
+  return { solids, get spots() { return spots.filter((p) => !p.gone); }, sea, foam, canopy: (x, z) => { const p = narrow(x, z); return 1 - ease(3.5, 7.5, near(p.x, p.z, P.wood)); }, update(t, now, flow=1) { heap.update(t); west.update(t, now, flow); const y = seaAt(now), up = y - SEA_Y; setTide(up); sea.position.y = y; foam.forEach((f, k) => { const u = (t * 0.07 + k / 3) % 1, r = LAND.r + 2.4 - 1.7 * u - up * 3; f.position.y = y + 0.02; f.scale.set(r, 1, r); f.material.opacity = 0.42 * Math.sin(u * Math.PI); }); } };
 }

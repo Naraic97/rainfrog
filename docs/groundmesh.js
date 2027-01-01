@@ -1,5 +1,6 @@
 // The turf of the island itself: how high each bit of it lies and what colour it is. It never changes while the page is open. The frog cannot change this file.
 import * as life from './life.js?v=20261221zzzzzzzzzzzzt';
+import { MARSH_CENTRE, marshBogAt } from './widen.js?v=20261221zzzzzzzzzzzzt';
 import { underRock as heightAt, POND } from './terrain.js?v=20261221zzzzzzzzzzzzt';
 import { tint as wildTint } from './wilds.js?v=20261221zzzzzzzzzzzzt';
 import { streamTint } from './stream.js?v=20261221zzzzzzzzzzzzt';
@@ -48,5 +49,15 @@ export function makeGround(THREE) {
   }
   setGroundSurface(groundGeo);
   const ground = new THREE.Mesh(groundGeo, new THREE.MeshStandardMaterial({ color: 0x9fb592, roughness: 1, vertexColors: true }));
+  const pos=groundGeo.attributes.position, colors=groundGeo.attributes.color, base=colors.array.slice(), bogVerts=[];
+  for(let i=0;i<pos.count;i++)if(Math.hypot(pos.getX(i)-MARSH_CENTRE.x,pos.getZ(i)-MARSH_CENTRE.z)<7.4)bogVerts.push(i);
+  let wetKey='';
+  ground.userData.marshWet = water=>{
+    const key=water? `${Math.round((water.ground||0)*20)},${Math.round((water.flood||0)*20)}` : 'dry';
+    if(key===wetKey)return;wetKey=key;
+    for(const i of bogVerts){const k=Math.max(0,marshBogAt(pos.getX(i),pos.getZ(i),water)-.2)*.62;
+      colors.setXYZ(i,base[i*3]*(1-.31*k),base[i*3+1]*(1-.49*k),base[i*3+2]*(1-.55*k));}
+    colors.needsUpdate=true;
+  };
   return ground;
 }
