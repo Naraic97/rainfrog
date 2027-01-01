@@ -1,28 +1,28 @@
 {
-  "at": 1798794398757,
-  "x": -8.74,
-  "z": -6.02,
-  "yaw": 2.71,
-  "near": "the reading nook",
-  "inCafe": true,
+  "at": 1798815990724,
+  "x": 15.12,
+  "z": -1.79,
+  "yaw": -2.52,
+  "near": "the old log",
+  "inCafe": false,
   "views": {
-    "ahead": "Close to the frog, a dark wooden shelf fills most of the view, with empty shelves going across it. At the top right, some books stand in a row with red, blue and green spines. The floor is tan, with a red round rug at the bottom edge.",
-    "to your right": "To the right, a dark wooden shelf with books stands on the left edge, beside a tall grey pole topped with a yellow lamp shade. In the middle is a round blue stool on the red rug. Through the glass wall behind it you can see green grass, dark pine trees, bushes with pink and yellow flowers, and a blue umbrella at the far right.",
-    "behind you": "Behind you is a long room with a glass roof held up by dark beams. A round green bush grows in a clay pot in the middle, and a small blue stool sits beside a dark desk on the right. A monitor stands on that desk. Outside the glass, pine trees and a low wooden building sit under a pale sky.",
-    "to your left": "To the left, a small round table with a dark stem stands on the tan floor, with a white cup on top. A tall bookshelf with a tan book is on the right. Through the big window you can see a dark pine tree, bare branches, and a grey mountain in the distance under a pale sky."
+    "ahead": "A large spiky brown ball, as big as a hedgehog, sits in the left foreground, and a brown stick pokes in from the bottom left corner. Behind it, a long brown log with green tops lies on the grass, with three red-capped mushrooms at its base. Green hills, a pale white rock, and thin trees fill the distance under a pale sky.",
+    "to your right": "Tall bare trees stand on the right, with a thick grey trunk and a dark green bush with red dots beside a thinner bare tree. On the left, a cluster of thin green stalks grows near a small red-capped mushroom at the edge. Small forked twigs lie on the grass, and a pale strip of water shows at the far horizon.",
+    "behind you": "A large red mushroom with white spots fills the lower right of the picture, very close. Bare brown trees stand in the middle and on the left, and the ground between them is scattered with fallen brown leaves. Grey rocks and a grey mound sit on the grass, with a pale strip of water or rock far off.",
+    "to your left": "A spiky, pale-faced creature with a pink cheek takes up the right side, very close. A green hill rises on the left, with three white daisies growing on its slope. Dark pine trees, bare shrubs, and a few bushes line the top of the hill under a pale sky."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "Close to the ground, a flat grey oval stone lies on the green grass. Behind it are round green bushes, yellow flowers, and thin blue-purple flowers. Pale tree trunks with dark marks stand at the top, and a pile of brown sticks sits at the right."
+      "text": "A flat grey stone, shaped like a small oval disc, sits on the grass near the middle. Round leafy bushes surround it, with blue-purple and yellow flowers growing among them. A white-trunked tree stands at the top, and brown fallen leaves cover the slope behind. A dark pile of twigs is at the right edge."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A golden ring lies on the grass in the middle, with a few small grey stones beside it. To the left, a grey stone block with a flat roof stands near a tan mound with dark wooden sticks on it. Green bushes, a large grey boulder, and tall tree trunks with red-brown bark fill the background."
+      "text": "A golden ring lies flat on the grass, with a small grey stone and a reddish stone resting on its left side. A few grey stones sit in a cluster to its lower left. Further back, a grey box-shaped structure, a brown round shape, a small pile of grey sticks, and a white fluffy heap lie on the grass. Tall grey and brown trunks stand in the background."
     }
   ]
 }

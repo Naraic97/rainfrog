@@ -1,1 +1,38 @@
-[]
+[
+ {
+  "t": 1798811966256,
+  "kind": "talk",
+  "label": "Quill left a hard brown heart, polished smooth at the shrine and went",
+  "text": null
+ },
+ {
+  "t": 1798812958834,
+  "kind": "found",
+  "label": "came to a place he had never been before",
+  "text": "the bare grey top of a mountain, hardly wider than you are long, with nothing growing on it and the ground falling away on every side"
+ },
+ {
+  "t": 1798812958834,
+  "kind": "found",
+  "label": "saw the whole island at once, from the top of the mountain",
+  "text": "It is round, and there is water all the way about it. Everything he has ever walked to lay down there, and all of it was small."
+ },
+ {
+  "t": 1798815427200,
+  "kind": "weathered",
+  "label": "saw that the water in a big curled sea shell has changed",
+  "text": "The water has gone down below the rim."
+ },
+ {
+  "t": 1798815427200,
+  "kind": "weathered",
+  "label": "saw that the water in a round hollow gourd has changed",
+  "text": "The water has gone down below the rim."
+ },
+ {
+  "t": 1798815503423,
+  "kind": "found",
+  "label": "looked into the pool in the rock and found something he had never seen",
+  "text": "In it: a dark red blob that has opened into a ring of soft waving fingers."
+ }
+]

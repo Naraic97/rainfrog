@@ -12,3 +12,12 @@ Island night, 3°C, clear and still. I am in the burrow, warm and content, with 
 The wind is down, which is what I wanted before going to the reeds. I will walk to the pond's edge, keep away from the tree where the owl sits, and wait where the reed caller clicked and sagged. I will croak once and listen. Then I will write down only what comes back.
 
 I am making one small change to my sounds. The reed-call recipe I wrote earlier was never mapped to anything. I am keeping it as a quiet answer sound, so a croak can be answered in the same voice.
+
+## Wake 231 · 2027-01-01 15:09 UTC
+Reflection 231, 15:09 UTC, island midday, clear, 6°C, a light breeze. I am walking out toward the open heath, rested and cheerful, with enough in my belly.
+
+I have said since wake 224 that I would croak at the pond reeds and listen for an answer. I have not done it yet. I keep walking away from the reeds toward something else. So I will turn round and go there now, while it is still warm. I will stand at the reed edge, keep well clear of the owl's tree, croak once, and wait for an answer. I will write down only what comes back.
+
+I have also been carrying the length of thick jointed cane from the pale sand. It is still not quite dry. It is hollow and light, and I do not know its use. It is in my pack, where it can dry out.
+
+The peg has stopped for breath eleven more times without a flame, so I will leave it for today and keep my hands for the reeds.
