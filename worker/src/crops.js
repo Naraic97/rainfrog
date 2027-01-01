@@ -1,6 +1,7 @@
 // Plants worth growing, besides hemp and willow. Each seed gets to the island the way such seeds do (the sea, a bird, a mouse, the wind), looks like nothing much,
 // and has to be put in the ground and waited for. `grown` counts good hours: warmth and damp make them, cold and drought do not. What it is, he finds out by growing it.
 import * as life from '../../docs/life.js';
+import { STAGES, growth } from '../../docs/growth.js';
 const H = 3600_000;
 export const CROPS = {
   barley: { re: /\bflat striped grains?\b|\bbarley\b/i, ripe: 100, annual: true, look: ['thin green blades, like coarse grass', 'a clump of grass with a green bristly head coming out of each stem', 'dry and golden, every head full and bowed over with its own weight'],
@@ -32,7 +33,12 @@ export const isRipe = (c) => !!(c && CROPS[c.species]) && !c.dud && c.cond !== '
 // a seed that needs a winter over it lies where it is until spring: the first of March at least eight weeks after it went in
 const spring = (t) => { const from = t + 56 * 24 * H, y = new Date(from).getUTCFullYear(), march = Date.UTC(y, 2, 1); return new Date(from).getUTCMonth() >= 2 && new Date(from).getUTCMonth() <= 4 ? from : from < march ? march : Date.UTC(y + 1, 2, 1); };
 export const asleep = (c, now) => !!(CROPS[c.species] && CROPS[c.species].winter && !(c.grown > 0) && now < spring(c.madeAt || c.at || 0));
-export function cropLook(c) { if (c.sodden || (!(c.grown > 0) && CROPS[c.species].winter)) return 'bare ground where seeds were pressed in, with nothing showing'; const L = CROPS[c.species].look, s = share(c); return s < 0.07 ? 'a patch of bare earth with something just showing' : s < 0.5 ? L[0] : s < 1 ? L[1] : L[2]; }
+export function cropLook(c) {
+  const L = CROPS[c.species].look, s = share(c), stage = STAGES[c.species] ? growth(c, c.madeAt || c.at || 0) : null;
+  if (c.sodden || !(c.grown > 0) || (stage ? !stage.up : s < 0.05)) return 'bare ground where seeds were pressed in, with nothing showing';
+  if (stage ? stage.sprout : s < 0.1) return 'a patch of bare earth with something just showing';
+  return s < 0.5 ? L[0] : s < 1 ? L[1] : L[2];
+}
 export function cropGrow(c, w, damp, dt) { const t = w && Number.isFinite(w.tempC) ? w.tempC : 10; return Math.min(CROPS[c.species].ripe * 1.05, (c.grown || 0) + dt * (c.cond === 'wilting' ? 0 : (0.75 + 0.45 * Math.min(1, damp)) * (t < 1 ? 0.2 : t < 6 ? 0.55 : t < 12 ? 0.9 : 1.25))); }
 // he takes what is ripe
 export function cut(req, targets) {
