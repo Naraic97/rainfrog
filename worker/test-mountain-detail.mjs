@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from '../docs/vendor/three.min.js';
 import { heightAt, PEAK_WAY, trailHalfWidth, RILLS, FALLS, peakWaterDist, BROOKS } from '../docs/terrain.js';
 import { LAND, peakAir, PEAK } from '../docs/life.js';
-import { mountainSurface, setGroundSurface, drapedRill } from '../docs/grounddetail.js';
+import { mountainSurface, setGroundSurface, drapedRill, coastalShingle } from '../docs/grounddetail.js';
 
 test('western brook banks and shelter do not interrupt the mountain trail',()=>{
   for(let i=10;i<PEAK_WAY.length;i++){
@@ -60,4 +60,32 @@ test('walking shelf stays broad and cross-slope near the middle is gentle',()=>{
     const y=heightAt(p.x,p.z),left=heightAt(p.x+dz/L*.45,p.z-dx/L*.45),right=heightAt(p.x-dz/L*.45,p.z+dx/L*.45);
     assert.ok(Math.abs(left-y)<.35&&Math.abs(right-y)<.35,'tread at '+i);
   }
+});
+
+test('merged waterfall inlet ends in a flat common cross-section rather than a torn cliff edge',()=>{
+  const pts=Array.from({length:16},(_,i)=>({x:0,z:i*.1,y:2}));
+  // An extreme cross-slope represents a cliff cutting beneath one bank.
+  const ground=(x,z)=>2+x*10;
+  const join={dx:0,dz:1,half:.13,rows:6};
+  const mesh=drapedRill(THREE,pts,()=>.11,new THREE.MeshBasicMaterial(),ground,join),p=mesh.geometry.attributes.position;
+  for(let i=p.count-5;i<p.count;i++){
+    assert.ok(Math.abs(p.getY(i)-2)<.00001);
+    assert.ok(Math.abs(p.getZ(i)-1.5)<.00001);
+  }
+  assert.ok(Math.abs(p.getX(p.count-5)-.13)<1e-6);
+  assert.ok(Math.abs(p.getX(p.count-1)+.13)<1e-6);
+  assert.ok(Math.abs(p.getY(0)-p.getY(4))>1.5);
+});
+
+test('shingle pockets cover the north-west low shore without painting inland or other beaches',()=>{
+  let strong=0,weak=0;
+  for(let a=-2.8;a<-1.1;a+=.05)for(let d=.4;d<5;d+=.2){
+    const x=LAND.x+(LAND.r-d)*Math.cos(a),z=LAND.z+(LAND.r-d)*Math.sin(a),v=coastalShingle(x,z);
+    assert.ok(v>=0&&v<=1);
+    if(v>.5)strong++;if(v<.05)weak++;
+  }
+  assert.ok(strong>20&&weak>20,'varied strong and weak pockets');
+  assert.equal(coastalShingle(0,0),0);
+  assert.equal(coastalShingle(LAND.x+LAND.r-1,LAND.z),0);
+  assert.equal(coastalShingle(LAND.x,LAND.z-LAND.r-1),0);
 });
