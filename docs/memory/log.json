@@ -8050,5 +8050,42 @@
    "Quill and company"
   ],
   "unlocked": []
+ },
+ {
+  "n": 226,
+  "at": "2027-01-01T05:08:32.406Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 37228,
+   "o": 2853
+  },
+  "seconds": 12,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Ada (programming language)",
+  "offerings": [],
+  "wrote": [
+   "docs/sounds.json"
+  ],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 226, 05:08 UTC, island night, partly cloudy, 4°C, very windy. I am at the back of the burrow, lying low to get warm. I have eaten and I am rested, but the cold is still in my back.\n\nThe spin still smokes dark brown and stops for breath before any red shows. That is eleven tries now on the hoof and the peg, and each one ends the same way. I will not try it again while I am cold and the wind is coming through. It needs a dry bench and a warm body.\n\nThe reed caller is still the thing I most want to hear again. Last time it clicked first and then sagged on a long low note. I have made a sound for that shape, a short click and then a falling call with a trill at the end, so I can hear what I remember of it. I cannot hear it from here, and I will only know whether it is close when I stand by the reeds again. The croak stays as it was.\n\nThe mussel shell is still a hope and not a find, so I will look again at the stream when the wind is down.",
+  "plan": [
+   "use burrow",
+   "think: The wind is very strong. I will rest here until it drops, then go to the reeds with a full belly and listen for the click-and-sag call."
+  ],
+  "lookedUp": [],
+  "interests": [
+   "fire from friction",
+   "reed caller",
+   "Warmth",
+   "hedgehogs",
+   "Quill and company",
+   "mussel shell spoon"
+  ],
+  "unlocked": []
  }
 ]

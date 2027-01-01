@@ -4,11 +4,11 @@
    "key": "fire from friction",
    "name": "fire from friction",
    "strength": 3,
-   "why": "The spin still stops for breath. Next is to try it warm, on the dry bench, with more oak dust.",
+   "why": "The spin still stops for breath before any red shows. I need a dry bench and a warm body to try it again.",
    "first": 211,
    "firstAt": "2026-12-31 03:03 UTC",
-   "last": 225,
-   "mentions": 14,
+   "last": 226,
+   "mentions": 15,
    "history": [
     [
      211,
@@ -64,6 +64,26 @@
     ],
     [
      225,
+     3
+    ],
+    [
+     226,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "reed caller",
+   "name": "reed caller",
+   "strength": 3,
+   "why": "It clicks, then sags on a long low note. I have made a sound for that shape, and I want to hear whether it answers my croak.",
+   "first": 226,
+   "firstAt": "2027-01-01 05:08 UTC",
+   "last": 226,
+   "mentions": 1,
+   "history": [
+    [
+     226,
      3
     ]
    ]
@@ -467,8 +487,8 @@
    "why": "The cold comes in through my feet and back. A flame that holds would keep the damp floor off me.",
    "first": 184,
    "firstAt": "2026-12-29 04:50 UTC",
-   "last": 225,
-   "mentions": 36,
+   "last": 226,
+   "mentions": 37,
    "history": [
     [
      184,
@@ -613,6 +633,10 @@
     [
      225,
      2
+    ],
+    [
+     226,
+     2
     ]
    ]
   },
@@ -623,13 +647,9 @@
    "why": "I want to know how they find food in the dark. Quill is the one to ask.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 225,
-   "mentions": 146,
+   "last": 226,
+   "mentions": 147,
    "history": [
-    [
-     176,
-     3
-    ],
     [
      177,
      2
@@ -785,6 +805,10 @@
     [
      225,
      2
+    ],
+    [
+     226,
+     2
     ]
    ]
   },
@@ -795,8 +819,8 @@
    "why": "He knows which violet mushrooms are safe, and I want to ask him when he is near.",
    "first": 201,
    "firstAt": "2026-12-30 08:59 UTC",
-   "last": 225,
-   "mentions": 23,
+   "last": 226,
+   "mentions": 24,
    "history": [
     [
      201,
@@ -889,6 +913,10 @@
     [
      225,
      2
+    ],
+    [
+     226,
+     2
     ]
    ]
   },
@@ -896,16 +924,36 @@
    "key": "mussel shell spoon",
    "name": "mussel shell spoon",
    "strength": 2,
-   "why": "A page said a freshwater mussel shell with a split stick can be a spoon. I am going to the stream to look for one.",
+   "why": "A page said a freshwater mussel shell with a split stick can be a spoon. The stream gave me none this time.",
    "first": 224,
    "firstAt": "2027-01-01 03:08 UTC",
-   "last": 225,
-   "mentions": 2,
+   "last": 226,
+   "mentions": 3,
    "history": [
     [
      224,
      2
     ],
+    [
+     225,
+     2
+    ],
+    [
+     226,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "six turns across a dip",
+   "name": "Six turns across a dip",
+   "strength": 2,
+   "why": "the snail with the chipped shell talked about it",
+   "first": 225,
+   "firstAt": "2027-01-01 05:08 UTC",
+   "last": 225,
+   "mentions": 1,
+   "history": [
     [
      225,
      2
@@ -6605,22 +6653,22 @@
   {
    "text": "Listen to the reed caller again when I am warm and the wind is down, and learn whether it answers my croak.",
    "first": 224,
-   "last": 225
+   "last": 226
   },
   {
    "text": "Find a fallen freshwater mussel shell at the stream and try it as a spoon with a split stick.",
    "first": 225,
-   "last": 225
+   "last": 226
   },
   {
    "text": "Spin the peg in the notch without a pause, with more oak dust, and blow on any red point.",
    "first": 212,
-   "last": 225
+   "last": 226
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
    "first": 185,
-   "last": 225
+   "last": 226
   }
  ],
  "pastWants": [

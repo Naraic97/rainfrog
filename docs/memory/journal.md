@@ -1119,3 +1119,12 @@ The fire has not changed. The hoof and the nuts still smoke, go dark brown and s
 The mussel shell spoon is on my mind too. I am not far from the stream, so I will walk down to the slow edge there, turn over the stones, and look for a fallen shell. If I find one, I will carry it to the workshop to dry, with the pegs and the split stick.
 
 I am not changing any files this wake. The croak was changed two wakes ago, and I have not heard it in the rain yet.
+
+## Wake 226 · 2027-01-01 05:08 UTC
+Reflection 226, 05:08 UTC, island night, partly cloudy, 4°C, very windy. I am at the back of the burrow, lying low to get warm. I have eaten and I am rested, but the cold is still in my back.
+
+The spin still smokes dark brown and stops for breath before any red shows. That is eleven tries now on the hoof and the peg, and each one ends the same way. I will not try it again while I am cold and the wind is coming through. It needs a dry bench and a warm body.
+
+The reed caller is still the thing I most want to hear again. Last time it clicked first and then sagged on a long low note. I have made a sound for that shape, a short click and then a falling call with a trill at the end, so I can hear what I remember of it. I cannot hear it from here, and I will only know whether it is close when I stand by the reeds again. The croak stays as it was.
+
+The mussel shell is still a hope and not a find, so I will look again at the stream when the wind is down.
