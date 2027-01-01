@@ -4,7 +4,7 @@
 // This file is read-only for the frog (it is the rules of the world, not part of the world).
 
 import { STANDING } from './standing.js?v=20261221zzzzzzzzzzzzt';
-import { wide, narrow, K, LAND, inland, seaward, wetGround } from './widen.js?v=20261221zzzzzzzzzzzzt';
+import { wide, narrow, K, LAND, inland, seaward, wetGround, shoreRadius, COVE_SPOT } from './widen.js?v=20261221zzzzzzzzzzzzt';
 export { LAND, inland, seaward };
 export const MIN = 60000;
 export const HOUR = 3600000;
@@ -154,6 +154,9 @@ export const PLACES = {
   } },
   lake: { wild: true, west: true, name: 'the wide water', x: -27.7, z: 11.5, look: 'a wide sheet of still water lying in a hollow, so clear at the edge that you can see the stones on the bottom, with a small green hump of land out in it, a brook coming in on one side and another going out, and an old tree on the bank with its roots standing over a dry space', uses: {
     wade: { doing: 'turning over stones in the clear shallows and eating what was under them', minutes: 8, cooldown: 45, restores: { belly: 24, comfort: 14, curiosity: 8 } },
+  } },
+  cove: { wild: true, west: true, name: 'the sheltered cove', ...COVE_SPOT, look: 'a small curved inlet below the western rocks, with rounded shingle, shallow rock pools, pale shells and bits of driftwood left by the sea', uses: {
+    comb: { doing: 'looking among the shingle and rock pools', minutes: 7, cooldown: 65, restores: {curiosity: 18, comfort: 6} },
   } },
   peak: { wild: true, west: true, name: 'the high peak', x: Math.round(PEAK_WAY[149].x * 100) / 100, z: Math.round(PEAK_WAY[149].z * 100) / 100, look: 'the bare grey top of a mountain, hardly wider than you are long, with nothing growing on it and the ground falling away on every side', uses: {
     lookout: { doing: 'looking out from the top of the mountain', minutes: 8, cooldown: 60, restores: { curiosity: 32 } },
@@ -745,7 +748,7 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const nearer = (a, b, r) => { const dx = a.x - b.x, dz = a.z - b.z, d2 = dx * dx + dz * dz, r2 = r * r; return d2 < r2 * (1 - 1e-12) || (d2 <= r2 * (1 + 1e-12) && Math.hypot(dx, dz) < r); };
 export const clampIsland = (p) => {
   const c = midOf(p), dx = p.x - c.x, dz = p.z - c.z, r = Math.hypot(dx, dz);
-  return r > c.r ? { x: c.x + (dx / r) * c.r, z: c.z + (dz / r) * c.r } : p;
+  const edge = c === LAND ? shoreRadius(Math.atan2(dz,dx)) : c.r; return r > edge ? { x: c.x + (dx / r) * edge, z: c.z + (dz / r) * edge } : p;
 };
 const OVER = 'that is on the other side of the water';
 // where a step would take him, if that is a long way out and he is not out there already

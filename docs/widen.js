@@ -18,9 +18,16 @@ function carried(o) {
   return out;
 }
 export const stretched = (o) => (!o || o.stretched ? o : { ...carried(o), stretched: 1 });
-export const inland = (x, z) => LAND.r - Math.hypot(x - LAND.x, z - LAND.z);
+// A small inlet on the exposed western coast; no existing place is moved.
+export const COVE = { angle: -2.72, half: 0.16, indent: 2.7 };
+const coveOff = (a) => Math.abs(Math.atan2(Math.sin(a-COVE.angle),Math.cos(a-COVE.angle)));
+export const shoreRadius = (a) => { const u = Math.min(1,coveOff(a)/COVE.half); return LAND.r-COVE.indent*(1-u*u*(3-2*u)); };
+export const covePoint = (a, depth) => { const r=shoreRadius(a)-depth; return {x:LAND.x+r*Math.cos(a),z:LAND.z+r*Math.sin(a)}; };
+export const COVE_SPOT = covePoint(COVE.angle,3.4);
+export const COVE_POOLS = [[-0.077,0.59],[0.077,0.72]].map(([d,r])=>({...covePoint(COVE.angle+d,1.45),r,y:-0.39}));
+export const inland = (x, z) => { const dx=x-LAND.x,dz=z-LAND.z; return shoreRadius(Math.atan2(dz,dx))-Math.hypot(dx,dz); };
 // how far it is from the old middle to the sea along (dx, dz)
-export const seaward = (dx, dz) => { const L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L, b = LAND.x * ux + LAND.z * uz; return b + Math.sqrt(LAND.r ** 2 - (LAND.x * uz - LAND.z * ux) ** 2); };
+export const seaward = (dx, dz) => { const L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L, b = LAND.x * ux + LAND.z * uz; const edge=b+Math.sqrt(LAND.r ** 2-(LAND.x*uz-LAND.z*ux)**2); if(inland(edge*ux,edge*uz)>=-1e-7)return edge; let lo=edge-6,hi=edge;for(let i=0;i<24;i++){const m=(lo+hi)/2;if(inland(m*ux,m*uz)>0)lo=m;else hi=m;}return (lo+hi)/2; };
 // what moves whole, in the old drawing: x, z, how far round it nothing is stretched, and where the stretching is as it is everywhere else (or several such rings that move as one)
 const WHOLE = [
   [-7.86, -3.63, 3.9, 6.2], // the cafe, with the tables in front of it
@@ -101,4 +108,4 @@ const bend = (L, n) => { const at = (i) => L[Math.max(0, Math.min(L.length - 1, 
 const offLine = (L, x, z) => { let d2 = Infinity; for (let i = 0; i < L.length - 1; i++) { const a = L[i], dx = L[i + 1].x - a.x, dz = L[i + 1].z - a.z, u = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1))); d2 = Math.min(d2, (a.x + dx * u - x) ** 2 + (a.z + dz * u - z) ** 2); } return Math.sqrt(d2); };
 let beds = null; const bedsNow = () => beds || (beds = { stream: [...bend(STREAM_COURSE, 9), ...STREAM_MOUTH.map(([x, z]) => ({ x, z }))].map(moved), brooks: BROOK_COURSES.map((L) => bend(L, 7)), pools: MARSH_ROUND.map(([x, z, r]) => ({ ...wide(3 + x, 20.4 + z), r })) });
 // ground that nobody stands about on: a bed that water runs in, a marsh pool, the lake. Toward its mouth the bed is broad and the tide comes up into it
-export const wetGround = (x, z) => { if (x > FAR) return false; const b = bedsNow(); return offLine(b.stream, x, z) < 0.95 + 0.7 * Math.max(0, Math.min(1, (z - 26) / 2)) || (x < -18 && b.brooks.some((L) => offLine(L, x, z) < 0.85)) || b.pools.some((p) => Math.hypot(x - p.x, z - p.z) < p.r + 0.35) || lakeOut(x, z) < 0.35; };
+export const wetGround = (x, z) => { if (x > FAR) return false; const b = bedsNow(); return COVE_POOLS.some(p=>Math.hypot(x-p.x,z-p.z)<p.r+0.12) || offLine(b.stream, x, z) < 0.95 + 0.7 * Math.max(0, Math.min(1, (z - 26) / 2)) || (x < -18 && b.brooks.some((L) => offLine(L, x, z) < 0.85)) || b.pools.some((p) => Math.hypot(x - p.x, z - p.z) < p.r + 0.35) || lakeOut(x, z) < 0.35; };

@@ -6,7 +6,7 @@ const MIN = 60_000, r2 = (v) => Math.round(v * 100) / 100, dash = (d) => d.repla
 export const TOP = 0.93, atTop = (p) => life.upPeak(p) > TOP;
 const add = (m, now, kind, label, text) => ({ ...m, events: [...(m.events || []), { t: now, kind, label, text }].slice(-400) });
 // what a place he has never been to looks like from up there: only its outline and its colour
-const FROM_ABOVE = { wood: 'dark trees standing close together', ridge: 'a long back of bare banded rock', heath: 'a wide purple-brown back of ground with no trees on it', lake: 'a wide sheet of still water', shore: 'a grey edge of stones where the land stops', sands: 'a long pale curve along the edge of the land', marsh: 'flat ground that shines between the reeds', stream: 'a thin line that glints and goes down to the edge of the land' };
+const FROM_ABOVE = { cove: 'a pale crescent of shingle tucked in below the western rocks', wood: 'dark trees standing close together', ridge: 'a long back of bare banded rock', heath: 'a wide purple-brown back of ground with no trees on it', lake: 'a wide sheet of still water', shore: 'a grey edge of stones where the land stops', sands: 'a long pale curve along the edge of the land', marsh: 'flat ground that shines between the reeds', stream: 'a thin line that glints and goes down to the edge of the land' };
 export function layOfLand(sim, p) {
   const seen = Object.keys(FROM_ABOVE).filter((id) => id !== 'stream' || sim.flow > 0.02).map((id) => { const q = life.PLACES[id], x = q.x - p.x, z = q.z - p.z; return { id, d: Math.hypot(x, z), way: dash(life.octant(x, z)), known: life.knows(sim, id) }; }).sort((a, b) => a.d - b.d);
   return { known: seen.filter((q) => q.known), not: seen.filter((q) => !q.known) };

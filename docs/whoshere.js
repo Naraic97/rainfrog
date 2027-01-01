@@ -1,11 +1,11 @@
 // Who is on the island at this moment, and where: him, Quill, whoever has dropped by, and the owl if it is up in its tree. It goes by the same clock as the island itself,
 // so it says what is really there to be seen. Pressing a name takes the view to them. The frog cannot change this file.
-import { map, svg } from './journey.js?v=20261221zzzzzzzzzzzzt';
+import { map, svg, MAP_BOUNDS } from './journey.js?v=20261221zzzzzzzzzzzzt';
 import { thumb } from './thumbs.js?v=20261221zzzzzzzzzzzzt';
 import * as life from './life.js?v=20261221zzzzzzzzzzzzt';
 import { owlAt } from './owl.js?v=20261221zzzzzzzzzzzzt';
 import { heronAt } from './heron-move.js?v=20261221zzzzzzzzzzzzt';
-const KEEP = ['burrow', 'pond', 'puddle', 'hill', 'mailbox', 'workshop', 'radio', 'cafe', 'shrine', 'log', 'berrybush', 'bugpatch', 'wood', 'shore', 'marsh', 'stream', 'ridge', 'blackshore', 'grove', 'springs', 'vents', 'hollow', 'sands', 'heath', 'lake', 'peak'];
+const KEEP = ['burrow', 'pond', 'puddle', 'hill', 'mailbox', 'workshop', 'radio', 'cafe', 'shrine', 'log', 'berrybush', 'bugpatch', 'wood', 'shore', 'marsh', 'stream', 'ridge', 'blackshore', 'grove', 'springs', 'vents', 'hollow', 'sands', 'heath', 'lake', 'peak', 'cove'];
 const about = (ms) => { const m = Math.max(1, Math.round(ms / 60_000)); return m === 1 ? 'a minute' : `${m} minutes`; };
 export function whereabouts(p) {
   const near = KEEP.map((k) => life.PLACES[k]).filter((q) => q && Number.isFinite(q.x) && !!q.isle === life.ashore(p)).map((q) => [Math.hypot(q.x - p.x, q.z - p.z), q.name]).sort((a, b) => a[0] - b[0])[0]; if (!near) return 'somewhere on the island';
@@ -28,14 +28,14 @@ const COLOUR = { frog: '#b98a55', quill: '#6b4a33', owl: '#f0ead8', robin: '#c25
 // everybody drawn on the map where they really are, with a name beside each that keeps clear of the others
 function people(s, here) {
   for (const g of [...s.querySelectorAll('.who')]) g.remove(); const taken = [...s.querySelectorAll('text')].map((t) => [Number(t.getAttribute('x')), Number(t.getAttribute('y')), t.textContent.length * 0.9]);
-  for (const h of here) { const p = h.at; if (!p || !Number.isFinite(p.x) || life.ashore(p)) continue; const kind = h.who.replace('visitor:', ''), name = h.name.replace(/^the /i, '').split(' with ')[0], wide = name.length * 1.05 + 0.6, x = Math.max(-28, Math.min(28, p.x)), z = Math.max(-28, Math.min(28, p.z));
-    const at = [[0, -2.3], [0, 3.6], [wide / 2 + 2, 0.6], [-wide / 2 - 2, 0.6], [0, -4.6], [0, 5.9]].map(([a, b]) => [Math.max(-30 + wide / 2, Math.min(30 - wide / 2, x + a)), z + b]).find(([a, b]) => b > -28.5 && b < 29.5 && !taken.some(([c, d, e]) => Math.abs(a - c) < (wide + e) / 2 && Math.abs(b - d) < 2)) || [x, z - 2.3]; taken.push([...at, wide], [x, z, 1.6]);
+  for (const h of here) { const p = h.at; if (!p || !Number.isFinite(p.x) || life.ashore(p)) continue; const kind = h.who.replace('visitor:', ''), name = h.name.replace(/^the /i, '').split(' with ')[0], wide = name.length * 1.05 + 0.6, x = p.x, z = p.z;
+    const at = [[0, -2.3], [0, 3.6], [wide / 2 + 2, 0.6], [-wide / 2 - 2, 0.6], [0, -4.6], [0, 5.9]].map(([a, b]) => [Math.max(MAP_BOUNDS.x + wide / 2, Math.min(MAP_BOUNDS.x+MAP_BOUNDS.w-wide/2,x+a)), z + b]).find(([a, b]) => b > MAP_BOUNDS.z+1 && b < MAP_BOUNDS.z+MAP_BOUNDS.w-1 && !taken.some(([c, d, e]) => Math.abs(a - c) < (wide + e) / 2 && Math.abs(b - d) < 2)) || [x, z - 2.3]; taken.push([...at, wide], [x, z, 1.6]);
     const g = svg('g', { class: 'who', style: 'cursor:pointer' }); g.append(svg('circle', { cx: x, cy: z, r: 1.35, fill: COLOUR[kind] || '#7a6a55', stroke: '#fff6dc', 'stroke-width': 0.42 }), svg('text', { x: at[0], y: at[1], 'text-anchor': 'middle', 'font-size': 1.95, 'font-weight': 'bold', fill: '#16211a', stroke: '#f4f7ee', 'stroke-width': 0.6, 'paint-order': 'stroke', 'stroke-linejoin': 'round' }, name)); g.addEventListener('click', () => go(h.who)); s.append(g); }
 }
 export function renderWho(view, getLive, el, ago) {
   const both = el('div', 'entry whomap'), pic = el('div'), box = el('div'), list = el('div'), gone = el('p', 'quiet'); box.append(el('h2', '', 'Who is here now'), list, gone); both.append(pic, box); view.append(both); let was = '', s = null, land = '';
   function draw() {
-    const live = getLive() || {}, now = Date.now(), here = whoIsHere(live, now), known = JSON.stringify([(live.sim || {}).found, (live.sim || {}).names]); if (!s || known !== land) { land = known; s = map(live); const me = s.querySelector('#jme'); if (me) me.remove(); s.setAttribute('aria-label', 'A map of the island, with everybody who is on it'); pic.replaceChildren(s); } people(s, here);
+    const live = getLive() || {}, now = Date.now(), here = whoIsHere(live, now), known = JSON.stringify([(live.sim || {}).found, (live.sim || {}).names]); if (!s || known !== land) { land = known; s = map(live,null,true); const me = s.querySelector('#jme'); if (me) me.remove(); s.setAttribute('aria-label', 'A map of the island, with everybody who is on it'); pic.replaceChildren(s); } people(s, here);
     const key = JSON.stringify(here.map((h) => [h.who, h.doing, h.where, Math.round((h.left || 0) / 60_000)])); if (key === was) return; was = key; list.replaceChildren();
     if (!here.length) { list.append(el('p', 'quiet', 'Looking…')); return; }
     for (const h of here) { const b = el('button', 'whorow'); b.type = 'button'; const dot = el('i'); dot.style.background = COLOUR[h.who.replace('visitor:', '')] || '#7a6a55';
