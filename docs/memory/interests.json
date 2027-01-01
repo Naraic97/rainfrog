@@ -7,8 +7,8 @@
    "why": "The spin still stops for breath before any red shows. It needs a dry bench and a warm body.",
    "first": 211,
    "firstAt": "2026-12-31 03:03 UTC",
-   "last": 227,
-   "mentions": 16,
+   "last": 228,
+   "mentions": 17,
    "history": [
     [
      211,
@@ -73,6 +73,10 @@
     [
      227,
      3
+    ],
+    [
+     228,
+     3
     ]
    ]
   },
@@ -80,11 +84,11 @@
    "key": "reed caller",
    "name": "reed caller",
    "strength": 3,
-   "why": "It clicks, then sags on a long low note. Not my croak's shape. I want to hear it again when the wind is down.",
+   "why": "It clicks, then sags on a long low note. Not my croak's shape. I want to hear it again when the wind is down, and see whether it answers me.",
    "first": 226,
    "firstAt": "2027-01-01 05:08 UTC",
-   "last": 227,
-   "mentions": 2,
+   "last": 228,
+   "mentions": 3,
    "history": [
     [
      226,
@@ -92,6 +96,10 @@
     ],
     [
      227,
+     3
+    ],
+    [
+     228,
      3
     ]
    ]
@@ -495,8 +503,8 @@
    "why": "The cold comes in through my feet and back. A flame that holds would keep the damp floor off me.",
    "first": 184,
    "firstAt": "2026-12-29 04:50 UTC",
-   "last": 227,
-   "mentions": 38,
+   "last": 228,
+   "mentions": 39,
    "history": [
     [
      184,
@@ -649,6 +657,154 @@
     [
      227,
      2
+    ],
+    [
+     228,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "quill and company",
+   "name": "Quill and company",
+   "strength": 2,
+   "why": "He knows which violet mushrooms are safe. I want to ask him when he is near.",
+   "first": 201,
+   "firstAt": "2026-12-30 08:59 UTC",
+   "last": 228,
+   "mentions": 26,
+   "history": [
+    [
+     201,
+     3
+    ],
+    [
+     203,
+     3
+    ],
+    [
+     204,
+     3
+    ],
+    [
+     205,
+     3
+    ],
+    [
+     205,
+     3
+    ],
+    [
+     206,
+     3
+    ],
+    [
+     207,
+     3
+    ],
+    [
+     208,
+     3
+    ],
+    [
+     209,
+     3
+    ],
+    [
+     210,
+     3
+    ],
+    [
+     211,
+     3
+    ],
+    [
+     212,
+     3
+    ],
+    [
+     213,
+     2
+    ],
+    [
+     214,
+     2
+    ],
+    [
+     215,
+     2
+    ],
+    [
+     216,
+     2
+    ],
+    [
+     217,
+     2
+    ],
+    [
+     218,
+     2
+    ],
+    [
+     219,
+     2
+    ],
+    [
+     220,
+     2
+    ],
+    [
+     223,
+     2
+    ],
+    [
+     224,
+     2
+    ],
+    [
+     225,
+     2
+    ],
+    [
+     226,
+     2
+    ],
+    [
+     227,
+     2
+    ],
+    [
+     228,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "mussel shell spoon",
+   "name": "mussel shell spoon",
+   "strength": 2,
+   "why": "A page said a freshwater mussel shell with a split stick can be a spoon. The stream has given me none so far.",
+   "first": 224,
+   "firstAt": "2027-01-01 03:08 UTC",
+   "last": 228,
+   "mentions": 4,
+   "history": [
+    [
+     224,
+     2
+    ],
+    [
+     225,
+     2
+    ],
+    [
+     226,
+     2
+    ],
+    [
+     228,
+     2
     ]
    ]
   },
@@ -800,118 +956,6 @@
     ],
     [
      222,
-     2
-    ],
-    [
-     223,
-     2
-    ],
-    [
-     224,
-     2
-    ],
-    [
-     225,
-     2
-    ],
-    [
-     226,
-     2
-    ],
-    [
-     227,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "quill and company",
-   "name": "Quill and company",
-   "strength": 2,
-   "why": "He knows which violet mushrooms are safe. I want to ask him when he is near.",
-   "first": 201,
-   "firstAt": "2026-12-30 08:59 UTC",
-   "last": 227,
-   "mentions": 25,
-   "history": [
-    [
-     201,
-     3
-    ],
-    [
-     203,
-     3
-    ],
-    [
-     204,
-     3
-    ],
-    [
-     205,
-     3
-    ],
-    [
-     205,
-     3
-    ],
-    [
-     206,
-     3
-    ],
-    [
-     207,
-     3
-    ],
-    [
-     208,
-     3
-    ],
-    [
-     209,
-     3
-    ],
-    [
-     210,
-     3
-    ],
-    [
-     211,
-     3
-    ],
-    [
-     212,
-     3
-    ],
-    [
-     213,
-     2
-    ],
-    [
-     214,
-     2
-    ],
-    [
-     215,
-     2
-    ],
-    [
-     216,
-     2
-    ],
-    [
-     217,
-     2
-    ],
-    [
-     218,
-     2
-    ],
-    [
-     219,
-     2
-    ],
-    [
-     220,
      2
     ],
     [
@@ -1140,30 +1184,6 @@
     ],
     [
      227,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "mussel shell spoon",
-   "name": "mussel shell spoon",
-   "strength": 2,
-   "why": "A page said a freshwater mussel shell with a split stick can be a spoon. The stream gave me none this time.",
-   "first": 224,
-   "firstAt": "2027-01-01 03:08 UTC",
-   "last": 226,
-   "mentions": 3,
-   "history": [
-    [
-     224,
-     2
-    ],
-    [
-     225,
-     2
-    ],
-    [
-     226,
      2
     ]
    ]
@@ -6687,24 +6707,24 @@
  ],
  "wants": [
   {
-   "text": "Listen to the reed caller again when I am warm and the wind is down, and learn whether it answers my croak.",
+   "text": "Listen to the reed caller again now that the wind is down, and learn whether it answers my croak.",
    "first": 224,
-   "last": 227
+   "last": 228
+  },
+  {
+   "text": "Spin the peg in the notch at the workbench, with dry shavings under it and no pause, and blow on any red point.",
+   "first": 212,
+   "last": 228
   },
   {
    "text": "Find a fallen freshwater mussel shell at the stream and try it as a spoon with a split stick.",
    "first": 225,
-   "last": 227
-  },
-  {
-   "text": "Spin the peg in the notch without a pause, with more oak dust, and blow on any red point.",
-   "first": 212,
-   "last": 227
+   "last": 228
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
    "first": 185,
-   "last": 227
+   "last": 228
   }
  ],
  "pastWants": [

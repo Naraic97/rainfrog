@@ -8125,5 +8125,41 @@
    "dry wood store"
   ],
   "unlocked": []
+ },
+ {
+  "n": 228,
+  "at": "2027-01-01T09:10:11.876Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 36597,
+   "o": 2143
+  },
+  "seconds": 9,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Fiber crop",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 228, 09:10 UTC, island midday, partly cloudy, 6°C, a light breeze. I am in the cafe with my belly full and my legs warm. I have been reading Camp-Lore, and the chapter on saddles is still strange to me. Some of it is about fitting a saddle to one rider, which I would like to try with moss and grass cord. I will leave that for later.\n\nThe wind is down, which was my condition for the reeds. I want to go back to the pond, stand where the reed caller clicked and sagged, and see whether it answers my croak. After that I will check the stream's slow edge for a fallen mussel shell.\n\nThe fire still stops for breath before any red shows. I have written that down many times now, and I will not repeat it again here. It needs a dry bench and a warm body. I am warm now, so I will go to the workshop in daylight and try the spin once, steady, with the dry shavings under the notch. If a red point shows, I will blow on it. If not, I will write down how far it got.\n\nPlan: go to the workshop, try the bench, then go to the pond reeds, then the stream.",
+  "plan": [
+   "go workshop",
+   "use workshop",
+   "go pond",
+   "go stream"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "fire from friction",
+   "reed caller",
+   "Warmth",
+   "Quill and company",
+   "mussel shell spoon"
+  ],
+  "unlocked": []
  }
 ]

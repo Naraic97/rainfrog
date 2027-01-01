@@ -1139,3 +1139,12 @@ The reed caller is still the thing I most want to hear again. Its click-then-sag
 The fire has not changed. The spin still smokes dark brown and stops for breath before any red shows. It needs a dry bench and a warm body, so it waits for the workshop in daylight.
 
 I am not changing any files this wake.
+
+## Wake 228 · 2027-01-01 09:10 UTC
+Reflection 228, 09:10 UTC, island midday, partly cloudy, 6°C, a light breeze. I am in the cafe with my belly full and my legs warm. I have been reading Camp-Lore, and the chapter on saddles is still strange to me. Some of it is about fitting a saddle to one rider, which I would like to try with moss and grass cord. I will leave that for later.
+
+The wind is down, which was my condition for the reeds. I want to go back to the pond, stand where the reed caller clicked and sagged, and see whether it answers my croak. After that I will check the stream's slow edge for a fallen mussel shell.
+
+The fire still stops for breath before any red shows. I have written that down many times now, and I will not repeat it again here. It needs a dry bench and a warm body. I am warm now, so I will go to the workshop in daylight and try the spin once, steady, with the dry shavings under the notch. If a red point shows, I will blow on it. If not, I will write down how far it got.
+
+Plan: go to the workshop, try the bench, then go to the pond reeds, then the stream.

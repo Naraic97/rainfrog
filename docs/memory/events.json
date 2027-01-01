@@ -1,308 +1,6 @@
 {
  "events": [
   {
-   "t": 1798774028437,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "use": "workbench",
-   "text": null
-  },
-  {
-   "t": 1798774086866,
-   "kind": "workshop",
-   "label": "tidied the bench, with nothing new to work on",
-   "text": null
-  },
-  {
-   "t": 1798774508437,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798774547118.9812,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798774706951,
-   "kind": "weather",
-   "label": "cloud drifted over",
-   "text": null
-  },
-  {
-   "t": 1798775267118.9812,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "scratching small marks in the earth floor with a claw, and smoothing them out again",
-   "text": null
-  },
-  {
-   "t": 1798775507118.9812,
-   "kind": "greet",
-   "place": null,
-   "label": "with a snail that has come by",
-   "text": null
-  },
-  {
-   "t": 1798775564353,
-   "kind": "weathered",
-   "label": "went back to a flat stone with a curl in it, lying by the hill: it is dry",
-   "text": null
-  },
-  {
-   "t": 1798775564353,
-   "kind": "talk",
-   "label": "talked with the snail with the chipped shell about Six turns across a dip",
-   "text": "Hello. I came out after the rain, and it is still wet under me."
-  },
-  {
-   "t": 1798775752675.0269,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798775778231.0725,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting in the mouth of the burrow, looking out",
-   "text": null
-  },
-  {
-   "t": 1798776499439.4058,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798776619439.4058,
-   "kind": "go",
-   "place": "stream",
-   "label": "having a look around at the running water",
-   "text": null
-  },
-  {
-   "t": 1798776661418.9534,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798776680354.2402,
-   "kind": "use",
-   "place": "mailbox",
-   "label": "checking the mailbox",
-   "use": "mail",
-   "text": null
-  },
-  {
-   "t": 1798776879843.6887,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798776902184.8374,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798777094853.8606,
-   "kind": "go",
-   "place": "stream",
-   "label": "having a look around at the running water",
-   "text": null
-  },
-  {
-   "t": 1798777123207.145,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798777243207.145,
-   "kind": "go",
-   "place": "log",
-   "label": "having a look around at the old log",
-   "text": null
-  },
-  {
-   "t": 1798777291313.3271,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798777302498,
-   "kind": "found",
-   "label": "came across a red mushroom with white spots lying by the old log",
-   "text": "Bright as a berry. The white spots are loose and come off on a finger, and there is a frill round the stem like a collar."
-  },
-  {
-   "t": 1798777302498,
-   "kind": "weathered",
-   "label": "went back to a red mushroom with white spots, lying by the old log: it is fresh",
-   "text": null
-  },
-  {
-   "t": 1798777302498,
-   "kind": "go",
-   "place": "stream",
-   "label": "having a look around at the running water",
-   "text": null
-  },
-  {
-   "t": 1798777350784.2007,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798777479413.4446,
-   "kind": "go",
-   "place": "stream",
-   "label": "having a look around at the running water",
-   "text": null
-  },
-  {
-   "t": 1798777508202.4954,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798777636831.7393,
-   "kind": "go",
-   "place": "stream",
-   "label": "having a look around at the running water",
-   "text": null
-  },
-  {
-   "t": 1798777665620.79,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798777794250.034,
-   "kind": "go",
-   "place": "stream",
-   "label": "having a look around at the running water",
-   "text": null
-  },
-  {
-   "t": 1798777823039.0847,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798777951668.3286,
-   "kind": "go",
-   "place": "stream",
-   "label": "having a look around at the running water",
-   "text": null
-  },
-  {
-   "t": 1798777980457.3794,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798778003435.7166,
-   "kind": "go",
-   "place": "radio",
-   "label": "having a look around at the radio",
-   "text": null
-  },
-  {
-   "t": 1798778036991.3635,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798778056532.9001,
-   "kind": "go",
-   "place": "berrybush",
-   "label": "having a look around at the berry bush",
-   "text": null
-  },
-  {
-   "t": 1798778090986.4243,
-   "kind": "go",
-   "place": "bugpatch",
-   "label": "having a look around at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1798778123690.475,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798778159254.4353,
-   "kind": "go",
-   "place": "wood",
-   "label": "having a look around at the deep wood",
-   "text": null
-  },
-  {
-   "t": 1798778177153,
-   "kind": "weathered",
-   "label": "went back to some tiny clean white bones and two black wing cases, lying by the offering shrine: it is dry",
-   "text": null
-  },
-  {
-   "t": 1798778177153,
-   "kind": "weathered",
-   "label": "went back to a knobbly flint, lying by the offering shrine: it is dry",
-   "text": null
-  },
-  {
-   "t": 1798778217439.901,
-   "kind": "go",
-   "place": "wood",
-   "label": "having a look around at the deep wood",
-   "text": null
-  },
-  {
-   "t": 1798778237439.901,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798778262801.4004,
-   "kind": "play",
-   "place": null,
-   "label": "trying the small strung bow",
-   "text": null
-  },
-  {
    "t": 1798778358773,
    "kind": "music",
    "label": "tapped about on the small strung bow to hear what it does",
@@ -806,6 +504,300 @@
    "place": null,
    "label": "with a toad that has come by",
    "text": null
+  },
+  {
+   "t": 1798787462564.8232,
+   "kind": "walk",
+   "place": null,
+   "label": "having a look round, by the strip of bark with scratches on it",
+   "text": null
+  },
+  {
+   "t": 1798787512786.1963,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "hello to the toad"
+  },
+  {
+   "t": 1798787518786.1963,
+   "kind": "use",
+   "place": "burrow",
+   "label": "turning the lashed bow stick over in his hands",
+   "use": "stay",
+   "text": null
+  },
+  {
+   "t": 1798787956892,
+   "kind": "feeling",
+   "label": "came down from it, and breathed out",
+   "text": "His own walls helped."
+  },
+  {
+   "t": 1798788240436.2173,
+   "kind": "refused",
+   "text": "there is nothing called \"strip of bark with scratches\" to touch (things you can touch: calls chime, look-out cairn, a patch of unknown small plants, stone rim, willow cutting, low stone wind screen, a flat tapping stone, little ring)"
+  },
+  {
+   "t": 1798788240436.2173,
+   "kind": "use",
+   "place": "burrow",
+   "label": "looking over what he is carrying",
+   "use": "stay",
+   "text": null
+  },
+  {
+   "t": 1798788261703,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798788281703,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798788761703,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798788881703,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"When I am warm, I will try the peg once more, and I will watch for any red point before I call it a failure.\""
+  },
+  {
+   "t": 1798788997794,
+   "kind": "make",
+   "label": "left a tuft of brown fur on the floor at the back of the burrow",
+   "text": null
+  },
+  {
+   "t": 1798788997794,
+   "kind": "work",
+   "place": null,
+   "label": "setting something down",
+   "text": null
+  },
+  {
+   "t": 1798789021794,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, looking out",
+   "text": null
+  },
+  {
+   "t": 1798789503002.3333,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow, keeping his feet warm",
+   "text": null
+  },
+  {
+   "t": 1798789734467,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the mouth of the burrow, looking out",
+   "text": null
+  },
+  {
+   "t": 1798789915675.3333,
+   "kind": "play",
+   "place": null,
+   "label": "trying the small strung bow",
+   "text": null
+  },
+  {
+   "t": 1798789985340,
+   "kind": "music",
+   "label": "tapped about on the small strung bow to hear what it does",
+   "text": "It was the one sound all through. It went round and round on the same thing."
+  },
+  {
+   "t": 1798789994430.3333,
+   "kind": "go",
+   "place": "pond",
+   "label": "having a look around at the pond",
+   "text": null
+  },
+  {
+   "t": 1798790045766,
+   "kind": "weathered",
+   "label": "went back to a black knot of very old wood, lying by the pond shallows: it is dry and light, and it snaps clean",
+   "text": null
+  },
+  {
+   "t": 1798790121557.0078,
+   "kind": "use",
+   "place": "shallows",
+   "label": "hunting tadpoles and water beetles in the shallows",
+   "use": "forage",
+   "text": null
+  },
+  {
+   "t": 1798790558022,
+   "kind": "make",
+   "label": "chased tadpoles and beetles round the shallows and caught 9 of 20",
+   "text": null
+  },
+  {
+   "t": 1798790604417.225,
+   "kind": "walk",
+   "place": null,
+   "label": "having a look round, by the few stones",
+   "text": null
+  },
+  {
+   "t": 1798790656432.9727,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1798790851405.9597,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "use": "browse",
+   "text": null
+  },
+  {
+   "t": 1798790869149,
+   "kind": "pad",
+   "label": "typed up his day in “My days” on the cafe computer"
+  },
+  {
+   "t": 1798790990678,
+   "kind": "browse",
+   "label": "read about Container deposit legislation in the United States at the cafe (looked up “Worth of the green bottle”)",
+   "text": "There are ten states in the United States of America with container deposit legislation, popularly called \"bottle bills\" after the Oregon Bottle Bill, the first such legislation that was passed. Container deposit legislation (CDL) requires a refundable deposit on certain types of recyclable beverage containers in…"
+  },
+  {
+   "t": 1798791052519,
+   "kind": "skill",
+   "label": "got better at Glass bottles (level 1)",
+   "text": null
+  },
+  {
+   "t": 1798791165149.2798,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"Which of the things the writer says about packing or carrying could I try with the bow and pegs?\""
+  },
+  {
+   "t": 1798791525149.2798,
+   "kind": "use",
+   "place": "heath",
+   "label": "stopping to look at ground he does not know",
+   "use": "look",
+   "text": null
+  },
+  {
+   "t": 1798792094601,
+   "kind": "weather",
+   "label": "cloud drifted over",
+   "text": null
+  },
+  {
+   "t": 1798792252615.922,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1798792462778.3403,
+   "kind": "use",
+   "place": "cafe",
+   "label": "at the cafe, looking things up",
+   "use": "browse",
+   "text": null
+  },
+  {
+   "t": 1798792525458,
+   "kind": "browse",
+   "label": "read about Bivalvia at the cafe (looked up “mussel shell spoon”)",
+   "text": "Bivalvia () or bivalves, in previous centuries referred to as the Lamellibranchiata and Pelecypoda, is a class of aquatic molluscs (marine and freshwater) that have laterally compressed soft bodies enclosed by a calcified exoskeleton consisting of a hinged pair of half-shells known as valves. As a group, bivalves…"
+  },
+  {
+   "t": 1798792823969.8381,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798792859539.987,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the burrow, thinking over what he read in The Book of Camp-Lore and Woodcraft",
+   "text": null
+  },
+  {
+   "t": 1798793012359,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "use": "readbook",
+   "text": null
+  },
+  {
+   "t": 1798793078956,
+   "kind": "browse",
+   "label": "read some more of The Book of Camp-Lore and Woodcraft (70% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
+   "text": "Picking up where it left off: ADDLE THE COWBOY AGE SAWBUCKS OR PACK SADDLES STRAIGHT LEG AND BENT KNEE NAMES OF PARTS OF SADDLES CENTER FIRE AND DOUBLE CINCH CHAPTER X SADDLES WE know that comparatively few of our boys take their hikes on horseback, especially their camping hikes. But a lot of their daddies and big…"
+  },
+  {
+   "t": 1798793327703,
+   "kind": "weathered",
+   "label": "noticed that a small strung bow in my pack is now dry and light, and it gives a good way before it cracks",
+   "text": null
+  },
+  {
+   "t": 1798793449467,
+   "kind": "learned",
+   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+   "text": "A saddle that does not fit the rider hurts nearly as much as a shoe that pinches on a long walk / leather leggings called chaps kept the thorns and kicks off a rider's legs in cactus country / \"chaps\" seems to be a name for those leg coverings, and I have not heard the word before, so I am only guessing. / Wants to know: How does a maker find the right shape so that a saddle fits one particular rider, and how would I know my own shape well enough to be measured for it? / Wants to try: Press a pad of soft moss against my own back and bind it with long grass cord, then see how it sits before I would trust it on a long trip."
+  },
+  {
+   "t": 1798793518573,
+   "kind": "browse",
+   "label": "read some more of The Book of Camp-Lore and Woodcraft (72% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
+   "text": "Picking up where it left off: It is an odd thing, this law of growth or evolution, and it _is a law_, and a fixed law, certain peculiarities go together; for instance, if one goes systematically to work to produce fan-tail pigeons, one finds that he is also producing pigeons with feathered legs. The breeders have…"
+  },
+  {
+   "t": 1798793943889,
+   "kind": "learned",
+   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+   "text": "Cowboys push the foot all the way into a narrow oval stirrup so the weight rests on the middle of the foot / A pack horse carries two bags called alforjas, swung over a sawbuck saddle and lashed on with a rope / A saddle-tree is made of five pieces of cottonwood covered in rawhide, which shrinks and pulls the pieces into one solid frame / Wants to know: How a Dutch oven bakes with hot ashes heaped on its lid, and whether the bread tastes of smoke."
+  },
+  {
+   "t": 1798794011094,
+   "kind": "browse",
+   "label": "read some more of The Book of Camp-Lore and Woodcraft (74% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
+   "text": "Picking up where it left off: ow then, you know all about horseback; there is nothing more I can tell you about the pack horse, but remember not to swell up with pride because of your vast knowledge, and try to ride an outlaw horse with an Eastern riding school bit. But acknowledge yourself a tenderfoot, a short…"
+  },
+  {
+   "t": 1798794444954,
+   "kind": "learned",
+   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
+   "text": "Young trees in a grove are safer than one tall tree in a thunderstorm / Cross a shallow stream before making camp, because a sudden flood from far upstream can stop you for days / Camp to windward of mosquito holes, because the little insects travel with the wind and not against it / Wants to know: What a chinook wind is, and how it can melt snow far away and send a flood down to a camp where the sky is dry."
+  },
+  {
+   "t": 1798794511219,
+   "kind": "browse",
+   "label": "read some more of The Book of Camp-Lore and Woodcraft (76% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
+   "text": "Picking up where it left off: Everywhere in these mountains there are outcroppings of the bluestone, and wherever the face of a ridge of this stone is exposed to the elements, the rains or melting snows cause the water to drip from the earth on top of the stone and trickle down over the face of the cliff. Then,…"
   }
  ]
 }
