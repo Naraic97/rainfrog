@@ -10,8 +10,21 @@ const ices = {}, NONE = { value: { x: 0, y: 0, z: 1e4, w: 1e4 } }, iceOf = (id) 
 export const setIce = (ice) => { for (const id of ['puddle', 'marsh', 'pond', 'lake']) { const s = (ice && ice[id]) || { h: 0, snow: 0 }, v = iceOf(id).value; v.x = s.h; v.y = s.snow || 0; v.z = s.hole ? s.hole.x : 1e4; v.w = s.hole ? s.hole.z : 1e4; } };
 export const iceOn = (id) => iceOf(id).value;
 // a round sheet of water that knows how deep it is everywhere
-export function waterDisc(THREE, cx, cz, y, r0, r1, heightAt, around = 96, out = 26) {
-  const g = new THREE.RingGeometry(Math.max(0.001, r0), r1, around, out); g.rotateX(-Math.PI / 2); return withDepth(THREE, g, cx, cz, y, heightAt);
+export function waterDisc(THREE, cx, cz, y, r0, r1, heightAt, around = 96, out = 26, near = null) {
+  r0=Math.max(.001,r0);
+  const g = new THREE.RingGeometry(r0, r1, around, out); g.rotateX(-Math.PI / 2);
+  // Concentrate the depth samples where the sea meets land, rather than
+  // spending most of the triangles on featureless water far offshore.
+  if(near&&near.edge>r0&&near.edge<r1&&near.steps>0&&near.steps<out){
+    const p=g.attributes.position;
+    for(let i=0;i<p.count;i++){
+      const x=p.getX(i),z=p.getZ(i),r=Math.hypot(x,z),row=Math.round((r-r0)/(r1-r0)*out);
+      const wanted=row<=near.steps?r0+(near.edge-r0)*row/near.steps:near.edge+(r1-near.edge)*(row-near.steps)/(out-near.steps);
+      p.setX(i,x*wanted/r);p.setZ(i,z*wanted/r);
+    }
+    g.computeBoundingSphere();
+  }
+  return withDepth(THREE, g, cx, cz, y, heightAt);
 }
 export function withDepth(THREE, g, cx, cz, y, heightAt) {
   const p = g.attributes.position, d = new Float32Array(p.count); for (let i = 0; i < p.count; i++) d[i] = y - heightAt(cx + p.getX(i), cz + p.getZ(i));
@@ -20,14 +33,14 @@ export function withDepth(THREE, g, cx, cz, y, heightAt) {
 // o: shallow and deep colours, clear: how deep before the bottom is lost, wave: how rough, scale: how big the waves are, foam, sky: a colour to mirror, thick: under 1 for a little water that hides less
 export function waterMaterial(THREE, o = {}) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.16, metalness: 0, transparent: true, depthWrite: false });
-  const u = { wTime: clock, wTide: o.tide ? tide : still, wShallow: { value: new THREE.Color(o.shallow ?? 0x8fc4bf) }, wDeep: { value: new THREE.Color(o.deep ?? 0x2f6f86) }, wSky: { value: o.sky || new THREE.Color(0xdfe6dc) }, wClear: { value: o.clear ?? 0.42 }, wWave: { value: o.wave ?? 0.16 }, wScale: { value: o.scale ?? 1 }, wFoam: { value: o.foam ?? 0.5 }, wThick: { value: o.thick ?? 1 }, wIce: iceOf(o.ice), wFar: { value: o.far ?? 0.4 } };
+  const u = { wTime: clock, wTide: o.tide ? tide : still, wShallow: { value: new THREE.Color(o.shallow ?? 0x8fc4bf) }, wDeep: { value: new THREE.Color(o.deep ?? 0x2f6f86) }, wSky: { value: o.sky || new THREE.Color(0xdfe6dc) }, wClear: { value: o.clear ?? 0.42 }, wWave: { value: o.wave ?? 0.16 }, wScale: { value: o.scale ?? 1 }, wFoam: { value: o.foam ?? 0.5 }, wThick: { value: o.thick ?? 1 }, wIce: iceOf(o.ice), wFar: { value: o.far ?? 0.4 }, wOceanEdge: {value: new THREE.Vector3(o.seabed?.x||0,o.seabed?.z||0,o.seabed?.r||0)} };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float depth; uniform float wTide; varying float wDepth; varying vec3 wPos;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nwDepth = depth + wTide; wPos = (modelMatrix * vec4(position, 1.0)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying float wDepth; varying vec3 wPos;
-uniform vec4 wIce; uniform float wFar; uniform float wTime, wClear, wWave, wScale, wFoam, wThick; uniform vec3 wShallow, wDeep, wSky;
+uniform vec4 wIce; uniform vec3 wOceanEdge; uniform float wFar; uniform float wTime, wClear, wWave, wScale, wFoam, wThick; uniform vec3 wShallow, wDeep, wSky;
 float wHash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
 float wNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(wHash(i), wHash(i + vec2(1.0, 0.0)), f.x), mix(wHash(i + vec2(0.0, 1.0)), wHash(i + vec2(1.0, 1.0)), f.x), f.y); }
 float wHeight(vec2 p) { return wNoise(p * 1.7 + vec2(wTime * 0.32, wTime * 0.21)) * 0.55 + wNoise(p * 3.6 - vec2(wTime * 0.4, -wTime * 0.28)) * 0.3 + wNoise(p * 7.4 + vec2(-wTime * 0.5, wTime * 0.62)) * 0.15; }
@@ -37,11 +50,16 @@ float wCrack(vec2 p) { vec2 q = p + (vec2(wNoise(p * 1.9), wNoise(p * 1.9 + 31.0
       .replace('#include <color_fragment>', `#include <color_fragment>
 vec2 wp = wPos.xz / wScale; float wSoft = 1.0 / (1.0 + length(vViewPosition) * 0.035 / wScale);
 float wd = max(0.0, wDepth), wk = smoothstep(0.0, wClear, wd);
+// The main island terrain ends just offshore. Finish the transition to
+// opaque ocean *before* that edge, so shallow-water transparency cannot
+// reveal its circular mesh boundary against the sky. Other pools unaffected.
+float offshore = wOceanEdge.z > 0.0 ? smoothstep(wOceanEdge.z - 1.65, wOceanEdge.z - 0.08, distance(wPos.xz, wOceanEdge.xy)) : 0.0;
+wk = max(wk, offshore * 0.85);
 diffuseColor.rgb = mix(wShallow, wDeep, wk) + wNet(wp) * (1.0 - wk) * 0.22 * wSoft + (wHeight(wp * 0.7) - 0.5) * 0.1;
 float wEdge = wDepth + (wNoise(wp * 5.0 + wTime * 0.25) - 0.5) * 0.03 + sin(wTime * 0.8 + wNoise(wp * 1.3) * 6.0) * 0.008;
 float wLine = (1.0 - smoothstep(0.012, 0.045, wEdge)) * wFoam;
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.95, 0.98, 0.97), wLine);
-diffuseColor.a = smoothstep(-0.004, 0.02, wEdge) * mix(0.5, 0.94, wk) * wThick;
+diffuseColor.a = smoothstep(-0.004, 0.02, wEdge) * mix(mix(0.5, 0.94, wk), 1.0, offshore) * wThick;
 float wIk = wIceAt(), wIs = 0.0;
 if (wIk > 0.001) {
   vec2 ip = wPos.xz; float ih = clamp(wIce.x / 4.0, 0.0, 1.0), cloud = wNoise(ip * 1.1) * 0.6 + wNoise(ip * 3.7) * 0.4;
@@ -54,7 +72,7 @@ if (wIk > 0.001) {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 { float e = 0.06, h = wHeight(wp), hx = wHeight(wp + vec2(e, 0.0)), hz = wHeight(wp + vec2(0.0, e)); float wq = 1.0 - wIceAt(); vec3 wn = normalize(vec3(-(hx - h) / e * wWave * wSoft * wq, 1.0, -(hz - h) / e * wWave * wSoft * wq)); normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz); }`)
       .replace('#include <opaque_fragment>', `float wFres = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);
-outgoingLight = mix(outgoingLight, wSky, clamp(0.06 + wFres * 0.8, 0.0, 0.72) * (1.0 - wIk * mix(0.35, 0.95, wIs))); diffuseColor.a = max(diffuseColor.a * (0.88 + 0.12 * wFres), 0.0);
+outgoingLight = mix(outgoingLight, wSky, clamp(0.06 + wFres * 0.8, 0.0, 0.72) * (1.0 - wIk * mix(0.35, 0.95, wIs))); diffuseColor.a = max(diffuseColor.a * mix(0.88 + 0.12 * wFres, 1.0, offshore), 0.0);
 #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'rf-water'; return m;

@@ -2,7 +2,7 @@
 // given as it lies now. The frog cannot change this file.
 import { heightAt, peakWay, trailHalfWidth, PEAK, RILLS } from './terrain.js?v=20261221zzzzzzzzzzzzt';
 import { SHELTERS, PEAK_WAY } from './life.js?v=20261221zzzzzzzzzzzzt';
-import { mountainSurface, drapedRill } from './grounddetail.js?v=peakdetail1';
+import { mountainSurface, drapedRill, trailWear, trailDressing } from './grounddetail.js?v=peakdetail1';
 import { windy } from './breeze.js?v=20261221zzzzzzzzzzzzt';
 const ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 export const onPeak = (x, z) => Math.hypot(x - PEAK.x, z - PEAK.z) < PEAK.r + 1;
@@ -10,9 +10,12 @@ export const onPeak = (x, z) => Math.hypot(x - PEAK.x, z - PEAK.z) < PEAK.r + 1;
 export function peakTint(c, x, z, h, steep) {
   const r = Math.hypot(x - PEAK.x, z - PEAK.z); if (r > PEAK.r + 1.2 || h < 0.4) return;
   const mix = (R, G, B, k) => { c.r += (R - c.r) * k; c.g += (G - c.g) * k; c.b += (B - c.b) * k; }, spot = 0.3 * Math.sin(x * 2.9 + z * 1.7) + 0.2 * Math.sin(x * 1.3 - z * 3.7) + 0.12 * Math.sin(x * 7.1 + z * 6.3);
-  const bed = 0.5 + 0.5 * Math.sin((h * 6.2832) / 0.82 + 0.5 * Math.sin(x * 0.8 - z * 0.6) + 0.8 * spot), trail = peakWay(x, z), way = (1 - ease(trailHalfWidth(trail.k)*0.70,trailHalfWidth(trail.k)+0.12,trail.d)), g = 0.6 + 0.42 * bed + 0.1 * spot;
+  const bed = 0.5 + 0.5 * Math.sin((h * 6.2832) / 0.82 + 0.5 * Math.sin(x * 0.8 - z * 0.6) + 0.8 * spot), trail = peakWay(x, z), way = trailWear(x,z,trail), g = 0.6 + 0.42 * bed + 0.1 * spot;
   mix(g, g * 0.79, g * 1.16, Math.max(ease(1.5, 2.6, h + spot), 0.9 * ease(0.16, 0.34, steep)) * (1 - ease(PEAK.r, PEAK.r + 1.2, r)));
-  mix(1.26, 1.12, 0.98, way * 0.85 * ease(0.3, 1, h));
+  // A narrow earth/grit tread fades into green foot slopes and exposed rock
+  // higher up. Uneven warm stone tones rather than a flat green ribbon.
+  const high=ease(5,13,h),grit=.08*Math.sin(x*7.9+z*4.4)+.055*Math.sin(x*3.9-z*6.5);
+  mix(1.39-high*.12+grit, .99-high*.06+grit, .79+high*.26+grit, way * .96 * ease(.4,1.1,h));
 }
 export function makePeak(THREE, { batch, std, stoneG, grassG }) {
   let a0 = 24681; const over = new THREE.Group(); const rand = () => { a0 = (a0 * 16807) % 2147483647; return a0 / 2147483647; }, pick = (l) => l[Math.floor(rand() * l.length)], solids = [];
@@ -25,6 +28,10 @@ export function makePeak(THREE, { batch, std, stoneG, grassG }) {
   const scree = some(700, 8000, () => { const p = spot(); return p.way < 0.68 || p.y < 0.5 || p.y > 12 ? null : { ...p, y: p.y + 0.02, sx: 0.04 + rand() * rand() * 0.14, sy: 0.04 + rand() * 0.06, sz: 0.05 + rand() * 0.08, ry: rand() * 6, c: pick(greys) }; }); batch(stoneG, std(0xffffff, { vertexColors: true }), scree, true);
   // short dry grass in the cracks, as far up as anything grows
   batch(grassG, windy(std(0xffffff, { side: THREE.DoubleSide }), { hang: 0.6 }), some(320, 6000, () => { const p = spot(); return p.way < 0.85 || p.y < 1 || p.y > 8 || rand() < (p.y - 1) / 7.5 || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => p.y - mountainSurface(p.x + dx * 0.2, p.z + dz * 0.2) > 0.35) ? null : { ...p, sx: 0.8, sy: 0.35 + rand() * 0.35, rx: (rand() - 0.5) * 0.6, rz: (rand() - 0.5) * 0.6, c: pick([0xb0ad70, 0x9aab66, 0xc0b27c]) }; }), true);
+  const tread=trailDressing();
+  batch(new THREE.IcosahedronGeometry(1,0),std(0xffffff,{flatShading:true}),tread.stones,true);
+  const fringe=batch(grassG,windy(std(0xffffff,{side:THREE.DoubleSide}),{hang:.6}),tread.tufts,true);
+  if(fringe)fringe.userData.grass=true;
   // the overhang: one great slab let into the side of the mountain above the path, resting on a block at its far end, with dry grit under it
   { const q = SHELTERS.peak, out = Math.atan2(q.z - PEAK.z, q.x - PEAK.x), y = heightAt(q.x, q.z), at = (along, off, up) => ({ x: q.x + Math.cos(out) * off - Math.sin(out) * along, z: q.z + Math.sin(out) * off + Math.cos(out) * along, y: y + up });
     // rough slabs: a block with every corner knocked a little out of true, thinner toward the edge that hangs free
