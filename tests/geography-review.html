@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#dfe6dc}canvas{display:block}</style><script type="importmap">{"imports":{"three":"./vendor/three.min.js"}}</script></head><body><script type="module">
+import * as THREE from 'three';
+import {makeGround} from './groundmesh.js?v=20261221zzzzzzzzzzzzt';
+import {makeWilds} from './wilds.js?v=pickup31';
+import {makeStream} from './stream.js?v=20261221zzzzzzzzzzzzt';
+import {makeTrees} from './trees.js?v=20261221zzzzzzzzzzzzt';
+import {makeSnow} from './snowlie.js?v=20261221zzzzzzzzzzzzt';
+import {windy} from './breeze.js?v=20261221zzzzzzzzzzzzt';
+import {tickWater} from './water.js?v=20261221zzzzzzzzzzzzt';
+import {FALLS,PEAK,PEAK_WAY,MARSH_POOLS,heightAt} from './terrain.js?v=20261221zzzzzzzzzzzzt';
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(1);document.body.append(renderer.domElement);
+const sky=new THREE.Color(0xdfe6dc);const scene=new THREE.Scene();scene.background=sky;const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,200);const hemi=new THREE.HemisphereLight(0xffffff,0xa9b8a5,1.4);scene.add(hemi);const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(4,8,5);scene.add(sun);
+const ground=makeGround(THREE);scene.add(ground);const wilds=makeWilds(THREE,scene,sky),stream=makeStream(THREE,scene),forest=makeTrees(THREE,scene,windy);stream.set(1,[]);const now=Date.parse('2027-01-01T14:00:00Z');wilds.update(2,now);tickWater(2);const outdoors=scene.children.filter(o=>(o.isMesh||o.isGroup)&&o!==ground);const snow=makeSnow(scene,ground);
+const cam=(at,offset)=>{camera.position.set(at.x+offset[0],at.y+offset[1],at.z+offset[2]);camera.lookAt(at.x,at.y,at.z);};
+const views={
+ mountain:()=>cam({x:PEAK.x,y:7,z:PEAK.z},[21,17,24]),
+ path:()=>{const p=PEAK_WAY[100];cam({x:p.x,y:p.y+.2,z:p.z},[4,3,5]);},
+ summit:()=>{const p=PEAK_WAY[143];cam({x:p.x,y:p.y+.2,z:p.z},[4,3,5]);},
+ falls:()=>{const a=FALLS.lip,b=FALLS.pool;cam({x:(a.x+b.x)/2,y:(heightAt(a.x,a.z)+heightAt(b.x,b.z))/2,z:(a.z+b.z)/2},[6,5,9]);},
+ falls_side:()=>{const a=FALLS.lip,b=FALLS.pool;cam({x:(a.x+b.x)/2,y:(heightAt(a.x,a.z)+heightAt(b.x,b.z))/2,z:(a.z+b.z)/2},[-8,4,5]);},
+ coast:()=>cam({x:-31,y:0.5,z:-28},[-9,13,-18]),
+ marsh:()=>{const p=MARSH_POOLS[0];cam({x:p.x,y:0,z:p.z},[11,11,-13]);},
+};
+window.renderView=(view,cover=0,top=0,flood=.85)=>{stream.after({flood},now);const data={deep:cover,top,fallen:1,wet:0};snow.sync(data,null);snow.update(4,100,now,1,()=>outdoors,[]);views[view]();renderer.render(scene,camera);return {triangles:renderer.info.render.triangles,calls:renderer.info.render.calls,peak:PEAK,falls:FALLS,marsh:MARSH_POOLS[0]};};window.renderView('mountain');window.done=true;
+</script></body></html>
