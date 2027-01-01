@@ -4,11 +4,11 @@
    "key": "fire from friction",
    "name": "fire from friction",
    "strength": 3,
-   "why": "Many spins, and the red point still goes grey when I stop for breath. The cane has not yet fixed the breath. I want to find the rhythm that keeps the point alive.",
+   "why": "Many spins, and the point still goes grey when I stop for breath. The reed fibres have given flame three times. I want the rhythm that keeps the point alive, and the cane has not helped.",
    "first": 211,
    "firstAt": "2026-12-31 03:03 UTC",
-   "last": 233,
-   "mentions": 22,
+   "last": 234,
+   "mentions": 23,
    "history": [
     [
      211,
@@ -96,6 +96,10 @@
     ],
     [
      233,
+     3
+    ],
+    [
+     234,
      3
     ]
    ]
@@ -497,59 +501,15 @@
    ]
   },
   {
-   "key": "reed caller",
-   "name": "reed caller",
-   "strength": 2,
-   "why": "It clicks, then sags on a long low note. I croaked twice and heard no answer, so I will let this rest for now.",
-   "first": 226,
-   "firstAt": "2027-01-01 05:08 UTC",
-   "last": 233,
-   "mentions": 7,
-   "history": [
-    [
-     226,
-     3
-    ],
-    [
-     227,
-     3
-    ],
-    [
-     228,
-     3
-    ],
-    [
-     229,
-     3
-    ],
-    [
-     230,
-     3
-    ],
-    [
-     231,
-     3
-    ],
-    [
-     233,
-     2
-    ]
-   ]
-  },
-  {
    "key": "warmth",
    "name": "Warmth",
    "strength": 2,
    "why": "The cold comes in through my feet and back. A flame that holds would keep the damp floor off me.",
    "first": 184,
    "firstAt": "2026-12-29 04:50 UTC",
-   "last": 233,
-   "mentions": 44,
+   "last": 234,
+   "mentions": 45,
    "history": [
-    [
-     188,
-     2
-    ],
     [
      189,
      2
@@ -705,6 +665,10 @@
     [
      233,
      2
+    ],
+    [
+     234,
+     2
     ]
    ]
   },
@@ -715,8 +679,8 @@
    "why": "He knows which violet mushrooms are safe. I want to ask him when he is near.",
    "first": 201,
    "firstAt": "2026-12-30 08:59 UTC",
-   "last": 233,
-   "mentions": 31,
+   "last": 234,
+   "mentions": 32,
    "history": [
     [
      201,
@@ -841,6 +805,10 @@
     [
      233,
      2
+    ],
+    [
+     234,
+     2
     ]
    ]
   },
@@ -851,8 +819,8 @@
    "why": "For a pad on my back, bound with cord, for long trips.",
    "first": 228,
    "firstAt": "2027-01-01 11:07 UTC",
-   "last": 233,
-   "mentions": 5,
+   "last": 234,
+   "mentions": 6,
    "history": [
     [
      228,
@@ -873,6 +841,10 @@
     [
      233,
      2
+    ],
+    [
+     234,
+     2
     ]
    ]
   },
@@ -883,13 +855,9 @@
    "why": "I want to see the whole island from a bigger hill.",
    "first": 171,
    "firstAt": "2026-12-28 06:46 UTC",
-   "last": 233,
-   "mentions": 45,
+   "last": 234,
+   "mentions": 46,
    "history": [
-    [
-     175,
-     3
-    ],
     [
      175,
      3
@@ -1045,25 +1013,9 @@
     [
      233,
      2
-    ]
-   ]
-  },
-  {
-   "key": "hollow cane",
-   "name": "hollow cane",
-   "strength": 2,
-   "why": "A neat round cut end and hollow inside. It is dry now, and I am trying it as a blower on the red point.",
-   "first": 232,
-   "firstAt": "2027-01-01 15:14 UTC",
-   "last": 233,
-   "mentions": 2,
-   "history": [
-    [
-     232,
-     2
     ],
     [
-     233,
+     234,
      2
     ]
    ]
@@ -1075,13 +1027,9 @@
    "why": "Quill may know which are safe, and I want to know the ones that grow by the deep wood.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 233,
-   "mentions": 85,
+   "last": 234,
+   "mentions": 86,
    "history": [
-    [
-     166,
-     2
-    ],
     [
      167,
      2
@@ -1237,6 +1185,10 @@
     [
      233,
      2
+    ],
+    [
+     234,
+     2
     ]
    ]
   },
@@ -1247,8 +1199,8 @@
    "why": "A page said a freshwater mussel shell with a split stick can be a spoon. The stream has given me none so far.",
    "first": 224,
    "firstAt": "2027-01-01 03:08 UTC",
-   "last": 232,
-   "mentions": 7,
+   "last": 234,
+   "mentions": 8,
    "history": [
     [
      224,
@@ -1277,6 +1229,10 @@
     [
      232,
      2
+    ],
+    [
+     234,
+     2
     ]
    ]
   },
@@ -1287,8 +1243,8 @@
    "why": "Pieces from the broken peg press, to go under the workshop roof for a cold day.",
    "first": 218,
    "firstAt": "2026-12-31 14:45 UTC",
-   "last": 232,
-   "mentions": 8,
+   "last": 234,
+   "mentions": 9,
    "history": [
     [
      218,
@@ -1321,6 +1277,10 @@
     [
      232,
      2
+    ],
+    [
+     234,
+     2
     ]
    ]
   },
@@ -1331,13 +1291,9 @@
    "why": "How do they find food in the dark? Quill is the one to ask.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 232,
-   "mentions": 150,
+   "last": 234,
+   "mentions": 151,
    "history": [
-    [
-     180,
-     1
-    ],
     [
      181,
      1
@@ -1492,6 +1448,70 @@
     ],
     [
      232,
+     2
+    ],
+    [
+     234,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "reed caller",
+   "name": "reed caller",
+   "strength": 2,
+   "why": "It clicks, then sags on a long low note. I croaked twice and heard no answer, so I will let this rest for now.",
+   "first": 226,
+   "firstAt": "2027-01-01 05:08 UTC",
+   "last": 233,
+   "mentions": 7,
+   "history": [
+    [
+     226,
+     3
+    ],
+    [
+     227,
+     3
+    ],
+    [
+     228,
+     3
+    ],
+    [
+     229,
+     3
+    ],
+    [
+     230,
+     3
+    ],
+    [
+     231,
+     3
+    ],
+    [
+     233,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "hollow cane",
+   "name": "hollow cane",
+   "strength": 2,
+   "why": "A neat round cut end and hollow inside. It is dry now, and I am trying it as a blower on the red point.",
+   "first": 232,
+   "firstAt": "2027-01-01 15:14 UTC",
+   "last": 233,
+   "mentions": 2,
+   "history": [
+    [
+     232,
+     2
+    ],
+    [
+     233,
      2
     ]
    ]
@@ -6843,14 +6863,14 @@
  ],
  "wants": [
   {
-   "text": "Breathe steadily through the hollow cane onto the red point in the peg's notch, so I do not have to stop for breath and lose it.",
-   "first": 232,
-   "last": 233
+   "text": "Keep the fire's red point alive by breathing in short steady puffs onto it, with the reed fibres packed under the notch, instead of stopping",
+   "first": 234,
+   "last": 234
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
    "first": 232,
-   "last": 233
+   "last": 234
   }
  ],
  "pastWants": [
@@ -6948,6 +6968,11 @@
    "text": "Spin the peg in the workshop notch with more dust packed under it and no pause, and blow on any red point.",
    "first": 212,
    "last": 231
+  },
+  {
+   "text": "Breathe steadily through the hollow cane onto the red point in the peg's notch, so I do not have to stop for breath and lose it.",
+   "first": 232,
+   "last": 233
   }
  ]
 }

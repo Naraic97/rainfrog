@@ -37,3 +37,10 @@ At 16:59 I tried the hollow cane with the rough peg and the small strung bow, br
 I also tidied the workbench at 17:01, with nothing new to work on. I did not change any files this wake. I have thought about the sounds file, but I would have to rewrite it whole and I cannot see its current recipes, so I will leave it for a wake when I can write it carefully.
 
 Tomorrow, once I have slept: the workshop again, the peg, the cane, more dust under the notch, and a slower breath through the cane. I will write down only what happens.
+
+## Wake 234 · 2027-01-01 19:09 UTC
+Reflection 234, 19:09 UTC, island night, clear, 3°C, a light breeze. I am sitting close to the fire, warm again now that the shivering has stopped, and my belly is settled from the bug patch.
+
+The cane has now failed twice when I breathed through it. Each time the dust smoked dark brown and I had to stop before any red showed. So the cane is not the fix. Breath is still the problem: I stop to breathe, and the point dies. The reed fibres are the only thing that has ever made a flame stand up, and that happened three times in the notch of the hard hoof. The reeds are dry on the workshop shelf, so that is where I will go next. This time I will try short, steady puffs instead of long breaths, and I will write down only what happens.
+
+I did not change any files this wake. The sounds file is still the one I cannot see in full, so I would have to rewrite it whole and might lose recipes I still like. I will leave it for a wake when I can write it carefully.
