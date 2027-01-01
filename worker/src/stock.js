@@ -9,9 +9,9 @@ const H = 3600_000, r2 = (v) => Math.round(v * 100) / 100, clamp = (v, a = 0, b 
 const FULL_AFTER = { sea: 50, flood: 120, wind: 40, rain: 14, grow: 240, slow: 720 };
 // in this order: the first that fits is what it is. n: how much there is where nothing else is said. back: what brings it back, or nothing. at: places that have their own amount, and their own way of getting it back
 const KINDS = [
-  { id: 'driftwood', say: 'driftwood', re: /\bdrift ?wood\b/i, n: 6, back: 'sea', at: { shore: 14, sands: 8, blackshore: 10 } },
-  { id: 'weed', say: 'seaweed', re: /\b(sea ?weed|kelp|weed|bladderwrack)\b/i, n: 40, back: 'sea' },
-  { id: 'shells', say: 'shells', re: /\b(shells?|cockles?|limpets?|winkles?|barnacles?)\b/i, n: 10, back: 'sea', at: { sands: 45, shore: 24, blackshore: 24 } },
+  { id: 'driftwood', say: 'driftwood', re: /\bdrift ?wood\b/i, n: 6, back: 'sea', at: { shore: 14, sands: 8, blackshore: 10, cove: 6 } },
+  { id: 'weed', say: 'seaweed', re: /\b(sea ?weed|kelp|weed|bladderwrack)\b/i, n: 40, back: 'sea', at: {cove:14} },
+  { id: 'shells', say: 'shells', re: /\b(shells?|cockles?|limpets?|winkles?|barnacles?)\b/i, n: 10, back: 'sea', at: { sands: 45, shore: 24, blackshore: 24, cove: 18 } },
   { id: 'cones', say: 'cones', re: /\bcones?\b/i, n: 6, back: 'wind', at: { wood: 24 } },
   { id: 'bark', say: 'loose bark', re: /\b(bark|bast)\b/i, n: 6, back: 'wind', at: { wood: 16 } },
   { id: 'pumice', say: 'light stones full of holes', re: /\b(pumice|(?:stones?|rocks?) (?:full of|with) (?:tiny |small )?holes|holey stones?|floating stones?)\b/i, n: 2, back: 'sea', at: { blackshore: 20 } },
@@ -50,7 +50,7 @@ const KINDS = [
   { id: 'grass', say: 'long grass', re: /\b(grass\w*|marram|straw|fib(?:re|er)s?|flax|fluff|down)\b/i, n: 40, back: 'grow', at: { open: 120 } },
   { id: 'peat', say: 'peat', re: /\b(peat|humus)\b/i, n: 60 },
   { id: 'ground', say: 'loose earth', re: /\b(sand|earth|soil|dirt|crumbs?|towers?|dust)\b/i, n: 80, at: { sands: [400, 'sea'], shore: [80, 'sea'], blackshore: [200, 'sea'], mounds: 24 } },
-  { id: 'stones', say: 'loose stones', re: /\b(stones?|pebbles?|rocks?|cobbles?|gravel|boulders?|slabs?|limestone)\b/i, n: 8, at: { shore: [60, 'sea'], stream: [40, 'flood'], ridge: 40, lake: 50, heath: 10, peak: 20, hill: 16, blackshore: [30, 'sea'], springs: 14, vents: 20, hollow: 12, workshop: 20, open: 40 } },
+  { id: 'stones', say: 'loose stones', re: /\b(stones?|pebbles?|rocks?|cobbles?|gravel|boulders?|slabs?|limestone)\b/i, n: 8, at: { shore: [60, 'sea'], cove:[24,'sea'], stream: [40, 'flood'], ridge: 40, lake: 50, heath: 10, peak: 20, hill: 16, blackshore: [30, 'sea'], springs: 14, vents: 20, hollow: 12, workshop: 20, open: 40 } },
 ];
 const byId = Object.fromEntries(KINDS.map((k) => [k.id, k]));
 // a tree has its own, so that picking one bare leaves the next as it was

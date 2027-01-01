@@ -2,7 +2,7 @@
 // so everything that sits on the ground agrees about how high the ground is.
 // All of it is worked out on the first drawing of the island, and at the end of the file it is laid out where it is now (widen.js).
 // `drawn` has the same things as they are on that drawing, for whatever is placed on it by dice. (The land over the water is the same on both.)
-import { narrow, moved, inland, K, STREAM_COURSE as COURSE, STREAM_MOUTH, BROOK_COURSES, MARSH_ROUND, LAKE, lakeOut } from './widen.js?v=20261221zzzzzzzzzzzzt';
+import { narrow, moved, inland, K, STREAM_COURSE as COURSE, STREAM_MOUTH, BROOK_COURSES, MARSH_ROUND, LAKE, lakeOut, COVE_POOLS } from './widen.js?v=20261221zzzzzzzzzzzzt';
 import { DRAWN as PLACES, PLACES as NOW, CAFE_DRAWN as CAFE, ISLE, tideAt, PEAK, PEAK_WAY, SHELTERS } from './life.js?v=20261221zzzzzzzzzzzzt';
 
 const POND = { x: 9.2, z: -8.6, r: 3.3 }; // the middle and the radius of the water
@@ -112,7 +112,7 @@ function landAt(x, z, now) {
   // the island goes down softly into the sea
   const r = now ? now.r : Math.hypot(x, z); if (now) h = now.west(h);
   h = h * (1 - smooth(21, 24.4, r) * 0.9) - 0.75 * smooth(22.8, 25, r);
-  return h;
+  return now ? now.coast(h) : h;
 }
 
 // ---------- the stream ----------
@@ -150,7 +150,7 @@ export const openIsle = (x, z) => { const h = isleHeight(x, z), clear = (p, r) =
 // ---------- out west ----------
 // The land that was not on the first drawing: an open heath behind the high ridge, and below it a lake with a brook running in from the high ground and another running out to the sea.
 // All of this is in the measure of the island as it is.
-export { LAKE, lakeOut };
+export { LAKE, lakeOut, COVE_POOLS };
 export const ISLET = { x: -34.6, z: 14.9, r: 1.35 }, HEATH = { x: NOW.heath.x, z: NOW.heath.z, r: 5.6 };
 // how far it is from a spot to the edge of the lake, more or less: under 0 is in the water. The edge has small bays in it
 // the leaning stone on the heath, with a dry hollow under it, and the old alder at the lake with its roots standing over the bank
@@ -215,14 +215,15 @@ export const drawn = { POND, KNOLL, SANDS, ROCKS, ROCK_POOLS, STREAM: drawnStrea
 // The coast. In the east it runs as it was drawn. From there it swings out, and all the rest of it is round about the new middle, a little uneven as coasts are
 const coastR = (x, z, old) => { const a = Math.atan2(z, x), k = smooth(0.6, 1.05, Math.abs(a)); return k <= 0 ? old : old * (1 - k) + k * (24 - inland(x, z) / K + 0.3 * Math.sin(a * 5 + 1) + 0.16 * Math.sin(a * 11 + 0.5)); };
 export const coastOut = (x, z) => { const p = narrow(x, z), r = Math.hypot(p.x, p.z); return x > 45 ? r : coastR(x, z, r); };
-const back = (f) => (x, z) => { if (x > 45) return f(x, z); const p = narrow(x, z); return f(p.x, p.z, { r: coastR(x, z, Math.hypot(p.x, p.z)), west: (h) => west(x, z, h) }); };
+const coveGround=(x,z,h)=>{for(const p of COVE_POOLS){const d=Math.hypot(x-p.x,z-p.z);if(d>p.r+0.5)continue;const bowl=p.y-0.24*(1-smooth(0,p.r,d))+0.14*smooth(p.r*0.75,p.r+0.14,d);const k=1-smooth(p.r+0.13,p.r+0.5,d);h=h*(1-k)+bowl*k;}return h;};
+const back = (f) => (x, z) => { if (x > 45) return f(x, z); const p = narrow(x, z); return f(p.x, p.z, { r: coastR(x, z, Math.hypot(p.x, p.z)), west: (h) => west(x, z, h), coast: (h)=>coveGround(x,z,h) }); };
 const pondNow = moved(POND), streamNow = longStream.map(moved), builtNow = built(NOW, out);
 export { pondNow as POND, streamNow as STREAM };
 const knollNow = moved(KNOLL), sandsNow = moved(SANDS), rocksNow = moved(ROCKS), rockPoolsNow = ROCK_POOLS.map(moved), marshPoolsNow = MARSH_POOLS.map(moved);
 export { knollNow as KNOLL, sandsNow as SANDS, rocksNow as ROCKS, rockPoolsNow as ROCK_POOLS, marshPoolsNow as MARSH_POOLS };
 const [bareNow, heightNow, underNow, rockNow, sandyNow, plainNow] = [bareHeight, heightAt, underRock, rockAt, sandy, plainHeight].map(back);
 export { bareNow as bareHeight, heightNow as heightAt, underNow as underRock, rockNow as rockAt, sandyNow as sandy, plainNow as plainHeight, inWaterNow as inWater };
-const inWaterNow = (x, z) => (Math.hypot(x - pondNow.x, z - pondNow.z) < pondNow.r - 0.35 && heightNow(x, z) < WATER_Y + 0.05) || (lakeOut(x, z) < -0.3 && heightNow(x, z) < LAKE.y + 0.05);
+const inWaterNow = (x, z) => (Math.hypot(x - pondNow.x, z - pondNow.z) < pondNow.r - 0.35 && heightNow(x, z) < WATER_Y + 0.05) || (lakeOut(x, z) < -0.3 && heightNow(x, z) < LAKE.y + 0.05) || COVE_POOLS.some(p=>Math.hypot(x-p.x,z-p.z)<p.r && heightNow(x,z)<p.y);
 // how far off something is, in the measure of the island as it is
 export { streamNowAt as streamAt };
 const streamNowAt = (x, z) => streamAt(x, z, streamNow);

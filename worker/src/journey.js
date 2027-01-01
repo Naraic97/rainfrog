@@ -60,6 +60,7 @@ const USE = {
 };
 // What lies in each place, in a few words, and which paths it would serve
 const HAS = {
+  cove: ['rounded shingle', 'pale shells', 'driftwood', 'seaweed', 'rock pools'],
   peak: ['a view of the whole island, on a clear day', 'snow in the cold months', 'a dry place under a jutting rock'],
   heath: ['heather, dry and springy', 'small dark berries', 'peat', 'a dry hollow under a leaning stone'], lake: ['sweet water', 'round stones', 'clay', 'reeds', 'small silver fish', 'grubs that live in tubes of sand', 'a dry place among old roots'],
   sands: ['fine pale sand', 'cockles', 'shells', 'sea water', 'seaweed', 'stiff grass', 'a rock pool, when the sea is out', 'whatever the sea brings in'], shore: ['flint', 'sea water', 'shells', 'driftwood', 'seaweed', 'stone full of old shells'], wood: ['resin', 'loose bark', 'dead leaves', 'pine cones', 'fallen branches', 'mushrooms', 'beetles in the leaves'], marsh: ['mud', 'soft grey clay', 'tall reeds', 'peat', 'moss'], stream: ['round hard stones', 'clay', 'easy earth to dig', 'cress', 'heavy black sand', 'a brown flint now and then'], ridge: ['flint', 'chalk', 'red earth', 'slate', 'quartz', 'heavy yellow cubes that spark'],

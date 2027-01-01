@@ -1,8 +1,8 @@
 // The Journey tab: what he is at now, his paths and his story, all in one place. It draws what the always-on part has worked out and adds nothing of its own.
 // The frog cannot change this file.
-import { K } from './widen.js?v=20261221zzzzzzzzzzzzt';
+import { K, shoreRadius, COVE, COVE_POOLS, covePoint } from './widen.js?v=20261221zzzzzzzzzzzzt';
 import { PLACES, applyNames, LAND, farOut } from './life.js?v=20261221zzzzzzzzzzzzt';
-import { HEATH, LAKE, ISLET, BROOKS, PEAK } from './terrain.js?v=20261221zzzzzzzzzzzzt';
+import { HEATH, LAKE, ISLET, BROOKS, PEAK, PEAK_WAY } from './terrain.js?v=20261221zzzzzzzzzzzzt';
 import { planWords } from './planwords.js?v=20261221zzzzzzzzzzzzt';
 import { aim, ofHim, planned, hisNames } from './matter.js?v=20261221zzzzzzzzzzzzt';
 const CSS = `
@@ -38,16 +38,18 @@ const SHAPE = {
   cafe: [['path', { d: 'M-2.5-.6L0-2.4L2.5-.6Z', fill: '#b5483a' }], ['rect', { x: -2, y: -0.6, width: 4, height: 1.9, fill: '#efe6d2' }]], pond: [['ellipse', { rx: 3, ry: 2.6, fill: '#5f97a3' }]], puddle: [['ellipse', { rx: 1.6, ry: 1, fill: '#6ea3ac' }]], hill: [['path', { d: 'M-2.4 .9C-1.8-2 1.8-2 2.4 .9Z', fill: '#6f905d' }]], shrine: [['path', { d: 'M-1 .9L0-1.3L1 .9Z', fill: '#e2decf' }]], berrybush: [['circle', { r: 1.2, fill: '#4f7446' }], ['circle', { cx: -0.4, cy: -0.3, r: 0.25, fill: '#a8324a' }], ['circle', { cx: 0.4, cy: 0.3, r: 0.25, fill: '#a8324a' }]],
 };
 // what the ground is there, once he has been
-const line = (L) => L.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.z.toFixed(1)}`).join(''), GROUND = { peak: [[10.4, '#8b8d85'], [7.4, '#9fa19b'], [4.4, '#b9bcb8'], [2, '#eef1f2']].map(([r, fill]) => ['circle', { cx: PEAK.x, cy: PEAK.z, r, fill }]), heath: [['ellipse', { cx: HEATH.x, cy: HEATH.z, rx: 5.6, ry: 7.4, fill: '#9a8199' }]], lake: [...BROOKS.map((b) => ['path', { d: line(b), fill: 'none', stroke: '#5f97a3', 'stroke-width': 0.8 }]), ['ellipse', { cx: LAKE.x, cy: LAKE.z, rx: LAKE.rx, ry: LAKE.rz, fill: '#5f97a3' }], ['circle', { cx: ISLET.x, cy: ISLET.z, r: ISLET.r, fill: '#7f9f6d' }]] };
-export function map(L, all = null) {
-  const s = svg('svg', { viewBox: '-40.8 -35.8 72 72', role: 'img', 'aria-label': 'A map of the island, with where he is', 'font-family': 'Georgia, serif', 'font-size': 1.95 }), sim = (L && L.sim) || {}; applyNames(sim);
-  s.append(svg('ellipse', { cx: LAND.x + 0.3, cy: LAND.z + 1.2, rx: LAND.r + 0.4, ry: LAND.r + 0.2, fill: '#182820' }), svg('circle', { cx: LAND.x, cy: LAND.z, r: LAND.r, fill: all ? '#7f9f6d' : '#55705c' }));
+const line = (L) => L.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.z.toFixed(1)}`).join(''), GROUND = { cove: [['path',{d:line(Array.from({length:30},(_,i)=>covePoint(COVE.angle-COVE.half+i*COVE.half*2/29,1.2))),fill:'none',stroke:'#d3c29c','stroke-width':2.4}],...COVE_POOLS.map(p=>['circle',{cx:p.x,cy:p.z,r:p.r,fill:'#5f97a3'}])], peak: [...[[10.4, '#8b8d85'], [7.4, '#9fa19b'], [4.4, '#b9bcb8'], [2, '#eef1f2']].map(([r, fill]) => ['circle', { cx: PEAK.x, cy: PEAK.z, r, fill }]), ['path',{d:line(PEAK_WAY),fill:'none',stroke:'#dac6aa','stroke-width':0.5,'stroke-linecap':'round'}]], heath: [['ellipse', { cx: HEATH.x, cy: HEATH.z, rx: 5.6, ry: 7.4, fill: '#9a8199' }]], lake: [...BROOKS.map((b) => ['path', { d: line(b), fill: 'none', stroke: '#5f97a3', 'stroke-width': 0.8 }]), ['ellipse', { cx: LAKE.x, cy: LAKE.z, rx: LAKE.rx, ry: LAKE.rz, fill: '#5f97a3' }], ['circle', { cx: ISLET.x, cy: ISLET.z, r: ISLET.r, fill: '#7f9f6d' }]] };
+export const MAP_BOUNDS={x:LAND.x-LAND.r-3,z:LAND.z-LAND.r-3,w:LAND.r*2+6};
+const coastOutline=line(Array.from({length:241},(_,i)=>covePoint(i*Math.PI*2/240,0)))+'Z';
+export function map(L, all = null, visitor = false) {
+  const s = svg('svg', { viewBox: `${MAP_BOUNDS.x} ${MAP_BOUNDS.z} ${MAP_BOUNDS.w} ${MAP_BOUNDS.w}`, role: 'img', 'aria-label': 'A map of the island, with where he is', 'font-family': 'Georgia, serif', 'font-size': 1.95 }), sim = (L && L.sim) || {}; applyNames(sim);
+  s.append(svg('path', {d:coastOutline,transform:'translate(.3 1.2)',fill:'#182820'}),svg('path',{d:coastOutline,fill:all||visitor?'#7f9f6d':'#55705c'}));
   // the ground he has walked is light, and what he has not come to yet stays dark
-  const cut = svg('clipPath', { id: 'jland' }), walked = svg('g', { 'clip-path': 'url(#jland)' }); cut.append(svg('circle', { cx: LAND.x, cy: LAND.z, r: LAND.r })); s.append(cut, walked);
-  if (!all) { walked.append(svg('circle', { r: 23.4 * K, fill: '#7f9f6d' })); for (const k of Object.keys(sim.trod || {})) { const [x, z] = k.split(',').map((v) => Number(v) * 8 + 4); if (farOut({ x, z })) walked.append(svg('circle', { cx: x, cy: z, r: 6.4, fill: '#7f9f6d' })); } for (const id of sim.found || []) if (PLACES[id] && PLACES[id].west) walked.append(svg('circle', { cx: PLACES[id].x, cy: PLACES[id].z, r: 9, fill: '#7f9f6d' })); }
-  for (const [id, ground] of Object.entries(GROUND)) if ((sim.found || []).includes(id)) for (const [t, o] of ground) walked.append(svg(t, o));
+  const cut = svg('clipPath', { id: 'jland' }), walked = svg('g', { 'clip-path': 'url(#jland)' }); cut.append(svg('path',{d:coastOutline})); s.append(cut, walked);
+  if (!all && !visitor) { walked.append(svg('circle', { r: 23.4 * K, fill: '#7f9f6d' })); for (const k of Object.keys(sim.trod || {})) { const [x, z] = k.split(',').map((v) => Number(v) * 8 + 4); if (farOut({ x, z })) walked.append(svg('circle', { cx: x, cy: z, r: 6.4, fill: '#7f9f6d' })); } for (const id of sim.found || []) if (PLACES[id] && PLACES[id].west) walked.append(svg('circle', { cx: PLACES[id].x, cy: PLACES[id].z, r: 9, fill: '#7f9f6d' })); }
+  for (const [id, ground] of Object.entries(GROUND)) if (visitor || (sim.found || []).includes(id)) for (const [t, o] of ground) walked.append(svg(t, o));
   s.append(svg('circle', { r: 14.4 * K, fill: '#a3c08d' }));
-  const seen = [...Object.keys(SHAPE).filter((id) => !PLACES[id].wild), ...(sim.found || [])].filter((id) => PLACES[id] && !PLACES[id].isle && !PLACES[id].thing), drop = { pond: 0.6, burrow: 2.6, cafe: -3, workshop: 3.4, puddle: 2.8, stream: -2.2 }, side = { puddle: -1.4, berrybush: 1.6, stream: -3.5 }, words = [];
+  const seen = [...Object.keys(SHAPE).filter((id) => !PLACES[id].wild), ...new Set([...(sim.found || []),...(visitor?['peak','cove']:[])])].filter((id) => PLACES[id] && !PLACES[id].isle && !PLACES[id].thing), drop = { pond: 0.6, burrow: 2.6, cafe: -3, workshop: 3.4, puddle: 2.8, stream: -2.2 }, side = { puddle: -1.4, berrybush: 1.6, stream: -3.5 }, words = [];
   for (const id of seen) { const q = PLACES[id], g = svg('g', { transform: `translate(${q.x} ${q.z})` }); for (const [t, o] of SHAPE[id] || [['circle', { r: 0.6, fill: '#e2decf' }]]) g.append(svg(t, o)); words.push(svg('text', { x: q.x + (side[id] || 0), y: q.z + (drop[id] === undefined ? 3 : drop[id]), 'text-anchor': 'middle', fill: '#16211a' }, (sim.names || {})[id] || q.name.replace(/^the (?:internet |offering |pond )?/, ''))); s.append(g); }
   if (all) { s.append(...words); return s; }
   const me = svg('g', { id: 'jme' }); for (const [t, o] of [['circle', { r: 2.4, fill: 'none', stroke: '#fff6dc', 'stroke-width': 0.32 }], ['ellipse', { rx: 1.5, ry: 1.25, fill: '#b98a55' }], ['ellipse', { cy: 0.45, rx: 1, ry: 0.7, fill: '#ead2a6' }], ['circle', { cx: -0.55, cy: -0.8, r: 0.34, fill: '#1c1712' }], ['circle', { cx: 0.55, cy: -0.8, r: 0.34, fill: '#1c1712' }]]) me.append(svg(t, o));

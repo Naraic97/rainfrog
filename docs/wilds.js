@@ -7,7 +7,7 @@ import { windy } from './breeze.js?v=20261221zzzzzzzzzzzzt';
 import { wildDice, windfallSource } from './trees.js?v=branch31';
 import { PLACES as NOW, DRAWN } from './life.js?v=20261221zzzzzzzzzzzzt';
 import { waterDisc, waterMaterial, setTide } from './water.js?v=20261221zzzzzzzzzzzzt';
-import { wide, narrow, moved, K, LAND, inland } from './widen.js?v=20261221zzzzzzzzzzzzt';
+import { wide, narrow, moved, K, LAND, inland, shoreRadius } from './widen.js?v=20261221zzzzzzzzzzzzt';
 import { drawn, heightAt as groundAt, SEA_Y, seaAt, coastOut, PEAK, peakWay } from './terrain.js?v=20261221zzzzzzzzzzzzt';
 import { makeWest, westTint } from './west.js?v=20261221zzzzzzzzzzzzt';
 import { layStones } from './stance.js?v=20261221zzzzzzzzzzzzt';
@@ -261,7 +261,7 @@ export function makeWilds(THREE, scene, sky) {
   const sea = new THREE.Mesh(waterDisc(THREE, LAND.x, LAND.z, SEA_Y, LAND.r - 6, 100 * K, bed, 240, 90), seaM); sea.position.set(LAND.x, SEA_Y, LAND.z); scene.add(sea);
   // slow lines of foam that come in and fade at the edge
   const foam = [0, 1, 2].map((k) => {
-    const n = 160, pos = [], idx = []; for (let i = 0; i <= n; i++) { const a = (i / n) * 6.2832, w = 0.12 * Math.sin(a * 9 + k * 2) + 0.09 * Math.sin(a * 23 + k); for (const o of [0, 0.1 + 0.06 * Math.sin(a * 31 + k * 3)]) pos.push(Math.cos(a) * (1 + (w + o) / 24.6), 0, Math.sin(a) * (1 + (w + o) / 24.6)); if (i < n) { const j = i * 2; idx.push(j, j + 1, j + 2, j + 1, j + 3, j + 2); } }
+    const n = 160, pos = [], idx = []; for (let i = 0; i <= n; i++) { const a = (i / n) * 6.2832, w = 0.12 * Math.sin(a * 9 + k * 2) + 0.09 * Math.sin(a * 23 + k); for (const o of [0, 0.1 + 0.06 * Math.sin(a * 31 + k * 3)]) pos.push(Math.cos(a) * (shoreRadius(a)/LAND.r + (w + o) / 24.6), 0, Math.sin(a) * (shoreRadius(a)/LAND.r + (w + o) / 24.6)); if (i < n) { const j = i * 2; idx.push(j, j + 1, j + 2, j + 1, j + 3, j + 2); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
     const f = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); f.position.set(LAND.x, SEA_Y + 0.02, LAND.z); scene.add(f); return f;
   });

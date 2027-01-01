@@ -4,14 +4,14 @@ import { nearestLast, thins } from './thinned.js?v=20261221zzzzzzzzzzzzt';
 import { windy } from './breeze.js?v=20261221zzzzzzzzzzzzt';
 import { PLACES } from './life.js?v=20261221zzzzzzzzzzzzt';
 import { waterMaterial, withDepth } from './water.js?v=20261221zzzzzzzzzzzzt';
-import { inland, narrow } from './widen.js?v=20261221zzzzzzzzzzzzt';
+import { inland, narrow, COVE, COVE_POOLS, covePoint } from './widen.js?v=20261221zzzzzzzzzzzzt';
 import { mountainSurface, drapedRill } from './grounddetail.js?v=peakdetail1';
 import { strip, runs } from './stream.js?v=20261221zzzzzzzzzzzzt';
 import { foliage } from './handmade.js?v=20261221zzzzzzzzzzzzt';
 import { leafOn } from './leaves.js?v=20261221zzzzzzzzzzzzt';
 import { makePeak, onPeak } from './peak.js?v=20261221zzzzzzzzzzzzt';
 import { TREES, pathHere } from './trees.js?v=20261221zzzzzzzzzzzzt';
-import { heightAt, streamAt, lakeOut, brookAt, BROOKS, RILLS, FALLS, SINK, LAKE, ISLET, HEATH, LEANER, ALDER } from './terrain.js?v=20261221zzzzzzzzzzzzt';
+import { heightAt, streamAt, lakeOut, brookAt, BROOKS, RILLS, FALLS, SINK, LAKE, ISLET, HEATH, LEANER, ALDER, seaAt } from './terrain.js?v=20261221zzzzzzzzzzzzt';
 const near = (x, z, p) => Math.hypot(x - p.x, z - p.z), ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // the thin sandy ways over the heath: they come up from under the ridge, meet by the leaning stone and go on toward the sea and down to the brook
 const WAYS = [[[-26.8, -4.4], [-31.4, -5], [HEATH.x, HEATH.z], [-38.7, -7.2], [-39.9, -10]], [[HEATH.x, HEATH.z], [-37.3, -1.6], [-35.5, 0.8], [-35.2, 3.6]], [[-38.7, -7.2], [-35.9, -9.4], [-33.1, -11]]];
@@ -22,6 +22,8 @@ export function westTint(c, x, z) {
   if (x > -16) return; const mix = (r, g, b, k) => { c.r += (r - c.r) * k; c.g += (g - c.g) * k; c.b += (b - c.b) * k; }, spot = 0.25 * (Math.sin(x * 3.1 + z * 1.7) + Math.sin(x * 1.3 - z * 2.9));
   const k = heathy(x, z); if (k > 0) { mix(0.98, 0.74, 0.86, 0.72 * k); mix(1.5, 1.16, 1.12, 0.85 * k * (1 - ease(0.22, 0.62, heathWay(x, z)))); }
   const o = lakeOut(x, z); if (o < 2.4) { mix(1.12, 0.98, 0.92, 0.8 * (1 - ease(0.2, 1.5, o + spot * 0.5))); if (o < 0) mix(0.8, 0.86, 0.84, 0.7 * ease(0, -2, o)); if (near(x, z, ISLET) < ISLET.r) mix(0.94, 1.02, 0.84, 0.8); }
+  const cove = Math.abs(Math.atan2(Math.sin(Math.atan2(z+1,x+9)-COVE.angle),Math.cos(Math.atan2(z+1,x+9)-COVE.angle))), shore=inland(x,z);
+  if(cove<COVE.half && shore<3.2 && shore>-0.4)mix(1.32,1.23,1.04,(1-ease(2.2,3.2,shore))*(1-ease(COVE.half*.7,COVE.half,cove)));
   const b = brookAt(x, z).d; if (b < 1.4) mix(b < 0.55 ? 0.92 : 0.8, b < 0.55 ? 0.8 : 0.9, b < 0.55 ? 0.8 : 0.62, 0.8 * Math.min(1, (1.4 - b) / 0.8));
 }
 
@@ -112,8 +114,23 @@ export function makeWest(THREE, { scene, sky, batch, std, lies, mark, standing, 
     if(coast>1.5&&sr()<0.3)shoreScrub.push(at(x,z,{sx:1.5+sr()*1.8,sy:0.45+sr()*0.55,sz:1.2+sr()*1.5,ry:sr()*6,c:[0x63784a,0x83915d,0x8a8a65][Math.floor(sr()*3)]}));
     if(sr()<0.21){const k=0.15+sr()*0.24;shoreStones.push(at(x,z,{y:h-0.015,sx:k,sy:k*0.65,sz:k*1.4,ry:sr()*6,c:greys[Math.floor(sr()*greys.length)]}));}
   }
+  // A crescent of rounded shingle, with different piles of stranded material.
+  const cp=()=>{const a=COVE.angle+(sr()-0.5)*COVE.half*1.8;const q=covePoint(a,0.6+sr()*2.2);
+    return COVE_POOLS.some(p=>near(q.x,q.z,p)<p.r+0.25)||heightAt(q.x,q.z)<-0.32||onPeak(q.x,q.z)?null:q;};
+  const coveThings=(n,fn)=>some(n,1500,()=>{const q=cp();return q&&at(q.x,q.z,fn());});
+  const gravel=coveThings(360,()=>{const k=.45+sr()*.9;return {sx:k,sy:k*.48,sz:k*(.7+sr()),ry:sr()*6,c:greys[Math.floor(sr()*greys.length)]};});
+  batch(peb,std(0xffffff),gravel,true);
+  const things=(n,kind,id,geo,fn,h,r)=>{const list=nearestLast('cove',coveThings(n,fn));thins(batch(geo,std(0xffffff),list,true),'cove',kind,1,lies(id,'cove',h,r,list,1,false,true));};
+  things(24,'stones','shingle',peb,()=>({sx:1.2+sr(),sy:.8,sz:1.4,ry:sr()*6,c:pick(greys)}),.06,.15);
+  things(18,'shells','shells',new THREE.SphereGeometry(.065,10,6),()=>({sx:1.2,sy:.36,sz:.85,ry:sr()*6,c:pick([0xf2e7d2,0xd8bf9f,0xf8f1df])}),.04,.1);
+  const twig=new THREE.CylinderGeometry(.035,.058,.62,7);twig.rotateZ(Math.PI/2);
+  things(6,'driftwood','driftwood',twig,()=>({sx:1+sr()*.8,sy:.85,sz:.8,ry:sr()*6,c:pick([0xa29380,0xb9ab92,0xc7bca6])}),.05,.23);
+  const weed=new THREE.SphereGeometry(.15,8,5);
+  things(14,'weed','seaweed',weed,()=>({sx:.8+sr(),sy:.13,sz:1.9,ry:sr()*6,c:pick([0x565330,0x59603b,0x3f5133])}),.04,.17);
+  const tidePools=COVE_POOLS.map(p=>{const g=withDepth(THREE,new THREE.CircleGeometry(p.r+.1,36).rotateX(-Math.PI/2),p.x,p.z,p.y,heightAt);
+    const f=new THREE.Mesh(g,waterMaterial(THREE,{sky,shallow:0x9cc2b2,deep:0x547d75,clear:.32,wave:.025,foam:0}));f.position.set(p.x,p.y,p.z);scene.add(f);return {f,p};});
   const coastal=batch(grassG,windy(std(0xffffff,{side:THREE.DoubleSide}),{hang:0.8}),shoreGrass,true);if(coastal)coastal.userData.grass=true;
   batch(cushion,windy(std(0xffffff),{flutter:0.012}),shoreScrub,true);
   batch(stoneG,std(0xffffff,{vertexColors:true}),shoreStones,true);
-  return { solids, update(t, now) { tex.offset.y = (t * 0.5) % 1; const on = leafOn('hazel', now); for (let i = 0; i < leaves.length; i++) { leaves[i].visible = on > (i + 0.5) / leaves.length; } } };
+  return { solids, update(t, now) { for(const {f,p} of tidePools)f.visible=seaAt(now)<p.y-.01; tex.offset.y = (t * 0.5) % 1; const on = leafOn('hazel', now); for (let i = 0; i < leaves.length; i++) { leaves[i].visible = on > (i + 0.5) / leaves.length; } } };
 }
