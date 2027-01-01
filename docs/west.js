@@ -2,10 +2,10 @@
 // and the marsh. Plain scenery from fixed seeds, given as it lies now (terrain.js has the shape of the ground). The frog cannot change this file.
 import { nearestLast, thins } from './thinned.js?v=20261221zzzzzzzzzzzzt';
 import { windy } from './breeze.js?v=20261221zzzzzzzzzzzzt';
-import { PLACES } from './life.js?v=20261221zzzzzzzzzzzzt';
+import { PLACES, LAND } from './life.js?v=20261221zzzzzzzzzzzzt';
 import { waterMaterial, withDepth } from './water.js?v=20261221zzzzzzzzzzzzt';
-import { inland, narrow } from './widen.js?v=20261221zzzzzzzzzzzzt';
-import { mountainSurface, drapedRill, coastalShingle } from './grounddetail.js?v=peakdetail1';
+import { inland, narrow, coastInset, NORTH_COVES } from './widen.js?v=20261221zzzzzzzzzzzzt';
+import { mountainSurface, drapedRill, coastalShingle, coveHabitat } from './grounddetail.js?v=peakdetail1';
 import { strip, runs } from './stream.js?v=20261221zzzzzzzzzzzzt';
 import { foliage } from './handmade.js?v=20261221zzzzzzzzzzzzt';
 import { leafOn } from './leaves.js?v=20261221zzzzzzzzzzzzt';
@@ -121,8 +121,8 @@ export function makeWest(THREE, { scene, sky, batch, std, lies, mark, standing, 
     if(!clearCoast(x,z))continue;
     const slope=Math.max(...[[.25,0],[-.25,0],[0,.25],[0,-.25]].map(([a,b])=>Math.abs(h-heightAt(x+a,z+b))));
     if(slope>.29)continue;
-    const shingle=coastalShingle(x,z),patch=.5+.5*Math.sin(x*.75+z*.45)*Math.sin(z*.8);
-    if(sr()<Math.min(.94,.24+shingle*.68+patch*.12)){
+    const shingle=coastalShingle(x,z),habitat=coveHabitat(x,z),patch=.5+.5*Math.sin(x*.75+z*.45)*Math.sin(z*.8);
+    if(sr()<Math.min(.94,.24+shingle*.68+patch*.12)*(1-.78*habitat.sand)){
       const count=shingle>.55?3:1;
       for(let k=0;k<count;k++){
         const px=x+(sr()-.5)*.58,pz=z+(sr()-.5)*.58;if(!clearCoast(px,pz))continue;
@@ -130,11 +130,24 @@ export function makeWest(THREE, { scene, sky, batch, std, lies, mark, standing, 
         shoreStones.push(at(px,pz,{sx:size*(1+sr()*.4),sy:size*(.35+sr()*.28),sz:size*(.8+sr()*.8),ry:sr()*6,c:[0x8e8c84,0xa4a193,0xb3aa94,0x777a77,0x92988b][Math.floor(sr()*5)]}));
       }
     }
-    if(h<-.13||coast<1.25||sr()>(.30+.49*patch)*(1-.78*shingle))continue;
+    if(h<-.13||coast<1.25||sr()>(.30+.49*patch)*(1-.78*shingle)*(1-.65*habitat.sand))continue;
     const size=.7+sr()*.85,c=[0x81945c,0xa0a771,0x728651,0xb6ad76][Math.floor(sr()*4)];
     shoreGrass.push(at(x,z,{sx:size,sy:.55+sr()*.7,sz:size,ry:sr()*6,c}));
     if(coast>1.8&&h>-.06&&sr()<.32*(1-shingle))shoreScrub.push(at(x,z,{sx:1.5+sr()*1.8,sy:.55+sr()*.55,sz:1.2+sr()*1.5,ry:sr()*6,c:[0x63784a,0x83915d,0x8a8a65][Math.floor(sr()*3)]}));
   }
+  // Worn low slabs on the two arms of the rocky inlet. They sit inside the
+  // intertidal band, not on the clear sandy entrance or walking ground.
+  const cove=NORTH_COVES[0],ledges=[];
+  let rockSeed=72931;const rr=()=>{rockSeed=rockSeed*16807%2147483647;return rockSeed/2147483647;};
+  for(const side of [-1,1])for(let i=0;i<20;i++){
+    const a=cove.angle+side*(side<0?cove.left:cove.right)*(.58+rr()*.52);
+    const d=-.7+rr()*1.2,r=LAND.r-coastInset(a)-d;
+    const x=LAND.x+r*Math.cos(a),z=LAND.z+r*Math.sin(a),y=heightAt(x,z);
+    if(y>-.13||y<-.83||!dry(x,z))continue;
+    const k=.22+rr()*.48;
+    ledges.push({x,z,y:y-.015,sx:k*1.35,sy:k*.44,sz:k*.95,ry:-a+rr()*.46,c:[0x777b7b,0x858581,0x9c9890][Math.floor(rr()*3)]});
+  }
+  batch(stoneG,std(0xffffff,{vertexColors:true}),ledges,true);
   const coastal=batch(grassG,windy(std(0xffffff,{side:THREE.DoubleSide}),{hang:.8}),shoreGrass,true);if(coastal)coastal.userData.grass=true;
   batch(cushion,windy(std(0xffffff),{flutter:.012}),shoreScrub,true);
   batch(stoneG,std(0xffffff,{vertexColors:true}),shoreStones,true);

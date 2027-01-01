@@ -4,7 +4,7 @@ import { underRock as heightAt, POND } from './terrain.js?v=20261221zzzzzzzzzzzz
 import { tint as wildTint } from './wilds.js?v=20261221zzzzzzzzzzzzt';
 import { streamTint } from './stream.js?v=20261221zzzzzzzzzzzzt';
 import { peakTint } from './peak.js?v=20261221zzzzzzzzzzzzt';
-import { setGroundSurface } from './grounddetail.js?v=peakdetail1';
+import { setGroundSurface, coveTint } from './grounddetail.js?v=peakdetail1';
 import { pathHere as pathDistance } from './trees.js?v=20261221zzzzzzzzzzzzt';
 
 export function makeGround(THREE) {
@@ -40,7 +40,7 @@ export function makeGround(THREE) {
       if (slope > 0.06 && h > -0.1) { const s = Math.min(1, (slope - 0.06) / 0.16); r += (0.98 - r) * s * 0.5 - 0.05 * s; g += (0.86 - g) * s * 0.5 - 0.1 * s; b += (0.8 - b) * s * 0.55 - 0.12 * s; }
       const pd = pathDistance(x, z);
       if (pd < 0.75 && h > -0.1) { const s = Math.min(1, (0.75 - pd) / 0.35); r += (1.22 - r) * s * 0.7; g += (0.98 - g) * s * 0.7; b += (0.72 - b) * s * 0.7; }
-      { const q = { r, g, b }; peakTint(q, x, z, h, slope); ({ r, g, b } = q); }
+      { const q = { r, g, b }; peakTint(q, x, z, h, slope); coveTint(q,x,z); ({ r, g, b } = q); }
       col[i * 3] = r; col[i * 3 + 1] = g; col[i * 3 + 2] = b;
     }
     groundGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));

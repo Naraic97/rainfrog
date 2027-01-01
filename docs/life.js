@@ -4,7 +4,7 @@
 // This file is read-only for the frog (it is the rules of the world, not part of the world).
 
 import { STANDING } from './standing.js?v=20261221zzzzzzzzzzzzt';
-import { wide, narrow, K, LAND, inland, seaward, wetGround } from './widen.js?v=20261221zzzzzzzzzzzzt';
+import { wide, narrow, K, LAND, inland, seaward, wetGround, coastInset, coveCrosses, coveWet } from './widen.js?v=20261221zzzzzzzzzzzzt';
 export { LAND, inland, seaward };
 export const MIN = 60000;
 export const HOUR = 3600000;
@@ -745,7 +745,8 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const nearer = (a, b, r) => { const dx = a.x - b.x, dz = a.z - b.z, d2 = dx * dx + dz * dz, r2 = r * r; return d2 < r2 * (1 - 1e-12) || (d2 <= r2 * (1 + 1e-12) && Math.hypot(dx, dz) < r); };
 export const clampIsland = (p) => {
   const c = midOf(p), dx = p.x - c.x, dz = p.z - c.z, r = Math.hypot(dx, dz);
-  return r > c.r ? { x: c.x + (dx / r) * c.r, z: c.z + (dz / r) * c.r } : p;
+  const edge=c===LAND?c.r-coastInset(Math.atan2(dz,dx)):c.r;
+  return r > edge ? { x: c.x + (dx / r) * edge, z: c.z + (dz / r) * edge } : p;
 };
 const OVER = 'that is on the other side of the water';
 // where a step would take him, if that is a long way out and he is not out there already
@@ -1064,7 +1065,7 @@ let GROUND = null, GROUND_SLIM = null, REACH = null; // how hard each bit of it 
 const shutHere = (p) => inHome(p) || Math.hypot(p.x - HOME.x, p.z - HOME.z) < HOME_WALL || crossesCafe(p, p) || inShed(p) || LUMPS.some((c) => dist(c, p) < c.r);
 function ground() {
   if (GROUND) return GROUND; GROUND = new Uint8Array(SPAN * SPAN).fill(1);
-  for (let i = 0; i < GROUND.length; i++) { const p = spotOf(i); const lake = lakeAt(p); if (inland(p.x, p.z) < 0 || Math.hypot(p.x - WATER.x, p.z - WATER.z) < 3.6 || lake < 1) GROUND[i] = 8; if (lake < 0.8 || shutHere(p)) GROUND[i] = SHUT; if (steepAt(p)) GROUND[i] = STEEP; }
+  for (let i = 0; i < GROUND.length; i++) { const p = spotOf(i); const lake = lakeAt(p); if (inland(p.x, p.z) < 0 || coveWet(p.x,p.z) || Math.hypot(p.x - WATER.x, p.z - WATER.z) < 3.6 || lake < 1) GROUND[i] = 8; if (lake < 0.8 || shutHere(p)) GROUND[i] = SHUT; if (steepAt(p)) GROUND[i] = STEEP; }
   GROUND_SLIM = GROUND.slice(); for (const c of GROWN) mark(GROUND, c, 14); for (const c of GROWN_SLIM) mark(GROUND_SLIM, c, SHUT); return GROUND;
 }
 // Quill is not half as wide as the frog (docs/quill.js: BODY), and goes between trunks that the frog has to go round. Where he can get to on foot: all that hangs together with the open ground by the log
@@ -1095,7 +1096,7 @@ function besidePeak(a, b) {
 function amongThings(a, b, also = [], slim = false) {
   const grew = slim ? GROWN_SLIM.map((c) => { const d = dist(c, a); return d < c.r ? { ...c, r: Math.max(0, d - 0.01) } : c; }) : GROWN; // he may set out from right up against a trunk
   const made = [...MADE, ...also].filter((c) => dist(c, a) >= c.r && dist(c, b) >= c.r), all = [...made, ...grew], clear = (p, q) => allPass(all, p, q);
-  if (clear(a, b) && openWay(a, b) && besidePeak(a, b)) return [b];
+  if (clear(a, b) && openWay(a, b) && besidePeak(a, b) && !coveCrosses(a,b)) return [b];
   const g = (ground(), slim ? GROUND_SLIM : GROUND).slice(), s = cellAt(a), e = cellAt(b); for (const c of made) mark(g, c, SHUT);
   for (const w of WALLS) { const n = Math.ceil((w.h + 1) / CELL), m = cellAt(w); for (let j = -n; j <= n; j++) for (let k = -n; k <= n; k++) { const i = m + j * SPAN + k; if (i < 0 || i >= g.length) continue; const q = alongWall(w, spotOf(i)); if (Math.abs(q.u) < w.h + 0.5 && Math.abs(q.v) < 0.3) g[i] = SHUT; } }
   const D = new Float32Array(g.length).fill(Infinity), from = new Int32Array(g.length).fill(-1), done = new Uint8Array(g.length), ex = e % SPAN, ez = Math.floor(e / SPAN), F = [], I = []; // F and I: a heap, soonest there first
@@ -1114,7 +1115,7 @@ function amongThings(a, b, also = [], slim = false) {
   const line = [b]; for (let i = from[e]; i !== s && i >= 0; i = from[i]) line.unshift(spotOf(i)); line.unshift(a);
   // (only what lies near the way is looked at, and it goes on from each spot for as long as the straight line holds)
   const hard = line.map((p, n) => n > 0 && n < line.length - 1 && g[cellAt(p)] >= 8), out = [];
-  const beside = all.filter((c) => line.some((p, n) => n % 4 === 0 && nearer(c, p, c.r + 3))), sees = (p, q) => allPass(beside, p, q) && allPass(all, p, q) && openWay(p, q) && besidePeak(p, q);
+  const beside = all.filter((c) => line.some((p, n) => n % 4 === 0 && nearer(c, p, c.r + 3))), sees = (p, q) => allPass(beside, p, q) && allPass(all, p, q) && openWay(p, q) && besidePeak(p, q) && !coveCrosses(p,q);
   for (let i = 0; i < line.length - 1;) {
     let to = i + 1; for (let k = i + 2, miss = 0; k < line.length && miss < 12 && !hard[k - 1]; k++) if (sees(line[i], line[k])) { to = k; miss = 0; } else miss++;
     if (to === i + 1) while (to < line.length - 1 && hard[to] && dist(line[i], line[to]) < 0.8) to++;

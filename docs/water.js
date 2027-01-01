@@ -10,8 +10,21 @@ const ices = {}, NONE = { value: { x: 0, y: 0, z: 1e4, w: 1e4 } }, iceOf = (id) 
 export const setIce = (ice) => { for (const id of ['puddle', 'marsh', 'pond', 'lake']) { const s = (ice && ice[id]) || { h: 0, snow: 0 }, v = iceOf(id).value; v.x = s.h; v.y = s.snow || 0; v.z = s.hole ? s.hole.x : 1e4; v.w = s.hole ? s.hole.z : 1e4; } };
 export const iceOn = (id) => iceOf(id).value;
 // a round sheet of water that knows how deep it is everywhere
-export function waterDisc(THREE, cx, cz, y, r0, r1, heightAt, around = 96, out = 26) {
-  const g = new THREE.RingGeometry(Math.max(0.001, r0), r1, around, out); g.rotateX(-Math.PI / 2); return withDepth(THREE, g, cx, cz, y, heightAt);
+export function waterDisc(THREE, cx, cz, y, r0, r1, heightAt, around = 96, out = 26, near = null) {
+  r0=Math.max(.001,r0);
+  const g = new THREE.RingGeometry(r0, r1, around, out); g.rotateX(-Math.PI / 2);
+  // Concentrate the depth samples where the sea meets land, rather than
+  // spending most of the triangles on featureless water far offshore.
+  if(near&&near.edge>r0&&near.edge<r1&&near.steps>0&&near.steps<out){
+    const p=g.attributes.position;
+    for(let i=0;i<p.count;i++){
+      const x=p.getX(i),z=p.getZ(i),r=Math.hypot(x,z),row=Math.round((r-r0)/(r1-r0)*out);
+      const wanted=row<=near.steps?r0+(near.edge-r0)*row/near.steps:near.edge+(r1-near.edge)*(row-near.steps)/(out-near.steps);
+      p.setX(i,x*wanted/r);p.setZ(i,z*wanted/r);
+    }
+    g.computeBoundingSphere();
+  }
+  return withDepth(THREE, g, cx, cz, y, heightAt);
 }
 export function withDepth(THREE, g, cx, cz, y, heightAt) {
   const p = g.attributes.position, d = new Float32Array(p.count); for (let i = 0; i < p.count; i++) d[i] = y - heightAt(cx + p.getX(i), cz + p.getZ(i));
