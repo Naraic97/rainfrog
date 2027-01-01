@@ -3,7 +3,7 @@ import { snowReliefAt } from './life.js?v=20261221zzzzzzzzzzzzt';
 // How deep it lies and where they walked come from the always-on part (worker/src/snow.js). This is only the drawing. The frog cannot change this file.
 import { inland, lakeOut } from './widen.js?v=20261221zzzzzzzzzzzzt';
 import * as THREE from 'three';
-import { heightAt, bareHeight, inWater, streamAt, brookAt, POND, MARSH_POOLS } from './terrain.js?v=20261221zzzzzzzzzzzzt';
+import { heightAt, bareHeight, inWater, streamAt, brookAt, POND, MARSH_POOLS, peakWaterDist } from './terrain.js?v=20261221zzzzzzzzzzzzt';
 import { PEAK, PLACES, HOME, CAFE, SHED, inHome, inShed, inCafe } from './life.js?v=20261221zzzzzzzzzzzzt';
 const FILLS = 0.07, clamp = (v) => Math.min(1, Math.max(0, v)), ease = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 export const RISE = 0.75; // how much of the depth is drawn as height: he sinks in up to his feet, and not out of sight
@@ -34,7 +34,7 @@ if (uSnow.x > 0.001 || uPeak.y > 0.001) {
   vec3 snAt = cameraPosition + (vec4(-vViewPosition, 0.0) * viewMatrix).xyz; float snUp = (vec4(normal, 0.0) * viewMatrix).y;
   float snN = snNoise(snAt.xz * ${ground ? '1.1) * 0.55 + snNoise(snAt.xz * 5.3) * 0.45' : '3.7 + snAt.y * 2.0) * 0.55 + snNoise(snAt.xz * 13.0 + snAt.y * 9.0) * 0.45'};
   float snK = ${ground ? 'uSnow.x * vSnowHere' : 'uSnow.x * smoothstep(0.1, 0.8, snUp) * smoothstep(-0.14, -0.02, snAt.y) * snOpen(snAt)'};
-  if (uPeak.y > 0.001 && snAt.y > 3.0 && distance(snAt.xz, vec2(${f(PEAK.x)}, ${f(PEAK.z)})) < ${f(PEAK.r)}) snK = max(snK, uPeak.y * smoothstep(-1.2, 1.2, snAt.y - uPeak.x + (snNoise(snAt.xz * 0.8) - 0.5) * 2.6 - max(0.0, 0.66 - snUp) * 7.0));
+  if (uPeak.y > 0.001 && snAt.y > 3.0 && distance(snAt.xz, vec2(${f(PEAK.x)}, ${f(PEAK.z)})) < ${f(PEAK.r)}) snK = max(snK, uPeak.y * ${ground ? 'vSnowHere * ' : ''}smoothstep(-1.2, 1.2, snAt.y - uPeak.x + (snNoise(snAt.xz * 0.8) - 0.5) * 2.6 - max(0.0, 0.66 - snUp) * 7.0));
   snK = smoothstep(snN - 0.12, snN + 0.12, snK * 1.24 - 0.12);
   diffuseColor.rgb = mix(diffuseColor.rgb, snWhite(snAt, uSnow.z), snK * ${ground ? '0.97' : '0.93'}); roughnessFactor = mix(roughnessFactor, 0.85 - 0.3 * uSnow.z, snK);
 }`);
@@ -48,6 +48,7 @@ const each = (o, fn) => { if (o.isMesh) for (const m of Array.isArray(o.material
 // how much of it a bit of ground gets: none in water, on the wet sand, in the earth of his home or under a floor
 export function takes(x, z) {
   const h = bareHeight(x, z); let k = ease(-0.16, 0.0, h) * ease(0.65, 2.45, inland(x,z));
+  if (x < -18) k *= ease(0.16,0.48,peakWaterDist(x,z));
   if (x < -18) k *= ease(0,0.42,lakeOut(x,z)) * ease(0.18,0.58,brookAt(x,z).d); if (Math.hypot(x - POND.x, z - POND.z) < POND.r + 0.1) k = 0;
   k *= ease(HOME.r - 0.25, HOME.r + 0.05, Math.hypot(x - HOME.x, z - HOME.z)); if (x < 6 && z > -6) k *= ease(0.25, 0.6, streamAt(x, z).d);
   for (const p of MARSH_POOLS) k *= ease(p.r - 0.05, p.r + 0.25, Math.hypot(x - p.x, z - p.z));
