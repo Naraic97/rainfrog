@@ -3,7 +3,7 @@
 import { nearestLast, thins } from './thinned.js?v=20261221zzzzzzzzzzzzt';
 import { windy } from './breeze.js?v=20261221zzzzzzzzzzzzt';
 import { PLACES, LAND } from './life.js?v=20261221zzzzzzzzzzzzt';
-import { waterMaterial, withDepth } from './water.js?v=20261221zzzzzzzzzzzzt';
+import { waterMaterial, withDepth, waterDisc } from './water.js?v=20261221zzzzzzzzzzzzt';
 import { inland, narrow, coastInset, NORTH_COVES } from './widen.js?v=20261221zzzzzzzzzzzzt';
 import { mountainSurface, drapedRill, coastalShingle, coveHabitat } from './grounddetail.js?v=peakdetail1';
 import { strip, runs } from './stream.js?v=20261221zzzzzzzzzzzzt';
@@ -78,7 +78,9 @@ export function makeWest(THREE, { scene, sky, batch, std, lies, mark, standing, 
   // ---- the brooks: stones in the bed, and water that never stops, for they come from the high ground and out of the lake ----
   const beds = BROOKS.flatMap((B) => some(130, 400, () => { const k = rand() * (B.length - 1.01), i = Math.floor(k), a = B[i], b = B[i + 1], L = Math.hypot(b.x - a.x, b.z - a.z) || 1, o = (rand() - 0.5) * 1.3, x = a.x + (b.x - a.x) * (k - i) - ((b.z - a.z) / L) * o, z = a.z + (b.z - a.z) * (k - i) + ((b.x - a.x) / L) * o; return lakeOut(x, z) < -0.3 ? null : at(x, z, { sx: 0.5 + rand() * rand() * 1.7, sy: 0.4 + rand() * 0.3, sz: 0.5 + rand() * 0.8, ry: rand() * 6, c: pick(greys) }); })); batch(peb, std(0xffffff), beds, true); lies('cobbles', 'lake', 0.05, 0.16, beds, 5, false, true);
   const tex = runs(THREE, rand), brookM = new THREE.MeshStandardMaterial({ map: tex, transparent: true, opacity: 0.86, roughness: 0.16, metalness: 0.08 });
-  for (const B of BROOKS) scene.add(strip(THREE, B.map((p) => ({ x: p.x, y: p.y - 0.03, z: p.z })), (i) => 0.42 * (0.85 + 0.2 * Math.sin(i * 1.7)) * Math.min(1, 0.4 + i / 5), brookM));
+  BROOKS.forEach((B,n)=>scene.add(strip(THREE,B.map(p=>({x:p.x,y:p.y-.03,z:p.z})),
+    i=>.42*(.91+.13*Math.sin(i*.63)+.07*Math.sin(i*1.7))*Math.min(1,.4+i/4)*
+      (n===1?1+.23*ease(24,32,B[i].z):n===2?1-.75*ease(B.length-6,B.length-1,i):1),brookM)));
   // ---- off the mountain: thin threads over the rock, the fall where two of them meet, and the pool it drops into ----
   const down = (L, n = 32) => [...L.slice(1).flatMap((b, i) => Array.from({ length: n }, (_, k) => { const a = L[i], u = k / n, x = a.x + (b.x - a.x) * u, z = a.z + (b.z - a.z) * u; return { x, z, y: mountainSurface(x, z) + 0.07 }; })), { ...L.at(-1), y: mountainSurface(L.at(-1).x, L.at(-1).z) + 0.07 }];
   // The tributaries combine before the brink. The final row of the merged
@@ -98,7 +100,9 @@ export function makeWest(THREE, { scene, sky, batch, std, lies, mark, standing, 
   for (let i = 0; i < drop.length; i++) { const u = i / (drop.length - 1); drop[i].y = Math.max(drop[i].y + 0.1 * Math.sin(Math.PI * u), y0 + (y1 - y0) * (0.1*u+0.9*u*u)); }
   drop[0].y = y0; drop.at(-1).y = y1;
   scene.add(strip(THREE, drop, (i) => 0.13 + 0.30 * (i/(drop.length-1)) ** 1.5 + 0.012 * Math.sin(i * 0.3), new THREE.MeshStandardMaterial({ map: tex, color: 0xeaf6fa, emissive: 0x6d8a94, emissiveIntensity: 0.35, transparent: true, opacity: 0.94, roughness: 0.2, side: THREE.DoubleSide })));
-  const pool = new THREE.Mesh(new THREE.CircleGeometry(0.95, 18).rotateX(-Math.PI / 2), brookM); pool.position.set(FALLS.pool.x, y1, FALLS.pool.z); scene.add(pool);
+  const poolM=waterMaterial(THREE,{sky,shallow:0x9fc4c1,deep:0x527c81,clear:.48,wave:.08,foam:.10,far:.45});
+  const pool=new THREE.Mesh(waterDisc(THREE,FALLS.pool.x,FALLS.pool.z,y1,0,1.04,heightAt,40,12),poolM);
+  pool.position.set(FALLS.pool.x,y1,FALLS.pool.z); pool.renderOrder=1; scene.add(pool);
   // where it goes under: dark wet stones round a hole in the bed
   const sink = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), std(0x55585a, { flatShading: true }), 7); for (let i = 0; i < 7; i++) { const a = 0.5 + i * 0.75, x = SINK.x + Math.cos(a) * 0.55, z = SINK.z + Math.sin(a) * 0.55, k = 0.17 + 0.05 * Math.sin(i * 2.3); sink.setMatrixAt(i, new THREE.Matrix4().makeScale(k, k * 0.7, k).setPosition(x, heightAt(x, z) + k * 0.2, z)); } scene.add(sink);
   const froth = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: 0xf4fbfd, emissive: 0x8aa4ad, emissiveIntensity: 0.3, roughness: 0.6 }), 26), M = new THREE.Matrix4(), Q = new THREE.Quaternion();
