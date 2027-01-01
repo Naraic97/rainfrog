@@ -11,7 +11,7 @@ const FLOATS = new Set(['wood', 'withy', 'grass', 'flower', 'feather', 'paper', 
 
 export function waterStep(sim, m, now, keep = 400) {
   const s = m.stream || { soak: 3, level: 0, on: false, ground: 0.4, at: now, rainAt: now }, h = Math.min(6, (now - s.at) / HOUR);
-  if (h < 0.05 && m.stream) return { sim: { ...sim, flow: s.level }, m };
+  if (h < 0.05 && m.stream) return { sim: { ...sim, flow: s.level, marshState: { ground: s.ground ?? .4, flood: s.flood || 0 } }, m };
   const air = airAt(m.weather, 'open'), rain = air.rain || 0, rainAt = rain > 0.3 ? now : s.rainAt || now, dry = (now - rainAt) / HOUR;
   // the snow that has gone since last looked, low down and on the mountain. (In a hard frost what goes has only settled, or blown off)
   const t = Number.isFinite((m.weather || {}).tempC) ? m.weather.tempC : 8, deep = (m.snow && m.snow.deep) || 0, top = (m.snow && m.snow.top) || 0;
@@ -38,7 +38,7 @@ export function waterStep(sim, m, now, keep = 400) {
     if (i.carried && near('marsh')) { say(`found ${i.name} lying at the edge of a pool, a long way from where I left it`); const { carried, lost, ...rest } = i; return { ...rest, at2: 'at the edge of a pool', leftAt: now }; }
     return i;
   });
-  return { sim: { ...sim, flow: r2(level) }, m: { ...m, stream, ...(m.out ? { out } : {}), events, ...(source ? { source } : {}), channels: runWater(m.channels, stream) } };
+  return { sim: { ...sim, flow: r2(level), marshState: { ground: r2(stream.ground), flood: stream.flood } }, m: { ...m, stream, ...(m.out ? { out } : {}), events, ...(source ? { source } : {}), channels: runWater(m.channels, stream) } };
 }
 // how far the water gets along each channel: it comes in at the first end, and stops where the floor of the channel stands higher than it does
 export const DEEP = 0.3;
