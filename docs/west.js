@@ -77,16 +77,19 @@ export function makeWest(THREE, { scene, sky, batch, std, lies, mark, standing, 
   const tex = runs(THREE, rand), brookM = new THREE.MeshStandardMaterial({ map: tex, transparent: true, opacity: 0.86, roughness: 0.16, metalness: 0.08 });
   for (const B of BROOKS) scene.add(strip(THREE, B.map((p) => ({ x: p.x, y: p.y - 0.03, z: p.z })), (i) => 0.42 * (0.85 + 0.2 * Math.sin(i * 1.7)) * Math.min(1, 0.4 + i / 5), brookM));
   // ---- off the mountain: thin threads over the rock, the fall where two of them meet, and the pool it drops into ----
-  const down = (L, n = 14) => L.slice(1).flatMap((b, i) => Array.from({ length: n }, (_, k) => { const a = L[i], u = k / n, x = a.x + (b.x - a.x) * u, z = a.z + (b.z - a.z) * u; return { x, z, y: heightAt(x, z) + 0.09 }; }));
-  for (const R of RILLS) scene.add(strip(THREE, down(R), (i) => 0.13 + 0.03 * Math.sin(i * 1.1), brookM));
+  const down = (L, n = 14) => [...L.slice(1).flatMap((b, i) => Array.from({ length: n }, (_, k) => { const a = L[i], u = k / n, x = a.x + (b.x - a.x) * u, z = a.z + (b.z - a.z) * u; return { x, z, y: heightAt(x, z) + 0.09 }; })), { ...L.at(-1), y: heightAt(L.at(-1).x, L.at(-1).z) + 0.09 }];
+  for (const R of RILLS) { const path = down(R); scene.add(strip(THREE, path, (i) => 0.13 + 0.03 * Math.sin(i * 1.1), brookM)); }
   // (it leaps clear of the rock where the face falls back, and lies over the ribs of it where they stand out)
-  const drop = down([FALLS.lip, FALLS.pool], 30), y0 = drop[0].y, y1 = heightAt(FALLS.pool.x, FALLS.pool.z) + 0.1; for (let i = 0; i < drop.length; i++) { const u = i / (drop.length - 1); drop[i].y = Math.max(drop[i].y + 0.16, y0 + (y1 - y0) * u * u); }
-  scene.add(strip(THREE, drop, (i) => 0.26 + 0.008 * i + 0.04 * Math.sin(i * 1.7), new THREE.MeshStandardMaterial({ map: tex, color: 0xeaf6fa, emissive: 0x6d8a94, emissiveIntensity: 0.35, transparent: true, opacity: 0.94, roughness: 0.2, side: THREE.DoubleSide })));
-  const pool = new THREE.Mesh(new THREE.CircleGeometry(0.95, 18).rotateX(-Math.PI / 2), brookM); pool.position.set(FALLS.pool.x, heightAt(FALLS.pool.x, FALLS.pool.z) + 0.07, FALLS.pool.z); scene.add(pool);
+  // The plunge pool and its outflow must meet at the same water level.
+  const drop = down([FALLS.lip, FALLS.pool], 30), y0 = drop[0].y, y1 = BROOKS[2][0].y - 0.03;
+  for (let i = 0; i < drop.length; i++) { const u = i / (drop.length - 1); drop[i].y = Math.max(drop[i].y + 0.1 * Math.sin(Math.PI * u), y0 + (y1 - y0) * u * u); }
+  drop[0].y = y0; drop.at(-1).y = y1;
+  scene.add(strip(THREE, drop, (i) => 0.17 + 0.01 * i + 0.025 * Math.sin(i * 1.7), new THREE.MeshStandardMaterial({ map: tex, color: 0xeaf6fa, emissive: 0x6d8a94, emissiveIntensity: 0.35, transparent: true, opacity: 0.94, roughness: 0.2, side: THREE.DoubleSide })));
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(0.95, 18).rotateX(-Math.PI / 2), brookM); pool.position.set(FALLS.pool.x, y1, FALLS.pool.z); scene.add(pool);
   // where it goes under: dark wet stones round a hole in the bed
   const sink = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), std(0x55585a, { flatShading: true }), 7); for (let i = 0; i < 7; i++) { const a = 0.5 + i * 0.75, x = SINK.x + Math.cos(a) * 0.55, z = SINK.z + Math.sin(a) * 0.55, k = 0.17 + 0.05 * Math.sin(i * 2.3); sink.setMatrixAt(i, new THREE.Matrix4().makeScale(k, k * 0.7, k).setPosition(x, heightAt(x, z) + k * 0.2, z)); } scene.add(sink);
   const froth = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: 0xf4fbfd, emissive: 0x8aa4ad, emissiveIntensity: 0.3, roughness: 0.6 }), 26), M = new THREE.Matrix4(), Q = new THREE.Quaternion();
-  for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.09 * Math.sqrt(i), x = FALLS.pool.x + Math.cos(a) * r, z = FALLS.pool.z - 0.25 + Math.sin(a) * r * 0.55, k = 0.13 - i * 0.003; froth.setMatrixAt(i, M.compose(new THREE.Vector3(x, heightAt(x, z) + 0.1, z), Q, new THREE.Vector3(k, k * 0.6, k))); }
+  for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.09 * Math.sqrt(i), x = FALLS.pool.x + Math.cos(a) * r, z = FALLS.pool.z - 0.25 + Math.sin(a) * r * 0.55, k = 0.13 - i * 0.003; froth.setMatrixAt(i, M.compose(new THREE.Vector3(x, Math.max(y1, heightAt(x, z)) + 0.03, z), Q, new THREE.Vector3(k, k * 0.6, k))); }
   scene.add(froth);
 
   // ---- the rough ground along the new coast ----

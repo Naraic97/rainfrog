@@ -8,7 +8,7 @@ export function streamTint(c, x, z) { if (x > 6 || z < -6) return; const d = str
 export function strip(THREE, pts, w, material) {
   const pos = [], uv = [], idx = []; let run = 0;
   pts.forEach((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], L = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = -(b.z - a.z) / L, nz = (b.x - a.x) / L, ww = typeof w === 'function' ? w(i) : w; if (i) run += Math.hypot(p.x - pts[i - 1].x, p.z - pts[i - 1].z);
-    for (const s of [-1, 1]) { pos.push(p.x + nx * ww * s, p.y, p.z + nz * ww * s); uv.push(s < 0 ? 0 : 1, -run / 2.4); } if (i < pts.length - 1) { const j = i * 2; idx.push(j, j + 1, j + 2, j + 1, j + 3, j + 2); } });
+    for (const s of [-1, 1]) { pos.push(p.x + nx * (Array.isArray(ww) ? ww[s < 0 ? 0 : 1] : ww) * s, p.y, p.z + nz * (Array.isArray(ww) ? ww[s < 0 ? 0 : 1] : ww) * s); uv.push(s < 0 ? 0 : 1, -run / 2.4); } if (i < pts.length - 1) { const j = i * 2; idx.push(j, j + 1, j + 2, j + 1, j + 3, j + 2); } });
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
   const m = new THREE.Mesh(geo, material); material.side = THREE.DoubleSide; return m;
 }
@@ -27,6 +27,53 @@ export function makeRims(THREE, scene) {
     const pos = [], idx = []; runs.forEach((R, n) => { for (const side of [-1, 1]) { let first = true; for (let i = 0; i < R.pts.length - 1; i++) for (let k = 0; k < 4; k++) { const u = k / 4, a = R.pts[i], b = R.pts[i + 1], L = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = (-(b.z - a.z) / L) * side, nz = ((b.x - a.x) / L) * side, w = R.half(i) * (1 - u) + R.half(i + 1) * u, id = i * 4 + k, inn = Math.max(0, w * (1 - rim * (0.5 + 0.9 * soft(id * 0.37 + side * 71 + n * 13) + 0.12 * soft(id * 0.9 + side * 31)))), x = a.x + (b.x - a.x) * u, z = a.z + (b.z - a.z) * u, y = a.y + (b.y - a.y) * u + R.up + 0.012, j = pos.length / 3;
       pos.push(x + nx * (w + 0.05), y, z + nz * (w + 0.05), x + nx * inn, y, z + nz * inn); if (!first) idx.push(...(side > 0 ? [j - 2, j, j - 1, j - 1, j, j + 1] : [j - 2, j - 1, j, j - 1, j + 1, j])); first = false; } } });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); mesh = new THREE.Mesh(g, mat); mesh.renderOrder = 2; scene.add(mesh); } };
+}
+// Follow a connected wet cross-section, stopping at the first bank higher than
+// the water. A low hollow beyond a dry ridge is not part of this flood.
+export function wetReach(x, z, y, dx, dz, limit, ground = heightAt) {
+  if (ground(x, z) > y) return 0;
+  const n = Math.max(1, Math.ceil(limit / 0.12));
+  let low = 0;
+  for (let i = 1; i <= n; i++) {
+    let high = limit * i / n;
+    if (ground(x + dx * high, z + dz * high) > y) {
+      for (let k = 0; k < 7; k++) {
+        const mid = (low + high) / 2;
+        if (ground(x + dx * mid, z + dz * mid) <= y) low = mid;
+        else high = mid;
+      }
+      return low;
+    }
+    low = high;
+  }
+  return limit;
+}
+export function floodSections(pts, half, ground = heightAt) {
+  const samples = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.16));
+    for (let k = 0; k < n; k++) {
+      const u = k / n;
+      samples.push({ x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, z: a.z + (b.z - a.z) * u, w: half(i) * (1 - u) + half(i + 1) * u });
+    }
+  }
+  samples.push({ ...pts.at(-1), w: half(pts.length - 1) });
+  return samples.map((p, i) => {
+    const a = samples[Math.max(0, i - 1)], b = samples[Math.min(samples.length - 1, i + 1)], L = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = -(b.z - a.z) / L, nz = (b.x - a.x) / L;
+    return { ...p, widths: [-1, 1].map(side => wetReach(p.x, p.z, p.y, nx * side, nz * side, p.w, ground)) };
+  });
+}
+function marshWater(THREE, q, f, material) {
+  const y = heightAt(q.x + q.r * 1.3, q.z) + 0.02 + 0.03 * f, r = q.r * (1 + 0.85 * f), n = 72;
+  if (heightAt(q.x, q.z) > y) return null;
+  const pos = [q.x, y, q.z], uv = [0.5, 0.5], idx = [];
+  for (let i = 0; i < n; i++) {
+    const a = i * 2 * Math.PI / n, dx = Math.cos(a), dz = Math.sin(a), w = wetReach(q.x, q.z, y, dx, dz, r);
+    pos.push(q.x + dx * w, y, q.z + dz * w); uv.push(0.5 + dx * w / (2 * r), 0.5 + dz * w / (2 * r)); idx.push(0, (i + 1) % n + 1, i + 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  return new THREE.Mesh(g, material);
 }
 export const streamHalf = (level) => (i) => (0.3 + 0.24 * level) * (0.85 + 0.2 * Math.sin(i * 1.7)) * Math.min(1, 0.35 + i / 5), brookHalf = (i) => 0.42 * (0.85 + 0.2 * Math.sin(i * 1.7)) * Math.min(1, 0.4 + i / 5);
 export function makeStream(THREE, scene) {
@@ -57,8 +104,10 @@ export function makeStream(THREE, scene) {
     const f = (S && S.flood) || 0, age = S && S.silt ? (now - S.silt) / 86400_000 : 9, mud = f > 0.05 ? 0 : Math.max(0, Math.min(1, (6 - age) / 3)), thick = f > 0.05 ? 0 : Math.max(0, Math.min(1, (10 - age) / 5)), up = f > 0.2 ? 0 : (S && S.flush) || 0, sig2 = `${Math.round(f * 10)}|${Math.round(mud * 10)}|${Math.round(thick * 10)}|${Math.round(up * 10)}`;
     if (sig2 === was) return; was = sig2; skins.count = Math.round(380 * mud); deepSilt.count = Math.round(520 * thick); shoots.count = Math.round(900 * up); blooms.count = Math.round(140 * Math.max(0, up - 0.3) / 0.7);
     if (spread) { scene.remove(spread); spread.traverse((o) => o.geometry && o.geometry.dispose()); spread = null; } if (!(f > 0.05)) return;
-    spread = new THREE.Group(); spread.add(strip(THREE, STREAM.map((p) => ({ x: p.x, y: p.y - 0.01 + 0.09 * f, z: p.z })), (i) => streamHalf(1)(i) * (1 + 2.4 * f), brown));
-    for (const q of MARSH_POOLS) { const o = new THREE.Mesh(new THREE.CircleGeometry(q.r * (1 + 0.85 * f), 26), brown); o.rotation.x = -Math.PI / 2; o.position.set(q.x, heightAt(q.x + q.r * 1.3, q.z) + 0.02 + 0.03 * f, q.z); spread.add(o); }
+    spread = new THREE.Group();
+    const sections = floodSections(STREAM.map((p) => ({ x: p.x, y: p.y - 0.01 + 0.14 * f, z: p.z })), (i) => streamHalf(1)(i) * (1 + 2.4 * f));
+    spread.add(strip(THREE, sections, (i) => sections[i].widths, brown));
+    for (const q of MARSH_POOLS) { const o = marshWater(THREE, q, f, brown); if (o) spread.add(o); }
     scene.add(spread);
   };
   return {
