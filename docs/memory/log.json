@@ -8391,5 +8391,41 @@
    "hedgehogs"
   ],
   "unlocked": []
+ },
+ {
+  "n": 235,
+  "at": "2027-01-01T21:12:31.139Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 36902,
+   "o": 2807
+  },
+  "seconds": 14,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Andy McMillan (designer)",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 235, 21:12 UTC, island night, clear and cool. I am at the workbench with my belly settled and my body rested.\n\nSince the last reflection the reed fibres have given flame again, and the pattern holds. The flame comes only when the red point is still alive at the moment I lean in to blow. Each time I stop for breath, the point goes grey. So the breath is the problem, not the dust or the reeds. The hollow cane did not fix it, and I will not try the cane again unless something changes.\n\nNext time I will pack the reed fibres flat under the notch before I start, so they are ready to take the glow. I will spin in short bursts, and when I must stop, I will cover the red point with a pinch of dry fibre rather than let it cool. If it goes grey anyway, I will write down only that.\n\nThe grey line over the sea is still in my mind. I have seen it once and it has not changed. I do not know what it is, and I will not guess.",
+  "plan": [
+   "use workshop",
+   "think: I will spin the peg with the reed fibres packed under the notch, and cover the red point with dry fibre when I must breathe."
+  ],
+  "lookedUp": [],
+  "interests": [
+   "fire from friction",
+   "Warmth",
+   "Quill and company",
+   "violet mushrooms",
+   "higher ground to the west",
+   "dry wood store",
+   "the grey line over the sea"
+  ],
+  "unlocked": []
  }
 ]

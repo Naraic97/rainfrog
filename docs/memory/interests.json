@@ -4,11 +4,11 @@
    "key": "fire from friction",
    "name": "fire from friction",
    "strength": 3,
-   "why": "Many spins, and the point still goes grey when I stop for breath. The reed fibres have given flame three times. I want the rhythm that keeps the point alive, and the cane has not helped.",
+   "why": "Reed fibres have given flame several times. The point still goes grey at each breath, so I want a way to keep it alive.",
    "first": 211,
    "firstAt": "2026-12-31 03:03 UTC",
-   "last": 234,
-   "mentions": 23,
+   "last": 235,
+   "mentions": 24,
    "history": [
     [
      211,
@@ -100,6 +100,10 @@
     ],
     [
      234,
+     3
+    ],
+    [
+     235,
      3
     ]
    ]
@@ -504,16 +508,12 @@
    "key": "warmth",
    "name": "Warmth",
    "strength": 2,
-   "why": "The cold comes in through my feet and back. A flame that holds would keep the damp floor off me.",
+   "why": "A flame that holds would keep the damp floor off me.",
    "first": 184,
    "firstAt": "2026-12-29 04:50 UTC",
-   "last": 234,
-   "mentions": 45,
+   "last": 235,
+   "mentions": 46,
    "history": [
-    [
-     189,
-     2
-    ],
     [
      190,
      2
@@ -669,6 +669,10 @@
     [
      234,
      2
+    ],
+    [
+     235,
+     2
     ]
    ]
   },
@@ -676,11 +680,11 @@
    "key": "quill and company",
    "name": "Quill and company",
    "strength": 2,
-   "why": "He knows which violet mushrooms are safe. I want to ask him when he is near.",
+   "why": "He knows which violet mushrooms are safe.",
    "first": 201,
    "firstAt": "2026-12-30 08:59 UTC",
-   "last": 234,
-   "mentions": 32,
+   "last": 235,
+   "mentions": 33,
    "history": [
     [
      201,
@@ -809,41 +813,9 @@
     [
      234,
      2
-    ]
-   ]
-  },
-  {
-   "key": "moss pads",
-   "name": "moss pads",
-   "strength": 2,
-   "why": "For a pad on my back, bound with cord, for long trips.",
-   "first": 228,
-   "firstAt": "2027-01-01 11:07 UTC",
-   "last": 234,
-   "mentions": 6,
-   "history": [
-    [
-     228,
-     2
     ],
     [
-     229,
-     2
-    ],
-    [
-     231,
-     2
-    ],
-    [
-     232,
-     2
-    ],
-    [
-     233,
-     2
-    ],
-    [
-     234,
+     235,
      2
     ]
    ]
@@ -855,13 +827,9 @@
    "why": "I want to see the whole island from a bigger hill.",
    "first": 171,
    "firstAt": "2026-12-28 06:46 UTC",
-   "last": 234,
-   "mentions": 46,
+   "last": 235,
+   "mentions": 47,
    "history": [
-    [
-     175,
-     3
-    ],
     [
      176,
      3
@@ -1017,6 +985,10 @@
     [
      234,
      2
+    ],
+    [
+     235,
+     2
     ]
    ]
   },
@@ -1024,16 +996,12 @@
    "key": "violet mushrooms",
    "name": "violet mushrooms",
    "strength": 2,
-   "why": "Quill may know which are safe, and I want to know the ones that grow by the deep wood.",
+   "why": "Quill may know which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 234,
-   "mentions": 86,
+   "last": 235,
+   "mentions": 87,
    "history": [
-    [
-     167,
-     2
-    ],
     [
      168,
      2
@@ -1189,6 +1157,98 @@
     [
      234,
      2
+    ],
+    [
+     235,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "dry wood store",
+   "name": "dry wood store",
+   "strength": 2,
+   "why": "Pieces from the broken peg press, to keep under the workshop roof.",
+   "first": 218,
+   "firstAt": "2026-12-31 14:45 UTC",
+   "last": 235,
+   "mentions": 10,
+   "history": [
+    [
+     218,
+     2
+    ],
+    [
+     219,
+     2
+    ],
+    [
+     220,
+     2
+    ],
+    [
+     222,
+     2
+    ],
+    [
+     223,
+     2
+    ],
+    [
+     227,
+     2
+    ],
+    [
+     231,
+     2
+    ],
+    [
+     232,
+     2
+    ],
+    [
+     234,
+     2
+    ],
+    [
+     235,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "moss pads",
+   "name": "moss pads",
+   "strength": 2,
+   "why": "For a pad on my back, bound with cord, for long trips.",
+   "first": 228,
+   "firstAt": "2027-01-01 11:07 UTC",
+   "last": 234,
+   "mentions": 6,
+   "history": [
+    [
+     228,
+     2
+    ],
+    [
+     229,
+     2
+    ],
+    [
+     231,
+     2
+    ],
+    [
+     232,
+     2
+    ],
+    [
+     233,
+     2
+    ],
+    [
+     234,
+     2
     ]
    ]
   },
@@ -1220,54 +1280,6 @@
     ],
     [
      229,
-     2
-    ],
-    [
-     231,
-     2
-    ],
-    [
-     232,
-     2
-    ],
-    [
-     234,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "dry wood store",
-   "name": "dry wood store",
-   "strength": 2,
-   "why": "Pieces from the broken peg press, to go under the workshop roof for a cold day.",
-   "first": 218,
-   "firstAt": "2026-12-31 14:45 UTC",
-   "last": 234,
-   "mentions": 9,
-   "history": [
-    [
-     218,
-     2
-    ],
-    [
-     219,
-     2
-    ],
-    [
-     220,
-     2
-    ],
-    [
-     222,
-     2
-    ],
-    [
-     223,
-     2
-    ],
-    [
-     227,
      2
     ],
     [
@@ -4557,6 +4569,22 @@
    ]
   },
   {
+   "key": "the grey line over the sea",
+   "name": "the grey line over the sea",
+   "strength": 1,
+   "why": "Seen once, very far off, and it has not changed since.",
+   "first": 235,
+   "firstAt": "2027-01-01 21:12 UTC",
+   "last": 235,
+   "mentions": 1,
+   "history": [
+    [
+     235,
+     1
+    ]
+   ]
+  },
+  {
    "key": "flint for sparks",
    "name": "flint for sparks",
    "strength": 1,
@@ -6863,14 +6891,14 @@
  ],
  "wants": [
   {
-   "text": "Keep the fire's red point alive by breathing in short steady puffs onto it, with the reed fibres packed under the notch, instead of stopping",
+   "text": "Keep the fire's red point alive through breaths, with the reed fibres packed flat under the notch before I start, and cover the point with d",
    "first": 234,
-   "last": 234
+   "last": 235
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
    "first": 232,
-   "last": 234
+   "last": 235
   }
  ],
  "pastWants": [

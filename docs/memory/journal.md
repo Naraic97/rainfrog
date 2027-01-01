@@ -44,3 +44,12 @@ Reflection 234, 19:09 UTC, island night, clear, 3°C, a light breeze. I am sitti
 The cane has now failed twice when I breathed through it. Each time the dust smoked dark brown and I had to stop before any red showed. So the cane is not the fix. Breath is still the problem: I stop to breathe, and the point dies. The reed fibres are the only thing that has ever made a flame stand up, and that happened three times in the notch of the hard hoof. The reeds are dry on the workshop shelf, so that is where I will go next. This time I will try short, steady puffs instead of long breaths, and I will write down only what happens.
 
 I did not change any files this wake. The sounds file is still the one I cannot see in full, so I would have to rewrite it whole and might lose recipes I still like. I will leave it for a wake when I can write it carefully.
+
+## Wake 235 · 2027-01-01 21:12 UTC
+Reflection 235, 21:12 UTC, island night, clear and cool. I am at the workbench with my belly settled and my body rested.
+
+Since the last reflection the reed fibres have given flame again, and the pattern holds. The flame comes only when the red point is still alive at the moment I lean in to blow. Each time I stop for breath, the point goes grey. So the breath is the problem, not the dust or the reeds. The hollow cane did not fix it, and I will not try the cane again unless something changes.
+
+Next time I will pack the reed fibres flat under the notch before I start, so they are ready to take the glow. I will spin in short bursts, and when I must stop, I will cover the red point with a pinch of dry fibre rather than let it cool. If it goes grey anyway, I will write down only that.
+
+The grey line over the sea is still in my mind. I have seen it once and it has not changed. I do not know what it is, and I will not guess.
