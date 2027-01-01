@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BROOKS, STREAM, FALLS, heightAt, underRock, SEA_Y } from '../docs/terrain.js';
-import { MARSH_CENTRE, inland, marshBogAt, marshCrosses, marshWalkFactor } from '../docs/widen.js';
+import { LAND, MARSH_CENTRE, inland, marshBogAt, marshCrosses, marshWalkFactor, ravineCrosses, ravineHard } from '../docs/widen.js';
 import * as life from '../docs/life.js';
+import { connectedRiver } from '../docs/stream.js';
+import { waterAt } from './src/fish.js';
 import { waterStep } from './src/water.js';
 import { pelletStep } from './src/pellets.js';
 
@@ -58,4 +60,44 @@ test('old dung eventually crumbles in the burrow without deleting owl pellets',(
   const pellet={...dung,id:'p',name:'a grey felty lump'};
   const m={out:[dung,recent,pellet],events:[],pelletAt:now-H};
   assert.deepEqual(pelletStep(sim,m,now).out.map(i=>i.id),['new','p']);
+});
+
+// The rendered mesh samples the actual island on a .28-unit triangle grid.
+// Check the rendered ground as well as the analytical terrain.
+function gridHeight(x,z){
+  const R=LAND.r+1.2,step=2*R/280,x0=LAND.x-R,z0=LAND.z-R;
+  const X=x0+Math.floor((x-x0)/step)*step,Z=z0+Math.floor((z-z0)/step)*step,u=(x-X)/step,v=(z-Z)/step;
+  const a=underRock(X,Z),b=underRock(X+step,Z),c=underRock(X,Z+step),d=underRock(X+step,Z+step);
+  return u+v<=1?a+(b-a)*u+(c-a)*v:d+(c-d)*(1-u)+(b-d)*(1-v);
+}
+test('cascade connects to the old stream head in one downhill ribbon, including low flow',()=>{
+  const end=BROOKS[2].at(-1);
+  assert.deepEqual(end,STREAM[0]);
+  for(const level of [.05,.4,1]){
+    const r=connectedRiver(level);
+    assert.ok(r.pts.length===BROOKS[2].length+STREAM.length-1);
+    for(let i=1;i<r.pts.length;i++)assert.ok(r.pts[i].y<=r.pts[i-1].y+1e-6,'downhill at row '+i);
+    for(let i=0;i<=r.join+8;i++){
+      const p=r.pts[i],a=r.pts[Math.max(0,i-1)],b=r.pts[i+1],L=Math.hypot(b.x-a.x,b.z-a.z),nx=-(b.z-a.z)/L,nz=(b.x-a.x)/L;
+      for(const k of [-.85,0,.85]){
+        const x=p.x+nx*r.width(i)*k,z=p.z+nz*r.width(i)*k;
+        assert.ok(p.y-heightAt(x,z)>.025,'unobstructed surface at row '+i+' flow '+level);
+        assert.ok(p.y-underRock(x,z)>.025,'ground mesh agrees at '+i);
+        assert.ok(p.y-gridHeight(x,z)>.025,'actual terrain triangles do not clip the water at '+i);
+      }
+    }
+  }
+});
+test('ridge crossings stay out of deep channel and upper rivulet is seasonal, not a lake',()=>{
+  const a={x:-26,z:-6.6},b={x:-20,z:-6.6};
+  assert.ok(ravineCrosses(a,b));
+  assert.equal(ravineHard(-23.55,-9.8),false,'upper ford is passable');
+  assert.equal(ravineHard(-21.4,-2.5),false,'lower ford is passable');
+  for(const slim of [false,true]){
+    const way=life.route(a,b,[],slim);let prev=a;
+    for(const next of way){assert.ok(!ravineCrosses(prev,next),'no transverse ravine shortcut');prev=next;}
+  }
+  const p=BROOKS[2][40];
+  assert.equal(waterAt(p,{stream:{on:false,level:0}}),null);
+  assert.equal(waterAt(p,{stream:{on:true,level:.5}}),'stream');
 });
