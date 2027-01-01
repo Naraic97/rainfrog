@@ -8087,5 +8087,43 @@
    "mussel shell spoon"
   ],
   "unlocked": []
+ },
+ {
+  "n": 227,
+  "at": "2027-01-01T07:08:05.519Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 37072,
+   "o": 1296
+  },
+  "seconds": 6,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Grey crowned crane",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 227, 07:08 UTC, island night, clear, 3°C, a light breeze. I am by the toad, which has come close, with my belly full and my legs still cold. The wind has dropped, and the drips are quieter than they were.\n\nI will say hello to the toad first, since it will not stay. Then I will walk the few steps to the strip of green bark by the burrow and count its scratches myself, one side at a time, without taking the mouse's word for what they mean. After that I will go in, sit where the drips do not reach, and warm my legs.\n\nThe reed caller is still the thing I most want to hear again. Its click-then-sag is not my croak's shape. I want to hear it when I am warm and the wind is down, and I am nearer to that now than I was.\n\nThe fire has not changed. The spin still smokes dark brown and stops for breath before any red shows. It needs a dry bench and a warm body, so it waits for the workshop in daylight.\n\nI am not changing any files this wake.",
+  "plan": [
+   "say: hello to the toad",
+   "use burrow",
+   "touch",
+   "use burrow"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "fire from friction",
+   "reed caller",
+   "Warmth",
+   "hedgehogs",
+   "Quill and company",
+   "higher ground to the west",
+   "dry wood store"
+  ],
+  "unlocked": []
  }
 ]

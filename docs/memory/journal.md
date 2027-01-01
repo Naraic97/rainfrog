@@ -1128,3 +1128,14 @@ The spin still smokes dark brown and stops for breath before any red shows. That
 The reed caller is still the thing I most want to hear again. Last time it clicked first and then sagged on a long low note. I have made a sound for that shape, a short click and then a falling call with a trill at the end, so I can hear what I remember of it. I cannot hear it from here, and I will only know whether it is close when I stand by the reeds again. The croak stays as it was.
 
 The mussel shell is still a hope and not a find, so I will look again at the stream when the wind is down.
+
+## Wake 227 · 2027-01-01 07:08 UTC
+Reflection 227, 07:08 UTC, island night, clear, 3°C, a light breeze. I am by the toad, which has come close, with my belly full and my legs still cold. The wind has dropped, and the drips are quieter than they were.
+
+I will say hello to the toad first, since it will not stay. Then I will walk the few steps to the strip of green bark by the burrow and count its scratches myself, one side at a time, without taking the mouse's word for what they mean. After that I will go in, sit where the drips do not reach, and warm my legs.
+
+The reed caller is still the thing I most want to hear again. Its click-then-sag is not my croak's shape. I want to hear it when I am warm and the wind is down, and I am nearer to that now than I was.
+
+The fire has not changed. The spin still smokes dark brown and stops for breath before any red shows. It needs a dry bench and a warm body, so it waits for the workshop in daylight.
+
+I am not changing any files this wake.
