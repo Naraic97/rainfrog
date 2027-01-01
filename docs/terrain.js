@@ -236,6 +236,24 @@ const pondNow = moved(POND), streamNow = longStream.map(moved), builtNow = built
 export { pondNow as POND, streamNow as STREAM };
 const knollNow = moved(KNOLL), sandsNow = moved(SANDS), rocksNow = moved(ROCKS), rockPoolsNow = ROCK_POOLS.map(moved), marshPoolsNow = MARSH_POOLS.map(moved);
 export { knollNow as KNOLL, sandsNow as SANDS, rocksNow as ROCKS, rockPoolsNow as ROCK_POOLS, marshPoolsNow as MARSH_POOLS };
+// Keep existing ridge scenery on the banks rather than letting a newly cut
+// watercourse run through an old rock or shrub. Coordinates are world-space;
+// no dice are thrown and the same resource remains available on the ridge.
+export function ravineBankPoint(x,z,radius=0){
+  const nearRiver=(x,z)=>Math.min(streamAt(x,z,BROOKS[2]).d,streamAt(x,z,streamNow).d);
+  const clear=.54+radius;
+  if(x<-30||x>-17||z<-16||z>1||nearRiver(x,z)>=clear)return {x,z};
+  for(let r=.18;r<4.5;r+=.18){
+    let best=null, score=-Infinity;
+    for(let k=0;k<32;k++){
+      const a=k*Math.PI/16, X=x+r*Math.cos(a),Z=z+r*Math.sin(a),d=nearRiver(X,Z);
+      if(d<clear||inland(X,Z)<1||peakWay(X,Z).d<.8+radius)continue;
+      if(d>score){best={x:X,z:Z};score=d;}
+    }
+    if(best)return best;
+  }
+  return {x,z};
+}
 // The westward outlet crosses the coastal slope, which is applied after the
 // original brook carving. Keep its bed open all the way into the sea, without
 // lifting the existing shore or changing the rest of the island.
