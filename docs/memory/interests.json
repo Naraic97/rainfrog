@@ -4,11 +4,11 @@
    "key": "fire from friction",
    "name": "fire from friction",
    "strength": 3,
-   "why": "Many spins, and the red point still goes grey when I stop for breath. The hollow cane may let me blow steadily instead.",
+   "why": "Many spins, and the red point still goes grey when I stop for breath. The cane has not yet fixed the breath. I want to find the rhythm that keeps the point alive.",
    "first": 211,
    "firstAt": "2026-12-31 03:03 UTC",
-   "last": 232,
-   "mentions": 21,
+   "last": 233,
+   "mentions": 22,
    "history": [
     [
      211,
@@ -93,41 +93,9 @@
     [
      232,
      3
-    ]
-   ]
-  },
-  {
-   "key": "reed caller",
-   "name": "reed caller",
-   "strength": 3,
-   "why": "It clicks, then sags on a long low note. I have not yet croaked at the reeds to find out whether it answers. That is what I will do next.",
-   "first": 226,
-   "firstAt": "2027-01-01 05:08 UTC",
-   "last": 231,
-   "mentions": 6,
-   "history": [
-    [
-     226,
-     3
     ],
     [
-     227,
-     3
-    ],
-    [
-     228,
-     3
-    ],
-    [
-     229,
-     3
-    ],
-    [
-     230,
-     3
-    ],
-    [
-     231,
+     233,
      3
     ]
    ]
@@ -529,19 +497,55 @@
    ]
   },
   {
+   "key": "reed caller",
+   "name": "reed caller",
+   "strength": 2,
+   "why": "It clicks, then sags on a long low note. I croaked twice and heard no answer, so I will let this rest for now.",
+   "first": 226,
+   "firstAt": "2027-01-01 05:08 UTC",
+   "last": 233,
+   "mentions": 7,
+   "history": [
+    [
+     226,
+     3
+    ],
+    [
+     227,
+     3
+    ],
+    [
+     228,
+     3
+    ],
+    [
+     229,
+     3
+    ],
+    [
+     230,
+     3
+    ],
+    [
+     231,
+     3
+    ],
+    [
+     233,
+     2
+    ]
+   ]
+  },
+  {
    "key": "warmth",
    "name": "Warmth",
    "strength": 2,
    "why": "The cold comes in through my feet and back. A flame that holds would keep the damp floor off me.",
    "first": 184,
    "firstAt": "2026-12-29 04:50 UTC",
-   "last": 232,
-   "mentions": 43,
+   "last": 233,
+   "mentions": 44,
    "history": [
-    [
-     187,
-     2
-    ],
     [
      188,
      2
@@ -697,6 +701,10 @@
     [
      232,
      2
+    ],
+    [
+     233,
+     2
     ]
    ]
   },
@@ -707,8 +715,8 @@
    "why": "He knows which violet mushrooms are safe. I want to ask him when he is near.",
    "first": 201,
    "firstAt": "2026-12-30 08:59 UTC",
-   "last": 232,
-   "mentions": 30,
+   "last": 233,
+   "mentions": 31,
    "history": [
     [
      201,
@@ -829,45 +837,9 @@
     [
      232,
      2
-    ]
-   ]
-  },
-  {
-   "key": "mussel shell spoon",
-   "name": "mussel shell spoon",
-   "strength": 2,
-   "why": "A page said a freshwater mussel shell with a split stick can be a spoon. The stream has given me none so far.",
-   "first": 224,
-   "firstAt": "2027-01-01 03:08 UTC",
-   "last": 232,
-   "mentions": 7,
-   "history": [
-    [
-     224,
-     2
     ],
     [
-     225,
-     2
-    ],
-    [
-     226,
-     2
-    ],
-    [
-     228,
-     2
-    ],
-    [
-     229,
-     2
-    ],
-    [
-     231,
-     2
-    ],
-    [
-     232,
+     233,
      2
     ]
    ]
@@ -879,8 +851,8 @@
    "why": "For a pad on my back, bound with cord, for long trips.",
    "first": 228,
    "firstAt": "2027-01-01 11:07 UTC",
-   "last": 232,
-   "mentions": 4,
+   "last": 233,
+   "mentions": 5,
    "history": [
     [
      228,
@@ -897,6 +869,10 @@
     [
      232,
      2
+    ],
+    [
+     233,
+     2
     ]
    ]
   },
@@ -907,13 +883,9 @@
    "why": "I want to see the whole island from a bigger hill.",
    "first": 171,
    "firstAt": "2026-12-28 06:46 UTC",
-   "last": 232,
-   "mentions": 44,
+   "last": 233,
+   "mentions": 45,
    "history": [
-    [
-     174,
-     3
-    ],
     [
      175,
      3
@@ -1060,6 +1032,242 @@
     ],
     [
      227,
+     2
+    ],
+    [
+     231,
+     2
+    ],
+    [
+     232,
+     2
+    ],
+    [
+     233,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "hollow cane",
+   "name": "hollow cane",
+   "strength": 2,
+   "why": "A neat round cut end and hollow inside. It is dry now, and I am trying it as a blower on the red point.",
+   "first": 232,
+   "firstAt": "2027-01-01 15:14 UTC",
+   "last": 233,
+   "mentions": 2,
+   "history": [
+    [
+     232,
+     2
+    ],
+    [
+     233,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "violet mushrooms",
+   "name": "violet mushrooms",
+   "strength": 2,
+   "why": "Quill may know which are safe, and I want to know the ones that grow by the deep wood.",
+   "first": 117,
+   "firstAt": "2026-12-24 20:23 UTC",
+   "last": 233,
+   "mentions": 85,
+   "history": [
+    [
+     166,
+     2
+    ],
+    [
+     167,
+     2
+    ],
+    [
+     168,
+     2
+    ],
+    [
+     171,
+     2
+    ],
+    [
+     172,
+     2
+    ],
+    [
+     175,
+     2
+    ],
+    [
+     176,
+     2
+    ],
+    [
+     180,
+     2
+    ],
+    [
+     181,
+     2
+    ],
+    [
+     182,
+     2
+    ],
+    [
+     183,
+     2
+    ],
+    [
+     184,
+     2
+    ],
+    [
+     185,
+     2
+    ],
+    [
+     186,
+     2
+    ],
+    [
+     187,
+     2
+    ],
+    [
+     188,
+     2
+    ],
+    [
+     189,
+     2
+    ],
+    [
+     190,
+     2
+    ],
+    [
+     191,
+     2
+    ],
+    [
+     192,
+     2
+    ],
+    [
+     193,
+     2
+    ],
+    [
+     194,
+     2
+    ],
+    [
+     195,
+     2
+    ],
+    [
+     195,
+     2
+    ],
+    [
+     196,
+     2
+    ],
+    [
+     197,
+     2
+    ],
+    [
+     198,
+     2
+    ],
+    [
+     200,
+     2
+    ],
+    [
+     203,
+     2
+    ],
+    [
+     206,
+     2
+    ],
+    [
+     207,
+     2
+    ],
+    [
+     208,
+     2
+    ],
+    [
+     209,
+     2
+    ],
+    [
+     210,
+     2
+    ],
+    [
+     214,
+     2
+    ],
+    [
+     215,
+     2
+    ],
+    [
+     217,
+     2
+    ],
+    [
+     219,
+     2
+    ],
+    [
+     232,
+     2
+    ],
+    [
+     233,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "mussel shell spoon",
+   "name": "mussel shell spoon",
+   "strength": 2,
+   "why": "A page said a freshwater mussel shell with a split stick can be a spoon. The stream has given me none so far.",
+   "first": 224,
+   "firstAt": "2027-01-01 03:08 UTC",
+   "last": 232,
+   "mentions": 7,
+   "history": [
+    [
+     224,
+     2
+    ],
+    [
+     225,
+     2
+    ],
+    [
+     226,
+     2
+    ],
+    [
+     228,
+     2
+    ],
+    [
+     229,
      2
     ],
     [
@@ -1289,22 +1497,6 @@
    ]
   },
   {
-   "key": "hollow cane",
-   "name": "hollow cane",
-   "strength": 2,
-   "why": "A neat round cut end and hollow inside. I want to know if it can carry breath onto the red point.",
-   "first": 232,
-   "firstAt": "2027-01-01 15:14 UTC",
-   "last": 232,
-   "mentions": 1,
-   "history": [
-    [
-     232,
-     2
-    ]
-   ]
-  },
-  {
    "key": "worth of the green bottle",
    "name": "Worth of the green bottle",
    "strength": 2,
@@ -1428,178 +1620,6 @@
    "history": [
     [
      218,
-     2
-    ],
-    [
-     219,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "violet mushrooms",
-   "name": "violet mushrooms",
-   "strength": 2,
-   "why": "Quill is the one to ask which are safe.",
-   "first": 117,
-   "firstAt": "2026-12-24 20:23 UTC",
-   "last": 219,
-   "mentions": 83,
-   "history": [
-    [
-     164,
-     2
-    ],
-    [
-     165,
-     2
-    ],
-    [
-     166,
-     2
-    ],
-    [
-     167,
-     2
-    ],
-    [
-     168,
-     2
-    ],
-    [
-     171,
-     2
-    ],
-    [
-     172,
-     2
-    ],
-    [
-     175,
-     2
-    ],
-    [
-     176,
-     2
-    ],
-    [
-     180,
-     2
-    ],
-    [
-     181,
-     2
-    ],
-    [
-     182,
-     2
-    ],
-    [
-     183,
-     2
-    ],
-    [
-     184,
-     2
-    ],
-    [
-     185,
-     2
-    ],
-    [
-     186,
-     2
-    ],
-    [
-     187,
-     2
-    ],
-    [
-     188,
-     2
-    ],
-    [
-     189,
-     2
-    ],
-    [
-     190,
-     2
-    ],
-    [
-     191,
-     2
-    ],
-    [
-     192,
-     2
-    ],
-    [
-     193,
-     2
-    ],
-    [
-     194,
-     2
-    ],
-    [
-     195,
-     2
-    ],
-    [
-     195,
-     2
-    ],
-    [
-     196,
-     2
-    ],
-    [
-     197,
-     2
-    ],
-    [
-     198,
-     2
-    ],
-    [
-     200,
-     2
-    ],
-    [
-     203,
-     2
-    ],
-    [
-     206,
-     2
-    ],
-    [
-     207,
-     2
-    ],
-    [
-     208,
-     2
-    ],
-    [
-     209,
-     2
-    ],
-    [
-     210,
-     2
-    ],
-    [
-     214,
-     2
-    ],
-    [
-     215,
-     2
-    ],
-    [
-     217,
      2
     ],
     [
@@ -6825,12 +6845,12 @@
   {
    "text": "Breathe steadily through the hollow cane onto the red point in the peg's notch, so I do not have to stop for breath and lose it.",
    "first": 232,
-   "last": 232
+   "last": 233
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
    "first": 232,
-   "last": 232
+   "last": 233
   }
  ],
  "pastWants": [

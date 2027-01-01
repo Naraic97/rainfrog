@@ -1,436 +1,6 @@
 {
  "events": [
   {
-   "t": 1798801836745,
-   "kind": "browse",
-   "label": "read some more of The Chemical History of a Candle (5% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
-   "text": "Picking up where it left off: ner had to find his own candles; and it was supposed that a small candle would not so soon set fire to the fire-damp in the coal mines as a large one; and for that reason, as well as for economy’s sake, he had candles made of this sort—20, 30, 40, or 60 to the pound. They have been…"
-  },
-  {
-   "t": 1798802269795,
-   "kind": "learned",
-   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
-   "text": "The wick is pushed through each mould and pegged at the bottom so the melted tallow cannot run out / Wax candles are hung on frames, and a man pours wax down each one in turn, going round again and again until they are thick enough / \"Cast\" seems to mean pouring melted stuff into a shape and letting it cool and set. / Wants to know: How a candle can lie in the sea for years and still burn, and whether the wick is the only part that does not melt."
-  },
-  {
-   "t": 1798802336004,
-   "kind": "browse",
-   "label": "read some more of The Chemical History of a Candle (8% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
-   "text": "Picking up where it left off: We must not, however, take up more time about the mere manufacture, but go a little further into the matter. I have not yet referred you to luxuries in candles (for there is such a thing as luxury in candles). See how beautifully these are coloured: you see here mauve, magenta, and all…"
-  },
-  {
-   "t": 1798802767142,
-   "kind": "learned",
-   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
-   "text": "A candle's top melts into a cup because air rising up the sides keeps the outer edge cool / In a lamp the flame runs down the cotton wick to the oil, and it goes out there but keeps burning above / Irish bogwood is like a sponge and holds its own fuel, so it can make a good candle / Wants to know: How does solid wax get up the wick to the flame when it is not a liquid, and what is gravity, which he says holds worlds together? I have not heard that word before."
-  },
-  {
-   "t": 1798802833175,
-   "kind": "browse",
-   "label": "read some more of The Chemical History of a Candle (10% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
-   "text": "Picking up where it left off: Then, there is another point about these candles which will answer a question,—that is, as to the way in which this fluid gets out of the cup, up the wick, and into the place of combustion. You know that the flames on these burning wicks in candles made of bees-wax, stearin, or…"
-  },
-  {
-   "t": 1798803258326,
-   "kind": "learned",
-   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
-   "text": "Coloured water poured into the plate under a column of salt climbs up the salt, higher and higher, and would reach a wick at the top / a wet towel thrown over the side of a basin can pull all the water out and onto the floor / a piece of cane with no holes at its sides lets the fuel rise only along its length, so it can be lit like a candle / Wants to know: I want to know whether the coloured water would really climb the salt if I dipped a little of my own dried moss in a puddle and watched it, and what a syphon is, since the towel seems to do its work."
-  },
-  {
-   "t": 1798803324627,
-   "kind": "browse",
-   "label": "read some more of The Chemical History of a Candle (13% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
-   "text": "Picking up where it left off: Now, the only reason why the candle does not burn all down the side of the wick is, that the melted tallow extinguishes the flame. You know that a candle, if turned upside-down, so as to allow the fuel to run upon the wick, will be put out. The reason is, that the flame has not had…"
-  },
-  {
-   "t": 1798803696291,
-   "kind": "learned",
-   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
-   "text": "A blown-out candle gives off a trail you can light with a taper held close, and the fire runs back down to the wick / Warm air rising round a flame pulls the flame up, and you can see that air as a shadow on paper when the candle stands in sunlight / A candle turned upside down goes out, because the fuel is not yet hot enough to burn on the wick's lower part. / Wants to know: How does one make a flame go downward instead of up, and what colour does the flame need to be so that I can follow it?"
-  },
-  {
-   "t": 1798803763390,
-   "kind": "browse",
-   "label": "read some more of The Chemical History of a Candle (15% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
-   "text": "Picking up where it left off: By lighting this spirit-of-wine, we have then a flame produced; and you observe that when held in the air, it naturally goes upwards. (Under a picture: Fig. 5) You understand now easily enough why flames go up under ordinary circumstances—it is because of the draught of air by which…"
-  },
-  {
-   "t": 1798804189566,
-   "kind": "learned",
-   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
-   "text": "Air creeping in over the edge of a dish makes a flame break into separate tongues, each one a small flame of its own / A ball of cotton soaked in spirit and lit burns with tongues that a candle does not show / A flame is not one shape but many shapes passing so fast that the eye sees them all at once / Wants to know: Where the whole candle goes when it burns, if no dirt is left in the holder, and how the speaker will show it."
-  },
-  {
-   "t": 1798804240709.8262,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "use": "workbench",
-   "text": null
-  },
-  {
-   "t": 1798804257573,
-   "kind": "found",
-   "label": "went to where he had left some split nuts, browned by the fire, and there was nothing there",
-   "text": "Only crumbs, and a few small black grains, no bigger than seeds. He had not eaten it."
-  },
-  {
-   "t": 1798804257573,
-   "kind": "workshop",
-   "label": "tidied the bench, with nothing new to work on",
-   "text": null
-  },
-  {
-   "t": 1798804733605.0442,
-   "kind": "use",
-   "place": "shallows",
-   "label": "hunting tadpoles and water beetles in the shallows",
-   "use": "forage",
-   "text": null
-  },
-  {
-   "t": 1798804749917,
-   "kind": "folk",
-   "label": "saw the owl on its branch, looking at him",
-   "text": null
-  },
-  {
-   "t": 1798805193526,
-   "kind": "make",
-   "label": "chased tadpoles and beetles round the shallows and caught 12 of 20",
-   "text": null
-  },
-  {
-   "t": 1798805235947.8389,
-   "kind": "go",
-   "place": "pond",
-   "label": "having a look around at the pond",
-   "text": null
-  },
-  {
-   "t": 1798805256947.8389,
-   "kind": "sleep",
-   "place": "burrow",
-   "label": "asleep in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798805375518,
-   "kind": "dream",
-   "label": "dreamed",
-   "text": "I am in the pond and the water is also my burrow. The reeds lean over me like wet rope, and every reed is a drum. When a drop falls, it makes a round sound, and the sound bounces off the flint wall where the candle flame sits, blue at the bottom, and the flame is also moss, pressed flat on my back and tied with cord that keeps pulling tighter. I try to turn around to see the knot, but the pond is shallow and my feet are warm, and the warm is spreading up into my belly like a full meal I have not eaten yet. Something sits in the tree above the reeds. Its eyes are round and do not blink, and I know that if I croak it will answer with a sound like a knocked nut cracking open. The reed caller clicks from somewhere under the water. I click back. The click becomes a tadpole, then twelve tadpoles, then a beetle that walks across my back and is the spin from the workshop, going round and round without stopping, the same eleven times and then one more. Then the rain starts, soft on the ledge, and every drop is a small hand knocking on the door of the burrow. I want to answer, but I have no moss in my hands, only the cord, and the owl's branch is still bending above the water. I wait at the edge of the reeds, very still, and the wet bark smells like the candle smoke that drifted past the bench. I am not afraid exactly. I am only listening to the drops keep time while the pond rises slowly round my feet."
-  },
-  {
-   "t": 1798805746595,
-   "kind": "weather",
-   "label": "the sky cleared",
-   "text": null
-  },
-  {
-   "t": 1798806288904.9028,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "a short bright chirp, in a group of three"
-  },
-  {
-   "t": 1798806294904.9028,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow, keeping his feet warm",
-   "text": null
-  },
-  {
-   "t": 1798806298311,
-   "kind": "go",
-   "place": "pond",
-   "label": "having a look around at the pond",
-   "text": null
-  },
-  {
-   "t": 1798806298311,
-   "kind": "wildfrog",
-   "label": "from the reeds, one short croak, low and rough, and then nothing",
-   "text": null
-  },
-  {
-   "t": 1798806326550.8467,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "a short bright chirp, in a group of three"
-  },
-  {
-   "t": 1798806332550.8467,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow, keeping his feet warm",
-   "text": null
-  },
-  {
-   "t": 1798806433484,
-   "kind": "go",
-   "place": "pond",
-   "label": "having a look around at the pond",
-   "text": null
-  },
-  {
-   "t": 1798806461723.8467,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "peep"
-  },
-  {
-   "t": 1798806467723.8467,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow, keeping his feet warm",
-   "text": null
-  },
-  {
-   "t": 1798806562891,
-   "kind": "go",
-   "place": "pond",
-   "label": "having a look around at the pond",
-   "text": null
-  },
-  {
-   "t": 1798806591130.8467,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "a short croak"
-  },
-  {
-   "t": 1798806597130.8467,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"Did it answer, or not? Note only what happened.\""
-  },
-  {
-   "t": 1798806630574,
-   "kind": "feeling",
-   "label": "looked up, and there was nothing in the tree any more",
-   "text": null
-  },
-  {
-   "t": 1798806957130.8467,
-   "kind": "greet",
-   "place": null,
-   "label": "with a moth that has come by",
-   "text": null
-  },
-  {
-   "t": 1798806995124,
-   "kind": "talk",
-   "label": "talked with the moth with the torn wing about green shining wood in the dark",
-   "text": "Frog, your eyes. Are they bright tonight? I forgot to look properly."
-  },
-  {
-   "t": 1798807202988.6912,
-   "kind": "refused",
-   "text": "you have only just been to say hello to this visitor"
-  },
-  {
-   "t": 1798807202988.6912,
-   "kind": "go",
-   "place": "pond",
-   "label": "having a look around at the pond",
-   "text": null
-  },
-  {
-   "t": 1798807229042.5386,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798807267048.3186,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798807297354.8472,
-   "kind": "go",
-   "place": "bugpatch",
-   "label": "having a look around at the bug patch",
-   "text": null
-  },
-  {
-   "t": 1798807338303.6113,
-   "kind": "go",
-   "place": "stream",
-   "label": "having a look around at the running water",
-   "text": null
-  },
-  {
-   "t": 1798807369305.5256,
-   "kind": "use",
-   "place": "shrine",
-   "label": "looking over what was left at the shrine",
-   "use": "offerings",
-   "text": null
-  },
-  {
-   "t": 1798807441628,
-   "kind": "workshop",
-   "label": "looked over the shrine, and nothing new had been left",
-   "text": null
-  },
-  {
-   "t": 1798807627146.112,
-   "kind": "work",
-   "place": null,
-   "label": "back in the burrow, out of the cold",
-   "text": null
-  },
-  {
-   "t": 1798807730850.9282,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "looking over what he is carrying",
-   "text": null
-  },
-  {
-   "t": 1798807867264,
-   "kind": "work",
-   "place": null,
-   "label": "picking up fallen sticks",
-   "text": null
-  },
-  {
-   "t": 1798807938011,
-   "kind": "make",
-   "label": "picked up fallen sticks from the workshop shelf, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798808005773.9543,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798808044283.9087,
-   "kind": "work",
-   "place": null,
-   "label": "working at something indoors, out of the cold",
-   "text": null
-  },
-  {
-   "t": 1798808065934,
-   "kind": "make",
-   "label": "tried to spin the rough peg in the notch of a fallen stick with the small strung bow, the reed fibres packed under the notch, steady, and blow only if a red point shows",
-   "text": "He spun the peg in the notch with the small bow, and the dust beneath it smoked and went dark brown. He had to stop for breath before any red showed, and the smoke thinned and was gone.",
-   "ids": [
-    "p112",
-    "p150",
-    "p151",
-    "p153"
-   ]
-  },
-  {
-   "t": 1798808344283.9087,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798808482793.863,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow, keeping his feet warm",
-   "text": null
-  },
-  {
-   "t": 1798808618193,
-   "kind": "make",
-   "label": "tried to spin the rough peg in the notch of a fallen stick with the small strung bow, the reed fibres packed under the notch, steady, and blow only if a red point shows",
-   "text": "Black dust gathered where the peg met the notch and kept smoking on its own, with one red point in the middle. He leaned in and blew, and the point went bright against the reed fibres, marking them brown, but when he stopped for breath it had gone grey. The red point had lain against the rough reed fibres, which is thick and close, and only marked it brown.",
-   "ids": [
-    "p112",
-    "p150",
-    "p153",
-    "p151"
-   ]
-  },
-  {
-   "t": 1798808618193,
-   "kind": "work",
-   "place": null,
-   "label": "working with the small strung bow and the rough wooden pegs",
-   "text": null
-  },
-  {
-   "t": 1798808690193,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798808828702.9543,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow, keeping his feet warm",
-   "text": null
-  },
-  {
-   "t": 1798809567212.9087,
-   "kind": "go",
-   "place": "pond",
-   "label": "having a look around at the pond",
-   "text": null
-  },
-  {
-   "t": 1798809595452.7554,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "croak"
-  },
-  {
-   "t": 1798809601452.7554,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "listening for whether the reed caller answers, and noting only what happens"
-  },
-  {
-   "t": 1798809961452.7554,
-   "kind": "go",
-   "place": "pond",
-   "label": "having a look around at the pond",
-   "text": null
-  },
-  {
-   "t": 1798809981452.7554,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "croak"
-  },
-  {
-   "t": 1798809987452.7554,
-   "kind": "refused",
-   "text": "you have only just been sitting and thinking"
-  },
-  {
-   "t": 1798809987452.7554,
-   "kind": "use",
-   "place": "antheap",
-   "label": "licking up ants at the ant heap",
-   "use": "feed",
-   "text": null
-  },
-  {
    "t": 1798810493385.8723,
    "kind": "go",
    "place": "burrow",
@@ -814,6 +384,427 @@
    "place": null,
    "label": "sitting and thinking",
    "text": "\"Listen for an answer from the reed caller. If nothing comes, that is all it is.\""
+  },
+  {
+   "t": 1798816768128.7773,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798816807552.2603,
+   "kind": "refused",
+   "text": "you have only just been sitting and thinking"
+  },
+  {
+   "t": 1798816807552.2603,
+   "kind": "greet",
+   "place": null,
+   "label": "with a robin that has come by",
+   "text": null
+  },
+  {
+   "t": 1798816869049,
+   "kind": "talk",
+   "label": "talked with the robin with one white feather about the wobble between notes",
+   "text": "Is that you, round one? Come nearer. I have a wobble to show you."
+  },
+  {
+   "t": 1798816944688,
+   "kind": "weather",
+   "label": "the wind dropped, and it went quiet outside",
+   "text": null
+  },
+  {
+   "t": 1798817053754.419,
+   "kind": "go",
+   "place": "pond",
+   "label": "having a look around at the pond",
+   "text": null
+  },
+  {
+   "t": 1798817089638.6921,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798817209638.6921,
+   "kind": "say",
+   "place": null,
+   "label": "saying something",
+   "text": "croak"
+  },
+  {
+   "t": 1798817215638.6921,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1798817377499,
+   "kind": "found",
+   "label": "came across a dry grey felty lump lying by the offering shrine",
+   "text": "It was lying under a tree. Light and grey, longer than it is thick, with short hairs pressed flat all over it. Here and there something thin and white sticks out."
+  },
+  {
+   "t": 1798817408363.1975,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798817423741.2563,
+   "kind": "go",
+   "place": "wood",
+   "label": "having a look around at the deep wood",
+   "text": null
+  },
+  {
+   "t": 1798817438402,
+   "kind": "found",
+   "label": "came across soft grey shelves of mushroom lying by the deep wood",
+   "text": "Growing one above another out of dead wood, like ears. Grey-blue on top, white and finely pleated below."
+  },
+  {
+   "t": 1798817438402,
+   "kind": "found",
+   "label": "came across some frilled yellow mushrooms lying by the deep wood",
+   "text": "The colour of an egg yolk, shaped like a trumpet somebody trod on, with folds running down the stem. They smell faintly of fruit."
+  },
+  {
+   "t": 1798817438402,
+   "kind": "weathered",
+   "label": "went back to soft grey shelves of mushroom, lying by the deep wood: it is fresh",
+   "text": null
+  },
+  {
+   "t": 1798817438402,
+   "kind": "weathered",
+   "label": "went back to some frilled yellow mushrooms, lying by the deep wood: it is fresh",
+   "text": null
+  },
+  {
+   "t": 1798817462337.0354,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798817488587.7976,
+   "kind": "use",
+   "place": "wood",
+   "label": "rootling for beetles through the deep leaves under the trees",
+   "use": "rootle",
+   "text": null
+  },
+  {
+   "t": 1798817972602.1191,
+   "kind": "greet",
+   "place": null,
+   "label": "with a robin that has come by",
+   "text": null
+  },
+  {
+   "t": 1798818060158,
+   "kind": "found",
+   "label": "came across three small hard seeds lying by the bug patch",
+   "text": "Dark red and hard, with a bit of dried berry still on them. A bird has been at them."
+  },
+  {
+   "t": 1798818060158,
+   "kind": "weathered",
+   "label": "went back to three small hard seeds, lying by the bug patch: it is dry and hard",
+   "text": null
+  },
+  {
+   "t": 1798818243363.2217,
+   "kind": "refused",
+   "text": "Quill is not close enough to hear you right now"
+  },
+  {
+   "t": 1798818243363.2217,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "use": "offerings",
+   "text": null
+  },
+  {
+   "t": 1798818303496,
+   "kind": "weathered",
+   "label": "went back to a dry grey felty lump, lying by the offering shrine: it is dry",
+   "text": null
+  },
+  {
+   "t": 1798818303496,
+   "kind": "workshop",
+   "label": "picked up a hard brown heart, polished smooth at the shrine and put it in the pack",
+   "text": null
+  },
+  {
+   "t": 1798818485444,
+   "kind": "make",
+   "label": "tried look over the scar on its edge, then knock it lightly on the bare stone of the shrine to hear whether it still rings hollow",
+   "text": "He turns the hard brown heart over and looks at the scar on its edge: a shallow, smooth groove running partway round, worn pale, with no cord or fibre left in it. He knocks it lightly on the bare stone of the shrine, and it gives a short, dull, hollow tap that still sounds empty inside.",
+   "ids": [
+    "p154"
+   ]
+  },
+  {
+   "t": 1798818497923.269,
+   "kind": "work",
+   "place": null,
+   "label": "working with the hard brown heart, polished smooth",
+   "text": null
+  },
+  {
+   "t": 1798818569923.269,
+   "kind": "use",
+   "place": "shrine",
+   "label": "looking over what was left at the shrine",
+   "use": "offerings",
+   "text": null
+  },
+  {
+   "t": 1798818622556,
+   "kind": "workshop",
+   "label": "looked over the shrine, and nothing new had been left",
+   "text": null
+  },
+  {
+   "t": 1798818809923.269,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798818846957.6243,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the burrow, thinking over what he read in The Chemical History of a Candle",
+   "text": null
+  },
+  {
+   "t": 1798819231139,
+   "kind": "make",
+   "label": "went to where a length of thick jointed cane lay and gathered it up",
+   "text": "A length of thick jointed cane: not quite dry."
+  },
+  {
+   "t": 1798819231139,
+   "kind": "make",
+   "label": "carried a length of thick jointed cane back in his arms and set it down on the workshop shelf",
+   "text": null
+  },
+  {
+   "t": 1798819231139,
+   "kind": "work",
+   "place": null,
+   "label": "picking something up",
+   "text": null
+  },
+  {
+   "t": 1798819282766.157,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798819344970.4426,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798819366523.5322,
+   "kind": "go",
+   "place": "stream",
+   "label": "having a look around at the running water",
+   "text": null
+  },
+  {
+   "t": 1798819394158.1309,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798819411272.3513,
+   "kind": "go",
+   "place": "wood",
+   "label": "having a look around at the deep wood",
+   "text": null
+  },
+  {
+   "t": 1798819466276.833,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1798819679868.2637,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798819716448.8643,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798819744578.3684,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798819766014.6692,
+   "kind": "use",
+   "place": "nook",
+   "label": "reading a book in the cafe",
+   "use": "readbook",
+   "text": null
+  },
+  {
+   "t": 1798819854545,
+   "kind": "browse",
+   "label": "read some more of The Chemical History of a Candle (18% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
+   "text": "Picking up where it left off: to put the end of this glass tube into the middle of the flame—into that part which old Hooke has represented in the diagram as being rather dark, and which you can see at any time, if you will look at a candle carefully, without blowing it about. We will examine this dark part first.…"
+  },
+  {
+   "t": 1798820292693,
+   "kind": "learned",
+   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
+   "text": "A glass tube put into the dark middle of the flame draws out wax that falls into a flask like a heavy thing, and lit there it burns. / A strip of paper held across a flame burns at two edges and not in the middle, where the air and the fuel come together. / A candle under a full jar of air goes out because the air in it is no longer fresh, not because the jar is empty. / Wants to know: What is a vapour, and how is it different from a gas? He says I must learn the difference, and I would like to know what it is the nasty smell comes from when a candle is blown out."
+  },
+  {
+   "t": 1798820358576,
+   "kind": "browse",
+   "label": "read some more of The Chemical History of a Candle (21% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
+   "text": "Picking up where it left off: The jar is full of air, partly changed, partly not changed; but it does not contain sufficient of the fresh air which is necessary for the combustion of a candle. These are all points which we, as young chemists, have to gather up; and if we look a little more closely into this kind of…"
+  },
+  {
+   "t": 1798820419364,
+   "kind": "skill",
+   "label": "got better at violet mushrooms (level 1)",
+   "text": null
+  },
+  {
+   "t": 1798820723533,
+   "kind": "learned",
+   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
+   "text": "A lamp burns poorly and smokes when air cannot reach the middle of its flame / Black soot flies up from a flame that does not get enough air / A dry powder of tiny grains flashes up all at once with a rushing noise, like the lightning in the pantomimes / Wants to know: What is gunpowder, and why does it need iron filings mixed into it to show the difference between burning with a flame and burning without one?"
+  },
+  {
+   "t": 1798820796397,
+   "kind": "browse",
+   "label": "read some more of The Chemical History of a Candle (23% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
+   "text": "Picking up where it left off: Suppose I take a candle, and examine that part of it which appears brightest to our eyes. Why, there I get these black particles, which already you have seen many times evolved from the flame, and which I am now about to evolve in a different way. I will take this candle and clear away…"
+  },
+  {
+   "t": 1798821221395,
+   "kind": "learned",
+   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
+   "text": "A glass tube dipped into the bright part of the candle draws out a black vapour, as black as ink, that puts out a light instead of burning / A solid thing held in a flame, like a piece of platinum wire or a lump of lime, glows very brightly, while a flame with no solid bits gives a great heat but very little light / A wire gauze brought down low onto the bright part of the flame quenches it at once and lets a cloud of smoke rise up / Wants to know: What is the invisible stuff that the burnt particles go off into the air as, which he says we shall know about later?"
+  },
+  {
+   "t": 1798821287938,
+   "kind": "browse",
+   "label": "read some more of The Chemical History of a Candle (26% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
+   "text": "Picking up where it left off: What is all that smoke? That smoke consists of those very particles which are produced by the combustion of the phosphorus. Here, again, are two substances. This is chlorate of potassa, and this other sulphuret of antimony. I shall mix these together a little, and then they may be…"
+  },
+  {
+   "t": 1798821722017,
+   "kind": "learned",
+   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
+   "text": "A flame with a wire gauze over it burns pale and blue, because air reaches it before the bright grains can form / Blowing hard on a bright gas flame turns it blue in the same way / The bright grains glow only when they are hot and held in the flame a second time. / Wants to know: What is the smoke from the fire-balloon, and where does it go once it rises up into the air?"
+  },
+  {
+   "t": 1798821789300,
+   "kind": "browse",
+   "label": "read some more of The Chemical History of a Candle (28% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
+   "text": "Picking up where it left off: What we get at the top of that tube is exactly the same, generally speaking, as you get from the combustion of a candle; but we do not get a luminous flame here, because we use a substance which is feeble in carbon. I am about to put this balloon—not into action, because that is not my…"
+  },
+  {
+   "t": 1798822159322,
+   "kind": "learned",
+   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
+   "text": "A cold dish or spoon held over a flame gets beaded with drops, and those drops are water / Potassium thrown on water lights up and burns with a flame, so it shows water is there, and a drop from the candle does the same / Water from a candle, a lamp or gas is the same as water from the river, the ocean or a spring, and it never changes. / Wants to know: What is potassium, and why does it catch fire in water when water is what puts out fires for me on the wet stones?"
+  },
+  {
+   "t": 1798822224981,
+   "kind": "browse",
+   "label": "read some more of The Chemical History of a Candle (31% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
+   "text": "Picking up where it left off: We can add to it by careful adjustment, for a little while, or we can take it apart, and get other things from it; but water, as water, remains always the same, either in a solid, liquid, or fluid state. Here, again [holding another bottle], is some water produced by the combustion of…"
+  },
+  {
+   "t": 1798822650680,
+   "kind": "learned",
+   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
+   "text": "Water frozen in a sealed iron bottle grows so much it bursts the bottle, so ice takes up more room than water / steam from boiling water fills a flask many times over, but the water left in it hardly shrinks / a mix of salt and pounded ice is used to make water cold enough to freeze. / Wants to know: Why does water grow bigger when it turns to ice, when most things I know get smaller when they go cold? I would like to see those iron bottles burst and feel the cold mix myself."
+  },
+  {
+   "t": 1798822709114.5876,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798822742009.8057,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798822784647,
+   "kind": "make",
+   "label": "tried to spin the rough peg in the notch of the fallen stick with the small strung bow, and breathe steadily through the hollow cane onto the red point so I do not have to stop for breath",
+   "text": "He spun the rough peg in the notch of the fallen stick with the small bow, and the dust beneath it smoked and went dark brown. He had to stop for breath before any red showed, and the smoke thinned and was gone.",
+   "ids": [
+    "p112",
+    "p150",
+    "p153",
+    "o166"
+   ]
+  },
+  {
+   "t": 1798822784647,
+   "kind": "work",
+   "place": null,
+   "label": "working with the small strung bow and the rough wooden pegs",
+   "text": null
+  },
+  {
+   "t": 1798822856647,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "use": "workbench",
+   "text": null
+  },
+  {
+   "t": 1798822909188,
+   "kind": "workshop",
+   "label": "tidied the bench, with nothing new to work on",
+   "text": null
   }
  ]
 }
