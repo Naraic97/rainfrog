@@ -257,7 +257,7 @@ export function makeWilds(THREE, scene, sky) {
   const west = makeWest(THREE, { scene, sky, batch, std, lies, mark, standing, stoneG, grassG, blade, reedG }); solids.push(...west.solids);
 
   // ---- the sea ----
-  const seaM = waterMaterial(THREE, { sky, shallow: 0x9fcfc6, deep: 0x4f8ea0, clear: 0.5, wave: 0.3, scale: 2.4, foam: 0.7, tide: true }), bed = (x, z) => groundAt(x, z) - 0.9 * ease(1.2, 10.8, -inland(x, z)); // it goes on getting deeper, so the far water looks deep at low tide too
+  const seaM = waterMaterial(THREE, { sky, shallow: 0x9fcfc6, deep: 0x4f8ea0, clear: 0.5, wave: 0.3, scale: 2.4, foam: 0.7, tide: true, seabed:{x:LAND.x,z:LAND.z,r:LAND.r+1.2} }), bed = (x, z) => groundAt(x, z) - 0.9 * ease(1.2, 10.8, -inland(x, z)); // it goes on getting deeper, so the far water looks deep at low tide too
   const sea = new THREE.Mesh(waterDisc(THREE, LAND.x, LAND.z, SEA_Y, LAND.r - 6, 100 * K, bed, 480, 64, {edge:LAND.r+6,steps:40}), seaM); sea.position.set(LAND.x, SEA_Y, LAND.z); scene.add(sea);
   // slow lines of foam that come in and fade at the edge
   const foam = [0, 1, 2].map((k) => {
