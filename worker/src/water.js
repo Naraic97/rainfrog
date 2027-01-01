@@ -5,7 +5,7 @@ import { airAt, kindOf } from './weathering.js';
 import { STREAM, streamAt, heightAt, POND, MARSH_POOLS, lakeOut, brookAt, FALLS } from '../../docs/terrain.js';
 import * as life from '../../docs/life.js';
 const clamp = (v) => Math.min(1, Math.max(0, v)), r2 = (v) => Math.round(v * 100) / 100, HOUR = 3600_000;
-export const BURST = 5; // how much rain has to have gone into the ground before the spring under the rocks breaks out
+export const BURST = 5; // how much rain has to have gone into the ground before runoff is sufficient to feed the mountain stream
 export const MAX_CHANNELS = 6;
 const FLOATS = new Set(['wood', 'withy', 'grass', 'flower', 'feather', 'paper', 'seed', 'moss', 'cord', 'fibre', 'drum']);
 
@@ -19,7 +19,7 @@ export function waterStep(sim, m, now, keep = 400) {
   const soak = Math.max(0, Math.min(12, s.soak + rain * h + melted * 10 - (rain ? 0 : 0.02 * h)));
   const spate = Math.min(1.4, (s.spate || 0) * Math.exp(-h / 18) + melted * 8 + (soak >= 9 && t > 0.6 ? rain * 0.03 * h : 0)), flood = r2(clamp((spate - 0.35) / 0.6));
   const on = s.on || (soak >= BURST && (rain > 0.3 || melted > 0)) || flood > 0;
-  // it lives on what is in the ground: up after rain, low after a dry fortnight, but once the spring is open it never quite stops
+  // it lives on what is in the ground: up after rain, low after a dry fortnight, but once the catchment has filled the stream never quite stops
   const base = 0.05 + 0.2 * Math.exp(-dry / 240), level = !on ? 0 : flood > 0 ? 1 : s.on ? clamp(base + (s.level - base) * Math.exp(-h / 30) + rain * 0.1 * h) : 0.3;
   const ground = clamp(s.ground + rain * 0.25 * h) * Math.exp(-h * (air.drying || 0.3) / 45);
   // what it leaves: silt, once a real flood has dropped, and a flush of growth that waits for warmth and wears off over some days
@@ -30,7 +30,7 @@ export function waterStep(sim, m, now, keep = 400) {
   const p = life.pose(sim, now), near = (id) => Math.hypot(life.PLACES[id].x - p.x, life.PLACES[id].z - p.z) < 3.5, say = (label) => { events = [...events, { t: now, kind: 'weathered', label, text: null }].slice(-keep); };
   if (flood >= 0.3 && (s.flood || 0) < 0.3 && (near('stream') || near('marsh')) && !p.sleeping) say('the water came up over its banks');
   // the first time he comes on the old ice where the stream begins (nothing tells him it is there)
-  let source = m.source; if (!source && !p.sleeping && !life.atSail(sim) && Math.hypot(FALLS.foot.x - p.x, FALLS.foot.z - p.z) < 3.2) { source = now; events = [...events, { t: now, kind: 'found', label: 'found where the running water comes from: a waterfall on the steep of the mountain', text: 'Two thin streams come down from old ice high up, meet, and drop into a pool.' }].slice(-keep); }
+  let source = m.source; if (!source && !p.sleeping && !life.atSail(sim) && Math.hypot(FALLS.foot.x - p.x, FALLS.foot.z - p.z) < 3.2) { source = now; events = [...events, { t: now, kind: 'found', label: 'found where the running water comes from: a waterfall on the steep of the mountain', text: 'Two thin streams come down from old ice high up, meet, and drop into a pool. Their water follows a narrow rocky ravine through the ridge.' }].slice(-keep); }
   // a light thing left in running water does not stay: it goes down to the marsh. A flood takes what lies near the banks as well
   out = (out || []).map((i) => {
     if (!i.carried && !i.setAt && ((i.place === 'stream' && level > 0.12 && now - (i.leftAt || now) > 0.7 * HOUR) || (flood >= 0.3 && Number.isFinite(i.x) && streamAt(i.x, i.z).d < 0.8 + 1.4 * flood)) && FLOATS.has(kindOf(i.name).id)) { const q = MARSH_POOLS[1]; return { ...i, place: 'marsh', x: r2(q.x - 0.9), z: r2(q.z + 0.4), carried: true }; }
@@ -90,7 +90,8 @@ export function waterLines(sim, m, now) {
     else if (banks && s.silt && now - s.silt < 3 * 24 * HOUR) out.push('A skin of fine wet silt lies over the grass where the water was, and the stems are all laid one way.');
     if (banks && s.flush > 0.35 && !(s.flood >= 0.2) && ((m.weather || {}).tempC ?? 8) > 4) out.push('New shoots are coming up thickly along here.');
   }
-  if (Math.hypot(FALLS.foot.x - p.x, FALLS.foot.z - p.z) < 4.5) out.push('Above, two thin streams come down the rock from old ice, grey and white in a shaded cleft, meet, and fall into a pool. The water runs on from there.');
+  if (Math.hypot(FALLS.foot.x - p.x, FALLS.foot.z - p.z) < 4.5) out.push('Above, two thin streams come down the rock from old ice, grey and white in a shaded cleft, meet, and fall into a pool. The water runs on from there, along a narrow rocky ravine through the ridge.');
+  const brook=brookAt(p.x,p.z); if(brook.n===2&&brook.d<2.5&&p.z>-11.2&&p.z<-2.2)out.push(s?.on?'Water runs between steep, layered rock banks. The shallower stony stretches at each end are easier to cross.':'A dry rocky channel winds through the ridge; its bed is lined with pale stones.');
   for (const c of m.channels || []) if (Math.hypot(c.pts.at(-1).x - p.x, c.pts.at(-1).z - p.z) < 5) out.push(`The channel you dug is ${c.wet >= c.pts.length ? 'full of water to its end' : c.wet > 1 ? 'wet only part of the way' : 'dry'}.`);
   return out;
 }
