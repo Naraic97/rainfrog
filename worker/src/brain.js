@@ -1,3 +1,4 @@
+import {meadowLook,meadowKind} from './meadowstock.js';
 import { gatheredWoods } from '../../docs/windfalls.js';
 // The always-on part of the frog's mind, written so it has no Cloudflare in it and can be tested anywhere.
 // index.js gives it storage and the clock; this file decides what to do.
@@ -511,7 +512,7 @@ const uniqueId = (have, now) => { let id = `c${now.toString(36)}`; while (have.s
 const article = (w) => (/^[aeiou]/.test(w) ? 'an' : 'a');
 
 // What the island gives for free. Leather, metal, a recording and the like can only be brought by a visitor.
-const GATHER_RE = /\b(clay|mud|stones?|pebbles?|rocks?|slate|sticks?|twigs?|pegs?|branch\w*|wood\w*|bark|reeds?|rush\w*|grass\w*|leaf|leaves|moss|beaters?|mallets?|seeds?|acorns?|nuts?|cones?|berr\w+|bulbs?|vines?|fibres?|fibers?|nettles?|bast|flax|roots?|sand|gravel|shells?|feathers?|thorns?|resin|sap|worms?|grubs?|mushrooms?|flowers?|petals?|ferns?|dandelions?)\b/i;
+const GATHER_RE = /\b(clay|mud|stones?|pebbles?|rocks?|slate|sticks?|twigs?|pegs?|branch\w*|wood\w*|bark|reeds?|rush\w*|grass\w*|leaf|leaves|moss|beaters?|mallets?|seeds?|acorns?|nuts?|cones?|berr\w+|bulbs?|vines?|fibres?|fibers?|nettles?|bast|flax|roots?|sand|gravel|shells?|feathers?|thorns?|resin|sap|worms?|grubs?|mushrooms?|flowers?|petals?|ferns?|dandelions?|thrift|chamomile|lavender|trefoil|clover|yarrow|campion|buttercups?|dais(?:y|ies)|popp(?:y|ies))\b/i;
 export const gatherable = (text) => GATHER_RE.test(String(text || '')) && !NEEDS.some((n) => n.for.test(String(text || '')));
 const GATHER_PLACES = { burrow: 'the burrow', bugpatch: 'the bug patch', puddle: 'the puddle', hill: 'the hill', pond: 'the pond', shallows: 'the pond shallows', log: 'the old log', berrybush: 'the berry bush' };
 // what lies about in the places further out, on top of what can be picked up anywhere
@@ -520,7 +521,7 @@ export const wildThing = (where, name) => !!(WILD_THINGS[where] && WILD_THINGS[w
 const gatherAt2 = (sim) => ({ ...(life.ashore(sim.pos) ? {} : GATHER_PLACES), ...Object.fromEntries(life.WILDS.filter((id) => life.canReach(sim, id)).map((id) => [id, life.PLACES[id].name])) });
 const GATHER_EVERY_MS = 5 * 60_000;
 // what he can see of how picked over the place is where he stands
-const stockHere = (sim, m, now) => { const p = life.pose(sim, now); const at = trial.placeNear(life.PLACES, p.x, p.z); return p.sleeping || life.atSail(sim) || life.inHome(p) ? [] : [...stock.stockLines(m, at), ...(at && timber.kindAt(at) ? stock.fallen(m, at) : [])]; };
+const stockHere = (sim, m, now) => { const p = life.pose(sim, now); const at = trial.placeNear(life.PLACES, p.x, p.z); return p.sleeping || life.atSail(sim) || life.inHome(p) ? [] : [...(at==='meadow'?[meadowLook(now,m.weather)]:[]), ...stock.stockLines(m, at), ...(at && timber.kindAt(at) ? stock.fallen(m, at) : [])]; };
 
 // What his hands can make alone, and what needs a tool or a workshop. Tools only come from visitors, so he has to ask.
 const NEEDS = [
@@ -1826,7 +1827,7 @@ async function resolveOne(sim, m, req, now, env, memory, fetchFn = fetch) {
     } }
   const ctx = {
     placeName: placeId ? life.PLACES[placeId].name : 'a spot out on the island', weather: sim.weather ? life.weatherSentence(sim.weather) : '',
-    life: (trial.ISLAND_LIFE[placeId] || 'open ground, grass, loose stones and sticks') + (placeId === 'sands' ? poolLife(sim, now) : '') + stock.forJudge(m, placeId || 'open') + ice.forJudge(m, here), rest: (sim.needs || {}).rest, fire: !!fire.nearest(m, here, 5, true), wash: placeId === 'stream' && sim.flow > 0.02 && can.items.some((i) => HOLLOW.test(i.name)) ? washFor(sim, now) : null,
+    life: (placeId==='meadow'?meadowLook(now,m.weather):(trial.ISLAND_LIFE[placeId] || 'open ground, grass, loose stones and sticks')) + (placeId === 'sands' ? poolLife(sim, now) : '') + stock.forJudge(m, placeId || 'open') + ice.forJudge(m, here), rest: (sim.needs || {}).rest, fire: !!fire.nearest(m, here, 5, true), wash: placeId === 'stream' && sim.flow > 0.02 && can.items.some((i) => HOLLOW.test(i.name)) ? washFor(sim, now) : null,
     unsteady: [handsShake(m), brew.handsOf(m), herbs.handsOf(m, now), injuries.gripOf(m)].filter(Boolean).join(' ') || null, targets, madeOf: (c) => (c.kind === 'plant' ? '' : partsMadeOf(c).join(', ')), look: (c) => (c.kind === 'plant' ? `${plantLook(c, now)}, in ${soilWord(soilAt(m, c.x, c.z))}` : ''), marks: ((m.placeMarks || {})[placeId || 'open'] || []),
   };
   // what he names in what he means to do, and which stands right there, is there to be worked on as well
@@ -2344,7 +2345,7 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
   if (r.gather) {
     const g = r.gather, pondReeds = (x) => ['pond', 'shallows'].includes(x.where) && stock.kindOf(x.name) === 'reeds', underIce = (x) => ice.shut(m, x.where) && !pondReeds(x) && !/\b(sticks?|twigs?|branch\w*|lea(?:f|ves)|grass|moss|feathers?|ice|snow)\b/i.test(x.name), gone = (x) => underIce(x) || (pondReeds(x) ? reeds.fewReeds(m.reedCuts, now) : stock.bare(m, x.where, stock.kindOf(x.name)));
     const takes = (n = stock.amountIn(g.name)) => { if (pondReeds(g)) return ''; const id = stock.kindOf(g.name), t = stock.take(m, g.where, id, n, now); m = t.m; return id ? stock.afterwards(g.where, id, t.share, stock.leftOf(m, g.where, id).left) : ''; };
-    const wantsHemp = high.HEMP_RE.test(g.name) || /\b(stalks?|flowers?|buds?)\b/i.test(g.name);
+    const wantsHemp = g.where !== 'meadow' && (high.HEMP_RE.test(g.name) || /\b(stalks?|flowers?|buds?)\b/i.test(g.name));
     const grown = wantsHemp ? high.harvest({ ...m, creations, packNext }, now) : null;
     if (grown) {
       if (now - gatherAt < GATHER_EVERY_MS) problems.push('GATHER: you were only just out gathering, so this is still to do');
@@ -2355,6 +2356,13 @@ export async function think(sim, m, now, wake, memory, env, fetchFn = fetch) {
         add(`cut stalks and picked the flowers from the ${grown.plant.name || 'plant'} he grew`, 'make');
       }
     } else if (!gatherAt2(sim)[g.where]) problems.push(`GATHER: you can gather at ${Object.values(gatherAt2(sim)).join(', ')}`);
+    else if (g.where==='meadow' && meadowKind(g.name)) {
+      if(now-gatherAt<GATHER_EVERY_MS)problems.push('GATHER: you were only just out gathering, so this is still to do');
+      else if(pack.length>=roomOf({pack})+arms)problems.push('GATHER: your pack is full. Use something from it first.');
+      else {const got=stock.meadowGather(m,g.name,now);m=got.m;gatherAt=now;if(got.item){pack=[...pack,{id:`p${packNext++}`,at:now,uses:0,...got.item}];}
+        next.queue=[{a:'go',place:'meadow',...(got.item?{gather:got.item.name}:{})},...(next.queue||[])].slice(0,maxSteps);
+        add(got.item?`gathered ${got.item.name} at the coastal meadow`:`looked for ${g.name} at the coastal meadow and came away with nothing`,'make');events[events.length-1]={...events.at(-1),text:got.fact};}
+    }
     else if (/\b(mushrooms?|toadstools?|fung(?:us|i))\b/i.test(g.name)) problems.push('GATHER: you looked, and saw none standing there. They come up when they please, and you find them by walking past.');
     else if (/\b(reeds?|rush(?:es)?|bulrush\w*|cattails?)\b/i.test(g.name) && !['pond', 'shallows', 'marsh', 'stream', 'lake'].includes(g.where)) problems.push('GATHER: none of those grow there. They stand in wet ground.');
     else if ((nettles.PLANT.test(g.name) || nettles.DOCK.test(g.name)) && g.where !== 'log') problems.push('GATHER: none of those grow there.');

@@ -1,3 +1,4 @@
+import {makeMeadow} from './meadowscene.js';
 import { onBed } from './bedding.js?v=20261221zzzzzzzzzzzzt';
 import * as THREE from 'three';
 import { growlOf, growlAt } from './belly.js?v=20261221zzzzzzzzzzzzt';
@@ -60,7 +61,7 @@ import { makeBubbles } from './bubbles.js?v=20261221zzzzzzzzzzzzt';
 import { faceOf } from './face.js?v=20261221zzzzzzzzzzzzt';
 import { spaced } from './widen.js?v=20261221zzzzzzzzzzzzt';
 import { readState } from './leanstate.js?v=arrival2';
-import { makeGround } from './groundmesh.js?v=20261221zzzzzzzzzzzzt';
+import { makeGround } from './groundmesh.js?v=meadow1';
 import { makePathWear } from './paths.js?v=20261221zzzzzzzzzzzzt';
 import { air, blow, windy, makeDrift } from './breeze.js?v=20261221zzzzzzzzzzzzt';
 import './picture.js?v=20261221zzzzzzzzzzzzt';
@@ -102,7 +103,7 @@ const wilds = makeWilds(THREE, scene, sky), stream = makeStream(THREE, scene), s
 const aside = { x: 0, z: 0 }, sitOff = { x: 0, z: 0 }; let sunk = 0; let brookAt = 0, tripNow = null, highNow = null; const seeing = makeSeeing(canvas); let weaving = 0, burstSeen = null;
 const pondFx = makePond(THREE, scene, sky), fishes = makeFish(THREE, scene);
 let waterFx = null; try { waterFx = makeWaterFx(THREE, scene, sky); } catch (e) { console.error('water effects off', e); }
-const flora = makeFlora(THREE, scene);
+const flora = makeFlora(THREE, scene), meadow = makeMeadow(THREE,scene);
 const forest = makeTrees(THREE, scene, windy), litter = makeLitter(THREE, scene, TREES), drift = makeDrift(scene); addSolids(flora.solids); addSolids(wilds.solids); addSolids(forest.solids);
 
 const pathWear = makePathWear(THREE, scene, ground);
@@ -134,7 +135,7 @@ const hitQuill = new THREE.Mesh(new THREE.SphereGeometry(0.75, 10, 8), hitMat); 
 // the computer at the cafe can be tapped, to read what he has written on it
 const padSpot = (() => { const C = life.CAFE, p = C.w(C.local(C.pc).x, -C.hd + 0.5); return { id: 'pad:computer', x: p.x, y: 0.95, z: p.z, r: 0.6 }; })();
 const bookcase = makeBookcase(scene);
-const pointing = makePointing({ canvas, shelf: (r) => (home.open ? null : bookcase.hit(r)), camera, now: nowMs, things: () => liveCreations, small: () => [...workshop.lying(), ...creations.lying().filter((o) => home.open || !life.inHome(o)), ...home.pictures(), ...fireSpots(hearth), padSpot], plants: () => (home.open || pointing.into || !hearth.plants ? [] : (frog.group.position.x > 45 ? isle.spots() : [...flora.spots(), ...pondFx.spots(), ...wilds.spots, ...shoreline.spots(), ...stream.spots(), ...treeSpots(hearth.trees)]).filter((s) => hearth.scenery || !s.id.includes('@'))), bodies: () => [['frog', frog.group], ['quill', quillChar.group], [`visitor:${visitors.kind}`, visitors.group], ['visitor:owl', visitors.owl], ['visitor:heron', heron.group], ...(visitors.stray ? [[`visitor:${visitors.stray.kind}`, visitors.stray.group]] : [])] });
+const pointing = makePointing({ canvas, shelf: (r) => (home.open ? null : bookcase.hit(r)), camera, now: nowMs, things: () => liveCreations, small: () => [...workshop.lying(), ...creations.lying().filter((o) => home.open || !life.inHome(o)), ...home.pictures(), ...fireSpots(hearth), padSpot], plants: () => (home.open || pointing.into || !hearth.plants ? [] : (frog.group.position.x > 45 ? isle.spots() : [...flora.spots(), ...meadow.spots(), ...pondFx.spots(), ...wilds.spots, ...shoreline.spots(), ...stream.spots(), ...treeSpots(hearth.trees)]).filter((s) => hearth.scenery || !s.id.includes('@'))), bodies: () => [['frog', frog.group], ['quill', quillChar.group], [`visitor:${visitors.kind}`, visitors.group], ['visitor:owl', visitors.owl], ['visitor:heron', heron.group], ...(visitors.stray ? [[`visitor:${visitors.stray.kind}`, visitors.stray.group]] : [])] });
 window.rfThing = (o) => creations.smallThing(o); const props = makeProps(THREE, scene, window.rfThing); let sceneWas = null; const soft = makeEase();
 window.rfHolds = () => scene.children.filter((o) => o.userData.inHands && o.visible && Math.hypot(o.position.x - frog.group.position.x, o.position.z - frog.group.position.z) < 2.2); // what he has in his hands this moment
 window.rfBody = (who) => (who === 'frog' ? frog.group : who === 'quill' ? quillChar.group : null);
@@ -389,7 +390,7 @@ async function fetchSnapshot() {
           if (nowMs() - heardAt > 45_000) shownAt = null; heardAt = nowMs(); // the first word of him, or the first after the page was put away: he is simply where he is
           sim = d.sim; lastAdvance = 0; life.applyNames(sim); stream.set(d.stream ? d.stream.level : 0, d.stream ? d.stream.channels : []); stream.after(viewFlood || d.stream, nowMs()); ground.userData.marshWet?.(viewFlood ? {...viewFlood,ground: Math.max(.4,viewFlood.flood||0)} : d.stream);
           snow.sync(viewSnow || d.snow, d.marks, viewSnow ? null : d.sim); freeze(d); hareMarks.sync((d.hare || {}).tracks); creations.sync(d.creations); brood = d.brood || []; pondFx.standing(d.reeds); if (Number.isFinite(d.nettles)) flora.cut(d.nettles); setStock(d.stock); hands = d.hands || null; hearth = d; forest.set(d.trees, nowMs()); litter.sync(d.litter);
-          flora.clear([...(d.creations || []), ...(d.out || [])].filter((c) => c && Number.isFinite(c.x) && c.kind !== 'plant' && c.kind !== 'flower'));
+          {const occupied=[...(d.creations || []), ...(d.out || [])].filter((c) => c && Number.isFinite(c.x) && c.kind !== 'plant' && c.kind !== 'flower');flora.clear(occupied);meadow.sync(d.stock,occupied);}
           creations.syncArt(d.art); home.setArt(d.art); home.setRoof(d.roof);
           shaken.at = Math.max(0, ...(d.pack || []).map((x) => x.shaken || 0));
           creations.syncSmall(d.out);
@@ -750,7 +751,7 @@ renderer.setAnimationLoop(() => {
     } else { camera.position.set(life.LAND.x, 104, 0.01); if (camera.far < 300) { camera.far = 300; camera.updateProjectionMatrix(); } camera.lookAt(life.LAND.x, 0, 0); scene.fog.near = 500; scene.fog.far = 900; }
   }
   isle.update(t, dt, { cam: camera.position, frog: { x: fx, z: fz }, now, seed: sim.seed, weather: weatherNow(), day: life.daylight(now), wind: (air.s || 0) * 0.8, fog: wx ? wx.fog : 0 });
-  flora.update(camera.position, frog.group.position, dt); wilds.update(t, now, stream.level); shoreline.update(t, dt, now, sim, (hearth.shore || {}).tracks || viewTracks, { x: fx, z: fz }); forest.update(nowMs()); litter.update(t, camTarget, nowMs(), air);
+  flora.update(camera.position, frog.group.position, dt); meadow.update(now,weatherNow()||{},t,life.daylight(now)); wilds.update(t, now, stream.level); shoreline.update(t, dt, now, sim, (hearth.shore || {}).tracks || viewTracks, { x: fx, z: fz }); forest.update(nowMs()); litter.update(t, camTarget, nowMs(), air);
   snow.update(t, dt, now, life.daylight(now), () => [...outdoors, home.outside, ...quillChar.dens, ...creations.standing()], [['frog', fx, fz, !swimHere && !afloat && indoors < 0.02 && into < 0.02 && benchLift < 0.04], ...(quillChar.group.visible ? [['quill', quillChar.group.position.x, quillChar.group.position.z, !life.inHome(quillChar.group.position)]] : []), ...(visitors.kind ? [[visitors.kind, visitors.x, visitors.z, !visitors.flying]] : [])]);
   { const near = stream.update(t, camTarget); if (t - brookAt > 0.4) { brookAt = t; window.dispatchEvent(new CustomEvent('stream-near', { detail: near })); const w = weatherNow() || {}, c = camTarget; window.dispatchEvent(new CustomEvent('rf-rain', { detail: { b: air.s, r: { drizzle: 0.35, rain: 0.9, storm: 1.4 }[life.snowing(w) ? 'snow' : w.kind] || 0, leaves: Math.min(1, forest.tall.reduce((a, x) => a + Math.max(0, 1 - Math.hypot(x.x - c.x, x.z - c.z) / 7), 0) / 2.2), roof: indoors > 0.5 || life.inShed(c) || life.inCafe(c, 0) } })); } }
   { // the glass he is looking into, or the one on its stand when someone is near enough to see it

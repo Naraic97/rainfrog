@@ -1,3 +1,4 @@
+import {meadowWeight,meadowPath} from './meadow.js';
 // The turf of the island itself: how high each bit of it lies and what colour it is. It never changes while the page is open. The frog cannot change this file.
 import * as life from './life.js?v=20261221zzzzzzzzzzzzt';
 import { MARSH_CENTRE, marshBogAt } from './widen.js?v=20261221zzzzzzzzzzzzt';
@@ -30,6 +31,7 @@ export function makeGround(THREE) {
       if (dp < POND.r + 1.0) { const s = Math.min(1, Math.max(0, (POND.r + 1.0 - dp) / 1.2)); c.r += 0.28 * s; c.g += 0.05 * s; c.b -= 0.12 * s; }
       if (h < -0.15) { const d = Math.min(1, -h / 0.7); c.multiplyScalar(1 - 0.35 * d); }
       wildTint(c, x, z, Math.min(Math.hypot(x, z), 25 * 1.2)); streamTint(c, x, z);
+      const meadow=meadowWeight(x,z); if(meadow&&h>-.10){const trail=Math.max(0,1-Math.abs(x-meadowPath(z))/.65)*meadow,green=meadow*(1-trail);c.r+=(.93-c.r)*green*.4;c.g+=(1.13-c.g)*green*.7;c.b+=(.82-c.b)*green*.5;c.r+=(1.22-c.r)*trail*.55;c.g+=(1.02-c.g)*trail*.55;c.b+=(.76-c.b)*trail*.55;}
       col.set([c.r, c.g, c.b], i * 3);
     }
     groundGeo.computeVertexNormals();

@@ -23,7 +23,7 @@ export function look(b) {
   if (b.stage === 'empty') return 'a thin dry case hanging from a stem, split down one side, with nothing in it';
   return `a ${g.size > 1.1 ? 'big ' : g.size < 0.85 ? 'small ' : ''}${g.cold ? 'soft furry' : 'thin bright'} flying thing with ${two} wings${g.eyes ? ' and a round eye painted on each' : g.pat === 1 ? ', banded' : g.pat === 2 ? ', spotted' : g.pat === 0 ? ', with dark lines like leaf veins' : ''}${g.wing === 1 ? ', and a little tail on each side' : ''}`;
 }
-const HOMES = ['berrybush', 'bugpatch', 'log', 'hill', 'wood', 'puddle'];
+const HOMES = ['berrybush', 'bugpatch', 'log', 'hill', 'wood', 'puddle', 'meadow'];
 function home(rnd) { for (let i = 0; i < 30; i++) { const p = life.PLACES[HOMES[Math.floor(rnd() * HOMES.length)]], a = rnd() * 6.283, r = 1.6 + rnd() * 1.6, x = Math.round((p.x + Math.cos(a) * r) * 100) / 100, z = Math.round((p.z + Math.sin(a) * r) * 100) / 100; if (!underBuilding(x, z, 0.5) && !nearWater(x, z, 0.3) && !life.inHome({ x, z })) return { x, z }; } return null; }
 const alike = (a, b) => hue(a.c[0]) === hue(b.c[0]) && hue(a.c[1]) === hue(b.c[1]);
 const KEEP = 400, MAX = 9;

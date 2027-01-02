@@ -3,6 +3,7 @@
 // Nothing here knows what the clock says: time is always passed in. Chance comes from a seeded hash.
 // This file is read-only for the frog (it is the rules of the world, not part of the world).
 
+import { MEADOW } from './meadow.js';
 import { STANDING } from './standing.js?v=20261221zzzzzzzzzzzzt';
 import { wide, narrow, K, LAND, inland, seaward, wetGround, coastInset, coveCrosses, coveWet, ravineHard, ravineCrosses, MARSH_CENTRE, marshBogAt, marshCrosses, marshWalkFactor } from './widen.js?v=20261221zzzzzzzzzzzzt';
 export { LAND, inland, seaward, marshBogAt, marshWalkFactor };
@@ -149,6 +150,9 @@ export const PLACES = {
     feed: { doing: 'licking up ants at the ant heap', minutes: 8, cooldown: 90, restores: { belly: 32, curiosity: 6 } },
   } },
   // and out west behind the high ridge, where the land goes on. west: it was not on the first drawing, so it is given as it lies now
+  meadow: { wild: true, west: true, name: 'the coastal meadow', x: MEADOW.x, z: MEADOW.z, look: 'low grassy ground between the sea, purple heath and the brook, with winding bare ways, seed heads, tufts of grass and little colonies of wildflowers; small insects hide among the stems', uses: {
+    rootle: { doing: 'looking for small beetles and grubs among the meadow stems', minutes: 7, cooldown: 65, restores: { belly: 18, curiosity: 7 } },
+  } },
   heath: { wild: true, west: true, name: 'the open heath', x: -35.6, z: -4.6, look: 'a broad open back of ground, deep in springy purple cushions, with thin sandy ways between them, low wiry bushes with small dark berries, and one great stone leaning on another with a dry hollow underneath', uses: {
     pick: { doing: 'eating small dark berries low down among the purple cushions', minutes: 6, cooldown: 60, restores: { belly: 26, comfort: 5, curiosity: 6 } },
   } },
@@ -1700,7 +1704,7 @@ export function bugsAt(s, t) {
 let bugSpot = {}; // finding open ground takes a while, and this is asked for in every picture
 const TURNS_UP = [
   ['moths', ['mailbox', 'shrine', 'berrybush', 'log'], (o) => o.light < 0.3 && !o.wet && !o.snow && o.c >= 3], ['grubs', ['hill', 'shrine'], (o) => o.c < 9],
-  ['worms', ['hill', 'mailbox', 'berrybush'], (o) => o.wet && o.c >= 2], ['crickets', ['hill', 'berrybush'], (o) => !o.wet && o.light > 0.3 && o.c >= 11], ['specks', ['puddle', 'shrine'], (o) => o.c < 7],
+  ['worms', ['hill', 'mailbox', 'berrybush'], (o) => o.wet && o.c >= 2], ['crickets', ['hill', 'berrybush', 'meadow'], (o) => !o.wet && o.light > 0.3 && o.c >= 11], ['specks', ['puddle', 'shrine'], (o) => o.c < 7],
 ];
 // what has turned up somewhere just now, and where: { id, kind, place, x, z }, or null, which it is most of the time
 export function bugsOut(s, t) {

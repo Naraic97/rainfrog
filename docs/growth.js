@@ -11,6 +11,9 @@ export const STAGES = {
   greypoppy: [[0, 'in the ground'], [6, 'two thin seed leaves'], [20, 'a low clump of wavy grey-blue leaves'], [42, 'a tall stem with one wide pale flower'], [70, 'hung with round smooth seed heads']],
   plant: [[0, 'in the ground'], [3, 'two seed leaves'], [12, 'a leafy young plant'], [40, 'full grown, in flower']],
 };
+for(const [k,h] of Object.entries({thrift:65,trefoil:55,clover:52,yarrow:72,poppy:65,daisy:52,campion:58,buttercup:53,chamomile:60,lavender:95})){
+  STAGES[k]=[[0,'in the ground'],[5,'two seed leaves'],[Math.round(h*.35),'leafy young plant'],[Math.round(h*.7),'in flower'],[h,'mature with seed heads']];
+}
 export const hoursOf = (c, now) => (STAGES[c.species] ? Number(c.grown) || 0 : Math.max(0, now - (c.madeAt || now)) / 3600_000);
 export function growth(c, now) {
   const L = STAGES[c.species] || STAGES.plant, h = hoursOf(c, now); let i = 0; while (i < L.length - 1 && h >= L[i + 1][0]) i += 1;

@@ -169,6 +169,22 @@ export const KINDS = {
     for (let v = 0; v < 3; v++) { let p = V(Math.cos(v * 2.1) * 0.05, 0, Math.sin(v * 2.1) * 0.05); for (let i = 1; i <= 14; i++) { const a = v * 2.1 + i * 0.75, r = 0.07 + 0.03 * Math.sin(i), q = V(Math.cos(a) * r, i * 0.078, Math.sin(a) * r); stem(g, p, q, V(0, 0, 0), 0.007, col(0x6f7f45), 1); const d = V(Math.cos(a), 0.15, Math.sin(a)).normalize(); if (i % 2) for (const t of [-0.7, 0, 0.7]) blade(g, q, V(Math.cos(a + t), 0.12, Math.sin(a + t)).normalize(), UP, t ? 0.09 : 0.12, 0.055, -0.25, DEEP, GREEN2, 0.5, 0.2); else if (i > 4) { const at = q.clone().addScaledVector(d, 0.05).add(V(0, -0.02, 0)); for (let k = 0; k < 4; k++) dome(b, at.clone().add(V(0, -k * 0.017, 0)), V(0, -1, 0), 0.022 - Math.abs(k - 1) * 0.005, 0.02, col(0x9fb35e), col(0xd0d995)); } p = q; } }
   },
 };
+// Small meadow plants, grouped into the same two wind-animated batches as the old flora.
+const globeFlower=(g,b,rnd,{h,leaf,colour,clusters=3})=>{
+  leafRing(g,rnd,7,leaf,.025,DEEP,GREEN2,.45);
+  for(let i=0;i<clusters;i++){
+    const a=rnd()*6.28,p=stem(g,V(0,0,0),V(Math.cos(a)*.09,h*(.7+rnd()*.3),Math.sin(a)*.09),V(0,.01,0),.006,GREEN,3);
+    for(let j=0;j<8;j++){
+      const a=j*2.4,r=.018+.007*(j%3),at=p.top.clone().add(V(Math.cos(a)*r,(j%3)*.012,Math.sin(a)*r));
+      ring(b,at,UP,5,.028,.024,.1,col(colour),col(colour).lerp(PALE,.12),{cup:.1});
+    }
+  }
+};
+KINDS.thrift=(g,b,r)=>globeFlower(g,b,r,{h:.33,leaf:.18,colour:0xe58aad,clusters:4});
+KINDS.clover=(g,b,r)=>{ globeFlower(g,b,r,{h:.27,leaf:.11,colour:0xb85294,clusters:2}); for(let i=0;i<6;i++){const a=i*1.05,at=V(Math.cos(a)*.05,.09,Math.sin(a)*.05);for(let j=0;j<3;j++)blade(g,at,V(Math.cos(a+j*2.09),.3,Math.sin(a+j*2.09)).normalize(),UP,.075,.038,-.25,GREEN,GREEN2,.57,.85);}};
+KINDS.trefoil=(g,b,r)=>globeFlower(g,b,r,{h:.24,leaf:.12,colour:0xeac327,clusters:3});
+KINDS.yarrow=(g,b,r)=>{globeFlower(g,b,r,{h:.48,leaf:.18,colour:0xf1eac9,clusters:5});};
+KINDS.meadowgrass=(g,b,r)=>{for(let i=0;i<9;i++){const a=i*2.4+r(),h=.18+r()*.35,d=V(Math.cos(a)*.3,.8,Math.sin(a)*.3).normalize();blade(g,V(Math.cos(a)*.026,0,Math.sin(a)*.026),d,UP,h,.02,-.25,col(0x7f9860),col(0xaeb27a),.35,.08);if(i%3===0){const s=stem(g,V(0,0,0),V(Math.cos(a)*.07,h+.09,Math.sin(a)*.07),V(0,0,0),.004,col(0x9c9a69),3);dome(g,s.top,UP,.012,.065,col(0xc4b282));}}};
 export const FLOWERS = ['buttercup', 'campion', 'daisy', 'bluebell', 'poppy'];
 
 const made = new Map();
