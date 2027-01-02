@@ -22,7 +22,7 @@ import { makeHeron } from './heron.js?v=20261221zzzzzzzzzzzzt';
 import { heronAt } from './heron-move.js?v=20261221zzzzzzzzzzzzt';
 import { makeTalk } from './chat.js?v=20261221zzzzzzzzzzzzt';
 import { makePointing } from './pointing.js?v=20261221zzzzzzzzzzzzt';
-import './portrait.js?v=20261221zzzzzzzzzzzzt';
+import { hudPortraits } from './portrait.js?v=quiethud1';
 import { makeQuill } from './quill.js?v=20261221zzzzzzzzzzzzt';
 import './voice.js?v=20261221zzzzzzzzzzzzt';
 import './inspect.js?v=pocket2';
@@ -138,6 +138,8 @@ const pointing = makePointing({ canvas, shelf: (r) => (home.open ? null : bookca
 window.rfThing = (o) => creations.smallThing(o); const props = makeProps(THREE, scene, window.rfThing); let sceneWas = null; const soft = makeEase();
 window.rfHolds = () => scene.children.filter((o) => o.userData.inHands && o.visible && Math.hypot(o.position.x - frog.group.position.x, o.position.z - frog.group.position.z) < 2.2); // what he has in his hands this moment
 window.rfBody = (who) => (who === 'frog' ? frog.group : who === 'quill' ? quillChar.group : null);
+let portraitBodies = null;
+try { portraitBodies = [['mizzlePortrait',frog.group.clone()],['quillPortrait',quillChar.group.clone()]]; } catch (e) { console.warn('Portrait preparation unavailable',e); }
 
 // ---------- looking around ----------
 const view = { yaw: 0.45, pitch: 0.34, dist: 10.5 }; let round = 0, rounded = 0;
@@ -346,6 +348,7 @@ function revealIsland() {
     setTimeout(() => { startup.hidden = true; }, 300);
   }
   if (shot) setTimeout(() => { window.__shot.ready = true; }, 3500);
+  if (!shot && portraitBodies) setTimeout(()=>{try{hudPortraits(renderer,portraitBodies)}catch(e){console.warn('Portraits unavailable',e)}finally{portraitBodies=null}},350);
 }
 async function bounded(work, ms = 7500) {
   const controller = new AbortController();
