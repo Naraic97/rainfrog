@@ -4,11 +4,11 @@
    "key": "fire from friction",
    "name": "fire from friction",
    "strength": 3,
-   "why": "Reed fibres packed under the notch have given flame several times. Breath still greys the point.",
+   "why": "Reed fibres under the notch have given flame several times. Breath still greys the point.",
    "first": 211,
    "firstAt": "2026-12-31 03:03 UTC",
-   "last": 239,
-   "mentions": 28,
+   "last": 240,
+   "mentions": 29,
    "history": [
     [
      211,
@@ -120,6 +120,10 @@
     ],
     [
      239,
+     3
+    ],
+    [
+     240,
      3
     ]
    ]
@@ -524,11 +528,11 @@
    "key": "quill and company",
    "name": "Quill and company",
    "strength": 2,
-   "why": "He is warming up by the front of the burrow. He knows which violet mushrooms are safe.",
+   "why": "He knows which violet mushrooms are safe.",
    "first": 201,
    "firstAt": "2026-12-30 08:59 UTC",
-   "last": 239,
-   "mentions": 37,
+   "last": 240,
+   "mentions": 38,
    "history": [
     [
      201,
@@ -676,6 +680,90 @@
     ],
     [
      239,
+     2
+    ],
+    [
+     240,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "silver fish in the running water",
+   "name": "silver fish in the running water",
+   "strength": 2,
+   "why": "Do they turn when my shadow moves? Still not written down; going again.",
+   "first": 238,
+   "firstAt": "2027-01-02 03:12 UTC",
+   "last": 240,
+   "mentions": 3,
+   "history": [
+    [
+     238,
+     2
+    ],
+    [
+     239,
+     2
+    ],
+    [
+     240,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "home and coming back",
+   "name": "home and coming back",
+   "strength": 2,
+   "why": "Badger's home and whether this burrow gives me that inner pull.",
+   "first": 238,
+   "firstAt": "2027-01-02 03:12 UTC",
+   "last": 240,
+   "mentions": 3,
+   "history": [
+    [
+     238,
+     2
+    ],
+    [
+     239,
+     2
+    ],
+    [
+     240,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "air and flame",
+   "name": "air and flame",
+   "strength": 2,
+   "why": "The red point needs fuel and air in balance, and I have not found it yet.",
+   "first": 235,
+   "firstAt": "2027-01-01 23:11 UTC",
+   "last": 240,
+   "mentions": 5,
+   "history": [
+    [
+     235,
+     3
+    ],
+    [
+     236,
+     3
+    ],
+    [
+     237,
+     3
+    ],
+    [
+     238,
+     2
+    ],
+    [
+     240,
      2
     ]
    ]
@@ -848,74 +936,6 @@
     ],
     [
      239,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "silver fish in the running water",
-   "name": "silver fish in the running water",
-   "strength": 2,
-   "why": "Do they turn when my shadow moves? I went to the edge and have not yet written down what I saw.",
-   "first": 238,
-   "firstAt": "2027-01-02 03:12 UTC",
-   "last": 239,
-   "mentions": 2,
-   "history": [
-    [
-     238,
-     2
-    ],
-    [
-     239,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "home and coming back",
-   "name": "home and coming back",
-   "strength": 2,
-   "why": "Badger's underground home, and whether I have that inner feeling about this burrow.",
-   "first": 238,
-   "firstAt": "2027-01-02 03:12 UTC",
-   "last": 239,
-   "mentions": 2,
-   "history": [
-    [
-     238,
-     2
-    ],
-    [
-     239,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "air and flame",
-   "name": "air and flame",
-   "strength": 2,
-   "why": "The red point needs fuel and air in the right amounts at once, and I have not yet found the balance.",
-   "first": 235,
-   "firstAt": "2027-01-01 23:11 UTC",
-   "last": 238,
-   "mentions": 4,
-   "history": [
-    [
-     235,
-     3
-    ],
-    [
-     236,
-     3
-    ],
-    [
-     237,
-     3
-    ],
-    [
-     238,
      2
     ]
    ]
@@ -7031,19 +7051,19 @@
  ],
  "wants": [
   {
-   "text": "Watch the small silver fish in the running water, keeping my shadow back, and write down whether they turn.",
+   "text": "Go to the running water, keep my shadow back, and write down whether the silver fish turn.",
    "first": 238,
-   "last": 239
+   "last": 240
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe.",
    "first": 232,
-   "last": 239
+   "last": 240
   },
   {
-   "text": "Keep the fire's red point alive through breaths: pack reed fibres flat under the notch, spin in short bursts, and cover the point with dry f",
+   "text": "Keep the red point alive through breaths in the workshop: reed fibres flat under the notch, short bursts, dry fibre over the point between t",
    "first": 234,
-   "last": 239
+   "last": 240
   }
  ],
  "pastWants": [

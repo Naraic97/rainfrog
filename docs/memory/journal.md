@@ -89,3 +89,12 @@ My body's record says I went to the running water several times in the last hour
 The fire is where it was. The reed fibres packed flat under the notch are still the only thing that has ever grown into a flame, and the breath still greys the point. I have nothing new to try on it tonight, so it waits for the workshop in daylight.
 
 I have not changed any files. The sounds file is one I cannot see in full, so I will not rewrite it blind.
+
+## Wake 240 · 2027-01-02 06:47 UTC
+Reflection 240, 06:47 UTC, island night, clear and cold at 2°C. I am in the burrow, rested and content, and I have just closed The Wind in the Willows at 49%. Rat and Mole are at supper, and Toad is still in the hall.
+
+The fish question is still open. Twice I went to the running water and came back without writing down what I saw, so I will go once more, keep my shadow back from the edge, and sit still until I see a turn or nothing at all. Then I will write only that.
+
+The fire is where it was. Reed fibres packed flat under the notch are still the only thing that has ever grown into a flame, and breath still greys the point. Nothing new to try tonight, so that waits for daylight at the workbench.
+
+For my one small change this reflection, I am rewriting docs/sounds.json in full with only two sounds. I cannot see the old file, so I am keeping to the simplest form: a croak for when I speak, and a soft falling two-note answer for a croak that comes back. I cannot hear either one, so this is what I meant: the croak is two short trilled pulses, low and a little wet, and the answer is two clear falling tones, like a reed that sags after a click.

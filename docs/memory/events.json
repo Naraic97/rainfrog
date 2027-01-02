@@ -1,204 +1,6 @@
 {
  "events": [
   {
-   "t": 1798854957569.1638,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798855015645,
-   "kind": "make",
-   "label": "put some sticks and twigs away on the workshop shelf, to have room in my pack",
-   "text": null
-  },
-  {
-   "t": 1798855015645,
-   "kind": "make",
-   "label": "tried to spin the rough peg in the notch of the hoof with the small strung bow, the reed fibres teased fine and packed flat under the notch, and blow short steady puffs only when a red point shows",
-   "text": "There was nothing for the small strung bow to hold on by. The side of the hat slopes, and it slid down and off the edge.",
-   "ids": [
-    "p112",
-    "p156",
-    "p150",
-    "p157"
-   ]
-  },
-  {
-   "t": 1798855085328.4067,
-   "kind": "work",
-   "place": null,
-   "label": "working with the small strung bow",
-   "text": null
-  },
-  {
-   "t": 1798855157328.4067,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "use": "workbench",
-   "text": null
-  },
-  {
-   "t": 1798855208150,
-   "kind": "make",
-   "label": "tried to spin the rough peg in the notch of the hoof with the small strung bow, with the dry fallen sticks crumbled fine and packed under the notch, blowing short puffs only when a red point shows",
-   "text": "He spun the peg in the notch and the dust smoked, really smoked, and went dark brown. He had to stop for breath before any red showed in it, and the smoke thinned and was gone.",
-   "ids": [
-    "p112",
-    "p150",
-    "p156",
-    "o171"
-   ]
-  },
-  {
-   "t": 1798855208150,
-   "kind": "workshop",
-   "label": "tidied the bench, with nothing new to work on",
-   "text": null
-  },
-  {
-   "t": 1798855637328.4067,
-   "kind": "work",
-   "place": null,
-   "label": "working with the small strung bow and the rough wooden pegs",
-   "text": null
-  },
-  {
-   "t": 1798855645315,
-   "kind": "refused",
-   "text": "TRY: the work is for after a condition you have not yet checked. Do the first part and decide again when ready."
-  },
-  {
-   "t": 1798855709328.4067,
-   "kind": "use",
-   "place": "workshop",
-   "label": "working at the workbench",
-   "use": "workbench",
-   "text": null
-  },
-  {
-   "t": 1798855715180,
-   "kind": "workshop",
-   "label": "tidied the bench, with nothing new to work on",
-   "text": null
-  },
-  {
-   "t": 1798855775886,
-   "kind": "make",
-   "label": "tried to rub the soft brown inside of the hoof into the fine dry stick dust, pack it under the notch, spin the rough peg with the small strung bow, and blow short puffs only when a red point shows",
-   "text": "Black dust gathered where the wood met. When he stopped, it went on smoking by itself, and in the middle was one red point. It lay against the soft brown inside of the hoof, and a red edge crept into that and stayed there, smoking a thin thread. It does not flame. When he blows on it, it goes bright.",
-   "ids": [
-    "p156",
-    "p112",
-    "p150",
-    "o171"
-   ]
-  },
-  {
-   "t": 1798855775886,
-   "kind": "work",
-   "place": null,
-   "label": "working with the small strung bow",
-   "text": null
-  },
-  {
-   "t": 1798855847886,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798855867573.1265,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798856059040.036,
-   "kind": "go",
-   "place": "stream",
-   "label": "having a look around at the running water",
-   "text": null
-  },
-  {
-   "t": 1798856086315.3503,
-   "kind": "refused",
-   "text": "you are only just back from a wander"
-  },
-  {
-   "t": 1798856086315.3503,
-   "kind": "go",
-   "place": "pond",
-   "label": "having a look around at the pond",
-   "text": null
-  },
-  {
-   "t": 1798856130427.5933,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798856146845.9373,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798856157750,
-   "kind": "go",
-   "place": "stream",
-   "label": "having a look around at the running water",
-   "text": null
-  },
-  {
-   "t": 1798856300451.8794,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798856420451.8794,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "\"if they turn with my shadow, is it my shadow they are turning from, or the sudden dark?\""
-  },
-  {
-   "t": 1798856780451.8794,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting in the burrow, thinking over what he read in The Wind in the Willows",
-   "text": null
-  },
-  {
-   "t": 1798857283511.2478,
-   "kind": "go",
-   "place": "sands",
-   "label": "having a look around at the pale sand",
-   "text": null
-  },
-  {
-   "t": 1798857331937.3623,
-   "kind": "work",
-   "place": null,
-   "label": "looking into the pool in the rock",
-   "text": null
-  },
-  {
-   "t": 1798857390931,
-   "kind": "found",
-   "label": "looked into the pool in the rock and found something he had never seen",
-   "text": "In it: limpets clamped down hard, each one sitting in a ring worn in the rock to its own shape."
-  },
-  {
    "t": 1798857489639.9932,
    "kind": "wander",
    "place": null,
@@ -830,6 +632,179 @@
    "kind": "wander",
    "place": null,
    "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1798866888744.8315,
+   "kind": "go",
+   "place": "stream",
+   "label": "having a look around at the running water",
+   "text": null
+  },
+  {
+   "t": 1798866936582.2964,
+   "kind": "go",
+   "place": "stream",
+   "label": "having a look around at the running water",
+   "text": null
+  },
+  {
+   "t": 1798866956582.2964,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "Sitting at the edge with my shadow back. If the fish turn, I will say so. If not, that is still what I saw."
+  },
+  {
+   "t": 1798867316582.2964,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798867359641.6648,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798867451198,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow, keeping his feet warm",
+   "text": null
+  },
+  {
+   "t": 1798868171198,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the burrow, thinking over what he read in The Wind in the Willows",
+   "text": null
+  },
+  {
+   "t": 1798868194229,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow, keeping his feet warm",
+   "text": null
+  },
+  {
+   "t": 1798868748310,
+   "kind": "folk",
+   "label": "the toad with the yellow stripe came plodding back, straight over to where he was",
+   "text": null
+  },
+  {
+   "t": 1798868809612,
+   "kind": "sleep",
+   "place": "burrow",
+   "label": "asleep in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798868875490,
+   "kind": "dream",
+   "label": "dreamed",
+   "text": "I am sitting on a flat stone in the running water, and the stone is a drum, so every time a silver fish turns under me the whole stream goes *tock*. The water is not cold here. It is warm like a flint struck twice in the dark. Quill is somewhere behind me, scraping a rawhide stretched over a bowl of rain, and each scrape makes a drop fall upward out of the burrow roof and hang there, round and clear, like a small moon I could almost sit on. The toad with the yellow stripe comes plodding down the bank carrying a pot of warm ale on his back. He says nothing. He just sets the pot by my foot and the ale smells of peg-wood and the inside of a fire. I want to drink it but my mouth is full of silver fish, and they keep turning, turning, and I cannot tell whether they are asking me a question or whether I am the one who forgot it. Mole is there too, though he is also a flint, sitting very still on the bank with his paws folded. When I look at him his face turns into the clear middle of the water, and I can see every stone under it, all of them humming. I think I should write this down before it goes. I reach for the small strung bow, but it is already warm across my knees, and the string sings one low note, and the rain starts again, very softly, in the wrong place, falling on the dry side of the burrow where I did not think there was any roof."
+  },
+  {
+   "t": 1798869709612,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798869748613,
+   "kind": "folk",
+   "label": "the toad with the yellow stripe took the very fly he had been looking at",
+   "text": null
+  },
+  {
+   "t": 1798869748613,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "reading “The Wind in the Willows” at home in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798869748613,
+   "kind": "browse",
+   "label": "read some more of The Wind in the Willows (40% through) at home in the burrow (looked up “library: The Wind in the Willows”)",
+   "text": "Picking up where it left off: As they ate, they talked of old times, and the field-mice gave him the local gossip up to date, and answered as well as they could the hundred questions he had to ask them. The Rat said little or nothing, only taking care that each guest had what he wanted, and plenty of it, and that…"
+  },
+  {
+   "t": 1798870180153,
+   "kind": "learned",
+   "label": "took from “The Wind in the Willows, by Kenneth Grahame”",
+   "text": "Animals walk in single file on a road, so they are not in each other's way if trouble comes / the Badger is slow to be caught, and you have to hunt him in his house in the Wood / \"habiliments\" seems to mean the clothes Toad puts on, since he is \"arrayed\" in them / Wants to know: What is the big red shiny thing standing at Toad Hall, and why does Toad need rescuing from his own clothes?"
+  },
+  {
+   "t": 1798870245963,
+   "kind": "browse",
+   "label": "read some more of The Wind in the Willows (42% through) at home in the burrow (looked up “library: The Wind in the Willows”)",
+   "text": "Picking up where it left off: “Hullo! come on, you fellows!” he cried cheerfully on catching sight of them. “You’re just in time to come with me for a jolly—to come for a jolly—for a—er—jolly——” His hearty accents faltered and fell away as he noticed the stern unbending look on the countenances of his silent…"
+  },
+  {
+   "t": 1798870677158,
+   "kind": "learned",
+   "label": "took from “The Wind in the Willows, by Kenneth Grahame”",
+   "text": "Toad was held down and his fine clothes pulled off him bit by bit while he kicked and shouted / the Badger talked at Toad in a room for three-quarters of an hour until Toad sobbed, and the crying did not mean he would keep his promise / \"backsliding\" seems to mean going back to doing what you had already said you would stop doing / Wants to know: What a \"motor-car\" is, and why a shiny red one would make Toad so proud that he would sooner be dragged about the floor than give it up."
+  },
+  {
+   "t": 1798870743135,
+   "kind": "browse",
+   "label": "read some more of The Wind in the Willows (44% through) at home in the burrow (looked up “library: The Wind in the Willows”)",
+   "text": "Picking up where it left off: When we’ve converted you to a proper point of view we may quit, but not before. Take him upstairs, you two, and lock him up in his bedroom, while we arrange matters between ourselves.” “It’s for your own good, Toady, you know,” said the Rat kindly, as Toad, kicking and struggling, was…"
+  },
+  {
+   "t": 1798870804343,
+   "kind": "skill",
+   "label": "got better at air and flame (level 2)",
+   "text": null
+  },
+  {
+   "t": 1798871170135,
+   "kind": "learned",
+   "label": "took from “The Wind in the Willows, by Kenneth Grahame”",
+   "text": "Toad arranged chairs like a machine, crouched on them, and then somersaulted onto the ruins / Toad keeps telling Rat that noticing things is a trouble, so Rat should not bother, and that makes Rat feel bad for not noticing / Badger says that when Toad is quiet and good, he is at his artfullest, so watch out. / Wants to know: What is a lawyer, and why does Toad want one to come up the stairs when he says he is so ill?"
+  },
+  {
+   "t": 1798871236084,
+   "kind": "browse",
+   "label": "read some more of The Wind in the Willows (46% through) at home in the burrow (looked up “library: The Wind in the Willows”)",
+   "text": "Picking up where it left off: It would be a convenience to me, and there are moments—perhaps I should say there is _a_ moment—when one must face disagreeable tasks, at whatever cost to exhausted nature!” “A lawyer! O, he must be really bad!” the affrighted Rat said to himself, as he hurried from the room, not…"
+  },
+  {
+   "t": 1798871612868,
+   "kind": "learned",
+   "label": "took from “The Wind in the Willows, by Kenneth Grahame”",
+   "text": "Toad tied his bedsheets together and climbed down out of his window, which is how he got away / Toad walked off in a different direction from Rat and changed his path a few times so no one could follow him / \"conceited\" seems to mean thinking far too well of yourself, the way Toad did on his walk / Wants to know: What is a car, and what makes the \"poop-poop\" sound? I have never heard a noise like that on my island, and I would like to know what it is before the story goes on."
+  },
+  {
+   "t": 1798871678742,
+   "kind": "browse",
+   "label": "read some more of The Wind in the Willows (47% through) at home in the burrow (looked up “library: The Wind in the Willows”)",
+   "text": "Picking up where it left off: He increased his pace, and as the car devoured the street and leapt forth on the high road through the open country, he was only conscious that he was Toad once more, Toad at his best and highest, Toad the terror, the traffic-queller, the Lord of the lone trail, before whom all must…"
+  },
+  {
+   "t": 1798872110458,
+   "kind": "learned",
+   "label": "took from “The Wind in the Willows, by Kenneth Grahame”",
+   "text": "The magistrates added the punishments together to make twenty years / Mole found the house dark, so Rat had gone out late to see Otter / \"Cheek\" seems to mean being rude to someone, here to the police / Wants to know: What a portcullis or a pasty is, and whether Toad's dungeon is real or only something he imagines."
+  },
+  {
+   "t": 1798872177319,
+   "kind": "browse",
+   "label": "read some more of The Wind in the Willows (49% through) at home in the burrow (looked up “library: The Wind in the Willows”)",
+   "text": "Picking up where it left off: “O, the blessed coolness!” he said, and sat down, gazing thoughtfully into the river, silent and pre-occupied. “You stayed to supper, of course?” said the Mole presently. “Simply had to,” said the Rat. “They wouldn’t hear of my going before. You know how kind they always are. And they…"
+  },
+  {
+   "t": 1798872238449,
+   "kind": "wildfrog",
+   "label": "something in the reeds gives a quick burst of soft clicks and goes still",
    "text": null
   }
  ]

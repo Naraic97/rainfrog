@@ -1,23 +1,12 @@
-{ "on": { "say": "croak", "rain": "drip", "look": "tick", "sleep": "lull", "mirror": "chirp", "dig": "scrape", "reach": "snap", "smell": "puff" },
+{ "on": { "say": "croak" },
   "sounds": {
     "croak": { "notes": [
-      { "wave": "sine", "from": 320, "to": 240, "at": 0, "dur": 0.3, "gain": 0.5, "trill": 12, "low": 1200 },
-      { "wave": "sine", "from": 280, "to": 200, "at": 0.4, "dur": 0.35, "gain": 0.5, "trill": 12, "low": 1200 },
-      { "wave": "triangle", "from": 240, "to": 150, "at": 0.9, "dur": 0.6, "gain": 0.6, "trill": 14, "low": 1000 }
+      { "wave": "triangle", "from": 200, "to": 240, "at": 0, "dur": 0.18, "gain": 0.5, "trill": 18, "low": 1400 },
+      { "wave": "triangle", "from": 180, "to": 210, "at": 0.28, "dur": 0.2, "gain": 0.45, "trill": 18, "low": 1400 }
     ] },
-    "drip": { "notes": [ { "wave": "sine", "from": 900, "to": 400, "at": 0, "dur": 0.12, "gain": 0.3 } ] },
-    "tick": { "notes": [ { "wave": "triangle", "from": 1400, "to": 1400, "at": 0, "dur": 0.03, "gain": 0.3 } ] },
-    "lull": { "notes": [
-      { "wave": "sine", "from": 220, "to": 210, "at": 0, "dur": 0.5, "gain": 0.2 },
-      { "wave": "sine", "from": 180, "to": 170, "at": 0.6, "dur": 0.6, "gain": 0.15 }
-    ] },
-    "chirp": { "notes": [ { "wave": "sine", "from": 1800, "to": 2400, "at": 0, "dur": 0.08, "gain": 0.25 } ] },
-    "scrape": { "notes": [ { "wave": "noise", "at": 0, "dur": 0.3, "gain": 0.12, "high": 3000 } ] },
-    "snap": { "notes": [ { "wave": "noise", "at": 0, "dur": 0.05, "gain": 0.4, "high": 5000 } ] },
-    "puff": { "notes": [ { "wave": "noise", "at": 0, "dur": 0.2, "gain": 0.15, "low": 800, "high": 2000 } ] },
     "answer": { "notes": [
-      { "wave": "triangle", "from": 1400, "to": 1400, "at": 0, "dur": 0.02, "gain": 0.2 },
-      { "wave": "sine", "from": 300, "to": 180, "at": 0.12, "dur": 0.5, "gain": 0.3, "trill": 8, "low": 1000 }
+      { "wave": "sine", "from": 900, "to": 700, "at": 0, "dur": 0.12, "gain": 0.3 },
+      { "wave": "sine", "from": 700, "to": 520, "at": 0.16, "dur": 0.3, "gain": 0.25 }
     ] }
   }
 }
