@@ -1,73 +1,6 @@
 {
  "events": [
   {
-   "t": 1798857489639.9932,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798857699835.7104,
-   "kind": "go",
-   "place": "stream",
-   "label": "having a look around at the running water",
-   "text": null
-  },
-  {
-   "t": 1798857755692.4204,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798857875692.4204,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798857882291,
-   "kind": "weathered",
-   "label": "went back to a curl of black weed, lying by the radio: it is dry",
-   "text": null
-  },
-  {
-   "t": 1798857882291,
-   "kind": "weathered",
-   "label": "went back to an empty green case with eight thin legs, lying by the radio: it is dry",
-   "text": null
-  },
-  {
-   "t": 1798857882291,
-   "kind": "weathered",
-   "label": "went back to a twist of fox dung, lying by the radio: it is dry",
-   "text": null
-  },
-  {
-   "t": 1798858246901,
-   "kind": "go",
-   "place": "stream",
-   "label": "having a look around at the running water",
-   "text": null
-  },
-  {
-   "t": 1798858290088.881,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798858410088.881,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
    "t": 1798858438718.125,
    "kind": "amble",
    "place": null,
@@ -805,6 +738,81 @@
    "t": 1798872238449,
    "kind": "wildfrog",
    "label": "something in the reeds gives a quick burst of soft clicks and goes still",
+   "text": null
+  },
+  {
+   "t": 1798872608874,
+   "kind": "learned",
+   "label": "took from “The Wind in the Willows, by Kenneth Grahame”",
+   "text": "Mole and Rat are rowing up the river to search for Portly, since Otter cannot find him and is watching the ford / Portly learned to swim and to fish at the shallow gravelly spit by the old ford, and he loves that place / \"weir\" seems to be a place where a lot of water comes rushing down, and Rat worries that Portly might go near it / Wants to know: Will Portly be found, and what is a weir, and why does Rat think Portly might go there?"
+  },
+  {
+   "t": 1798872628613,
+   "kind": "go",
+   "place": "stream",
+   "label": "having a look around at the running water",
+   "text": null
+  },
+  {
+   "t": 1798872671800.881,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "keeping my shadow back from the water, watching for one turn or none"
+  },
+  {
+   "t": 1798873031800.881,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798873059300,
+   "kind": "make",
+   "label": "tried to rub the soft brown inside of the hoof into fine reed fibres shaved from the hat, pack them under the notch, and spin the rough peg with the small strung bow, at the front on the dry side",
+   "text": "There was nothing for the charred hard grey hoof off a dead tree to hold on by. The side of the hat slopes, and it slid down and off the edge.",
+   "ids": [
+    "p157",
+    "p156",
+    "p150",
+    "p112"
+   ]
+  },
+  {
+   "t": 1798873059300,
+   "kind": "work",
+   "place": null,
+   "label": "working with the small strung bow and the reed rain hat",
+   "text": null
+  },
+  {
+   "t": 1798873131300,
+   "kind": "work",
+   "place": null,
+   "label": "working at something indoors, out of the cold",
+   "text": null
+  },
+  {
+   "t": 1798873432300,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch, crunching small beetles",
+   "use": "feed",
+   "text": null
+  },
+  {
+   "t": 1798874045721.1638,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798874079142.3276,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow, keeping his feet warm",
    "text": null
   }
  ]

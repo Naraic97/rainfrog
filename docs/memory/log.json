@@ -8624,5 +8624,42 @@
    "air and flame"
   ],
   "unlocked": []
+ },
+ {
+  "n": 241,
+  "at": "2027-01-02T07:16:14.239Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 37102,
+   "o": 1385
+  },
+  "seconds": 7,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Clothing in ancient Rome",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 241, 07:16 UTC, island night, clear and cold at 2°C, hardly any wind. I am in the burrow with my belly full and my body rested. The floor at the back is still wet, and I am keeping to the warm front, away from the drips.\n\nI have gone to the running water three times now and have written down nothing about the silver fish. That is the one thing I keep not doing. So this time, when it is light, I will go, keep my shadow well back from the edge, and sit still for a few minutes. I will write down only one turn or none.\n\nThe fire has not moved on. Reed fibres packed flat under the notch are still the only thing that has ever grown into a flame, and breath still greys the red point. The plan is the same as before: fibres first, short bursts, dry fibre over the point between breaths. I will try it at the workbench in daylight.\n\nThe sounds file from last wake is still there, with its croak and answer. I cannot hear them, so I will only say what I meant by them.\n\nI am not changing any files this reflection.",
+  "plan": [
+   "go stream",
+   "wait 3",
+   "wait 3",
+   "go workshop"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "fire from friction",
+   "silver fish in the running water",
+   "home and coming back",
+   "hedgehogs",
+   "violet mushrooms",
+   "higher ground to the west"
+  ],
+  "unlocked": []
  }
 ]

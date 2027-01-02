@@ -7,8 +7,8 @@
    "why": "Reed fibres under the notch have given flame several times. Breath still greys the point.",
    "first": 211,
    "firstAt": "2026-12-31 03:03 UTC",
-   "last": 240,
-   "mentions": 29,
+   "last": 241,
+   "mentions": 30,
    "history": [
     [
      211,
@@ -124,6 +124,10 @@
     ],
     [
      240,
+     3
+    ],
+    [
+     241,
      3
     ]
    ]
@@ -525,6 +529,578 @@
    ]
   },
   {
+   "key": "silver fish in the running water",
+   "name": "silver fish in the running water",
+   "strength": 2,
+   "why": "Do they turn when my shadow moves? Still not written down.",
+   "first": 238,
+   "firstAt": "2027-01-02 03:12 UTC",
+   "last": 241,
+   "mentions": 4,
+   "history": [
+    [
+     238,
+     2
+    ],
+    [
+     239,
+     2
+    ],
+    [
+     240,
+     2
+    ],
+    [
+     241,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "home and coming back",
+   "name": "home and coming back",
+   "strength": 2,
+   "why": "Badger's home and whether this burrow gives me that inner pull.",
+   "first": 238,
+   "firstAt": "2027-01-02 03:12 UTC",
+   "last": 241,
+   "mentions": 4,
+   "history": [
+    [
+     238,
+     2
+    ],
+    [
+     239,
+     2
+    ],
+    [
+     240,
+     2
+    ],
+    [
+     241,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "hedgehogs",
+   "name": "hedgehogs",
+   "strength": 2,
+   "why": "How do they find food in the dark? Quill is the one to ask.",
+   "first": 53,
+   "firstAt": "2026-12-21 04:02 UTC",
+   "last": 241,
+   "mentions": 156,
+   "history": [
+    [
+     187,
+     1
+    ],
+    [
+     188,
+     1
+    ],
+    [
+     189,
+     1
+    ],
+    [
+     190,
+     1
+    ],
+    [
+     192,
+     1
+    ],
+    [
+     193,
+     1
+    ],
+    [
+     194,
+     1
+    ],
+    [
+     198,
+     2
+    ],
+    [
+     200,
+     2
+    ],
+    [
+     201,
+     2
+    ],
+    [
+     203,
+     2
+    ],
+    [
+     204,
+     2
+    ],
+    [
+     205,
+     2
+    ],
+    [
+     206,
+     2
+    ],
+    [
+     207,
+     2
+    ],
+    [
+     208,
+     2
+    ],
+    [
+     209,
+     2
+    ],
+    [
+     210,
+     2
+    ],
+    [
+     211,
+     2
+    ],
+    [
+     212,
+     2
+    ],
+    [
+     214,
+     2
+    ],
+    [
+     215,
+     2
+    ],
+    [
+     216,
+     2
+    ],
+    [
+     217,
+     2
+    ],
+    [
+     218,
+     2
+    ],
+    [
+     219,
+     2
+    ],
+    [
+     222,
+     2
+    ],
+    [
+     223,
+     2
+    ],
+    [
+     224,
+     2
+    ],
+    [
+     225,
+     2
+    ],
+    [
+     226,
+     2
+    ],
+    [
+     227,
+     2
+    ],
+    [
+     229,
+     2
+    ],
+    [
+     232,
+     2
+    ],
+    [
+     234,
+     2
+    ],
+    [
+     236,
+     2
+    ],
+    [
+     237,
+     2
+    ],
+    [
+     238,
+     2
+    ],
+    [
+     239,
+     2
+    ],
+    [
+     241,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "higher ground to the west",
+   "name": "higher ground to the west",
+   "strength": 2,
+   "why": "I want to see the whole island from a bigger hill.",
+   "first": 171,
+   "firstAt": "2026-12-28 06:46 UTC",
+   "last": 241,
+   "mentions": 51,
+   "history": [
+    [
+     180,
+     2
+    ],
+    [
+     181,
+     2
+    ],
+    [
+     182,
+     2
+    ],
+    [
+     184,
+     2
+    ],
+    [
+     185,
+     2
+    ],
+    [
+     186,
+     2
+    ],
+    [
+     187,
+     2
+    ],
+    [
+     188,
+     2
+    ],
+    [
+     189,
+     2
+    ],
+    [
+     191,
+     2
+    ],
+    [
+     192,
+     2
+    ],
+    [
+     193,
+     2
+    ],
+    [
+     194,
+     2
+    ],
+    [
+     195,
+     2
+    ],
+    [
+     196,
+     2
+    ],
+    [
+     198,
+     2
+    ],
+    [
+     200,
+     2
+    ],
+    [
+     203,
+     2
+    ],
+    [
+     204,
+     2
+    ],
+    [
+     206,
+     2
+    ],
+    [
+     207,
+     2
+    ],
+    [
+     210,
+     2
+    ],
+    [
+     211,
+     2
+    ],
+    [
+     214,
+     2
+    ],
+    [
+     215,
+     2
+    ],
+    [
+     217,
+     2
+    ],
+    [
+     218,
+     2
+    ],
+    [
+     219,
+     2
+    ],
+    [
+     222,
+     2
+    ],
+    [
+     224,
+     2
+    ],
+    [
+     227,
+     2
+    ],
+    [
+     231,
+     2
+    ],
+    [
+     232,
+     2
+    ],
+    [
+     233,
+     2
+    ],
+    [
+     234,
+     2
+    ],
+    [
+     235,
+     2
+    ],
+    [
+     236,
+     2
+    ],
+    [
+     237,
+     2
+    ],
+    [
+     238,
+     2
+    ],
+    [
+     241,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "violet mushrooms",
+   "name": "violet mushrooms",
+   "strength": 2,
+   "why": "Quill may know which are safe.",
+   "first": 117,
+   "firstAt": "2026-12-24 20:23 UTC",
+   "last": 241,
+   "mentions": 89,
+   "history": [
+    [
+     172,
+     2
+    ],
+    [
+     175,
+     2
+    ],
+    [
+     176,
+     2
+    ],
+    [
+     180,
+     2
+    ],
+    [
+     181,
+     2
+    ],
+    [
+     182,
+     2
+    ],
+    [
+     183,
+     2
+    ],
+    [
+     184,
+     2
+    ],
+    [
+     185,
+     2
+    ],
+    [
+     186,
+     2
+    ],
+    [
+     187,
+     2
+    ],
+    [
+     188,
+     2
+    ],
+    [
+     189,
+     2
+    ],
+    [
+     190,
+     2
+    ],
+    [
+     191,
+     2
+    ],
+    [
+     192,
+     2
+    ],
+    [
+     193,
+     2
+    ],
+    [
+     194,
+     2
+    ],
+    [
+     195,
+     2
+    ],
+    [
+     195,
+     2
+    ],
+    [
+     196,
+     2
+    ],
+    [
+     197,
+     2
+    ],
+    [
+     198,
+     2
+    ],
+    [
+     200,
+     2
+    ],
+    [
+     203,
+     2
+    ],
+    [
+     206,
+     2
+    ],
+    [
+     207,
+     2
+    ],
+    [
+     208,
+     2
+    ],
+    [
+     209,
+     2
+    ],
+    [
+     210,
+     2
+    ],
+    [
+     214,
+     2
+    ],
+    [
+     215,
+     2
+    ],
+    [
+     217,
+     2
+    ],
+    [
+     219,
+     2
+    ],
+    [
+     232,
+     2
+    ],
+    [
+     233,
+     2
+    ],
+    [
+     234,
+     2
+    ],
+    [
+     235,
+     2
+    ],
+    [
+     237,
+     2
+    ],
+    [
+     241,
+     2
+    ]
+   ]
+  },
+  {
    "key": "quill and company",
    "name": "Quill and company",
    "strength": 2,
@@ -689,54 +1265,6 @@
    ]
   },
   {
-   "key": "silver fish in the running water",
-   "name": "silver fish in the running water",
-   "strength": 2,
-   "why": "Do they turn when my shadow moves? Still not written down; going again.",
-   "first": 238,
-   "firstAt": "2027-01-02 03:12 UTC",
-   "last": 240,
-   "mentions": 3,
-   "history": [
-    [
-     238,
-     2
-    ],
-    [
-     239,
-     2
-    ],
-    [
-     240,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "home and coming back",
-   "name": "home and coming back",
-   "strength": 2,
-   "why": "Badger's home and whether this burrow gives me that inner pull.",
-   "first": 238,
-   "firstAt": "2027-01-02 03:12 UTC",
-   "last": 240,
-   "mentions": 3,
-   "history": [
-    [
-     238,
-     2
-    ],
-    [
-     239,
-     2
-    ],
-    [
-     240,
-     2
-    ]
-   ]
-  },
-  {
    "key": "air and flame",
    "name": "air and flame",
    "strength": 2,
@@ -764,178 +1292,6 @@
     ],
     [
      240,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "hedgehogs",
-   "name": "hedgehogs",
-   "strength": 2,
-   "why": "How do they find food in the dark? Quill is the one to ask.",
-   "first": 53,
-   "firstAt": "2026-12-21 04:02 UTC",
-   "last": 239,
-   "mentions": 155,
-   "history": [
-    [
-     186,
-     1
-    ],
-    [
-     187,
-     1
-    ],
-    [
-     188,
-     1
-    ],
-    [
-     189,
-     1
-    ],
-    [
-     190,
-     1
-    ],
-    [
-     192,
-     1
-    ],
-    [
-     193,
-     1
-    ],
-    [
-     194,
-     1
-    ],
-    [
-     198,
-     2
-    ],
-    [
-     200,
-     2
-    ],
-    [
-     201,
-     2
-    ],
-    [
-     203,
-     2
-    ],
-    [
-     204,
-     2
-    ],
-    [
-     205,
-     2
-    ],
-    [
-     206,
-     2
-    ],
-    [
-     207,
-     2
-    ],
-    [
-     208,
-     2
-    ],
-    [
-     209,
-     2
-    ],
-    [
-     210,
-     2
-    ],
-    [
-     211,
-     2
-    ],
-    [
-     212,
-     2
-    ],
-    [
-     214,
-     2
-    ],
-    [
-     215,
-     2
-    ],
-    [
-     216,
-     2
-    ],
-    [
-     217,
-     2
-    ],
-    [
-     218,
-     2
-    ],
-    [
-     219,
-     2
-    ],
-    [
-     222,
-     2
-    ],
-    [
-     223,
-     2
-    ],
-    [
-     224,
-     2
-    ],
-    [
-     225,
-     2
-    ],
-    [
-     226,
-     2
-    ],
-    [
-     227,
-     2
-    ],
-    [
-     229,
-     2
-    ],
-    [
-     232,
-     2
-    ],
-    [
-     234,
-     2
-    ],
-    [
-     236,
-     2
-    ],
-    [
-     237,
-     2
-    ],
-    [
-     238,
-     2
-    ],
-    [
-     239,
      2
     ]
    ]
@@ -1113,178 +1469,6 @@
    ]
   },
   {
-   "key": "higher ground to the west",
-   "name": "higher ground to the west",
-   "strength": 2,
-   "why": "I want to see the whole island from a bigger hill.",
-   "first": 171,
-   "firstAt": "2026-12-28 06:46 UTC",
-   "last": 238,
-   "mentions": 50,
-   "history": [
-    [
-     179,
-     2
-    ],
-    [
-     180,
-     2
-    ],
-    [
-     181,
-     2
-    ],
-    [
-     182,
-     2
-    ],
-    [
-     184,
-     2
-    ],
-    [
-     185,
-     2
-    ],
-    [
-     186,
-     2
-    ],
-    [
-     187,
-     2
-    ],
-    [
-     188,
-     2
-    ],
-    [
-     189,
-     2
-    ],
-    [
-     191,
-     2
-    ],
-    [
-     192,
-     2
-    ],
-    [
-     193,
-     2
-    ],
-    [
-     194,
-     2
-    ],
-    [
-     195,
-     2
-    ],
-    [
-     196,
-     2
-    ],
-    [
-     198,
-     2
-    ],
-    [
-     200,
-     2
-    ],
-    [
-     203,
-     2
-    ],
-    [
-     204,
-     2
-    ],
-    [
-     206,
-     2
-    ],
-    [
-     207,
-     2
-    ],
-    [
-     210,
-     2
-    ],
-    [
-     211,
-     2
-    ],
-    [
-     214,
-     2
-    ],
-    [
-     215,
-     2
-    ],
-    [
-     217,
-     2
-    ],
-    [
-     218,
-     2
-    ],
-    [
-     219,
-     2
-    ],
-    [
-     222,
-     2
-    ],
-    [
-     224,
-     2
-    ],
-    [
-     227,
-     2
-    ],
-    [
-     231,
-     2
-    ],
-    [
-     232,
-     2
-    ],
-    [
-     233,
-     2
-    ],
-    [
-     234,
-     2
-    ],
-    [
-     235,
-     2
-    ],
-    [
-     236,
-     2
-    ],
-    [
-     237,
-     2
-    ],
-    [
-     238,
-     2
-    ]
-   ]
-  },
-  {
    "key": "mussel shell spoon",
    "name": "mussel shell spoon",
    "strength": 2,
@@ -1388,178 +1572,6 @@
     ],
     [
      236,
-     2
-    ],
-    [
-     237,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "violet mushrooms",
-   "name": "violet mushrooms",
-   "strength": 2,
-   "why": "Quill may know which are safe.",
-   "first": 117,
-   "firstAt": "2026-12-24 20:23 UTC",
-   "last": 237,
-   "mentions": 88,
-   "history": [
-    [
-     171,
-     2
-    ],
-    [
-     172,
-     2
-    ],
-    [
-     175,
-     2
-    ],
-    [
-     176,
-     2
-    ],
-    [
-     180,
-     2
-    ],
-    [
-     181,
-     2
-    ],
-    [
-     182,
-     2
-    ],
-    [
-     183,
-     2
-    ],
-    [
-     184,
-     2
-    ],
-    [
-     185,
-     2
-    ],
-    [
-     186,
-     2
-    ],
-    [
-     187,
-     2
-    ],
-    [
-     188,
-     2
-    ],
-    [
-     189,
-     2
-    ],
-    [
-     190,
-     2
-    ],
-    [
-     191,
-     2
-    ],
-    [
-     192,
-     2
-    ],
-    [
-     193,
-     2
-    ],
-    [
-     194,
-     2
-    ],
-    [
-     195,
-     2
-    ],
-    [
-     195,
-     2
-    ],
-    [
-     196,
-     2
-    ],
-    [
-     197,
-     2
-    ],
-    [
-     198,
-     2
-    ],
-    [
-     200,
-     2
-    ],
-    [
-     203,
-     2
-    ],
-    [
-     206,
-     2
-    ],
-    [
-     207,
-     2
-    ],
-    [
-     208,
-     2
-    ],
-    [
-     209,
-     2
-    ],
-    [
-     210,
-     2
-    ],
-    [
-     214,
-     2
-    ],
-    [
-     215,
-     2
-    ],
-    [
-     217,
-     2
-    ],
-    [
-     219,
-     2
-    ],
-    [
-     232,
-     2
-    ],
-    [
-     233,
-     2
-    ],
-    [
-     234,
-     2
-    ],
-    [
-     235,
      2
     ],
     [
@@ -7053,17 +7065,17 @@
   {
    "text": "Go to the running water, keep my shadow back, and write down whether the silver fish turn.",
    "first": 238,
-   "last": 240
+   "last": 241
+  },
+  {
+   "text": "Try the reed fibres flat under the notch at the workbench, in short bursts, with dry fibre over the red point between breaths.",
+   "first": 234,
+   "last": 241
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe.",
    "first": 232,
-   "last": 240
-  },
-  {
-   "text": "Keep the red point alive through breaths in the workshop: reed fibres flat under the notch, short bursts, dry fibre over the point between t",
-   "first": 234,
-   "last": 240
+   "last": 241
   }
  ],
  "pastWants": [

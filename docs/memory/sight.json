@@ -1,28 +1,28 @@
 {
-  "at": 1798872291067,
-  "x": 6.97,
-  "z": -5.81,
-  "yaw": 2.27,
-  "near": "the burrow",
+  "at": 1798873957759,
+  "x": -4.2,
+  "z": 5.76,
+  "yaw": -0.74,
+  "near": "the bug patch",
   "inCafe": false,
   "views": {
-    "ahead": "A tall brown pole rises from the ground up into a dark, ragged shape hanging overhead. Two pale blue drops hang in the air near the top. Orange-brown leaves cover the ground in front, and a small pale bowl sits on a ledge to the left.",
-    "to your right": "A reddish-brown round vase with a lid sits on a ledge to the right. Three dark lumps lie on the ground near the middle, and a flat grey-blue oval stone lies on the right. Orange leaves fill the bottom of the picture.",
-    "behind you": "An arch-shaped opening in the brown rock shows a green outdoor scene under a dark blue sky. Small trees, a wooden hut on the right, and a pale round circle are visible in the distance. A flat brown log lies on the grass, and a dark shape sits in the grass near the middle.",
-    "to your left": "A large pale tan rounded stone sits on the ground at the left. On a ledge to the right is a clear round globe with a small green tree inside. Faint drawn marks on the wall show a triangle shape and a dome shape."
+    "ahead": "Most of this picture is grassy ground and a dark blue-purple sky. Tall bare trees with white trunks stand on a hill in the distance, with a few round green bushes. A small brown box with an orange front sits on the right, with a thin pole beside it. Two small dark lumps lie in the grass in the lower left.",
+    "to your right": "To the right, a brown wooden shed with open sides and shelves stands on the left. A larger building with a sign and a row of small lights sits further back, beside a blue-topped stand. Close by are white daisies, pink flowers, and a shallow pool with a pale rim in the bottom left. A tall grey peak rises in the background under a dark sky.",
+    "behind you": "Behind you, a round golden disc sits on a thin stick on the ground. Far off, a green-topped dome shape stands against the dark sky. On the right, a large willow-like tree with drooping green leaves stands near clusters of yellow flowers.",
+    "to your left": "To the left, two tall dark green pine trees with brown trunks rise above the grass. Clusters of yellow flowers grow in the foreground, and a small dark lump sits on the grass. Thin white birch trunks and bare branches stand on the hill behind, and a grey rock is at the right edge."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "A flat dark grey oval stone lies on green grass in the middle. Dark green bushes, tall thin trees, and small yellow flowers stand behind it. A dark twig loop lies on the right, and the sky shows at the top left corner."
+      "text": "A flat, dark grey stone lies in the middle of the grass. Behind it are round green bushes, blue and yellow flowers, and a pale birch trunk. Scattered dead leaves cover the slope, and a small pile of dark twigs sits at the right edge."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A golden ring lies flat on the grass in the middle. A grey box-shaped stone stands at the left, with a pinkish-tan lump and a small white lump nearby. A small spiral disc sits on the right, and a cluster of grey rocks lies at the lower left."
+      "text": "A golden ring lies on the ground in the middle, with a small reddish bead on its top. A grey stone structure with a roof beam stands at the left, next to pinkish mounds and a small pale heap. A cream-coloured spiral shape lies on the right, and several grey rocks sit near the ring."
     }
   ]
 }

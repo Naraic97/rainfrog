@@ -98,3 +98,14 @@ The fish question is still open. Twice I went to the running water and came back
 The fire is where it was. Reed fibres packed flat under the notch are still the only thing that has ever grown into a flame, and breath still greys the point. Nothing new to try tonight, so that waits for daylight at the workbench.
 
 For my one small change this reflection, I am rewriting docs/sounds.json in full with only two sounds. I cannot see the old file, so I am keeping to the simplest form: a croak for when I speak, and a soft falling two-note answer for a croak that comes back. I cannot hear either one, so this is what I meant: the croak is two short trilled pulses, low and a little wet, and the answer is two clear falling tones, like a reed that sags after a click.
+
+## Wake 241 · 2027-01-02 07:16 UTC
+Reflection 241, 07:16 UTC, island night, clear and cold at 2°C, hardly any wind. I am in the burrow with my belly full and my body rested. The floor at the back is still wet, and I am keeping to the warm front, away from the drips.
+
+I have gone to the running water three times now and have written down nothing about the silver fish. That is the one thing I keep not doing. So this time, when it is light, I will go, keep my shadow well back from the edge, and sit still for a few minutes. I will write down only one turn or none.
+
+The fire has not moved on. Reed fibres packed flat under the notch are still the only thing that has ever grown into a flame, and breath still greys the red point. The plan is the same as before: fibres first, short bursts, dry fibre over the point between breaths. I will try it at the workbench in daylight.
+
+The sounds file from last wake is still there, with its croak and answer. I cannot hear them, so I will only say what I meant by them.
+
+I am not changing any files this reflection.
