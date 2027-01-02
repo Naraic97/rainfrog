@@ -1,6 +1,6 @@
 // Making pictures. He says what he wants to show, on what, and with what; the marks he makes are drawn for real. What he can use is only what
 // he has: charcoal, clay, juice, petals, a sharp edge, his own claws. The more he draws, the more marks he can manage.
-import { cleanMarks } from '../../docs/art.js';
+import { prepareDrawing } from '../../docs/art.js';
 import * as weathering from './weathering.js';
 import * as life from '../../docs/life.js';
 import * as mind from '../../engine/mind.mjs';
@@ -69,22 +69,23 @@ export function drawPrompt(m, r, can) {
   const system = [
     'You are the hand of a small rain frog making a picture. You draw what he means, in his own way: plain, observed, and a bit wonky, by someone who has only ever seen one small island. Not a cartoon, not clip art, never writing or letters, never a signature.',
     `This is picture number ${n} of his life. ${n <= 2 ? 'He has hardly done this before: few marks, big and unsure.' : n <= 8 ? 'He is getting the feel of it: shapes are clearer, and he is starting to fill the space.' : 'He has his own way of doing it by now: he plans the whole space, layers marks, and repeats shapes he likes.'} Use between ${r.meaning ? 1 : Math.min(6, max)} and ${max} marks.${r.meaning ? ' It may be a sign and not a picture: if so make just the marks he describes, as many as he says, and nothing else.' : ''}`,
-    'The space is 100 wide and 100 tall, 0,0 at the top left. Marks go down in order, later ones on top. Three kinds:',
+    'The space is 100 wide and 100 tall, 0,0 at the top left. Leave 8 units of bare space around all edges. Marks go down in order, later ones on top. Four kinds:',
     '{"t":"line","p":[[x,y],...],"w":2,"c":0} a stroke through the points (curves come out smooth; use 4 to 20 points for a curve), w is thickness 1 to 8',
     '{"t":"fill","p":[[x,y],...],"c":0} a filled shape, points in order round its edge',
     '{"t":"dot","x":50,"y":50,"r":2,"c":0} a dab',
-    'Think first about the whole picture: what is big, what is small, where the ground is, what is left empty. Make every thing in it recognisable by its outline. Use the whole space.',
+    '{"t":"ellipse","x":40,"y":50,"rx":16,"ry":9,"angle":0,"w":2,"c":0,"fill":false} a closed oval, useful for heads, stones, petals, bowls, eyes or other rounded shapes.',
+    'Think first about the whole picture: what is big, what is small, where the ground is, what is left empty. Draw the main subject as complete, distinct, connected outlines with a few characteristic details. If it is a scene, place the smaller things around it and show how they relate. Avoid unexplained straight slashes, giant isolated marks and random dots unless they are expressly intended. Do not crop the subject; leave breathing room. Use only the pigments provided; do not draw an imaginary colour. If it is a sign or map, preserve its intended simple shapes rather than embellishing.',
     'Reply with strict JSON only: {"title":"two to six plain words","marks":[...],"mine":"one sentence, first person, what he thinks of how it came out"}',
   ].join('\n');
-  const user = [`What he wants to show: ${r.what}`, `He is drawing on ${can.surface === 'earth' ? 'the earth wall of his burrow' : can.surface === 'ground' ? 'the bare ground' : can.item.name}, ${can.scratch ? `scratching with ${can.tools[0]}, so there is one colour (0) and only lines and dots really show` : `with these colours (the number is c): ${can.names.join(', ')}`}.`,
+  const user = [`What he wants to show: ${r.what}`, `He is drawing on ${can.surface === 'earth' ? 'the earth wall of his burrow' : can.surface === 'ground' ? 'the bare ground' : (can.item?.name || can.surface)}, ${can.scratch ? `scratching with ${can.tools[0]}, so there is one colour (0) and only lines and dots really show` : `with these colours (the number is c): ${can.names.join(', ')}`}.`,
     before ? `Pictures he made before: ${before}. This one is its own thing.` : '', (m.interests || []).length ? `What is on his mind lately: ${(m.interests || []).slice(-4).map((i) => i.name).join(', ')}.` : ''].filter(Boolean).join('\n');
   return { system, user };
 }
-export function readDrawing(text, colours, max, least = 3) {
+export function readDrawing(text, colours, max, least = 3, scratch=false) {
   const raw = String(text || ''), a = raw.indexOf('{'), b = raw.lastIndexOf('}');
   if (a < 0 || b <= a) return null;
   let j; try { j = JSON.parse(raw.slice(a, b + 1)); } catch { return null; }
-  const marks = cleanMarks(j.marks, max, colours);
+  const marks = prepareDrawing(j.marks, max, colours, scratch);
   if (marks.length < least) return null;
   const clip = (s, n) => String(s || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
   return { title: clip(j.title, 60) || 'a picture', marks, mine: clip(j.mine, 220) };
@@ -104,7 +105,7 @@ export async function drawStep(sim, m, now, env, ask, fetchFn = fetch, keep = 40
 async function drawn(m, r, can, env, ask, fetchFn) {
   const l = readPlain(r.what); if (l) { const what = sayPlain(l); return { title: what[0].toUpperCase() + what.slice(1), what, marks: plainMarks(l), mine: '', plain: l, cells: countOf(l) }; } // these are only what he says they are (plainmarks.js)
   const q = drawPrompt(m, r, can), res = await ask(q.system, q.user, env, fetchFn, { design: true, feature: 'art' });
-  return res && res.text ? readDrawing(res.text, can.colours.length, marksAllowed(m), r.meaning ? 1 : 3) : null;
+  return res && res.text ? readDrawing(res.text, can.colours.length, marksAllowed(m), r.meaning ? 1 : 3, can.scratch) : null;
 }
 // what he draws with is used up by it, and what he draws on has the picture on it from then on
 export function spent(m, can, id = null) {
@@ -164,3 +165,4 @@ export function artLines(m) {
   const l = (m.art || []).filter((a) => !a.gone).slice(-6);
   return [...(l.length ? [`Pictures you have made: ${l.map((a) => `${a.id ? `[${a.id}] ` : ''}“${a.title}” ${a.where}${(a.with || []).length ? `, done with ${a.with.map((w) => w.replace(/^(?:A|An|The|Some) /, (x) => x.toLowerCase()).replace(/^his /, 'your ')).join(' and ')}` : ''}${a.fade > 0.25 ? ' (fading)' : ''}${a.meaning ? ' (it stands for something: you see what when you go and look at it)' : ''}`).join('; ')}.`] : []), ...(m.pendingDraw ? [`You are about to make a picture: ${m.pendingDraw.r.what}.`] : [])];
 }
+
