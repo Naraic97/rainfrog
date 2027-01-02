@@ -9,7 +9,7 @@
 }
 #pair [hidden], #fieldbar [hidden], #moreNav[hidden] { display:none !important; }
 #fieldbar {
-  left:10px; right:10px; justify-content:space-between; gap:8px;
+  left:10px; right:10px; justify-content:space-between; gap:8px; z-index:6;
   pointer-events:none;
 }
 #fieldbar > * { pointer-events:auto; }
