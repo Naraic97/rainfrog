@@ -1,490 +1,6 @@
 {
  "events": [
   {
-   "t": 1798838602492,
-   "kind": "think",
-   "place": null,
-   "label": "sitting and thinking",
-   "text": "I will spin the peg with the reed fibres packed under the notch, and cover the red point with dry fibre when I must breathe."
-  },
-  {
-   "t": 1798838657407,
-   "kind": "make",
-   "label": "put a hard brown heart, polished smooth, fallen sticks and a pinch of flint chips (with the others like it) away on the workshop shelf, to have room in my pack",
-   "text": null
-  },
-  {
-   "t": 1798838717980,
-   "kind": "fire",
-   "label": "found the last of the fire gone grey and cold",
-   "text": null
-  },
-  {
-   "t": 1798838778688,
-   "kind": "found",
-   "label": "came across a pinch of soft grey ash lying in the ash where his fire was",
-   "text": "Finer than any dust. It is what was left when the wood was gone, and it feels slippery between wet fingers."
-  },
-  {
-   "t": 1798838778688,
-   "kind": "make",
-   "label": "tried to spin the rough peg in the notch of the hard grey hoof with the small strung bow, with reed fibres pulled fine from the hat and packed flat under the notch, and cover the red point with a pinch of dry fibre when…",
-   "text": "There was nothing for the small strung bow to hold on by. The side of the hat slopes, and it slid down and off the edge.",
-   "ids": [
-    "p112",
-    "p150",
-    "p156",
-    "o119"
-   ]
-  },
-  {
-   "t": 1798838778688,
-   "kind": "work",
-   "place": null,
-   "label": "working with the small strung bow and the rough wooden pegs",
-   "text": null
-  },
-  {
-   "t": 1798838850688,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798838870688,
-   "kind": "greet",
-   "place": null,
-   "label": "with a robin that has come by",
-   "text": null
-  },
-  {
-   "t": 1798838909688,
-   "kind": "talk",
-   "label": "talked with the robin with one white feather about the wobble in the air",
-   "text": "Top of the fence, and the wobble came out. Did you hear it? Big one."
-  },
-  {
-   "t": 1798839127843.8687,
-   "kind": "refused",
-   "text": "you have only just been to say hello to this visitor"
-  },
-  {
-   "t": 1798839127843.8687,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Friend, have you ever seen a red point grow into a flame, and what was under it?"
-  },
-  {
-   "t": 1798839134243.8687,
-   "kind": "use",
-   "place": "shallows",
-   "label": "hunting tadpoles and water beetles in the shallows",
-   "use": "forage",
-   "text": null
-  },
-  {
-   "t": 1798839551524,
-   "kind": "make",
-   "label": "chased tadpoles and beetles round the shallows and caught 12 of 20",
-   "text": null
-  },
-  {
-   "t": 1798839619442.8684,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798839648233.235,
-   "kind": "use",
-   "place": "nook",
-   "label": "reading a book in the cafe",
-   "use": "readbook",
-   "text": null
-  },
-  {
-   "t": 1798839673465,
-   "kind": "browse",
-   "label": "read some more of The Book of Camp-Lore and Woodcraft (81% through) in the cafe reading nook (looked up “library: The Book of Camp-Lore and Woodcraft”)",
-   "text": "Picking up where it left off: (Under a picture: COMMON TENTS OF THE OPEN COUNTRY) (Under a picture: SOME POPULAR TENTS) Fig. 309 shows some of the ordinary forms of tents, the wall tent, the Baker tent and the canoe tent. Fig. 310 shows a tent with a fly extending out in front, thus giving the piazza or front…"
-  },
-  {
-   "t": 1798839740568,
-   "kind": "skill",
-   "label": "got better at dry wood store (level 4)",
-   "text": null
-  },
-  {
-   "t": 1798840110787,
-   "kind": "learned",
-   "label": "took from “The Book of Camp-Lore and Woodcraft, by Dan Beard”",
-   "text": "A camp axe should be one you can swing with comfort, not too big and heavy and not too light / hold the axe up and sight along the top of the handle, as you would along a barrel, to see if the handle is warped / a handle of \"second growth hickory\" is the kind to choose, and I do not know what hickory is. / Wants to know: What a hickory tree looks like, and whether I could tell a warped handle from a straight one by sighting along it."
-  },
-  {
-   "t": 1798840177182,
-   "kind": "browse",
-   "label": "read some more of The Chemical History of a Candle (33% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
-   "text": "Picking up where it left off: You know very well that ice floats upon water: if a boy falls through a hole into the water, he tries to get on the ice again to float him up. Why does the ice float?—think of that, and philosophise. Because the ice is larger than the quantity of water which can produce it; and…"
-  },
-  {
-   "t": 1798840603743,
-   "kind": "learned",
-   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
-   "text": "Ice floats because it is bigger than the water it came from, so it weighs less for its size / A cubic inch of water makes a cubic foot of steam, and cold brings it back to the small size / Potassium and iron filings both change when put in water, the iron only in a weaker way. / Wants to know: Where the water from a candle comes from, since he says part of it comes from the candle and part from the air."
-  },
-  {
-   "t": 1798840670502,
-   "kind": "browse",
-   "label": "read some more of The Chemical History of a Candle (36% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
-   "text": "Picking up where it left off: n we examined it with regard to the solid substance produced by its combustion, we had an opportunity of seeing that it burned; and I suppose, if I take a little strip of this zinc and put it over the candle, you will see something half-way, as it were, between the combustion of…"
-  },
-  {
-   "t": 1798841095424,
-   "kind": "learned",
-   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
-   "text": "The iron comes out heavier after steam has been pushed over it while it is hot / the gas is collected in a jar, cooled by passing through water, and still does not turn back to water, so the lecturer tests it with a flame, which makes it go *whoomp* / \"combustible\" seems to mean a thing that burns, and this gas can be poured from one jar into another like water, though it floats up like a bubble. / Wants to know: Where does the light burning gas come from, if the steam had nothing in it that burns, and what did the iron take out of the steam to get heavier?"
-  },
-  {
-   "t": 1798841161173,
-   "kind": "browse",
-   "label": "read some more of The Chemical History of a Candle (38% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
-   "text": "Picking up where it left off: , and make the necessary arrangements, it will produce this gas; and if, instead, a piece of zinc, I find, when I come to examine it very carefully, that the main reason why this zinc cannot act upon the water continuously as the other metal does, is because the result of the action of…"
-  },
-  {
-   "t": 1798841532683,
-   "kind": "learned",
-   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
-   "text": "Zinc in the sour acid gives off a gas that is the same as the one from the hot iron, and he calls it hydrogen because it makes water when it burns / The gas caught in an upside-down glass over the bottle's tube can be lit, and it burns with a small, very hot flame / The gas is so light that it lifts soap bubbles up when it is blown through a pipe. / Wants to know: What is zinc, and where do you find it, because I have never heard of it and I would like to see one?"
-  },
-  {
-   "t": 1798841598503,
-   "kind": "browse",
-   "label": "read some more of The Chemical History of a Candle (41% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
-   "text": "Picking up where it left off: You observe how the bubbles fall downwards when I blow them with my warm breath; but notice the difference when I blow them with hydrogen. [The Lecturer here blew bubbles with hydrogen, which rose to the roof of the theatre.] It shews you how light this gas must be in order to carry…"
-  },
-  {
-   "t": 1798842023491,
-   "kind": "learned",
-   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
-   "text": "Hydrogen blown into soap bubbles lifts them up, even with drops hanging under them / A pint of hydrogen weighs far less than a pint of water, so hydrogen is very light / Hydrogen is the only thing that makes water alone when it burns, and a cold glass held over the flame gets damp / Wants to know: What is the other part of water, and what will the power from the wires do when it is put into the water?"
-  },
-  {
-   "t": 1798842089201,
-   "kind": "browse",
-   "label": "read some more of The Chemical History of a Candle (43% through) in the cafe reading nook (looked up “library: The Chemical History of a Candle”)",
-   "text": "Picking up where it left off: It is now sending forth a beautiful red vapour; but as we do not want that vapour, Mr. Anderson will hold it near the chimney for a short time, that we may have the use and beauty of the experiment without the annoyance. The copper which I have put into the flask will dissolve: it will…"
-  },
-  {
-   "t": 1798842526432,
-   "kind": "learned",
-   "label": "took from “The Chemical History of a Candle, by Michael Faraday”",
-   "text": "The copper he put into the flask dissolves and turns the acid and water into a blue liquid / When two metal pieces are pressed on the wet paper together at the same moment, brown marks appear under them, but one piece alone does nothing / He drew a word on the paper with a wire, so the power can make marks that can be read. / Wants to know: What is the heavy shiny liquid he pours into the cups, and how does it help pull the water apart?"
-  },
-  {
-   "t": 1798842549787.3132,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798842582682.5312,
-   "kind": "work",
-   "place": null,
-   "label": "laying his things out side by side",
-   "text": null
-  },
-  {
-   "t": 1798842721125,
-   "kind": "found",
-   "label": "laid out the sticks and the long bendy things, and went over them one at a time",
-   "text": "No two kinds are alike. The straight brown one, with pale specks, gives a good way when he leans on it and comes back straight. The white one sheds thin curls that are dry and a bit greasy between the toes, and it creaks when it is leaned on. They are all dry, and knock together with a clean sound, and not all with the same one. The leather bends any way at all, and gives a little when it is pulled. The hide is hard as a chip of wood, and rattles."
-  },
-  {
-   "t": 1798842882682.5312,
-   "kind": "use",
-   "place": "berrybush",
-   "label": "picking berries from the bush",
-   "use": "pick",
-   "text": null
-  },
-  {
-   "t": 1798843092840,
-   "kind": "folk",
-   "label": "the mouse with the nicked ear came running back, straight over to where he was",
-   "text": null
-  },
-  {
-   "t": 1798843262759.9233,
-   "kind": "refused",
-   "text": "you ate at the berry bush not long ago, and there is little left there until more comes"
-  },
-  {
-   "t": 1798843262759.9233,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798843295396.3696,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting in the burrow, thinking over what he read in The Chemical History of a Candle",
-   "text": null
-  },
-  {
-   "t": 1798843335889,
-   "kind": "go",
-   "place": "burrow",
-   "label": "having a look around at the burrow",
-   "text": null
-  },
-  {
-   "t": 1798843335889,
-   "kind": "make",
-   "label": "made a picture on the wall of his burrow: “Breath to the red in hoof”",
-   "text": "I had no red, so I pressed the charcoal very hard for the little point, and I think the breath is nearly getting to it."
-  },
-  {
-   "t": 1798843355889,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798843602673,
-   "kind": "folk",
-   "label": "the mouse with the nicked ear sat down right next to him, and did not once look round for the way out",
-   "text": null
-  },
-  {
-   "t": 1798843715889,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting in the burrow, thinking over what he read in The Chemical History of a Candle",
-   "text": null
-  },
-  {
-   "t": 1798844089414,
-   "kind": "make",
-   "label": "tried not spin the peg again tonight",
-   "text": "He sets the two rough pegs down on the earth ledge beside the fire heap, well away from the small flame, and leaves them there. He does not spin them again tonight.",
-   "ids": [
-    "p150"
-   ]
-  },
-  {
-   "t": 1798844089414,
-   "kind": "work",
-   "place": null,
-   "label": "working with the rough wooden pegs",
-   "text": null
-  },
-  {
-   "t": 1798844161155,
-   "kind": "weathered",
-   "label": "went back to rough wooden pegs, left on the ledge in the burrow: it is dry and light, and it snaps clean",
-   "text": null
-  },
-  {
-   "t": 1798844161414,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798844465297,
-   "kind": "folk",
-   "label": "the mouse with the nicked ear washed its face three times and looked at him between each",
-   "text": null
-  },
-  {
-   "t": 1798844641414,
-   "kind": "greet",
-   "place": null,
-   "label": "with a mouse that has come by",
-   "text": null
-  },
-  {
-   "t": 1798844653377,
-   "kind": "wildfrog",
-   "label": "from the black water, a soft rattling croak, again and again, never quite the same twice",
-   "text": null
-  },
-  {
-   "t": 1798844653377,
-   "kind": "talk",
-   "label": "talked with the mouse with the nicked ear about Worth of the white pebble",
-   "text": "Quiet, it's night, but I've got the white pebble on my mind again. Come close."
-  },
-  {
-   "t": 1798844882872.3333,
-   "kind": "refused",
-   "text": "you have only just been to say hello to this visitor"
-  },
-  {
-   "t": 1798844882872.3333,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "It is cold in here, but I am glad of the company. Tell me more about sharing."
-  },
-  {
-   "t": 1798844889032.3333,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting in the mouth of the burrow, looking out at the dark",
-   "text": null
-  },
-  {
-   "t": 1798845370495.1887,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798845470766,
-   "kind": "folk",
-   "label": "the mouse with the nicked ear ran up a grass stem, which bent slowly over and set it down again",
-   "text": null
-  },
-  {
-   "t": 1798845532126,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting in the mouth of the burrow, looking out at the dark",
-   "text": null
-  },
-  {
-   "t": 1798845713334.3333,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Tell me how you came to think whoever shares should pick last, and what happened that made you think it."
-  },
-  {
-   "t": 1798845721654.3333,
-   "kind": "wait",
-   "place": null,
-   "label": "sitting quietly",
-   "text": null
-  },
-  {
-   "t": 1798845841654.3333,
-   "kind": "use",
-   "place": "shallows",
-   "label": "hunting tadpoles and water beetles in the shallows",
-   "use": "forage",
-   "text": null
-  },
-  {
-   "t": 1798846270533,
-   "kind": "make",
-   "label": "chased tadpoles and beetles round the shallows and caught 6 of 20",
-   "text": null
-  },
-  {
-   "t": 1798846331634.278,
-   "kind": "refused",
-   "text": "you ate at the pond shallows not long ago, and there is little left there until more comes"
-  },
-  {
-   "t": 1798846331634.278,
-   "kind": "go",
-   "place": "workshop",
-   "label": "having a look around at the workshop",
-   "text": null
-  },
-  {
-   "t": 1798846374260.789,
-   "kind": "wander",
-   "place": null,
-   "label": "wandering about",
-   "text": null
-  },
-  {
-   "t": 1798846527442,
-   "kind": "make",
-   "label": "put some sticks and twigs away on the workshop shelf, to have room in my pack",
-   "text": null
-  },
-  {
-   "t": 1798846566466.4675,
-   "kind": "go",
-   "place": "hill",
-   "label": "having a look around at the hill",
-   "text": null
-  },
-  {
-   "t": 1798846608737.5435,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798846624916.2866,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798846646529.5862,
-   "kind": "go",
-   "place": "shallows",
-   "label": "having a look around at the pond shallows",
-   "text": null
-  },
-  {
-   "t": 1798846677746.45,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798846702946.415,
-   "kind": "go",
-   "place": "berrybush",
-   "label": "having a look around at the berry bush",
-   "text": null
-  },
-  {
-   "t": 1798846745099.398,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798846760796.027,
-   "kind": "amble",
-   "place": null,
-   "label": "ambling about",
-   "text": null
-  },
-  {
-   "t": 1798846796103.59,
-   "kind": "go",
-   "place": "marsh",
-   "label": "having a look around at the marsh",
-   "text": null
-  },
-  {
-   "t": 1798846831595,
-   "kind": "found",
-   "label": "came across a twist of fox dung lying by the marsh",
-   "text": "Dark, twisted to a point at one end, with fur and tiny bones in it. The smell of it goes right up into the head."
-  },
-  {
    "t": 1798846831595,
    "kind": "weathered",
    "label": "went back to a twist of fox dung, lying by the marsh: it is wet on the outside",
@@ -815,6 +331,516 @@
    "kind": "browse",
    "label": "read some more of The Wind in the Willows (28% through) at home in the burrow (looked up “library: The Wind in the Willows”)",
    "text": "Picking up where it left off: Rat never been home all night—nor Mole either—something dreadful must have happened, they said; and the snow had covered up all your tracks, of course. But I knew that when people were in any fix they mostly went to Badger, or else Badger got to know of it somehow, so I came straight…"
+  },
+  {
+   "t": 1798852473239,
+   "kind": "learned",
+   "label": "took from “The Wind in the Willows, by Kenneth Grahame”",
+   "text": "Mole was lost in the Wild Wood and \"They\" were chasing him / Badger sent the two hedgehogs home with sixpence and a pat on the head, so sixpence seems to be something given or paid, though I do not know what it is / \"draught\" seems to be a cold wind that creeps in through gaps, which I would hate too. / Wants to know: What is snow? I have never met it. I only know rain, and the Otter's snow sounds like white cold stuff that hangs on branches and falls off with a flop."
+  },
+  {
+   "t": 1798852541407,
+   "kind": "browse",
+   "label": "read some more of The Wind in the Willows (30% through) at home in the burrow (looked up “library: The Wind in the Willows”)",
+   "text": "Picking up where it left off: No, up and out of doors is good enough to roam about and get one’s living in; but underground to come back to at last—that’s my idea of _home!_” The Mole assented heartily; and the Badger in consequence got very friendly with him. “When lunch is over,” he said, “I’ll take you all round…"
+  },
+  {
+   "t": 1798852846931,
+   "kind": "wildfrog",
+   "label": "a deep, dry croak from the reeds, and after a gap, a higher one that sounds further off",
+   "text": null
+  },
+  {
+   "t": 1798852968433,
+   "kind": "learned",
+   "label": "took from “The Wind in the Willows, by Kenneth Grahame”",
+   "text": "Badger's tunnels were made long ago by people, and wind, rain, leaf-mould and sand slowly buried them until the badgers could move back in / Badger cleaned out the old passages and rooms to use them again, and did not build them himself / \"enduring\" seems to mean staying and coming back again, as badgers do. / Wants to know: What are \"people\", and what did they look like, since I have never seen one or any of their stone places on this island?"
+  },
+  {
+   "t": 1798853035505,
+   "kind": "browse",
+   "label": "read some more of The Wind in the Willows (31% through) at home in the burrow (looked up “library: The Wind in the Willows”)",
+   "text": "Picking up where it left off: At last daylight began to show itself confusedly through tangled growth overhanging the mouth of the passage; and the Badger, bidding them a hasty good-bye, pushed them hurriedly through the opening, made everything look as natural as possible again, with creepers, brushwood, and dead…"
+  },
+  {
+   "t": 1798853467692,
+   "kind": "learned",
+   "label": "took from “The Wind in the Willows, by Kenneth Grahame”",
+   "text": "The Wild Wood is dense and menacing, and Mole is glad to leave it for the hedges and fields / Animals carry a small inner feeling that tells them \"this way leads home\" / \"Dulce domum\" is a word I do not know, but it seems to be the name of this part, perhaps meaning home, and it matches the longing they feel / Wants to know: What a cage is, and why the little bird is kept inside walls when it could be out in the fields."
+  },
+  {
+   "t": 1798853499230.9087,
+   "kind": "use",
+   "place": "shallows",
+   "label": "hunting tadpoles and water beetles in the shallows",
+   "use": "forage",
+   "text": null
+  },
+  {
+   "t": 1798853968603,
+   "kind": "make",
+   "label": "chased tadpoles and beetles round the shallows and caught 7 of 20",
+   "text": null
+  },
+  {
+   "t": 1798853990419.187,
+   "kind": "refused",
+   "text": "you ate at the pond shallows not long ago, and there is little left there until more comes"
+  },
+  {
+   "t": 1798853990419.187,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798854021684.805,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the burrow, thinking over what he read in The Wind in the Willows",
+   "text": null
+  },
+  {
+   "t": 1798854272148,
+   "kind": "make",
+   "label": "tried to scrape the soft brown inside of the charred hoof into fine dust, pack it under the notch, and spin the rough peg with the small strung bow then what I hope to make: a red point that stays alive and grows into a…",
+   "text": "He picked at the brown part with his fingers. A few soft crumbs came away. The grey rind round it was as hard as a nut, and he could not get under it.",
+   "ids": [
+    "p156",
+    "p150",
+    "p112"
+   ]
+  },
+  {
+   "t": 1798854272148,
+   "kind": "work",
+   "place": null,
+   "label": "working with the small strung bow",
+   "text": null
+  },
+  {
+   "t": 1798854344148,
+   "kind": "use",
+   "place": "bugpatch",
+   "label": "eating at the bug patch, snapping at flies",
+   "use": "feed",
+   "text": null
+  },
+  {
+   "t": 1798854407349,
+   "kind": "found",
+   "label": "came across a pinch of soft grey ash lying in the ash where his fire was",
+   "text": "Finer than any dust. It is what was left when the wood was gone, and it feels slippery between wet fingers."
+  },
+  {
+   "t": 1798854407349,
+   "kind": "fire",
+   "label": "came back to his fire and it was cold and grey",
+   "text": null
+  },
+  {
+   "t": 1798854957569.1638,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798855015645,
+   "kind": "make",
+   "label": "put some sticks and twigs away on the workshop shelf, to have room in my pack",
+   "text": null
+  },
+  {
+   "t": 1798855015645,
+   "kind": "make",
+   "label": "tried to spin the rough peg in the notch of the hoof with the small strung bow, the reed fibres teased fine and packed flat under the notch, and blow short steady puffs only when a red point shows",
+   "text": "There was nothing for the small strung bow to hold on by. The side of the hat slopes, and it slid down and off the edge.",
+   "ids": [
+    "p112",
+    "p156",
+    "p150",
+    "p157"
+   ]
+  },
+  {
+   "t": 1798855085328.4067,
+   "kind": "work",
+   "place": null,
+   "label": "working with the small strung bow",
+   "text": null
+  },
+  {
+   "t": 1798855157328.4067,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "use": "workbench",
+   "text": null
+  },
+  {
+   "t": 1798855208150,
+   "kind": "make",
+   "label": "tried to spin the rough peg in the notch of the hoof with the small strung bow, with the dry fallen sticks crumbled fine and packed under the notch, blowing short puffs only when a red point shows",
+   "text": "He spun the peg in the notch and the dust smoked, really smoked, and went dark brown. He had to stop for breath before any red showed in it, and the smoke thinned and was gone.",
+   "ids": [
+    "p112",
+    "p150",
+    "p156",
+    "o171"
+   ]
+  },
+  {
+   "t": 1798855208150,
+   "kind": "workshop",
+   "label": "tidied the bench, with nothing new to work on",
+   "text": null
+  },
+  {
+   "t": 1798855637328.4067,
+   "kind": "work",
+   "place": null,
+   "label": "working with the small strung bow and the rough wooden pegs",
+   "text": null
+  },
+  {
+   "t": 1798855645315,
+   "kind": "refused",
+   "text": "TRY: the work is for after a condition you have not yet checked. Do the first part and decide again when ready."
+  },
+  {
+   "t": 1798855709328.4067,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "use": "workbench",
+   "text": null
+  },
+  {
+   "t": 1798855715180,
+   "kind": "workshop",
+   "label": "tidied the bench, with nothing new to work on",
+   "text": null
+  },
+  {
+   "t": 1798855775886,
+   "kind": "make",
+   "label": "tried to rub the soft brown inside of the hoof into the fine dry stick dust, pack it under the notch, spin the rough peg with the small strung bow, and blow short puffs only when a red point shows",
+   "text": "Black dust gathered where the wood met. When he stopped, it went on smoking by itself, and in the middle was one red point. It lay against the soft brown inside of the hoof, and a red edge crept into that and stayed there, smoking a thin thread. It does not flame. When he blows on it, it goes bright.",
+   "ids": [
+    "p156",
+    "p112",
+    "p150",
+    "o171"
+   ]
+  },
+  {
+   "t": 1798855775886,
+   "kind": "work",
+   "place": null,
+   "label": "working with the small strung bow",
+   "text": null
+  },
+  {
+   "t": 1798855847886,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798855867573.1265,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1798856059040.036,
+   "kind": "go",
+   "place": "stream",
+   "label": "having a look around at the running water",
+   "text": null
+  },
+  {
+   "t": 1798856086315.3503,
+   "kind": "refused",
+   "text": "you are only just back from a wander"
+  },
+  {
+   "t": 1798856086315.3503,
+   "kind": "go",
+   "place": "pond",
+   "label": "having a look around at the pond",
+   "text": null
+  },
+  {
+   "t": 1798856130427.5933,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798856146845.9373,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798856157750,
+   "kind": "go",
+   "place": "stream",
+   "label": "having a look around at the running water",
+   "text": null
+  },
+  {
+   "t": 1798856300451.8794,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798856420451.8794,
+   "kind": "think",
+   "place": null,
+   "label": "sitting and thinking",
+   "text": "\"if they turn with my shadow, is it my shadow they are turning from, or the sudden dark?\""
+  },
+  {
+   "t": 1798856780451.8794,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the burrow, thinking over what he read in The Wind in the Willows",
+   "text": null
+  },
+  {
+   "t": 1798857283511.2478,
+   "kind": "go",
+   "place": "sands",
+   "label": "having a look around at the pale sand",
+   "text": null
+  },
+  {
+   "t": 1798857331937.3623,
+   "kind": "work",
+   "place": null,
+   "label": "looking into the pool in the rock",
+   "text": null
+  },
+  {
+   "t": 1798857390931,
+   "kind": "found",
+   "label": "looked into the pool in the rock and found something he had never seen",
+   "text": "In it: limpets clamped down hard, each one sitting in a ring worn in the rock to its own shape."
+  },
+  {
+   "t": 1798857489639.9932,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1798857699835.7104,
+   "kind": "go",
+   "place": "stream",
+   "label": "having a look around at the running water",
+   "text": null
+  },
+  {
+   "t": 1798857755692.4204,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798857875692.4204,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting quietly in the burrow",
+   "text": null
+  },
+  {
+   "t": 1798857882291,
+   "kind": "weathered",
+   "label": "went back to a curl of black weed, lying by the radio: it is dry",
+   "text": null
+  },
+  {
+   "t": 1798857882291,
+   "kind": "weathered",
+   "label": "went back to an empty green case with eight thin legs, lying by the radio: it is dry",
+   "text": null
+  },
+  {
+   "t": 1798857882291,
+   "kind": "weathered",
+   "label": "went back to a twist of fox dung, lying by the radio: it is dry",
+   "text": null
+  },
+  {
+   "t": 1798858246901,
+   "kind": "go",
+   "place": "stream",
+   "label": "having a look around at the running water",
+   "text": null
+  },
+  {
+   "t": 1798858290088.881,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798858410088.881,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798858438718.125,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798858470707.672,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798858506049.9287,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798858540341.18,
+   "kind": "go",
+   "place": "workshop",
+   "label": "having a look around at the workshop",
+   "text": null
+  },
+  {
+   "t": 1798858565409.5024,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798858586441.6758,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798858618417.7166,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798858644545.2595,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798858670904.4607,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1798858862971.2444,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798858891799.2563,
+   "kind": "use",
+   "place": "mailbox",
+   "label": "checking the mailbox",
+   "use": "mail",
+   "text": null
+  },
+  {
+   "t": 1798858922870,
+   "kind": "found",
+   "label": "came across an empty snail shell lying by the mailbox",
+   "text": "Nobody in it. The line on it goes round and round into the middle and never crosses itself."
+  },
+  {
+   "t": 1798858922870,
+   "kind": "weathered",
+   "label": "went back to an empty snail shell, lying by the mailbox: it is dry",
+   "text": null
+  },
+  {
+   "t": 1798859075700.1013,
+   "kind": "go",
+   "place": "stream",
+   "label": "having a look around at the running water",
+   "text": null
+  },
+  {
+   "t": 1798859215351.3015,
+   "kind": "wait",
+   "place": null,
+   "label": "sitting quietly",
+   "text": null
+  },
+  {
+   "t": 1798859335351.3015,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798859367531.1968,
+   "kind": "go",
+   "place": "shore",
+   "label": "having a look around at the stony shore",
+   "text": null
+  },
+  {
+   "t": 1798859419402,
+   "kind": "weathered",
+   "label": "went back to a piece of driftwood, lying by the stony shore: it is dry and light, and it snaps clean",
+   "text": null
+  },
+  {
+   "t": 1798859429374.8057,
+   "kind": "amble",
+   "place": null,
+   "label": "ambling about",
+   "text": null
+  },
+  {
+   "t": 1798859457096.3738,
+   "kind": "go",
+   "place": "mailbox",
+   "label": "having a look around at the mailbox",
+   "text": null
   }
  ]
 }

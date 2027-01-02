@@ -4,11 +4,11 @@
    "key": "fire from friction",
    "name": "fire from friction",
    "strength": 3,
-   "why": "Reed fibres under the notch have given flame several times. Breath still greys the point, so I will pack the fibres first and cover the point between bursts.",
+   "why": "Reed fibres under the notch have given flame several times. Breath still greys the point.",
    "first": 211,
    "firstAt": "2026-12-31 03:03 UTC",
-   "last": 237,
-   "mentions": 26,
+   "last": 238,
+   "mentions": 27,
    "history": [
     [
      211,
@@ -113,29 +113,9 @@
     [
      237,
      3
-    ]
-   ]
-  },
-  {
-   "key": "air and flame",
-   "name": "air and flame",
-   "strength": 3,
-   "why": "My red point goes grey at each breath, so I want to understand how the air and the fuel have to balance.",
-   "first": 235,
-   "firstAt": "2027-01-01 23:11 UTC",
-   "last": 237,
-   "mentions": 3,
-   "history": [
-    [
-     235,
-     3
     ],
     [
-     236,
-     3
-    ],
-    [
-     237,
+     238,
      3
     ]
    ]
@@ -537,19 +517,43 @@
    ]
   },
   {
+   "key": "air and flame",
+   "name": "air and flame",
+   "strength": 2,
+   "why": "The red point needs fuel and air in the right amounts at once, and I have not yet found the balance.",
+   "first": 235,
+   "firstAt": "2027-01-01 23:11 UTC",
+   "last": 238,
+   "mentions": 4,
+   "history": [
+    [
+     235,
+     3
+    ],
+    [
+     236,
+     3
+    ],
+    [
+     237,
+     3
+    ],
+    [
+     238,
+     2
+    ]
+   ]
+  },
+  {
    "key": "warmth",
    "name": "Warmth",
    "strength": 2,
    "why": "A flame that holds would keep the damp floor off me.",
    "first": 184,
    "firstAt": "2026-12-29 04:50 UTC",
-   "last": 237,
-   "mentions": 48,
+   "last": 238,
+   "mentions": 49,
    "history": [
-    [
-     192,
-     2
-    ],
     [
      193,
      2
@@ -705,6 +709,10 @@
     [
      237,
      2
+    ],
+    [
+     238,
+     2
     ]
    ]
   },
@@ -715,8 +723,8 @@
    "why": "He knows which violet mushrooms are safe.",
    "first": 201,
    "firstAt": "2026-12-30 08:59 UTC",
-   "last": 237,
-   "mentions": 35,
+   "last": 238,
+   "mentions": 36,
    "history": [
     [
      201,
@@ -857,6 +865,10 @@
     [
      237,
      2
+    ],
+    [
+     238,
+     2
     ]
    ]
   },
@@ -867,13 +879,9 @@
    "why": "I want to see the whole island from a bigger hill.",
    "first": 171,
    "firstAt": "2026-12-28 06:46 UTC",
-   "last": 237,
-   "mentions": 49,
+   "last": 238,
+   "mentions": 50,
    "history": [
-    [
-     178,
-     2
-    ],
     [
      179,
      2
@@ -1029,109 +1037,9 @@
     [
      237,
      2
-    ]
-   ]
-  },
-  {
-   "key": "dry wood store",
-   "name": "dry wood store",
-   "strength": 2,
-   "why": "Pieces from the broken peg press, to keep under the workshop roof.",
-   "first": 218,
-   "firstAt": "2026-12-31 14:45 UTC",
-   "last": 237,
-   "mentions": 12,
-   "history": [
-    [
-     218,
-     2
     ],
     [
-     219,
-     2
-    ],
-    [
-     220,
-     2
-    ],
-    [
-     222,
-     2
-    ],
-    [
-     223,
-     2
-    ],
-    [
-     227,
-     2
-    ],
-    [
-     231,
-     2
-    ],
-    [
-     232,
-     2
-    ],
-    [
-     234,
-     2
-    ],
-    [
-     235,
-     2
-    ],
-    [
-     236,
-     2
-    ],
-    [
-     237,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "moss pads",
-   "name": "moss pads",
-   "strength": 2,
-   "why": "For a pad on my back, bound with cord, for long trips.",
-   "first": 228,
-   "firstAt": "2027-01-01 11:07 UTC",
-   "last": 237,
-   "mentions": 8,
-   "history": [
-    [
-     228,
-     2
-    ],
-    [
-     229,
-     2
-    ],
-    [
-     231,
-     2
-    ],
-    [
-     232,
-     2
-    ],
-    [
-     233,
-     2
-    ],
-    [
-     234,
-     2
-    ],
-    [
-     236,
-     2
-    ],
-    [
-     237,
+     238,
      2
     ]
    ]
@@ -1143,13 +1051,9 @@
    "why": "How do they find food in the dark? Quill is the one to ask.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 237,
-   "mentions": 153,
+   "last": 238,
+   "mentions": 154,
    "history": [
-    [
-     184,
-     1
-    ],
     [
      185,
      1
@@ -1296,6 +1200,154 @@
     ],
     [
      234,
+     2
+    ],
+    [
+     236,
+     2
+    ],
+    [
+     237,
+     2
+    ],
+    [
+     238,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "mussel shell spoon",
+   "name": "mussel shell spoon",
+   "strength": 2,
+   "why": "A freshwater mussel shell with a split stick might be a spoon.",
+   "first": 224,
+   "firstAt": "2027-01-01 03:08 UTC",
+   "last": 238,
+   "mentions": 10,
+   "history": [
+    [
+     224,
+     2
+    ],
+    [
+     225,
+     2
+    ],
+    [
+     226,
+     2
+    ],
+    [
+     228,
+     2
+    ],
+    [
+     229,
+     2
+    ],
+    [
+     231,
+     2
+    ],
+    [
+     232,
+     2
+    ],
+    [
+     234,
+     2
+    ],
+    [
+     237,
+     2
+    ],
+    [
+     238,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "silver fish in the running water",
+   "name": "silver fish in the running water",
+   "strength": 2,
+   "why": "Do they turn when my shadow moves? I have not yet sat still long enough to see.",
+   "first": 238,
+   "firstAt": "2027-01-02 03:12 UTC",
+   "last": 238,
+   "mentions": 1,
+   "history": [
+    [
+     238,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "home and coming back",
+   "name": "home and coming back",
+   "strength": 2,
+   "why": "Badger's underground home, and whether I have that inner feeling about this burrow.",
+   "first": 238,
+   "firstAt": "2027-01-02 03:12 UTC",
+   "last": 238,
+   "mentions": 1,
+   "history": [
+    [
+     238,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "dry wood store",
+   "name": "dry wood store",
+   "strength": 2,
+   "why": "Pieces from the broken peg press, to keep under the workshop roof.",
+   "first": 218,
+   "firstAt": "2026-12-31 14:45 UTC",
+   "last": 237,
+   "mentions": 12,
+   "history": [
+    [
+     218,
+     2
+    ],
+    [
+     219,
+     2
+    ],
+    [
+     220,
+     2
+    ],
+    [
+     222,
+     2
+    ],
+    [
+     223,
+     2
+    ],
+    [
+     227,
+     2
+    ],
+    [
+     231,
+     2
+    ],
+    [
+     232,
+     2
+    ],
+    [
+     234,
+     2
+    ],
+    [
+     235,
      2
     ],
     [
@@ -1472,54 +1524,6 @@
     ],
     [
      235,
-     2
-    ],
-    [
-     237,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "mussel shell spoon",
-   "name": "mussel shell spoon",
-   "strength": 2,
-   "why": "A freshwater mussel shell with a split stick might be a spoon. The stream has given me none so far.",
-   "first": 224,
-   "firstAt": "2027-01-01 03:08 UTC",
-   "last": 237,
-   "mentions": 9,
-   "history": [
-    [
-     224,
-     2
-    ],
-    [
-     225,
-     2
-    ],
-    [
-     226,
-     2
-    ],
-    [
-     228,
-     2
-    ],
-    [
-     229,
-     2
-    ],
-    [
-     231,
-     2
-    ],
-    [
-     232,
-     2
-    ],
-    [
-     234,
      2
     ],
     [
@@ -4609,6 +4613,78 @@
    ]
   },
   {
+   "key": "moss pads",
+   "name": "moss pads",
+   "strength": 1,
+   "why": "For a pad on my back, bound with cord, for long trips.",
+   "first": 228,
+   "firstAt": "2027-01-01 11:07 UTC",
+   "last": 238,
+   "mentions": 9,
+   "history": [
+    [
+     228,
+     2
+    ],
+    [
+     229,
+     2
+    ],
+    [
+     231,
+     2
+    ],
+    [
+     232,
+     2
+    ],
+    [
+     233,
+     2
+    ],
+    [
+     234,
+     2
+    ],
+    [
+     236,
+     2
+    ],
+    [
+     237,
+     2
+    ],
+    [
+     238,
+     1
+    ]
+   ]
+  },
+  {
+   "key": "the grey line over the sea",
+   "name": "the grey line over the sea",
+   "strength": 1,
+   "why": "Seen once, very far off, and it has not changed since.",
+   "first": 235,
+   "firstAt": "2027-01-01 21:12 UTC",
+   "last": 238,
+   "mentions": 3,
+   "history": [
+    [
+     235,
+     1
+    ],
+    [
+     237,
+     1
+    ],
+    [
+     238,
+     1
+    ]
+   ]
+  },
+  {
    "key": "hollow cane",
    "name": "hollow cane",
    "strength": 1,
@@ -4625,26 +4701,6 @@
     [
      233,
      2
-    ],
-    [
-     237,
-     1
-    ]
-   ]
-  },
-  {
-   "key": "the grey line over the sea",
-   "name": "the grey line over the sea",
-   "strength": 1,
-   "why": "Seen once, very far off, and it has not changed since.",
-   "first": 235,
-   "firstAt": "2027-01-01 21:12 UTC",
-   "last": 237,
-   "mentions": 2,
-   "history": [
-    [
-     235,
-     1
     ],
     [
      237,
@@ -6959,14 +7015,19 @@
  ],
  "wants": [
   {
-   "text": "Keep the fire's red point alive through breaths, with the reed fibres packed flat under the notch before I start, and cover the point betwee",
-   "first": 234,
-   "last": 237
+   "text": "Watch the small silver fish in the running water and see whether they turn when my shadow moves.",
+   "first": 238,
+   "last": 238
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
    "first": 232,
-   "last": 237
+   "last": 238
+  },
+  {
+   "text": "Keep the fire's red point alive through breaths: pack reed fibres flat under the notch first, spin in short bursts, and cover the point betw",
+   "first": 234,
+   "last": 238
   }
  ],
  "pastWants": [

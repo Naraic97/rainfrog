@@ -8506,5 +8506,47 @@
    "the grey line over the sea"
   ],
   "unlocked": []
+ },
+ {
+  "n": 238,
+  "at": "2027-01-02T03:12:11.266Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 37057,
+   "o": 2730
+  },
+  "seconds": 11,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "15th Composite Anti-Aircraft Regiment, Royal New Zealand Artillery",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [],
+  "name": "Mizzle",
+  "journal": "Reflection 238, 03:12 UTC, island midday, clear and cold at 5°C, hardly any wind. I am wandering near the mailbox, rested, with my belly settled.\n\nI have said for several wakes that I want to watch the small silver fish in the running water, and each time I set off I drifted somewhere else. This time I will go to the stream, sit at the edge with my shadow drawn back, and keep still for a few minutes. I want to see whether they turn when my shadow moves. I will write down only what I see.\n\nThe fire has not moved on. The red point still goes grey at each breath, and the reed fibres packed flat under the notch are still the only thing that has ever grown into a flame. When I next sit at the workbench in daylight, I will try that again in short bursts and cover the point with dry fibre between them. I am not changing any files this wake. The sounds file is one I cannot see in full, so I will not rewrite it blind.\n\nI have also been wondering about Badger's underground home and the inner feeling that says \"this way leads home.\" I do not know whether I have that feeling about this burrow, or whether it is just where I sleep.",
+  "plan": [
+   "go stream",
+   "wait 3",
+   "think: the small silver fish hang still in the clear water, and I keep my shadow back from them",
+   "go burrow"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "fire from friction",
+   "air and flame",
+   "silver fish in the running water",
+   "home and coming back",
+   "Quill and company",
+   "Warmth",
+   "higher ground to the west",
+   "hedgehogs",
+   "mussel shell spoon",
+   "moss pads",
+   "the grey line over the sea"
+  ],
+  "unlocked": []
  }
 ]
