@@ -45,8 +45,12 @@ const HOW = /^(count\w*|recount\w*|again|disagree\w*|near|bank|rain\w*|washed|wa
 export const about = (name) => String(name || '').toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2 && !HOW.test(w)).map((w) => w.replace(/(ings?|es|s)$/, ''));
 export function oneEach(list) { const out = []; for (const i of [...(list || [])].sort((a, b) => b.strength - a.strength || String(a.name).length - String(b.name).length)) { const w = about(i.name), same = out.find((o) => { const v = about(o.name); return w.some((x) => v.includes(x)); }); if (same) same.at = Math.max(same.at || 0, i.at || 0); else out.push({ ...i }); } return out; }
 const stickWise = (q, t) => learningPublic(q).some((l) => l.way === 'stick') && /\b(?:stick|root|bone)\b/i.test(t || ''); // he has come upon that by himself
-const byTool = (t) => TOOLS.test(t || '') || /\b(?:stick|root|bone|antler|flint|shell)\b[^.]*\bdigs?\b/i.test(t || ''); // a plan that wants a tool is not one he could have
-const tidyQuill = (q, m) => ({ ...q, interests: ownFirst(oneEach(q.interests).filter((i) => !STRAY.test(i.name) && (!TOOLS.test(i.name) || stickWise(q, i.name))), q, m), ...(q.plan && !q.plan.done && byTool(q.plan.text) && !stickWise(q, q.plan.text) ? { plan: null } : {}), thoughts: (q.thoughts || []).filter((t) => !/you ?tube|unknown word/i.test(t.text)) });
+const byTool = (t) => TOOLS.test(t || '') || /\b(?:stick|root|bone|antler|flint|shell)\b[^.]*\bdigs?\b/i.test(t || '');
+// A natural digging implement may be experimented with before he knows how to use it.
+// Unsupported fabricated tools still require a real action resolver.
+const stickExperiment = (t) => /\b(?:stick|root|bone|antler)\b/i.test(t || '') && /\b(?:dig\w*|scrap\w*|pry|prise\w*|lever\w*)\b/i.test(t || '') && !/\b(?:flint|metal|steel|iron|copper|bronze|axe|knife|blade|spear|hammer|shell)\b/i.test(t || '');
+const blockedToolPlan = (t) => byTool(t) && !stickExperiment(t);
+const tidyQuill = (q, m) => ({ ...q, interests: ownFirst(oneEach(q.interests).filter((i) => !STRAY.test(i.name) && (!TOOLS.test(i.name) || stickWise(q, i.name))), q, m), ...(q.plan && !q.plan.done && blockedToolPlan(q.plan.text) ? { plan: null } : {}), thoughts: (q.thoughts || []).filter((t) => !/you ?tube|unknown word/i.test(t.text)) });
 const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 // a name that is too long ends at a whole word, and not on one that leads nowhere
 export const wholeName = (s, n = 60) => { const t = clean(s, 400); return t.length <= n ? t : t.slice(0, n + 1).replace(/\s+\S*$/, '').replace(/(\s+(with|and|of|in|on|by|the|a|an|to|for|together|from))+$/i, ''); };
@@ -590,7 +594,7 @@ export async function quillReflect(sim, m, now, env, fetchFn = fetch) {
   if (!res.text) return { ...m, quill: { ...q, reflectAt: now - REFLECT_EVERY_MS + 15 * 60_000 } };
   const r = parseReflection(res.text);
   if (!r.journal && !r.plan) return { ...m, quill: { ...q, reflectAt: now - REFLECT_EVERY_MS + 15 * 60_000 } };
-  let nq = { ...q, reflectAt: now, journal: [...(q.journal || []), ...(r.journal ? [{ at: now, text: r.journal }] : [])].slice(-6), plan: r.plan && (!byTool(r.plan) || stickWise(q, r.plan)) ? { text: r.plan, at: now } : q.plan };
+  let nq = { ...q, reflectAt: now, journal: [...(q.journal || []), ...(r.journal ? [{ at: now, text: r.journal }] : [])].slice(-6), plan: r.plan && !blockedToolPlan(r.plan) ? { text: r.plan, at: now } : q.plan };
   let out = { ...m, quill: nq };
   // he has made that already, or it is not something he could begin on
   const idea = canMake && r.make && freshFind(out, { ...nq, finds: [], things: (nq.things || []).filter((t) => t.made) }, r.make.name) ? planMake(nq, r.make, now, r.give) : null;
