@@ -1,6 +1,6 @@
 // What Quill makes with his paws. He has an idea; he goes and fetches what it takes, a mouthful at a time, from where it really lies; and then it comes off or it does not.
-// He begins with what a hedgehog knows: pressing, packing and piling, as he does for his bed. Folding, gnawing and tying he has to come upon and get the way of, one after
-// another (quilllearn.js), and until then he does not set out to do them. Chipping stone and making tools he leaves alone.
+// He begins with what a hedgehog knows: pressing, packing and piling, as he does for his bed. Folding, gnawing and tying emerge from his own work
+// with suitable materials (quilllearn.js). More advanced toolmaking still needs a physical action resolver.
 import * as life from '../../docs/life.js';
 import * as stock from './stock.js';
 import { quillTakes } from './leaves.js';
