@@ -1,10 +1,9 @@
 import { ISLAND_DAY, snowing, peakAir } from './life.js?v=20261221zzzzzzzzzzzzt';
 
 const byId = id => document.getElementById(id);
-const clock = byId('clock');
-const readings = byId('readings');
-const row = byId('rings');
-const detail = byId('reading');
+const clock = byId('clock'), readings = byId('readings'), row = byId('rings');
+const resident = byId('resident'), friend = byId('friend'), toggleNeeds = byId('needsToggle'), notice = byId('needNotice');
+const options = byId('fieldOptions'), menu = byId('fieldMenu');
 const names = { belly:'Food', water:'Water', warmth:'Warmth', rest:'Rest', social:'Social', curiosity:'Curiosity', comfort:'Comfort' };
 const paths = [
   'M5 10Q12 5 19 10C23 18 15 23 12 20C9 23 1 18 5 10ZM12 8Q12 3 18 3Q18 8 12 8Z',
@@ -15,36 +14,77 @@ const paths = [
   'M16 16L21 21M18 10A7.5 7.5 0 1 1 3 10A7.5 7.5 0 1 1 18 10ZM8 10Q8 7 11 7',
   'M3 11L12 3L21 11M6 9V21H18V9M10 20V14H14V20'
 ];
-const values = {};
-let live = {}, status = {}, selected;
-const buttons = Object.keys(names).map((key,i) => {
-  const b = document.createElement('button');
-  b.innerHTML = '<svg aria-hidden="true" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" stroke="currentColor" opacity=".16" stroke-width="4"/><circle class="meter" cx="22" cy="22" r="18" stroke-width="4" transform="rotate(-90 22 22)" stroke-dasharray="0 114"/><path transform="translate(10 10)" d="'+paths[i]+'"/></svg>';
-  b.onclick = () => { selected = selected === key ? null : key; describe(); };
-  row.append(b);
-  return [key,b];
+
+let live = {}, status = {}, active = 'mizzle', expanded = false;
+const cap = text => typeof text === 'string' ? text.charAt(0).toUpperCase() + text.slice(1) : '';
+const number = v => Number.isFinite(v) ? Math.round(Math.min(100, Math.max(0,v))) : null;
+const tone = v => v == null ? '#65766b' : v <= 30 ? '#a43e31' : v <= 55 ? '#976522' : '#39785d';
+const rows = Object.keys(names).map((key, i) => {
+  const d = document.createElement('div'); d.className = 'need-row';
+  const head = document.createElement('div'); head.className = 'need-label';
+  const icon = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  icon.setAttribute('viewBox','0 0 24 24'); icon.setAttribute('aria-hidden','true');
+  const path = document.createElementNS(icon.namespaceURI,'path'); path.setAttribute('d',paths[i]); icon.append(path);
+  const label = document.createElement('span'); label.textContent = names[key];
+  const value = document.createElement('b'); value.textContent = '—';
+  head.append(icon, label, value);
+  const track = document.createElement('div'); track.className = 'need-track'; track.setAttribute('aria-hidden','true');
+  const fill = document.createElement('i'); track.append(fill); d.append(head,track); row.append(d);
+  return { key, value, fill };
 });
-function describe() {
-  detail.hidden = !selected;
-  if (selected) detail.textContent = names[selected] + ' · ' + (values[selected] == null ? 'No reading yet' : values[selected] + '% full');
-  for (const [key,b] of buttons) b.setAttribute('aria-pressed', String(selected === key));
-}
-function update() {
+function render() {
+  const q = live.quill, isQuill = active === 'quill' && !!q;
+  if (!isQuill) active = 'mizzle';
+  document.documentElement.dataset.rfPerson = active;
+  resident.setAttribute('aria-pressed',String(!isQuill));
+  friend.hidden = !q; friend.setAttribute('aria-pressed',String(isQuill));
+  if (q) byId('qname').textContent = q.name || 'Quill';
+  const qa = byId('qcard').querySelector('.act')?.textContent || q?.activity;
+  byId('activity').textContent = cap(isQuill ? qa || 'On the island' : status.label || 'On the island');
+  // Quill supplies a friendship stage, not a fabricated mood or seven-need reading.
+  const secondary = isQuill ? cap((q.stage || '').replace(/^(are|is) /,'')) : cap(status.mood || '');
+  byId('mood').textContent = isQuill && secondary ? 'Friendship · ' + secondary : secondary;
+  byId('mood').classList.toggle('relationship',isQuill);
+
   const needs = {...live.sim?.needs, ...status.needs};
   if (Number.isFinite(live.water)) needs.water = live.water;
   if (Number.isFinite(live.warm)) needs.warmth = live.warm;
-  for (const [key,b] of buttons) {
-    const v = Number.isFinite(needs[key]) ? Math.round(Math.min(100,Math.max(0,needs[key]))) : null;
-    if (values[key] === v) continue;
-    values[key] = v;
-    b.querySelector('.meter').setAttribute('stroke-dasharray', ((v ?? 0)*Math.PI*0.36)+' 114');
-    b.style.setProperty('--tone',v > 55 ? '#398066' : v > 30 ? '#bd7c18' : '#c34831');
-    b.title = names[key] + (v == null ? ' unavailable' : ' '+v+'%');
-    b.setAttribute('aria-label',b.title);
-    if (key === selected) describe();
+  const readings = rows.map(({key,value,fill}) => {
+    const v = number(needs[key]);
+    value.textContent = v == null ? '—' : v + '%';
+    value.style.color = tone(v);
+    fill.style.width = (v ?? 0) + '%'; fill.style.background = tone(v);
+    return {key,v};
+  });
+  const available = readings.some(x => x.v != null);
+  // Surface the lowest actual need; otherwise keep the island quiet.
+  const low = readings.filter(x => x.v != null && x.v <= 55).sort((a,b)=>a.v-b.v)[0];
+  notice.hidden = isQuill || !low;
+  if (low) {
+    const key = low.key;
+    byId('noticeIcon').setAttribute('d',paths[Object.keys(names).indexOf(key)]);
+    byId('noticeValue').textContent = low.v+'%';
+    notice.style.color = tone(low.v); notice.title = names[key]+' · '+low.v+'%';
+    notice.setAttribute('aria-label', names[key]+' '+low.v+'%, show needs');
   }
-  row.hidden = !status.needs && !live.sim?.needs;
+  toggleNeeds.hidden = !isQuill && !available;
+  toggleNeeds.querySelector('span').textContent = isQuill ? 'Details' : 'Needs';
+  toggleNeeds.setAttribute('aria-controls',isQuill?'journal':'rings');
+  toggleNeeds.setAttribute('aria-expanded',String(!isQuill && available && expanded));
+  notice.setAttribute('aria-expanded',String(!isQuill && available && expanded));
+  row.hidden = isQuill || !available || !expanded;
 }
+function choose(person) {
+  if (person === 'quill' && !live.quill) return;
+  active = person; expanded = false; render();
+}
+resident.addEventListener('click',()=>choose('mizzle'));
+friend.addEventListener('click',()=>choose('quill'));
+toggleNeeds.addEventListener('click',()=>{
+  if (active === 'quill') window.dispatchEvent(new CustomEvent('rf-section',{detail:'Quill'}));
+  else { expanded = !expanded; render(); }
+});
+notice.addEventListener('click',()=>{expanded = !expanded;render()});
 function sky() {
   const minutes = Math.floor(Date.now() % ISLAND_DAY / ISLAND_DAY * 1440);
   clock.textContent = (Math.floor(minutes/60)%12 || 12)+':'+String(minutes%60).padStart(2,'0')+(minutes<720?' am':' pm');
@@ -64,41 +104,38 @@ function sky() {
   const line = byId('weatherValues');
   if (line) line.textContent = values || 'Waiting for weather';
 }
+
 const audio = byId('sound'), toggle = byId('listen');
 function syncSound() {
   const on = audio.classList.contains('on');
   toggle.setAttribute('aria-pressed',String(on));
   toggle.setAttribute('aria-label',on?'Mute sound':'Enable sound');
+  byId('soundLabel').textContent = on ? 'Sound on' : 'Sound off';
 }
 toggle.onclick = () => audio.click();
 new MutationObserver(syncSound).observe(audio,{attributes:true,attributeFilter:['class']});
 syncSound();
-const qcard = byId('qcard');
-function quill() {
-  const q = live.quill;
-  byId('friend').hidden = !q;
-  if (!q) return;
-  byId('qname').textContent = q.name || 'Quill';
-  byId('qdoing').textContent = qcard.querySelector('.act')?.textContent || q.activity || 'In the hedgerow';
-  byId('qstage').textContent = (q.stage || '').replace(/^(are|is) /,'');
+function setMenu(open, restoreFocus = false) {
+  menu.hidden = !open; options.setAttribute('aria-expanded',String(open));
+  if (restoreFocus) options.focus({preventScroll:true});
 }
-new MutationObserver(quill).observe(qcard,{childList:true});
-for (const [id,label] of [['friend','Quill'],['resident','Mind'],['tuneRadio','Radio']]) {
-  byId(id).onclick = e => { e.stopPropagation(); window.dispatchEvent(new CustomEvent('rf-section',{detail:label})); };
-}
-window.addEventListener('frog-mind', e => { live = e.detail; update(); sky(); quill(); });
-window.addEventListener('frog-status', e => {
-  if (status.dark!==e.detail.dark || status.weather?.kind!==e.detail.weather?.kind ||
-      status.weather?.tempC!==e.detail.weather?.tempC || status.weather?.windKmh!==e.detail.weather?.windKmh ||
-      status.x!==e.detail.x || status.z!==e.detail.z) {status=e.detail;sky();}
-  status=e.detail;
-  const label = status.label || 'On the island';
-  if (byId('activity').textContent !== label) byId('activity').textContent = label;
-  byId('mood').textContent = status.mood || '';
-  update();
+options.addEventListener('click',()=>setMenu(menu.hidden));
+menu.addEventListener('click',e=>{if(e.target.closest('button'))setMenu(false)});
+byId('quiet').addEventListener('click',()=>setMenu(false));
+document.addEventListener('pointerdown',e=>{
+  if(!menu.hidden && !byId('fieldbar').contains(e.target))setMenu(false);
 });
-document.addEventListener('keydown', e => {
-  if (e.key==='Escape') { selected=null;describe(); }
+byId('tuneRadio').addEventListener('click',()=>window.dispatchEvent(new CustomEvent('rf-section',{detail:'Radio'})));
+new MutationObserver(render).observe(byId('qcard'),{childList:true});
+window.addEventListener('frog-mind',e=>{live=e.detail;render();sky()});
+window.addEventListener('frog-status',e=>{status=e.detail;render();sky()});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') {
+    if(!menu.hidden)setMenu(false,true);
+    else if(expanded){expanded=false;render();toggleNeeds.focus({preventScroll:true})}
+  }
 });
-sky();
-setInterval(sky, 10000);
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(()=>{
+  document.documentElement.style.setProperty('--hud-height',byId('hud').offsetHeight+'px');
+}).observe(byId('hud'));
+render(); sky(); setInterval(sky,10000);
