@@ -12,7 +12,7 @@ import { makeBookcase } from './bookcase.js?v=20261221zzzzzzzzzzzzt';
 import { updateCafeRoof } from './caferoof.js?v=20261221zzzzzzzzzzzzt';
 import { makeCritters } from './critters.js?v=20261221zzzzzzzzzzzzt';
 import { makeHome } from './home.js?v=20261221zzzzzzzzzzzzt';
-import { makeCreations } from './creations.js?v=pocket2';
+import { makeCreations } from './creations.js?v=groundedprops1';
 import { makeFish } from './fish.js?v=20261221zzzzzzzzzzzzt';
 import { makeStance, makeGroundShadow, slopeAt, leanOf, standAt, onIce, setIceFloor } from './stance.js?v=20261221zzzzzzzzzzzzt';
 import { makeVisitors } from './folk.js?v=20261221zzzzzzzzzzzzt';
@@ -39,7 +39,7 @@ import { makeWaterFx } from './waterfx.js?v=20261221zzzzzzzzzzzzt';
 import { brookHalf, makeRims, makeStream, connectedRiver } from './stream.js?v=20261221zzzzzzzzzzzzt';
 import { makeMirror } from './mirror.js?v=20261221zzzzzzzzzzzzt';
 import { setStock } from './thinned.js?v=20261221zzzzzzzzzzzzt';
-import { makeWilds } from './wilds.js?v=pickup31';
+import { makeWilds } from './wilds.js?v=groundedprops1';
 import { makeTide } from './tide.js?v=20261221zzzzzzzzzzzzt';
 import { makeIsle } from './isle.js?v=20261221zzzzzzzzzzzzt';
 import { freeSide, lowSide } from './screen.js?v=20261221zzzzzzzzzzzzt';
@@ -450,7 +450,8 @@ async function loadThings() {
   let list = [];
   try { list = (early?.things ? await early.things : await bounded(signal => jsonAt('things.json', signal)))?.things || []; } catch (e) { console.error('things.json could not be read', e); }
   // Start all downloads together but don't wait for the slowest decoration to place the first one.
-  const modules = list.map(p => import('./' + p + (String(p).includes('?') ? '' : '?v=20261221zzzzzzzzzzzzt')).then(value => ({value}), error => ({error})));
+  const revisions = { 'things/places.js': 'clearbowl1', 'things/scenery.js': 'clearbowl1', 'things/raincatcher.js': 'clearbowl1' };
+  const modules = list.map(p => import('./' + p + (String(p).includes('?') ? '' : '?v=' + (revisions[p] || '20261221zzzzzzzzzzzzt'))).then(value => ({value}), error => ({error})));
   for (const [i, pending] of modules.entries()) {
     const loaded = await pending, before = new Set(scene.children);
     try { if (loaded.error) throw loaded.error; await loaded.value.default(ctx); }
