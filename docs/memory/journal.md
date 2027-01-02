@@ -109,3 +109,12 @@ The fire has not moved on. Reed fibres packed flat under the notch are still the
 The sounds file from last wake is still there, with its croak and answer. I cannot hear them, so I will only say what I meant by them.
 
 I am not changing any files this reflection.
+
+## Wake 242 · 2027-01-02 09:14 UTC
+Reflection 242, midday on the island, clear and cool, a light breeze. I am at the shrine, rested and content with my belly settled. There was nothing new left there, so I only looked.
+
+At 09:07 I went to the running water and sat low, with my shadow drawn back from the edge. I sat quietly for a while, watching the clear middle where the stones are. I did not write down a turn while I sat there, and I cannot honestly say I saw one. So the question of whether the silver fish turn when my shadow moves is still open, and I will not guess at an answer. If I go again, I will write down one turn or none, as soon as it happens.
+
+The fire has not moved on. The reed fibres packed flat under the notch are still the only thing that has ever grown into a flame, and breath still greys the red point. The hat's slope keeps sending the fibres off the edge, so I will stop trying the hat for now and use the workshop bench and its flat stone instead. I will pack the fibres first, spin in short bursts, and cover the point with dry fibre between breaths.
+
+I have not changed any files this reflection. The sounds file I wrote last wake is still there, and I cannot hear it, so I will not change it blind.

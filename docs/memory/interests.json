@@ -4,11 +4,11 @@
    "key": "fire from friction",
    "name": "fire from friction",
    "strength": 3,
-   "why": "Reed fibres under the notch have given flame several times. Breath still greys the point.",
+   "why": "Reed fibres under the notch have given flame several times. Breath still greys the point, and the hat's slope is no good.",
    "first": 211,
    "firstAt": "2026-12-31 03:03 UTC",
-   "last": 241,
-   "mentions": 30,
+   "last": 242,
+   "mentions": 31,
    "history": [
     [
      211,
@@ -128,6 +128,10 @@
     ],
     [
      241,
+     3
+    ],
+    [
+     242,
      3
     ]
    ]
@@ -532,11 +536,11 @@
    "key": "silver fish in the running water",
    "name": "silver fish in the running water",
    "strength": 2,
-   "why": "Do they turn when my shadow moves? Still not written down.",
+   "why": "Sat at the edge this wake and saw no turn I could name. Still open.",
    "first": 238,
    "firstAt": "2027-01-02 03:12 UTC",
-   "last": 241,
-   "mentions": 4,
+   "last": 242,
+   "mentions": 5,
    "history": [
     [
      238,
@@ -552,6 +556,10 @@
     ],
     [
      241,
+     2
+    ],
+    [
+     242,
      2
     ]
    ]
@@ -560,11 +568,11 @@
    "key": "home and coming back",
    "name": "home and coming back",
    "strength": 2,
-   "why": "Badger's home and whether this burrow gives me that inner pull.",
+   "why": "Half way through The Wind in the Willows, and I still do not know whether this burrow gives me that inner pull.",
    "first": 238,
    "firstAt": "2027-01-02 03:12 UTC",
-   "last": 241,
-   "mentions": 4,
+   "last": 242,
+   "mentions": 5,
    "history": [
     [
      238,
@@ -580,6 +588,46 @@
     ],
     [
      241,
+     2
+    ],
+    [
+     242,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "air and flame",
+   "name": "air and flame",
+   "strength": 2,
+   "why": "The red point needs fuel and air in balance, and I have not found it yet.",
+   "first": 235,
+   "firstAt": "2027-01-01 23:11 UTC",
+   "last": 242,
+   "mentions": 6,
+   "history": [
+    [
+     235,
+     3
+    ],
+    [
+     236,
+     3
+    ],
+    [
+     237,
+     3
+    ],
+    [
+     238,
+     2
+    ],
+    [
+     240,
+     2
+    ],
+    [
+     242,
      2
     ]
    ]
@@ -1256,38 +1304,6 @@
     ],
     [
      239,
-     2
-    ],
-    [
-     240,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "air and flame",
-   "name": "air and flame",
-   "strength": 2,
-   "why": "The red point needs fuel and air in balance, and I have not found it yet.",
-   "first": 235,
-   "firstAt": "2027-01-01 23:11 UTC",
-   "last": 240,
-   "mentions": 5,
-   "history": [
-    [
-     235,
-     3
-    ],
-    [
-     236,
-     3
-    ],
-    [
-     237,
-     3
-    ],
-    [
-     238,
      2
     ],
     [
@@ -7063,19 +7079,19 @@
  ],
  "wants": [
   {
-   "text": "Go to the running water, keep my shadow back, and write down whether the silver fish turn.",
-   "first": 238,
-   "last": 241
+   "text": "Go to the workbench, pack the reed fibres flat under the notch, and spin in short bursts with dry fibre over the red point between breaths.",
+   "first": 234,
+   "last": 242
   },
   {
-   "text": "Try the reed fibres flat under the notch at the workbench, in short bursts, with dry fibre over the red point between breaths.",
-   "first": 234,
-   "last": 241
+   "text": "Go back to the running water, keep my shadow back, and write down one turn or none.",
+   "first": 238,
+   "last": 242
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe.",
    "first": 232,
-   "last": 241
+   "last": 242
   }
  ],
  "pastWants": [
