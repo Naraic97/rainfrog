@@ -12,7 +12,7 @@ export const partsShown = (q, M) => (M ? M.parts.map((p) => (p.thing ? kept(q, p
 export function atIt(q, kind, text = null) {
   const M = q.making;
   if (kind === 'gather' && M) { const p = M.parts.find((x) => !x.have); return p ? { act: 'fetch', parts: [{ name: p.word, kind: p.kind }] } : null; }
-  if (kind === 'make' && M) return { act: 'press', parts: partsShown(q, M) };
+  if (kind === 'make' && M) return { act: 'press', ...(M.way !== 'press' ? { way: M.way } : {}), parts: partsShown(q, M) };
   if (['home', 'camp'].includes(kind) && q.idea && q.idea.kind) return { act: 'build', parts: [{ name: q.idea.use, kind: q.idea.kind }] };
   if (kind === 'nest') return { act: 'build', parts: [{ name: 'dry leaves', kind: 'leaves' }] };
   if (text && meansToDig(text)) return { act: 'dig', parts: [] };
