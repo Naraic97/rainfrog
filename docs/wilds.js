@@ -8,7 +8,7 @@ import { wildDice, windfallSource } from './trees.js?v=branch31';
 import { PLACES as NOW, DRAWN } from './life.js?v=20261221zzzzzzzzzzzzt';
 import { waterDisc, waterMaterial, setTide } from './water.js?v=20261221zzzzzzzzzzzzt';
 import { wide, narrow, moved, K, LAND, inland, coastInset } from './widen.js?v=20261221zzzzzzzzzzzzt';
-import { drawn, heightAt as groundAt, SEA_Y, seaAt, coastOut, PEAK, peakWay, ravineBankPoint, BROOKS, STREAM, streamAt } from './terrain.js?v=20261221zzzzzzzzzzzzt';
+import { drawn, heightAt as groundAt, SEA_Y, seaAt, coastOut, PEAK, peakWay, ravineBankPoint } from './terrain.js?v=20261221zzzzzzzzzzzzt';
 import { makeWest, westTint } from './west.js?v=20261221zzzzzzzzzzzzt';
 import { layStones } from './stance.js?v=20261221zzzzzzzzzzzzt';
 import { lieOn, reachOf, givesWay } from './resting.js?v=20261221zzzzzzzzzzzzt';
@@ -159,8 +159,9 @@ export function makeWilds(THREE, scene, sky) {
   // preserving its height above ground, shape, material and resource ID.
   const onBank=(t,r)=>{
     const old=put(t), p=ravineBankPoint(old.x,old.z,r);
-    const near=old.x>-30&&old.x<-17&&old.z>-16&&old.z<1&&Math.min(streamAt(old.x,old.z,BROOKS[2]).d,streamAt(old.x,old.z,STREAM).d)<2.7;
-    return {...t,...p,y:near?groundAt(p.x,p.z)+(t.y-heightAt(t.x,t.z)):t.y};
+    // Props from the old drawing may be above or below the new surface even
+    // without a horizontal move. Always preserve their original ground-relative lift.
+    return {...t,...p,y:groundAt(p.x,p.z)+(t.y-heightAt(t.x,t.z))};
   };
   const boulders = [];
   const WAY_UP = [[-17.25, -3.45], [-17.24, -2.18]]; // two of them shut the only way up on to the ridge: those are small stones he can step over
