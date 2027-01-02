@@ -23,6 +23,7 @@ import { quillMerry, phaseOf as drunkPhase } from './brew.js';
 import * as herbs from './herbs.js';
 import { plan as planMake, line as makeLine, flopLine, gatherText, makeText, handmade, canGive, TOOLS } from './quillmake.js';
 import { doorAnswer, doorTalk, coldFacts, INSIDE, insideOf, settleTalk, isCold, atDoor, shiverOf } from './guest.js';
+import { sharedWay } from './quillcraft.js';
 import { knowsHow, waysLine, learningPublic } from './quilllearn.js';
 
 export const QUILL = 'Quill';
@@ -570,14 +571,14 @@ export async function quillReflect(sim, m, now, env, fetchFn = fetch) {
     'Now and then you look back over how things have been and decide what to do next. Reply in exactly this form:',
     'JOURNAL: <two or three plain sentences, first person, on what has been going on for you and how it sits with you>',
     'PLAN: <one plain sentence: what you mean to do over the next few hours. Something you could really finish, and not the plan you had last time unless it is still undone>',
-    ...(canMake ? [`MAKE: <the name of one small thing you would like to ${waysLine(q)}> | <what of: one to three things, out of what lies or grows about here or what you keep> | <how you would do it> | <how it should look and feel> (or: none. You go and fetch what it takes first, and it may not come off)`, 'GIVE: yes or no, whether you mean to give it to the frog'] : []),
+    ...(canMake ? [`MAKE: <the name of one small thing you would like to ${waysLine(q)}, or try working a stone or twisting plant fibres> | <what of: one to three things, out of what lies or grows about here or what you keep> | <how you would do it> | <how it should look and feel> (or: none. You go and fetch what it takes first, and it may not come off)`, 'GIVE: yes or no, whether you mean to give it to the frog'] : []),
   ].join('\n');
   const user = [...whisperLines(m.quill, now), 
     q.interests.length ? `You are into: ${q.interests.slice(0, 5).map((i) => i.name).join(', ')}.` : '',
     `It is ${seasonOf(now)}. ${weatherLine(sim)}`,
     (q.learned || []).length ? `What the frog has shown you: ${q.learned.slice(-3).map((l) => l.text).join(' / ')}` : '',
     frogNews(m) ? `What the frog has been trying lately: ${frogNews(m)}` : '',
-    broughtBy(m, q).length ? `What you have already made or given, so not again: ${broughtBy(m, q).slice(-8).join(', ')}.` : '',
+    broughtBy(m, q).length ? `What you have already made or given (ordinary crafts need not be repeated; material trials can be repeated): ${broughtBy(m, q).slice(-8).join(', ')}.` : '',
     makeLine(q),
     flopLine(q),
     (q.finds || []).length ? `You found lately: ${q.finds.slice(-4).map((f) => f.name).join(', ')}.` : '',
@@ -597,7 +598,7 @@ export async function quillReflect(sim, m, now, env, fetchFn = fetch) {
   let nq = { ...q, reflectAt: now, journal: [...(q.journal || []), ...(r.journal ? [{ at: now, text: r.journal }] : [])].slice(-6), plan: r.plan && !blockedToolPlan(r.plan) ? { text: r.plan, at: now } : q.plan };
   let out = { ...m, quill: nq };
   // he has made that already, or it is not something he could begin on
-  const idea = canMake && r.make && freshFind(out, { ...nq, finds: [], things: (nq.things || []).filter((t) => t.made) }, r.make.name) ? planMake(nq, r.make, now, r.give) : null;
+  const idea = canMake && r.make && (sharedWay(r.make) || freshFind(out, { ...nq, finds: [], things: (nq.things || []).filter((t) => t.made) }, r.make.name)) ? planMake(nq, r.make, now, r.give) : null;
   if (idea) out = { ...out, quill: { ...nq, making: idea, makeAt: now } }; // nothing is made yet: he has to go and fetch it, and see (quillmake.js)
   return out;
 }
@@ -605,6 +606,6 @@ export async function quillReflect(sim, m, now, env, fetchFn = fetch) {
 // he carries one of his own things over and leaves it at the shrine for the frog
 export function giveFrom(m, t, now) {
   const r = offerItem(m, t.name, `${t.note ? t.note + ' ' : ''}Quill left it.`, now); if (r.error) return null;
-  const items = r.m.workshop.items.map((i) => (i.id === r.item.id ? { ...i, from: 'quill', ...(t.model ? { model: t.model } : {}) } : i));
+  const items = r.m.workshop.items.map((i) => (i.id === r.item.id ? { ...i, from: 'quill', ...(t.model ? { model: t.model } : {}), ...(t.craftShared ? Object.fromEntries(['cut','strikes','uses','worn','chips','left','of','kind','made','craftShared'].filter(k => t[k] !== undefined).map(k => [k,t[k]])) : {}) } : i));
   return { ...r.m, workshop: { ...r.m.workshop, items }, quill: { ...m.quill, gifts: (m.quill.gifts || 0) + 1, given: [...(m.quill.given || []), t.name].slice(-30) }, events: [...r.m.events, { t: now, kind: 'talk', label: `${QUILL} left ${t.name} at the shrine and went`, text: null }].slice(-KEEP_EVENTS) };
 }
