@@ -70,7 +70,7 @@ export function work(q, now, c = {}, rnd = Math.random) {
   if (same && same.n >= 4) return done('There was no room for any more there. It rolled off and he left it.');
   if (!same && built.length >= MOST) return done('He walked all round it and there was nowhere left to put anything.');
   const lean = side === 'over' && !c.raises ? leaned(q, built, st, idea, now, c, rnd) : null; if (lean) return done(lean.came, { ...(lean.built ? { built: lean.built } : {}), ...(lean.paws ? { paws: lean.paws } : {}) });
-  // To stand a roof up on posts he has to be able to tie, and the frog has to have built a shelter before him. Until then a little of it lies across the back, and the rest comes down
+  // To stand a roof up on posts he has to have learned to tie and prop sticks himself. Until then a little of it lies across the back, and the rest comes down
   const raised = side === 'over' && !!c.raises; if (side === 'over' && !raised && built.filter((b) => b.side === 'over').reduce((a, b) => a + b.n, 0) >= LAID) { const s = st.id === 'sticks' && seesProp(q, now, rnd); return done(`He pushed it up on top of the rest, and the whole of it slid down behind. He put back what had been there before.${s ? ` ${s.came}` : ''}`, s ? { paws: s.q.paws } : {}); }
   const loose = needsHands(idea.how), how = loose ? '' : idea.how; // it is laid there and leans there; what was to be tied has come undone
   if (same) { if (raised) same.up = true; same.n += 1; same.at = now; if (how) same.how = how; } else built.push({ kind: st.id, use: idea.use, side, n: 1, how, at: now, ...(raised ? { up: true } : {}) });
@@ -88,7 +88,7 @@ function leaned(q, built, st, idea, now, c, rnd) {
     const same = built.find((b) => b.side === 'over' && b.kind === st.id), how = needsHands(idea.how) ? '' : idea.how; if (same) { same.n = same.lean ? same.n + 1 : 1; same.lean = true; same.at = now; if (how) same.how = how; } else built.push({ kind: st.id, use: idea.use, side: 'over', n: 1, how, at: now, lean: true });
     return { built, came: `Pushed ${st.say} up on to the leaning sticks from behind, a mouthful at a time. Some of it stayed. There are gaps.` };
   }
-  const ok = rnd() < chanceOf(q, 'prop'), after = practised(q, 'prop', ok, now), paws = after.paws, most = leanMost(after, c.house);
+  const ok = rnd() < chanceOf(q, 'prop'), after = practised(q, 'prop', ok, now), paws = after.paws, most = leanMost(after);
   if (!ok) return { paws, came: up ? 'Stood another one up against the rest, and it took two of them down with it. He got those two to stand again, and that was all he got.' : 'Stood three sticks up against each other. They stood until he let go. He did it again, and they fell the other way.' };
   const how = needsHands(idea.how) ? '' : idea.how;
   if (!up) { const flat = built.find((b) => b.side === 'over' && b.kind === 'sticks'); if (flat) Object.assign(flat, { n: 1, lean: true, at: now, use: idea.use, how }); else built.push({ kind: 'sticks', use: idea.use, side: 'over', n: 1, how, at: now, lean: true }); return { built, paws, came: 'Stood sticks up behind his bed with their feet in the ground and their tops against each other. They stayed. They are crooked, and he can see the sky through them, and they stayed.' }; }
