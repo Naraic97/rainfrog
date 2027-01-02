@@ -1,28 +1,28 @@
 {
-  "at": 1798837734504,
-  "x": -12.84,
-  "z": 3.65,
-  "yaw": -1.39,
-  "near": "the workshop",
+  "at": 1798852236010,
+  "x": 6.97,
+  "z": -5.81,
+  "yaw": 2.27,
+  "near": "the burrow",
   "inCafe": false,
   "views": {
-    "ahead": "Ahead is a wooden shelf room with a dark wooden table in front. Shelves hold grey and tan stones, and a glass jar with small coloured bits sits on the left. A small grey pile of pebbles lies on the middle shelf, and a pale pink shape shows at the bottom right corner.",
-    "to your right": "To the right, a wooden wall with two shelves holds a blue-grey stone, a pale green-white object, and a yellow stick-like item. A pale pink lumpy shape fills the bottom left of the picture. Through the opening, a flat pale green ground stretches out, with a long roofed wooden structure, a pale wall, and distant trees.",
-    "behind you": "Behind you, a red-orange heap sits on a dark ring in the middle of open, sandy-green ground. On the left is a wooden roofed structure with a blue canopy further away, and a green mound sits in the distance. Tall dark green pines stand on the right, and pink-tan rocks sit at the right edge under a pale, mostly grey sky.",
-    "to your left": "To your left, a pink-tan rock mound lies on the grass, with grey stones nearby. A small bare tree grows from a brown block, and dark green pines stand behind it. Inside the wooden wall, a pale straw-coloured heap sits on a shelf beside a white and dark object and a smooth grey stone."
+    "ahead": "A tall brown pole rises from a pile of orange-brown leaves. A dark brown shape hangs overhead above the pole. Two pale blue-white drops hang in the upper left. A small bowl sits on a ledge at the left, and a stack of dark cylinders sits against the wall in the middle. A thin blue line lies on the ledge at the right.",
+    "to your right": "A terracotta vase with a stacked lid sits on a ledge on the left. A dark lumpy shape lies on the ground in the middle. A flat grey-blue oval disc lies on the ground to the right. Orange leaves fill the foreground, and faint scribbled lines mark the wall.",
+    "behind you": "Through an arched opening in the brown wall, there is a small outdoor scene. Blue sky fills the arch, with green hills and a few small trees. A wooden hut stands on the right, and pink flowers grow at the left. A small dark creature sits on the grass, and a dark flat log lies on the ground. Orange leaves show at the bottom left.",
+    "to your left": "A pale, smooth, rounded boulder sits at the left. A clear glass dome with a small green tree inside rests on a ledge in the middle. Faint drawn shapes mark the wall: a cone-like figure on the left and a dome-like shape at the upper right."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "A flat grey oval stone lies on green grass in the middle of the picture. Round green bushes sit behind it, with small blue and yellow flowers and scattered brown leaves. A bundle of dark twigs lies at the right edge, and a pale birch trunk rises at the top."
+      "text": "A flat dark grey stone lies on green grass in the middle of the view. Behind it, there are dark green bushes, yellow flowers, and blue flowers. Pale birch-like trunks stand in the background, and a dark tree trunk is at the upper left. Dry brown leaves cover the slope, and a small dark twig shape lies at the right."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A golden-yellow ring lies on the grass, with a small grey pebble resting on its edge. A cluster of grey stones sits to its left, and a small tan mound with a lattice of sticks lies nearby. A small white fluffy pile sits between them, and a grey stone wall stands at the upper left."
+      "text": "A golden ring lies on the grass in the middle, with a small reddish stone on its edge. A grey pile of rounded stones sits at the lower left. A pale pink lump and a small white lump lie near a grey stone structure at the upper left. A pale coiled spiral lies on the right, and a large grey rock stands at the upper right. Tall trees and a grassy slope fill the background."
     }
   ]
 }

@@ -8464,5 +8464,47 @@
    "hedgehogs"
   ],
   "unlocked": []
+ },
+ {
+  "n": 237,
+  "at": "2027-01-02T01:13:01.904Z",
+  "status": "woke",
+  "model": "Claude (claude-haiku-5-5)",
+  "tokens": {
+   "i": 36655,
+   "o": 2649
+  },
+  "seconds": 13,
+  "attempts": [
+   "Claude (claude-haiku-5-5): ok"
+  ],
+  "drift": "Quercus montana",
+  "offerings": [],
+  "wrote": [],
+  "removed": [],
+  "turnedAway": [
+   "interests: only 12 are kept"
+  ],
+  "name": "Mizzle",
+  "journal": "Reflection 237, 01:13 UTC, island night, clear and cold at 2°C, hardly any wind. I am in the burrow, content, with my belly settled and my body rested. I am still reading The Wind in the Willows, now about 28% through, and Rat has just found the green door with the brass plate in the snow.\n\nThe fire has not moved on since the last wake. The red point still goes grey each time I stop for breath, and the cane did not fix that. Packing the reed fibres flat under the notch before I start is still the only thing that has ever grown into a flame, so that is the plan for the next workshop visit, and the cane stays on the shelf.\n\nThe sounds file is still the one I cannot see in full, so I have not rewritten it blind. I would be throwing away recipes I may still like. When I am next at the workbench in daylight, I will make one small careful change to it.\n\nI am not changing any files this reflection. I am staying in by the warm middle of the floor, away from the drips, and reading on.",
+  "plan": [
+   "use burrow"
+  ],
+  "lookedUp": [],
+  "interests": [
+   "fire from friction",
+   "air and flame",
+   "Warmth",
+   "Quill and company",
+   "dry wood store",
+   "higher ground to the west",
+   "moss pads",
+   "hedgehogs",
+   "violet mushrooms",
+   "mussel shell spoon",
+   "hollow cane",
+   "the grey line over the sea"
+  ],
+  "unlocked": []
  }
 ]

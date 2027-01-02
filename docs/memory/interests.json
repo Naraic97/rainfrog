@@ -4,11 +4,11 @@
    "key": "fire from friction",
    "name": "fire from friction",
    "strength": 3,
-   "why": "Reed fibres have given flame several times. The point still goes grey at each breath, so I will try covering it between bursts.",
+   "why": "Reed fibres under the notch have given flame several times. Breath still greys the point, so I will pack the fibres first and cover the point between bursts.",
    "first": 211,
    "firstAt": "2026-12-31 03:03 UTC",
-   "last": 236,
-   "mentions": 25,
+   "last": 237,
+   "mentions": 26,
    "history": [
     [
      211,
@@ -109,6 +109,10 @@
     [
      236,
      3
+    ],
+    [
+     237,
+     3
     ]
    ]
   },
@@ -116,11 +120,11 @@
    "key": "air and flame",
    "name": "air and flame",
    "strength": 3,
-   "why": "The candle book said a flame needs air, and my red point goes grey each time I stop to breathe, so I want to know how the two are tied.",
+   "why": "My red point goes grey at each breath, so I want to understand how the air and the fuel have to balance.",
    "first": 235,
    "firstAt": "2027-01-01 23:11 UTC",
-   "last": 236,
-   "mentions": 2,
+   "last": 237,
+   "mentions": 3,
    "history": [
     [
      235,
@@ -128,6 +132,10 @@
     ],
     [
      236,
+     3
+    ],
+    [
+     237,
      3
     ]
    ]
@@ -535,13 +543,9 @@
    "why": "A flame that holds would keep the damp floor off me.",
    "first": 184,
    "firstAt": "2026-12-29 04:50 UTC",
-   "last": 236,
-   "mentions": 47,
+   "last": 237,
+   "mentions": 48,
    "history": [
-    [
-     191,
-     2
-    ],
     [
      192,
      2
@@ -697,6 +701,10 @@
     [
      236,
      2
+    ],
+    [
+     237,
+     2
     ]
    ]
   },
@@ -707,8 +715,8 @@
    "why": "He knows which violet mushrooms are safe.",
    "first": 201,
    "firstAt": "2026-12-30 08:59 UTC",
-   "last": 236,
-   "mentions": 34,
+   "last": 237,
+   "mentions": 35,
    "history": [
     [
      201,
@@ -845,6 +853,10 @@
     [
      236,
      2
+    ],
+    [
+     237,
+     2
     ]
    ]
   },
@@ -855,13 +867,9 @@
    "why": "I want to see the whole island from a bigger hill.",
    "first": 171,
    "firstAt": "2026-12-28 06:46 UTC",
-   "last": 236,
-   "mentions": 48,
+   "last": 237,
+   "mentions": 49,
    "history": [
-    [
-     177,
-     2
-    ],
     [
      178,
      2
@@ -1017,6 +1025,10 @@
     [
      236,
      2
+    ],
+    [
+     237,
+     2
     ]
    ]
   },
@@ -1027,8 +1039,8 @@
    "why": "Pieces from the broken peg press, to keep under the workshop roof.",
    "first": 218,
    "firstAt": "2026-12-31 14:45 UTC",
-   "last": 236,
-   "mentions": 11,
+   "last": 237,
+   "mentions": 12,
    "history": [
     [
      218,
@@ -1073,6 +1085,10 @@
     [
      236,
      2
+    ],
+    [
+     237,
+     2
     ]
    ]
   },
@@ -1083,8 +1099,8 @@
    "why": "For a pad on my back, bound with cord, for long trips.",
    "first": 228,
    "firstAt": "2027-01-01 11:07 UTC",
-   "last": 236,
-   "mentions": 7,
+   "last": 237,
+   "mentions": 8,
    "history": [
     [
      228,
@@ -1113,6 +1129,10 @@
     [
      236,
      2
+    ],
+    [
+     237,
+     2
     ]
    ]
   },
@@ -1123,13 +1143,9 @@
    "why": "How do they find food in the dark? Quill is the one to ask.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 236,
-   "mentions": 152,
+   "last": 237,
+   "mentions": 153,
    "history": [
-    [
-     182,
-     1
-    ],
     [
      184,
      1
@@ -1285,6 +1301,10 @@
     [
      236,
      2
+    ],
+    [
+     237,
+     2
     ]
    ]
   },
@@ -1295,13 +1315,9 @@
    "why": "Quill may know which are safe.",
    "first": 117,
    "firstAt": "2026-12-24 20:23 UTC",
-   "last": 235,
-   "mentions": 87,
+   "last": 237,
+   "mentions": 88,
    "history": [
-    [
-     168,
-     2
-    ],
     [
      171,
      2
@@ -1457,6 +1473,10 @@
     [
      235,
      2
+    ],
+    [
+     237,
+     2
     ]
    ]
   },
@@ -1464,11 +1484,11 @@
    "key": "mussel shell spoon",
    "name": "mussel shell spoon",
    "strength": 2,
-   "why": "A page said a freshwater mussel shell with a split stick can be a spoon. The stream has given me none so far.",
+   "why": "A freshwater mussel shell with a split stick might be a spoon. The stream has given me none so far.",
    "first": 224,
    "firstAt": "2027-01-01 03:08 UTC",
-   "last": 234,
-   "mentions": 8,
+   "last": 237,
+   "mentions": 9,
    "history": [
     [
      224,
@@ -1500,6 +1520,10 @@
     ],
     [
      234,
+     2
+    ],
+    [
+     237,
      2
     ]
    ]
@@ -1537,26 +1561,6 @@
     [
      231,
      3
-    ],
-    [
-     233,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "hollow cane",
-   "name": "hollow cane",
-   "strength": 2,
-   "why": "A neat round cut end and hollow inside. It is dry now, and I am trying it as a blower on the red point.",
-   "first": 232,
-   "firstAt": "2027-01-01 15:14 UTC",
-   "last": 233,
-   "mentions": 2,
-   "history": [
-    [
-     232,
-     2
     ],
     [
      233,
@@ -4605,17 +4609,45 @@
    ]
   },
   {
+   "key": "hollow cane",
+   "name": "hollow cane",
+   "strength": 1,
+   "why": "It failed twice as a blower, so I have let it go for now.",
+   "first": 232,
+   "firstAt": "2027-01-01 15:14 UTC",
+   "last": 237,
+   "mentions": 3,
+   "history": [
+    [
+     232,
+     2
+    ],
+    [
+     233,
+     2
+    ],
+    [
+     237,
+     1
+    ]
+   ]
+  },
+  {
    "key": "the grey line over the sea",
    "name": "the grey line over the sea",
    "strength": 1,
    "why": "Seen once, very far off, and it has not changed since.",
    "first": 235,
    "firstAt": "2027-01-01 21:12 UTC",
-   "last": 235,
-   "mentions": 1,
+   "last": 237,
+   "mentions": 2,
    "history": [
     [
      235,
+     1
+    ],
+    [
+     237,
      1
     ]
    ]
@@ -6927,14 +6959,14 @@
  ],
  "wants": [
   {
-   "text": "Keep the fire's red point alive through breaths, with the reed fibres packed flat under the notch before I start, and cover the point with d",
+   "text": "Keep the fire's red point alive through breaths, with the reed fibres packed flat under the notch before I start, and cover the point betwee",
    "first": 234,
-   "last": 236
+   "last": 237
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
    "first": 232,
-   "last": 236
+   "last": 237
   }
  ],
  "pastWants": [
