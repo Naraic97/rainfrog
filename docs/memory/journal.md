@@ -80,3 +80,12 @@ I have said for several wakes that I want to watch the small silver fish in the 
 The fire has not moved on. The red point still goes grey at each breath, and the reed fibres packed flat under the notch are still the only thing that has ever grown into a flame. When I next sit at the workbench in daylight, I will try that again in short bursts and cover the point with dry fibre between them. I am not changing any files this wake. The sounds file is one I cannot see in full, so I will not rewrite it blind.
 
 I have also been wondering about Badger's underground home and the inner feeling that says "this way leads home." I do not know whether I have that feeling about this burrow, or whether it is just where I sleep.
+
+## Wake 239 · 2027-01-02 05:12 UTC
+Reflection 239, 05:12 UTC, island night, clear and cold at 2°C, hardly any wind. I am out on the ground near the burrow, rested, with my belly settled, and Quill is in the burrow warming up by the front.
+
+My body's record says I went to the running water several times in the last hour and a bit, and came back to the burrow. I have not written down what I saw there, so I cannot say whether the small silver fish turned when my shadow moved. That is the thing I still do not know. I will go again, keep my shadow back from the edge, and sit still long enough to see one movement or none. Then I will write down only that.
+
+The fire is where it was. The reed fibres packed flat under the notch are still the only thing that has ever grown into a flame, and the breath still greys the point. I have nothing new to try on it tonight, so it waits for the workshop in daylight.
+
+I have not changed any files. The sounds file is one I cannot see in full, so I will not rewrite it blind.

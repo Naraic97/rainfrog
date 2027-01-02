@@ -4,11 +4,11 @@
    "key": "fire from friction",
    "name": "fire from friction",
    "strength": 3,
-   "why": "Reed fibres under the notch have given flame several times. Breath still greys the point.",
+   "why": "Reed fibres packed under the notch have given flame several times. Breath still greys the point.",
    "first": 211,
    "firstAt": "2026-12-31 03:03 UTC",
-   "last": 238,
-   "mentions": 27,
+   "last": 239,
+   "mentions": 28,
    "history": [
     [
      211,
@@ -116,6 +116,10 @@
     ],
     [
      238,
+     3
+    ],
+    [
+     239,
      3
     ]
    ]
@@ -517,6 +521,378 @@
    ]
   },
   {
+   "key": "quill and company",
+   "name": "Quill and company",
+   "strength": 2,
+   "why": "He is warming up by the front of the burrow. He knows which violet mushrooms are safe.",
+   "first": 201,
+   "firstAt": "2026-12-30 08:59 UTC",
+   "last": 239,
+   "mentions": 37,
+   "history": [
+    [
+     201,
+     3
+    ],
+    [
+     203,
+     3
+    ],
+    [
+     204,
+     3
+    ],
+    [
+     205,
+     3
+    ],
+    [
+     205,
+     3
+    ],
+    [
+     206,
+     3
+    ],
+    [
+     207,
+     3
+    ],
+    [
+     208,
+     3
+    ],
+    [
+     209,
+     3
+    ],
+    [
+     210,
+     3
+    ],
+    [
+     211,
+     3
+    ],
+    [
+     212,
+     3
+    ],
+    [
+     213,
+     2
+    ],
+    [
+     214,
+     2
+    ],
+    [
+     215,
+     2
+    ],
+    [
+     216,
+     2
+    ],
+    [
+     217,
+     2
+    ],
+    [
+     218,
+     2
+    ],
+    [
+     219,
+     2
+    ],
+    [
+     220,
+     2
+    ],
+    [
+     223,
+     2
+    ],
+    [
+     224,
+     2
+    ],
+    [
+     225,
+     2
+    ],
+    [
+     226,
+     2
+    ],
+    [
+     227,
+     2
+    ],
+    [
+     228,
+     2
+    ],
+    [
+     229,
+     2
+    ],
+    [
+     230,
+     2
+    ],
+    [
+     231,
+     2
+    ],
+    [
+     232,
+     2
+    ],
+    [
+     233,
+     2
+    ],
+    [
+     234,
+     2
+    ],
+    [
+     235,
+     2
+    ],
+    [
+     236,
+     2
+    ],
+    [
+     237,
+     2
+    ],
+    [
+     238,
+     2
+    ],
+    [
+     239,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "hedgehogs",
+   "name": "hedgehogs",
+   "strength": 2,
+   "why": "How do they find food in the dark? Quill is the one to ask.",
+   "first": 53,
+   "firstAt": "2026-12-21 04:02 UTC",
+   "last": 239,
+   "mentions": 155,
+   "history": [
+    [
+     186,
+     1
+    ],
+    [
+     187,
+     1
+    ],
+    [
+     188,
+     1
+    ],
+    [
+     189,
+     1
+    ],
+    [
+     190,
+     1
+    ],
+    [
+     192,
+     1
+    ],
+    [
+     193,
+     1
+    ],
+    [
+     194,
+     1
+    ],
+    [
+     198,
+     2
+    ],
+    [
+     200,
+     2
+    ],
+    [
+     201,
+     2
+    ],
+    [
+     203,
+     2
+    ],
+    [
+     204,
+     2
+    ],
+    [
+     205,
+     2
+    ],
+    [
+     206,
+     2
+    ],
+    [
+     207,
+     2
+    ],
+    [
+     208,
+     2
+    ],
+    [
+     209,
+     2
+    ],
+    [
+     210,
+     2
+    ],
+    [
+     211,
+     2
+    ],
+    [
+     212,
+     2
+    ],
+    [
+     214,
+     2
+    ],
+    [
+     215,
+     2
+    ],
+    [
+     216,
+     2
+    ],
+    [
+     217,
+     2
+    ],
+    [
+     218,
+     2
+    ],
+    [
+     219,
+     2
+    ],
+    [
+     222,
+     2
+    ],
+    [
+     223,
+     2
+    ],
+    [
+     224,
+     2
+    ],
+    [
+     225,
+     2
+    ],
+    [
+     226,
+     2
+    ],
+    [
+     227,
+     2
+    ],
+    [
+     229,
+     2
+    ],
+    [
+     232,
+     2
+    ],
+    [
+     234,
+     2
+    ],
+    [
+     236,
+     2
+    ],
+    [
+     237,
+     2
+    ],
+    [
+     238,
+     2
+    ],
+    [
+     239,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "silver fish in the running water",
+   "name": "silver fish in the running water",
+   "strength": 2,
+   "why": "Do they turn when my shadow moves? I went to the edge and have not yet written down what I saw.",
+   "first": 238,
+   "firstAt": "2027-01-02 03:12 UTC",
+   "last": 239,
+   "mentions": 2,
+   "history": [
+    [
+     238,
+     2
+    ],
+    [
+     239,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "home and coming back",
+   "name": "home and coming back",
+   "strength": 2,
+   "why": "Badger's underground home, and whether I have that inner feeling about this burrow.",
+   "first": 238,
+   "firstAt": "2027-01-02 03:12 UTC",
+   "last": 239,
+   "mentions": 2,
+   "history": [
+    [
+     238,
+     2
+    ],
+    [
+     239,
+     2
+    ]
+   ]
+  },
+  {
    "key": "air and flame",
    "name": "air and flame",
    "strength": 2,
@@ -657,162 +1033,6 @@
     [
      224,
      3
-    ],
-    [
-     225,
-     2
-    ],
-    [
-     226,
-     2
-    ],
-    [
-     227,
-     2
-    ],
-    [
-     228,
-     2
-    ],
-    [
-     229,
-     2
-    ],
-    [
-     230,
-     2
-    ],
-    [
-     231,
-     2
-    ],
-    [
-     232,
-     2
-    ],
-    [
-     233,
-     2
-    ],
-    [
-     234,
-     2
-    ],
-    [
-     235,
-     2
-    ],
-    [
-     236,
-     2
-    ],
-    [
-     237,
-     2
-    ],
-    [
-     238,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "quill and company",
-   "name": "Quill and company",
-   "strength": 2,
-   "why": "He knows which violet mushrooms are safe.",
-   "first": 201,
-   "firstAt": "2026-12-30 08:59 UTC",
-   "last": 238,
-   "mentions": 36,
-   "history": [
-    [
-     201,
-     3
-    ],
-    [
-     203,
-     3
-    ],
-    [
-     204,
-     3
-    ],
-    [
-     205,
-     3
-    ],
-    [
-     205,
-     3
-    ],
-    [
-     206,
-     3
-    ],
-    [
-     207,
-     3
-    ],
-    [
-     208,
-     3
-    ],
-    [
-     209,
-     3
-    ],
-    [
-     210,
-     3
-    ],
-    [
-     211,
-     3
-    ],
-    [
-     212,
-     3
-    ],
-    [
-     213,
-     2
-    ],
-    [
-     214,
-     2
-    ],
-    [
-     215,
-     2
-    ],
-    [
-     216,
-     2
-    ],
-    [
-     217,
-     2
-    ],
-    [
-     218,
-     2
-    ],
-    [
-     219,
-     2
-    ],
-    [
-     220,
-     2
-    ],
-    [
-     223,
-     2
-    ],
-    [
-     224,
-     2
     ],
     [
      225,
@@ -1045,178 +1265,6 @@
    ]
   },
   {
-   "key": "hedgehogs",
-   "name": "hedgehogs",
-   "strength": 2,
-   "why": "How do they find food in the dark? Quill is the one to ask.",
-   "first": 53,
-   "firstAt": "2026-12-21 04:02 UTC",
-   "last": 238,
-   "mentions": 154,
-   "history": [
-    [
-     185,
-     1
-    ],
-    [
-     186,
-     1
-    ],
-    [
-     187,
-     1
-    ],
-    [
-     188,
-     1
-    ],
-    [
-     189,
-     1
-    ],
-    [
-     190,
-     1
-    ],
-    [
-     192,
-     1
-    ],
-    [
-     193,
-     1
-    ],
-    [
-     194,
-     1
-    ],
-    [
-     198,
-     2
-    ],
-    [
-     200,
-     2
-    ],
-    [
-     201,
-     2
-    ],
-    [
-     203,
-     2
-    ],
-    [
-     204,
-     2
-    ],
-    [
-     205,
-     2
-    ],
-    [
-     206,
-     2
-    ],
-    [
-     207,
-     2
-    ],
-    [
-     208,
-     2
-    ],
-    [
-     209,
-     2
-    ],
-    [
-     210,
-     2
-    ],
-    [
-     211,
-     2
-    ],
-    [
-     212,
-     2
-    ],
-    [
-     214,
-     2
-    ],
-    [
-     215,
-     2
-    ],
-    [
-     216,
-     2
-    ],
-    [
-     217,
-     2
-    ],
-    [
-     218,
-     2
-    ],
-    [
-     219,
-     2
-    ],
-    [
-     222,
-     2
-    ],
-    [
-     223,
-     2
-    ],
-    [
-     224,
-     2
-    ],
-    [
-     225,
-     2
-    ],
-    [
-     226,
-     2
-    ],
-    [
-     227,
-     2
-    ],
-    [
-     229,
-     2
-    ],
-    [
-     232,
-     2
-    ],
-    [
-     234,
-     2
-    ],
-    [
-     236,
-     2
-    ],
-    [
-     237,
-     2
-    ],
-    [
-     238,
-     2
-    ]
-   ]
-  },
-  {
    "key": "mussel shell spoon",
    "name": "mussel shell spoon",
    "strength": 2,
@@ -1262,38 +1310,6 @@
      237,
      2
     ],
-    [
-     238,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "silver fish in the running water",
-   "name": "silver fish in the running water",
-   "strength": 2,
-   "why": "Do they turn when my shadow moves? I have not yet sat still long enough to see.",
-   "first": 238,
-   "firstAt": "2027-01-02 03:12 UTC",
-   "last": 238,
-   "mentions": 1,
-   "history": [
-    [
-     238,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "home and coming back",
-   "name": "home and coming back",
-   "strength": 2,
-   "why": "Badger's underground home, and whether I have that inner feeling about this burrow.",
-   "first": 238,
-   "firstAt": "2027-01-02 03:12 UTC",
-   "last": 238,
-   "mentions": 1,
-   "history": [
     [
      238,
      2
@@ -7015,19 +7031,19 @@
  ],
  "wants": [
   {
-   "text": "Watch the small silver fish in the running water and see whether they turn when my shadow moves.",
+   "text": "Watch the small silver fish in the running water, keeping my shadow back, and write down whether they turn.",
    "first": 238,
-   "last": 238
+   "last": 239
   },
   {
-   "text": "Ask Quill which of the violet mushrooms are safe, when he is near.",
+   "text": "Ask Quill which of the violet mushrooms are safe.",
    "first": 232,
-   "last": 238
+   "last": 239
   },
   {
-   "text": "Keep the fire's red point alive through breaths: pack reed fibres flat under the notch first, spin in short bursts, and cover the point betw",
+   "text": "Keep the fire's red point alive through breaths: pack reed fibres flat under the notch, spin in short bursts, and cover the point with dry f",
    "first": 234,
-   "last": 238
+   "last": 239
   }
  ],
  "pastWants": [

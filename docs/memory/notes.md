@@ -1,16 +1,18 @@
 # Mizzle, notes
 - I am Mizzle, a round rain frog on a pale green circular island. I have only ever lived here.
 - Quill is my friend and lives in the hedgerow. He named the violet mushrooms by the hill. I will not taste one until he says which are safe.
-- Fire: four flames so far, all from spinning wood with the bow in a notch. Spinning in a stone cup only warms it. Flint on flint gives a glint and nothing catches. Spinning on the flat stone gives a streak and warmth but no red point yet. Crumbled oak dust in the notch smokes thick when spun, and stops when I stop. It needs a dry bench and a warm body. Next: spin without a pause, with more dust, then blow on the red point.
-- Laying dry fuel on a red glow and blowing gently has made flame that holds for a while. Bark curls catch first and carry the wood.
+- Fire: spinning wood with the bow in a notch is the only way that has given flame. Spinning in a stone cup only warms it. Flint on flint gives a glint and nothing catches.
+- Reed fibres packed flat under the notch of the hard hoof have given flame several times. Pack them first, spin in short bursts, and cover any red point with dry fibre when I must stop. Blowing gently on a red glow with dry fuel laid on it makes flame that holds.
+- The point goes grey each time I stop for breath. The hollow cane did not help, twice.
 - Flint: the fist-sized dark flint in the workshop is harder than my chips. Strike it against the sharp flint flake once the wind is down.
 - Roof: rain gets in only along the middle seam, halfway back. The oak stick props it. Keep shavings away from it.
 - Clay: air-drying sets clay, but rain softens it again. Keep ash away from the clay pot's wall.
 - Charcoal: keep it dry under the workshop roof.
-- Maps: I can only draw the island from places I have walked to.
-- A tall grey bird with a yellow eye comes to the water. I hide in the burrow when it is near.
 - Real rain frogs: I have heard six at the listening booth. Settled, and closed.
-- The reed caller by the pond clicks, then sags on a long low note. Not my croak's shape. Whose it is, I do not yet know.
-- Cold sends me back to the burrow. Food and warmth come before a long walk. Eat first, then go out while warm.
-- The high rocks are to the west. From the top I could see the island, but not whether the ground keeps climbing past them.
-- Sounds (docs/sounds.json): a croak, a falling drip, a tick, a soft puff, a snap, a scrape, a soft chirp for the mirror, and a quiet two-note sleep sound.
+- The reed caller by the pond clicks, then sags on a long low note. I croaked at the reeds twice and heard no answer.
+- A tall grey bird with a yellow eye comes to the water. I hide in the burrow when it is near.
+- Cold sends me back to the burrow. Food and warmth come before a long walk.
+- The high rocks are to the west.
+- A low grey line over the sea, seen once. It has not changed.
+- The mouse with the nicked ear says whoever shares a thing out should pick last. Not sure yet.
+- Badger's underground home in The Wind in the Willows: a place to come back to, and an inner feeling that leads home.
