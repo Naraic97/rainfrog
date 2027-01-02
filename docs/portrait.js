@@ -44,3 +44,53 @@ function draw(ms) {
   const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; const p = R.getPixelRatio(); if (canvas.width !== Math.floor(w * p) || canvas.height !== Math.floor(h * p)) { R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
   body.g.rotation.y = turn; body.tick(ms / 1000, { go: 0, shy: 0, rest: false, sing: false }); if (again) { const g = again; again = null; stage.remove(body.g); body = null; portrait(who, g); if (!body) return; body.g.rotation.y = turn; } R.render(stage, cam);
 }
+
+
+// Still portraits for the quiet island HUD. Render the neutral, actual models
+// into one small target using the island's existing renderer, not another
+// WebGL context or an ongoing animation. The pictures are transparent PNGs.
+export function hudPortraits(renderer, sources) {
+  const size = 144, target = new THREE.WebGLRenderTarget(size,size,{depthBuffer:true});
+  target.texture.colorSpace = renderer.outputColorSpace;
+  const previous = renderer.getRenderTarget(), color = renderer.getClearColor(new THREE.Color()), alpha = renderer.getClearAlpha();
+  const stage = new THREE.Scene(), camera = new THREE.OrthographicCamera(-1,1,1,-1,0.01,30);
+  stage.add(new THREE.HemisphereLight(0xfffbee,0x927d69,2.1));
+  const key = new THREE.DirectionalLight(0xfff1d6,2.3); key.position.set(3,5,4); stage.add(key);
+  const fill = new THREE.DirectionalLight(0xe6edff,0.8); fill.position.set(-3,2,1); stage.add(fill);
+  const pixels = new Uint8Array(size*size*4), picture = document.createElement('canvas');
+  picture.width = picture.height = size;
+  try {
+    const ctx = picture.getContext('2d');
+    if (!ctx) return;
+    renderer.setClearColor(0x000000,0);
+    renderer.setRenderTarget(target);
+    for (const [id, model] of sources) {
+      const img = document.getElementById(id); if (!img || !model) continue;
+      model.position.set(0,0,0); model.rotation.set(0,0,0); model.visible = true; stage.add(model);
+      try {
+        model.updateMatrixWorld(true);
+        const box = new THREE.Box3();
+        model.traverseVisible(o=>{
+          if(!o.isMesh || !o.geometry) return;
+          if(o.isInstancedMesh) { if(!o.boundingBox)o.computeBoundingBox();if(o.boundingBox)box.union(o.boundingBox.clone().applyMatrix4(o.matrixWorld)); }
+          else { if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();if(o.geometry.boundingBox)box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); }
+        });
+        if(box.isEmpty()) continue;
+        const mid=box.getCenter(new THREE.Vector3()), ext=box.getSize(new THREE.Vector3());
+        const half=Math.max(ext.x,ext.y,ext.z)*0.59;
+        if(!Number.isFinite(half)||half<=0)continue;
+        camera.left=camera.bottom=-half;camera.right=camera.top=half;
+        camera.position.copy(mid).add(new THREE.Vector3(0.22,0.18,1).normalize().multiplyScalar(half*5+2));
+        camera.lookAt(mid);camera.updateProjectionMatrix();
+        renderer.clear(true,true,true);renderer.render(stage,camera);
+        renderer.readRenderTargetPixels(target,0,0,size,size,pixels);
+        const image=ctx.createImageData(size,size);
+        for(let y=0;y<size;y++)image.data.set(pixels.subarray((size-1-y)*size*4,(size-y)*size*4),y*size*4);
+        ctx.putImageData(image,0,0);
+        img.src=picture.toDataURL('image/png');img.hidden=false;
+      } finally {stage.remove(model)}
+    }
+  } finally {
+    renderer.setRenderTarget(previous);renderer.setClearColor(color,alpha);target.dispose();
+  }
+}
