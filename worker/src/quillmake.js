@@ -6,6 +6,7 @@ import * as stock from './stock.js';
 import { quillTakes } from './leaves.js';
 import { STUFF, TYING, TIED, needsHands } from './quillhome.js';
 import { partsShown, shown } from './quilldoes.js';
+import { sharedWay, sharedPlan, sharedGather, sharedAttempt } from './quillcraft.js';
 import { mayTry, chanceOf, practised, notices } from './quilllearn.js';
 const H = 3600_000;
 export const GIVES_UP = 30 * H, MOST_KINDS = 3, KEEPS = 12;
@@ -56,13 +57,13 @@ export function partsOf(q, of) {
 export const TOOLS = /\btools?\b|\b(?:digging|digger|scraping) (?:stick|root|bone|thing)\b|\b(?:scrapers?|spades?|shovels?|knife|knives|axes?|spears?|arrows?|hammers?)\b/i;
 // begin something. Nothing is made yet: he has only thought of it
 export function plan(q, make, now, give = false) {
-  if (!make || !make.name || q.making || isBig(make.name) || TOOLS.test(make.name)) return null; const said = partsOf(q, make.of), parts = said.length ? said : partsOf(q, `${make.name} ${make.note || ''}`); if (!parts.length) return null;
+  if (!make || !make.name || q.making || isBig(make.name)) return null; if (sharedWay(make)) return sharedPlan(q, make, now, give); if (TOOLS.test(make.name)) return null; const said = partsOf(q, make.of), parts = said.length ? said : partsOf(q, `${make.name} ${make.note || ''}`); if (!parts.length) return null;
   const way = wayOf(make.name, make.how, make.note); if (!mayTry(q, way)) return null; return { name: make.name, note: make.note || '', how: make.how || '', way, parts: parts.map((p) => ({ ...p, have: !!p.thing })), at: now, misses: 0, ...(give ? { give: true } : {}) };
 }
 const missing = (M) => M && M.parts.find((p) => !p.have);
 export const canGather = (q) => !!missing(q.making);
 export const canMake = (q) => !!q.making && !missing(q.making);
-export const gatherAt = (q) => { const p = missing(q.making); return p ? { where: placeOf(p.kind, p.word)[0], word: p.word } : null; };
+export const gatherAt = (q) => { const p = missing(q.making); return p ? { where: p.where || placeOf(p.kind, p.word)[0], word: p.word } : null; };
 export const gatherText = (q) => `go and fetch ${(missing(q.making) || {}).word || 'what you need'} for the thing you mean to make (${q.making.name})`;
 export const makeText = (q) => `sit down with what you have fetched and try to make ${q.making.name}`;
 export const line = (q) => { const M = q.making; if (!M) return ''; const have = M.parts.filter((p) => p.have).map((p) => p.word || p.thing), want = M.parts.filter((p) => !p.have).map((p) => p.word); return `You mean to make ${M.name}. ${have.length ? `You have ${have.join(' and ')} for it.` : 'You have nothing for it yet.'}${want.length ? ` You still have to find ${want.join(' and ')}.` : ' You have not begun on it.'}`; };
@@ -70,7 +71,7 @@ export const flopLine = (q) => ((q.flops || []).length ? `What you tried to make
 
 // ---------- what comes of it ----------
 export function gathered(m, q, now, c = {}) {
-  const M = q.making, p = missing(M); if (!p) return { m, q, came: 'Forgot what he had come for.' };
+  const M = q.making, p = missing(M); if (!p) return { m, q, came: 'Forgot what he had come for.' }; if (M.shared) return sharedGather(m, q, now);
   const sc = { act: 'fetch', parts: [{ name: p.word, kind: p.kind }] }, none = (came) => { const misses = M.misses + 1; return { m, sc: { ...sc, end: 'none' }, ...(misses >= 3 ? { q: { ...q, making: null }, came: `${came} He let the whole idea go.` } : { q: { ...q, making: { ...M, misses } }, came }) }; };
   if (p.kind === 'earth' && c.frost) return none('The ground was shut hard with frost, and none of it would come up.');
   const r = fetchStuff(m, p.kind, p.word, now); if (!r.got) return none(`Went all over for ${p.word} and there was none worth the carrying.`);
@@ -84,6 +85,7 @@ const FAILS = {
   tie: ['He went round it twice with the long end, and it slid off when he let go.', 'It held while he had the end in his mouth. When he opened his mouth it all came undone.'],
 };
 export function attempt(q, now, rnd = Math.random, m = null) {
+  if (q.making?.shared) return sharedAttempt(q, now, rnd);
   const M = q.making, wet = M.parts.some((p) => p.wet), lost = M.parts.find((p) => p.thing && !(q.things || []).some((t) => t.name === p.thing)), parts = partsShown(q, M), end = (came, sc, extra = {}) => ({ q: { ...q, making: null, ...extra }, came, sc: { act: 'press', ...(M.way !== 'press' ? { way: M.way } : {}), parts, ...sc } });
   const fails = FAILS[M.way] || FAILS.press, what = M.parts.map((p) => p.word || p.thing), after = (r, ok) => { const p = practised(r.q, M.way, ok, now), n = notices(p, m, M.way, what, now, rnd); return { ...r, q: n ? n.q : p, came: n ? `${r.came} ${n.came}` : r.came }; };
   if (lost) return { ...end(`Went to get ${lost.thing} for it, and it was not there any more.`), sc: null };
@@ -91,7 +93,7 @@ export function attempt(q, now, rnd = Math.random, m = null) {
   const used = new Set(M.parts.map((p) => p.thing).filter(Boolean)), thing = { name: M.name, note: M.note, at: now, from: 'made', made: true, of: M.parts.map((p) => p.word || p.thing), ...(M.give ? { forFrog: true } : {}) };
   return { ...after(end(`Made ${M.name}. It holds.`, { end: 'made', got: shown(thing) }, { things: [...(q.things || []).filter((t) => !used.has(t.name)), thing].slice(-KEEPS) }), true), made: thing };
 }
-export const makeStale = (q, now) => (q.making && (now - q.making.at > GIVES_UP || !mayTry(q, q.making.way) || TOOLS.test(q.making.name)) ? { ...q, making: null } : q);
+export const makeStale = (q, now) => (q.making && (now - q.making.at > GIVES_UP || (!q.making.shared && (!mayTry(q, q.making.way) || TOOLS.test(q.making.name)))) ? { ...q, making: null } : q);
 
 // ---------- what he may give away ----------
 // Before he had to make things honestly he had some that no hedgehog could have made. They stay his, and he does not hand them to the frog, who has to find that out for himself
