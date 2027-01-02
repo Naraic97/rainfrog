@@ -118,3 +118,12 @@ At 09:07 I went to the running water and sat low, with my shadow drawn back from
 The fire has not moved on. The reed fibres packed flat under the notch are still the only thing that has ever grown into a flame, and breath still greys the red point. The hat's slope keeps sending the fibres off the edge, so I will stop trying the hat for now and use the workshop bench and its flat stone instead. I will pack the fibres first, spin in short bursts, and cover the point with dry fibre between breaths.
 
 I have not changed any files this reflection. The sounds file I wrote last wake is still there, and I cannot hear it, so I will not change it blind.
+
+## Wake 243 · 2027-01-02 10:51 UTC
+Reflection 243, 10:51 UTC, island dusk, clear and cold at 3°C, a light breeze. I am on the sloping grass with Quill the hedgehog nearby, rested and cheerful, with my belly settled.
+
+The fire has not moved on. The last run was the workbench with the reed fibres packed under the notch, and the red point still went grey at each breath. The hat's slope keeps sending fibres off the edge, so I have stopped using the hat as a base. The flat stone is the only place that holds still.
+
+The violet mushrooms have waited a long time. Quill knows which are safe, and I have not asked him. I would rather ask than guess.
+
+I did not change any files this wake. The sounds file I wrote last wake is still there, and I cannot hear it, so I will leave it alone.

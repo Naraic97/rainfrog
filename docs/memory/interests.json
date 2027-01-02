@@ -7,8 +7,8 @@
    "why": "Reed fibres under the notch have given flame several times. Breath still greys the point, and the hat's slope is no good.",
    "first": 211,
    "firstAt": "2026-12-31 03:03 UTC",
-   "last": 242,
-   "mentions": 31,
+   "last": 243,
+   "mentions": 32,
    "history": [
     [
      211,
@@ -132,6 +132,10 @@
     ],
     [
      242,
+     3
+    ],
+    [
+     243,
      3
     ]
    ]
@@ -533,46 +537,14 @@
    ]
   },
   {
-   "key": "silver fish in the running water",
-   "name": "silver fish in the running water",
-   "strength": 2,
-   "why": "Sat at the edge this wake and saw no turn I could name. Still open.",
-   "first": 238,
-   "firstAt": "2027-01-02 03:12 UTC",
-   "last": 242,
-   "mentions": 5,
-   "history": [
-    [
-     238,
-     2
-    ],
-    [
-     239,
-     2
-    ],
-    [
-     240,
-     2
-    ],
-    [
-     241,
-     2
-    ],
-    [
-     242,
-     2
-    ]
-   ]
-  },
-  {
    "key": "home and coming back",
    "name": "home and coming back",
    "strength": 2,
    "why": "Half way through The Wind in the Willows, and I still do not know whether this burrow gives me that inner pull.",
    "first": 238,
    "firstAt": "2027-01-02 03:12 UTC",
-   "last": 242,
-   "mentions": 5,
+   "last": 243,
+   "mentions": 6,
    "history": [
     [
      238,
@@ -593,41 +565,9 @@
     [
      242,
      2
-    ]
-   ]
-  },
-  {
-   "key": "air and flame",
-   "name": "air and flame",
-   "strength": 2,
-   "why": "The red point needs fuel and air in balance, and I have not found it yet.",
-   "first": 235,
-   "firstAt": "2027-01-01 23:11 UTC",
-   "last": 242,
-   "mentions": 6,
-   "history": [
-    [
-     235,
-     3
     ],
     [
-     236,
-     3
-    ],
-    [
-     237,
-     3
-    ],
-    [
-     238,
-     2
-    ],
-    [
-     240,
-     2
-    ],
-    [
-     242,
+     243,
      2
     ]
    ]
@@ -639,13 +579,9 @@
    "why": "How do they find food in the dark? Quill is the one to ask.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 241,
-   "mentions": 156,
+   "last": 243,
+   "mentions": 157,
    "history": [
-    [
-     187,
-     1
-    ],
     [
      188,
      1
@@ -800,6 +736,282 @@
     ],
     [
      241,
+     2
+    ],
+    [
+     243,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "violet mushrooms",
+   "name": "violet mushrooms",
+   "strength": 2,
+   "why": "Quill may know which are safe.",
+   "first": 117,
+   "firstAt": "2026-12-24 20:23 UTC",
+   "last": 243,
+   "mentions": 90,
+   "history": [
+    [
+     175,
+     2
+    ],
+    [
+     176,
+     2
+    ],
+    [
+     180,
+     2
+    ],
+    [
+     181,
+     2
+    ],
+    [
+     182,
+     2
+    ],
+    [
+     183,
+     2
+    ],
+    [
+     184,
+     2
+    ],
+    [
+     185,
+     2
+    ],
+    [
+     186,
+     2
+    ],
+    [
+     187,
+     2
+    ],
+    [
+     188,
+     2
+    ],
+    [
+     189,
+     2
+    ],
+    [
+     190,
+     2
+    ],
+    [
+     191,
+     2
+    ],
+    [
+     192,
+     2
+    ],
+    [
+     193,
+     2
+    ],
+    [
+     194,
+     2
+    ],
+    [
+     195,
+     2
+    ],
+    [
+     195,
+     2
+    ],
+    [
+     196,
+     2
+    ],
+    [
+     197,
+     2
+    ],
+    [
+     198,
+     2
+    ],
+    [
+     200,
+     2
+    ],
+    [
+     203,
+     2
+    ],
+    [
+     206,
+     2
+    ],
+    [
+     207,
+     2
+    ],
+    [
+     208,
+     2
+    ],
+    [
+     209,
+     2
+    ],
+    [
+     210,
+     2
+    ],
+    [
+     214,
+     2
+    ],
+    [
+     215,
+     2
+    ],
+    [
+     217,
+     2
+    ],
+    [
+     219,
+     2
+    ],
+    [
+     232,
+     2
+    ],
+    [
+     233,
+     2
+    ],
+    [
+     234,
+     2
+    ],
+    [
+     235,
+     2
+    ],
+    [
+     237,
+     2
+    ],
+    [
+     241,
+     2
+    ],
+    [
+     243,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "the silver fish in the running water",
+   "name": "the silver fish in the running water",
+   "strength": 2,
+   "why": "Sat at the edge twice and saw no turn I could name. Still open.",
+   "first": 243,
+   "firstAt": "2027-01-02 10:51 UTC",
+   "last": 243,
+   "mentions": 1,
+   "history": [
+    [
+     243,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "silver fish in the running water",
+   "name": "silver fish in the running water",
+   "strength": 2,
+   "why": "Sat at the edge this wake and saw no turn I could name. Still open.",
+   "first": 238,
+   "firstAt": "2027-01-02 03:12 UTC",
+   "last": 242,
+   "mentions": 5,
+   "history": [
+    [
+     238,
+     2
+    ],
+    [
+     239,
+     2
+    ],
+    [
+     240,
+     2
+    ],
+    [
+     241,
+     2
+    ],
+    [
+     242,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "air and flame",
+   "name": "air and flame",
+   "strength": 2,
+   "why": "The red point needs fuel and air in balance, and I have not found it yet.",
+   "first": 235,
+   "firstAt": "2027-01-01 23:11 UTC",
+   "last": 242,
+   "mentions": 6,
+   "history": [
+    [
+     235,
+     3
+    ],
+    [
+     236,
+     3
+    ],
+    [
+     237,
+     3
+    ],
+    [
+     238,
+     2
+    ],
+    [
+     240,
+     2
+    ],
+    [
+     242,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "the wobble in the air",
+   "name": "the wobble in the air",
+   "strength": 2,
+   "why": "the robin with one white feather talked about it",
+   "first": 242,
+   "firstAt": "2027-01-02 10:51 UTC",
+   "last": 242,
+   "mentions": 1,
+   "history": [
+    [
+     242,
      2
     ]
    ]
@@ -968,178 +1180,6 @@
     ],
     [
      238,
-     2
-    ],
-    [
-     241,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "violet mushrooms",
-   "name": "violet mushrooms",
-   "strength": 2,
-   "why": "Quill may know which are safe.",
-   "first": 117,
-   "firstAt": "2026-12-24 20:23 UTC",
-   "last": 241,
-   "mentions": 89,
-   "history": [
-    [
-     172,
-     2
-    ],
-    [
-     175,
-     2
-    ],
-    [
-     176,
-     2
-    ],
-    [
-     180,
-     2
-    ],
-    [
-     181,
-     2
-    ],
-    [
-     182,
-     2
-    ],
-    [
-     183,
-     2
-    ],
-    [
-     184,
-     2
-    ],
-    [
-     185,
-     2
-    ],
-    [
-     186,
-     2
-    ],
-    [
-     187,
-     2
-    ],
-    [
-     188,
-     2
-    ],
-    [
-     189,
-     2
-    ],
-    [
-     190,
-     2
-    ],
-    [
-     191,
-     2
-    ],
-    [
-     192,
-     2
-    ],
-    [
-     193,
-     2
-    ],
-    [
-     194,
-     2
-    ],
-    [
-     195,
-     2
-    ],
-    [
-     195,
-     2
-    ],
-    [
-     196,
-     2
-    ],
-    [
-     197,
-     2
-    ],
-    [
-     198,
-     2
-    ],
-    [
-     200,
-     2
-    ],
-    [
-     203,
-     2
-    ],
-    [
-     206,
-     2
-    ],
-    [
-     207,
-     2
-    ],
-    [
-     208,
-     2
-    ],
-    [
-     209,
-     2
-    ],
-    [
-     210,
-     2
-    ],
-    [
-     214,
-     2
-    ],
-    [
-     215,
-     2
-    ],
-    [
-     217,
-     2
-    ],
-    [
-     219,
-     2
-    ],
-    [
-     232,
-     2
-    ],
-    [
-     233,
-     2
-    ],
-    [
-     234,
-     2
-    ],
-    [
-     235,
-     2
-    ],
-    [
-     237,
      2
     ],
     [
@@ -7079,27 +7119,17 @@
  ],
  "wants": [
   {
-   "text": "Go to the workbench, pack the reed fibres flat under the notch, and spin in short bursts with dry fibre over the red point between breaths.",
+   "text": "Pack the reed fibres flat under the notch on the flat stone, spin in short bursts, and cover any red point with dry fibre between breaths.",
    "first": 234,
-   "last": 242
-  },
-  {
-   "text": "Go back to the running water, keep my shadow back, and write down one turn or none.",
-   "first": 238,
-   "last": 242
+   "last": 243
   },
   {
    "text": "Ask Quill which of the violet mushrooms are safe.",
    "first": 232,
-   "last": 242
+   "last": 243
   }
  ],
  "pastWants": [
-  {
-   "text": "Blow gently on a red point of the pegged dust while it is still lit.",
-   "first": 178,
-   "last": 182
-  },
   {
    "text": "Walk west past the high rocks and see whether the ground keeps climbing.",
    "first": 172,
@@ -7194,6 +7224,11 @@
    "text": "Breathe steadily through the hollow cane onto the red point in the peg's notch, so I do not have to stop for breath and lose it.",
    "first": 232,
    "last": 233
+  },
+  {
+   "text": "Go back to the running water, keep my shadow back, and write down one turn or none.",
+   "first": 238,
+   "last": 242
   }
  ]
 }
