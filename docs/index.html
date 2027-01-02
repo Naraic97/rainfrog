@@ -343,6 +343,7 @@
   .island-only #atlas button,.island-only #vistaName,.panelopen #atlas,.panelopen #vistaName,.m-cafe #atlas,.m-cafe #vistaName {display:none}
   .overhead #news,.overhead #sheet {display:none!important}
 </style>
+<link rel="stylesheet" href="quiet-hud.css?v=quiet1">
 </head>
 <body>
 <canvas id="scene"></canvas>
@@ -401,15 +402,31 @@
     </svg>
     <time id="clock"></time><span id="readings"></span><span id="weatherValues"></span>
   </div>
-  <button id="listen" aria-label="Enable sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
-  <button id="tuneRadio" aria-label="Radio"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1.5"/><path d="M8 8q-4 4 0 8m8-8q4 4 0 8M5 5q-7 7 0 14M19 5q7 7 0 14"/></svg></button>
+  <button id="fieldOptions" type="button" aria-label="View options" aria-expanded="false" aria-controls="fieldMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
+  <div id="fieldMenu" hidden>
+  <button id="listen" aria-label="Enable sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg><span id="soundLabel">Sound off</span></button>
+  <button id="tuneRadio" aria-label="Radio"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1.5"/><path d="M8 8q-4 4 0 8m8-8q4 4 0 8M5 5q-7 7 0 14M19 5q7 7 0 14"/></svg><span>Radio</span></button>
   <button id="overview" aria-pressed="false" title="See the whole island">Zoom</button>
   <button id="quiet" aria-label="Hide UI">Hide</button>
+  </div>
   <div id="scale"><button id="mapHome">Map</button><select id="places" aria-label="Visit a place"><option>Places</option></select><button id="farther" aria-label="Zoom out">−</button><button id="closer" aria-label="Zoom in">+</button></div>
 </div>
 <div id="hud"><div id="pair">
-  <button id="resident"><strong id="name">Mizzle</strong><span id="activity">On the island</span><small id="mood"></small></button>
-  <button id="friend" hidden><strong id="qname">Quill</strong><span id="qdoing"></span><small id="qstage"></small></button>
+  <div class="person-row">
+    <div class="person-picker" role="group" aria-label="Choose inhabitant">
+      <button id="resident" type="button" aria-pressed="true"><img id="mizzlePortrait" alt="" hidden width="34" height="34"><strong id="name">Mizzle</strong></button>
+      <button id="friend" type="button" aria-pressed="false" hidden><img id="quillPortrait" alt="" hidden width="34" height="34"><strong id="qname">Quill</strong></button>
+    </div>
+    <button id="needsToggle" type="button" aria-controls="rings" aria-expanded="false" hidden><span>Needs</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 14 5-5 5 5"/></svg></button>
+  </div>
+  <div class="person-status">
+    <div class="person-copy">
+      <div id="activity">On the island</div>
+      <small id="mood"></small>
+    </div>
+    <button id="needNotice" type="button" hidden aria-controls="rings" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="noticeIcon"/></svg><span id="noticeValue"></span></button>
+  </div>
+  <div id="rings" role="group" aria-label="Mizzle’s needs" hidden></div>
 </div><p id="islandConnection" role="status" hidden></p><p id="meta"></p><p id="doing"></p><p id="mind"></p><p id="skillsline"></p><div id="needs"></div><p id="lowneeds"></p><div id="hudgo"></div></div>
 <div id="bubble"></div>
 <div id="qbubble"></div>
@@ -427,13 +444,12 @@
 <aside id="journal"><div id="tabs"></div><div id="gift"></div><div id="view"></div></aside>
 <div id="qcard" title="Open Quill's page"></div>
 <script type="importmap">{ "imports": { "three": "./vendor/three.min.js" } }</script>
-<script type="module" src="world.js?v=groundedprops1"></script>
+<script type="module" src="world.js?v=quiethud1"></script>
 <script type="module" src="ui.js?v=lookout31"></script>
 <script type="module" src="layout.js?v=20261221zzzzzzzzzzzzt"></script>
-<script src="mobile.js?v=field1" defer></script>
+<script src="mobile.js?v=quiethud1" defer></script>
 <div id="audiocredit">Rain frog recording: <a href="https://xeno-canto.org/1162628" target="_blank" rel="noopener">Walter Wallner, XC1162628</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> (shortened and filtered)</div>
-<div id="rings" role="group" aria-label="Mizzle’s needs" hidden><output id="reading" hidden></output></div>
-<script type="module" src="islandhud.js?v=localair1"></script>
+<script type="module" src="islandhud.js?v=quiethud1"></script>
 <button id="restore" hidden>Show controls</button>
 <script>
 (() => {
@@ -442,7 +458,7 @@
   function islandOnly(on) {
     document.body.classList.toggle('island-only', on);
     restore.hidden = !on;
-    (on ? restore : quiet).focus({ preventScroll: true });
+    (on ? restore : document.getElementById("fieldOptions")).focus({ preventScroll: true });
   }
   quiet.addEventListener('click', event => {
     event.stopPropagation();
