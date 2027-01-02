@@ -15,6 +15,30 @@ export function cleanMarks(list, maxMarks = 90, colours = 1) {
   }
   return out;
 }
+// Only new pictures use this preparation step. Saved pictures are kept exactly
+// as they were made. Closed ovals are easier for a model to specify accurately
+// than twenty handwritten points; they become ordinary, imperfect pen strokes.
+export function prepareDrawing(list, max=90, colours=1, scratch=false) {
+  const expanded = (Array.isArray(list) ? list : []).slice(0,max).flatMap(m => {
+    if (!m || typeof m !== 'object') return [];
+    if (m.t !== 'ellipse') return [scratch && m.t==='fill' ? {...m,t:'line'} : m];
+    const {x,y,rx,ry}=m;
+    if (![x,y,rx,ry].every(Number.isFinite) || rx<=0 || ry<=0 || rx>100 || ry>100) return [];
+    const a=Number.isFinite(m.angle)?m.angle*Math.PI/180:0, p=[];
+    for(let k=0;k<=32;k++){const b=k*Math.PI/16,u=rx*Math.cos(b),v=ry*Math.sin(b);p.push([x+u*Math.cos(a)-v*Math.sin(a),y+u*Math.sin(a)+v*Math.cos(a)]);}
+    return [{t:m.fill===true&&!scratch?'fill':'line',p,w:m.w,c:m.c}];
+  });
+  const marks=cleanMarks(expanded,max,colours);
+  if(!marks.length)return marks;
+  // Fit the actual drawing inside the surface, including thick strokes and
+  // dots. Preserve proportions and the artist's relative arrangement.
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  for(const m of marks)for(const [x,y] of m.t==='dot'?[[m.x,m.y]]:m.p){const r=m.t==='dot'?m.r:(m.w||2)*.65;x0=Math.min(x0,x-r);y0=Math.min(y0,y-r);x1=Math.max(x1,x+r);y1=Math.max(y1,y+r);}
+  const scale=Math.min(1,88/Math.max(1,x1-x0),88/Math.max(1,y1-y0));
+  const tx=Math.min(94-x1*scale,Math.max(6-x0*scale,50-(x0+x1)*scale/2)),ty=Math.min(94-y1*scale,Math.max(6-y0*scale,50-(y0+y1)*scale/2));
+  if(x0>=6&&y0>=6&&x1<=94&&y1<=94)return marks;
+  return marks.map(m=>m.t==='dot'?{...m,x:m.x*scale+tx,y:m.y*scale+ty,r:m.r*scale}:{...m,w:m.w*scale,p:m.p.map(([x,y])=>[x*scale+tx,y*scale+ty])});
+}
 function dice(seed) { let s = seed % 2147483646 + 1; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
 const hash = (t) => { let h = 7; for (const c of String(t)) h = (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0; return h; };
 function path(x, p, k, kx, ky, close, j) { // a hand-drawn line through the points
@@ -86,3 +110,4 @@ export function renderArt(view, L, el, ago) {
     view.append(e);
   }
 }
+
