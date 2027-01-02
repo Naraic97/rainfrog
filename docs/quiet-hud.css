@@ -88,11 +88,11 @@ body #hud #islandConnection:not([hidden]) { color:var(--ink,#263e30);background:
 #fieldbar #quiet { min-height:44px; }
 #moreNav { display:none; }
 @media (max-width:900px) {
-  body #hud { top:auto; bottom:calc(var(--nav, 0px) + 17px); left:10px;right:10px;max-width:none;width:auto;z-index:3;overflow:visible; }
+  body #hud { top:auto; bottom:calc(var(--nav, 0px) + 23px); left:10px;right:10px;max-width:none;width:auto;z-index:3;overflow:visible; }
   body #hud.full { max-height:none;overflow:visible; }
   body #hud #pair { max-height:calc(100dvh - var(--nav, 0px) - 92px); overflow-y:auto; }
-  body #news { bottom:calc(var(--nav,0px) + var(--hud-height,95px) + 22px); }
-  body #sheet, body #sheet.wide { bottom:calc(var(--nav,0px) + var(--hud-height,95px) + 22px); max-height:min(55dvh,calc(100dvh - var(--nav,0px) - var(--hud-height,95px) - 90px)); }
+  body #news { bottom:calc(var(--nav,0px) + var(--hud-height,95px) + 29px); }
+  body #sheet, body #sheet.wide { bottom:calc(var(--nav,0px) + var(--hud-height,95px) + 29px); max-height:min(55dvh,calc(100dvh - var(--nav,0px) - var(--hud-height,95px) - 90px)); }
   .panelopen body #hud, .m-cafe #hud { display:none!important; }
 }
 @media(max-width:760px) {
@@ -116,4 +116,9 @@ body #hud #islandConnection:not([hidden]) { color:var(--ink,#263e30);background:
   body #hud #pair button {padding-left:4px;padding-right:4px}
   body #hud #pair :is(#resident,#friend) {padding:3px 4px}
   body #hud #pair {padding-left:9px;padding-right:9px}
+}
+
+@media(min-width:761px) {
+  #fieldbar { right:auto; justify-content:flex-start; }
+  .overhead #fieldbar #scale { left:0;right:auto; }
 }
