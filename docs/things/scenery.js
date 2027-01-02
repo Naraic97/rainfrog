@@ -1,4 +1,5 @@
 // Grass and bushes to fill out the island. Plain scenery: nothing here decides anything.
+import { rainCatcherClear } from './raincatcher.js?v=clearbowl1';
 import { blades, leafy } from '../handmade.js?v=20261221zzzzzzzzzzzzt';
 import { DRAWN as PLACES, CAFE_DRAWN as CAFE } from '../life.js?v=20261221zzzzzzzzzzzzt';
 import { wide } from '../widen.js?v=20261221zzzzzzzzzzzzt';
@@ -26,7 +27,7 @@ export default function (ctx) {
     const s = 0.6 + rand() * 0.7;
     e.set((rand() - 0.5) * 0.3, rand() * 6, (rand() - 0.5) * 0.3);
     q.setFromEuler(e);
-    const at = wide(x, z); m.compose(pos.set(at.x, heightAt(x, z) + 0.18 * s, at.z), q, sc.setScalar(underBuilding(x, z, 0.1) ? 0.0001 : s));
+    const at = wide(x, z); m.compose(pos.set(at.x, heightAt(x, z) + 0.18 * s, at.z), q, sc.setScalar((underBuilding(x, z, 0.1) || !rainCatcherClear(at.x, at.z, 0.29 * s)) ? 0.0001 : s));
     grass.setMatrixAt(n++, lieOn(m, 0.16 * s));
   }
   scene.add(grass);

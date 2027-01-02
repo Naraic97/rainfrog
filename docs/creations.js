@@ -224,11 +224,16 @@ function buildMirrorStand() {
   const g = new THREE.Group();
   g.add(mesh(new THREE.CylinderGeometry(0.3, 0.34, 0.06, 20), std(0x8a6f4a), 0, 0.03, 0));
   g.add(mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.5, 8), std(0xc9a24a, 0.4, { metalness: 0.5 }), 0, 0.3, 0));
-  const face = mesh(new THREE.CircleGeometry(0.3, 32), std(0xdfe8ec, 0.04, { metalness: 0.95 }), 0, 0.74, 0);
-  const ring = mesh(new THREE.TorusGeometry(0.3, 0.035, 10, 36), std(0xc9a24a, 0.4, { metalness: 0.5 }), 0, 0.74, 0);
-  g.add(face, ring);
-  g.rotation.x = -0.18;
-  const w = new THREE.Group(); w.userData = { face, glass: [face, ring] };
+  // The glass only reflects on its front; seen from the back it needs a physical backing.
+  const head = new THREE.Group();
+  const back = mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.036, 36), std(0x9b793e, 0.65, { metalness: 0.25 }), 0, 0, -0.024);
+  back.rotation.x = Math.PI / 2;
+  const face = mesh(new THREE.CircleGeometry(0.3, 36), new THREE.MeshBasicMaterial({ color: 0xc3d2d5 }), 0, 0, 0.009);
+  const ring = mesh(new THREE.TorusGeometry(0.3, 0.035, 10, 36), std(0xc9a24a, 0.4, { metalness: 0.5 }), 0, 0, 0);
+  head.add(back, face, ring);
+  head.position.y = 0.74; head.rotation.x = -0.18;
+  g.add(head);
+  const w = new THREE.Group(); w.userData = { face, glass: [head] };
   w.add(g);
   return w;
 }

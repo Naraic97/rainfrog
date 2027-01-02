@@ -1,4 +1,5 @@
 // The six places the island's rules know about. Their positions come from life.js, so the frog walks to what it sees.
+import { rainCatcherClear } from './raincatcher.js?v=clearbowl1';
 import { blades, boulder, foliage, layOn, lump } from '../handmade.js?v=20261221zzzzzzzzzzzzt';
 import { between } from '../gathering.js?v=20261221zzzzzzzzzzzzt';
 import { thinsEach } from '../thinned.js?v=20261221zzzzzzzzzzzzt';
@@ -23,8 +24,10 @@ export default function (ctx) {
     const m = std(0x5c8a47); m.side = THREE.DoubleSide;
     for (let i = 0; i < 26; i++) {
       const a = i * 2.399, r = 0.2 + (i % 7) * 0.2;
+      const x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r;
+      if (!rainCatcherClear(x, z, 0.30)) continue;
       const t = new THREE.Mesh(tuft, m);
-      t.position.set(p.x + Math.cos(a) * r, heightAt(p.x + Math.cos(a) * r, p.z + Math.sin(a) * r) + 0.15, p.z + Math.sin(a) * r);
+      t.position.set(x, heightAt(x, z) + 0.15, z);
       t.rotation.z = Math.sin(i) * 0.3;
       scene.add(t);
     }
