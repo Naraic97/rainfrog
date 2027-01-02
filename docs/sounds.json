@@ -6,7 +6,7 @@
     ] },
     "answer": { "notes": [
       { "wave": "sine", "from": 900, "to": 700, "at": 0, "dur": 0.12, "gain": 0.3 },
-      { "wave": "sine", "from": 700, "to": 520, "at": 0.16, "dur": 0.3, "gain": 0.25 }
+      { "wave": "sine", "from": 700, "to": 480, "at": 0.16, "dur": 0.3, "gain": 0.25 }
     ] }
   }
 }

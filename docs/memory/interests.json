@@ -4,11 +4,11 @@
    "key": "fire from friction",
    "name": "fire from friction",
    "strength": 3,
-   "why": "Reed fibres under the notch have given flame several times. Breath still greys the point, and the hat's slope is no good.",
+   "why": "Reed fibres packed flat under the notch have given flame several times. Breath still greys the point, and the hat's slope is no good.",
    "first": 211,
    "firstAt": "2026-12-31 03:03 UTC",
-   "last": 243,
-   "mentions": 32,
+   "last": 244,
+   "mentions": 33,
    "history": [
     [
      211,
@@ -136,6 +136,182 @@
     ],
     [
      243,
+     3
+    ],
+    [
+     244,
+     3
+    ]
+   ]
+  },
+  {
+   "key": "violet mushrooms",
+   "name": "violet mushrooms",
+   "strength": 3,
+   "why": "Quill named them and may know which are safe. I want to ask him before I taste one.",
+   "first": 117,
+   "firstAt": "2026-12-24 20:23 UTC",
+   "last": 244,
+   "mentions": 91,
+   "history": [
+    [
+     176,
+     2
+    ],
+    [
+     180,
+     2
+    ],
+    [
+     181,
+     2
+    ],
+    [
+     182,
+     2
+    ],
+    [
+     183,
+     2
+    ],
+    [
+     184,
+     2
+    ],
+    [
+     185,
+     2
+    ],
+    [
+     186,
+     2
+    ],
+    [
+     187,
+     2
+    ],
+    [
+     188,
+     2
+    ],
+    [
+     189,
+     2
+    ],
+    [
+     190,
+     2
+    ],
+    [
+     191,
+     2
+    ],
+    [
+     192,
+     2
+    ],
+    [
+     193,
+     2
+    ],
+    [
+     194,
+     2
+    ],
+    [
+     195,
+     2
+    ],
+    [
+     195,
+     2
+    ],
+    [
+     196,
+     2
+    ],
+    [
+     197,
+     2
+    ],
+    [
+     198,
+     2
+    ],
+    [
+     200,
+     2
+    ],
+    [
+     203,
+     2
+    ],
+    [
+     206,
+     2
+    ],
+    [
+     207,
+     2
+    ],
+    [
+     208,
+     2
+    ],
+    [
+     209,
+     2
+    ],
+    [
+     210,
+     2
+    ],
+    [
+     214,
+     2
+    ],
+    [
+     215,
+     2
+    ],
+    [
+     217,
+     2
+    ],
+    [
+     219,
+     2
+    ],
+    [
+     232,
+     2
+    ],
+    [
+     233,
+     2
+    ],
+    [
+     234,
+     2
+    ],
+    [
+     235,
+     2
+    ],
+    [
+     237,
+     2
+    ],
+    [
+     241,
+     2
+    ],
+    [
+     243,
+     2
+    ],
+    [
+     244,
      3
     ]
    ]
@@ -543,8 +719,8 @@
    "why": "Half way through The Wind in the Willows, and I still do not know whether this burrow gives me that inner pull.",
    "first": 238,
    "firstAt": "2027-01-02 03:12 UTC",
-   "last": 243,
-   "mentions": 6,
+   "last": 244,
+   "mentions": 7,
    "history": [
     [
      238,
@@ -569,6 +745,10 @@
     [
      243,
      2
+    ],
+    [
+     244,
+     2
     ]
    ]
   },
@@ -579,13 +759,9 @@
    "why": "How do they find food in the dark? Quill is the one to ask.",
    "first": 53,
    "firstAt": "2026-12-21 04:02 UTC",
-   "last": 243,
-   "mentions": 157,
+   "last": 244,
+   "mentions": 158,
    "history": [
-    [
-     188,
-     1
-    ],
     [
      189,
      1
@@ -741,277 +917,9 @@
     [
      243,
      2
-    ]
-   ]
-  },
-  {
-   "key": "violet mushrooms",
-   "name": "violet mushrooms",
-   "strength": 2,
-   "why": "Quill may know which are safe.",
-   "first": 117,
-   "firstAt": "2026-12-24 20:23 UTC",
-   "last": 243,
-   "mentions": 90,
-   "history": [
-    [
-     175,
-     2
     ],
     [
-     176,
-     2
-    ],
-    [
-     180,
-     2
-    ],
-    [
-     181,
-     2
-    ],
-    [
-     182,
-     2
-    ],
-    [
-     183,
-     2
-    ],
-    [
-     184,
-     2
-    ],
-    [
-     185,
-     2
-    ],
-    [
-     186,
-     2
-    ],
-    [
-     187,
-     2
-    ],
-    [
-     188,
-     2
-    ],
-    [
-     189,
-     2
-    ],
-    [
-     190,
-     2
-    ],
-    [
-     191,
-     2
-    ],
-    [
-     192,
-     2
-    ],
-    [
-     193,
-     2
-    ],
-    [
-     194,
-     2
-    ],
-    [
-     195,
-     2
-    ],
-    [
-     195,
-     2
-    ],
-    [
-     196,
-     2
-    ],
-    [
-     197,
-     2
-    ],
-    [
-     198,
-     2
-    ],
-    [
-     200,
-     2
-    ],
-    [
-     203,
-     2
-    ],
-    [
-     206,
-     2
-    ],
-    [
-     207,
-     2
-    ],
-    [
-     208,
-     2
-    ],
-    [
-     209,
-     2
-    ],
-    [
-     210,
-     2
-    ],
-    [
-     214,
-     2
-    ],
-    [
-     215,
-     2
-    ],
-    [
-     217,
-     2
-    ],
-    [
-     219,
-     2
-    ],
-    [
-     232,
-     2
-    ],
-    [
-     233,
-     2
-    ],
-    [
-     234,
-     2
-    ],
-    [
-     235,
-     2
-    ],
-    [
-     237,
-     2
-    ],
-    [
-     241,
-     2
-    ],
-    [
-     243,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "the silver fish in the running water",
-   "name": "the silver fish in the running water",
-   "strength": 2,
-   "why": "Sat at the edge twice and saw no turn I could name. Still open.",
-   "first": 243,
-   "firstAt": "2027-01-02 10:51 UTC",
-   "last": 243,
-   "mentions": 1,
-   "history": [
-    [
-     243,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "silver fish in the running water",
-   "name": "silver fish in the running water",
-   "strength": 2,
-   "why": "Sat at the edge this wake and saw no turn I could name. Still open.",
-   "first": 238,
-   "firstAt": "2027-01-02 03:12 UTC",
-   "last": 242,
-   "mentions": 5,
-   "history": [
-    [
-     238,
-     2
-    ],
-    [
-     239,
-     2
-    ],
-    [
-     240,
-     2
-    ],
-    [
-     241,
-     2
-    ],
-    [
-     242,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "air and flame",
-   "name": "air and flame",
-   "strength": 2,
-   "why": "The red point needs fuel and air in balance, and I have not found it yet.",
-   "first": 235,
-   "firstAt": "2027-01-01 23:11 UTC",
-   "last": 242,
-   "mentions": 6,
-   "history": [
-    [
-     235,
-     3
-    ],
-    [
-     236,
-     3
-    ],
-    [
-     237,
-     3
-    ],
-    [
-     238,
-     2
-    ],
-    [
-     240,
-     2
-    ],
-    [
-     242,
-     2
-    ]
-   ]
-  },
-  {
-   "key": "the wobble in the air",
-   "name": "the wobble in the air",
-   "strength": 2,
-   "why": "the robin with one white feather talked about it",
-   "first": 242,
-   "firstAt": "2027-01-02 10:51 UTC",
-   "last": 242,
-   "mentions": 1,
-   "history": [
-    [
-     242,
+     244,
      2
     ]
    ]
@@ -1023,13 +931,9 @@
    "why": "I want to see the whole island from a bigger hill.",
    "first": 171,
    "firstAt": "2026-12-28 06:46 UTC",
-   "last": 241,
-   "mentions": 51,
+   "last": 244,
+   "mentions": 52,
    "history": [
-    [
-     180,
-     2
-    ],
     [
      181,
      2
@@ -1185,6 +1089,10 @@
     [
      241,
      2
+    ],
+    [
+     244,
+     2
     ]
    ]
   },
@@ -1192,11 +1100,11 @@
    "key": "quill and company",
    "name": "Quill and company",
    "strength": 2,
-   "why": "He knows which violet mushrooms are safe.",
+   "why": "He knows which violet mushrooms are safe, and he is my friend in the hedgerow.",
    "first": 201,
    "firstAt": "2026-12-30 08:59 UTC",
-   "last": 240,
-   "mentions": 38,
+   "last": 244,
+   "mentions": 39,
    "history": [
     [
      201,
@@ -1348,6 +1256,94 @@
     ],
     [
      240,
+     2
+    ],
+    [
+     244,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "silver fish in the running water",
+   "name": "silver fish in the running water",
+   "strength": 2,
+   "why": "Sat at the edge this wake and saw no turn I could name. Still open.",
+   "first": 238,
+   "firstAt": "2027-01-02 03:12 UTC",
+   "last": 242,
+   "mentions": 5,
+   "history": [
+    [
+     238,
+     2
+    ],
+    [
+     239,
+     2
+    ],
+    [
+     240,
+     2
+    ],
+    [
+     241,
+     2
+    ],
+    [
+     242,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "air and flame",
+   "name": "air and flame",
+   "strength": 2,
+   "why": "The red point needs fuel and air in balance, and I have not found it yet.",
+   "first": 235,
+   "firstAt": "2027-01-01 23:11 UTC",
+   "last": 242,
+   "mentions": 6,
+   "history": [
+    [
+     235,
+     3
+    ],
+    [
+     236,
+     3
+    ],
+    [
+     237,
+     3
+    ],
+    [
+     238,
+     2
+    ],
+    [
+     240,
+     2
+    ],
+    [
+     242,
+     2
+    ]
+   ]
+  },
+  {
+   "key": "the wobble in the air",
+   "name": "the wobble in the air",
+   "strength": 2,
+   "why": "the robin with one white feather talked about it",
+   "first": 242,
+   "firstAt": "2027-01-02 10:51 UTC",
+   "last": 242,
+   "mentions": 1,
+   "history": [
+    [
+     242,
      2
     ]
    ]
@@ -4717,6 +4713,26 @@
    ]
   },
   {
+   "key": "the silver fish in the running water",
+   "name": "the silver fish in the running water",
+   "strength": 1,
+   "why": "Sat at the edge three times and saw no turn I could name. Still open.",
+   "first": 243,
+   "firstAt": "2027-01-02 10:51 UTC",
+   "last": 244,
+   "mentions": 2,
+   "history": [
+    [
+     243,
+     2
+    ],
+    [
+     244,
+     1
+    ]
+   ]
+  },
+  {
    "key": "moss pads",
    "name": "moss pads",
    "strength": 1,
@@ -7119,14 +7135,14 @@
  ],
  "wants": [
   {
-   "text": "Pack the reed fibres flat under the notch on the flat stone, spin in short bursts, and cover any red point with dry fibre between breaths.",
-   "first": 234,
-   "last": 243
-  },
-  {
    "text": "Ask Quill which of the violet mushrooms are safe.",
    "first": 232,
-   "last": 243
+   "last": 244
+  },
+  {
+   "text": "Pack the reed fibres flat under the notch on the flat stone, spin in short bursts, and cover any red point with dry fibre between breaths, a",
+   "first": 234,
+   "last": 244
   }
  ],
  "pastWants": [

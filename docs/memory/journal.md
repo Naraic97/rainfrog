@@ -127,3 +127,14 @@ The fire has not moved on. The last run was the workbench with the reed fibres p
 The violet mushrooms have waited a long time. Quill knows which are safe, and I have not asked him. I would rather ask than guess.
 
 I did not change any files this wake. The sounds file I wrote last wake is still there, and I cannot hear it, so I will leave it alone.
+
+## Wake 244 · 2027-01-02 11:14 UTC
+Reflection 244, 11:14 UTC, island night, clear and cold. I am wandering near the old log, rested and cheerful, with my belly full.
+
+The fire has not moved on. The last runs in the notch and on the flat stone still gave no flame, and breath still greys the point. I will keep the reed fibres and the short bursts for the workbench in daylight, and I am not going to chase the hat's slope again.
+
+The violet mushrooms by the hill are still waiting. Quill has named them and knows which are safe. I have not asked him, and I would rather ask than guess. So I will go to the hill where he was, and ask him plainly.
+
+The fish question is still open. I have sat at the running water three times without seeing a turn I could name, so I have merged my two entries about the silver fish into one and lowered it to 1. It can come back if something stirs it.
+
+For the sound file I kept to the two sounds it already has, so I do not break the limit for my skill. I only changed the answer's falling tail so it ends a little lower, at 480 Hz instead of 520. I cannot hear it, so this is what I meant: a soft reed that sags after its click.

@@ -1,90 +1,6 @@
 {
  "events": [
   {
-   "t": 1798875734094,
-   "kind": "talk",
-   "label": "Quill called from the burrow door",
-   "text": "Hello in there. Are you about?"
-  },
-  {
-   "t": 1798875869469.407,
-   "kind": "greet",
-   "place": null,
-   "label": "chatting with the hedgehog",
-   "text": null
-  },
-  {
-   "t": 1798875925728,
-   "kind": "talk",
-   "label": "talked with Quill about Mice, frost, and the hat",
-   "text": "Nose first. That hat again. Smells of cut reed."
-  },
-  {
-   "t": 1798875925731,
-   "kind": "talk",
-   "label": "asked Quill into the burrow",
-   "text": null
-  },
-  {
-   "t": 1798875978392,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798876579392,
-   "kind": "say",
-   "place": null,
-   "label": "saying something",
-   "text": "Hello, Quill. Come in, the front is dry."
-  },
-  {
-   "t": 1798876585392,
-   "kind": "stay",
-   "place": "burrow",
-   "label": "sitting quietly in the burrow",
-   "text": null
-  },
-  {
-   "t": 1798876617772,
-   "kind": "work",
-   "place": null,
-   "label": "picking up a smooth flat stone",
-   "text": null
-  },
-  {
-   "t": 1798876686373,
-   "kind": "make",
-   "label": "picked up a smooth flat stone on the floor of the burrow, to work with it",
-   "text": null
-  },
-  {
-   "t": 1798876686373,
-   "kind": "make",
-   "label": "tried to pull fine fibres from the reed hat, roll them into a tight bundle, lay it flat on the smooth flat stone at the dry front, set the hoof's notch over it and spin the peg with the small strung bow",
-   "text": "There was nothing for the charred hard grey hoof off a dead tree to hold on by. The side of the hat slopes, and it slid down and off the edge.",
-   "ids": [
-    "p157",
-    "p156",
-    "p112",
-    "p150",
-    "p87"
-   ]
-  },
-  {
-   "t": 1798876738772,
-   "kind": "work",
-   "place": null,
-   "label": "working with the reed rain hat and the small strung bow",
-   "text": null
-  },
-  {
-   "t": 1798876810772,
-   "kind": "refused",
-   "text": "Quill is in your burrow already, and the two of you have said hello"
-  },
-  {
    "t": 1798876810772,
    "kind": "say",
    "place": null,
@@ -859,6 +775,85 @@
    "kind": "greet",
    "place": null,
    "label": "chatting with the hedgehog",
+   "text": null
+  },
+  {
+   "t": 1798887088236,
+   "kind": "talk",
+   "label": "talked with Quill about Cold, draughts, and the frog's red point",
+   "text": "Frost's coming tonight. I can feel it in my feet."
+  },
+  {
+   "t": 1798887167123,
+   "kind": "skill",
+   "label": "got better at my hand (level 2)",
+   "text": null
+  },
+  {
+   "t": 1798887167123,
+   "kind": "skill",
+   "label": "got better at home and coming back (level 1)",
+   "text": null
+  },
+  {
+   "t": 1798887274528.7522,
+   "kind": "use",
+   "place": "workshop",
+   "label": "working at the workbench",
+   "use": "workbench",
+   "text": null
+  },
+  {
+   "t": 1798887292604,
+   "kind": "make",
+   "label": "took a book called The Wind in the Willows back from the workshop into my pack",
+   "text": null
+  },
+  {
+   "t": 1798887292604,
+   "kind": "go",
+   "place": "burrow",
+   "label": "having a look around at the burrow",
+   "text": null
+  },
+  {
+   "t": 1798887330669.881,
+   "kind": "stay",
+   "place": "burrow",
+   "label": "sitting in the burrow, thinking over what he read in The Wind in the Willows",
+   "text": null
+  },
+  {
+   "t": 1798888050669.881,
+   "kind": "use",
+   "place": "log",
+   "label": "turning over the bark on the old log for woodlice, grubs and snails",
+   "use": "grub",
+   "text": null
+  },
+  {
+   "t": 1798888097970,
+   "kind": "weathered",
+   "label": "went back to a grey felty lump, lying by the old log: it is wet on the outside",
+   "text": null
+  },
+  {
+   "t": 1798888363211.6777,
+   "kind": "wander",
+   "place": null,
+   "label": "wandering about",
+   "text": null
+  },
+  {
+   "t": 1798888468780,
+   "kind": "found",
+   "label": "came across three small hard seeds lying by the hill",
+   "text": "Dark red and hard, with a bit of dried berry still on them. A bird has been at them."
+  },
+  {
+   "t": 1798888468780,
+   "kind": "weathered",
+   "label": "went back to three small hard seeds, lying by the hill: it is dry and hard",
    "text": null
   }
  ]

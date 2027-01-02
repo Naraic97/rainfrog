@@ -1,28 +1,28 @@
 {
-  "at": 1798881145428,
-  "x": -5.48,
-  "z": -11.68,
-  "yaw": -2.7,
-  "near": "the offering shrine",
+  "at": 1798888356390,
+  "x": 15.26,
+  "z": -2.02,
+  "yaw": -2.64,
+  "near": "the old log",
   "inCafe": false,
   "views": {
-    "ahead": "Grey pillars frame the view, with a wide grey slab across the bottom of the picture. Through the gap ahead are bare grey trees, dark green conifers, and a round bush dotted with red. A pale hill sits on the left, and the sky is a soft, washed-out white with a faint bright disc near the top.",
-    "to your right": "To the right, a cluster of tan, rounded rocks sits beside a grey-brown log with dark studs. A flat yellow ring lies on the grass, with a grey stone on its edge and a pale spiral stone nearby. Bare trees stand on a grassy slope, with a green hill and a dark bush further off.",
-    "behind you": "Behind you is wide, flat grass that fades into a pale sky with little in it. On the left, a small brown wooden hut stands on thin legs beside a green mound. A yellow ring and a group of grey stones lie on the grass at the lower left. On the right, a long building with a brown roof stands beside an orange canopy in the distance.",
-    "to your left": "On the left, an open brown-roofed shelter stands beside a small grey stone pile with a green tuft on top. A tall green conifer stands on a rounded hill ahead. In the foreground, yellow flowers and white daisies rise from the grass. A bare tree and a round bush dotted with red sit on the right, near a pale rock."
+    "ahead": "A mossy green hill rises on the left, and a long brown mound with two grassy tops sits in the middle. Three red-capped mushrooms with white stems stand in the grass in front of it. To the right, tall thin green plants with reddish stalks grow near a few grey sticks, and a dark blue sky with small dark trees is behind.",
+    "to your right": "A tall pale bare tree trunk stands at the right edge, close to you. A round dark green bush with a few red dots sits farther off, with a thin pale trunk beside it. Grass tufts and a few small sticks lie on the pale ground, and the sky is plain dark blue.",
+    "behind you": "A large red mushroom cap with white spots fills the lower right corner. Behind it stands a bare brown tree with thin branches, and grey rocks sit on the grass. The ground slopes up into green hills under a dark blue sky.",
+    "to your left": "White daisies with yellow centres stand in the grass in the foreground, and a few brown sticks lie on the ground. On the left is a rounded green hill, and on the right a wooden building with lit windows sits in the distance among small trees. A red-and-white mushroom cap is at the bottom left corner."
   },
   "made": [
     {
       "id": "cmy2qagtn",
       "kind": "own",
       "name": "a flat tapping stone",
-      "text": "Close up, a flat grey oval stone lies on the grass. Behind it are round leafy green bushes, with small yellow and blue flowers among them. A dark twig curls on the ground to the right, and a brown leafy mound sits at the edge. Pale birch-like trunks stand at the top of the picture."
+      "text": "A flat grey oval stone lies on the grass in the middle of the picture. Dark green bushes and yellow and blue flowers grow behind it, with pale birch trunks and scattered brown leaves on the slope. A larger grey rock is at the left edge."
     },
     {
       "id": "cmy33uhvr",
       "kind": "own",
       "name": "little ring",
-      "text": "A large tan, rounded mound fills the left side. In the middle, a tan rock sits on wooden planks, with a small white cloud-like rock beside it. A yellow ring lies on the grass, with a grey stone cluster at its lower left and a pale spiral stone on the right. Grey birch trunks and a green bush rise on the slope behind."
+      "text": "A yellow ring lies on the ground near the centre, with a small grey stone on top of it. A pile of grey and brown stones sits to its left, and a flat spiral disc lies to the right. Further back, a grey stone box with a glowing lamp stands beside a pinkish mound with sticks, and dark trees line the background."
     }
   ]
 }
