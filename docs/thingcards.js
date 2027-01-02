@@ -1,6 +1,6 @@
 // A card for each thing he has: its picture, what it is, and where it is now. Pressing one opens the rest, with the spot on the map. The frog cannot change this file.
 import { thumb } from './thumbs.js?v=pocket2';
-import { targetInfo } from './inspect.js?v=pocket2';
+import { targetInfo } from './inspect.js?v=cards2';
 import { map, svg } from './journey.js?v=20261221zzzzzzzzzzzzt';
 import { everything, wholeName, bare } from './named.js?v=pocket2';
 export { wholeName };

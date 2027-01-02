@@ -200,6 +200,8 @@ try {
   await postal.locator('#mnav button').first().click();
   await postal.locator('#resident').click();
   await postal.waitForFunction(() => document.querySelector('.mail-tab')?.dataset.unread === '1');
+  await postal.evaluate(() => window.dispatchEvent(new CustomEvent('rf-pick',{detail:{who:'plant:sticks@open'}})));
+  if (!(await postal.locator('#sheet').textContent()).includes('Fallen sticks')) errors.push('Fallen stick has no named inspection card');
   await postal.evaluate(() => window.dispatchEvent(new CustomEvent('rf-pick',{detail:{who:'place:mailbox'}})));
   await postal.getByRole('button',{name:'Open letters'}).click();
   await postal.locator('.mail-letter').first().waitFor();
