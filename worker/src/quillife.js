@@ -1,3 +1,4 @@
+import {meadowGather} from './stock.js';
 // What Quill does with himself. He picks one thing at a time from what a hedgehog could really do just then; his body goes and does it, the
 // island decides what comes of it, and that is what he has to think and talk about. A plan he cannot carry out is dropped.
 import { K } from '../../docs/widen.js';
@@ -16,9 +17,9 @@ import { atIt, builtShown, meansToDig, digWhere, dug, cameApart, roofFound, show
 const MIN = 60_000, H = 3600_000;
 const pick = (l, r) => l[Math.floor(r() * l.length)];
 // where his rounds take him. He knows all of it: he was walking it before there was a frog here
-const ROUNDS = { hedge: null, log: 'the old log', pond: 'the edge of the pond', hill: 'the hill', bugpatch: 'the long grass', berrybush: 'the thorn bush', wood: 'the trees', marsh: 'the wet ground', shore: 'the stones by the big water', ridge: 'the high bare rocks' };
+const ROUNDS = { hedge: null, log: 'the old log', pond: 'the edge of the pond', hill: 'the hill', bugpatch: 'the long grass', berrybush: 'the thorn bush', wood: 'the trees', marsh: 'the wet ground', shore: 'the stones by the big water', ridge: 'the high bare rocks', meadow:'the coastal meadow' };
 // where the thing he has in mind is, going by his own words
-const SPOTS = [['pond', /\b(pond|near bank|far bank|reeds?|big puddle)\b/i], ['shore', /\b(shore|sea|beach|stones by the)\b/i], ['marsh', /\b(marsh|wet ground|bog)\b/i], ['ridge', /\b(ridge|high (?:bare )?rocks)\b/i], ['hill', /\bhill\b/i], ['log', /\blogs?\b/i], ['berrybush', /\b(thorn\w*|bramble\w*|berr\w+)\b/i], ['bugpatch', /\b(long )?grass\b/i], ['wood', /\b(woods?|trees?|leaves|moss|bark|sticks?|twigs?|owl)\b/i], ['den', /\b(nest|den|bed|bowl|home|hollow)\b/i], ['bugpatch', /\b(slugs?|beetles?)\b/i]]; // what he hopes to eat on the way comes last
+const SPOTS = [['meadow', /\b(?:meadow|wildflower field)\b/i], ['pond', /\b(pond|near bank|far bank|reeds?|big puddle)\b/i], ['shore', /\b(shore|sea|beach|stones by the)\b/i], ['marsh', /\b(marsh|wet ground|bog)\b/i], ['ridge', /\b(ridge|high (?:bare )?rocks)\b/i], ['hill', /\bhill\b/i], ['log', /\blogs?\b/i], ['berrybush', /\b(thorn\w*|bramble\w*|berr\w+)\b/i], ['bugpatch', /\b(long )?grass\b/i], ['wood', /\b(woods?|trees?|leaves|moss|bark|sticks?|twigs?|owl)\b/i], ['den', /\b(nest|den|bed|bowl|home|hollow)\b/i], ['bugpatch', /\b(slugs?|beetles?)\b/i]]; // what he hopes to eat on the way comes last
 export const spotOf = (t) => (SPOTS.find(([, re]) => re.test(String(t || '').replace(/\b(?:from|leave) the [a-z]+/gi, ''))) || ['hedge'])[0];
 // the hole is where he says he will dig, and not where he gets the stick
 const digSpot = (t) => { const s = digWhere(t), at = spotOf(s); return at !== 'hedge' || /\b(?:hedge|bank)\b/i.test(s) ? at : spotOf(t); };
@@ -67,7 +68,7 @@ export const DEEDS = {
   search: { say: 'nosing about for something worth having', mode: 'forage', min: 12, at: ['shore', 'wood', 'hill', 'marsh', 'log'], what: 'look for something worth keeping', find: true,
     came: (c, r) => 'Nothing worth carrying.' },
   warm: { say: 'sitting by the frog\'s fire, not too near', mode: 'sit', min: 12, at: ['fire'], what: 'go and sit by that hot bright thing of the frog\'s', when: (c) => !!c.fire, came: (c, r) => pick(['Warm on one side only. Turned round. Warm on the other. It ate a stick and spat.', 'A spark landed on his spines and thought about it. He moved back a step, and then half of it forward again.', 'It smells like the end of the world and it is the most comfortable he has been since summer.'], r) },
-  trip: { say: 'off on a long way round, further than usual', mode: 'sniff', min: 140, at: ['shore', 'wood', 'marsh', 'ridge'], what: 'go a long way off, further than you usually do, and be gone a good while to see what is there',
+  trip: { say: 'off on a long way round, further than usual', mode: 'sniff', min: 140, at: ['shore', 'wood', 'marsh', 'ridge','meadow'], what: 'go a long way off, further than you usually do, and be gone a good while to see what is there',
     came: (c, r) => pick(FAR[c.where] || FAR.wood, r) },
   camp: { say: 'busy at his other place, a long way from home', mode: 'forage', min: 40, at: ['camp'], what: 'go out to your other place', camp: true, when: (c) => c.camp, came: () => '' },
   campsleep: { say: 'asleep at his other place, a long way from home', mode: 'sleep', min: 110, at: ['camp'], what: 'sleep at your other place', out: true, when: (c) => c.sleepOut, came: () => '' },
@@ -84,7 +85,7 @@ export const DEEDS = {
     came: (c, r) => 'Left it and went before anybody could make a thing of it.' },
 };
 // what happens to him a long way from home, by where he went
-const FAR = {
+const FAR = { meadow:['The grass was long and the little seed heads rattled in the wind. He nosed through the stems before going home.'],
   shore: ['The water went back a long way and left the stones shining. He walked out further than he has ever been, and it came back behind him.', 'Every pool between the rocks had somebody in it. One was a red blob with arms that shut when he breathed on it.', 'A long line of weed and shells lies where the water stopped, and further up an older line. It was higher once.'],
   wood: ['Under the biggest tree there is no rain and no wind, and the ground is soft as his own bed. He stayed longer than he meant to.', 'A tree has fallen and pulled its roots up with it, and under them is a hole with old black earth, and no one in it.', 'Somebody has been hammering nuts into a crack in the bark and leaving them there. Not him. He took one.'],
   marsh: ['Bubbles come up through the black water by themselves, and they smell. He watched a great many of them.', 'Found a place where the ground quakes all round when you stamp. He stamped a lot and then left quickly.', 'The tall stems are hollow. The wind going over a broken one made a low note and he could not find who was making it.'],
@@ -164,7 +165,10 @@ export function deedStep(sim, m, now, give, rnd = Math.random) {
   if (o.kind === 'fetch' && q.nest && livesOut(q)) { const r = carried(q, o, now); came = r.came; q = r.q; }
   if (q.camp && q.camp.home && !(m.quill.camp || {}).home) { const r = leaving(q, now, life.quillDen(sim.seed || 1337)); q = r.q; out = leave(out, r.left, now); } // the day he moved
   if (d.count) { const n = countUp(m, m.quill, o.where, now, rnd, o.count); came = n.came; q = settleCount({ ...q, tally: n.tally }, n.k); }
-  if (d.find) {
+  if ((d.find || o.kind==='trip') && o.where==='meadow') {
+    const got=meadowGather(out,pick(['flax seeds','chamomile flowers','lavender sprigs','long grass','clover flowers','yarrow flowers'],rnd),now);
+    if(got){out=got.m;if(got.item){q={...q,things:[...(q.things||[]),{...got.item,at:now,from:'found'}].slice(-12)};came='Found '+got.item.name+'. '+got.fact;sc={act:'fetch',parts:[shown(got.item)],end:'got'};}else{came=got.fact;sc={act:'fetch',parts:[],end:'none'};}}
+  } else if (d.find) {
     // whatever is really lying about near there is what he finds; otherwise now and then there is something
     const l = (m.lying || []).find((x) => !x.magic && Math.hypot(x.x - o.x, x.z - o.z) < 5), had = [...(q.things || []), ...(q.given || []).map((n) => ({ name: n }))].map((t) => t.name), t = (TROVE[o.where] || []).filter(([n]) => !had.includes(n));
     const got = l ? [l.name, l.note, l.model] : t.length && rnd() < 0.45 ? pick(t, rnd) : null;

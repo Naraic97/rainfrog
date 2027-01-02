@@ -1,3 +1,4 @@
+import {MEADOW_STOCK,meadowItem,meadowKind} from './meadowstock.js';
 // What lies and grows on the island is so much and no more. Each place has its own store of each kind of thing, and what he takes is gone from it. Some of it comes back, always by
 // something that really happens: rough seas throw up stones, shells and driftwood, a full stream rolls new cobbles down and cuts its bank, wind brings sticks down, rain makes mud, and
 // what is alive grows, slowly when it is cold. What is part of the ground itself (flint in the chalk, slate, clay, ochre) does not come back. He is told none of this: he goes to
@@ -6,7 +7,7 @@
 import * as life from '../../docs/life.js';
 const H = 3600_000, r2 = (v) => Math.round(v * 100) / 100, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 // what brings a thing back, and how many hours of that fill an empty place again
-const FULL_AFTER = { sea: 50, flood: 120, wind: 40, rain: 14, grow: 240, slow: 720 };
+const FULL_AFTER = { sea: 50, flood: 120, wind: 40, rain: 14, grow: 240, slow: 720, meadow: 210 };
 // in this order: the first that fits is what it is. n: how much there is where nothing else is said. back: what brings it back, or nothing. at: places that have their own amount, and their own way of getting it back
 const KINDS = [
   { id: 'driftwood', say: 'driftwood', re: /\bdrift ?wood\b/i, n: 6, back: 'sea', at: { shore: 14, sands: 8, blackshore: 10 } },
@@ -57,8 +58,8 @@ const byId = Object.fromEntries(KINDS.map((k) => [k.id, k]));
 const TREE = { nuts: [3, 'grow'], needles: [10, 'grow'], flowers: [4, 'grow'], bark: [4, null], resin: [3, 'slow'], cones: [4, 'wind'], sticks: [8, 'slow'] }, isTree = (at) => /^t\d+$/.test(at);
 // a square of open ground (wherever.js) has a small part of what the whole of the open has
 const SQUARE = { grass: 30, flowers: 8, stones: 5, sticks: 8, clay: 3, mud: 4, ground: 40, worms: 4, roots: 3, moss: 4, feathers: 1, thorns: 3, cones: 6, needles: 10, nuts: 5 }, isSquare = (at) => /^g-?\d+_-?\d+$/.test(at);
-export const kindOf = (name) => (KINDS.find((k) => k.re.test(String(name || ''))) || {}).id || null;
-export function storeOf(at, id) { const K = byId[id]; if (!K) return null; const o = isSquare(at) ? SQUARE[id] || 2 : isTree(at) ? TREE[id] || [4, 'slow'] : (K.at || {})[at] ?? K.n, [n, back] = Array.isArray(o) ? o : [o, K.back]; return { n, back: back || null, say: K.say }; }
+export const kindOf = (name, at) => (at==='meadow' && meadowKind(name) ? 'meadow_'+meadowKind(name) : null) || (KINDS.find((k) => k.re.test(String(name || ''))) || {}).id || null;
+export function storeOf(at, id) { if(MEADOW_STOCK[id])return at==='meadow'?MEADOW_STOCK[id]:null; const K = byId[id]; if (!K) return null; const o = isSquare(at) ? SQUARE[id] || 2 : isTree(at) ? TREE[id] || [4, 'slow'] : (K.at || {})[at] ?? K.n, [n, back] = Array.isArray(o) ? o : [o, K.back]; return { n, back: back || null, say: K.say }; }
 const keyOf = (at, id) => `${at}/${id}`;
 // how much there is, and what part of all there was
 export function leftOf(m, at, id) { const S = storeOf(at, id); if (!S) return null; const e = (m.stock || {})[keyOf(at, id)]; return { ...S, left: e ? e.left : S.n, share: e ? clamp(e.left / S.n) : 1 }; }
@@ -90,14 +91,14 @@ export function forJudge(m, at) { const l = at ? entries(m, at).map(([id, e]) =>
 // ---- what he comes away with from a try ----
 // a new thing is off the ground if nothing of his went into it, and he was not holding the same stuff already
 const PICKS = /\b(pick\w*|gather\w*|collect\w*|tak\w*|find\w*|dig\w*|scoop\w*|pull\w*|pluck\w*|fetch\w*|get|grab\w*|look\w* for|search\w*|peel\w*|strip\w*|break\w* off|snap\w* off|scrap\w*|chip\w*|pris\w*|shak\w*)\b/i;
-export function pickedUp(v, held, said = '') { if (held.length && !PICKS.test(said)) return []; const used = (v.usedUp || []).length || (v.build || []).length, had = new Set(held.map((i) => kindOf(i.name)).filter(Boolean)); if (used) return []; return (v.items || []).map((i) => ({ i, id: kindOf(i.name) })).filter((x) => x.id && !had.has(x.id) && !(x.i.build || []).length && !((x.i.kept || {}).nettle || (x.i.kept || {}).tops)); }
+export function pickedUp(v, held, said = '', at) { if (held.length && !PICKS.test(said)) return []; const used = (v.usedUp || []).length || (v.build || []).length, had = new Set(held.map((i) => kindOf(i.name,at)).filter(Boolean)); if (used) return []; return (v.items || []).map((i) => ({ i, id: kindOf(i.name,at) })).filter((x) => x.id && !had.has(x.id) && !(x.i.build || []).length && !((x.i.kept || {}).nettle || (x.i.kept || {}).tops)); }
 const ON_TREE = new Set(['nuts', 'needles', 'flowers', 'bark', 'resin']);
 // v with whatever is no longer there left out of it, and m with the rest taken from the store
 export function settleTry(m, v, held, at, tree, now, said = '') {
   let o = m, items = v.items || []; const none = [];
-  for (const { i, id } of pickedUp(v, held, said)) { const from = tree && ON_TREE.has(id) ? tree.id : at || 'open'; if (from === 'pond' || from === 'shallows' ? id === 'reeds' : false) continue; // the reeds of the pond are counted one by one
-    const t = take(o, from, id, (i.kept || {}).lumps || amountIn(i.name), now); if (t.got) o = t.m; else { none.push(storeOf(from, id).say); items = items.filter((x) => x !== i); } }
-  if (!none.length) return { m: o, v }; const what = `He looked all about for ${none.join(' and ')}. What had been there he had taken already, and there was none left.`;
+  for (const { i, id } of pickedUp(v, held, said,at)) { const from = tree && ON_TREE.has(id) ? tree.id : at || 'open'; if (from === 'pond' || from === 'shallows' ? id === 'reeds' : false) continue; // the reeds of the pond are counted one by one
+    const season=id.startsWith('meadow_')?meadowItem(i.name,now,o.weather):null; const t = season?.unavailable?{got:0,m:o}:take(o, from, id, (i.kept || {}).lumps || amountIn(i.name), now); if (t.got) o = t.m; else { none.push(storeOf(from, id).say); items = items.filter((x) => x !== i); } }
+  if (!none.length) return { m: o, v }; const what = `He looked all about for ${none.join(' and ')}. There was none ready to take.`;
   return { m: o, v: { ...v, items, what: items.length ? `${v.what} ${what}` : what, ...(items.length ? {} : { effect: null, catchText: '', changes: [] }) } };
 }
 
@@ -113,7 +114,7 @@ export function takeFor(m, at, spec, now, near = []) {
 // ---- how it comes back ----
 export function rates(m) {
   const w = m.weather || {}, wind = Number(w.windKmh) || 0, t = Number(w.tempC), warm = clamp(((Number.isFinite(t) ? t : 8) - 1) / 11, 0.08, 1), storm = w.kind === 'storm';
-  return { sea: storm || wind >= 40 ? 2 : wind >= 26 ? 1 : 0, flood: clamp((((m.stream || {}).level || 0) - 0.5) * 2 + 2 * ((m.stream || {}).flood || 0)), wind: wind >= 34 ? 2 : wind >= 22 ? 1 : 0.08, rain: ['rain', 'storm'].includes(w.kind) ? 1 : w.kind === 'drizzle' ? 0.5 : 0, grow: warm * (1 + 2 * ((m.stream || {}).flush || 0)), slow: warm }; // (what grows comes on fast after a flood or a thaw)
+  return { sea: storm || wind >= 40 ? 2 : wind >= 26 ? 1 : 0, flood: clamp((((m.stream || {}).level || 0) - 0.5) * 2 + 2 * ((m.stream || {}).flood || 0)), wind: wind >= 34 ? 2 : wind >= 22 ? 1 : 0.08, rain: ['rain', 'storm'].includes(w.kind) ? 1 : w.kind === 'drizzle' ? 0.5 : 0, grow: warm * (1 + 2 * ((m.stream || {}).flush || 0)), slow: warm, meadow: (w.kind==='snow'||t<=1?0:warm)*(w.kind==='rain'||w.kind==='drizzle'?1.45:1) }; // (what grows comes on fast after a flood or a thaw)
 }
 export function stockStep(m, at, now, keep = 400) {
   const was = m.stockAt; if (!m.stock || !Object.keys(m.stock).length) return was ? { ...m, stockAt: undefined } : m; if (!was) return { ...m, stockAt: now }; const h = Math.min(6, (now - was) / H); if (h < 0.1) return m;
@@ -137,3 +138,12 @@ export function mealStep(sim, m, now) {
 }
 // what the page draws: for each place, what part of each kind is still there
 export function stockPublic(m) { const o = {}; for (const [k, e] of Object.entries(m.stock || {})) { const [p, id] = k.split('/'), S = storeOf(p, id); if (S && !isTree(p)) (o[p] = o[p] || {})[id] = { share: id === 'sticks' ? Math.floor(e.left) / S.n : r2(clamp(e.left / S.n)), say: S.say, back: !!S.back }; } return o; }
+
+export function meadowGather(m,name,now) {
+  const g=meadowItem(name,now,m.weather);
+  if(!g)return null;
+  const id='meadow_'+g.kind;
+  if(g.unavailable)return {m,fact:'Only old stems stood there. Nothing of that kind was ready to take.'};
+  const t=take(m,'meadow',id,amountIn(name),now);
+  return t.got?{m:t.m,item:g.item,fact:g.item.note+afterwards('meadow',id,t.share,leftOf(t.m,'meadow',id).left)}:{m,fact:'The patch had already been picked over. There was none left.'};
+}

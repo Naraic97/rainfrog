@@ -27,6 +27,19 @@ export const CROPS = {
   hemp: { re: /\b(hemp|cannabis|marijuana|weed)\b.*\bseeds?\b|\bseeds?\b.*\b(hemp|cannabis|marijuana)\b/i, ripe: 36, again: 18, look: ['a straight stem with toothed leaves, five and seven fingers to each', 'a tall stem with leaves like open hands, and pale tufts starting where they join it', 'taller than he is, with thick sticky heads that he can smell from the path'],
     gives: [{ name: 'hemp stalks', note: 'Long and green, and stringy when they are pulled.', wet: 70, fibre: true }, { name: 'cannabis flowers (fresh)', note: 'Sticky green heads with a strong smell.', wet: 78 }, { name: 'some small round hemp seeds', note: 'Grey-brown and marbled, each no bigger than a grain of grit. They fell out of the heads.', crop: 'hemp', wet: 10 }], gather: 'The stalks were too tough to snap. He bent them over and worried them until they came, and the heads left his hands sticky.' },
 };
+// Wild meadow seeds can be cultivated away from their original patch.
+for (const [k,ripe,look,flower] of [
+ ['thrift',65,'wiry leaves and pink round heads','some sea thrift flowers'],
+ ['trefoil',55,'small yellow clusters','some yellow trefoil flowers'],
+ ['clover',52,'three-leaved stems with pink heads','some clover flowers'],
+ ['yarrow',72,'finely divided leaves with pale flowers','some yarrow flowers'],
+ ['poppy',65,'papery orange flowers','some orange poppy petals'],
+ ['daisy',52,'white flowers with yellow middles','some daisy flowers'],
+ ['campion',58,'notched pink petals','some campion flowers'],
+ ['buttercup',53,'shiny yellow flowers','some buttercup flowers'],
+]) {
+  CROPS[k]={re:new RegExp('\\b'+k+' seeds?\\b','i'),ripe,again:Math.round(ripe*.6),look:['a small leafy shoot',look,look+' and dry seed heads'],gives:[{name:flower,note:'Fresh from the plant.',wet:65},{name:'some '+k+' seeds',note:'Small dry seeds.',crop:k,wet:10}],gather:'He picked what was ready and kept some seeds.'};
+}
 export const cropOf = (it) => (it && CROPS[it.crop] ? it.crop : Object.keys(CROPS).find((k) => CROPS[k].re.test((it && it.name) || '')) || null);
 export const share = (c) => (c.grown || 0) / CROPS[c.species].ripe;
 export const isRipe = (c) => !!(c && CROPS[c.species]) && !c.dud && c.cond !== 'dead' && share(c) >= 1;

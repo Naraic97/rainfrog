@@ -5,6 +5,12 @@ import { givesNow } from './boughs.js';
 // words: how it is named in what he has done, so that his card can show it
 const P = (name, about, good, bad, words) => ({ name, about, good, bad, words });
 export const PLANTS = {
+  thrift:P('Sea thrift','Round pink flowers held above grass-like leaves.',['Attracts pollinators','Seeds can be collected and sown'],[],'sea thrift|thrift'),
+  trefoil:P("Bird's-foot trefoil",'Low sprays of yellow flowers.',['Supports pollinators','Seeds can be grown in another patch'],[],'trefoil'),
+  clover:P('Clover','Three-part leaves with rounded pink flower heads.',['Supports pollinators and enriches soil','Seeds can be grown in another patch'],[],'clover'),
+  yarrow:P('Yarrow','Finely divided leaves below clusters of pale flowers.',['Can be investigated for pigment and other uses in the island simulation'],[],'yarrow'),
+  flax:P('Flax','Straight fine stems with small sky-blue flowers.',['The stalks contain long fibre for thread','The seeds can be grown'],[],'flax|linseed|long thin stalks'),
+  meadowgrass:P('Coastal grass','Tall narrow leaves and dry seed heads.',['Dry grass is useful for bedding, tinder and weaving'],[],'coastal grass|long grass'),
   nettle: P('Nettle', 'Tall square stalks with toothed leaves, covered in fine stinging hairs.', ['The stalks hold long fibre, for a strong pale thread', 'The young tops make a warm tea that calms the nerves', 'Dried, crushed or scalded, it no longer stings'], ['Stings bare skin. A thick leaf or a mitt in between keeps it off, and so does a quick hard grip'], 'nettles?|toothed plants?'),
   dock: P('Dock', 'Big plain leaves with a pale rib, growing low round the nettles.', ['A cool leaf eases a nettle sting', 'Wrapped round the hand, it keeps stings off'], [], 'docks?|broad lea(?:f|ves)'),
   reeds: P('Reeds and bulrushes', 'Tall hollow stems in wet ground, some with a brown head.', ['Tied in bundles, they make a roof that sheds rain', 'The white inside of bulrushes, in wet strips laid crosswise and pressed, dries into paper', 'Split and woven, they make mats', 'Tied in tight bundles, they float', 'A dry hollow one sounds when it is blown across the end', 'Fluff from the brown heads takes a spark when it is dry'], ['Thread made of them is weak', 'Green ones shrink as they dry, so they make a poor tie'], 'reeds?|bulrush(?:es)?|cattails?'),
