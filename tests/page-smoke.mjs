@@ -88,15 +88,26 @@ try {
     const fit = await page.evaluate(() => {
       const el = id => document.getElementById(id);
       const fits = node => { const r = node.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; };
-      const cards = [...document.querySelectorAll('#rings button')];
-      return cards.length === 7 && fits(el('hud')) && fits(el('quiet')) && fits(el('clock')) &&
-        (innerWidth > 760 || fits(el('mnav'))) && fits(el('fieldbar')) && fits(el('rings')) && cards.every(fits) && cards.every(b=>fits(b.querySelector('svg')));
+      const paper = getComputedStyle(el('pair')).backgroundColor;
+      return fits(el('hud')) && fits(el('fieldOptions')) && fits(el('clock')) &&
+        (innerWidth > 760 || fits(el('mnav'))) && fits(el('activity')) && el('rings').hidden &&
+        paper === 'rgb(247, 245, 235)' && getComputedStyle(el('activity')).color === 'rgb(38, 62, 48)';
     });
-    if (!fit) errors.push('HUD controls do not fit at '+width);
-    if (width <= 390 && (await page.locator('#mnav b').allTextContents()).join('') !== '🐸🧭💭🗺️📻📔🎁☕') errors.push('Mobile icons changed');
-    await tapControl('#rings button');
-    if (!await page.locator('#reading').isVisible()) errors.push('Missing need detail');
+    if (!fit) errors.push('Compact HUD does not fit or lacks contrast at '+width);
+    if (width <= 390 && (await page.locator('#mnav button span').allTextContents()).join('|') !== 'Now|Mind|Island|Diary|More') errors.push('Mobile navigation changed');
+    await tapControl('#needsToggle');
+    if (!await page.locator('#rings').isVisible() || await page.locator('#rings .need-row').count() !== 7) errors.push('Missing needs detail');
+    const rowsFit = await page.locator('#rings .need-row').evaluateAll(rows => rows.every(b=>{const r=b.getBoundingClientRect();return r.width>0&&r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight}));
+    if (!rowsFit) errors.push('Expanded readings overflow at '+width);
     await page.keyboard.press('Escape');
+    if (await page.locator('#rings').isVisible()) errors.push('Needs did not collapse');
+    if (width<=760) {
+      await tapControl('#mnav button[aria-controls="moreNav"]');
+      if ((await page.locator('#moreNav button span').allTextContents()).join('|') !== 'Journey|Radio|Made|Letters|Gifts|Café') errors.push('More lost destinations');
+      await page.keyboard.press('Escape');
+      if (await page.locator('#moreNav').isVisible()) errors.push('More did not close');
+    }
+    await tapControl('#fieldOptions');
     await tapControl('#overview');
     await tapControl('#closer');
     await tapControl('#farther');
@@ -115,14 +126,28 @@ try {
     });
     if(!spot) errors.push('No free map target');
     else { await page.mouse.click(spot.x,spot.y); if(!await page.locator('#mapHome').isVisible())errors.push('Map tap failed'); }
+    await tapControl('#fieldOptions');
     await tapControl('#overview');
-    if (!await page.locator('#rings').isVisible()) errors.push('Needs missing after zoom');
+    if (!await page.locator('#needsToggle').isVisible() || await page.locator('#rings').isVisible()) errors.push('Compact needs missing after zoom');
+    await tapControl('#fieldOptions');
     await tapControl('#quiet');
     if (await page.locator('#hud').isVisible() || !await page.locator('#restore').isVisible()) errors.push('Hide UI failed at '+width);
     if (width === 320) await page.keyboard.press('Escape');
     else await tapControl('#restore');
     if (!await page.locator('#hud').isVisible()) errors.push('Restore failed at '+width);
   }
+  // The portraits are generated from the real models and are not empty or opaque placeholders.
+  await page.waitForFunction(() => ['mizzlePortrait','quillPortrait'].every(id=>document.getElementById(id).naturalWidth===144),null,{timeout:30000});
+  const portraits = await page.evaluate(()=>{
+    const c=document.createElement('canvas');c.width=c.height=144;const ctx=c.getContext('2d');
+    return ['mizzlePortrait','quillPortrait'].map(id=>{
+      ctx.clearRect(0,0,144,144);ctx.drawImage(document.getElementById(id),0,0);
+      const d=ctx.getImageData(0,0,144,144).data;let alpha=0,clear=0;
+      for(let i=3;i<d.length;i+=4){if(d[i]>128)alpha++;if(d[i]===0)clear++;}
+      return {alpha,clear};
+    });
+  });
+  if(portraits.some(p=>p.alpha<1500||p.clear<1000))errors.push('Missing transparent character portraits '+JSON.stringify(portraits));
   await page.setViewportSize({width:390,height:844});
   await page.evaluate(()=>window.dispatchEvent(new CustomEvent('rf-section',{detail:'Mind'})));
   await page.waitForSelector('.pulse .reserve');
@@ -152,7 +177,7 @@ try {
     if (p === '/state') {
       liveWasCovered = await postal.evaluate(() => document.documentElement.classList.contains('island-booting') &&
         getComputedStyle(document.getElementById('scene')).visibility === 'hidden');
-      return route.fulfill({json:{sim:winter, weather:winter.weather, snow:winter.snowGround, creations:[], pack:[], out:[], events:[]},headers:{'Access-Control-Allow-Origin':'*'}});
+      return route.fulfill({json:{sim:winter, weather:winter.weather, snow:winter.snowGround, creations:[], pack:[], out:[], events:[],quill:{name:'Quill',activity:'Walking in the hedgerow',stage:'are friends',bond:65,interests:[],thoughts:[],talks:[],things:[],built:[],den:1}},headers:{'Access-Control-Allow-Origin':'*'}});
     }
     if (p !== '/mail') return route.abort();
     if (route.request().method() !== 'GET') errors.push('Mail view attempted a write');
@@ -165,6 +190,15 @@ try {
   if (!liveWasCovered || await postal.locator('html').getAttribute('data-island-source') !== 'live' ||
       await postal.locator('#weatherIcon').getAttribute('href') !== '#wx-snow' ||
       await postal.locator('#islandConnection').isVisible()) errors.push('First live winter view was not coherent');
+  await postal.locator('#friend').waitFor();
+  await postal.locator('#friend').click();
+  if (await postal.locator('#friend').getAttribute('aria-pressed') !== 'true' ||
+      !((await postal.locator('#mood').textContent()).includes('Friendship')) ||
+      await postal.locator('#needNotice').isVisible() || await postal.locator('#rings').isVisible()) errors.push('Quill status mixes Mizzle readings');
+  await postal.locator('#needsToggle').click();
+  if ((await postal.locator('#tabs button.on').textContent()) !== 'Quill') errors.push('Quill details did not open');
+  await postal.locator('#mnav button').first().click();
+  await postal.locator('#resident').click();
   await postal.waitForFunction(() => document.querySelector('.mail-tab')?.dataset.unread === '1');
   await postal.evaluate(() => window.dispatchEvent(new CustomEvent('rf-pick',{detail:{who:'place:mailbox'}})));
   await postal.getByRole('button',{name:'Open letters'}).click();
